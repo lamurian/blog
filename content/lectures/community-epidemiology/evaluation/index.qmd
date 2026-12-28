@@ -1,0 +1,717 @@
+---
+title: "Before and After the Rule"
+description: >-
+  A city makes its public places smoke-free, and heart attacks go down. They
+  might have gone down without it. How to judge a rule that nobody randomised.
+date: 2025-05-10
+weight: 190
+tags: ["epidemiology", "interrupted-time-series", "r"]
+math: true
+aliases:
+  - /lectures/comm-epid/evaluation/
+  - /lectures/comm-epid/evaluation/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+hundred <- function(x) num(100 * round(x / 100))
+```
+
+```{r}
+#| chunk: load
+smoke <- read.csv("../../data/smokefree.csv") # simulated
+smoke$rate <- smoke$attacks / smoke$people * 100000
+smoke$day <- as.Date(paste0(smoke$date, "-01"))
+smoke$year <- substr(smoke$date, 1, 4)
+smoke$after <- as.integer(smoke$date >= "2021-01")
+smoke$covid <- as.integer(smoke$date >= "2020-04" &
+                            smoke$date <= "2020-12")
+capital <- subset(smoke, city == "capital")
+neighbour <- subset(smoke, city == "neighbour")
+
+yearly <- aggregate(cbind(attacks, people) ~ year, capital, sum)
+yearly$rate <- yearly$attacks / yearly$people * 100000
+yearly
+```
+
+```{r}
+#| include: false
+in_year <- function(y) yearly$attacks[yearly$year == y]
+# By how many % a year's rate differs from the year before.
+jump <- function(y) {
+  r <- yearly$rate[match(c(y - 1, y), yearly$year)]
+  100 * abs(r[2] / r[1] - 1)
+}
+```
+
+The district's health officer has the newspaper open. "The capital made its public places
+smoke-free," the officer says, "and heart attacks fell." In 2020 the hospitals
+there counted `r num(in_year("2020"))` admissions for a heart attack. In 2021,
+the first year of the rule, they counted `r num(in_year("2021"))`.
+
+"Did the new rule work, or would it have happened anyway?"
+
+In [Randomise the Village](/lectures/community-epidemiology/trial/) a coin decided who got
+what. No coin decides which city gets a law.
+
+The capital and its neighbour, two large cities of the province, are invented,
+and **every number about them is simulated**. They are not our district. We wrote
+the script that made them, so for once there is a true answer to check ourselves
+against.
+
+## Somebody has tried this
+
+In 2005 Italy banned smoking in public places. Researchers in Piedmont, a region
+of about 4 million people, compared admissions for heart attack in February to
+June 2005 with the same months of 2004. Among people under 60 there were 922
+before and 832 with the ban. Allowing for age and sex, the rate was 11% lower,
+with plausible values from 2% to 19% lower (a 95% confidence interval). Among
+people of 60 and over they found no effect.[^piedmont]
+
+That is one region, five months and one age group. A later review of 77 studies of
+smoking bans, none of them a randomised trial, found consistent evidence that
+national bans improve the health of hearts, most clearly through fewer admissions
+for heart attack and its close relatives.[^cochrane] Whether one rule in one city
+did anything still has to be worked out each time.
+
+## Before and after says almost nothing
+
+The obvious way is to compare the capital with itself: the three years before the
+rule, which began in January 2021, against the three years after (@fig-before).
+
+```{r}
+#| label: fig-before
+#| fig-cap: "Simulated data. Heart attack admissions in the capital each month. The two level lines, the average before the rule and the average with it, are nearly the same height."
+#| fig-alt: "Monthly admissions per 100,000 people in the capital from 2018 to 2023, between about 11 and 17, with a wave that peaks around the start of each year. A dotted line marks the rule in January 2021. The average before it is 13.8 and the average after it 13.4."
+library(ggplot2)
+level <- aggregate(cbind(attacks, people) ~ after, capital, sum)
+level$rate <- level$attacks / level$people * 100000
+level$from <- as.Date(c("2018-01-01", "2021-01-01"))
+level$to <- as.Date(c("2020-12-01", "2023-12-01"))
+ggplot(capital, aes(day, rate)) +
+  geom_line(colour = "grey65") +
+  geom_point(size = 1.6) +
+  geom_segment(data = level, linewidth = 1.3,
+               aes(x = from, xend = to, yend = rate)) +
+  geom_vline(xintercept = as.Date("2021-01-01"),
+             linetype = "dotted", linewidth = 0.8) +
+  annotate("text", x = as.Date("2021-02-01"), y = Inf,
+           label = "rule", hjust = 0, vjust = 1.4) +
+  labs(x = NULL, y = "Per 100,000 a month")
+```
+
+To put a number on the two lines we need a *rate*: admissions divided by the
+people who could have had one, as in
+[Count, Then Divide](/lectures/community-epidemiology/frequency/).
+
+::: {.walkthrough title="Did admissions fall after the rule?"}
+```{r}
+#| chunk: walk-before
+level[, c("after", "attacks", "people", "rate")]
+level$rate[2] / level$rate[1]
+simple <- glm(attacks ~ after + offset(log(people)),
+              family = quasipoisson, data = capital)
+100 * (exp(confint.default(simple)["after", ]) - 1)
+```
+
+```{r}
+#| include: false
+naive <- 100 * (1 - level$rate[2] / level$rate[1])
+naive_ci <- 100 * (exp(confint.default(simple)["after", ]) - 1)
+```
+
+1. Before the rule: add up the admissions of the 36 months. Divide by the
+   people, counting each resident once for every month.
+
+   `r num(level$attacks[1])` / `r num(level$people[1])` × 100,000 = `r num(level$rate[1], 2)`
+
+2. Do the same for the 36 months with the rule.
+
+   `r num(level$attacks[2])` / `r num(level$people[2])` × 100,000 = `r num(level$rate[2], 2)`
+
+3. Divide after by before.
+
+   `r num(level$rate[2], 2)` / `r num(level$rate[1], 2)` = `r num(level$rate[2] / level$rate[1], 3)`
+
+::: {.result}
+Each month `r num(level$rate[2], 1)` in place of `r num(level$rate[1], 1)`
+admissions for every 100,000 people: `r num(naive)`% fewer. Plausible values run
+from `r num(-naive_ci[1])`% fewer to `r num(naive_ci[2])`% more.
+:::
+:::
+
+Has the rule failed, then? Before you tell the officer so, see how far one year
+moves against the next. From 2018 to 2019, with no rule at all, the rate rose
+`r num(jump(2019))`%. In the first year of the rule it fell `r num(jump(2021))`%.
+In the second, rule and all, it rose `r num(jump(2022))`%. Pick your two years
+and you can tell almost any story.
+
+Three years against three is steadier, but hides something else. Think of a
+patient whose weight has crept up for years. A diet starts, and from then on the
+average weight is what it was before. Did the diet do nothing? Not if the weight
+would otherwise have gone on rising. **The fair comparison is not with how things
+were, but with how they were about to be.** And the capital's rate was creeping
+up before the rule, from `r num(yearly$rate[1], 1)` in 2018 to
+`r num(yearly$rate[3], 1)` in 2020.
+
+## Carry the old line forward
+
+What would have happened without the rule is called the **counterfactual**.
+Nobody can ever see it. We can only build a careful guess, and the plainest one
+says: the capital would have carried on as before.
+
+So we fit a line to the slow rise, carry it on past January 2021, and ask how far
+the real months drop below it. This is an **interrupted time series**: one
+measure, taken again and again, and broken at a known moment. We also say in
+advance what shape we expect: a step down at once and then the same rise, since
+the sudden harm of smoke to the heart is thought to fade quickly.[^tutorial]
+
+```{r}
+#| chunk: trend
+# per cent fewer, with the ends of its 95% interval
+fewer <- function(model, term) {
+  row <- summary(model)$coefficients[term, ]
+  100 * (1 - exp(row[1] + c(0, 1.96, -1.96) * row[2]))
+}
+trend <- glm(attacks ~ month + after + offset(log(people)),
+             family = quasipoisson, data = capital)
+round(fewer(trend, "after"), 1)
+seasons <- update(trend, . ~ . + cos(2 * pi * month / 12) +
+                                 sin(2 * pi * month / 12))
+round(fewer(seasons, "after"), 1)
+```
+
+```{r}
+#| include: false
+by_trend <- fewer(trend, "after")
+by_season <- fewer(seasons, "after")
+```
+
+With the rise allowed for, the rule is followed by `r num(by_trend[1])`% fewer
+admissions than expected, with plausible values from `r num(by_trend[2])`% to
+`r num(by_trend[3])`% fewer.
+
+Next, the calendar. Admissions here run high around January and low around July.
+With whole years on both sides the seasons hardly shift the answer, which stays
+at `r num(by_season[1])`%. But the model no longer treats every January as a
+surprise, and the interval tightens to between `r num(by_season[2])`% and
+`r num(by_season[3])`% fewer.
+
+## Something else happened in 2020
+
+A pandemic. In our two cities, from April to December 2020, people stayed away
+from hospitals, and fewer heart attacks were admitted. Those nine months sit at
+the very end of "before". They drag the end of the old line down, so the line we
+carry forward is too low and the rule looks weaker than it was.
+
+```{r}
+#| chunk: pandemic
+pandemic <- update(seasons, . ~ . + covid)
+round(fewer(pandemic, "after"), 1)
+100 * (1 - exp(coef(pandemic)["covid"]))
+```
+
+```{r}
+#| include: false
+by_covid <- fewer(pandemic, "after")
+```
+
+Once the model is told which months those were, the answer is
+`r num(by_covid[1])`% fewer, from `r num(by_covid[2])`% to
+`r num(by_covid[3])`%. @fig-counter shows what it has built.
+
+```{r}
+#| label: fig-counter
+#| fig-cap: "Simulated data. The capital, with a model that knows the trend, the seasons and the pandemic months (shaded). The dashed line is its guess of what would have come without the rule."
+#| fig-alt: "Monthly admissions per 100,000 people in the capital as dots, with a wavy fitted line. It dips during the shaded pandemic months of 2020. From January 2021 the solid line, with the rule, runs clearly below a dashed line that shows the guess without the rule."
+capital$with <- fitted(pandemic) / capital$people * 100000
+no_rule <- transform(capital, after = 0)
+capital$without <- predict(pandemic, no_rule, type = "response") /
+  capital$people * 100000
+ggplot(capital, aes(day)) +
+  annotate("rect", xmin = as.Date("2020-04-01"),
+           xmax = as.Date("2020-12-31"), ymin = -Inf, ymax = Inf,
+           fill = "grey80", alpha = 0.5) +
+  geom_point(aes(y = rate), colour = "grey55", size = 1.4) +
+  geom_line(aes(y = without, linetype = "without the rule"),
+            data = subset(capital, after == 1),
+            colour = "#8a4b00", linewidth = 0.9) +
+  geom_line(aes(y = with, linetype = "model"),
+            colour = "#0f7981", linewidth = 0.9) +
+  scale_linetype_manual(
+    NULL, breaks = c("model", "without the rule"),
+    values = c("solid", "42")) +
+  labs(x = NULL, y = "Per 100,000 a month")
+```
+
+We knew to look for the pandemic. A model sees only what you tell it. Settle
+such events from the calendar and the news, before you see which choice gives the
+nicest answer.
+
+::: {.deeper title="One city, written as a model"}
+An interrupted time series is usually written as a *segmented regression*. For
+counts, with \(\mu_t\) the expected admissions in month \(t\) and \(N_t\) the
+people,
+
+$$\log \mu_t = \log N_t + \beta_0 + \beta_1 t$$
+
+$$\qquad {} + \beta_2 X_t + \beta_3 (t - t_0) X_t$$
+
+Here \(X_t\) is 0 before the rule and 1 with it, and \(t_0\) is the month the
+rule started. \(\beta_1\) is the slope before, \(\beta_2\) the change of level
+and \(\beta_3\) the change of slope. To this we added a pair of sine and cosine
+terms for the seasons and a mark for the pandemic months. The multiplication by
+\(t - t_0\) matters: the tutorial first printed it wrongly and later corrected
+it.[^corrigendum] With it, \(\beta_2\) is the step at the start of the
+rule.
+
+**It assumes** that without the rule the old pattern would have gone on; that
+nothing else changed at the same time; that admissions were recorded in the same
+way throughout; and that one month's surprise says nothing about the next.
+Counts of this kind usually scatter more than the Poisson model allows, so we use
+*quasi-Poisson*, which widens the intervals to match. The Poisson model itself is
+explained in [Predicting Yes or No](/lectures/biostatistics/glm/).
+
+**Choose the shape first.** Our script made a step and no change of slope. Ask
+the data for both anyway, and they oblige:
+
+```{r}
+#| chunk: slope
+slopes <- update(pandemic, . ~ . + I((month - 37) * after))
+round(fewer(slopes, "after"), 1)
+step <- "I((month - 37) * after)"
+100 * (exp(coef(slopes)[step]) - 1)
+summary(slopes)$coefficients[step, "Pr(>|t|)"]
+```
+
+```{r}
+#| include: false
+slope_step <- fewer(slopes, "after")
+slope_row <- summary(slopes)$coefficients[step, ]
+```
+
+The step grows to `r num(slope_step[1])`% and the slope seems to bend by
+`r num(100 * abs(exp(slope_row[1]) - 1), 1)`% a month. If there were no bend at
+all, one this large would still turn up in about
+`r num(100 * slope_row[4])` studies in 100
+(p = `r num(slope_row[4], 3)`). It is chance, and we know only because we wrote
+the truth.
+
+What to do when each month remembers the last is in
+[The Seat Belt Law](/lectures/time-series/intervention/).
+:::
+
+One worry remains, and no model of the capital alone removes it. A new test at
+the hospitals, or anything else that began around January 2021, would be counted
+as the rule.
+
+## Ask the city next door
+
+The neighbour made no rule. But it has the same seasons, lived through the same
+pandemic and, in our script, had the same slow rise. Whatever struck both cities
+shows there. So we measure the capital's change against the neighbour's. This is
+a **controlled interrupted time series**.[^controls]
+
+::: {.walkthrough title="What did the rule do, with the neighbour as a yardstick?"}
+```{r}
+#| chunk: walk-city
+both <- aggregate(cbind(attacks, people) ~ after + city,
+                  data = smoke, FUN = sum)
+both$rate <- both$attacks / both$people * 100000
+both
+change <- both$rate[c(2, 4)] / both$rate[c(1, 3)]
+change            # capital, neighbour
+change[1] / change[2]
+```
+
+```{r}
+#| include: false
+ratio <- change[1] / change[2]
+```
+
+1. The capital, after against before.
+
+   `r num(both$rate[2], 2)` / `r num(both$rate[1], 2)`, a factor of `r num(change[1], 3)`
+
+2. The neighbour, over the same months.
+
+   `r num(both$rate[4], 2)` / `r num(both$rate[3], 2)`, a factor of `r num(change[2], 3)`
+
+3. Divide the capital's factor by the neighbour's.
+
+   `r num(change[1], 3)` / `r num(change[2], 3)` = `r num(ratio, 3)`
+
+::: {.result}
+Compared with what the neighbour did, the capital had
+`r num(100 * (1 - ratio))`% fewer admissions.
+:::
+
+::: {.formula}
+$$\text{effect} = \frac{a_1 / a_0}{b_1 / b_0}$$
+
+\(a\) is the capital's rate and \(b\) the neighbour's, with 0 before the rule and
+1 with it. An effect of 1 means none; below 1 means fewer admissions.
+:::
+:::
+
+The neighbour, with no rule, went *up*. A capital that barely moved was therefore
+doing well. For the plausible range, a model compares the two cities month by
+month.
+
+```{r}
+#| chunk: city-model
+compare <- glm(attacks ~ city + factor(month) + rule +
+                 offset(log(people)),
+               family = quasipoisson, data = smoke)
+round(fewer(compare, "rule"), 1)
+```
+
+```{r}
+#| include: false
+by_city <- fewer(compare, "rule")
+```
+
+::: {.keynumber value="`r num(by_city[1])`%"}
+fewer admissions for heart attack than expected, with the neighbour as
+yardstick. Plausible values run from `r num(by_city[2])`% to
+`r num(by_city[3])`% fewer.
+:::
+
+Now the envelope. The script that made the cities took **12%** off the capital at
+once, and our interval holds it. The interval takes for granted that a surprising
+month says nothing about the next one. We checked, and here that holds closely
+enough.
+
+::: {.deeper title="Do neighbouring months travel together?"}
+Months that follow each other are often alike: a bad one tends to be followed by
+another. This is [**autocorrelation**](/lectures/statistics/time/). A model that ignores it usually claims more
+certainty than it has.
+
+Take the capital's rate divided by the neighbour's, on the log scale, and remove
+its average before and after. Then correlate each month with the one 1, 2, ...
+months earlier. With 72 months and no autocorrelation, about 95 in 100 such
+values fall within \(\pm 2/\sqrt{72}\).
+
+```{r}
+#| chunk: acf
+gap <- log(capital$rate / neighbour$rate)
+line <- glm(gap ~ capital$after)
+left <- residuals(line, "response")
+round(acf(left, plot = FALSE, lag.max = 12)$acf[-1], 2)
+round(2 / sqrt(72), 2)
+```
+
+```{r}
+#| include: false
+auto <- acf(left, plot = FALSE, lag.max = 12)$acf[-1]
+```
+
+The largest of the twelve is `r num(max(abs(auto)), 2)`, inside
+`r num(2 / sqrt(72), 2)`. As a second guard we can compute an interval that
+allows for some autocorrelation, after Newey and West, here over three months, in
+base R:
+
+```{r}
+#| chunk: newey
+X <- model.matrix(line)
+u <- X * left                  # each month's pull on the fit
+middle <- crossprod(u)
+for (l in 1:3) {
+  near <- crossprod(u[-(1:l), ], u[1:(72 - l), ])
+  middle <- middle + (1 - l / 4) * (near + t(near))
+}
+bread <- solve(crossprod(X))
+se <- sqrt(diag(bread %*% middle %*% bread))[2]
+100 * (1 - exp(coef(line)[2] + c(0, 1.96, -1.96) * se))
+```
+
+```{r}
+#| include: false
+hac <- 100 * (1 - exp(coef(line)[2] + c(0, 1.96, -1.96) * se))
+```
+
+It runs from `r num(hac[2])`% to `r num(hac[3])`% fewer, much as before. Where
+the months do hang together, report an interval of this kind or a model for the
+errors.
+:::
+
+The officer wants a count, not a percentage.
+
+```{r}
+#| chunk: walk-prevented
+had <- sum(capital$attacks[capital$after == 1])
+expected <- had / (1 - fewer(compare, "rule") / 100)
+round(expected - had)
+```
+
+```{r}
+#| include: false
+kept <- expected - had
+```
+
+::: {.walkthrough title="How many admissions did the rule keep away?"}
+1. With the rule, the capital had `r num(had)` admissions in three years. Going
+   by the neighbour, that is what was left after `r num(by_city[1])`% came off.
+
+2. So without the rule we would have expected this many.
+
+   `r num(had)` / `r num(1 - by_city[1] / 100, 3)`, about `r num(50 * round(expected[1] / 50))`
+
+3. Take away what did happen.
+
+   `r num(50 * round(expected[1] / 50))` − `r num(had)`, about `r hundred(kept[1])`
+
+::: {.result}
+About `r hundred(kept[1])` admissions fewer over three years, plausibly from
+`r hundred(kept[2])` to `r hundred(kept[3])`.
+:::
+:::
+
+These are admissions, not lives saved and not different people. One person can be
+admitted twice, and some heart attacks never reach a hospital.
+
+## Was the yardstick any good?
+
+The comparison rests on one belief: without the rule, the capital would have kept
+its old distance from the neighbour. We can at least look at how the two behaved
+before.
+
+```{r}
+#| label: fig-ratio
+#| fig-cap: "Simulated data. The capital's rate divided by the neighbour's, month by month. Level lines are the averages before and with the rule; the dashed line shows that the capital was already gaining on its neighbour."
+#| fig-alt: "Dots for 72 months, scattered between about 0.75 and 1.3. Before 2021 their average is 1.11 and they drift upwards, shown by a dashed line. With the rule the average drops to 0.95."
+ratios <- data.frame(day = capital$day, after = capital$after,
+                     value = capital$rate / neighbour$rate)
+level$value <- level$rate / both$rate[3:4]
+ggplot(ratios, aes(day, value)) +
+  geom_point(size = 1.6) +
+  geom_segment(data = level, linewidth = 1.3,
+               aes(x = from, xend = to, yend = value)) +
+  geom_smooth(data = subset(ratios, after == 0), method = "lm",
+              formula = y ~ x, se = FALSE, colour = "#8a4b00",
+              linetype = "42", linewidth = 0.9) +
+  geom_vline(xintercept = as.Date("2021-01-01"),
+             linetype = "dotted", linewidth = 0.8) +
+  labs(x = NULL, y = "Capital / neighbour")
+```
+
+```{r}
+#| chunk: early
+before <- data.frame(gap = log(capital$rate / neighbour$rate),
+                     month = capital$month)[capital$after == 0, ]
+early <- lm(gap ~ month, data = before)
+summary(early)$coefficients
+own <- update(compare, . ~ . + city:month)
+round(fewer(own, "rule"), 1)
+```
+
+```{r}
+#| include: false
+early_p <- summary(early)$coefficients["month", "Pr(>|t|)"]
+by_own <- fewer(own, "rule")
+```
+
+They did not quite keep step. Already before the rule, the capital was gaining on
+its neighbour, by about `r num(100 * (exp(12 * coef(early)[2]) - 1))`% a year.
+
+If the two cities truly moved together, a drift this steep, up or down, would
+turn up in about `r num(1000 * early_p)` studies in 1,000
+(p = `r num(early_p, 3)`). Here we know it was a rare piece of luck, because the
+script gave both cities the same rise. With real data you would not know, and you
+would have to say so.
+
+Take the drift at face value, let each city keep its own slope, and the answer
+becomes `r num(by_own[1])`% fewer (`r num(by_own[2])`% to
+`r num(by_own[3])`%). That interval misses the truth. @fig-answers lines up
+every answer we have had.
+
+```{r}
+#| label: fig-answers
+#| fig-cap: "Simulated data. Six answers from the same file, each with its 95% interval. The dashed line is the 12% written into the script."
+#| fig-alt: "Six estimates of the fall in admissions. Before against after gives 3%, adding the trend 10%, adding the seasons 10%, adding the pandemic 15%, using the neighbour 14%, and giving each city its own trend 23%. The dashed line at 12% lies inside the intervals of all but the first and the last."
+steps <- c("Before, after", "+ trend", "+ seasons",
+           "+ pandemic", "Neighbour", "Own trends")
+answers <- rbind(
+  fewer(simple, "after"), fewer(trend, "after"),
+  fewer(seasons, "after"), fewer(pandemic, "after"),
+  fewer(compare, "rule"), fewer(own, "rule"))
+answers <- data.frame(step = factor(steps, rev(steps)),
+                      est = answers[, 1], low = answers[, 2],
+                      high = answers[, 3])
+ggplot(answers, aes(est, step)) +
+  geom_vline(xintercept = 0, colour = "grey60") +
+  geom_vline(xintercept = 12, linetype = "42") +
+  geom_segment(aes(x = low, xend = high, yend = step),
+               linewidth = 0.9, colour = "#0f7981") +
+  geom_point(size = 3) +
+  labs(x = "Fewer admissions (%)", y = NULL)
+```
+
+The first answer hardly sees the rule. The later ones agree that there were fewer
+admissions, and disagree about how many. A comparison city helps only if you have
+good reason to trust it, and choose it before you see the result. A neighbour
+whose cafés fill up with the capital's smokers would not do.
+
+::: {.deeper title="The comparison, its assumptions and a sentence for a paper"}
+The model behind the key number gives every month its own level, shared by both
+cities, so that trend, seasons and pandemic need no formula. With \(C_c\) marking
+the capital and \(R_{ct}\) marking the capital under the rule,
+
+$$\log \mu_{ct} = \log N_{ct} + \alpha_t$$
+
+$$\qquad {} + \gamma C_c + \delta R_{ct}$$
+
+and \(e^{\delta}\) is the ratio of ratios of the walkthrough. It assumes that,
+without the rule, the two rates would have kept the same ratio. That is the
+*parallel trends* assumption, on the multiplying scale. It also assumes that
+nothing else struck one city alone at that moment, that the rule did not reach the
+neighbour, that both recorded admissions the same way throughout, and that months
+are independent once the model has had its say.
+
+Another way models each city on its own and divides. Run alone on the neighbour,
+where there is no rule, our one-city model finds a change too:
+
+```{r}
+#| chunk: placebo
+fake <- update(pandemic, data = neighbour)
+round(fewer(fake, "after"), 1)
+apart <- (1 - fewer(pandemic, "after")[1] / 100) /
+  (1 - fewer(fake, "after")[1] / 100)
+100 * (1 - apart)
+```
+
+```{r}
+#| include: false
+placebo <- fewer(fake, "after")
+```
+
+It reports `r num(-placebo[1])`% *more* admissions from January 2021, with an
+interval from `r num(-placebo[2])`% more to `r num(placebo[3])`% fewer. Nothing
+was done there, so this is noise, and it shows how far one series can wander.
+Dividing the capital's factor by this one gives `r num(100 * (1 - apart))`%
+fewer. All of these can be defended. State in advance which one is the main
+analysis, and show the others.
+
+**For a paper:** "In a controlled interrupted time series of monthly admissions
+for heart attack per resident (January 2018 to December 2023, rule from January
+2021; quasi-Poisson model with a term for each month, the city and the rule;
+change of level set in advance), the rule was followed by
+`r num(by_city[1])`% fewer admissions (95% CI `r num(by_city[2])`% to
+`r num(by_city[3])`%). The capital had gained on the comparison city before the
+rule; allowing each city its own trend gave `r num(by_own[1])`% (95% CI
+`r num(by_own[2])`% to `r num(by_own[3])`%)."
+:::
+
+Another trap needs no second city.
+
+## When a rule follows a bad year
+
+A town has a terrible year for heart attacks, the council acts, and next year
+there are fewer. Try it where we know that nothing happens. We made 1,000
+simulated towns, each with the same true average of 60 heart attacks a year, and
+took the 100 whose first year was worst.
+
+```{r}
+#| chunk: towns
+set.seed(19)
+first <- rpois(1000, 60)
+second <- rpois(1000, 60)
+worst <- order(first, decreasing = TRUE)[1:100]
+c(first = mean(first[worst]), second = mean(second[worst]))
+```
+
+```{r}
+#| include: false
+bad <- mean(first[worst])
+next_year <- mean(second[worst])
+```
+
+Those 100 averaged `r num(bad)` in the first year and `r num(next_year)` in the
+second: `r num(100 * (1 - next_year / bad))`% fewer, and nobody lifted a finger.
+They were not sicker towns, only unluckier ones, and luck does not last. This is
+[**regression to the mean**](/lectures/statistics/error/). A long series before the rule helps, because there a
+freak year looks like one.
+
+## The number cannot say why
+
+Suppose the officer is convinced that the rule held admissions down. By what
+road? A **logic
+model** writes down, link by link, how a rule is meant to work, so that each link
+can be checked. The early links are its **process**, the last its **outcome**.
+
+```{r}
+#| echo: false
+chain <- data.frame(
+  c("The rule is announced and enforced",
+    "Public places are free of smoke",
+    "Others breathe less smoke; some smokers cut down",
+    "Fewer heart attacks"),
+  c("Signs, inspections, fines",
+    "Visits, air measurements",
+    "Tests and surveys of residents",
+    "Hospital admissions"),
+  c("no", "no", "no", "yes"))
+knitr::kable(
+  chain,
+  col.names = c("Link", "How to check it", "Have it?"),
+  caption = paste(
+    "A logic model of the smoke-free rule. Our simulated file",
+    "holds only the last link."))
+```
+
+Had we seen no fall, we could not tell a rule that does not work from a rule that
+nobody kept. Seeing one, we still cannot say whether it was others breathing
+cleaner air or smokers giving up. The Piedmont authors estimated that less smoking
+could account for a fall of only 0.7%, out of the 11% they saw, so that most of it
+might come from less of other people's smoke. Decide what to measure at each link
+*before* the rule starts. Afterwards, last year's air is gone.
+
+::: {.takeaway}
+Judge a rule against what would have happened without it, and say what that guess
+rests on.
+:::
+
+## "Good. We do the same"
+
+In these simulated cities, the rule was followed by about `r num(by_city[1])`%
+fewer admissions for heart attack than the neighbour leads us to expect,
+plausibly `r num(by_city[2])`% to `r num(by_city[3])`%, and more if the capital's
+earlier climb was real. It was not a trial. Something else that struck only the
+capital, at that same moment, would look exactly like the rule.
+
+"So it worked there," says the officer. "Good. We do the same."
+
+The doctor wonders about that *we*. A district of villages is not a capital: people
+may smoke differently, gather in other places and keep rules differently. That is
+the next question: [Will It Work Here?](/lectures/community-epidemiology/generalizability/)
+
+[^tutorial]: Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time
+    series regression for the evaluation of public health interventions: a
+    tutorial. *International Journal of Epidemiology*, 46(1), 348-355.
+    <https://doi.org/10.1093/ije/dyw098>. Read it with its correction.
+
+[^corrigendum]: Bernal JL, Cummins S, Gasparrini A (2020). Corrigendum to:
+    Interrupted time series regression for the evaluation of public health
+    interventions: a tutorial. *International Journal of Epidemiology*, 50(3),
+    1045. <https://doi.org/10.1093/ije/dyaa118>.
+
+[^piedmont]: Barone-Adesi F, Vizzini L, Merletti F, Richiardi L (2006).
+    Short-term effects of Italian smoking regulation on rates of hospital
+    admission for acute myocardial infarction. *European Heart Journal*, 27(20),
+    2468-2472. <https://doi.org/10.1093/eurheartj/ehl201>.
+
+[^cochrane]: Frazer K, Callinan JE, McHugh J and others (2016). Legislative
+    smoking bans for reducing harms from secondhand smoke exposure, smoking
+    prevalence and tobacco consumption. *Cochrane Database of Systematic
+    Reviews*, 2, CD005992. <https://doi.org/10.1002/14651858.CD005992.pub3>.
+
+[^controls]: Lopez Bernal J, Cummins S, Gasparrini A (2018). The use of controls
+    in interrupted time series studies of public health interventions.
+    *International Journal of Epidemiology*, 47(6), 2082-2093.
+    <https://doi.org/10.1093/ije/dyy135>.

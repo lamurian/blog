@@ -1,0 +1,162 @@
+{
+  "chunks": {
+    "binary": {
+      "code": "rasch <- mirt(yes, 1, itemtype = \"Rasch\", verbose = FALSE)\ntwo <- mirt(yes, 1, itemtype = \"2PL\", verbose = FALSE)\npars <- function(m)\n  coef(m, IRTpars = TRUE, simplify = TRUE)$items\ntable2 <- cbind(rasch_b = pars(rasch)[, \"b\"],\n                a = pars(two)[, \"a\"], b = pars(two)[, \"b\"])\nround(table2, 2)\nspread <- coef(rasch, simplify = TRUE)$cov[1] # variance of people\nspread",
+      "output": "     rasch_b    a    b\nphq1    1.79 2.61 0.79\nphq2    1.82 3.18 0.77\nphq3    0.77 1.57 0.42\nphq4    0.06 2.20 0.04\nphq5    2.00 1.77 1.02\nphq6    2.67 2.57 1.18\nphq7    2.56 2.30 1.17\nphq8    3.11 2.18 1.45\nphq9    4.51 2.26 2.07\n[1] 4.388294"
+    },
+    "chances": {
+      "code": "chance <- function(i, level)\n  unname(probtrace(extract.item(two, i), matrix(level))[, 2])\nbar <- pars(two)[, \"b\"]\naverage <- c(tired = chance(4, 0), down = chance(2, 0))\ndown <- chance(2, bar[[2]] + c(-0.5, 0.5))\nsleep <- chance(3, bar[[3]] + c(-0.5, 0.5))\nround(average, 2)\nround(rbind(down, sleep), 2)",
+      "output": "tired  down \n 0.48  0.08 \n      [,1] [,2]\ndown  0.17 0.83\nsleep 0.31 0.69"
+    },
+    "compare": {
+      "code": "compared <- anova(rasch, two)\ncompared",
+      "output": "           AIC    SABIC       HQ      BIC    logLik      X2 df p\nrasch 36837.15 36870.66 36860.02 36902.43 -18408.58             \ntwo   36651.92 36712.23 36693.08 36769.42 -18307.96 201.231  8 0"
+    },
+    "dif": {
+      "code": "same <- multipleGroup(items, 1, group = nhanes$group,\n  itemtype = \"graded\", verbose = FALSE,\n  invariance = c(names(items), \"free_means\", \"free_var\"))\ndif <- DIF(same, c(\"a1\", \"d1\", \"d2\", \"d3\"), scheme = \"drop\",\n           verbose = FALSE)\ntests <- data.frame(X2 = dif$X2, df = dif$df, p = dif$p,\n  holm = p.adjust(dif$p, \"holm\"), row.names = rownames(dif))\nround(tests, 3)",
+      "output": "         X2 df     p  holm\nphq1  4.426  4 0.351 1.000\nphq2  5.062  4 0.281 1.000\nphq3  7.030  4 0.134 0.806\nphq4 31.098  4 0.000 0.000\nphq5  4.940  4 0.293 1.000\nphq6  8.807  4 0.066 0.491\nphq7  8.989  4 0.061 0.491\nphq8  3.266  4 0.514 1.000\nphq9  5.656  4 0.226 1.000"
+    },
+    "fig-answers": {
+      "alt": "Four curves. Not at all starts near 1 and falls. Several days and more than half the days are hills, the first peaking at about half a standard deviation above average. Nearly every day rises from near 0 to near 1.",
+      "caption": "US adults: the chance of each of the four answers to “tired or little energy”. Dotted lines mark the three fences.",
+      "code": "answers <- c(\"not at all\", \"several days\",\n             \"more than half the days\", \"nearly every day\")\nprob <- probtrace(extract.item(graded, 4), line)\ntired <- data.frame(theta = line[, 1], p = c(prob),\n  answer = factor(rep(answers, each = nrow(line)), answers))\nggplot(tired, aes(theta, p, colour = answer,\n                  linetype = answer)) +\n  geom_vline(xintercept = g[\"phq4\", 2:4], linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\", \"#6b7076\")) +\n  guides(colour = guide_legend(nrow = 2)) +\n  labs(x = \"Level of depression (0 is average)\",\n       y = \"Chance\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-answers-1.svg",
+      "output": ""
+    },
+    "fig-curves": {
+      "alt": "Nine S-shaped curves rising from 0 to 1 along the level of depression. The curve for tired rises first and reaches one half at the average level. The curve for thoughts of death or self-harm rises last, two steps above average. Feeling down is the steepest of those marked and sleep the flattest.",
+      "caption": "US adults: the chance of answering above “not at all”, one curve for each question. Further right is a higher bar, steeper is sharper.",
+      "code": "line <- matrix(seq(-3, 4, 0.05))\ncurves <- do.call(rbind, lapply(1:9, function(i)\n  data.frame(question = questions[i], theta = line[, 1],\n    p = probtrace(extract.item(two, i), line)[, 2])))\npicked <- questions[c(4, 2, 3, 9)]\nmarked <- subset(curves, question %in% picked)\nmarked$question <- factor(marked$question, picked)\nggplot(marked, aes(theta, p)) +\n  geom_hline(yintercept = 0.5, colour = \"#6b7076\",\n             linewidth = 0.3) +\n  geom_line(data = subset(curves, !question %in% picked),\n            aes(group = question), colour = \"#b9bdc3\") +\n  geom_line(aes(colour = question, linetype = question),\n            linewidth = 1.1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\",\n                                 \"#161c26\", \"#0f7981\")) +\n  scale_linetype_manual(\n    values = c(\"solid\", \"longdash\", \"dotdash\", \"dotted\")) +\n  guides(colour = guide_legend(nrow = 2)) +\n  scale_y_continuous(breaks = c(0, 0.5, 1),\n                     labels = c(\"0\", \"1 in 2\", \"1\")) +\n  labs(x = \"Level of depression (0 is average)\",\n       y = \"Chance of yes\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-curves-1.svg",
+      "output": ""
+    },
+    "fig-dif": {
+      "alt": "Upper panel: two rising curves from 0 to 3 that lie very close, the dashed one for a heart condition slightly higher between minus 1 and 2. Lower panel: their difference, a low hill that peaks at about 0.16 points and dips just below zero above 2.",
+      "caption": "US adults. The expected answer to “tired or little energy” and below it the extra with a heart condition. Here 0 is the average of those without one.",
+      "code": "expected <- function(group, theta) {\n  item <- extract.item(extract.group(odd, group), 4)\n  drop(probtrace(item, theta) %*% 0:3)\n}\nwith_it <- expected(\"heart condition\", line)\nwithout <- expected(\"no heart condition\", line)\nparts <- c(\"Expected answer (0 to 3)\",\n           \"Extra with a heart condition\")\nboth <- data.frame(theta = line[, 1],\n  y = c(with_it, without, with_it - without),\n  panel = factor(rep(parts, c(2, 1) * nrow(line)), parts),\n  group = rep(c(\"heart condition\", \"no heart condition\",\n                \"difference\"), each = nrow(line)))\nggplot(both, aes(theta, y, colour = group, linetype = group)) +\n  geom_line(linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"#8a4b00\",\n      \"no heart condition\" = \"#0f7981\",\n      \"difference\" = \"#161c26\")) +\n  scale_linetype_manual(breaks = unique(both$group)[1:2],\n    values = c(\"heart condition\" = \"dashed\",\n      \"no heart condition\" = \"solid\",\n      \"difference\" = \"solid\")) +\n  labs(x = \"Level of depression\",\n       y = \"Points\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-dif-1.svg",
+      "output": ""
+    },
+    "fig-info": {
+      "alt": "Three panels over the same line. Information is near zero one standard deviation below average and high from 1 to 2.5. The standard error falls from above 1.5 on the left to under 0.3 between 1 and 2. The histogram has a tall bar at the far left and most people at or below average.",
+      "caption": "The PHQ-9 is least unsure above the average level, and the 5,054 US adults mostly stand lower than that.",
+      "code": "grid <- matrix(seq(-1.5, 3.5, 0.05))\ninfo <- testinfo(graded, grid)\npanels <- c(\"How much is learnt (information)\",\n  \"How unsure we are (standard error)\", \"Number of people\")\nseen <- data.frame(theta = grid[, 1], y = c(info, 1 / sqrt(info)),\n  panel = factor(rep(panels[1:2], each = nrow(grid)), panels))\npeople <- data.frame(theta = nhanes$theta,\n                     panel = factor(panels[3], panels))\nggplot(seen, aes(theta)) +\n  geom_line(aes(y = y), colour = \"#0f7981\", linewidth = 1) +\n  geom_histogram(data = people, binwidth = 0.2,\n                 fill = \"#0f7981\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Level of depression (0 is average)\", y = NULL)",
+      "figure": "figures/fig-info-1.svg",
+      "output": ""
+    },
+    "fig-shares": {
+      "alt": "Nine questions, each with two points for the share who answered above not at all. In every row the point for a heart condition lies to the right of the point for no heart condition. The row tired has the highest shares, about 57 against 41 per cent.",
+      "caption": "US adults, matched on sex and age. Those with a heart condition say yes more often to all nine questions, not only to tiredness.",
+      "code": "library(ggplot2)\nquestions <- c(\"1 little interest\", \"2 feeling down\", \"3 sleep\",\n  \"4 tired\", \"5 appetite\", \"6 feeling a failure\",\n  \"7 concentration\", \"8 slow or restless\",\n  \"9 death or self-harm\")\nyes_share <- data.frame(\n  question = factor(rep(questions, 2), rev(questions)),\n  group = rep(rownames(share), each = 9),\n  percent = 100 * c(t(share)))\ntwo_colours <- c(\"heart condition\" = \"#8a4b00\",\n                 \"no heart condition\" = \"#0f7981\")\nggplot(yes_share, aes(percent, question, colour = group,\n                      shape = group)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = two_colours) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_x_continuous(limits = c(0, 60)) +\n  labs(x = \"Said yes (%)\", y = NULL, colour = NULL,\n       shape = NULL)",
+      "figure": "figures/fig-shares-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "fit <- M2(graded, type = \"C2\")\nround(fit[c(\"M2\", \"df\", \"p\", \"RMSEA\", \"CFI\", \"SRMSR\")], 3)\nq3 <- residuals(graded, type = \"Q3\", verbose = FALSE)\ndiag(q3) <- NA\nmax(q3, na.rm = TRUE)",
+      "output": "           M2 df p RMSEA   CFI SRMSR\nstats 369.138 27 0  0.05 0.988  0.04\n[1] 0.07777257"
+    },
+    "graded": {
+      "code": "graded <- mirt(items, 1, itemtype = \"graded\", verbose = FALSE)\ng <- pars(graded)\nround(g, 2)",
+      "output": "        a   b1   b2   b3\nphq1 2.44 0.82 1.57 2.02\nphq2 3.05 0.78 1.50 1.91\nphq3 1.60 0.42 1.29 1.80\nphq4 2.09 0.04 1.08 1.53\nphq5 1.84 1.00 1.77 2.24\nphq6 2.66 1.16 1.80 2.17\nphq7 2.26 1.18 1.84 2.23\nphq8 2.15 1.46 2.07 2.48\nphq9 2.38 2.02 2.58 2.85"
+    },
+    "interval": {
+      "code": "v <- mod2values(odd)\nv <- v[v$est, ]\nuse <- v$item == \"phq4\" |\n  (v$item == \"GROUP\" & v$group == \"heart condition\")\nkey <- paste(v$name, v$parnum, sep = \".\")[use]\nset.seed(2020)\ndraws <- MASS::mvrnorm(2000, v$value[use], vcov(odd)[key, key])\npoints <- function(q) { # a, 3 fences, twice; mean, variance\n  fences <- function(p) # expected answer: 3 chances added\n    rowSums(sapply(p[2:4], function(d) plogis(p[1] * z + d)))\n  weight <- dnorm(z, q[9], sqrt(q[10]))\n  sum(weight * (fences(q[5:8]) - fences(q[1:4]))) / sum(weight)\n}\nci <- quantile(apply(draws, 1, points), c(0.025, 0.975))\nround(ci, 2)",
+      "output": " 2.5% 97.5% \n 0.06  0.16 "
+    },
+    "odd": {
+      "code": "by_group <- coef(odd, IRTpars = TRUE, simplify = TRUE)\nown <- sapply(by_group[levels(nhanes$group)],\n              function(m) m$items[\"phq4\", ])\nround(own, 2)",
+      "output": "   no heart condition heart condition\na                2.19            1.85\nb1               0.29            0.15\nb2               1.38            1.25\nb3               1.85            1.74"
+    },
+    "open": {
+      "code": "library(mirt)\nnhanes <- read.csv(\"../../data/nhanes.csv\")\nnhanes$group <- factor(nhanes$heart,\n  labels = c(\"no heart condition\", \"heart condition\"))\nitems <- nhanes[paste0(\"phq\", 1:9)]\nyes <- as.data.frame(1 * (items > 0)) # 0 against 1, 2 or 3\nshare <- rowsum(yes, nhanes$group) /\n  as.vector(table(nhanes$group))\nround(t(share), 3)",
+      "output": "     no heart condition heart condition\nphq1              0.209           0.303\nphq2              0.198           0.306\nphq3              0.327           0.448\nphq4              0.412           0.567\nphq5              0.182           0.281\nphq6              0.130           0.201\nphq7              0.139           0.212\nphq8              0.094           0.165\nphq9              0.038           0.066"
+    },
+    "points": {
+      "code": "moments <- coef(odd, simplify = TRUE)\nmu <- moments[[\"heart condition\"]]$means[[1]]\ns <- sqrt(moments[[\"heart condition\"]]$cov[1])\nz <- matrix(seq(-6, 6, 0.02))\nw <- dnorm(z, mu, s) / sum(dnorm(z, mu, s)) # heart group\nw0 <- dnorm(z) / sum(dnorm(z))             # the others\ntotal <- function(group)\n  expected.test(extract.group(odd, group), z)\ntired_part <- sum(w * (expected(\"heart condition\", z) -\n                       expected(\"no heart condition\", z)))\nmodel_gap <- sum(w * total(\"heart condition\")) -\n  sum(w0 * total(\"no heart condition\"))\ngap <- function(x) unname(diff(tapply(x, nhanes$group, mean)))\nseen_gap <- gap(nhanes$total)\nround(c(observed = seen_gap, model = model_gap,\n        tired_item = tired_part,\n        higher_level = model_gap - tired_part), 2)\ngap(nhanes$phq4) # the tired question alone",
+      "output": "    observed        model   tired_item higher_level \n        1.67         1.62         0.11         1.51 \n[1] 0.3731698"
+    },
+    "purify": {
+      "code": "odd <- multipleGroup(items, 1, group = nhanes$group,\n  itemtype = \"graded\", verbose = FALSE, SE = TRUE,\n  invariance = c(names(items)[-4], \"free_means\", \"free_var\"))\nagain <- DIF(odd, c(\"a1\", \"d1\", \"d2\", \"d3\"), scheme = \"drop\",\n  items2test = names(items)[-4], verbose = FALSE)\nround(setNames(p.adjust(again$p, \"holm\"), rownames(again)), 2)",
+      "output": "phq1 phq2 phq3 phq5 phq6 phq7 phq8 phq9 \n1.00 1.00 0.56 1.00 1.00 0.67 1.00 1.00 "
+    },
+    "scores": {
+      "code": "score <- fscores(graded, full.scores = TRUE,\n                 full.scores.SE = TRUE)\nnhanes$theta <- score[, \"F1\"]\nnhanes$se <- score[, \"SE_F1\"]\nnhanes$total <- rowSums(items)",
+      "output": ""
+    },
+    "sums": {
+      "code": "cor(nhanes$theta, nhanes$total, method = \"spearman\")\nten <- nhanes$theta[nhanes$total == 10]\nrange(ten)\ninvented <- rbind(body = c(0, 0, 3, 3, 3, 0, 0, 1, 0),\n                  mind = c(3, 3, 0, 0, 0, 3, 1, 0, 0))\npatterns <- fscores(graded, response.pattern = invented)\ncbind(total = rowSums(invented), patterns)",
+      "output": "[1] 0.9837795\n[1] 0.7740915 1.3735554\n     total        F1     SE_F1\nbody    10 0.9024772 0.3248625\nmind    10 1.3367308 0.3363693"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/irt/figures/fig-answers-1.svg": "d32871ebcb283a3759e44ed3965d26983e6f137d3d1e942127bda7331f2ccb57",
+    "content/lectures/psychological-statistics/irt/figures/fig-curves-1.svg": "9cb1c816f07043f5c2d2e1017e836968c88605541f3d18c30c75308ee800ec0c",
+    "content/lectures/psychological-statistics/irt/figures/fig-dif-1.svg": "49b84ecda6ca86fbbf3732af5b7339b9db578f51007caf14b69be0acf3f7d173",
+    "content/lectures/psychological-statistics/irt/figures/fig-info-1.svg": "36cd008bc7408bf511de4782181dde15c21f5044606ba50f34ce6e8691742fce",
+    "content/lectures/psychological-statistics/irt/figures/fig-shares-1.svg": "7cc88b060f73dec9675c6efa9627fef98bc2b3b6380f5befb23e4673d6ad8424",
+    "content/lectures/psychological-statistics/irt/index.md": "335d2004c5184338fff2a2445e97e94279de599945258ddc7b8ccfee48ac5fbf",
+    "content/lectures/psychological-statistics/irt/index.qmd": "30447199ae47d6db106d214200a39eed66ed772d8f5807d5510d9c3d90ecc764",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

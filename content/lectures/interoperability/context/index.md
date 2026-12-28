@@ -109,7 +109,7 @@ that the patient has really had.
 
 A note can be found and belong there, be **falsely found**, or be **missed**
 although it belongs. (The share of true cases that get found is called
-sensitivity, as in [Nobody Told Me](/lectures/comm-epid/measurement/).)
+sensitivity, as in [Nobody Told Me](/lectures/community-epidemiology/measurement/).)
 
 {{% lectures/walkthrough id="1" %}}
 How good is a search for the code or the words?
@@ -588,7 +588,7 @@ adding, so that a high total always means more stress. The file does not say
 whether this has been done.
 
 We clean it as in
-[You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/), leaving out ages
+[You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/), leaving out ages
 outside 18 to 60 and answers given without reading. Then we compare the
 stress total with the depression total by their **correlation**: 0 means no
 straight-line link, 1 means rising in perfect step.
@@ -619,7 +619,7 @@ had been turned already, and we turned them back.
 {{% /lectures/walkthrough %}}
 
 Stress and low mood parting ways entirely would be news.
-[The constructs chapter](/lectures/stats-in-psych/constructs/) tests this
+[The constructs chapter](/lectures/psychological-statistics/constructs/) tests this
 harder. What the file lacked was one line saying "already reversed".
 
 {{% lectures/takeaway %}}

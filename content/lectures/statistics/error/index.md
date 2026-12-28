@@ -226,7 +226,7 @@ exp(alone)^lambda
 {{% /lectures/walkthrough %}}
 
 That share, between 0 and 1, is the **reliability ratio**, the same idea as the
-[reliability of a questionnaire](/lectures/stats-in-psych/reliability/). It
+[reliability of a questionnaire](/lectures/psychological-statistics/reliability/). It
 belongs to a cuff *and* a group. Among people much alike, the same cuff does
 more harm.
 
@@ -262,7 +262,7 @@ A straight line through the deaths (0 or 1) keeps
 climb along a perfect curve. (The lowest pressures carry no lower risk than
 those just above them.) A correlation is multiplied by <span class="lc-nowrap">\(\sqrt{\lambda}\),</span> and
 by \(\sqrt{\lambda_x \lambda_y}\) if both sides are noisy, which is the classic
-correction in [Ask Again Tomorrow](/lectures/stats-in-psych/reliability/).
+correction in [Ask Again Tomorrow](/lectures/psychological-statistics/reliability/).
 
 **Noise in a measured result**, <span class="lc-nowrap">\(Y^* = Y + V\),</span> leaves
 \(\text{Cov}(Y^*, X) = \text{Cov}(Y, X)\): no bias, more scatter. This does not
@@ -543,7 +543,7 @@ ggplot(paths, aes(month, pressure, linetype = group,
 
 Older people have higher pressure and die more often. To compare pressures
 fairly, the model must hold age and sex equal, as in
-[The Smokers Looked Fine](/lectures/comm-epid/confounding/).
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
 
 At equal age and sex, each 10 mm Hg goes with 3.8% higher odds of
 death (95% confidence interval 0.5% to
@@ -622,7 +622,7 @@ beside an average loss of 0.0066, which is why we
 average 200.
 
 **A noisy confounder.** [Arrows Between Things
-Unseen](/lectures/stats-in-psych/sem/) shows the same leak with scores from a
+Unseen](/lectures/psychological-statistics/sem/) shows the same leak with scores from a
 questionnaire. Here the pressure \(X\) is exact and age is recorded as
 <span class="lc-nowrap">\(V = Z + e\).</span> Let \(\lambda_Z^*\) be the share of real differences in \(V\)
 among people with equal pressure and sex, and \(\delta_{ZX}\) the slope of age on
@@ -1122,7 +1122,7 @@ an amount this file cannot tell.
 And the patient with two readings, ten points apart? Neither is the pressure.
 Both are evidence about it. If nothing changed in between, their average is a
 better guess than either, and one high reading is
-[no diagnosis yet](/lectures/comm-epid/measurement/).
+[no diagnosis yet](/lectures/community-epidemiology/measurement/).
 
 The statistician picks up the two numbers. "Two readings of one person. Do they
 count as two?" That is the trouble with

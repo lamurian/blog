@@ -233,7 +233,7 @@ $$\mu_t = \mu_{t-1} + \eta_t$$
 Fit this up to the day of some event, then run it forward with only the watched
 series: the forecast, with its widening range, is the **counterfactual**, what
 would have been expected without the event.
-[The California That Never Was](/lectures/causal/synthetic/) does so with sales
+[The California That Never Was](/lectures/causal-inference/synthetic/) does so with sales
 of cigarettes. It holds only if the event left the watched series alone and
 their tie would have lasted.
 

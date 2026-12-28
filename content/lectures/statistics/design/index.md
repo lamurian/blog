@@ -52,7 +52,7 @@ Anything cleverer is built on the lottery. What is it for?
 second thing: it tells us exactly what else could have happened.
 
 Take a real trial from Ghana, met in
-[Randomise the Village](/lectures/comm-epid/trial/). Chance split
+[Randomise the Village](/lectures/community-epidemiology/trial/). Chance split
 32 health centres into two equal groups. One gave patients
 with high blood pressure health insurance and regular checks. The other added
 nurses trained to treat. For each centre we take one number: how far its
@@ -207,7 +207,7 @@ since no centre is seen in both groups. Leaving it out errs on the safe side.
 **Restricted lotteries.** The test must permute as the design did. As a check,
 we can shuffle only among town centres and only among countryside centres, as
 the file marks them. This is not the authors' pairing, which we cannot rebuild,
-and [the file's marks disagree with the paper](/lectures/comm-epid/trial/).
+and [the file's marks disagree with the paper](/lectures/community-epidemiology/trial/).
 
 Here the three agree closely. With 5,000 drawn lotteries the p-value itself
 wobbles by about 0.005, and adding one to the count and to the number drawn

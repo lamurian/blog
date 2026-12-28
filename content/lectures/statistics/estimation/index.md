@@ -143,7 +143,7 @@ round(strings * centre[c("mean", "median")]) # seconds
 {{% /lectures/walkthrough %}}
 
 Only the mean gives the total back when multiplied by the count, which is also
-why [a budget is paid in means](/lectures/health-econ/trial/#the-budget-is-paid-in-means).
+why [a budget is paid in means](/lectures/health-economics/trial/#the-budget-is-paid-in-means).
 The volunteer asks about the middle answer, and there the median serves.
 
 Three words keep this straight. The **estimand** is what you want to know, such
@@ -371,7 +371,7 @@ Over 2,000 random picks of 10 answers, the score falls from
 23%. The gain is for the
 group: the shrunk value is nearer for 56 people in
 100, not for all. Mixed models pull the same way, as in
-[two reviews do not make a ranking](/lectures/stats-in-psych/mixed/#two-reviews-do-not-make-a-ranking).
+[two reviews do not make a ranking](/lectures/psychological-statistics/mixed/#two-reviews-do-not-make-a-ranking).
 
 {{% lectures/code %}}
 
@@ -915,7 +915,7 @@ seconds, which suggests that somebody set limits before it reached us. Its
 description does not say.
 
 These answers return in
-[Words are a sample too](/lectures/stats-in-psych/glmer/#words-are-a-sample-too),
+[Words are a sample too](/lectures/psychological-statistics/glmer/#words-are-a-sample-too),
 and skewed groups are compared in
 [When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
 

@@ -1,0 +1,146 @@
+{
+  "chunks": {
+    "adjust": {
+      "code": "adults <- subset(meps, age >= 18 & age <= 64 & !is.na(health))\nplain <- lm(any ~ cover, data = adults, weights = weight)\nheld <- lm(any ~ cover + age + sex + factor(health) +\n             factor(poverty), data = adults, weights = weight)\ngap <- 100 * c(plain = coef(plain)[[\"coveruninsured\"]],\n               held = coef(held)[[\"coveruninsured\"]])\nround(gap)",
+      "output": "plain  held \n  -40   -36 "
+    },
+    "arc": {
+      "code": "arc <- function(q1, q2, p1, p2) {\n  quantity <- (q2 - q1) / ((q1 + q2) / 2)\n  price <- (p2 - p1) / ((p1 + p2) / 2)\n  quantity / price\n}\nround(c(up = arc(33, 20, 2, 4), down = arc(20, 33, 4, 2)), 2)",
+      "output": "   up  down \n-0.74 -0.74 "
+    },
+    "compare": {
+      "code": "meps$cover <- ifelse(meps$insurance == \"none\",\n                     \"uninsured\", \"insured\")\nuse <- function(d) c(\n  people = nrow(d),\n  any_pct = 100 * weighted.mean(d$any, d$weight),\n  mean_usd = weighted.mean(d$spending, d$weight),\n  family_pct = 100 * sum(d$paid * d$weight) /\n    sum(d$spending * d$weight))\nused <- sapply(split(meps, meps$cover), use)\nround(used)",
+      "output": "           insured uninsured\npeople       20277      1470\nany_pct         88        45\nmean_usd      7127      1508\nfamily_pct      13        35"
+    },
+    "demand": {
+      "code": "demand <- data.frame(fee = 0:6,  # invented, like the clinic\n  patients = c(50, 41, 33, 26, 20, 15, 11))\ndemand$income <- demand$fee * demand$patients\ndemand",
+      "output": "  fee patients income\n1   0       50      0\n2   1       41     41\n3   2       33     66\n4   3       26     78\n5   4       20     80\n6   5       15     75\n7   6       11     66"
+    },
+    "differ": {
+      "code": "pct <- function(x, w) 100 * weighted.mean(x, w, na.rm = TRUE)\nwho <- function(d) c(\n  aged_65_plus = pct(d$age >= 65, d$weight),\n  fair_or_poor = pct(d$health >= 4, d$weight),\n  heart_disease = pct(d$heart == 1, d$weight),\n  poor_or_near = pct(d$poverty <= 2, d$weight))\nkinds <- sapply(split(meps, meps$insurance), who)\nround(kinds)",
+      "output": "              none private public\naged_65_plus     1      12     34\nfair_or_poor     9       7     17\nheart_disease    1       3     10\npoor_or_near    23       6     36"
+    },
+    "fee": {
+      "code": "e <- c(-0.04, -0.2, -0.6) # the range in the re-analysis\nstay <- places * (1 + e) / (1 - e)\ndata.frame(elasticity = e, patients = round(stay, 1),\n           income = round(fee * stay),\n           short = round(week_cost - fee * stay))",
+      "output": "  elasticity patients income short\n1      -0.04     46.2    185    15\n2      -0.20     33.3    133    67\n3      -0.60     12.5     50   150"
+    },
+    "fig-age": {
+      "alt": "Two lines across five age groups. The insured line runs from about 78 to 97 percent, the uninsured line from about 34 to 72 percent. Both rise from young adulthood to old age, and the insured are far higher in every group.",
+      "caption": "More of the insured had spending on care at every age (US, 2022, MEPS; unknown ages left out). Only 26 uninsured people were 65 or older.",
+      "code": "meps$years <- cut(meps$age, c(-1, 17, 34, 49, 64, 120),\n  labels = c(\"0-17\", \"18-34\", \"35-49\", \"50-64\", \"65+\"))\nages <- aggregate(cbind(users = any * weight, weight) ~\n                    years + cover, data = meps, sum)\nages$share <- 100 * ages$users / ages$weight\nggplot(ages, aes(years, share, colour = cover, shape = cover,\n                 linetype = cover, group = cover)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  expand_limits(y = c(0, 100)) +\n  labs(x = \"Age (years)\", y = \"With any spending (%)\",\n       colour = NULL, shape = NULL, linetype = NULL)",
+      "figure": "figures/fig-age-1.svg",
+      "output": ""
+    },
+    "fig-demand": {
+      "alt": "A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it.",
+      "caption": "An invented demand curve: no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).",
+      "code": "library(ggplot2)\neven <- data.frame(patients = 25:50)\neven$fee <- week_cost / even$patients\nggplot(demand, aes(patients, fee)) +\n  annotate(\"rect\", xmin = 0, xmax = 20, ymin = 0, ymax = 4,\n           fill = \"#0f7981\", alpha = 0.15) +\n  geom_path(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  geom_line(data = even, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 1) +\n  annotate(\"text\", x = 10, y = 2, label = \"income\\nUS$ 80\") +\n  annotate(\"text\", x = 31, y = 7, hjust = 0,\n           label = \"income of US$ 200\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 31, y = 1.4, label = \"demand\",\n           colour = \"#0f7981\") +\n  scale_y_continuous(breaks = 0:8) +\n  labs(x = \"Patients who come\",\n       y = \"Fee per session (US$, 2022)\")",
+      "figure": "figures/fig-demand-1.svg",
+      "output": ""
+    },
+    "fig-rand": {
+      "alt": "Two panels of points with horizontal intervals, one row for each of five plans with cost sharing. All points lie to the left of the zero line of free care. The share with any care is lower by 5 to 17 points, spending by about 380 to 850 dollars. The 95 percent plan is furthest left in both. The spending intervals are wide, and that of the 50 percent plan just crosses zero.",
+      "caption": "Every plan that made families pay used less care than free care (RAND; US$ of 2011). Lines are 95% confidence intervals.",
+      "code": "two <- c(\"Any spending\\n(people in 100)\",\n         \"Spent a year\\n(US$, 2011)\")\nside <- function(i, diff, se) data.frame(plan = rand$plan,\n  diff = diff, se = se, what = factor(two[i], two))\nboth <- rbind(side(1, rand$any_diff, rand$any_se),\n              side(2, rand$usd_diff, rand$usd_se))\nggplot(subset(both, plan != \"Free care\"), aes(diff, plan)) +\n  geom_vline(xintercept = 0, linetype = \"42\") +\n  geom_pointrange(aes(xmin = diff - 1.96 * se,\n                      xmax = diff + 1.96 * se),\n                  colour = \"#0f7981\") +\n  facet_wrap(~what, scales = \"free_x\") +\n  scale_x_continuous(n.breaks = 3) +\n  scale_y_discrete(limits = rev, labels = function(x) {\n    sub(\"Individual deductible\", \"95% outside\\nhospital\", x)\n  }) +\n  labs(x = \"Difference from free care (dashed)\", y = NULL)",
+      "figure": "figures/fig-rand-1.svg",
+      "output": ""
+    },
+    "meps": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\")\nmeps$weight <- as.numeric(meps$weight) # room for big sums\nmeps$any <- meps$spending > 0\nnrow(meps)\nround(100 * weighted.mean(!meps$any, meps$weight), 1)",
+      "output": "[1] 21747\n[1] 15.2"
+    },
+    "naive": {
+      "code": "units <- read.csv(\"../../data/unit-costs.csv\")\nfee <- units$usd[units$item == \"session\"] # invented, 2022 US$\nplaces <- 50\nweek_cost <- places * fee    # paid whoever turns up\nweek_income <- places * fee  # everybody pays the fee\nc(cost = week_cost, income = week_income)",
+      "output": "  cost income \n   200    200 "
+    },
+    "percent": {
+      "code": "up <- ((20 - 33) / 33) / ((4 - 2) / 2)\ndown <- ((33 - 20) / 20) / ((2 - 4) / 4)\nround(c(up = up, down = down), 2)",
+      "output": "   up  down \n-0.39 -1.30 "
+    },
+    "rand": {
+      "code": "plans <- c(\"Free care\", \"25% share\", \"Mixed\", \"50% share\",\n           \"Individual deductible\", \"95% share\")\nrand <- data.frame(\n  plan = factor(plans, plans),\n  families = c(626, 224, 172, 130, 451, 382),\n  any_diff = c(0, -7.9, -5.3, -10.0, -12.4, -17.0), # points\n  any_se = c(NA, 1.5, 1.5, 1.9, 1.2, 1.5),\n  usd_diff = c(0, -648, -377, -535, -473, -845), # 2011 US$\n  usd_se = c(NA, 152, 178, 283, 121, 119),\n  gone_pct = c(12, 26, 26, 21, 28, 37)) # refused or left\nrand$any_pct <- 93.1 + rand$any_diff  # 93.1: free care\nrand$usd <- 2170 + rand$usd_diff      # 2170: free care\nrand[c(\"plan\", \"families\", \"any_pct\", \"usd\")]",
+      "output": "                   plan families any_pct  usd\n1             Free care      626    93.1 2170\n2             25% share      224    85.2 1522\n3                 Mixed      172    87.8 1793\n4             50% share      130    83.1 1635\n5 Individual deductible      451    80.7 1697\n6             95% share      382    76.1 1325"
+    },
+    "rand-arc": {
+      "code": "round(c(to_95 = arc(2170, 2170 - 845, 0, 0.95),\n        to_25 = arc(2170, 2170 - 648, 0, 0.25)), 3)",
+      "output": " to_95  to_25 \n-0.242 -0.176 "
+    },
+    "rounding": {
+      "code": "ends <- expand.grid(free = c(2169.5, 2170.5),\n                    less = c(844.5, 845.5))\nround(range(with(ends, arc(free, free - less, 0, 0.95))), 4)",
+      "output": "[1] -0.2420 -0.2415"
+    },
+    "zero": {
+      "code": "((20 - 50) / 50) / ((4 - 0) / 0) # ordinary percentages\nround(c(fee_4 = arc(50, 20, 0, 4),\n        fee_400 = arc(50, 20, 0, 400)), 2)",
+      "output": "[1] 0\n  fee_4 fee_400 \n  -0.43   -0.43 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/demand/figures/fig-age-1.svg": "c6ce48f90a081be2e7bc6e4d21ded13418585df0e0f3ee37517f00520eb92bc4",
+    "content/lectures/health-economics/demand/figures/fig-demand-1.svg": "2151e2d03213f6f867ec11845e2ed65e284f95ec1a020dca0b5c8e86b5ddc1b2",
+    "content/lectures/health-economics/demand/figures/fig-rand-1.svg": "38f6b6eca750e130badd0af3e2039799a8270ce33832b3c90023fc1158b57a98",
+    "content/lectures/health-economics/demand/index.md": "5419d23e7526d3e632d4e16ff21c4a7b02dbf77b92313a686919f0619c9ad211",
+    "content/lectures/health-economics/demand/index.qmd": "7bd8efc5c516fcfa7b6c9ca31e9af025c4d9643ecf5c235495072765bb7545f9",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

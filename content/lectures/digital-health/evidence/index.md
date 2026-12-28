@@ -324,8 +324,8 @@ antidepressant use and duration of the episode added, the difference was
 (−0.6 to 6.6)."
 
 Two other chapters use these patients over all the months at once, with a
-[mixed model](/lectures/stats-in-psych/mixed/), and find the same thing: the
-verdict hangs on [what is allowed for](/lectures/stats-in-psych/replication/).
+[mixed model](/lectures/psychological-statistics/mixed/), and find the same thing: the
+verdict hangs on [what is allowed for](/lectures/psychological-statistics/replication/).
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -570,9 +570,9 @@ Each "no" makes the questions below it pointless. Our wording.
 {{% /lectures/table %}}
 
 For the third, comparing before and after has
-[traps of its own](/lectures/comm-epid/evaluation/), and a
-[lottery](/lectures/comm-epid/trial/) does better. Then ask
-[whether it would happen again](/lectures/stats-in-psych/replication/).
+[traps of its own](/lectures/community-epidemiology/evaluation/), and a
+[lottery](/lectures/community-epidemiology/trial/) does better. Then ask
+[whether it would happen again](/lectures/psychological-statistics/replication/).
 
 Apps add a problem. The tablet in a drug trial is the tablet in the shop. An app
 may have been rebuilt several times before its trial is published. So write down

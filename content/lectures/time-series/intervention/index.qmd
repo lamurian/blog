@@ -101,10 +101,10 @@ points fall below it. Nobody can see how tall a healthy child would be today,
 but the old line is a fair guess.
 
 What would have happened without the law is the
-[**counterfactual**](/lectures/causal/question/): the world that did not
+[**counterfactual**](/lectures/causal-inference/question/): the world that did not
 happen. Other chapters borrow it from places that changed nothing, by
-[subtracting their change](/lectures/causal/differences/) or by
-[mixing them into a stand-in](/lectures/causal/synthetic/). We have one country,
+[subtracting their change](/lectures/causal-inference/differences/) or by
+[mixing them into a stand-in](/lectures/causal-inference/synthetic/). We have one country,
 so we borrow it from the past.
 
 We take the kind of model met in
@@ -697,7 +697,7 @@ The data also count van drivers who died. They are a poor control, because the
 rules applied to vans too, except for example on local delivery rounds.
 
 Another common way, **segmented regression**, fits straight lines before and
-after. [Before and After the Rule](/lectures/comm-epid/evaluation/) works it
+after. [Before and After the Rule](/lectures/community-epidemiology/evaluation/) works it
 through.
 :::
 

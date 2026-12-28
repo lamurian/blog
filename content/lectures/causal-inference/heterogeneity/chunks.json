@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "age": {
+      "code": "old <- spared(works, works$x$age >= 65)\nyoung <- spared(works, works$x$age < 65)\nround(rbind(old, young), 3)\nround(c(old = old[[\"tablet\"]] / old[[\"dummy\"]],\n        young = young[[\"tablet\"]] / young[[\"dummy\"]]), 2)\nz <- (old[[\"est\"]] - young[[\"est\"]]) /\n  sqrt(old[[\"se\"]]^2 + young[[\"se\"]]^2)\n2 * pnorm(-abs(z))",
+      "output": "        est    se dummy tablet\nold   0.086 0.017 0.297  0.211\nyoung 0.033 0.011 0.123  0.090\n  old young \n 0.71  0.73 \n[1] 0.008001563"
+    },
+    "check": {
+      "code": "set.seed(2)\nlearn <- sample(rep(c(TRUE, FALSE), 3000))\nmodel <- glm(works$event ~ ., binomial, works$x, subset = learn)\nguess <- predict(model, works$x, type = \"response\")\ntop <- !learn & guess > median(guess[!learn])\nbottom <- !learn & !top\nabove <- spared(works, top)\nbelow <- spared(works, bottom)\ndiff_half <- above[[\"est\"]] - below[[\"est\"]]\nse_half <- sqrt(above[[\"se\"]]^2 + below[[\"se\"]]^2)\nround(rbind(above, below), 3)\nround(c(diff_half, se_half), 3)",
+      "output": "        est    se dummy tablet\nabove 0.096 0.022 0.308  0.212\nbelow 0.024 0.014 0.092  0.068\n[1] 0.072 0.027"
+    },
+    "data": {
+      "code": "library(ggplot2)\nghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nghana$fall <- ghana$sbp_0 - ghana$sbp_12  # mm Hg, over a year\ndone <- ghana[!is.na(ghana$fall), ]\n# which of the 32 centres had nurses\nnurse <- as.vector(tapply(done$arm == \"nurses\", done$centre, any))\n# one average for each centre, of the patients in `rows`\nby_centre <- function(rows) {\n  out <- rep(NA_real_, 32)\n  m <- tapply(done$fall[rows], done$centre[rows], mean)\n  out[as.integer(names(m))] <- m\n  out\n}\n# nurse centres minus the others, with Welch's t test\ncompare <- function(x, z = nurse) {\n  a <- x[z & !is.na(x)]\n  b <- x[!z & !is.na(x)]\n  va <- var(a) / length(a)\n  vb <- var(b) / length(b)\n  df <- (va + vb)^2 /\n    (va^2 / (length(a) - 1) + vb^2 / (length(b) - 1))\n  est <- mean(a) - mean(b)\n  se <- sqrt(va + vb)\n  half <- qt(0.975, df) * se\n  c(est = est, se = se, low = est - half, high = est + half,\n    p = 2 * pt(-abs(est / se), df))\n}\nwhole <- compare(by_centre(seq_len(nrow(done))))\nround(whole, 2)",
+      "output": "  est    se   low  high     p \n 2.87  1.90 -1.03  6.77  0.14 "
+    },
+    "fig-check": {
+      "alt": "A histogram of 200 differences in mm Hg between the top and bottom half of the ranking, spread on both sides of zero, mostly from -10 to 6, centred near -1. A dashed line far to the right, at 10, marks what the forests promised.",
+      "caption": "The real trial, halved 200 ways: extra gain of the top half over the bottom half, in fresh centres.",
+      "code": "promised <- median(halves[\"promised\", ])\nfound <- data.frame(gap = halves[\"found\", ])\nggplot(found, aes(gap)) +\n  geom_histogram(binwidth = 2, boundary = 0, fill = teal,\n                 colour = \"white\") +\n  geom_vline(xintercept = 0, linewidth = 0.8) +\n  geom_vline(xintercept = promised, linetype = \"dashed\",\n             colour = brown, linewidth = 1) +\n  annotate(\"text\", x = promised + 0.6, y = 30, hjust = 0,\n           label = \"promised\", colour = brown) +\n  scale_x_continuous(limits = c(-18, 18),\n                     breaks = seq(-15, 15, 5)) +\n  labs(x = \"Extra gain of the top half (mm Hg)\",\n       y = \"Halvings\")",
+      "figure": "figures/fig-check-1.svg",
+      "output": ""
+    },
+    "fig-learners": {
+      "alt": "Two histograms of predicted benefit per 100, one above the other, both centred near zero. With two forests the bars reach from about -29 to 27. With one forest they are narrower, from about -8 to 11. The truth is a single line at zero.",
+      "caption": "SIMULATED: a tablet that does nothing. Zero is the truth for everybody.",
+      "code": "recipes <- c(\"One forest\", \"Two forests\")\ntold <- data.frame(\n  recipe = rep(recipes, each = 6000),\n  benefit = 100 * c(idle_one, idle_two))\nggplot(told, aes(benefit)) +\n  geom_histogram(binwidth = 2, boundary = 0, fill = teal,\n                 colour = \"white\") +\n  geom_vline(xintercept = 0, colour = brown, linewidth = 1) +\n  facet_wrap(~recipe, ncol = 1) +\n  labs(x = \"Predicted to be spared, per 100\", y = \"People\")",
+      "figure": "figures/fig-learners-1.svg",
+      "output": ""
+    },
+    "fig-risk": {
+      "alt": "Events spared per 100 people in four parts of the simulated trial, from lowest to highest risk, with intervals: 1.4, 2.1, 6.0 and 12.4. The true values, marked with crosses, are 1.8, 3.7, 6.3 and 11.7.",
+      "caption": "SIMULATED trial in four equal parts by forecast risk. Higher risk, more events spared.",
+      "code": "kinds <- c(\"Trial\", \"Truth\")\nq <- data.frame(\n  quarter = factor(1:4, labels = c(\"Lowest\\nrisk\", \"Second\",\n                                   \"Third\", \"Highest\\nrisk\")),\n  quarters)\nggplot(q, aes(quarter, 100 * est)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_errorbar(aes(ymin = 100 * (est - 1.96 * se),\n                    ymax = 100 * (est + 1.96 * se)),\n                width = 0.2, colour = teal, linewidth = 0.8) +\n  geom_point(aes(shape = kinds[1]), size = 3, colour = teal) +\n  geom_point(aes(y = 100 * truth, shape = kinds[2]), size = 3.5,\n             colour = brown,\n             position = position_nudge(x = 0.2)) +\n  scale_shape_manual(values = c(Trial = 16, Truth = 4)) +\n  labs(x = NULL, y = \"Spared per 100\", shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-risk-1.svg",
+      "output": ""
+    },
+    "fig-subgroups": {
+      "alt": "Fifteen estimates with intervals, for everybody and for both sides of seven traits. Everybody: 2.9 mm Hg. Most intervals cross zero and overlap widely. Women stand out, 6.3 with an interval from 1.3 to 11.2, while men are at -0.9, from -7.9 to 6.1.",
+      "caption": "The real trial in Ghana: the extra fall in pressure with nurses, inside 14 groups, one trait at a time. Lines are 95% confidence intervals.",
+      "code": "forest <- data.frame(\n  group = c(\"Everybody\", groups),\n  trait = factor(c(0, rep(1:7, each = 2))),\n  rbind(whole, each))\nforest$group <- factor(forest$group, rev(forest$group))\nggplot(forest, aes(est, group)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.3,\n                linewidth = 0.7, colour = teal,\n                orientation = \"y\") +\n  geom_point(aes(shape = trait == 0), size = 2.6) +\n  scale_shape_manual(values = c(16, 18)) +\n  facet_grid(trait ~ ., scales = \"free_y\", space = \"free_y\") +\n  labs(x = \"Extra fall with nurses (mm Hg)\", y = NULL) +\n  theme(legend.position = \"none\",\n        strip.text = element_blank(),\n        panel.spacing = unit(4, \"pt\"))",
+      "figure": "figures/fig-subgroups-1.svg",
+      "output": ""
+    },
+    "ghana-check": {
+      "code": "X <- done[c(\"age\", \"sex\", \"literate\", \"sbp_0\", \"dbp_0\",\n            \"urban\", \"doctors\", \"nurses\")]\nX$sex <- as.numeric(X$sex == \"female\")\nfull <- complete.cases(X)\nhalf_check <- function() {\n  half <- c(sample(which(nurse), 8), sample(which(!nurse), 8))\n  old <- full & done$centre %in% half\n  new <- full & !done$centre %in% half\n  fit <- function(rows) {\n    randomForest(X[rows, ], done$fall[rows], ntree = 200,\n                 nodesize = 20, mtry = 3)\n  }\n  a <- fit(old & done$arm == \"nurses\")\n  b <- fit(old & done$arm == \"insurance\")\n  benefit <- rep(NA, nrow(done))\n  benefit[full] <- predict(a, X[full, ]) - predict(b, X[full, ])\n  top <- which(new & benefit > median(benefit[new]))\n  low <- setdiff(which(new), top)\n  c(promised = mean(benefit[top]) - mean(benefit[low]),\n    found = compare(by_centre(top))[[\"est\"]] -\n      compare(by_centre(low))[[\"est\"]])\n}\nset.seed(4)\nhalves <- replicate(200, half_check())\nspread <- quantile(halves[\"found\", ], c(0.025, 0.5, 0.975))\nround(c(promised = median(halves[\"promised\", ]), spread), 1)",
+      "output": "promised     2.5%      50%    97.5% \n    10.4    -10.4     -0.9      5.8 "
+    },
+    "ghana-risk": {
+      "code": "blind <- lm(sbp_12 ~ age + sex + literate + sbp_0 + dbp_0 +\n              urban + doctors + nurses, done)\nahead <- predict(blind, done)\nhigher <- by_centre(which(ahead > median(ahead, na.rm = TRUE)))\nlower <- by_centre(which(ahead <= median(ahead, na.rm = TRUE)))\nby_forecast <- rbind(higher = compare(higher),\n                     lower = compare(lower),\n                     difference = compare(higher - lower))\nround(by_forecast, 2)",
+      "output": "             est   se   low high    p\nhigher      1.75 2.69 -3.74 7.25 0.52\nlower       3.76 2.34 -1.06 8.58 0.12\ndifference -2.01 3.15 -8.44 4.42 0.53"
+    },
+    "learners": {
+      "code": "library(randomForest)\ngrow <- function(x, y) { # a forest that averages 0s and 1s\n  suppressWarnings(randomForest(x, y, ntree = 200,\n                                nodesize = 100, mtry = 2))\n}\n# predicted benefit: risk on dummy minus risk on tablet\ntwo_forests <- function(s, old) {\n  d <- old & s$tablet == 0\n  t <- old & s$tablet == 1\n  predict(grow(s$x[d, ], s$event[d]), s$x) -\n    predict(grow(s$x[t, ], s$event[t]), s$x)\n}\none_forest <- function(s, old) {\n  f <- grow(cbind(s$x, tablet = s$tablet)[old, ], s$event[old])\n  predict(f, cbind(s$x, tablet = 0)) -\n    predict(f, cbind(s$x, tablet = 1))\n}\neveryone <- rep(TRUE, 6000)\nset.seed(1)\nidle_two <- two_forests(idle, everyone)\nidle_one <- one_forest(idle, everyone)\nshare <- function(b) c(spared_over_5 = mean(b > 0.05),\n                       harmed_over_5 = mean(b < -0.05))\nround(rbind(two = share(idle_two), one = share(idle_one)), 3)",
+      "output": "    spared_over_5 harmed_over_5\ntwo         0.183         0.138\none         0.060         0.012"
+    },
+    "rank": {
+      "code": "# benefit from a risk forecast and one ratio for everybody\nby_risk <- function(s, old) {\n  m <- glm(s$event ~ ., binomial, s$x, subset = old)\n  r <- predict(m, s$x, type = \"response\")\n  k <- mean(s$event[old & s$tablet == 1]) /\n    mean(s$event[old & s$tablet == 0])\n  r * 2 / (1 + k) * (1 - k)\n}\n# promised in one half, found in the other, and the truth\nexam <- function(b, new) {\n  top <- new & b > median(b[new])\n  low <- new & !top\n  c(promised = mean(b[top]) - mean(b[low]),\n    found = spared(works, top)[[\"est\"]] -\n      spared(works, low)[[\"est\"]],\n    truth = mean(works$benefit[top]) -\n      mean(works$benefit[low]))\n}\nrecipes <- list(by_risk, two_forests, one_forest)\nset.seed(3)\nexams <- replicate(20, {\n  learn <- sample(rep(c(TRUE, FALSE), 3000))\n  sapply(recipes, function(f) exam(f(works, learn), !learn))\n})\nmeans <- apply(exams, 1:2, mean)\ncolnames(means) <- c(\"risk\", \"two\", \"one\")\nround(means, 3)",
+      "output": "          risk   two   one\npromised 0.057 0.100 0.052\nfound    0.078 0.035 0.039\ntruth    0.063 0.037 0.041"
+    },
+    "redraw": {
+      "code": "# the test of the difference, for any trait\ndiffer <- function(m, z = nurse) {\n  if (sum(!is.na(m[, 1] + m[, 2])) > 16) {\n    compare(m[, 1] - m[, 2], z) # both kinds inside a centre\n  } else {                      # a centre is of one kind\n    a <- compare(m[, 1], z)\n    b <- compare(m[, 2], z)\n    est <- a[[\"est\"]] - b[[\"est\"]]\n    se <- sqrt(a[[\"se\"]]^2 + b[[\"se\"]]^2)\n    c(est = est, se = se, p = 2 * pnorm(-abs(est / se)))\n  }\n}\ngain <- whole[[\"est\"]]\nredraw <- function() {\n  z <- sample(nurse) # draw the lots again\n  p <- sapply(two, function(m) {\n    m <- m - gain * nurse + gain * z # same gain for everybody\n    c(compare(m[, 1], z)[[\"p\"]], compare(m[, 2], z)[[\"p\"]],\n      differ(m, z)[[\"p\"]])\n  })\n  c(one_only = any(xor(p[1, ] < 0.05, p[2, ] < 0.05)),\n    test = any(p[3, ] < 0.05),\n    like_sex = any(p[3, ] <= inter[[\"p\"]]))\n}\nset.seed(13)\nlots <- rowMeans(replicate(4000, redraw()))\nround(lots, 3)",
+      "output": "one_only     test like_sex \n   0.642    0.326    0.422 "
+    },
+    "risk": {
+      "code": "# one forecast of risk from all traits, blind to the arm\nscore <- glm(works$event ~ ., binomial, works$x)\nr <- fitted(score)\nquarter <- cut(r, quantile(r, 0:4 / 4), include.lowest = TRUE,\n               labels = FALSE)\nquarters <- t(sapply(1:4, function(k) {\n  c(spared(works, quarter == k),\n    truth = mean(works$benefit[quarter == k]))\n}))\nround(quarters, 3)",
+      "output": "       est    se dummy tablet truth\n[1,] 0.014 0.012 0.061  0.047 0.018\n[2,] 0.021 0.016 0.121  0.099 0.037\n[3,] 0.060 0.020 0.219  0.159 0.063\n[4,] 0.124 0.024 0.395  0.271 0.117"
+    },
+    "robust": {
+      "code": "# standard errors that allow for alike patients of a centre\nrobust <- function(fit, cluster) {\n  X <- model.matrix(fit)\n  bread <- solve(crossprod(X))\n  meat <- crossprod(rowsum(X * residuals(fit), cluster))\n  G <- length(unique(cluster))\n  small <- G / (G - 1) * (nrow(X) - 1) / (nrow(X) - ncol(X))\n  sqrt(diag(small * bread %*% meat %*% bread))\n}\nterm <- function(fit) {\n  est <- coef(fit)[[\"care:woman\"]]\n  se <- robust(fit, done$centre)[[\"care:woman\"]]\n  c(est = est, se = se, p = 2 * pt(-abs(est / se), 30))\n}\ndone$care <- as.numeric(done$arm == \"nurses\")\ndone$woman <- as.numeric(done$sex == \"female\")\nplain <- term(lm(fall ~ care * woman, done))\n# last pressure, adjusted for the first: lower is better\nadjusted <- term(lm(sbp_12 ~ sbp_0 + care * woman, done))\nround(rbind(plain, adjusted), 3)",
+      "output": "            est    se     p\nplain     7.612 3.457 0.036\nadjusted -6.089 3.231 0.069"
+    },
+    "scale": {
+      "code": "ratio <- 0.75                     # a quarter off, invented\nwithout <- c(low = 4, high = 20)  # strokes in 100, five years\ntreated <- ratio * without\nfewer <- without - treated\nrbind(without, treated, fewer, to_treat = 100 / fewer)",
+      "output": "         low high\nwithout    4   20\ntreated    3   15\nfewer      1    5\nto_treat 100   20"
+    },
+    "scores": {
+      "code": "set.seed(1)\nguesses <- list(\n  two = two_forests(works, everyone),\n  one = one_forest(works, everyone),\n  # risk forecast times one ratio for all\n  risk = local({\n    k <- mean(works$event[works$tablet == 1]) /\n      mean(works$event[works$tablet == 0])\n    r * 2 / (1 + k) * (1 - k) # risk on dummy, times what goes\n  }))\nquality <- sapply(guesses, function(b) {\n  c(correlation = cor(b, works$benefit),\n    typical_error = sqrt(mean((b - works$benefit)^2)),\n    share_harmed = mean(b < 0))\n})\nround(quality, 3)",
+      "output": "                two   one  risk\ncorrelation   0.624 0.723 0.999\ntypical_error 0.048 0.034 0.003\nshare_harmed  0.158 0.094 0.000"
+    },
+    "sexes": {
+      "code": "women <- by_centre(which(done$sex == \"female\"))\nmen <- by_centre(which(done$sex == \"male\"))\ngap <- women - men  # inside each centre\nround(c(nurses = mean(gap[nurse], na.rm = TRUE),\n        insurance = mean(gap[!nurse], na.rm = TRUE)), 2)\ninter <- compare(gap)\nround(inter, 3)",
+      "output": "   nurses insurance \n     9.96      2.32 \n   est     se    low   high      p \n 7.647  4.050 -0.645 15.939  0.069 "
+    },
+    "subgroups": {
+      "code": "# seven traits, each splitting the patients in two\nyes <- list(\n  done$sex == \"female\", done$age >= 60, done$literate == 1,\n  done$sbp_0 >= 150, done$dbp_0 >= 90, done$urban == 1,\n  done$doctors > 0)\ngroups <- c(\n  \"Women\", \"Men\", \"60 or older\", \"Under 60\",\n  \"Can read\", \"Cannot read\", \"Pressure 150 or more\",\n  \"Pressure under 150\", \"Lower number 90 or more\",\n  \"Lower number under 90\", \"Town centre\", \"Country centre\",\n  \"Centre with a doctor\", \"Centre without\")\n# for each trait, two centre averages a centre\ntwo <- lapply(yes, function(s) {\n  cbind(by_centre(which(s)), by_centre(which(!s)))\n})\neach <- do.call(rbind, lapply(two, function(m) {\n  rbind(compare(m[, 1]), compare(m[, 2]))\n}))\nround(data.frame(each, row.names = groups), 2)",
+      "output": "                          est   se   low  high    p\nWomen                    6.26 2.40  1.35 11.18 0.01\nMen                     -0.92 3.42 -7.92  6.09 0.79\n60 or older              2.60 3.28 -4.18  9.37 0.44\nUnder 60                 2.42 1.93 -1.52  6.36 0.22\nCan read                 1.56 3.18 -4.97  8.08 0.63\nCannot read              3.13 2.51 -2.05  8.31 0.23\nPressure 150 or more     0.99 2.51 -4.17  6.14 0.70\nPressure under 150       4.94 2.67 -0.56 10.44 0.08\nLower number 90 or more  3.27 2.15 -1.15  7.69 0.14\nLower number under 90    3.71 3.00 -2.46  9.87 0.23\nTown centre              1.35 3.05 -5.55  8.25 0.67\nCountry centre           4.52 2.94 -2.20 11.23 0.16\nCentre with a doctor     3.84 2.34 -1.15  8.83 0.12\nCentre without           1.62 3.24 -5.70  8.94 0.63"
+    },
+    "tree": {
+      "code": "# the best yes-or-no question for the people in `rows`\nsplit_once <- function(x, d, rows, small = 300) {\n  best <- list(gain = 0)\n  for (v in names(x)) {\n    cuts <- unique(quantile(x[rows, v], 1:19 / 20, type = 1))\n    for (cut in cuts) {\n      low <- rows & x[[v]] <= cut\n      high <- rows & x[[v]] > cut\n      n1 <- sum(low)\n      n2 <- sum(high)\n      if (min(n1, n2) < small) next # groups of 300 or more\n      gain <- n1 * n2 / (n1 + n2) *\n        (mean(d[low]) - mean(d[high]))^2\n      if (gain > best$gain) {\n        best <- list(gain = gain, v = v, cut = cut)\n      }\n    }\n  }\n  best\n}\n# two questions deep, so up to four groups\ngrow_tree <- function(s, half) {\n  m <- predict(glm(s$event ~ ., binomial, s$x, subset = half),\n               s$x, type = \"response\")\n  d <- 2 * (s$event - m) * (1 - 2 * s$tablet) # each one's score\n  first <- split_once(s$x, d, half)\n  side <- s$x[[first$v]] > first$cut\n  group <- paste(side)\n  for (k in c(FALSE, TRUE)) {\n    q <- split_once(s$x, d, half & side == k)\n    if (q$gain > 0) {\n      group[side == k] <- paste(k, s$x[[q$v]] > q$cut)[side == k]\n    }\n  }\n  group\n}\n# the group that looks best in one half, read in both\nhonest <- function(s) {\n  half <- sample(rep(c(TRUE, FALSE), 3000))\n  group <- grow_tree(s, half)\n  g <- unique(group)\n  seen <- sapply(g, function(k) {\n    spared(s, half & group == k)[[\"est\"]]\n  })\n  pick <- group == g[which.max(seen)]\n  c(same = max(seen), other = spared(s, !half & pick)[[\"est\"]],\n    truth = mean(s$benefit[pick]))\n}\nset.seed(7)\ntrees_idle <- rowMeans(replicate(100, honest(idle)))\ntrees_works <- rowMeans(replicate(100, honest(works)))\nround(rbind(trees_idle, trees_works), 3)",
+      "output": "             same other truth\ntrees_idle  0.066 0.005 0.000\ntrees_works 0.166 0.100 0.107"
+    },
+    "world": {
+      "code": "# SIMULATED: a trial of a tablet, 6,000 invented people\ntrial <- function(ratio, n = 6000) {\n  x <- data.frame(\n    age = round(runif(n, 45, 80)),\n    pressure = round(rnorm(n, 155, 15)),\n    smoker = rbinom(n, 1, 0.25),\n    diabetes = rbinom(n, 1, 0.2),\n    woman = rbinom(n, 1, 0.5))\n  # five-year risk of heart attack or stroke without tablet\n  risk <- with(x, plogis(-2 + 0.07 * (age - 62) +\n    0.025 * (pressure - 155) + 0.7 * smoker + 0.8 * diabetes))\n  tablet <- rbinom(n, 1, 0.5) # the coin\n  event <- rbinom(n, 1, risk * ifelse(tablet == 1, ratio, 1))\n  list(x = x, tablet = tablet, event = event, risk = risk,\n       benefit = (1 - ratio) * risk)\n}\nset.seed(130)\nworks <- trial(ratio = 0.7) # takes 30% off every risk\nset.seed(131)\nidle <- trial(ratio = 1)    # does nothing for anybody\n\n# events avoided per person among those in `rows`\nspared <- function(s, rows = TRUE) {\n  y <- s$event[rows]\n  a <- s$tablet[rows]\n  p1 <- mean(y[a == 1])\n  p0 <- mean(y[a == 0])\n  se <- sqrt(p1 * (1 - p1) / sum(a == 1) +\n               p0 * (1 - p0) / sum(a == 0))\n  c(est = p0 - p1, se = se, dummy = p0, tablet = p1)\n}",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/heterogeneity/figures/fig-check-1.svg": "2b14b3f110d71c0be27a817ee51830598b38feeb69e120de0f5fba7fa234d0e7",
+    "content/lectures/causal-inference/heterogeneity/figures/fig-learners-1.svg": "da27a5ee813f1152852276dc1f740394251210de866566baeb0c42a33f1ef9b9",
+    "content/lectures/causal-inference/heterogeneity/figures/fig-risk-1.svg": "bedfadf7c6b8af7a5312f792375d88ada263a6cf3caff81579253f3d9aa85eb3",
+    "content/lectures/causal-inference/heterogeneity/figures/fig-subgroups-1.svg": "7c74a7ca21725856a8a8d5da1beaac9e9996a6c723deba08b6d0e7cd18b5f855",
+    "content/lectures/causal-inference/heterogeneity/index.md": "72f20065de35f0fb873965714e0fb4ead827c257945d6b8627b9a4b6cbb44d4c",
+    "content/lectures/causal-inference/heterogeneity/index.qmd": "cb48f998ce191ed1080456d8c7ac9310fb7a94b5ece6cbf2a9af9ab2e91cd768",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -606,7 +606,7 @@ in a friendly way: a typist who is scolded for blanks learns to fill them, with
 anything. Two rows alike may well be
 [two different people](/lectures/interoperability/identity/), and a value that
 has been deleted can no longer be asked about.
-[Checks on the form itself](/lectures/comm-epid/fieldwork/) catch some of this
+[Checks on the form itself](/lectures/community-epidemiology/fieldwork/) catch some of this
 even earlier.
 
 {{% lectures/code %}}

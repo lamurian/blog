@@ -279,7 +279,7 @@ patients are sent. The answer for `r num(total)` people travels as
 Two figures show what came home. Each dot carries a line, its **95% confidence
 interval**: the
 values that fit reasonably well, given the
-[luck of which patients came](/lectures/comm-epid/survey/). It takes each
+[luck of which patients came](/lectures/community-epidemiology/survey/). It takes each
 hospital's patients to be like a random draw from those it might see.
 
 ```{r}
@@ -454,7 +454,7 @@ higher risk in another.[^madigan]
 
 Should four answers become one number at all? Some say a decision
 needs one. Others say that an average of unlike places describes none of them.
-There are [ways to weigh them](/lectures/stats-in-psych/meta/) that also measure
+There are [ways to weigh them](/lectures/psychological-statistics/meta/) that also measure
 the disagreement. Whether a finding from one place holds at another is asked in
 [Does It Work in Budapest?](/lectures/statistics/selection/).
 
@@ -599,7 +599,7 @@ So the script hides small counts before anything leaves, as in @tbl-small. Where
 the line lies is for local rules; one OHDSI tool for looking through source files
 leaves out values seen fewer than 5 times unless told otherwise. Somebody should
 still read what leaves, since
-[subtraction can bring a hidden cell back](/lectures/comm-epid/report/), and
+[subtraction can bring a hidden cell back](/lectures/community-epidemiology/report/), and
 [removing names](/lectures/interoperability/privacy/) does not make data
 anonymous.
 

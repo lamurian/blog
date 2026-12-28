@@ -656,8 +656,8 @@ not mean that one causes the other, or that it will help next year.
 
 {{% /lectures/takeaway %}}
 
-Causes are for [What If We Did?](/lectures/causal/question/) and
-[Reading the Arrows](/lectures/causal/diagrams/).
+Causes are for [What If We Did?](/lectures/causal-inference/question/) and
+[Reading the Arrows](/lectures/causal-inference/diagrams/).
 
 {{% lectures/code %}}
 
@@ -834,7 +834,7 @@ The larger models are worse. With all thirty-two, an equation has dozens of
 numbers to set, at first from hardly more months. It learns their accidents by
 heart, and three months ahead goes wildly wrong. Borrowing with more care,
 small places leaning on neighbours, is the matter of
-[Neighbours Know Something](/lectures/bayes/maps/).
+[Neighbours Know Something](/lectures/bayesian-statistics/maps/).
 
 {{% lectures/deeper %}}
 The vector autoregression written out

@@ -728,8 +728,8 @@ Those with few patients give up the largest part of their own story: with
 14 patients 62 in 100 of the answer is
 borrowed, with 26 patients 47. This pull
 is **shrinkage**, the same caution as with a
-[restaurant with two reviews](/lectures/stats-in-psych/mixed/#two-reviews-do-not-make-a-ranking)
-or a [small study with a huge effect](/lectures/stats-in-psych/meta/).
+[restaurant with two reviews](/lectures/psychological-statistics/mixed/#two-reviews-do-not-make-a-ranking)
+or a [small study with a huge effect](/lectures/psychological-statistics/meta/).
 
 Does the wonderful centre stay wonderful? Partly. It is still first, and
 given the model it is better than the average centre with a probability of
@@ -787,7 +787,7 @@ The centre's own fall of 25.2 mm Hg becomes
 even first: the largest raw fall was 27.7.
 
 **Three checks.** First, a ready-made mixed model,
-[`glmer`](/lectures/stats-in-psych/glmer/), puts the bell curve on the log odds
+[`glmer`](/lectures/psychological-statistics/glmer/), puts the bell curve on the log odds
 instead of a beta on the share. Second, centres were randomised to two
 kinds of care, so we let each kind have its own average. Third, we stop
 pretending that \(a\) and \(b\) are known: we give their mean and their sum a
@@ -1018,10 +1018,10 @@ argue about where priors should come from and how to choose between hypotheses.
 And [looking again and again](/lectures/statistics/multiplicity/) until the
 posterior pleases still raises false alarms.
 
-The course [Bayesian Statistics](/lectures/bayes/) goes on to
-[engines such as Stan](/lectures/bayes/computation/), which send far cleverer
+The course [Bayesian Statistics](/lectures/bayesian-statistics/) goes on to
+[engines such as Stan](/lectures/bayesian-statistics/computation/), which send far cleverer
 walkers over far larger hills, and to
-[comparing models](/lectures/bayes/comparison/). *Bayes Rules!* by Johnson, Ott
+[comparing models](/lectures/bayesian-statistics/comparison/). *Bayes Rules!* by Johnson, Ott
 and Dogucu is a gentle next step,
 [free to read online](https://www.bayesrulesbook.com/).
 

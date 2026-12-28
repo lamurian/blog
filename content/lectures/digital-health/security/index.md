@@ -61,7 +61,7 @@ How was the loss estimated?
 A quiet week can be quiet for many reasons. So the authors compared the change
 at infected trusts, from their usual level between April and June 2017, with the
 change over the same days at trusts that were not infected. This is a
-[difference in differences](/lectures/causal/differences/).
+[difference in differences](/lectures/causal-inference/differences/).
 
 For admissions the gap was 12.8 fewer per infected hospital per day, with
 plausible values from 3.5 to 22.1 fewer (a 95% confidence interval). For the

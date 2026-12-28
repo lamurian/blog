@@ -1,0 +1,142 @@
+{
+  "chunks": {
+    "bench": {
+      "code": "cuts <- with(smokers, cbind(\n  \"50 or older\" = age >= 50,\n  \"Under 15 a day\" = cigarettes < 15,\n  \"Smoked 30 years\" = years >= 30,\n  \"80 kg or more\" = weight_71 >= 80,\n  Man = sex == \"male\", White = race == \"white\",\n  \"Most schooling\" = education == 5,\n  Inactive = active == \"inactive\",\n  \"Little exercise\" = exercise == \"little\"))\n# for each: imbalance between the groups, and kg that go with it\nmarks <- data.frame(what = colnames(cuts), t(sapply(\n  seq_len(ncol(cuts)), function(j) {\n    u <- cuts[, j]\n    c(d = mean(u[q == 1]) - mean(u[q == 0]),\n      g = coef(lm(smokers$gain ~ q + u))[[\"uTRUE\"]])\n  })))\nmarks$product <- marks$d * marks$g\nprint(format(marks, digits = 2), row.names = FALSE)\ncrude <- mean(smokers$gain[q == 1]) - mean(smokers$gain[q == 0])\nc(as_they_come = crude, weighted = kg)",
+      "output": "            what     d     g product\n     50 or older 0.127 -3.71 -0.4699\n  Under 15 a day 0.144 -1.31 -0.1879\n Smoked 30 years 0.089 -2.77 -0.2449\n   80 kg or more 0.029 -1.70 -0.0493\n             Man 0.080  0.20  0.0157\n           White 0.057  0.15  0.0086\n  Most schooling 0.055 -0.51 -0.0281\n        Inactive 0.022 -0.29 -0.0065\n Little exercise 0.028 -0.67 -0.0186\nas_they_come     weighted \n    2.540554     3.440603 "
+    },
+    "built": {
+      "code": "set.seed(2)\nm <- 100000 # invented smokers\nadds <- 1.5 # kg: what stopping truly adds to them\nheft <- 7   # kg: what the hidden health scare adds\nscare <- rbinom(m, 1, 0.3)\nstop_it <- rbinom(m, 1, 0.2 + 0.2 * scare)\nchange <- rnorm(m, adds * stop_it + heft * scare, 8)\nnaive <- mean(change[stop_it == 1]) - mean(change[stop_it == 0])\nd_scare <- mean(scare[stop_it == 1]) - mean(scare[stop_it == 0])\nround(c(seen = naive, d = d_scare,\n        corrected = naive - d_scare * heft), 2)",
+      "output": "     seen         d corrected \n     3.08      0.22      1.53 "
+    },
+    "calibrate": {
+      "code": "seen[[\"tonic\"]] / seen[[\"wrist\"]]",
+      "output": "[1] 1.00873"
+    },
+    "check": {
+      "code": "set.seed(3)\ntruly <- 2 # kg\ntruth <- rbinom(100000, 1, 0.22)\ngain <- rnorm(100000, truly * truth, 8)\nliars <- 0.05\nclaim <- ifelse(truth == 1, 1, rbinom(100000, 1, liars))\nsaid_gap <- mean(gain[claim == 1]) - mean(gain[claim == 0])\nppv <- mean(truth[claim == 1])\nnpv <- mean(1 - truth[claim == 0])\nround(c(seen = said_gap, corrected = said_gap /\n          (ppv + npv - 1)), 2)",
+      "output": "     seen corrected \n     1.70      1.99 "
+    },
+    "cohort": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\") # real people\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\never <- cohort[cohort$smoking %in% c(\"former\", \"current\") &\n                 !is.na(cohort$bmi), ]\never$former <- as.numeric(ever$smoking == \"former\")\nfit <- lm(bmi ~ former + age + I(age^2) + sex, ever)\n# body mass index points into kg, at the smokers' mean height\nper_point <- (mean(smokers$height) / 100)^2\nheavier <- per_point * c(coef(fit)[\"former\"],\n                         confint(fit)[\"former\", ])\nround(heavier, 1)\nnrow(ever)\n# published: trials of help to stop (Aubin and others, 2012)\ntrials <- c(kg = 4.67, low = 3.96, high = 5.38)\n# published: genes (Freathy and others, 2011), BMI per variant\ncurrent_smokers <- c(0.33, 0.18, 0.48)\nnever_smokers <- c(0.05, -0.05, 0.18)",
+      "output": "former  2.5 % 97.5 % \n   6.3    5.2    7.5 \n[1] 4700"
+    },
+    "evalue": {
+      "code": "big <- smokers$gain > 10\nrisk <- c(stopped = weighted.mean(big[q == 1], w[q == 1]),\n          smoking = weighted.mean(big[q == 0], w[q == 0]))\nrr <- risk[[\"stopped\"]] / risk[[\"smoking\"]]\nround(c(ratio = rr, evalue = rr + sqrt(rr * (rr - 1))), 1)",
+      "output": " ratio evalue \n   2.9    5.2 "
+    },
+    "fig-draws": {
+      "alt": "Three histograms of corrected weight gain in kilograms, one above the other. With misreporting and chance they centre on 4.0 kg and almost none lies below the line at 2. With a mild hidden cause added they centre on 3.9. With a gloomy one they centre on 3.4 and spread lower, with 9 in 100 below the line.",
+      "caption": "10,000 corrected answers under each of three sets of assumptions. The dashed line is the director’s.",
+      "code": "panel <- c(\"Misreports and chance\", \"... and a mild hidden cause\",\n           \"... or a gloomy one\")\nall_draws <- data.frame(\n  kg = unlist(draws),\n  set = factor(rep(panel, each = runs), panel))\nggplot(all_draws, aes(kg)) +\n  geom_histogram(binwidth = 0.2, boundary = 2, fill = teal) +\n  geom_vline(xintercept = line, linetype = \"dashed\") +\n  facet_wrap(~set, ncol = 1) +\n  labs(x = \"Extra weight gain with stopping (kg)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-draws-1.svg",
+      "output": ""
+    },
+    "fig-hidden": {
+      "alt": "Two falling curves over how much more common a cause is in one group, up to 50 in 100, and the kilograms of weight change that go with it. The lower curve is where 1.4 kg is explained, the upper where 3.4 kg is. All measured things lie well below both: the furthest out are being 50 or older, with 13 in 100 and 3.7 kg, and smoking under 15 a day.",
+      "caption": "A hidden cause on the lower curve would bring our answer down to the director’s line, and on the upper curve to nothing. Each dot is something that we did measure, whichever way it pushes.",
+      "code": "library(ggplot2)\nshare_axis <- seq(0.04, 0.5, by = 0.005)\ncurves <- data.frame(\n  d = rep(share_axis, 2),\n  g = c(short / share_axis, kg / share_axis),\n  to = rep(c(\"To the line\", \"To nothing\"),\n           each = length(share_axis)))\nshown <- marks[1:3, ]\nggplot(curves[curves$g <= 12, ], aes(100 * d, g)) +\n  geom_line(aes(linetype = to, colour = to), linewidth = 1) +\n  geom_point(data = marks, aes(100 * abs(d), abs(g)), size = 2.6) +\n  annotate(\"text\", x = c(13.8, 15.6, 10.2), y = c(4.3, 0.8, 2.3),\n           hjust = 0, label = shown$what) +\n  scale_colour_manual(values = c(\"To the line\" = teal,\n                                 \"To nothing\" = brown)) +\n  scale_x_continuous(limits = c(0, 50)) +\n  scale_y_continuous(limits = c(0, 12),\n                     breaks = c(0, 3, 6, 9, 12)) +\n  labs(x = \"More common in one group (in 100)\",\n       y = \"Weight change with it (kg)\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-hidden-1.svg",
+      "output": ""
+    },
+    "height": {
+      "code": "tall_crude <- gap(smokers$height, rep(1, nrow(smokers)))\ntall <- gap(smokers$height)\ntall_ci <- tall + c(-1.96, 1.96) * gap_se(smokers$height)\nround(c(as_they_come = tall_crude, weighted = tall,\n        low = tall_ci[1], high = tall_ci[2]), 2)",
+      "output": "as_they_come     weighted          low         high \n        1.05         0.32        -0.76         1.40 "
+    },
+    "hidden_pay": {
+      "code": "jobs <- read.csv(\"../../data/jobs.csv\")\nd <- jobs[!(jobs$source == \"trial\" & jobs$training == 0), ]\nd$no_pay_74 <- as.numeric(d$pay_74 == 0)\nscore <- qlogis(fitted(glm(training ~ age + school + black +\n  hispanic + married + no_degree + pay_74 + no_pay_74,\n  binomial, d)))\ntrainee <- which(d$training == 1)\nother <- which(d$training == 0)\ndouble_pay <- sapply(trainee, function(i) {\n  far <- abs(score[other] - score[i])\n  mean(d$pay_75[other[far <= min(far) + 1e-12]])\n})\nmean(d$pay_75[trainee] - double_pay)",
+      "output": "[1] -1245.006"
+    },
+    "leave": {
+      "code": "parts <- list(sex = \"sex\", race = \"race\", age = c(\"age\",\n  \"I(age^2)\"), education = \"factor(education)\",\n  cigarettes = c(\"cigarettes\", \"I(cigarettes^2)\"),\n  years = c(\"years\", \"I(years^2)\"), exercise = \"exercise\",\n  active = \"active\",\n  weight = c(\"weight_71\", \"I(weight_71^2)\"))\nwithout <- sapply(parts, function(out) {\n  f <- reformulate(setdiff(unlist(parts), out), \"quit\")\n  p <- fitted(glm(f, binomial, smokers))\n  gap(smokers$gain, ifelse(q == 1, 1 / p, 1 / (1 - p)))\n})\nround(without, 2)",
+      "output": "       sex       race        age  education cigarettes      years   exercise \n      3.65       3.42       3.29       3.42       3.30       3.41       3.52 \n    active     weight \n      3.43       3.32 "
+    },
+    "need": {
+      "code": "short <- kg - line    # kg that must be explained away\nshare <- 0.20         # more common among those who stopped\nworth <- 4            # or: kg that it adds\nc(to_explain = short, kg_needed = short / share,\n  share_needed = short / worth)",
+      "output": "  to_explain    kg_needed share_needed \n   1.4406034    7.2030170    0.3601509 "
+    },
+    "pba": {
+      "code": "# a draw between low and high, most often near \"mode\"\ntriangle <- function(n, low, mode, high) {\n  u <- runif(n)\n  left <- (mode - low) / (high - low)\n  ifelse(u < left,\n         low + sqrt(u * (high - low) * (mode - low)),\n         high - sqrt((1 - u) * (high - low) * (high - mode)))\n}\nset.seed(14)\nruns <- 10000\np <- mean(q)                              # recorded as stopped\n# our ranges: a choice, not a measurement\nlies <- c(low = 0, mode = 0.04, high = 0.10) # smoked, \"stopped\"\ndenies <- 0.05                               # stopped, \"smoking\"\nmild_d <- c(-0.1, 0.2)                       # hidden cause\nmild_g <- 8                                  # kg, at most\ngloom_d <- 0.3\ngloom_g <- 10\nlie <- triangle(runs, lies[1], lies[2], lies[3])\ndeny <- runif(runs, 0, denies)\ntrue_p <- (p - lie) / (1 - deny - lie)    # who truly stopped\nright1 <- (1 - deny) * true_p / p         # \"stopped\" is true\nright0 <- (1 - lie) * (1 - true_p) / (1 - p) # \"smoking\" is true\ndilution <- right1 + right0 - 1\nmisread <- rnorm(runs, kg, se_kg) / dilution\nmild <- misread - runif(runs, mild_d[1], mild_d[2]) *\n  runif(runs, 0, mild_g)\ngloomy <- misread - runif(runs, 0, gloom_d) *\n  runif(runs, 0, gloom_g)\ndraws <- list(misread, mild, gloomy)\nsummary_of <- function(x) {\n  c(quantile(x, c(0.5, 0.025, 0.975)), below = mean(x < line))\n}\npba <- sapply(draws, summary_of)\ncolnames(pba) <- c(\"misread\", \"mild\", \"gloomy\")\nround(pba, 3)",
+      "output": "      misread  mild gloomy\n50%     4.043 3.863  3.389\n2.5%    2.759 2.257  1.318\n97.5%   5.536 5.503  5.111\nbelow   0.000 0.012  0.095"
+    },
+    "read": {
+      "code": "nhefs <- read.csv(\"../../data/nhefs.csv\") # real people\nsmokers <- nhefs[!is.na(nhefs$gain), ]    # weighed both times\nmodel_quit <- quit ~ sex + race + age + I(age^2) +\n  factor(education) + cigarettes + I(cigarettes^2) +\n  years + I(years^2) + exercise + active +\n  weight_71 + I(weight_71^2)\nchance <- fitted(glm(model_quit, binomial, smokers))\nq <- smokers$quit # 1 stopped by 1982, 0 did not\nw <- ifelse(q == 1, 1 / chance, 1 / (1 - chance))\n# weighted mean of those who stopped, minus that of the others\ngap <- function(y, weight = w) {\n  weighted.mean(y[q == 1], weight[q == 1]) -\n    weighted.mean(y[q == 0], weight[q == 0])\n}\n# its standard error, taking the weights as given\ngap_se <- function(y, weight = w) {\n  part <- function(k) {\n    v <- weight[q == k]\n    z <- y[q == k]\n    sum((v * (z - weighted.mean(z, v)))^2) / sum(v)^2\n  }\n  sqrt(part(1) + part(0))\n}\nkg <- gap(smokers$gain)\nse_kg <- gap_se(smokers$gain)\nci <- kg + c(-1.96, 1.96) * se_kg\nround(c(effect = kg, low = ci[1], high = ci[2]), 2)",
+      "output": "effect    low   high \n  3.44   2.41   4.47 "
+    },
+    "table": {
+      "code": "big <- smokers$gain > 10\ncells <- table(stopped = q, over_10kg = big)\ncells\nlied <- 0.05 # share of those still smoking who said \"stopped\"\n# give the false \"stopped\" back to the smokers\nrepair <- function(big_group, lied) {\n  smoking <- cells[\"0\", big_group] / (1 - lied)\n  c(stopped = sum(cells[, big_group]) - smoking,\n    smoking = smoking)\n}\nrisks <- function(yes, no) 100 * yes / (yes + no)\nsaid <- risks(cells[, \"TRUE\"], cells[, \"FALSE\"])\nfixed <- risks(repair(\"TRUE\", lied), repair(\"FALSE\", lied))\n# differential: those who gained claim it three times as often\noften <- 3 * lied\nuneven <- risks(repair(\"TRUE\", often), repair(\"FALSE\", lied))\nrbind(said = said[2:1], fixed = fixed, uneven = uneven)",
+      "output": "       over_10kg\nstopped FALSE TRUE\n      0  1050  113\n      1   306   97\n              1         0\nsaid   24.06948  9.716251\nfixed  26.63998  9.716251\nuneven 23.50819 10.736610"
+    },
+    "world": {
+      "code": "tonic_world <- function(smoke = FALSE, n = 100000) {\n  frail <- rbinom(n, 1, 0.3)\n  # someone smokes at home; only in the second world\n  home <- rbinom(n, 1, 0.3) * smoke\n  tonic <- rbinom(n, 1, 0.5 - 0.3 * frail - 0.25 * home +\n                    0.075 * smoke)\n  eyes <- rbinom(n, 1, 0.7 - 0.4 * frail) # an eye test\n  chest <- rbinom(n, 1, 0.06 * (1 + 2 * frail) * (1 + home))\n  wrist <- rbinom(n, 1, 0.02 * (1 + 2 * frail)) # a broken one\n  data.frame(tonic, eyes, chest, wrist)\n}\n# how many times as often with it as without\ntimes <- function(y, a) mean(y[a == 1]) / mean(y[a == 0])\nset.seed(1)\none <- tonic_world()\nseen <- c(tonic = times(one$chest, one$tonic),\n          wrist = times(one$wrist, one$tonic),\n          eyes = times(one$chest, one$eyes))\nround(seen, 2)\nset.seed(1)\ntwo <- tonic_world(smoke = TRUE)\nsecond <- c(tonic = times(two$chest, two$tonic),\n            wrist = times(two$wrist, two$tonic))\nsecond[\"corrected\"] <- second[[\"tonic\"]] / second[[\"wrist\"]]\nround(second, 2)",
+      "output": "tonic wrist  eyes \n 0.72  0.71  0.66 \n    tonic     wrist corrected \n     0.60      0.73      0.82 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/sensitivity/figures/fig-draws-1.svg": "8366c96152058723b684ba96c2764e94a970dda666710a0d093413e2d560f29e",
+    "content/lectures/causal-inference/sensitivity/figures/fig-hidden-1.svg": "b985ee460718f9e4df1396e26a476145caabaef724c99365e88228bc91b07f18",
+    "content/lectures/causal-inference/sensitivity/index.md": "a348a886b7deea6dd7424ef16c4f3a88d4328c7393400f1e5ba93cbdc58e47bd",
+    "content/lectures/causal-inference/sensitivity/index.qmd": "b0af9cf5da523a15fea4530db6a28521f8e9e3ce49e266978127f55e24c71d3e",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

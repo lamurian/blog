@@ -654,7 +654,7 @@ first two patients, 132 and 243 (our invention).
 Both values are possible, every count stays the same, and two people now carry
 each other's result. Catching that takes the source the number came from, for
 instance by
-[typing it twice and checking](/lectures/comm-epid/fieldwork/).
+[typing it twice and checking](/lectures/community-epidemiology/fieldwork/).
 
 {{% lectures/takeaway %}}
 

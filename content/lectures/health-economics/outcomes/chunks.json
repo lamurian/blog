@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "adjusted <- lm(qaly ~ arm + u_0, known)\ngain(adjusted)\nslope <- coef(adjusted)[[\"u_0\"]]",
+      "output": "  gain  2.5 % 97.5 % \n 0.050  0.017  0.083 "
+    },
+    "complete": {
+      "code": "trial$arm <- factor(trial$arm, c(\"usual\", \"programme\"))\ntable(trial$arm, missing = is.na(trial$qaly))\nknown <- trial[!is.na(trial$qaly), ]",
+      "output": "           missing\n            FALSE TRUE\n  usual       119   32\n  programme   118   33"
+    },
+    "cost": {
+      "code": "money <- aggregate(cost ~ arm, trial, mean)\nprint(money, digits = 3)",
+      "output": "        arm cost\n1     usual  177\n2 programme  430"
+    },
+    "daly": {
+      "code": "weight <- 0.080 # moderate angina\nill <- 10       # years lived with it, age 55 to 65\nleft <- 26.21   # years lost by a death at 65 to 69\nc(with_disability = weight * ill, life_lost = left,\n  DALYs = weight * ill + left)",
+      "output": "with_disability       life_lost           DALYs \n           0.80           26.21           27.01 "
+    },
+    "digits": {
+      "code": "three <- c(\"51111\", \"11115\", \"22221\")\ndigits <- strsplit(three, \"\")\ndata.frame(answers = three,\n  sum = sapply(digits, function(x) sum(as.numeric(x))),\n  utility = utility(three))",
+      "output": "  answers sum utility\n1   51111   9   0.387\n2   11115   9   0.695\n3   22221   9   0.604"
+    },
+    "fig-adjust": {
+      "alt": "Scatter plot of starting utility against QALYs, circles for usual care and triangles for the programme. Both rise together. Two parallel fitted lines run through the cloud, the one for the programme slightly higher. A few points lie far below both.",
+      "caption": "Utility at the start and QALYs in the year. The gap between the lines is the gain. Simulated data.",
+      "code": "known$group <- factor(known$arm,\n  labels = c(\"Usual care\", \"Programme\"))\nggplot(known, aes(u_0, qaly, colour = group, shape = group)) +\n  geom_point(size = 2, alpha = 0.6) +\n  geom_line(aes(y = fitted(adjusted), linetype = group),\n            linewidth = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Utility at the start\", y = \"QALYs in the year\",\n       colour = NULL, shape = NULL, linetype = NULL)",
+      "figure": "figures/fig-adjust-1.svg",
+      "output": ""
+    },
+    "fig-all": {
+      "alt": "Two panels, usual care and programme. In each, a dense web of thin lines, many of them at 1, a few falling to 0. The thick mean line lies near 0.8. It drifts down slightly in usual care and rises slightly, then levels off, in the programme.",
+      "caption": "Patients with complete answers (thin lines) and their mean (thick). Simulated data.",
+      "code": "long <- data.frame(patient = known$patient, arm = known$arm,\n  month = rep(c(0, 6, 12), each = nrow(known)),\n  u = c(known$u_0, known$u_6, known$u_12))\nggplot(long, aes(month, u)) +\n  geom_line(aes(group = patient), colour = \"#0f7981\",\n            alpha = 0.25) +\n  stat_summary(fun = mean, geom = \"line\", linewidth = 2) +\n  facet_wrap(~arm, labeller = as_labeller(\n    c(usual = \"Usual care\", programme = \"Programme\"))) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Month\", y = \"Utility\")",
+      "figure": "figures/fig-all-1.svg",
+      "output": ""
+    },
+    "fig-daly": {
+      "alt": "Health plotted against age from 55 to about 91. From 55 to 65 a grey block reaches almost to 1, with a thin orange strip on top. From 65 onwards a tall teal block fills the whole height: the years of life lost, far larger than the strip.",
+      "caption": "The DALYs of an invented man: a thin slice for ten years with angina, and a large block for the years lost by dying at 65.",
+      "code": "ggplot() +\n  annotate(\"rect\", xmin = 55, xmax = 65, ymin = 0,\n           ymax = 1 - weight, fill = \"grey80\") +\n  annotate(\"rect\", xmin = 55, xmax = 65, ymin = 1 - weight,\n           ymax = 1, fill = \"#8a4b00\") +\n  annotate(\"rect\", xmin = 65, xmax = 65 + left, ymin = 0,\n           ymax = 1, fill = \"#0f7981\", alpha = 0.6) +\n  annotate(\"text\", x = 60, y = 0.46, label = \"lived\") +\n  annotate(\"text\", x = 60, y = 1.08,\n           label = paste(\"lost to illness:\", weight * ill)) +\n  annotate(\"text\", x = 65 + left / 2, y = 0.5,\n           label = paste(\"lost by death:\", left, \"years\")) +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"Age\", y = \"Health (1 = full)\")",
+      "figure": "figures/fig-daly-1.svg",
+      "output": ""
+    },
+    "fig-patient": {
+      "alt": "Two panels with the same three dots, at months 0, 6 and 12, at about 0.63, 0.56 and 0.92. Left, straight lines join the dots. Right, each value is held flat until the next, so the last dot sits far above the shaded area.",
+      "caption": "The first patient’s year, drawn two ways. The shaded area is the QALYs. Simulated data.",
+      "code": "first <- unlist(trial[1, c(\"u_0\", \"u_6\", \"u_12\")])\ndots <- data.frame(month = c(0, 6, 12), u = first)\nby_lines <- (first[[1]] + 2 * first[[2]] + first[[3]]) / 4\nby_steps <- (first[[1]] + first[[2]]) / 2\nareas <- format(c(by_lines, by_steps), digits = 2)\ntitles <- paste0(c(\"Straight lines: \", \"Steps: \"), areas, \" QALYs\")\npaths <- rbind(\n  data.frame(dots, how = titles[1]),\n  data.frame(month = c(0, 6, 6, 12), u = first[c(1, 1, 2, 2)],\n             how = titles[2]))\nggplot(paths, aes(month, u)) +\n  geom_ribbon(aes(ymin = 0, ymax = u), fill = \"#0f7981\",\n              alpha = 0.3) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = dots, size = 3) +\n  facet_wrap(~factor(how, titles)) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  ylim(0, 1) +\n  labs(x = \"Month\", y = \"Utility\")",
+      "figure": "figures/fig-patient-1.svg",
+      "output": ""
+    },
+    "fig-tto": {
+      "alt": "Two shaded rectangles. The left one is ten years long and 0.7 high, the right one seven years long and 1 high. Each is labelled with an area of 7 healthy years.",
+      "caption": "A time trade-off. Both rectangles hold seven healthy years.",
+      "code": "library(ggplot2)\nsame <- data.frame(\n  offer = factor(c(\"10 years with chest pain\",\n                   \"7 years in full health\"),\n                 c(\"10 years with chest pain\",\n                   \"7 years in full health\")),\n  years = c(10, 7), u = c(0.7, 1))\nggplot(same) +\n  geom_rect(aes(xmin = 0, xmax = years, ymin = 0, ymax = u),\n            fill = \"#0f7981\", alpha = 0.35) +\n  geom_text(aes(years / 2, u / 2,\n                label = paste(years * u, \"healthy years\"))) +\n  facet_wrap(~offer) +\n  scale_x_continuous(breaks = c(0, 7, 10), limits = c(0, 10)) +\n  labs(x = \"Years\", y = \"Utility\")",
+      "figure": "figures/fig-tto-1.svg",
+      "output": ""
+    },
+    "fig-values": {
+      "alt": "Five small bar charts in two rows, one for each question, with levels 1 to 5. All bars rise with the level. Mobility rises furthest, to about 0.6 at level 5. Activities reaches nearly 0.4, self-care and anxiety about 0.3, and pain about 0.25.",
+      "caption": "What each level of each question takes off full health, in Indonesia.",
+      "code": "headings <- factor(values$dimension, dimensions,\n  c(\"Mobility\", \"Self-care\", \"Activities\", \"Pain\", \"Anxiety\"))\nggplot(cbind(values, headings), aes(level, loss)) +\n  geom_col(fill = \"#0f7981\") +\n  facet_wrap(~headings, ncol = 3) +\n  labs(x = \"Level (1 no problem, 5 extreme)\",\n       y = \"Taken off full health\")",
+      "figure": "figures/fig-values-1.svg",
+      "output": ""
+    },
+    "means": {
+      "code": "arms <- aggregate(cbind(u_0, u_6, u_12, qaly) ~ arm, known, mean)\nprint(arms, digits = 3)",
+      "output": "        arm   u_0   u_6  u_12  qaly\n1     usual 0.816 0.780 0.773 0.787\n2 programme 0.800 0.836 0.826 0.825"
+    },
+    "qaly": {
+      "code": "trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)\ntrial[c(1, 10), c(\"patient\", \"u_0\", \"u_6\", \"u_12\",\n                  \"death_month\", \"qaly\")]",
+      "output": "   patient   u_0   u_6  u_12 death_month    qaly\n1        1 0.626 0.562 0.921        33.7 0.66775\n10      10 1.000 0.000 0.000         3.5 0.25000"
+    },
+    "read": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nhead(trial[c(\"patient\", \"arm\", \"eq_0\", \"eq_6\", \"eq_12\")], 4)",
+      "output": "  patient       arm  eq_0  eq_6 eq_12\n1       1 programme 21222 21233 11112\n2       2 programme 22222 22223 11221\n3       3     usual 11111 11111 11111\n4       4     usual 21121 11131 11112"
+    },
+    "score": {
+      "code": "took <- c(0.119, 0, 0.090, 0.095, 0.079) # 2, 1, 2, 3, 2\n1 - sum(took)",
+      "output": "[1] 0.617"
+    },
+    "scores": {
+      "code": "trial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0",
+      "output": ""
+    },
+    "slopes": {
+      "code": "apart <- lm(qaly ~ arm * I(u_0 - mean(u_0)), known)\nround(unname(coef(apart)), 3)",
+      "output": "[1]  0.780  0.050  0.908 -0.215"
+    },
+    "states": {
+      "code": "states <- do.call(paste0, expand.grid(1:5, 1:5, 1:5, 1:5, 1:5))\nevery <- round(utility(states), 3)\nc(states = length(every), below_zero = sum(every < 0))\nrange(every)",
+      "output": "    states below_zero \n      3125       1108 \n[1] -0.865  1.000"
+    },
+    "table": {
+      "code": "dimensions <- unique(values$dimension)\nmatrix(values$loss, 5,\n       dimnames = list(level = 1:5, dimensions))",
+      "output": "     \nlevel mobility self_care activities  pain anxiety\n    1    0.000     0.000      0.000 0.000   0.000\n    2    0.119     0.101      0.090 0.086   0.079\n    3    0.192     0.140      0.156 0.095   0.134\n    4    0.410     0.248      0.301 0.198   0.227\n    5    0.613     0.316      0.385 0.246   0.305"
+    },
+    "unadjusted": {
+      "code": "gain <- function(model)\n  round(c(gain = coef(model)[[\"armprogramme\"]],\n          confint(model)[\"armprogramme\", ]), 3)\nplain <- lm(qaly ~ arm, known)\ngain(plain)",
+      "output": "  gain  2.5 % 97.5 % \n 0.037 -0.012  0.087 "
+    },
+    "utility": {
+      "code": "utility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\nutility(c(\"21232\", \"11111\"))",
+      "output": "[1] 0.617 1.000"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/outcomes/figures/fig-adjust-1.svg": "6a30e1ccd3dbe08bc62463b987ad6de63d65420c2f92900246f1bd392802d6fd",
+    "content/lectures/health-economics/outcomes/figures/fig-all-1.svg": "43eb269e2b37590c4d86ecccd3ae7fada4f9aa2db67a9e3aea9a7fc139a9c282",
+    "content/lectures/health-economics/outcomes/figures/fig-daly-1.svg": "f3bf591fecfbb11ebe3bad74cb0c4f195d58201233d2377f23cd98a99c45b925",
+    "content/lectures/health-economics/outcomes/figures/fig-patient-1.svg": "207b351195b8aba9cdcefc9eebf228dc0698c747f36007eb2877d5ca246a7ada",
+    "content/lectures/health-economics/outcomes/figures/fig-tto-1.svg": "d3cba40b50fb986dd49dcf9b2c8050e33b4d3a8a5fa554d57bbbfa76a35caff8",
+    "content/lectures/health-economics/outcomes/figures/fig-values-1.svg": "2f04f53c6c09cafed7ad55488b143255727489d71a0b96d8f0dfeec8ce0172d2",
+    "content/lectures/health-economics/outcomes/index.md": "0ab7aa4b2d60dfac48446051bed5c3b75e4d19846957574b9ac4313e6a9fcba5",
+    "content/lectures/health-economics/outcomes/index.qmd": "3ac6ffabda6eeb5a1a5175ea90018c0f34ee32a616fb9189e24b9ecc654a3113",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

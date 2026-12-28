@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "accept": {
+      "code": "net <- function(k) k * results$qaly - results$cost\nthresholds <- sort(c(lim, 1500, 3000))\nchance <- sapply(thresholds, function(k) mean(net(k) > 0))\nmean_net <- sapply(thresholds, function(k) mean(net(k)))\ndata.frame(threshold = thresholds, chance = round(chance, 4),\n           mean_net = round(mean_net))",
+      "output": "  threshold chance mean_net\n1       662 0.0055     -432\n2      1500 0.2140     -205\n3      2413 0.5545       42\n4      3000 0.6935      200\n5      4731 0.8820      669\n6     14192 0.9755     3228"
+    },
+    "base": {
+      "code": "source(\"../../data/model.R\", chdir = TRUE)\nextra <- compare()\nround(extra, 3)\nbase_icer <- extra[[\"cost\"]] / extra[[\"qaly\"]]\nround(base_icer)",
+      "output": "   cost    qaly \n601.995   0.283 \n[1] 2128"
+    },
+    "chance": {
+      "code": "set.seed(1)\nwait <- rexp(8, rate = base$rate_event)\nround(sort(wait), 1)",
+      "output": "[1]  1.4  1.5  4.4  5.4  7.6 11.8 12.3 28.9"
+    },
+    "crossing": {
+      "code": "top <- pmax(tornado$at_low, tornado$at_high)\ntornado$input[top > lim[2]]\ntornado$input[top > lim[3]]",
+      "output": "[1] \"hr_event\"    \"c_programme\" \"u_gain\"     \n[1] \"hr_event\""
+    },
+    "draws": {
+      "code": "set.seed(1)\ndraws <- replicate(2000, draw_inputs(), simplify = FALSE)\nresults <- as.data.frame(t(sapply(draws, compare)))\nround(head(results, 3), 3)",
+      "output": "     cost  qaly\n1 786.639 0.245\n2 577.902 0.406\n3 737.380 0.265"
+    },
+    "evpi": {
+      "code": "evpi <- function(k) {\n  gain <- net(k)\n  mean(pmax(gain, 0)) - max(mean(gain), 0)\n}\nvalue <- sapply(thresholds, evpi)\ndata.frame(threshold = thresholds, evpi = round(value, 1))",
+      "output": "  threshold  evpi\n1       662   0.3\n2      1500  26.9\n3      2413 115.3\n4      3000  78.5\n5      4731  37.4\n6     14192  15.4"
+    },
+    "fig-ceac": {
+      "alt": "An S-shaped curve from 0 at a threshold of zero, rising steeply between 1,000 and 3,000 dollars per QALY and flattening below 100%. Marked points: 0.55% at 662, 21% at 1,500, 55% at 2,413, 69% at 3,000, 88% at 4,731 and 98% at 14,192.",
+      "caption": "Share of draws in which the programme is good value. Inputs partly from a simulated trial, partly assumed. US$ of 2022.",
+      "code": "grid <- seq(0, 15000, 50)\ncurve <- data.frame(k = grid,\n  chance = sapply(grid, function(k) mean(net(k) > 0)))\npoints <- data.frame(k = thresholds, chance = chance,\n  label = paste0(signif(100 * chance, 2), \"%\"),\n  above = c(-0.6, 0.8, 0.8, 1.3, 1.6, 1.6))\nggplot(curve, aes(k, chance)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = points, size = 3) +\n  geom_text(data = points, aes(label = label, vjust = above),\n            hjust = -0.2) +\n  scale_x_continuous(breaks = c(0, lim[3], 10000, lim[4]),\n    labels = n0) +\n  scale_y_continuous(limits = c(0, 1.06),\n    labels = function(y) paste0(100 * y, \"%\")) +\n  labs(x = \"Threshold (US$ per QALY)\",\n       y = \"Draws that are good value\")",
+      "figure": "figures/fig-ceac-1.svg",
+      "output": ""
+    },
+    "fig-evpi": {
+      "alt": "A curve that is zero at low thresholds, climbs to a sharp peak of about 130 dollars near 2,300 dollars per QALY, and falls away to about 15 dollars at 14,192.",
+      "caption": "What perfect knowledge would be worth for one patient, by threshold. Inputs partly from a simulated trial, partly assumed. US$ of 2022.",
+      "code": "fine <- data.frame(k = sort(c(grid, mean_icer)))\nfine$evpi <- sapply(fine$k, evpi)\npoints$evpi <- value\npoints$label <- round(value, ifelse(value < 1, 1, 0))\nggplot(fine, aes(k, evpi)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(data = points, size = 3) +\n  geom_text(data = points, aes(label = label),\n            hjust = -0.3, vjust = -0.4) +\n  scale_x_continuous(breaks = c(0, lim[3], 10000, lim[4]),\n    labels = n0) +\n  ylim(0, 145) +\n  labs(x = \"Threshold (US$ per QALY)\",\n       y = \"Value per patient (US$)\")",
+      "figure": "figures/fig-evpi-1.svg",
+      "output": ""
+    },
+    "fig-plane": {
+      "alt": "A cloud of 2,000 points, nearly all with extra QALYs between 0 and 0.5 and extra cost between 200 and 1,000 dollars. A few lie left of zero QALYs. Three dashed lines rise from the origin: the line for 662 runs under almost the whole cloud, the line for 2,413 cuts through its middle, and the line for 4,731 passes above most of it.",
+      "caption": "Extra cost and health per patient in 2,000 draws. Diamond: their mean. Cross: base case. Lines: thresholds. Inputs partly from a simulated trial.",
+      "code": "ggplot(results, aes(qaly, cost)) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 0) +\n  geom_point(alpha = 0.2, size = 1) +\n  geom_abline(slope = lim[1:3], intercept = 0,\n              linetype = \"dashed\") +\n  annotate(\"label\", x = c(0.58, 0.51, 0.255),\n           y = c(0.58, 0.51, 0.255) * lim[1:3], label = usd[1:3]) +\n  annotate(\"point\", shape = 23, size = 5, fill = \"#8a4b00\",\n           colour = \"white\", x = mean(results$qaly),\n           y = mean(results$cost)) +\n  annotate(\"point\", x = extra[[\"qaly\"]], y = extra[[\"cost\"]],\n           shape = 4, size = 4, stroke = 1.8) +\n  coord_cartesian(xlim = c(-0.1, 0.65), ylim = c(0, 1350)) +\n  labs(x = \"Extra QALYs\", y = \"Extra cost (US$ of 2022)\")",
+      "figure": "figures/fig-plane-1.svg",
+      "output": ""
+    },
+    "fig-shapes": {
+      "alt": "Four histograms. The hazard ratio is skewed to the right, from about 0.35 to 1.4, centred near 0.72. The cost of a programme year runs from about 120 to 430 dollars. The quality of life after an attack is a hump around 0.68. The gain in quality of life is a symmetric bell around 0.05 that almost reaches 0.",
+      "caption": "2,000 drawn values of four inputs, one of each kind of distribution. The effect on attacks, the cost of a programme year and the quality gain rest on the simulated trial.",
+      "code": "pick <- c(hr_event = \"Hazard ratio\\n(lognormal)\",\n  c_programme = \"Programme, US$\\n(gamma)\",\n  u_after = \"After attack\\n(beta)\",\n  u_gain = \"Quality gain\\n(normal)\")\nshapes <- do.call(rbind, lapply(names(pick), function(n) {\n  data.frame(input = pick[[n]],\n             value = sapply(draws, function(p) p[[n]]))\n}))\nshapes$input <- factor(shapes$input, levels = pick)\nggplot(shapes, aes(value)) +\n  geom_histogram(bins = 30) +\n  facet_wrap(~input, scales = \"free\", ncol = 2) +\n  scale_x_continuous(n.breaks = 3) +\n  labs(x = NULL, y = \"Draws\")",
+      "figure": "figures/fig-shapes-1.svg",
+      "output": ""
+    },
+    "fig-tornado": {
+      "alt": "Tornado diagram of twelve inputs. The programme's effect on heart attacks is by far the longest bar, from about 1,200 to 11,500 dollars per QALY. The cost of a programme year runs from about 1,300 to 3,100 and the quality of life gained in the programme from about 1,650 to 3,000. The other nine bars are short and stay below 2,400.",
+      "caption": "Cost per QALY with one input at either end of its 95% range. Solid line: base case. Dashed: thresholds. Inputs partly from a simulated trial, partly assumed. US$ of 2022.",
+      "code": "library(ggplot2)\nnice <- c(rate_event = \"Rate of heart attacks\",\n  hr_event = \"Effect on heart attacks\",\n  p_fatal = \"Attacks that kill at once\",\n  smr_stable = \"Death rate when stable\",\n  smr_after = \"Death rate after attack\",\n  u_stable = \"Quality of life, stable\",\n  u_after = \"Quality after attack\",\n  u_gain = \"Quality gain, programme\",\n  c_programme = \"Cost of programme year\",\n  c_stable = \"Cost of a stable year\",\n  c_after = \"Cost of year after attack\",\n  c_event = \"Cost of a heart attack\")\nbars <- data.frame(input = rep(tornado$input, 2),\n  icer = c(tornado$at_low, tornado$at_high),\n  end = factor(rep(c(\"low\", \"high\"), each = nrow(tornado)),\n               c(\"low\", \"high\")))\nbars$label <- factor(nice[bars$input],\n                     levels = rev(nice[tornado$input]))\nggplot(bars, aes(icer, label, colour = end, shape = end)) +\n  geom_vline(xintercept = base_icer) +\n  geom_vline(xintercept = lim[2:3], linetype = \"dashed\") +\n  geom_segment(aes(xend = base_icer, yend = label),\n               linewidth = 3) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = lim[2:3] + 200, y = c(3, 1), hjust = 0,\n           label = usd[2:3]) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(2000, 5000, 8000, 11000),\n    labels = n0) +\n  labs(x = \"US$ per QALY\", y = NULL,\n       colour = \"Input set\", shape = \"Input set\")",
+      "figure": "figures/fig-tornado-1.svg",
+      "output": ""
+    },
+    "inputs": {
+      "code": "inputs[, c(\"name\", \"value\", \"se\", \"source\")]",
+      "output": "          name  value      se  source\n1   rate_event   0.10   0.017   trial\n2     hr_event   0.72   0.240   trial\n3      p_fatal   0.10   0.020 assumed\n4   smr_stable   1.30   0.130 assumed\n5    smr_after   3.00   0.200 assumed\n6     u_stable   0.79   0.012   trial\n7      u_after   0.68   0.040 assumed\n8       u_gain   0.05   0.015   trial\n9  c_programme 252.00  45.000   trial\n10    c_stable 250.00  40.000 assumed\n11     c_after 600.00 100.000 assumed\n12     c_event 816.00 120.000  tariff"
+    },
+    "limits": {
+      "code": "limits <- function(name, share) {\n  i <- inputs[inputs$name == name, ]\n  switch(i$dist,\n    normal = qnorm(share, i$value, i$se),\n    lognormal = i$value * exp(qnorm(share, 0, i$se)),\n    gamma = qgamma(share, (i$value / i$se)^2, i$value / i$se^2),\n    beta = {\n      size <- i$value * (1 - i$value) / i$se^2 - 1\n      qbeta(share, i$value * size, (1 - i$value) * size)\n    })\n}",
+      "output": ""
+    },
+    "means": {
+      "code": "colMeans(results)\nmean_icer <- mean(results$cost) / mean(results$qaly)\nround(mean_icer)\nc(costs_more = sum(results$cost > 0),\n  fewer_qalys = sum(results$qaly < 0))",
+      "output": "       cost        qaly \n611.2147187   0.2705449 \n[1] 2259\n costs_more fewer_qalys \n       2000          18 "
+    },
+    "oneway": {
+      "code": "icer <- function(name, value) {\n  p <- base\n  p[[name]] <- value\n  x <- compare(p)\n  x[[\"cost\"]] / x[[\"qaly\"]]\n}\ntornado <- data.frame(input = inputs$name,\n  low = mapply(limits, inputs$name, 0.025),\n  high = mapply(limits, inputs$name, 0.975))\ntornado$at_low <- mapply(icer, tornado$input, tornado$low)\ntornado$at_high <- mapply(icer, tornado$input, tornado$high)\nswing <- abs(tornado$at_high - tornado$at_low)\ntornado <- tornado[order(-swing), ]\ndata.frame(input = tornado$input, at_low = round(tornado$at_low),\n           at_high = round(tornado$at_high))[1:4, ]",
+      "output": "        input at_low at_high\n1    hr_event   1155   11522\n2 c_programme   1337    3070\n3      u_gain   2996    1650\n4     c_after   2336    1885"
+    },
+    "partial": {
+      "code": "drawn <- do.call(rbind, lapply(draws, as.data.frame))\npartial <- function(name, k) {\n  fit <- fitted(lm(net(k) ~ poly(drawn[[name]], 4)))\n  mean(pmax(fit, 0)) - max(mean(fit), 0)\n}\none <- sapply(inputs$name, partial, k = lim[2])\nround(sort(one, decreasing = TRUE)[1:4], 1)",
+      "output": "   hr_event c_programme      u_gain     u_after \n       96.4        32.5        19.5         3.2 "
+    },
+    "population": {
+      "code": "patients <- 10000 # invented\nsignif(patients * c(evpi(lim[2]), evpi(lim[3])), 2)",
+      "output": "[1] 1200000  370000"
+    },
+    "sliver": {
+      "code": "k <- 2000:2500\nodd <- sapply(k, function(x) mean(net(x) > 0) > 0.5 &\n                mean(net(x)) < 0)\nrange(k[odd])",
+      "output": "[1] 2238 2259"
+    },
+    "structure": {
+      "code": "scenario <- function(p = base, ...) {\n  x <- compare(p, ...)\n  round(x[[\"cost\"]] / x[[\"qaly\"]])\n}\nno_effect <- base\nno_effect$hr_event <- 1\nyears <- sapply(c(1, 3, 5, 45), function(y) scenario(years = y))\nnames(years) <- c(\"1 year\", \"3 years\", \"5 years\", \"45 years\")\nrates <- sapply(c(0, 0.03, 0.05),\n                function(r) scenario(discount = r))\nnames(rates) <- c(\"0%\", \"3%\", \"5%\")\nyears\nrates\nc(no_effect_on_attacks = scenario(no_effect))",
+      "output": "  1 year  3 years  5 years 45 years \n    2036     2128     2213     2692 \n  0%   3%   5% \n1840 2128 2301 \nno_effect_on_attacks \n                5040 "
+    },
+    "three": {
+      "code": "three <- data.frame(qaly = round(results$qaly[1:3], 3),\n                    cost = round(results$cost[1:3]))\nthree$worth <- round(lim[2] * three$qaly)\nthree$net <- three$worth - three$cost\nthree",
+      "output": "   qaly cost worth  net\n1 0.245  787   591 -196\n2 0.406  578   980  402\n3 0.265  737   639  -98"
+    },
+    "thresholds": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\ngdp <- with(spending, gdp_usd[code == \"IDN\" & year == 2022])\nlim <- round(gdp * c(0.14, 0.51, 1, 3))\nlim\nusd <- format(lim, big.mark = \",\", trim = TRUE)",
+      "output": "[1]   662  2413  4731 14192"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/uncertainty/figures/fig-ceac-1.svg": "91db511ce7ca7f3688b4adfebc96c84c72943601a151abdd8e1179ca3b53f7a7",
+    "content/lectures/health-economics/uncertainty/figures/fig-evpi-1.svg": "8d0a57ba20418fa3a28452c959a08310beffaeebdee81a4b5d984a64bfae54df",
+    "content/lectures/health-economics/uncertainty/figures/fig-plane-1.svg": "19be07b59b3f2a87767fb84b6fbd70bbe3a030b96ee6853e6209d709efe4b67e",
+    "content/lectures/health-economics/uncertainty/figures/fig-shapes-1.svg": "cddc6511c51bde8cc77cc7275e014e11658ea1a5b836f1f1e964f8bd4c9fe501",
+    "content/lectures/health-economics/uncertainty/figures/fig-tornado-1.svg": "07b2a54262074a42f07ef4a59b718ecfc17c588606d2506e8b22d3e9abe5a019",
+    "content/lectures/health-economics/uncertainty/index.md": "780278b80bcf845a975838042b9880f353a1516d452ce38f8421e0065020f651",
+    "content/lectures/health-economics/uncertainty/index.qmd": "2c3ba1d97501dce2e99f8e34532e7be9986f1238f2e55dd73d0b347fe250b8f1",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "by-hand": {
+      "code": "hand <- data.frame(\n  weight = c(\"usual\", \"usual\", \"extra\", \"extra\"),\n  fault  = c(\"no\", \"yes\", \"no\", \"yes\"),\n  people = c(3600, 400, 3600, 400),\n  ill    = c(0.05, 0.50, 0.15, 0.60), # chance of heart disease\n  dies   = c(0.20, 0.60, 0.25, 0.65)) # a patient's chance to die\nhand$patients <- hand$people * hand$ill\nhand$deaths <- hand$patients * hand$dies\nhand\nsums <- aggregate(cbind(patients, deaths) ~ weight, hand, sum)\nsums$risk <- sums$deaths / sums$patients\nsums$with_fault <- hand$patients[c(4, 2)] / sums$patients\nsums",
+      "output": "  weight fault people  ill dies patients deaths\n1  usual    no   3600 0.05 0.20      180     36\n2  usual   yes    400 0.50 0.60      200    120\n3  extra    no   3600 0.15 0.25      540    135\n4  extra   yes    400 0.60 0.65      240    156\n  weight patients deaths      risk with_fault\n1  extra      780    291 0.3730769  0.3076923\n2  usual      380    156 0.4105263  0.5263158"
+    },
+    "fig-checks": {
+      "alt": "Hazard ratios for overweight and obese heart patients under four analyses. Age and sex equal: 0.78 and 0.83. Smoking equal too: 0.88 and 0.93. Never smokers only: 0.91 and 1.16, with very wide bars. First four years left out: 0.80 and 0.85. Every bar crosses 1.",
+      "caption": "Heart patients, against normal weight, four ways. Few never smoked, so those bars are long.",
+      "code": "ways <- c(\"Age and sex\\nheld equal\", \"Smoking held\\nequal too\",\n          \"Never smokers\\nonly\", \"First 4 years\\nleft out\")\nchecks <- cbind(rbind(plain, smoke_too, never_patients, later),\n                way = factor(rep(ways, each = 2), rev(ways)))\nchecks$size <- factor(checks$size, c(\"Overweight\", \"Obese\"))\napart <- position_dodge(width = -0.5)\nggplot(checks, aes(ratio, way, colour = size, shape = size)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high), position = apart,\n                 linewidth = 0.9) +\n  geom_point(position = apart, size = 3.5) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_log10(breaks = c(0.5, 0.7, 1, 1.4, 2)) +\n  labs(x = \"Hazard ratio\", y = NULL, colour = NULL,\n       shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-checks-1.svg",
+      "output": ""
+    },
+    "fig-door": {
+      "alt": "A diagram. Arrows from extra weight and from another cause both point into heart disease, which is framed as the way into the table. From heart disease an arrow points to death. Extra weight and the other cause also have their own arrows to death. No arrow joins weight and the other cause.",
+      "caption": "A drawing of ideas, not data. The frame marks the column by which the rows were chosen.",
+      "code": "node <- data.frame(x = c(0.15, 1.85, 1, 1), y = c(3, 3, 2, 0.7),\n  label = c(\"Extra\\nweight\", \"Another\\ncause\",\n            \"Heart disease:\\nin the table\", \"Death\"))\narrow_to <- data.frame(\n  x = c(0.35, 1.65, 1, 0.05, 1.95),\n  y = c(2.7, 2.7, 1.7, 2.65, 2.65),\n  xend = c(0.75, 1.25, 1, 0.78, 1.22),\n  yend = c(2.35, 2.35, 0.95, 0.68, 0.68))\ntip <- arrow(length = unit(0.25, \"cm\"), type = \"closed\")\nggplot(node, aes(x, y)) +\n  geom_segment(data = arrow_to, aes(xend = xend, yend = yend),\n               arrow = tip, linewidth = 0.7) +\n  annotate(\"rect\", xmin = 0.57, xmax = 1.43, ymin = 1.68,\n           ymax = 2.32, fill = NA, colour = \"#8a4b00\",\n           linewidth = 1.2) +\n  geom_text(aes(label = label), lineheight = 0.95) +\n  coord_cartesian(xlim = c(-0.15, 2.15), ylim = c(0.5, 3.3)) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-door-1.svg",
+      "output": ""
+    },
+    "fig-loss": {
+      "alt": "Three estimates of the difference in returns to hospital per 100 patients. Everybody who started: -0.7. Only those who stayed: -4.1, with a bar well to the left of zero. Stayers with weights: 0.2, with a bar that covers zero.",
+      "caption": "10,000 simulated patients. The truth is no difference (dashed line). Bars are 95% intervals. Only a simulation sees the top row.",
+      "code": "looks <- c(\"Everybody\\nwho started\", \"Only those\\nwho stayed\",\n           \"Stayers,\\nweighted\")\nloss <- data.frame(look = factor(looks, rev(looks)),\n                   est = 100 * est, low = 100 * ends[1, ],\n                   high = 100 * ends[2, ])\nggplot(loss, aes(est, look)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = look),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.5, colour = \"#0f7981\") +\n  labs(x = \"Difference per 100 patients\", y = NULL)",
+      "figure": "figures/fig-loss-1.svg",
+      "output": ""
+    },
+    "fig-three": {
+      "alt": "Hazard ratios for overweight and obesity in three groups. In heart patients both lie below 1, at 0.78 and 0.83, with wide bars that cross 1. In all people without heart disease they are 0.84 and 0.95. In people without heart disease who never smoked they are 0.99 and 1.28, and the bar for obesity lies just above 1.",
+      "caption": "Against normal weight, in three groups. Right of the line means more deaths, left of it fewer. Bars are 95% intervals.",
+      "code": "library(ggplot2)\ngroups <- c(\n  sprintf(\"Heart patients (%s)\",\n          format(nrow(patients), big.mark = \",\")),\n  sprintf(\"No heart disease (%s)\",\n          format(nrow(free), big.mark = \",\")),\n  sprintf(\"No heart disease, never smoked (%s)\",\n          format(nrow(never), big.mark = \",\")))\nthree <- cbind(rbind(plain, others, clean),\n               group = factor(rep(groups, each = 2), groups))\nthree$size <- factor(three$size, c(\"Obese\", \"Overweight\"))\nggplot(three, aes(ratio, size)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = size),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.5, colour = \"#0f7981\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_x_log10(breaks = c(0.6, 0.8, 1, 1.25, 1.6)) +\n  labs(x = \"Hazard ratio\", y = NULL)",
+      "figure": "figures/fig-three-1.svg",
+      "output": ""
+    },
+    "fig-town": {
+      "alt": "Four rows, each with a dot for usual weight and a triangle for extra weight. In the whole town the triangle is further right, 20 against 14 deaths in 100. Among all patients it is further left, 37 against 41. Among patients without the fault it is right again, 25 against 20, and among patients with the fault too, 65 against 60.",
+      "caption": "1,000,000 simulated people. Only among all patients taken together does extra weight seem to protect.",
+      "code": "rows <- c(\"Whole town\", \"All patients\",\n          \"Patients,\\nno fault\", \"Patients,\\nwith fault\")\ntwo <- c(\"Usual weight\", \"Extra weight\")\ndots <- data.frame(\n  who = factor(rep(rows, 2), rev(rows)),\n  weight = factor(rep(two, each = 4), two),\n  died = 100 * c(found[, \"0\"], found[, \"1\"]))\nggplot(dots, aes(died, who)) +\n  geom_line(aes(group = who), colour = \"grey60\") +\n  geom_point(aes(colour = weight, shape = weight), size = 4) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, 70)) +\n  labs(x = \"Died, in every 100\", y = NULL, colour = NULL,\n       shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-town-1.svg",
+      "output": ""
+    },
+    "hazards": {
+      "code": "library(survival)\nratios <- function(d, model = Surv(months, died) ~\n                                 size + age + sex) {\n  s <- summary(coxph(model, data = d))$conf.int\n  s <- s[c(\"sizeover\", \"sizeobese\"), ]\n  data.frame(size = c(\"Overweight\", \"Obese\"), ratio = s[, 1],\n             low = s[, 3], high = s[, 4], row.names = NULL)\n}\nplain <- ratios(patients)\nplain",
+      "output": "        size     ratio       low     high\n1 Overweight 0.7771676 0.5692442 1.061038\n2      Obese 0.8301731 0.6199104 1.111753"
+    },
+    "interaction": {
+      "code": "one <- coxph(Surv(months, died) ~\n               size + (age + sex) * heart, sized)\nboth <- coxph(Surv(months, died) ~\n                (size + age + sex) * heart, sized)\ntest <- anova(one, both)\ntest\n# does the ratio hold steady over the years?\nsteady <- cox.zph(coxph(Surv(months, died) ~ size + age + sex,\n                        patients))\nsteady\n# let each year of age have its own risk, without a line\nratios(patients, Surv(months, died) ~ size + strata(age) + sex)",
+      "output": "Analysis of Deviance Table\n Cox model: response is  Surv(months, died)\n Model 1: ~ size + (age + sex) * heart\n Model 2: ~ (size + age + sex) * heart\n  loglik  Chisq Df Pr(>|Chi|)\n1 -13469                     \n2 -13469 0.6872  2     0.7092\n        chisq df      p\nsize   0.0847  2 0.9585\nage    7.6304  1 0.0057\nsex    0.3901  1 0.5322\nGLOBAL 8.5224  4 0.0742\n        size     ratio       low     high\n1 Overweight 0.7537442 0.5446606 1.043090\n2      Obese 0.7961125 0.5871442 1.079454"
+    },
+    "leavers": {
+      "code": "set.seed(8) # invented patients again\nm <- 10000\ntrial <- data.frame(programme = rbinom(m, 1, 0.5),  # by lot\n                    severe = rbinom(m, 1, 0.5))\ntrial$back <- rbinom(m, 1, ifelse(trial$severe == 1, 0.4, 0.1))\nchance <- ifelse(trial$programme & trial$severe, 0.5, 0.9)\ntrial$stayed <- rbinom(m, 1, chance)\n\n# programme minus usual care, three ways\ncompare <- function(d) {\n  stay <- ave(d$stayed, d$programme, d$severe) # share who stayed\n  apart <- function(who, w) {\n    a <- who & d$programme == 1\n    b <- who & d$programme == 0\n    weighted.mean(d$back[a], w[a]) -\n      weighted.mean(d$back[b], w[b])\n  }\n  one <- rep(1, nrow(d))\n  kept <- d$stayed == 1\n  c(everybody = apart(one == 1, one),\n    stayers = apart(kept, one),\n    weighted = apart(kept, 1 / stay))\n}\nest <- compare(trial)\nboot <- replicate(1000, {\n  compare(trial[sample(m, replace = TRUE), ])\n})\nends <- apply(boot, 1, quantile, c(0.025, 0.975))\nround(100 * rbind(est, ends), 1)",
+      "output": "      everybody stayers weighted\nest        -0.7    -4.1      0.2\n2.5%       -2.4    -5.9     -1.7\n97.5%       1.0    -2.1      2.2"
+    },
+    "model": {
+      "code": "fit <- glm(stayed ~ programme * severe, binomial, data = trial)\nkept <- trial$stayed == 1\nw <- 1 / fitted(fit)[kept]\nround(100 * tapply(trial$back[kept] * w, trial$programme[kept],\n                   sum) /\n        tapply(w, trial$programme[kept], sum), 1)\n# the weighted crowd is as large as the one that started\nround(c(started = m, weighted = sum(w)))",
+      "output": "   0    1 \n25.3 25.5 \n started weighted \n   10000    10000 "
+    },
+    "others": {
+      "code": "free <- sized[sized$heart == 0, ]\nnever <- free[free$smoking == \"never\", ]\nothers <- ratios(free)\nclean <- ratios(never)\nothers\nclean",
+      "output": "        size     ratio       low      high\n1 Overweight 0.8391672 0.7278126 0.9675589\n2      Obese 0.9502466 0.8274360 1.0912850\n        size    ratio      low     high\n1 Overweight 0.992023 0.769772 1.278443\n2      Obese 1.282287 1.006564 1.633537"
+    },
+    "read": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)\n# dead within 9 years of the examination\ncohort$dead <- cohort$died == 1 & cohort$months <= 108\nc(people = nrow(cohort), heart_disease = sum(cohort$heart))",
+      "output": "       people heart_disease \n         9218           752 "
+    },
+    "sizes": {
+      "code": "sized <- cohort[!is.na(cohort$bmi), ]\nsum(sized$heart)                      # heart patients measured\nsum(sized$heart == 1 & sized$bmi < 18.5)\nsized <- sized[sized$bmi >= 18.5, ]\nsized$size <- cut(sized$bmi, c(18.5, 25, 30, Inf), right = FALSE,\n                  labels = c(\"normal\", \"over\", \"obese\"))\npatients <- sized[sized$heart == 1, ]\ntable(patients$size)\nround(100 * tapply(patients$died, patients$size, mean))",
+      "output": "[1] 738\n[1] 4\n\nnormal   over  obese \n   128    243    363 \nnormal   over  obese \n    50     44     42 "
+    },
+    "smoking": {
+      "code": "now <- function(d) {\n  tapply(d$smoking == \"current\", d$size, mean)\n}\nsmokes <- rbind(patients = now(patients), others = now(free))\nround(100 * smokes)\ngap <- smokes[, \"normal\"] - smokes[, \"obese\"]\nse <- sqrt(sum(sapply(list(patients, free), function(d) {\n  p <- now(d)[c(\"normal\", \"obese\")]\n  sum(p * (1 - p) / table(d$size)[c(\"normal\", \"obese\")])\n})))\nwider <- unname(gap[\"patients\"] - gap[\"others\"])\nwider + c(0, -1.96, 1.96) * se",
+      "output": "         normal over obese\npatients     41   21    21\nothers       29   19    16\n[1]  0.0700955 -0.0279753  0.1681663"
+    },
+    "strength": {
+      "code": "gap_at <- function(ill_fault) { # at usual weight\n  ill <- c(0.05, ill_fault, 0.15, ill_fault + 0.10)\n  patients <- hand$people * ill\n  by <- function(x) tapply(x, hand$weight, sum)\n  risk <- by(patients * hand$dies) / by(patients)\n  100 * (risk[[\"extra\"]] - risk[[\"usual\"]])\n}\nchance <- c(0.10, 0.25, 0.50, 0.80)\npull <- data.frame(chance, gap = sapply(chance, gap_at))\npull",
+      "output": "  chance       gap\n1   0.10  2.888563\n2   0.25 -1.050420\n3   0.50 -3.744939\n4   0.80 -4.600000"
+    },
+    "suspects": {
+      "code": "smoke_too <- ratios(patients, Surv(months, died) ~\n                      size + age + sex + smoking)\nnever_patients <- ratios(patients[patients$smoking == \"never\", ])\nlater <- ratios(patients[patients$months > 48, ])\nsmoke_too\nnever_patients\nlater",
+      "output": "        size     ratio       low     high\n1 Overweight 0.8834693 0.6439613 1.212057\n2      Obese 0.9253732 0.6889780 1.242878\n        size    ratio       low     high\n1 Overweight 0.910780 0.4359031 1.902992\n2      Obese 1.160576 0.5798211 2.323022\n        size     ratio       low     high\n1 Overweight 0.7985914 0.5501916 1.159138\n2      Obese 0.8539819 0.6014434 1.212558"
+    },
+    "town": {
+      "code": "set.seed(30) # an invented town, drawn at random\nn <- 1000000\ntown <- data.frame(extra = rbinom(n, 1, 0.5),\n                   fault = rbinom(n, 1, 0.1))\nkind <- 1 + town$extra + 2 * town$fault\ntown$patient <- rbinom(n, 1, c(0.05, 0.15, 0.50, 0.60)[kind])\nrisk <- 0.10 + 0.05 * town$extra + 0.20 * town$fault +\n  town$patient * (0.10 + 0.20 * town$fault)\ntown$died <- rbinom(n, 1, risk)\n\nshare <- function(d) tapply(d$died, d$extra, mean)\nill <- town[town$patient == 1, ]\nfound <- rbind(town = share(town), patients = share(ill),\n               no_fault = share(ill[ill$fault == 0, ]),\n               fault = share(ill[ill$fault == 1, ]))\nround(100 * found, 1)",
+      "output": "            0    1\ntown     14.0 20.1\npatients 41.0 37.1\nno_fault 20.1 24.7\nfault    59.9 64.7"
+    },
+    "unseen": {
+      "code": "set.seed(10)\n# now those heading back to hospital also tend to drop out\nother <- trial\nchance <- ifelse(other$programme == 1,\n                 ifelse(other$back == 1, 0.5, 0.8), 0.9)\nother$stayed <- rbinom(m, 1, chance)\nround(100 * compare(other), 1)",
+      "output": "everybody   stayers  weighted \n     -0.7      -8.7      -8.1 "
+    },
+    "weigh": {
+      "code": "few <- data.frame(\n  arm = c(\"programme\", \"programme\", \"usual\", \"usual\"),\n  illness = c(\"mild\", \"severe\", \"mild\", \"severe\"),\n  started = 500, stay = c(0.9, 0.5, 0.9, 0.9),\n  risk = c(0.1, 0.4, 0.1, 0.4))\nfew$stayed <- few$started * few$stay\nfew$back <- few$stayed * few$risk\nfew$weight <- few$started / few$stayed\nfew\nby_arm <- function(x) tapply(x, few$arm, sum)\nseen <- by_arm(few$back) / by_arm(few$stayed)\nfixed <- by_arm(few$back * few$weight) /\n  by_arm(few$stayed * few$weight)\nrbind(seen, fixed)",
+      "output": "        arm illness started stay risk stayed back   weight\n1 programme    mild     500  0.9  0.1    450   45 1.111111\n2 programme  severe     500  0.5  0.4    250  100 2.000000\n3     usual    mild     500  0.9  0.1    450   45 1.111111\n4     usual  severe     500  0.9  0.4    450  180 1.111111\n      programme usual\nseen  0.2071429  0.25\nfixed 0.2500000  0.25"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/selection/figures/fig-checks-1.svg": "3fe292cd00704e1f48e0df83376d0eef262c0327c543e1d3ac03a12c50f3af70",
+    "content/lectures/causal-inference/selection/figures/fig-door-1.svg": "61affb6d7734fecf04c9911fb468435af870d2544ed405549d8794ac05ac0d96",
+    "content/lectures/causal-inference/selection/figures/fig-loss-1.svg": "f1c8b53131040fe8a1cace69962bdb49135c2794bc7508b291d54b5bdd9a1e05",
+    "content/lectures/causal-inference/selection/figures/fig-three-1.svg": "1ee68b4645c8a23adf710c485798ed9da872fe6131fe09b03dca02df8665e6a5",
+    "content/lectures/causal-inference/selection/figures/fig-town-1.svg": "2d1da9f0a19133247b6771c185e4d1422ac5ebf63a2cca8e8a38039740f9bb1f",
+    "content/lectures/causal-inference/selection/index.md": "827218c1444da6061f6c05d916f9a69efc340f573dfb37b10bd73566c6af36c2",
+    "content/lectures/causal-inference/selection/index.qmd": "0fb0ed1701dc38179e13148669dd5ce56b26bb116024efd8210d81889ba9add6",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

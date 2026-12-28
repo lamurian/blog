@@ -259,7 +259,7 @@ It leaves out the 15 still waiting, and so it leaves out slow ones.
 All of them have already waited longer than that. Count them in, with only the
 days so far, and the median of all 193 is at least
 189 days. The course on
-[survival analysis](/lectures/survival/) has better tools for waits that have not
+[survival analysis](/lectures/survival-analysis/) has better tools for waits that have not
 ended.
 
 <figure id="fig-wait">
@@ -477,7 +477,7 @@ out.[^5] Fewer than 5 in 100 refused. One saw no clear difference by
 education or income; the other found the refusers older, against our rule. More
 is known about asking people to opt **in**: where studies found differences,
 those who said yes were more often men, better educated and better off. More on
-the missing is in [The Missing Rows](/lectures/causal/selection/).
+the missing is in [The Missing Rows](/lectures/causal-inference/selection/).
 
 {{% lectures/deeper %}}
 Repairing the number, or at least fencing it in

@@ -1,0 +1,182 @@
+{
+  "chunks": {
+    "above": {
+      "code": "top <- max(means$oldpeak)\nsum(heart$oldpeak > top)\nmax(heart$oldpeak)",
+      "output": "[1] 85\n[1] 6.2"
+    },
+    "cloud": {
+      "code": "cloud <- function(g) {\n  x <- heart$oldpeak[heart$group == g]\n  d <- density(c(x, -x), bw = bw.nrd0(x),\n               from = 0, to = max(x))\n  data.frame(group = factor(g, levels(heart$group)), x = d$x,\n             height = 1.2 * d$y) # doubled for the fold, then 0.6\n}\nclouds <- rbind(cloud(\"No disease\"), cloud(\"Disease\"))",
+      "output": ""
+    },
+    "digits": {
+      "code": "tenth <- round(10 * heart$oldpeak[heart$oldpeak > 0])\ntable(last_digit = ifelse(tenth %% 2 == 0, \"even\", \"odd\"))",
+      "output": "last_digit\neven  odd \n 164   40 "
+    },
+    "fig-bar": {
+      "alt": "Two bars. The bar for patients without heart disease reaches about 0.6 mm, the bar for patients with disease about 1.6 mm. There is nothing else in the picture.",
+      "caption": "The figure as it came back: two means, and none of the 302 patients.",
+      "code": "library(ggplot2)\nggplot(means, aes(group, oldpeak)) +\n  geom_col(width = 0.6) +\n  labs(x = NULL, y = \"Mean ST depression (mm)\")",
+      "figure": "figures/fig-bar-1.svg",
+      "output": ""
+    },
+    "fig-box": {
+      "alt": "Two horizontal box plots. Without disease the box runs from 0 to about 1 mm with the median line close to its left end, and no whisker on the left. With disease the box runs from 0.6 to 2.5 mm with the median at 1.4, and whiskers from 0 to about 4.4. A few single dots lie to the right of both.",
+      "caption": "Box plots keep the middle and the ends, not the pile at zero.",
+      "code": "dots + geom_boxplot(width = 0.5)",
+      "figure": "figures/fig-box-1.svg",
+      "output": ""
+    },
+    "fig-dots": {
+      "alt": "Two horizontal bands of dots. Without disease most dots crowd at the far left, at zero and just above, and a few reach 4 mm. With disease the dots spread from zero to about 6 mm, again with a dense clump at zero.",
+      "caption": "One dot for each of 302 patients. The groups share most of the scale.",
+      "code": "set.seed(3) # the same scatter every time\ntwo <- c(\"#0f7981\", \"#8a4b00\")\ndots <- ggplot(heart, aes(oldpeak, group, colour = group)) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"ST depression (mm)\", y = NULL)\ndots + geom_jitter(width = 0, height = 0.25, alpha = 0.5)",
+      "figure": "figures/fig-dots-1.svg",
+      "output": ""
+    },
+    "fig-eight": {
+      "alt": "Four panels, each with two groups of eight dots behind a violin and a box. The shapes differ from panel to panel: bulges, waists and box widths change, and the gap between the groups looks large in some draws and smaller in others.",
+      "caption": "Eight patients per group, four times over: the shapes change each time.",
+      "code": "set.seed(5)\ndraws <- do.call(rbind, lapply(1:4, function(i) {\n  rows <- sapply(split(seq_len(nrow(heart)), heart$group),\n                 sample, size = 8)\n  data.frame(heart[rows, c(\"oldpeak\", \"group\")],\n             draw = paste(\"Draw\", i))\n}))\nggplot(draws, aes(oldpeak, group, colour = group)) +\n  geom_violin(fill = \"grey90\") +\n  geom_boxplot(width = 0.2, outlier.shape = NA) +\n  geom_point(size = 1.8) +\n  facet_wrap(~draw) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  scale_y_discrete(limits = rev) +\n  labs(x = \"ST depression (mm)\", y = NULL)",
+      "figure": "figures/fig-eight-1.svg",
+      "output": ""
+    },
+    "fig-final": {
+      "alt": "Under the title, two rainclouds. Without heart disease, a tall, three column block of dots at zero, short stacks up to about 2 mm, a sharp cloud peak at zero and a box from 0 to about 1 mm. With heart disease, one column at zero, stacks spread as far as 4 mm, a box from 0.6 to 2.5 mm and single dots out to about 6 mm. The two groups overlap over most of the scale.",
+      "caption": "ST depression in 302 patients examined at the Cleveland Clinic. Cloud: density, folded at zero. Box: median and middle half. One dot a patient, 25 to a column.",
+      "code": "rain +\n  geom_point(data = heart, aes(x_dot, y_dot), size = 0.7, shape = 16) +\n  facet_wrap(~group, ncol = 1,\n             labeller = as_labeller(heads)) +\n  labs(title = paste(\"The trace sank further with heart\",\n                     \"disease,\\nbut the groups overlap\"))",
+      "figure": "figures/fig-final-1.svg",
+      "output": ""
+    },
+    "fig-hist": {
+      "alt": "Four histograms. With bins of 1 mm, both groups fall off step by step from a tall first bar, gently among patients with disease. With bins of 0.1 mm, both show a tall spike at exactly zero, and patients with disease show a second heap around 1 to 1.4 mm. The narrow bars have a comb shape, with even tenths taller than odd ones.",
+      "caption": "With disease, wide bins (top) hide a second heap that narrow bins (bottom) show.",
+      "code": "wide <- transform(heart, bins = \"Bins of 1 mm\")\nnarrow <- transform(heart, bins = \"Bins of 0.1 mm\")\nbinned <- function(d, width) {\n  geom_histogram(data = d, colour = NA,\n                 breaks = seq(-0.05, 6.95, width))\n}\nggplot(mapping = aes(oldpeak)) +\n  binned(wide, 1) +\n  binned(narrow, 0.1) +\n  facet_grid(factor(bins, c(\"Bins of 1 mm\", \"Bins of 0.1 mm\")) ~\n               group, scales = \"free_y\") +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
+      "figure": "figures/fig-hist-1.svg",
+      "output": ""
+    },
+    "fig-rain": {
+      "alt": "Two panels. In each, a filled curve above, a slim box plot under it and a band of dots at the bottom. The curve for patients without disease is a tall sharp peak at zero with a long low tail. The curve for patients with disease is much lower, highest at zero, with a shoulder near 1.2 mm.",
+      "caption": "A curve, a box and one dot per patient, in three layers.",
+      "code": "set.seed(3)\nrain <- ggplot(heart, aes(oldpeak, colour = group)) +\n  geom_ribbon(data = clouds, aes(x, ymin = 0, ymax = height),\n              inherit.aes = FALSE, fill = \"grey80\") +\n  geom_boxplot(aes(y = -0.1), width = 0.12,\n               outlier.shape = NA) +\n  facet_wrap(~group, ncol = 1) +\n  scale_colour_manual(values = two, guide = \"none\") +\n  labs(x = \"ST depression (mm)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())\nrain + geom_point(aes(y = -0.33), size = 1.2, alpha = 0.5,\n    position = position_jitter(width = 0, height = 0.1))",
+      "figure": "figures/fig-rain-1.svg",
+      "output": ""
+    },
+    "fig-spread": {
+      "alt": "The same two bars with a vertical line on each. The line on the bar for patients without disease reaches below zero, to about minus 0.2 mm. A dashed line marks zero.",
+      "caption": "The quick repair: without disease, the line runs below zero (dashed).",
+      "code": "stats$group <- factor(rownames(stats), levels(heart$group))\nggplot(stats, aes(group, mean)) +\n  geom_col(width = 0.6) +\n  geom_linerange(aes(ymin = mean - sd, ymax = mean + sd),\n                 linewidth = 0.8) +\n  geom_hline(yintercept = 0, linetype = 2) +\n  labs(x = NULL, y = \"ST depression (mm)\")",
+      "figure": "figures/fig-spread-1.svg",
+      "output": ""
+    },
+    "fig-violin": {
+      "alt": "Two violin shapes of equal greatest width. The one for patients without disease has a large bulge at zero and a small one near 1.4 mm. The one for patients with disease is broad, with a slight bulge at zero and the widest part near 1.2 mm. Both reach left of the zero line, where no value can be.",
+      "caption": "The curves, not cut off, run past zero (dashed), where nobody is.",
+      "code": "dots + geom_violin(trim = FALSE, scale = \"width\") +\n  geom_vline(xintercept = 0, linetype = 2)",
+      "figure": "figures/fig-violin-1.svg",
+      "output": ""
+    },
+    "means": {
+      "code": "means <- aggregate(oldpeak ~ group, heart, mean)\nmeans",
+      "output": "       group   oldpeak\n1 No disease 0.5865854\n2    Disease 1.5855072"
+    },
+    "medians": {
+      "code": "set.seed(5)\nsapply(split(heart$oldpeak, heart$group), function(x)\n  range(replicate(1000, median(sample(x, 8)))))",
+      "output": "     No disease Disease\n[1,]       0.00     0.0\n[2,]       1.55     3.4"
+    },
+    "overlap": {
+      "code": "deep <- stats$median[2]\nsum(heart$oldpeak[!heart$disease] > deep)",
+      "output": "[1] 25"
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the biostatistics course\nheart$disease <- heart$target == 0\nheart$group <- factor(heart$disease,\n                      labels = c(\"No disease\", \"Disease\"))\ntable(heart$group)",
+      "output": "\nNo disease    Disease \n       164        138 "
+    },
+    "spill": {
+      "code": "spill <- function(x) {\n  round(100 * mean(pnorm(0, mean = x, sd = bw.nrd0(x))))\n}\nsapply(split(heart$oldpeak, heart$group), spill)",
+      "output": "No disease    Disease \n        25         12 "
+    },
+    "stack": {
+      "code": "k <- ave(heart$oldpeak, heart$group, heart$oldpeak,\n         FUN = seq_along) - 1 # 0, 1, 2 for equal values\nheart$x_dot <- heart$oldpeak + 0.035 * (k %/% 25)\nheart$y_dot <- -0.22 - 0.03 * (k %% 25)\nheads <- paste0(rownames(stats), \": \", stats$n, \" patients,\\n\",\n  stats$zero, \" at exactly 0, median \", stats$median, \" mm\")\nnames(heads) <- rownames(stats)",
+      "output": ""
+    },
+    "stats": {
+      "code": "stats <- do.call(rbind, lapply(split(heart$oldpeak, heart$group),\n  function(x) data.frame(n = length(x), mean = mean(x),\n    sd = sd(x), median = median(x), zero = sum(x == 0))))\nround(stats, 2)",
+      "output": "             n mean   sd median zero\nNo disease 164 0.59 0.78    0.2   73\nDisease    138 1.59 1.30    1.4   25"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data-visualization/distribution/figures/fig-bar-1.svg": "e41f08f44f92e6b855fdd67cce4efccb8e914325dddb4e45600de6ad3fcac3d0",
+    "content/lectures/data-visualization/distribution/figures/fig-box-1.svg": "d806d44cdaeb4d89f49390343b1dab0c50fde1d419e3b635e885ed0ea358a826",
+    "content/lectures/data-visualization/distribution/figures/fig-dots-1.svg": "bff82c4368d7611e52f7482846d7bb76ede88a5a410ccdd245f96420c037a59f",
+    "content/lectures/data-visualization/distribution/figures/fig-eight-1.svg": "905f8c3acbdaef0e068c8cee2009091693aa794b473becad95074b4e6c4ebf28",
+    "content/lectures/data-visualization/distribution/figures/fig-final-1.svg": "ee871f5a9a6d2bb63baca7769dbbab7911e9f5d17c50625cf4c6121063e5bc84",
+    "content/lectures/data-visualization/distribution/figures/fig-hist-1.svg": "22101ee0c69f35539402efe49b6ab351dc49246571a3af304000629afcfae65b",
+    "content/lectures/data-visualization/distribution/figures/fig-rain-1.svg": "38788d5f5b424957080551fa991db2590201827ee5496c5f7341f25e1ee39f7a",
+    "content/lectures/data-visualization/distribution/figures/fig-spread-1.svg": "b46849b5acf9b018f1481304b165adb4212af4755055622c9e3cd8d4d920aef1",
+    "content/lectures/data-visualization/distribution/figures/fig-violin-1.svg": "ba342fe3bf434f74e165026b852e69f52a6ad102a1ceaea492adc0600fef04ef",
+    "content/lectures/data-visualization/distribution/index.md": "e0cc59ac235599b9e8253831a49be29ad940294d84ecc0e34bd7744dfbb1d6e9",
+    "content/lectures/data-visualization/distribution/index.qmd": "96dcc1b89f21db2de0fcd92ad0d5439c6e6dab9455b246a66cd627aacb1864fb",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

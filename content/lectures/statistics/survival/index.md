@@ -31,7 +31,7 @@ They were watched for up to 15 years. At the end,
 81 in every 100 were still alive.
 
 This is a short introduction to **survival analysis**, the handling of times
-until something happens. [Eleven Years Later](/lectures/comm-epid/cohort/)
+until something happens. [Eleven Years Later](/lectures/community-epidemiology/cohort/)
 draws curves for these same people; here we ask why the curves work.
 
 {{% lectures/code %}}
@@ -519,7 +519,7 @@ For high blood pressure, a trend at least this strong would turn up in about
 proof that there is none. For age in the adjusted model it would be about
 2 studies in 1,000
 (p = 0.002), a sign that age's own ratio changes.
-[Eleven Years Later](/lectures/comm-epid/cohort/) follows that up, and the
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) follows that up, and the
 ratios by age.
 
 **Another clock.** We counted from the examination. We can count from birth
@@ -1036,10 +1036,10 @@ That takes larger assumptions, and it describes a crowd. No curve says how long
 one person has.
 
 We have left out how to carry a curve past the last
-day watched ([After the Trial Ends](/lectures/health-econ/survival/)). The course
-[Survival Analysis](/lectures/survival/) takes up
-[ratios that change over time](/lectures/survival/non-proportional/) and
-[moving between well, ill and dead](/lectures/survival/multi-state/). A textbook
+day watched ([After the Trial Ends](/lectures/health-economics/survival/)). The course
+[Survival Analysis](/lectures/survival-analysis/) takes up
+[ratios that change over time](/lectures/survival-analysis/non-proportional/) and
+[moving between well, ill and dead](/lectures/survival-analysis/multi-state/). A textbook
 goes further.[^6]
 
 The doctor is still looking at the two curves. "People with high pressure died

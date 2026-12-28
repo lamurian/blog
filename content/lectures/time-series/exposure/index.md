@@ -884,7 +884,7 @@ Saturdays of July: same summer, same weekday, same person, same home. Was the
 day of death the hotter one?
 
 Each person is their own control. This is a **case-crossover** study, a
-relative of the [case-control study](/lectures/comm-epid/case-control/). Taking
+relative of the [case-control study](/lectures/community-epidemiology/case-control/). Taking
 the same weekdays of the same month is called **time-stratified**.[^7]
 
 {{% lectures/walkthrough id="3" %}}

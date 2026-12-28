@@ -483,7 +483,7 @@ protects people. Either way, you can shrink the risk before a file leaves.
 - **Let the question travel.** You run the researcher's calculation and send back
   counts, with the small ones hidden
   ([Four Hospitals, One Question](/lectures/interoperability/common-model/),
-  [The District on One Page](/lectures/comm-epid/report/)).
+  [The District on One Page](/lectures/community-epidemiology/report/)).
 - **Add noise on purpose.** **Differential privacy** adds random amounts to
   published answers, sized so that any answer is almost as likely with as without
   one person's row.[^dwork]

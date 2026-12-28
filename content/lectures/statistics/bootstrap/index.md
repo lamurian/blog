@@ -429,9 +429,9 @@ the redrawn numbers \(\hat{\theta}^*\) below it.
 for [a correlation](/lectures/biostatistics/cor/),
 [a gap between averages](/lectures/biostatistics/par-meandiff/),
 [a share of wins](/lectures/biostatistics/nonpar-meandiff/),
-[a product of two slopes](/lectures/stats-in-psych/path/),
-[a ranking of households](/lectures/health-econ/equity/) and
-[nights in hospital](/lectures/health-econ/budget/).
+[a product of two slopes](/lectures/psychological-statistics/path/),
+[a ranking of households](/lectures/health-economics/equity/) and
+[nights in hospital](/lectures/health-economics/budget/).
 
 **Basic** assumes that the error \(\hat{\theta} - \theta\) behaves like
 <span class="lc-nowrap">\(\hat{\theta}^* - \hat{\theta}\),</span> and solves for <span class="lc-nowrap">\(\theta\):</span>
@@ -785,7 +785,7 @@ In Kumasi, Ghana, chance gave 32 health centres one of two kinds of care for hig
 blood pressure: health insurance, or insurance and nurses trained to treat.
 These are 757 real patients, and we use the
 641 with a systolic (upper) pressure both at the start and after
-12 months.[^5] [Randomise the Village](/lectures/comm-epid/trial/) tells the
+12 months.[^5] [Randomise the Village](/lectures/community-epidemiology/trial/) tells the
 story. What should a redraw pick, patients or centres?
 
 {{% lectures/walkthrough id="3" %}}
@@ -1047,7 +1047,7 @@ A figure for the United States must use both.
 The weighted median is US\$ 1,361, against 1,679
 without weights. A proper bootstrap for such a survey redraws the survey's
 clusters within its strata and keeps the weights, and our file does not say who
-belongs to which. [Paying for Bad Luck](/lectures/health-econ/insurance/) works with the
+belongs to which. [Paying for Bad Luck](/lectures/health-economics/insurance/) works with the
 weights.
 
 {{% lectures/code %}}

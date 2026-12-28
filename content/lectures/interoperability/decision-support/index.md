@@ -101,7 +101,7 @@ and 1.3 in 100 alerts. All quiet visits, treated
 patients included, come to 0.8.
 
 These shares say whom the rule picked. They cannot say what a medicine would
-have changed, which is [a different question](/lectures/causal/question/), nor
+have changed, which is [a different question](/lectures/causal-inference/question/), nor
 what to do for any patient. Also, 356 patients stopped coming,
 and the file knows nothing of them afterwards. Their silence is no good news,
 and a missed visit is no reason to blame anybody.
@@ -229,8 +229,8 @@ as written, and
 18% at 160. The share
 of alerts that were followed by an event is its
 **positive predictive value**. Both are explained in
-[Nobody Told Me](/lectures/comm-epid/measurement/) and
-[Test Everybody?](/lectures/comm-epid/screening/). Here the unit counted is a
+[Nobody Told Me](/lectures/community-epidemiology/measurement/) and
+[Test Everybody?](/lectures/community-epidemiology/screening/). Here the unit counted is a
 visit, the outcome has a horizon of one visit, and one patient gives many
 visits, so these are not the usual figures of a test.
 

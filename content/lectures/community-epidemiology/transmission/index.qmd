@@ -1,0 +1,638 @@
+---
+title: "Who Gave It to Whom?"
+description: >-
+  Measles in one German village in 1861, with every child written down.
+  Following the chain from child to child shows how fast it moves and when it
+  runs out of people.
+date: 2025-03-22
+weight: 120
+tags: ["epidemiology", "infectious-disease", "r"]
+math: true
+aliases:
+  - /lectures/comm-epid/transmission/
+  - /lectures/comm-epid/transmission/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Dates and percentages as the text writes them.
+day <- function(d) trimws(format(d, "%e %B"))
+pct <- function(x) round(100 * x)
+# One decimal, so that 2 reads as 2.0.
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+```
+
+You are on loan from the heart clinic to the district health office, where [a
+supper that made its guests ill](/lectures/community-epidemiology/outbreak/) has just been
+traced to what they ate.
+
+"Now take measles," says the health officer. "One child has it. Then thirty. No
+dish does that. Who gave it to whom, and will it stop?"
+
+```{r}
+#| chunk: open
+measles <- read.csv("../../data/measles.csv")
+# the day of the first symptoms, and the day the rash came out
+measles$ill <- as.Date(measles$prodrome, format = "%Y-%m-%d")
+measles$rashed <- as.Date(measles$rash, format = "%Y-%m-%d")
+nrow(measles)
+table(died = measles$death != "", school = measles$class)
+```
+
+```{r}
+#| include: false
+died <- measles$death != ""
+stopifnot(measles$case == seq_len(nrow(measles)))
+```
+
+To learn how to answer, we borrow an unusually full record. At the end of 1861
+measles went through Hagelloch, a village in Germany. Albert Pfeilsticker wrote
+the sick children down one by one, with their house, their school class and the
+day each first felt ill.[^data] These are real children of another time and
+place, not the people of our district.
+
+There were `r nrow(measles)` of them, and `r sum(died)` died,
+`r sum(died & measles$class == "preschool")` of them too young for school. Each
+row of the record was somebody's child. We will count with care.
+
+## A line from each child to the next
+
+The guests at the supper fell ill within a day of each other. These children did
+not: setting one late case aside, the first felt ill on
+`r day(min(measles$ill))` and the last on
+`r day(max(measles$ill[measles$ill < as.Date("1862-01-01")]))`. One sick child
+made another sick. So we want something like a family tree: a dot for each
+child, and a line from the child who passed it on.
+
+Nobody saw measles pass. The sources in this record were worked out long
+afterwards, by Heike Oesterle in 1992.[^groendyke] Read every line as "probably".
+`r sum(!is.na(measles$infector))` children have a likely source, and
+`r sum(is.na(measles$infector))` have none.
+
+```{r}
+#| chunk: tree
+# who each child infected
+kids <- split(measles$case, measles$infector)
+# one row a child: each child, then those it infected
+row <- numeric(nrow(measles))
+last <- 0
+place <- function(i) {
+  last <<- last + 1
+  row[i] <<- last
+  k <- kids[[as.character(i)]]
+  for (j in k[order(measles$ill[k])]) place(j)
+}
+late <- measles$ill > as.Date("1862-01-01") # one child, January
+first <- which(is.na(measles$infector) & !late)
+for (i in first[order(measles$ill[first])]) place(i)
+measles$row <- row
+```
+
+```{r}
+#| label: fig-tree
+#| fig-cap: "Who probably gave measles to whom. Each dot is a child, and a line joins it to its likely source; one child, ill in January, is left out."
+#| fig-alt: "A tree of 187 dots spread from left to right by the date of first symptoms, from 30 October to 15 December 1861. A few early children branch into many. One boy, ill on 11 November, has 30 lines to children who fell ill about ten days later, drawn in brown. On the right most branches end, with no further lines."
+#| fig-height: 6.4
+library(ggplot2)
+tree <- subset(measles, !late)
+big <- which.max(tabulate(measles$infector))
+links <- subset(tree, !is.na(infector))
+links$x0 <- measles$ill[links$infector]
+links$y0 <- measles$row[links$infector]
+links$big <- links$infector == big
+ggplot(links) +
+  geom_segment(aes(x = x0, xend = x0, y = y0, yend = row,
+                   colour = big), linewidth = 0.3) +
+  geom_segment(aes(x = x0, xend = ill, y = row, yend = row,
+                   colour = big), linewidth = 0.3) +
+  geom_point(data = tree, aes(ill, row), size = 1.1) +
+  geom_point(data = tree[big, ], aes(ill, row),
+             colour = "#8a4b00", size = 3.5, shape = 17) +
+  annotate("text", x = measles$ill[big] - 1, y = measles$row[big],
+           label = "one boy", hjust = 1, colour = "#8a4b00") +
+  scale_colour_manual(values = c("grey60", "#8a4b00"),
+                      guide = "none") +
+  scale_x_date(date_breaks = "2 weeks", date_labels = "%e %b") +
+  scale_y_reverse() +
+  labs(x = "First symptoms, 1861", y = NULL) +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+Read @fig-tree from left to right: that way time runs. Such a picture is a
+**transmission tree**, and one path through it is a **chain**. The brown triangle
+is a boy we will come back to. First, how fast does a chain move? Follow one and
+count the days.
+
+::: {.walkthrough title="How long from one sick child to the next?"}
+```{r}
+#| chunk: chain
+# how many steps each child is from a child with no known source
+measles$step <- ifelse(is.na(measles$infector), 0, NA)
+while (anyNA(measles$step)) {
+  measles$step <- ifelse(is.na(measles$step),
+    measles$step[measles$infector] + 1, measles$step)
+}
+# follow one of the longest chains back to its start
+chain <- which.max(measles$step)
+while (!is.na(measles$infector[chain[1]])) {
+  chain <- c(measles$infector[chain[1]], chain)
+}
+measles$ill[chain]
+diff(measles$ill[chain])
+```
+
+```{r}
+#| include: false
+apart <- as.numeric(diff(measles$ill[chain]))
+```
+
+1. One of the longest chains has `r length(chain)` children. They first felt
+   ill on these days.
+
+   `r paste(day(measles$ill[chain]), collapse = ", ")`
+
+2. Count the days from each child to the next.
+
+   `r paste(apart, collapse = ", ")`
+
+3. Share the total equally among the `r length(apart)` steps.
+
+   `r sum(apart)` / `r length(apart)` = `r round(mean(apart), 1)` days
+
+::: {.result}
+In this chain a new child fell ill about every `r round(mean(apart))` days.
+:::
+
+::: {.formula}
+The serial interval of one link is the onset of the child minus the onset of
+its source:
+
+$$s = t_{\text{child}} - t_{\text{source}}$$
+:::
+:::
+
+One chain may be quicker or slower than the rest, so we measure every line.
+
+```{r}
+#| chunk: gaps
+has <- !is.na(measles$infector)
+source_ill <- measles$ill[measles$infector[has]]
+gap <- as.numeric(measles$ill[has] - source_ill)
+mean(gap)
+quantile(gap)
+```
+
+::: {.keynumber value="`r round(mean(gap), 1)`"}
+days, on average, from the first symptoms of one child to the first symptoms of
+a child it infected, over all `r length(gap)` lines.
+:::
+
+This time from one case to the next is the **serial interval**, the clock of an
+epidemic. Of every 100 gaps, `r pct(mean(gap >= 9 & gap <= 11))` were 9 to 11
+days, and all lay between `r min(gap)` and `r max(gap)`. Take it as a good
+guide and no measurement: a likely source is partly chosen because the dates
+fit.
+
+How many did each child make ill?
+
+## The average that says nothing
+
+The obvious summary is one number: count the lines and share them among the
+children.
+
+::: {.walkthrough title="How many others did each child infect, on average?"}
+```{r}
+#| chunk: average
+measles$infected <- tabulate(measles$infector,
+                             nbins = nrow(measles))
+sum(measles$infected)
+mean(measles$infected)
+```
+
+1. Every line is one child infected by another.
+
+   `r sum(measles$infected)` lines
+
+2. Share them among all the children, also those who infected nobody.
+
+   `r sum(measles$infected)` / `r nrow(measles)` =
+   `r round(mean(measles$infected), 2)`
+
+::: {.result}
+Fewer than one each, for measles, one of the most catching diseases there is.
+:::
+:::
+
+The sum is right and it tells us nothing. A child is infected only once, so
+when an epidemic is over there are about as many lines as children, and the
+average is close to one for any disease at all. It mixes the early children, who
+had a village to infect, with the late ones, who had hardly anybody left.
+
+So ask about a few children at a time. Start with those who have no known source.
+The children they infected are the first **generation**, the children those
+infected are the second, and so on down the tree.
+
+```{r}
+#| chunk: generations
+by_step <- aggregate(infected ~ step, data = measles,
+  FUN = function(x) {
+    c(n = length(x), made = sum(x), each = mean(x))
+  })
+by_step <- data.frame(step = by_step$step, by_step$infected)
+by_step
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("No known source", "First", "Second", "Third",
+               "Fourth", "Fifth"),
+             by_step$n, by_step$made,
+             formatC(by_step$each, format = "f", digits = 1)),
+  col.names = c("Generation", "Children", "They infected",
+                "Each"),
+  align = "lrrr",
+  caption = paste(
+    "The chain swells and then dies.",
+    "Each: the average number of others a child infected."
+  )
+)
+```
+
+The `r by_step$n[2]` children of the first generation infected
+`r by_step$made[2]`, about `r round(by_step$each[2])` each. That is the growth
+people fear, though `r max(measles$infected)` of those `r by_step$made[2]` are
+given to one child. The `r by_step$n[4]` children of the third generation
+managed only `r by_step$made[4]` between them.
+
+The average number of others that one case infects is the **reproduction
+number**. Above one, the cases that follow outnumber the cases before them. Below
+one, there are fewer, and the chain dies out. Counted as things really are, with
+some people around already immune or already ill, it is called the **effective
+reproduction number**.
+
+::: {.takeaway}
+An epidemic grows while each case passes it, on average, to more than one other,
+and fades when it passes it to fewer.
+:::
+
+## Most children infected nobody
+
+"`r round(by_step$each[2])` each" sounds as if every child passed measles to a
+handful. Count who did what.
+
+```{r}
+#| label: fig-spread
+#| fig-cap: !expr 'sprintf("Of %d children, %d infected nobody, and one is given %d others.", nrow(measles), sum(measles$infected == 0), max(measles$infected))'
+#| fig-alt: "Horizontal bars, one for each number of others infected. The bar for nobody is by far the longest, 126 children. The bars shrink quickly: 21 children infected one, 16 two, 12 three, 6 four, and a few six to eight. After a break in the scale stands a single child who infected 30."
+spread <- data.frame(made = c(0:8, "...", 30))
+spread$children <- sapply(spread$made,
+  function(k) sum(measles$infected == k))
+spread$made <- factor(spread$made, levels = rev(spread$made))
+spread$label <- ifelse(spread$made == "...", "", spread$children)
+ggplot(spread, aes(children, made)) +
+  geom_col(width = 0.75, orientation = "y") +
+  geom_text(aes(label = label), hjust = -0.3) +
+  scale_x_continuous(limits = c(0, 145)) +
+  labs(x = "Children", y = "Others each one infected") +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r}
+#| chunk: boy
+big <- which.max(measles$infected)
+measles[big, c("age", "class", "ill", "infected")]
+his <- measles[measles$infector %in% big, ]
+table(his$class)
+sum(measles$class == "first")
+```
+
+@fig-spread is very lopsided: `r sum(measles$infected == 0)` children infected
+nobody. At the other end stands the boy of the brown lines, aged
+`r measles$age[big]`. He felt ill on `r day(measles$ill[big])`. The
+`r measles$infected[big]` children traced to him fell ill
+`r min(as.numeric(his$ill - measles$ill[big]))` to
+`r max(as.numeric(his$ill - measles$ill[big]))` days later, and
+`r sum(his$class == "first")` of them were among his
+`r sum(measles$class == "first") - 1` classmates. None of this is a child's
+fault: he was ill among children who could catch it.
+
+In many infections a few cases cause a large part of the spread, which is called
+**superspreading**.[^lloyd] Here, read it with two cautions.
+
+- Many children fell ill when there was hardly anybody left to infect:
+  `r sum(measles$infected == 0 & measles$ill >= as.Date("1861-11-27"))` of the
+  `r sum(measles$infected == 0)` who infected nobody felt ill on 27 November or
+  later.
+- Thirty may come from how the tree was rebuilt. A classmate who was ill at the
+  right time is the natural choice of source, and nobody can check it. A later
+  analysis could not tell how many children even the busiest child in its own
+  tree had infected.
+
+So do not build a story on one child. Does the whole epidemic tell a steadier
+one?
+
+## It runs out of children
+
+A fire dies where the grass is already burnt. A child who has had measles does
+not catch it again, so each new case meets fewer who can.
+
+Group the children by the week they felt ill, and take the average in each week.
+
+```{r}
+#| chunk: week
+wave <- subset(measles, ill < as.Date("1862-01-01"))
+start <- min(wave$ill)
+wave$week <- start + 7 * (as.numeric(wave$ill - start) %/% 7)
+weekly <- aggregate(infected ~ week, data = wave,
+  FUN = function(x) c(n = length(x), each = mean(x)))
+weekly <- data.frame(week = weekly$week, weekly$infected)
+weekly
+```
+
+```{r}
+#| label: fig-decline
+#| fig-cap: "As more children fell ill, each new one passed measles to fewer. The dashed line marks one other child."
+#| fig-alt: "Two panels over the same dates. The upper one shows children falling ill each day: a few in early November, then many from 21 November to 5 December. The lower one shows, week by week, how many others each of them infected on average: 3.5, 6.2, 4.3, 2.0, 0.2, 0.1 and 0.0. It drops below the dashed line at one in the week from 27 November."
+#| fig-height: 5.6
+panels <- c("Children falling ill each day",
+            "Others each one infected, by week")
+daily <- aggregate(case ~ ill, data = wave, FUN = length)
+daily$panel <- factor(panels[1], levels = panels)
+weekly$mid <- weekly$week + 3
+weekly$panel <- factor(panels[2], levels = panels)
+one <- data.frame(panel = weekly$panel[1], y = 1)
+ggplot() +
+  geom_col(data = daily, aes(ill, case), width = 0.8) +
+  geom_hline(data = one, aes(yintercept = y),
+             linetype = "dashed") +
+  geom_line(data = weekly, aes(mid, each), colour = "#8a4b00") +
+  geom_point(data = weekly, aes(mid, each), colour = "#8a4b00",
+             size = 2.5) +
+  geom_text(data = weekly,
+            aes(mid, pmax(each, 1),
+                label = sprintf("%.1f", each)),
+            vjust = -0.7,
+            hjust = c(1, rep(0.2, nrow(weekly) - 1))) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_x_date(date_breaks = "2 weeks", date_labels = "%e %b") +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.18))) +
+  labs(x = "First symptoms, 1861", y = NULL)
+```
+
+```{r}
+#| include: false
+below <- weekly$week[which(weekly$each < 1)[1]]
+left <- sum(wave$ill >= below)
+soon <- sum(wave$ill >= below & wave$ill < below + 7)
+```
+
+In @fig-decline a child who felt ill in the week from
+`r day(weekly$week[3])` infected `r f1(weekly$each[3])` others on average. In
+the week from `r day(weekly$week[4])` it was `r f1(weekly$each[4])`, and from
+`r day(below)` only `r f1(weekly$each[weekly$week == below])`. The first weeks
+rest on a handful of children, so do not read much into their exact heights. The
+fall is plain.
+
+On `r day(below)`, `r left` children had not yet felt ill. Yet the chain was
+already failing, because `r soon` of them felt ill within that week: they had
+very likely caught it before. The later analysis counts these
+`r nrow(measles)` as the village's children who could catch measles, and all of
+them did.
+
+In an epidemic still running, beware: the newest cases have not yet had time to
+infect anybody, so the latest number looks too low. Ours was over long ago.
+
+::: {.deeper title="The formal version, and how to report it"}
+The average we plotted is the **case reproduction number**: for all cases with
+onset in a period, the mean number of others they went on to infect. A second
+kind, the *instantaneous* reproduction number, asks how many an infectious
+person would infect if conditions stayed as they are on one day.
+
+If \(n_t\) cases have their onset in period \(t\), and case \(i\) infected
+\(y_i\) others, then
+
+$$R_t = \frac{1}{n_t} \sum_{i=1}^{n_t} y_i$$
+
+Usually nobody knows who infected whom. Wallinga and Teunis then give every
+earlier case a probability of being the source, from the gap between their
+onsets and the known spread of serial intervals, and add up those
+probabilities.[^wallinga] It needs that spread from somewhere, assumes in its
+simple form that no case is missed, and it too gives too low a number for the
+newest cases until it is corrected.
+
+The serial interval is measured between symptoms. The **generation interval**
+runs from one infection to the next, which is seldom seen. The two need not be
+alike, and somebody can even fall ill before the person who infected
+them.[^fine2003]
+
+```{r}
+#| chunk: sd
+c(n = length(gap), mean = mean(gap), sd = sd(gap))
+median(gap)
+```
+
+A sentence for a report: "Among `r length(gap)` reconstructed transmission
+pairs the serial interval had a mean of `r round(mean(gap), 1)` days (standard
+deviation `r round(sd(gap), 1)`, range `r min(gap)` to `r max(gap)`). The case
+reproduction number fell from `r f1(weekly$each[2])` in the week from
+`r day(weekly$week[2])` to `r f1(weekly$each[5])` in the week from
+`r day(weekly$week[5])`." Say who decided the pairs, and how. We give no
+confidence interval: these are all the cases, and the larger doubt is who
+infected whom, which an interval from sampling would not show.
+
+A superspreading event has no fixed size. Lloyd-Smith and colleagues suggest
+taking the spread expected by chance alone around the effective number (a
+Poisson distribution with that mean), and calling a case a superspreader if it
+infects more others than all but 1 in 100 such cases would.
+:::
+
+The tree is only as good as its lines. How far could they be wrong?
+
+::: {.deeper title="Another method, another tree"}
+Groendyke, Welch and Hunter fitted a model of the village to the same dates,
+with a network of who was in contact with whom, and let it propose many possible
+trees.
+
+- Their number for the start of the epidemic had 95% plausible values (a
+  credible interval) from 11.9 to 18.9 with their preferred network, which knows
+  about households and school classes. A network that treats every pair alike
+  gave 6.2 to 9.8. So it hangs on the assumptions.
+- The child who had most in one of their trees, 16 others, was given anything
+  from 4 to 34 across all of them. Oesterle's reconstruction gave that child
+  none.
+- They set aside the child who fell ill in January, long after the rest, as
+  probably infected elsewhere.
+- In simulations, taking away the contacts of the school classes slowed the
+  epidemic but hardly changed how many fell ill in the end. The authors call
+  this simplistic: children shut out of school would probably meet more
+  elsewhere.
+:::
+
+## How many must be immune
+
+Hagelloch's epidemic ended when the children who could catch it were nearly all
+used up. Is there a kinder way?
+
+Picture a child with measles who would pass it to 12 others if all of them could
+catch it. Now suppose 11 of those 12 are already immune. Only one falls ill. One
+case is followed by one case, and the chain no longer grows.
+
+The number you would get where nobody at all is immune is the **basic
+reproduction number**. Our village does not give it: its adults were immune, and
+the number depends on how people live and meet. For measles it is often quoted as 12 to 18, and a review of the studies
+found that estimates vary more than that.[^guerra]
+
+::: {.walkthrough title="How many must be immune to stop measles growing?"}
+```{r}
+#| chunk: threshold
+basic <- c(12, 18)
+1 - 1 / basic
+```
+
+1. If each case would infect 12 others, the chain holds level when only 1 in 12
+   of them can catch it. So the rest must be immune.
+
+   11 / 12 = `r round(1 - 1 / basic[1], 2)`
+
+2. Do the same for 18.
+
+   17 / 18 = `r round(1 - 1 / basic[2], 2)`
+
+::: {.result}
+More than about `r pct(1 - 1 / basic[1])` to `r pct(1 - 1 / basic[2])` in every
+100 people would have to be immune.
+:::
+
+::: {.formula}
+$$p_c = 1 - \frac{1}{R_0}$$
+
+\(R_0\) is the basic reproduction number and \(p_c\) the share that must be
+immune.
+:::
+:::
+
+When enough people are immune, they stand between the sick and those who are
+not, and protect them too. This is **herd immunity**, and the share needed is
+the **herd immunity threshold**. It is a rough guide and no line painted on the
+ground.[^herd] It takes for granted that everybody meets everybody alike and
+that the immune are spread evenly. A school or village where few are immune can
+still have an outbreak while the district as a whole looks safe.
+
+Vaccination makes a child immune without the illness. No vaccine works in every
+child, so the share to vaccinate has to be higher than the share to be immune.
+How well a vaccine works is measured in [Start with the
+Sick](/lectures/community-epidemiology/case-control/).
+
+::: {.deeper title="Where the threshold comes from, and why it is rough"}
+Call the share of people who are immune \(p\). If contacts are made at random,
+only the share \(1 - p\) of a case's contacts can catch the disease, so the
+effective number is
+
+$$R = R_0 (1 - p)$$
+
+The chain stops growing when \(R < 1\), which gives \(p > 1 - 1/R_0\). If a
+vaccine protects a share \(E\) of those who get it, and protects them fully, the
+share to vaccinate is
+
+$$v_c = \frac{1 - 1/R_0}{E}$$
+
+When \(v_c\) is above 1, vaccination with that vaccine alone cannot reach the
+threshold.
+
+The assumptions are strong: people mix at random, everybody is as infectious and
+as likely to catch it as anybody else, immunity is complete and lasts, and the
+immune are spread evenly. Children in a classroom do not mix at random. And
+\(R_0\) is not a constant of the germ, so take it from a setting like your own.
+Do not take it from the early weeks of our tree, where some were already immune
+and the lines are rebuilt.
+:::
+
+That protects the village before measles arrives. What if it is already there?
+
+## Before the rash gives it away
+
+A health office has three tools against a running chain.
+
+- **Contact tracing**: list everyone who was near a sick person while they could
+  pass it on, and watch them.
+- **Isolation**: keep those who are sick apart from others.
+- **Quarantine**: keep apart those who were exposed and are still well, for as
+  long as they might fall ill.
+
+The difficulty is the clock. Measles starts like a bad cold, with fever and a
+cough, and the rash that names it comes later.
+
+```{r}
+#| chunk: rash
+wait <- as.numeric(measles$rashed - measles$ill)
+mean(wait)
+median(wait)
+```
+
+In Hagelloch the rash came `r median(wait)` days after the first symptoms (the
+median, the value in the middle). The later analysis assumed that a child could
+pass measles on from the day before first feeling ill. If so, by the day
+of the rash the typical child had already had about `r median(wait) + 1` days to
+pass it on. A health worker who waits for the rash is days behind.
+
+Watching must also last. In this village `r min(gap)` to `r max(gap)` days lay
+between one child falling ill and the next, so a contact who is still well after
+a week is not yet in the clear. For the exact number of days, follow the guidance
+for that disease.
+
+## Will it stop?
+
+Who gave it to whom? Probably as in our tree, which was rebuilt long
+afterwards.
+
+Will it stop? Yes, once each case passes it, on average, to fewer than one
+other. In
+Hagelloch that happened because the children who could catch it were nearly used
+up, and `r sum(died)` of them died. That share belongs to 1861 and is not the
+risk of a child with measles today. A health office wants the chain to fail for
+the better reason: enough children immune before the first case arrives.
+
+The health officer closes the file. "Infections come and go in weeks. High blood
+pressure takes years to hurt anybody. How do we study something so slow?"
+
+That takes people who were examined once and then followed for a long time. It
+is the next chapter, [Eleven Years Later](/lectures/community-epidemiology/cohort/).
+
+[^data]: Pfeilsticker, A. (1863), and Oesterle, H. (1992), doctoral theses,
+    University of Tübingen. The file is `measles_hagelloch_1861` from the R
+    package `outbreaks` (GPL), and you can
+    [download it](/lectures/data/measles.csv).
+
+[^groendyke]: Described, and analysed again, by Groendyke, C., Welch, D., &
+    Hunter, D. R. (2012). A network-based analysis of the 1861 Hagelloch measles
+    data. *Biometrics*, 68(3), 755-765.
+    <https://doi.org/10.1111/j.1541-0420.2012.01748.x>. This is the "later
+    analysis" of this chapter. It counts the 188 as all the children who could
+    catch measles, and takes each to be infectious from the day before the first
+    symptoms until three days after the rash.
+
+[^lloyd]: Lloyd-Smith, J. O., Schreiber, S. J., Kopp, P. E., & Getz, W. M.
+    (2005). Superspreading and the effect of individual variation on disease
+    emergence. *Nature*, 438, 355-359. <https://doi.org/10.1038/nature04153>
+
+[^wallinga]: Wallinga, J., & Teunis, P. (2004). Different epidemic curves for
+    severe acute respiratory syndrome reveal similar impacts of control
+    measures. *American Journal of Epidemiology*, 160(6), 509-516.
+    <https://doi.org/10.1093/aje/kwh255>
+
+[^fine2003]: Fine, P. E. M. (2003). The interval between successive cases of an
+    infectious disease. *American Journal of Epidemiology*, 158(11), 1039-1047.
+    <https://doi.org/10.1093/aje/kwg251>
+
+[^guerra]: Guerra, F. M., Bolotin, S., Lim, G., et al. (2017). The basic
+    reproduction number (R0) of measles: a systematic review. *The Lancet
+    Infectious Diseases*, 17(12), e420-e428.
+    <https://doi.org/10.1016/S1473-3099(17)30307-9>
+
+[^herd]: Fine, P., Eames, K., & Heymann, D. L. (2011). "Herd immunity": a rough
+    guide. *Clinical Infectious Diseases*, 52(7), 911-916.
+    <https://doi.org/10.1093/cid/cir007>

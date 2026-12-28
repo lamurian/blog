@@ -138,7 +138,7 @@ times run from 0.72 to 1.65 seconds.
 Two answers from one row tend to be closer than two from different rows.
 
 How much closer is the **intraclass correlation**, called intracluster in
-[Thirty Villages](/lectures/comm-epid/survey/): 0 if two answers of one person
+[Thirty Villages](/lectures/community-epidemiology/survey/): 0 if two answers of one person
 are no more alike than those of strangers, 1 if they are copies. Here it is
 0.29. About 29 parts in 100 of all the variation (in
 the logarithms) are lasting differences between people.
@@ -520,9 +520,9 @@ advantage on average, one this large either way would turn up in about
 
 This takes for granted that people are independent and no gap is wildly out of
 line. It speaks about these words only; other words would be [a new draw
-too](/lectures/stats-in-psych/glmer/).
+too](/lectures/psychological-statistics/glmer/).
 
-A [mixed model](/lectures/stats-in-psych/mixed/) also reaches
+A [mixed model](/lectures/psychological-statistics/mixed/) also reaches
 2.1, if it gives each person an own gap; with only an own
 speed it says 0.9. Any file with several rows for a patient
 holds the same trap. Count rows as patients, and a treatment that does nothing can
@@ -696,7 +696,7 @@ little, and replace 1.96 by the larger t value for the number of blocks. Then 8
 centres give 92. With very unequal or very few
 blocks, even that can fall short.[^3]
 
-Now [a real trial](/lectures/comm-epid/trial/). In Ghana, chance gave
+Now [a real trial](/lectures/community-epidemiology/trial/). In Ghana, chance gave
 32 health centres either health
 insurance, or insurance and nurses trained to treat high blood pressure.[^4] We compare
 systolic (upper) pressure after 12 months between patients who started at the
@@ -808,7 +808,7 @@ round(ways, 2)
 ## This person, or people in general?
 
 We have met two cures, block errors and a mixed model. For times they agreed.
-For yes-or-no answers they need not, because they answer [different questions](/lectures/stats-in-psych/glmer/).
+For yes-or-no answers they need not, because they answer [different questions](/lectures/psychological-statistics/glmer/).
 
 An **invented** experiment shows why. A word is flashed for a shorter or a longer
 time, and longer is easier. Each person's chance of a correct answer climbs along

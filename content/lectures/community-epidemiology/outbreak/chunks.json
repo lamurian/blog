@@ -1,0 +1,138 @@
+{
+  "chunks": {
+    "attack": {
+      "code": "with(supper, table(baked_ham, ill))\nwith(supper, table(vanilla_ice_cream, ill))",
+      "output": "         ill\nbaked_ham  0  1\n        0 12 17\n        1 17 29\n                 ill\nvanilla_ice_cream  0  1\n                0 18  3\n                1 11 43"
+    },
+    "chance": {
+      "code": "p_value <- sapply(names(supper)[7:20], function(d) {\n  fisher.test(table(supper[[d]], supper$ill))$p.value\n})\nsignif(sort(p_value), 2)\np_van <- p_value[[\"vanilla_ice_cream\"]]",
+      "output": "  vanilla_ice_cream chocolate_ice_cream               cakes               jello \n            2.6e-07             8.9e-02             3.4e-01             4.4e-01 \n              water               rolls         brown_bread                milk \n            4.5e-01             4.8e-01             6.2e-01             6.4e-01 \n      cabbage_salad           baked_ham              coffee             spinach \n            8.1e-01             8.1e-01             1.0e+00             1.0e+00 \n      mashed_potato         fruit_salad \n            1.0e+00             1.0e+00 "
+    },
+    "chocolate": {
+      "code": "with(supper, ftable(vanilla = vanilla_ice_cream,\n                    chocolate = chocolate_ice_cream, ill = ill))\nchoc <- dish(\"chocolate_ice_cream\")\nwith_van <- compare(\"chocolate_ice_cream\",\n                    subset(supper, vanilla_ice_cream == 1))\nno_van <- compare(\"chocolate_ice_cream\",\n                  subset(supper, vanilla_ice_cream == 0))",
+      "output": "                  ill  0  1\nvanilla chocolate          \n0       0              2  0\n        1             16  3\n1       0              5 20\n        1              6 22"
+    },
+    "definitions": {
+      "code": "late <- supper$onset > at(\"1940-04-19 03:00\") & supper$ill == 1\nkids <- supper$person == 52\ntrials <- list(\n  \"All cases\" = supper,\n  \"No child\" = supper[!kids, ],\n  \"No child, no late case\" = supper[!(kids | late), ]\n)\ntried <- do.call(rbind, lapply(trials, function(d) {\n  compare(\"vanilla_ice_cream\", d)\n}))\ntried[, c(\"a\", \"m\", \"b\", \"n\", \"ratio\")]",
+      "output": "                        a  m b  n    ratio\nAll cases              43 54 3 21 5.574074\nNo child               42 53 3 21 5.547170\nNo child, no late case 41 52 3 21 5.519231"
+    },
+    "fig-curve": {
+      "alt": "Bar chart of 46 cases by hour of onset, 18 to 19 April 1940. A single case at 15:00, before the supper, which runs from 18:00 to 23:00. Then a steep hill from 21:00 to 02:00, with its top of 10 cases in one hour after 01:00, and one last case at 10:00 the next morning.",
+      "caption": "The cases by the hour in which they fell ill. They pile up in one night. One stands alone, before the supper.",
+      "code": "library(ggplot2)\ncases$hour <- as.POSIXct(trunc(cases$onset, \"hours\"))\nat <- function(x) as.POSIXct(x, tz = \"UTC\")\nggplot(cases) +\n  annotate(\"rect\", xmin = at(\"1940-04-18 18:00\"),\n           xmax = at(\"1940-04-18 23:00\"), ymin = 0, ymax = Inf,\n           fill = \"#8a4b00\", alpha = 0.12) +\n  geom_bar(aes(hour + 1800, fill = child), width = 3300) +\n  annotate(\"text\", x = at(\"1940-04-18 20:30\"), y = 11,\n           label = \"supper\") +\n  annotate(\"text\", x = at(\"1940-04-18 15:30\"), y = 2.6,\n           label = \"a child\", colour = \"#8a4b00\") +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_datetime(\n    limits = at(c(\"1940-04-18 11:00\", \"1940-04-19 12:00\")),\n    breaks = at(c(\"1940-04-18 12:00\", \"1940-04-18 18:00\",\n                  \"1940-04-19 00:00\", \"1940-04-19 06:00\")),\n    labels = c(\"12:00\\n18 April\", \"18:00\", \"00:00\\n19 April\",\n               \"06:00\")\n  ) +\n  labs(x = \"Fell ill\", y = \"Cases\")",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-dishes": {
+      "alt": "Risk ratios of 14 dishes with their intervals on a stretched scale. Vanilla ice cream is at 5.6, with an interval from 1.9 to 16, wholly to the right of 1. The intervals of all other dishes include 1. Chocolate ice cream is lowest, at 0.72.",
+      "caption": "All 14 dishes. A point is the risk ratio, the line its 95% confidence interval. Only vanilla ice cream stands clear of 1.",
+      "code": "dishes$label <- gsub(\"_\", \" \", dishes$dish)\nsubstr(dishes$label, 1, 1) <- toupper(substr(dishes$label, 1, 1))\ndishes$label <- reorder(dishes$label, dishes$ratio)\ndishes$main <- dishes$dish == \"vanilla_ice_cream\"\nggplot(dishes, aes(ratio, label, colour = main)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = label),\n               linewidth = 0.9) +\n  geom_point(aes(shape = main), size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(16, 18), guide = \"none\") +\n  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 16)) +\n  labs(x = \"Risk ratio (1 is no difference)\", y = NULL)",
+      "figure": "figures/fig-dishes-1.svg",
+      "output": ""
+    },
+    "fig-times": {
+      "alt": "One horizontal line for each of 22 guests, from eating to the first symptoms, each 3 to 7 hours long. Most ate between 18:30 and 22:00. One line stands far to the left: the child, who ate at 11:00 and was ill at 15:00.",
+      "caption": "The 22 cases with a recorded meal. Each line runs from eating (open circle) to falling ill (dot).",
+      "code": "known <- known[order(known$meal, known$onset), ]\nknown$row <- rev(seq_len(nrow(known)))\nggplot(known, aes(y = row, colour = child)) +\n  geom_segment(aes(x = meal, xend = onset, yend = row),\n               linewidth = 0.8) +\n  geom_point(aes(meal), shape = 21, fill = \"white\", size = 2.5) +\n  geom_point(aes(onset), size = 2.8) +\n  annotate(\"text\", x = at(\"1940-04-18 13:00\"),\n           y = max(known$row) - 1.6,\n           label = \"the child\", colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_datetime(\n    limits = at(c(\"1940-04-18 10:30\", \"1940-04-19 03:30\")),\n    breaks = at(c(\"1940-04-18 12:00\", \"1940-04-18 18:00\",\n                  \"1940-04-19 00:00\")),\n    labels = c(\"12:00\", \"18:00\", \"00:00\")\n  ) +\n  labs(x = NULL, y = \"Guests\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-times-1.svg",
+      "output": ""
+    },
+    "incubation": {
+      "code": "known <- cases[!is.na(cases$meal), ]\nknown$hours <- as.numeric(\n  difftime(known$onset, known$meal, units = \"hours\"))\nsummary(known$hours)",
+      "output": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  3.000   3.000   4.000   4.295   5.875   7.000 "
+    },
+    "list": {
+      "code": "minute <- \"%Y-%m-%d %H:%M\" # an empty cell becomes \"not known\"\nread_time <- function(x) {\n  as.POSIXct(x, format = minute, tz = \"UTC\")\n}\nsupper$meal <- read_time(supper$meal)\nsupper$onset <- read_time(supper$onset)\ncols <- c(\"person\", \"age\", \"meal\", \"onset\", \"vanilla_ice_cream\")\nsupper[match(c(3, 9, 16, 52, 1), supper$person), cols]",
+      "output": "   person age                meal               onset vanilla_ice_cream\n2       3  65 1940-04-18 18:30:00 1940-04-19 00:30:00                 1\n7       9  15 1940-04-18 22:00:00 1940-04-19 01:00:00                 0\n10     16  32                <NA> 1940-04-19 10:30:00                 1\n33     52   8 1940-04-18 11:00:00 1940-04-18 15:00:00                 1\n47      1  11                <NA>                <NA>                 0"
+    },
+    "odd": {
+      "code": "cases <- supper[supper$ill == 1, ]\ncases$child <- cases$person == 52\ntable(substr(format(cases$onset), 9, 13))",
+      "output": "\n18 15 18 21 18 22 18 23 19 00 19 01 19 02 19 10 \n    1     6     6     7     9    10     6     1 "
+    },
+    "odds": {
+      "code": "odds_ratio <- with(van, (a / (m - a)) / (b / (n - b)))\nodds_ratio\nexact <- fisher.test(table(supper$vanilla_ice_cream == 0,\n                           supper$ill == 0))\nexact$conf.int",
+      "output": "[1] 23.45455\n[1]   5.216064 138.865034\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "open": {
+      "code": "supper <- read.csv(\"../../data/oswego.csv\")\nnrow(supper)\nsum(supper$ill)",
+      "output": "[1] 75\n[1] 46"
+    },
+    "ratios": {
+      "code": "compare <- function(dish, data = supper) {\n  ate <- data[[dish]]\n  a <- sum(data$ill[which(ate == 1)]) # ill, ate it\n  m <- sum(ate == 1, na.rm = TRUE)    # all who ate it\n  b <- sum(data$ill[which(ate == 0)]) # ill, did not\n  n <- sum(ate == 0, na.rm = TRUE)    # all who did not\n  ratio <- (a / m) / (b / n)\n  se <- sqrt(1 / a - 1 / m + 1 / b - 1 / n) # of log(ratio)\n  data.frame(dish, a, m, b, n, ratio,\n             low = ratio * exp(-1.96 * se),\n             high = ratio * exp(1.96 * se))\n}\ndishes <- do.call(rbind, lapply(names(supper)[7:20], compare))\ndish <- function(name) dishes[dishes$dish == name, ]\nham <- dish(\"baked_ham\")\nvan <- dish(\"vanilla_ice_cream\")\ndishes[order(-dishes$ratio), -1]",
+      "output": "    a  m  b  n     ratio       low      high\n12 43 54  3 21 5.5740741 1.9383022 16.029648\n11 27 40 19 35 1.2434211 0.8568272  1.804443\n5  16 23 30 52 1.2057971 0.8440186  1.722648\n7  18 27 28 48 1.1428571 0.7987807  1.635145\n14  4  6 42 69 1.0952381 0.6031301  1.988869\n4  18 28 28 47 1.0790816 0.7506803  1.551149\n1  29 46 17 29 1.0754476 0.7373399  1.568595\n3  23 37 23 37 1.0000000 0.7008053  1.426930\n9  19 31 27 44 0.9988053 0.6933537  1.438821\n2  26 43 20 32 0.9674419 0.6741715  1.388287\n6  21 37 25 38 0.8627027 0.6001615  1.240093\n10 13 24 33 51 0.8371212 0.5499443  1.274260\n8   2  4 44 71 0.8068182 0.2977644  2.186143\n13 25 47 20 27 0.7180851 0.5065865  1.017884"
+    },
+    "sexes": {
+      "code": "by_sex <- aggregate(ill ~ vanilla_ice_cream + sex,\n                    data = supper, FUN = mean)\nby_sex\nrate <- function(s, v) {\n  num(100 * by_sex$ill[by_sex$sex == s &\n                       by_sex$vanilla_ice_cream == v])\n}",
+      "output": "  vanilla_ice_cream    sex       ill\n1                 0 female 0.2307692\n2                 1 female 0.8709677\n3                 0   male 0.0000000\n4                 1   male 0.6956522"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/community-epidemiology/outbreak/figures/fig-curve-1.svg": "1fc639ab0f769887cd5b7a9aa7ddcf0c12fdb56602ca9ce816bd367bd7dfff37",
+    "content/lectures/community-epidemiology/outbreak/figures/fig-dishes-1.svg": "d62e68bddabc645fde1d1733e10f8451b92da0318936db6bc3aa82403dc2d31c",
+    "content/lectures/community-epidemiology/outbreak/figures/fig-times-1.svg": "ec91b5833e31735c97a1053f7a73ac1513cee551111ad6e066cf650dd41e9e29",
+    "content/lectures/community-epidemiology/outbreak/index.md": "893d876a1f5fc476c24b568b38c4009e07d835b8a884b8de332b3cc52ddb3629",
+    "content/lectures/community-epidemiology/outbreak/index.qmd": "ff579f20ecf04b1334c9f94bf48c0caaa56f050f898c247ac6134ae6950722f4",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

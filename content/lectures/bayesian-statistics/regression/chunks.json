@@ -1,0 +1,162 @@
+{
+  "chunks": {
+    "again": {
+      "code": "ages3 <- data.frame(age10 = c(-2.5, 1, 2.5), male = 0, bmi5 = 0)\nset.seed(10)\nat3 <- posterior_predict(wide, newdata = ages3)\nranges <- apply(at3, 2, middle)\nround(ranges)",
+      "output": "     [,1] [,2] [,3]\n[1,]  110  131  140\n[2,]   88   94   95\n[3,]  132  169  188"
+    },
+    "checks": {
+      "code": "check <- function(f) {\n  s <- summary(f)\n  cols <- c(\"Rhat\", \"Bulk_ESS\", \"Tail_ESS\")\n  tab <- rbind(s$fixed[, cols], s$spec_pars[, cols])\n  nuts <- nuts_params(f)\n  c(diverged = sum(nuts$Value[nuts$Parameter == \"divergent__\"]),\n    rhat = max(tab$Rhat),\n    ess = min(tab$Bulk_ESS, tab$Tail_ESS))\n}\nfits <- list(fit = fit, small = small, whole = whole,\n             wide = wide, bell16 = bell16, thick16 = thick16,\n             thick15 = thick15)\nchecks <- t(sapply(fits, check))\nround(checks, 3)",
+      "output": "        diverged  rhat      ess\nfit            0 1.002 2636.080\nsmall          0 1.002 2276.033\nwhole          0 1.001 2765.412\nwide           0 1.004 1210.911\nbell16         0 1.002 2402.726\nthick16        0 1.001 2127.667\nthick15        0 1.003 2128.963"
+    },
+    "fig-cloud": {
+      "alt": "Two panels of pressure against age. In the upper panel, 15 dots and a wide bundle of lines that fans out at both ends. In the lower panel, 5,179 dots and a hundred lines so close together that they look like one thick line rising with age.",
+      "caption": "A hundred believable lines from 15 people, and a hundred from 5,179. Dots are people; some lie off the scale.",
+      "code": "bundle <- function(f, name) {\n  w <- as.matrix(f)[seq(40, 4000, 40),\n                    c(\"b_Intercept\", \"b_age10\")]\n  data.frame(young = w[, 1] + w[, 2] * (18 - 50) / 10,\n             old = w[, 1] + w[, 2] * (80 - 50) / 10,\n             who = name)\n}\nnames2 <- c(\"15 people\", paste(num(nrow(d)), \"people\"))\nclouds <- rbind(bundle(small, names2[1]),\n                bundle(whole, names2[2]))\ndots <- rbind(data.frame(few[, c(\"age\", \"sbp\")], who = names2[1]),\n              data.frame(d[, c(\"age\", \"sbp\")], who = names2[2]))\ndots$who <- factor(dots$who, names2)\nclouds$who <- factor(clouds$who, names2)\nsize <- ifelse(dots$who == names2[1], 2.5, 0.5)\ndark <- ifelse(dots$who == names2[1], 0.9, 0.1)\nggplot(clouds) +\n  geom_point(data = dots, aes(age, sbp), size = size,\n             alpha = dark) +\n  geom_segment(aes(x = 18, xend = 80, y = young, yend = old),\n               colour = \"#0f7981\", alpha = 0.15) +\n  facet_wrap(~who, ncol = 1) +\n  coord_cartesian(ylim = c(80, 180)) +\n  labs(x = \"Age (years)\", y = \"Pressure (mm Hg)\")",
+      "figure": "figures/fig-cloud-1.svg",
+      "output": ""
+    },
+    "fig-misses": {
+      "alt": "A cloud of dots of the misses against age, narrow at 18 and much wider at 80, reaching further up than down. Two dashed horizontal lines lie well outside the young people and inside many of the old. Two solid curves start close to the middle at age 18 and widen steadily to age 80.",
+      "caption": "How far each person lies from the line. One spread for all (dashed) is too wide for the young and too narrow for the old. The solid range opens with age.",
+      "code": "miss <- data.frame(age = d$age,\n                   miss = d$sbp - fitted(wide)[, \"Estimate\"])\nws <- fixef(wide)[, \"Estimate\"]\nages <- data.frame(age = 18:80)\nages$half <- 1.96 * exp(ws[\"sigma_Intercept\"] +\n  ws[\"sigma_age10\"] * (ages$age - 50) / 10)\nflat <- 1.96 * spread\nggplot(miss, aes(age, miss)) +\n  geom_point(size = 0.5, alpha = 0.15) +\n  geom_hline(yintercept = c(-flat, flat), linetype = \"dashed\",\n             linewidth = 0.8) +\n  geom_line(data = ages, aes(age, half), colour = \"#8a4b00\",\n            linewidth = 1) +\n  geom_line(data = ages, aes(age, -half), colour = \"#8a4b00\",\n            linewidth = 1) +\n  coord_cartesian(ylim = c(-60, 80)) +\n  labs(x = \"Age (years)\", y = \"Miss (mm Hg)\")",
+      "figure": "figures/fig-misses-1.svg",
+      "output": ""
+    },
+    "fig-priors": {
+      "alt": "Forty straight lines over ages 18 to 80 in a broad band between about 90 and 170 mm Hg, some rising and some falling.",
+      "caption": "Forty lines from the prior, drawn before any data.",
+      "code": "library(ggplot2)\nset.seed(5)\ndrawn <- data.frame(level = rnorm(40, 125, 10),\n                    tilt = rnorm(40, 0, 5))\ndrawn$young <- drawn$level + drawn$tilt * (18 - 50) / 10\ndrawn$old <- drawn$level + drawn$tilt * (80 - 50) / 10\nggplot(drawn) +\n  geom_segment(aes(x = 18, xend = 80, y = young, yend = old),\n               colour = \"#0f7981\", alpha = 0.5) +\n  labs(x = \"Age (years)\", y = \"Pressure (mm Hg)\")",
+      "figure": "figures/fig-priors-1.svg",
+      "output": ""
+    },
+    "fig-wild": {
+      "alt": "Fifteen dots of pressure against age and one triangle high at the left, age 25 and 185 mm Hg. A solid line rises with age. A dashed line, fitted with the triangle, is nearly flat. A dotted line lies between them.",
+      "caption": "Fifteen people and one more (the triangle). Lines: without him (solid), with him and a bell (dashed), with him and thick tails (dotted).",
+      "code": "kinds <- c(\"bell15\", \"bell16\", \"thick16\")\nboth_of <- c(\"Intercept\", \"age10\")\nthree <- t(sapply(list(small, bell16, thick16),\n                  function(f) fixef(f)[both_of, 1]))\nsegs <- data.frame(\n  kind = factor(kinds, kinds),\n  young = three[, 1] + three[, 2] * (18 - 50) / 10,\n  old = three[, 1] + three[, 2] * (80 - 50) / 10)\nggplot(few, aes(age, sbp)) +\n  geom_point(size = 2.5) +\n  geom_point(data = young, shape = 17, size = 4,\n             colour = \"#8a4b00\") +\n  geom_segment(aes(x = 18, xend = 80, y = young, yend = old,\n                   linetype = kind), data = segs,\n               inherit.aes = FALSE, linewidth = 0.9) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\", \"dotted\"),\n                        guide = \"none\") +\n  labs(x = \"Age (years)\", y = \"Pressure (mm Hg)\")",
+      "figure": "figures/fig-wild-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "suppressPackageStartupMessages(library(brms))\npriors <- c(prior(normal(125, 10), class = Intercept),\n            prior(normal(0, 5), class = b),\n            prior(lognormal(log(18), 0.4), class = sigma))\n# everybody: each sex its own slope, and body mass index\nfit <- brm(sbp ~ age10 * male + bmi5, data = d, prior = priors,\n           chains = 4, iter = 2000, cores = 1, seed = 1,\n           refresh = 0, silent = 2)\nfixef(fit)",
+      "output": "             Estimate Est.Error        Q2.5      Q97.5\nIntercept  125.594905 0.3207591 124.9623436 126.209002\nage10        6.651107 0.1789087   6.2926631   6.988334\nmale         1.850666 0.4782259   0.9025262   2.814345\nbmi5         1.895222 0.1597709   1.5791572   2.209453\nage10:male  -3.015826 0.2503736  -3.4949209  -2.521580"
+    },
+    "flat": {
+      "code": "least <- lm(sbp ~ age10 * male + bmi5, data = d)\nset.seed(4)\ndf <- least$df.residual\ns2 <- df * sigma(least)^2 / rchisq(4000, df) # spread, unknown\nz <- matrix(rnorm(4000 * 5), 4000)\nbeta <- sweep(z %*% chol(vcov(least)) * sqrt(s2) / sigma(least),\n              2, coef(least), \"+\")\n# a woman of 60 with body mass index 30\nx60 <- c(1, 1, 0, 0, 0)\nher <- data.frame(age10 = 1, male = 0, bmi5 = 0)\nnext_flat <- beta %*% x60 + rnorm(4000, 0, sqrt(s2))\nrbind(flat = quantile(next_flat, c(0.025, 0.975)),\n      lm = predict(least, her, interval = \"prediction\")[, 2:3])\nround(cbind(lm = coef(least), stan = fixef(fit)[, 1]), 2)\ngap <- max(abs(coef(least) - fixef(fit)[, 1]))\ngap",
+      "output": "         2.5%    97.5%\nflat 99.69769 164.9612\nlm   99.09597 165.4165\n                lm   stan\n(Intercept) 125.59 125.59\nage10         6.66   6.65\nmale          1.86   1.85\nbmi5          1.90   1.90\nage10:male   -3.03  -3.02\n[1] 0.01670408"
+    },
+    "load": {
+      "code": "bp <- read.csv(\"../../data/bp.csv\") # US adults, not our patients\nd <- bp[!is.na(bp$sbp) & !is.na(bp$bmi), ]\nd$age10 <- (d$age - 50) / 10   # decades from age 50\nd$male <- as.numeric(d$sex == \"male\")\nd$bmi5 <- (d$bmi - 30) / 5     # steps of 5 from 30\nc(adults = nrow(bp), with_both = nrow(d))",
+      "output": "   adults with_both \n     5533      5179 "
+    },
+    "next": {
+      "code": "who <- data.frame(age10 = 1, male = 0, bmi5 = 0)\nset.seed(6)\naverage <- posterior_epred(fit, newdata = who)  # the line there\none <- posterior_predict(fit, newdata = who)    # plus a person\nlevel <- median(w[, \"b_Intercept\"])\nstep <- median(w[, \"b_age10\"])\nspread <- median(w[, \"sigma\"])\ndoubt <- sd(average)\ntotal <- sqrt(doubt^2 + spread^2)\nmiddle60 <- round(level, 1) + round(step, 1)\nby_hand <- middle60 + c(-1.96, 1.96) * total\nround(rbind(average = middle(average), next_one = middle(one)), 1)\nround(c(doubt = doubt, spread = spread, total = total), 2)\nround(by_hand)",
+      "output": "          [,1]  [,2]  [,3]\naverage  132.3 131.5 133.0\nnext_one 132.1 100.1 165.2\n doubt spread  total \n  0.37  16.91  16.91 \n[1]  99 165"
+    },
+    "outside": {
+      "code": "band <- cut(d$age, c(17, 39, 59, 80),\n            c(\"18 to 39\", \"40 to 59\", \"60 and over\"))\noutside <- function(f) {\n  r <- predictive_interval(f, prob = 0.95)\n  out <- d$sbp < r[, 1] | d$sbp > r[, 2]\n  list(share = 100 * tapply(out, band, mean),\n       above = 100 * mean(d$sbp > r[, 2]),\n       below = 100 * mean(d$sbp < r[, 1]))\n}\nset.seed(9)\nout1 <- outside(fit)\nout2 <- outside(wide)\nround(rbind(one = out1$share, growing = out2$share), 1)\nround(c(above = out2$above, below = out2$below), 1)\ngrows <- 100 * (exp(fixef(wide)[\"sigma_age10\", 1]) - 1)\ngrows",
+      "output": "        18 to 39 40 to 59 60 and over\none          1.3      5.6         9.4\ngrowing      3.6      6.2         4.4\nabove below \n  3.9   0.8 \n[1] 16.08773"
+    },
+    "slopes": {
+      "code": "w <- as.matrix(fit)\nmiddle <- function(v) {\n  unname(quantile(v, c(0.5, 0.025, 0.975)))\n}\nwomen <- middle(w[, \"b_age10\"])\nmen <- middle(w[, \"b_age10\"] + w[, \"b_age10:male\"])\nrows <- rbind(\n  level = middle(w[, \"b_Intercept\"]), women = women, men = men,\n  male = middle(w[, \"b_male\"]), bmi = middle(w[, \"b_bmi5\"]))\nround(rows, 2)\nsteeper <- mean(-w[, \"b_age10:male\"] > 2.5)\ncross <- 50 - 10 * median(w[, \"b_male\"] / w[, \"b_age10:male\"])\nc(steeper = steeper, cross = cross)",
+      "output": "        [,1]   [,2]   [,3]\nlevel 125.60 124.96 126.21\nwomen   6.65   6.29   6.99\nmen     3.64   3.29   3.99\nmale    1.85   0.90   2.81\nbmi     1.90   1.58   2.21\n steeper    cross \n 0.97975 56.12926 "
+    },
+    "small": {
+      "code": "few <- draw15(1)\n# the same compiled program, age only\nsmall <- update(fit, formula. = sbp ~ age10, newdata = few,\n                recompile = FALSE, chains = 4, iter = 2000,\n                cores = 1, seed = 2, refresh = 0, silent = 2)\nwhole <- update(small, newdata = d, recompile = FALSE,\n                chains = 4, iter = 2000, cores = 1, seed = 3,\n                refresh = 0, silent = 2)\nslope15 <- fixef(small)[\"age10\", c(\"Estimate\", \"Q2.5\", \"Q97.5\")]\nslope_all <- fixef(whole)[\"age10\", c(\"Estimate\", \"Q2.5\", \"Q97.5\")]\nround(rbind(fifteen = slope15, everybody = slope_all), 2)",
+      "output": "          Estimate Q2.5 Q97.5\nfifteen       5.50 0.51 10.37\neverybody     5.22 4.96  5.47"
+    },
+    "three": {
+      "code": "draw15 <- function(seed) {\n  set.seed(seed)\n  d[sample(nrow(d), 15), ]\n}\nslopes <- sapply(1:3, function(seed) {\n  coef(lm(sbp ~ age10, data = draw15(seed)))[2]\n})\nround(slopes, 1)",
+      "output": "age10 age10 age10 \n  7.2  -0.4   8.1 "
+    },
+    "two-doubts": {
+      "code": "sixty <- data.frame(age10 = 1)\nask <- function(f) {\n  set.seed(7)\n  list(average = middle(posterior_epred(f, newdata = sixty)),\n       one = middle(posterior_predict(f, newdata = sixty)))\n}\na15 <- ask(small)\na_all <- ask(whole)\nround(rbind(a15$average, a15$one, a_all$average, a_all$one), 1)",
+      "output": "      [,1]  [,2]  [,3]\n[1,] 123.0 114.9 131.2\n[2,] 123.1  88.9 158.5\n[3,] 131.5 131.0 132.1\n[4,] 131.6  98.0 166.7"
+    },
+    "untreated": {
+      "code": "untreated <- d[!(d$treated %in% 1), ]\nboth <- sapply(list(all = d, untreated = untreated), function(x) {\n  k <- coef(lm(sbp ~ age10 * male + bmi5, data = x))\n  c(women = k[[\"age10\"]], men = k[[\"age10\"]] + k[[\"age10:male\"]])\n})\nround(both, 1)",
+      "output": "      all untreated\nwomen 6.7       6.0\nmen   3.6       3.4"
+    },
+    "weigh": {
+      "code": "line15 <- coef(summary(lm(sbp ~ age10, data = few)))\n# rounded as in the steps, so that they can be redone by hand\nb <- round(line15[\"age10\", \"Estimate\"], 1)\nse <- round(line15[\"age10\", \"Std. Error\"], 2)\nweight <- c(prior = 1 / 5^2, data = 1 / se^2)\npulled <- sum(weight * c(0, b)) / sum(weight)\nround(c(b = b, se = se, weight, pulled = pulled,\n        doubt = 1 / sqrt(sum(weight))), 3)\n# the same weights for everybody\nse_all <- coef(summary(lm(sbp ~ age10, data = d)))[2, 2]\nshare <- (1 / 5^2) / (1 / se_all^2)\nshare # the prior's weight beside the data's",
+      "output": "     b     se  prior   data pulled  doubt \n 7.200  2.650  0.040  0.142  5.621  2.341 \n[1] 0.0006808301"
+    },
+    "wide": {
+      "code": "wide <- brm(\n  bf(sbp ~ age10 * male + bmi5, sigma ~ age10), data = d,\n  prior = c(\n    prior(normal(125, 10), class = Intercept),\n    prior(normal(0, 5), class = b),\n    prior(normal(2.89, 0.4), class = Intercept, dpar = sigma),\n    prior(normal(0, 0.3), class = b, dpar = sigma)),\n  chains = 4, iter = 1000, cores = 1, seed = 8,\n  refresh = 0, silent = 2)\nfixef(wide)",
+      "output": "                  Estimate   Est.Error        Q2.5       Q97.5\nIntercept       125.344851 0.326191083 124.7124987 125.9799969\nsigma_Intercept   2.768599 0.010219463   2.7490459   2.7879415\nage10             6.219757 0.170009377   5.8756974   6.5459314\nmale              2.088090 0.455495374   1.1832741   3.0073752\nbmi5              2.306635 0.135444169   2.0366419   2.5755729\nage10:male       -2.741752 0.236059161  -3.2063189  -2.2616922\nsigma_age10       0.149176 0.005606221   0.1383684   0.1604733"
+    },
+    "wild": {
+      "code": "under30 <- d[d$age < 30, ]\nyoung <- under30[which.max(under30$sbp), ]\nyoung[, c(\"age\", \"sex\", \"sbp\")]\nmore <- rbind(few, young)\nbell16 <- update(small, newdata = more, recompile = FALSE,\n                 chains = 4, iter = 2000, cores = 1, seed = 11,\n                 refresh = 0, silent = 2)\n# the same line, thicker tails; nu says how thick\nthick16 <- brm(sbp ~ age10, data = more, family = student(),\n               prior = c(priors,\n                         prior(gamma(2, 0.1), class = nu)),\n               chains = 4, iter = 2000, cores = 1, seed = 12,\n               refresh = 0, silent = 2)\nthick15 <- update(thick16, newdata = few, recompile = FALSE,\n                  chains = 4, iter = 2000, cores = 1, seed = 13,\n                  refresh = 0, silent = 2)\nslope <- sapply(list(bell15 = small, bell16 = bell16,\n                     thick15 = thick15, thick16 = thick16),\n                function(f) fixef(f)[\"age10\", 1])\nround(slope, 2)\n# and among everybody, where this is one of thousands\nwithout <- d[d$person != young$person, ]\nmoved <- max(abs(coef(lm(sbp ~ age10 * male + bmi5, without)) -\n                   coef(least)))\nmoved",
+      "output": "     age  sex   sbp\n4457  25 male 185.3\n bell15  bell16 thick15 thick16 \n   5.50    1.06    4.86    2.25 \n[1] 0.0275198"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/bayesian-statistics/regression/figures/fig-cloud-1.svg": "84d28c0942b335b1a87c5f6e2955a5e247e4daea1dfa2bb510d00e741845a50c",
+    "content/lectures/bayesian-statistics/regression/figures/fig-misses-1.svg": "34f07080446727bbbe4a3895e18176c20c0306b9ae860d964d61e322257c729b",
+    "content/lectures/bayesian-statistics/regression/figures/fig-priors-1.svg": "8425b21af39dd0ee7817c6fdab4ef01fb5c140bf02a2873caa99bbc9e0f1ee96",
+    "content/lectures/bayesian-statistics/regression/figures/fig-wild-1.svg": "d2c4e5bf06900a77959b13c1a70c2917059fa40588797a5e442beaadd09ee5dc",
+    "content/lectures/bayesian-statistics/regression/index.md": "74ef9c3da667451bcc4ec5391f7059a9a128eb09370b0d5046155352c2871c7c",
+    "content/lectures/bayesian-statistics/regression/index.qmd": "5739ff042ef131b3531ea638a63804802e037afe1da4847edff1af59593db542",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

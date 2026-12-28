@@ -1,0 +1,154 @@
+{
+  "chunks": {
+    "average": {
+      "code": "mean(one$g)\none[which(one$n %in% range(one$n, na.rm = TRUE)),\n    c(\"study\", \"n\", \"g\", \"se\")]",
+      "output": "[1] 0.9060437\n           study    n      g     se\n8   Arnedt, 2011   10 1.4370 0.7370\n86 Freeman, 2017 1875 0.7103 0.0487"
+    },
+    "catch": {
+      "code": "one$se_n <- sqrt(1 / one$n_therapy + 1 / one$n_control)\nsizes <- subset(one, !is.na(se_n))\nrebuilt <- with(sizes, sqrt(se_n^2 + g^2 / (2 * n)))\nrange(sizes$se / rebuilt)",
+      "output": "[1] 0.9994179 1.0285568"
+    },
+    "clinic": {
+      "code": "gs <- c(p$pi.lb, p$pred, p$pi.ub)\nnames(gs) <- c(\"pi_low\", \"average\", \"pi_high\")\nsd_isi <- 5 # assumed spread on the index, in points\nrbind(points = gs * sd_isi,\n      better_than = 100 * pnorm(gs),\n      superiority = 100 * pnorm(gs / sqrt(2))) |> round(1)",
+      "output": "            pi_low average pi_high\npoints        -0.1     4.4     8.9\nbetter_than   48.9    80.9    96.2\nsuperiority   49.2    73.2    89.5"
+    },
+    "control": {
+      "code": "one$control <- factor(one$control,\n  levels = c(\"wl\", \"nt\", \"plb\", \"pe\"),\n  labels = c(\"waiting list\", \"nothing\", \"placebo\", \"education\"))\nby_control <- rma(g, sei = se, mods = ~ control, data = one,\n                  test = \"knha\")\nby_control",
+      "output": "\nMixed-Effects Model (k = 167; tau^2 estimator: REML)\n\ntau^2 (estimated amount of residual heterogeneity):     0.1862 (SE = 0.0286)\ntau (square root of estimated tau^2 value):             0.4315\nI^2 (residual heterogeneity / unaccounted variability): 81.87%\nH^2 (unaccounted variability / sampling variability):   5.51\nR^2 (amount of heterogeneity accounted for):            9.90%\n\nTest for Residual Heterogeneity:\nQE(df = 163) = 680.9109, p-val < .0001\n\nTest of Moderators (coefficients 2:4):\nF(df1 = 3, df2 = 163) = 5.3119, p-val = 0.0016\n\nModel Results:\n\n                  estimate      se     tval   df    pval    ci.lb    ci.ub      \nintrcpt             1.0383  0.0616  16.8444  163  <.0001   0.9166   1.1601  *** \ncontrolnothing     -0.1090  0.1449  -0.7518  163  0.4533  -0.3952   0.1772      \ncontrolplacebo     -0.2744  0.1158  -2.3694  163  0.0190  -0.5030  -0.0457    * \ncontroleducation   -0.3692  0.0974  -3.7924  163  0.0002  -0.5615  -0.1770  *** \n\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "correct": {
+      "code": "filled <- trimfill(fit)            # mirror the lonely side\npeese <- regtest(fit, predictor = \"vi\")\nchosen <- selmodel(fit, type = \"stepfun\", steps = 0.025)\nc(as_is = coef(fit)[[1]], trim_fill = coef(filled)[[1]],\n  to_se_zero = egger$est[[1]], to_var_zero = peese$est[[1]],\n  selection = chosen$b[[1]],\n  group_sizes = coef(sized)[[1]]) |> round(2)",
+      "output": "      as_is   trim_fill  to_se_zero to_var_zero   selection group_sizes \n       0.87        0.87        0.58        0.72        0.79        0.80 "
+    },
+    "egger": {
+      "code": "egger <- regtest(fit)                  # random effects version\nclassic <- regtest(fit, model = \"lm\")  # weighted regression\nc(random = egger$pval, classic = classic$pval,\n  group_sizes = sized$pval[2]) |> round(3)",
+      "output": "     random     classic group_sizes \n      0.004       0.115       0.532 "
+    },
+    "fig-forest": {
+      "alt": "A forest plot. Twenty trials, shown as squares with lines, mostly lie between 0 and 2, several with intervals that cross zero, and two, Farsani 2021 and Desai 2024, lie near 3. The average, a diamond at 0.87, has a very short interval. The prediction interval below it is a long line from about zero to 1.8.",
+      "caption": "20 real trials drawn at random, then the average of all 167 (diamond) and its prediction interval. Right of the dashed line favours CBT-I.",
+      "code": "set.seed(2026)\nsome <- one[sample(nrow(one), 20), ]\nsome <- some[order(some$g), ]\np <- predict(fit)\nrows <- rbind(\n  data.frame(study = some$study, g = some$g,\n             low = some$g - 1.96 * some$se,\n             high = some$g + 1.96 * some$se, what = \"one trial\"),\n  data.frame(study = \"Average of all\", g = p$pred,\n             low = p$ci.lb, high = p$ci.ub, what = \"average\"),\n  data.frame(study = \"One more trial\", g = p$pred,\n             low = p$pi.lb, high = p$pi.ub, what = \"new trial\"))\nrows$study <- factor(rows$study, levels = rev(rows$study))\nggplot(rows, aes(g, study, colour = what, shape = what)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low, xmax = high)) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(average = \"#8a4b00\",\n    \"new trial\" = \"#8a4b00\", \"one trial\" = \"#0f7981\")) +\n  scale_shape_manual(values = c(average = 18,\n    \"new trial\" = 1, \"one trial\" = 15)) +\n  labs(x = \"Hedges' g\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-forest-1.svg",
+      "output": ""
+    },
+    "fig-funnel": {
+      "alt": "Two funnel plots side by side, with standard error growing downwards. In both, many dots fall outside the dashed funnel. In the left panel, with the reported standard error, the solid line tilts, so that less precise trials have larger g. In the right panel, with a standard error from group sizes, the line is nearly upright.",
+      "caption": "The same real trials twice. The trend line (solid) tilts on the left and hardly on the right.",
+      "code": "reported <- rma(g, sei = se, mods = ~ se, data = sizes,\n                test = \"knha\")\nsized <- rma(g, sei = se, mods = ~ se_n, data = sizes,\n             test = \"knha\")\nrulers <- c(\"reported error\", \"from group sizes\")\npoints_of <- function(se, ruler) {\n  data.frame(g = sizes$g, se = se, ruler = ruler)\n}\nline_of <- function(m, se, ruler) {\n  data.frame(g = coef(m)[[1]] + coef(m)[[2]] * range(se),\n             se = range(se), ruler = ruler)\n}\nboth <- rbind(points_of(sizes$se, rulers[1]),\n              points_of(sizes$se_n, rulers[2]))\nboth$ruler <- factor(both$ruler, levels = rulers)\nslopes <- rbind(line_of(reported, sizes$se, rulers[1]),\n                line_of(sized, sizes$se_n, rulers[2]))\nslopes$ruler <- factor(slopes$ruler, levels = rulers)\nedge <- expand.grid(se = c(0, max(both$se)),\n                    side = c(-1.96, 1.96))\nedge$g <- coef(fit) + edge$side * edge$se\nggplot(both, aes(g, se)) +\n  geom_point(alpha = 0.6) +\n  geom_line(aes(group = side), data = edge, linetype = \"dashed\") +\n  geom_line(data = slopes, colour = \"#8a4b00\", linewidth = 1) +\n  facet_wrap(~ruler) +\n  scale_y_reverse() +\n  labs(x = \"Hedges' g\", y = \"Standard error\")",
+      "figure": "figures/fig-funnel-1.svg",
+      "output": ""
+    },
+    "fig-weights": {
+      "alt": "Dots and crosses against the number of patients on a logarithmic scale. The common effect weights, crosses, climb steeply from near zero to above 9 percent for the largest trial. The random effects weights, dots, rise from about 0.2 percent and level off near 0.8 percent.",
+      "caption": "With a target each (random effects), no trial takes over. Real trials; dashed line: an equal share.",
+      "code": "library(ggplot2)\ncommon <- rma(g, sei = se, data = one, method = \"EE\")\nshares <- rbind(\n  data.frame(n = one$n, weight = weights(common),\n             model = \"common effect\"),\n  data.frame(n = one$n, weight = weights(fit),\n             model = \"random effects\"))\nggplot(subset(shares, !is.na(n)),\n       aes(n, weight, colour = model, shape = model)) +\n  geom_hline(yintercept = 100 / nrow(one), linetype = \"dashed\") +\n  geom_point(size = 2) +\n  scale_x_log10(breaks = c(10, 30, 100, 300, 1000)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(4, 16)) +\n  labs(x = \"Patients in the trial\", y = \"Share of the weight (%)\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-weights-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "fit <- rma(g, sei = se, data = one, method = \"REML\",\n           test = \"knha\")\nfit",
+      "output": "\nRandom-Effects Model (k = 167; tau^2 estimator: REML)\n\ntau^2 (estimated amount of total heterogeneity): 0.2067 (SE = 0.0307)\ntau (square root of estimated tau^2 value):      0.4546\nI^2 (total heterogeneity / total variability):   84.56%\nH^2 (total variability / sampling variability):  6.48\n\nTest for Heterogeneity:\nQ(df = 166) = 731.1354, p-val < .0001\n\nModel Results:\n\nestimate      se     tval   df    pval   ci.lb   ci.ub      \n  0.8740  0.0425  20.5681  166  <.0001  0.7901  0.9579  *** \n\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "odd": {
+      "code": "range(insomnia$g)\ninsomnia[insomnia$g < -1 | insomnia$g > 2.7,\n         c(\"study\", \"therapy\", \"instrument\", \"g\")]",
+      "output": "[1] -1.5820  4.8062\n            study therapy instrument       g\n48    Desai, 2024     cbt       waso  3.1023\n78  Farsani, 2021     cbt        isi  2.7050\n88   Garcia, 2018      ct        isi  4.8062\n153   Luyan, 2024      re        isi -1.0629\n154   Luyan, 2024      re        isi -1.5820"
+    },
+    "one": {
+      "code": "cbt <- subset(insomnia, therapy == \"cbt\")\ncbt$n <- cbt$n_therapy + cbt$n_control\ncbt <- cbt[order(cbt$study, -cbt$n), ] # largest row first\none <- cbt[!duplicated(cbt$study), ]\nc(rows = nrow(cbt), trials = nrow(one),\n  size_unknown = sum(is.na(one$n)))",
+      "output": "        rows       trials size_unknown \n         187          167            6 "
+    },
+    "open": {
+      "code": "library(metafor)\ninsomnia <- read.csv(\"../../data/insomnia.csv\") # real trials\nc(rows = nrow(insomnia),\n  studies = length(unique(insomnia$study)))\ntable(insomnia$therapy)\ninsomnia[insomnia$study == \"Redeker, 2022\",\n         c(\"study\", \"therapy\", \"control\", \"rob\", \"g\", \"se\")]",
+      "output": "   rows studies \n    278     234 \n\n bt cbt  ct  re \n 59 187  20  12 \n            study therapy control rob    g     se\n213 Redeker, 2022     cbt      pe low 0.57 0.1544"
+    },
+    "predict": {
+      "code": "predict(fit)",
+      "output": "\n   pred     se  ci.lb  ci.ub   pi.lb  pi.ub \n 0.8740 0.0425 0.7901 0.9579 -0.0275 1.7755 "
+    },
+    "several": {
+      "code": "cbt$row <- seq_len(nrow(cbt))\nseveral <- rma.mv(g, se^2, random = ~ 1 | study/row,\n                  data = cbt, test = \"t\", dfs = \"contain\")\nround(several$sigma2, 3) # between studies, within a study\npredict(several)",
+      "output": "[1] 0.213 0.000\n\n   pred     se  ci.lb  ci.ub   pi.lb  pi.ub \n 0.8855 0.0415 0.8035 0.9674 -0.0292 1.8001 "
+    },
+    "tangled": {
+      "code": "table(one$control, one$rob)",
+      "output": "              \n               high low some concerns\n  waiting list   27   1            45\n  nothing         4   0            11\n  placebo         5   8            19\n  education      21  11            15"
+    },
+    "vote": {
+      "code": "one$clear <- one$g - 1.96 * one$se > 0\ntable(one$clear)\none$size <- cut(one$n, c(0, 40, 60, 110, Inf),\n                labels = c(\"up to 40\", \"41 to 60\",\n                           \"61 to 110\", \"over 110\"))\naggregate(cbind(share_clear = clear, mean_g = g) ~ size,\n          data = one, FUN = mean)",
+      "output": "\nFALSE  TRUE \n   40   127 \n       size share_clear    mean_g\n1  up to 40   0.6363636 0.9246000\n2  41 to 60   0.7500000 0.9541500\n3 61 to 110   0.7317073 0.8587098\n4  over 110   0.9250000 0.8838025"
+    },
+    "without": {
+      "code": "loo <- leave1out(fit)\nround(range(loo$estimate), 2)\nbelow <- rma(g, sei = se, data = one, subset = g < 2,\n             test = \"knha\")\nshort <- function(m) {\n  p <- predict(m)\n  values <- c(m$k, p$pred, p$pi.lb, p$pi.ub, sqrt(m$tau2))\n  names(values) <- c(\"k\", \"g\", \"pi_low\", \"pi_high\", \"tau\")\n  round(values, 2)\n}\nrbind(all = short(fit), g_below_2 = short(below))",
+      "output": "[1] 0.86 0.88\n            k    g pi_low pi_high  tau\nall       167 0.87  -0.03    1.78 0.45\ng_below_2 160 0.81   0.10    1.53 0.36"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/meta/figures/fig-forest-1.svg": "902e77d60291f4b12af67b70c2463b4a0e74037e510c3c5210cc1ab6d64836ae",
+    "content/lectures/psychological-statistics/meta/figures/fig-funnel-1.svg": "78aec294d7c84705c9ced96aa4b582d277519ed0fb9d9084f0030668ba4cadb7",
+    "content/lectures/psychological-statistics/meta/figures/fig-weights-1.svg": "8d58a85b7ea8be4957a3dcbefb6e7b5c478108d0f445a6c2e2403c1101704dcf",
+    "content/lectures/psychological-statistics/meta/index.md": "00ba18c8652c225098a9ca84e66daa78342c70b1e98bdf4e3d01428f10066455",
+    "content/lectures/psychological-statistics/meta/index.qmd": "5fb531cd59dbc7ec57f7cb5e94f55255a490ee340ba988941312a5414661e800",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

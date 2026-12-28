@@ -1,0 +1,222 @@
+{
+  "chunks": {
+    "after-attack": {
+      "code": "after <- subset(trial, event == 1 &\n                (died == 0 | death_month > event_month))\nyears_after <- sum(after$death_month - after$event_month) / 12\nround(c(patients = nrow(after), deaths = sum(after$died),\n        per_year = sum(after$died) / years_after), 2)\nround(base$smr_after * m, 2) # the model's rate at age 55",
+      "output": "patients   deaths per_year \n    54.0     15.0      0.2 \n[1] 0.03"
+    },
+    "attack-rate": {
+      "code": "usual_care <- subset(trial, arm == \"usual\")\nsurvived <- with(usual_care, event == 1 &\n                 (died == 0 | death_month > event_month))\npatient_years <- sum(usual_care$event_month) / 12\nc(attacks = sum(survived), patient_years = patient_years,\n  rate = sum(survived) / patient_years / (1 - base$p_fatal))",
+      "output": "      attacks patient_years          rate \n   30.0000000   332.6583333     0.1002029 "
+    },
+    "check-file": {
+      "code": "shared <- new.env()\nsource(\"../../data/model.R\", local = shared, chdir = TRUE)\nall.equal(run_model(programme = TRUE),\n          shared$run_model(programme = TRUE))\nall.equal(run_model(), shared$run_model())\nall.equal(compare(years = 5), shared$compare(years = 5))",
+      "output": "[1] TRUE\n[1] TRUE\n[1] TRUE"
+    },
+    "cohorts": {
+      "code": "usual <- follow()\noffered <- follow(programme = TRUE)\nround(1000 * usual$trace[1:4, ])\nround(1000 * offered$trace[1:4, ])",
+      "output": "     stable after dead\n[1,]   1000     0    0\n[2,]    893    85   22\n[3,]    797   158   44\n[4,]    712   222   67\n     stable after dead\n[1,]   1000     0    0\n[2,]    918    62   20\n[3,]    843   117   40\n[4,]    774   166   60"
+    },
+    "deadlier": {
+      "code": "stable <- 3 * base$smr_stable\nattacked <- 2 * base$smr_after\ntries <- list(as_built = base,\n  after_doubled = replace(base, \"smr_after\", attacked),\n  stable_tripled = replace(base, \"smr_stable\", stable),\n  both = replace(base, c(\"smr_stable\", \"smr_after\"),\n                 list(stable, attacked)))\ntried <- t(sapply(tries, function(p) {\n  x <- compare(p)\n  c(dead_3y = run_model(p)$trace[[4, \"dead\"]],\n    per_qaly = x[[\"cost\"]] / x[[\"qaly\"]])\n}))\nround(tried, 3)",
+      "output": "               dead_3y per_qaly\nas_built         0.067 2128.392\nafter_doubled    0.074 1927.559\nstable_tripled   0.130 3048.997\nboth             0.136 2467.266"
+    },
+    "duration": {
+      "code": "lengths <- c(1, 3, 5, 45)\nby_length <- sapply(lengths, function(y) compare(years = y))\nround(data.frame(years = lengths, cost = by_length[\"cost\", ],\n  qaly = by_length[\"qaly\", ],\n  per_qaly = by_length[\"cost\", ] / by_length[\"qaly\", ]), 3)",
+      "output": "  years     cost  qaly per_qaly\n1     1  207.809 0.102 2036.305\n2     3  601.995 0.283 2128.392\n3     5  967.910 0.437 2212.604\n4    45 2842.015 1.056 2691.783"
+    },
+    "events": {
+      "code": "three_years <- function(months, happened) {\n  fit <- survfit(Surv(months, happened) ~ arm, data = trial)\n  s <- summary(fit, times = 36, extend = TRUE)\n  data.frame(arm = c(\"programme\", \"usual\"), trial = 1 - s$surv,\n             low = 1 - s$upper, high = 1 - s$lower)\n}\nfirst <- three_years(trial$event_month, trial$event)\nfirst$model <- 1 - c(with_it$trace[[4, \"stable\"]],\n                     without$trace[[4, \"stable\"]])\ndeaths <- three_years(trial$death_month, trial$died)\ndeaths$model <- c(with_it$trace[[4, \"dead\"]],\n                  without$trace[[4, \"dead\"]])\nchecks <- rbind(first, deaths)\nchecks[-1] <- round(checks[-1], 3)\ncbind(event = rep(c(\"attack or death\", \"death\"), each = 2),\n      checks)",
+      "output": "            event       arm trial   low  high model\n1 attack or death programme 0.219 0.148 0.283 0.226\n2 attack or death     usual 0.281 0.205 0.350 0.288\n3           death programme 0.102 0.051 0.150 0.060\n4           death     usual 0.135 0.078 0.189 0.067"
+    },
+    "fig-gap": {
+      "alt": "Over 45 years, the difference in stable people climbs to about 60 more by year 3 and then shrinks towards zero. The difference in people after an attack mirrors it below zero. The difference in deaths stays small and negative.",
+      "caption": "Programme minus usual care: the lead melts. Model, inputs partly from a simulated trial.",
+      "code": "gap <- data.frame(\n  year = rep(0:45, 3),\n  people = 1000 * c(offered$trace - usual$trace),\n  state = factor(rep(states, each = 46), states))\nggplot(gap, aes(year, people, colour = state,\n                linetype = state)) +\n  geom_hline(yintercept = 0) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 9, y = 56, hjust = 0,\n           label = \"programme ends\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"#161c26\")) +\n  labs(x = \"Years from age 55\", y = \"Difference per 1,000\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-gap-1.svg",
+      "output": ""
+    },
+    "fig-horizon": {
+      "alt": "A falling curve. Counting 3 years the ratio is about US$ 4,000 per QALY, at 10 years about 2,700, and it levels off near 2,100 by 30 years. A dashed line lies at 4,731, and a shaded band runs from 662 to 2,413.",
+      "caption": "The longer we count, the cheaper a QALY (US$ of 2022). Model, inputs partly from a simulated trial.",
+      "code": "ggplot(by_horizon, aes(years, per_qaly)) +\n  annotate(\"rect\", xmin = -Inf, xmax = Inf, alpha = 0.15,\n           ymin = 0.14 * idn$gdp_usd, ymax = 0.51 * idn$gdp_usd) +\n  geom_hline(yintercept = idn$gdp_usd, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 2.5) +\n  annotate(\"text\", x = 45, y = idn$gdp_usd + 250, hjust = 1,\n           label = \"one GDP a head\") +\n  annotate(\"text\", x = 45, y = 1100, hjust = 1,\n           label = \"Woods and others: 14% to 51% of it\") +\n  scale_x_continuous(breaks = horizon[-2]) +\n  scale_y_continuous(limits = c(0, 5200)) +\n  labs(x = \"Years counted from age 55\",\n       y = \"US$ per QALY\")",
+      "figure": "figures/fig-horizon-1.svg",
+      "output": ""
+    },
+    "fig-states": {
+      "alt": "Three boxes. Stable has an arrow to After a heart attack and an arrow to Dead. After a heart attack has an arrow to Dead. Each living state also has a loop for staying. No arrow leads back.",
+      "caption": "Three states, and the moves of one year.",
+      "code": "arrows <- data.frame(x = c(1.7, 1.35, 4.65), y = c(2, 1.7, 1.7),\n                     xend = c(3.9, 2.6, 3.4),\n                     yend = c(2, 0.3, 0.3))\ntip <- arrow(length = unit(0.3, \"cm\"), type = \"closed\")\nboxes <- data.frame(x = c(1, 5, 3), y = c(2, 2, 0),\n  label = c(\"Stable\", \"After a\\nheart attack\", \"Dead\"))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), arrows,\n               arrow = tip) +\n  annotate(\"curve\", x = c(0.7, 4.7), xend = c(1.3, 5.3),\n           y = c(2.3, 2.45), yend = c(2.3, 2.45), curvature = -1.6,\n           arrow = tip) +\n  annotate(\"text\", x = c(1, 5), y = c(2.95, 3.1), label = \"stays\") +\n  geom_label(aes(x, y, label = label), boxes,\n             label.padding = unit(0.6, \"lines\")) +\n  annotate(\"text\", x = 2.8, y = 2.2,\n           label = \"attack, survived\") +\n  annotate(\"text\", x = 1.8, y = 0.9, hjust = 1,\n           label = \"another cause,\\nor a fatal attack\") +\n  annotate(\"text\", x = 4.2, y = 0.9, hjust = 0, label = \"dies\") +\n  coord_cartesian(xlim = c(0, 6), ylim = c(-0.4, 3.25)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-states-1.svg",
+      "output": ""
+    },
+    "fig-trace": {
+      "alt": "Three panels over 45 years. Stable falls steadily from 1,000 to nearly none. After an attack rises to about 420 near year 10 and then falls. Dead rises to nearly 1,000. The programme and usual care lines lie close together, apart mostly in the first ten years.",
+      "caption": "Where 1,000 people aged 55 end up, year by year. Dotted: the programme ends. Model; inputs partly from a simulated trial.",
+      "code": "states <- c(\"Stable\", \"After an attack\", \"Dead\")\nlong <- data.frame(\n  year = rep(0:45, 6),\n  people = 1000 * c(offered$trace, usual$trace),\n  state = factor(rep(rep(states, each = 46), 2), states),\n  arm = rep(c(\"Programme\", \"Usual care\"), each = 3 * 46))\nggplot(long, aes(year, people, colour = arm, linetype = arm)) +\n  geom_vline(xintercept = 3, linetype = \"dotted\") +\n  geom_line(linewidth = 0.8) +\n  facet_wrap(~state, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(breaks = c(0, 500, 1000)) +\n  labs(x = \"Years from age 55\", y = \"People of 1,000\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-trace-1.svg",
+      "output": ""
+    },
+    "fig-tree": {
+      "alt": "A tree that splits from a square into the programme and usual care, and then at a circle into heart attack or no attack. With the programme the chance of an attack is 6.9 percent and the expected extra cost US$ 309. With usual care it is 9.5 percent and US$ 78.",
+      "caption": "One year as a tree, with each bill in US$ of 2022. From a simulated trial.",
+      "code": "library(ggplot2)\nbranch <- data.frame(\n  x = c(0, 0, 2, 2, 2, 2), y = c(0, 0, 1, 1, -1, -1),\n  xend = c(2, 2, 4, 4, 4, 4),\n  yend = c(1, -1, 1.55, 0.45, -0.45, -1.55))\npc <- sprintf(\"%.1f%%\", 100 * c(p_attack, 1 - p_attack))\nends <- c(base$c_programme + base$c_event, base$c_programme,\n          base$c_event, 0)\nsays <- data.frame(\n  x = c(0.8, 0.8, 2.95, 2.95, 2.95, 2.95),\n  y = c(0.85, -0.85, 1.65, 0.3, -0.3, -1.65),\n  label = c(\"Programme\", \"Usual care\",\n            paste(c(\"Attack\", \"No attack\"), pc[c(2, 4)]),\n            paste(c(\"Attack\", \"No attack\"), pc[c(1, 3)])))\nggplot() +\n  geom_segment(aes(x, y, xend = xend, yend = yend), branch) +\n  geom_text(aes(x, y, label = label), says) +\n  annotate(\"point\", x = 0, y = 0, shape = 15, size = 6) +\n  annotate(\"point\", x = 2, y = c(1, -1), shape = 21, size = 6,\n           fill = \"white\") +\n  annotate(\"text\", x = 2.1, y = c(2.05, -2.05),\n           label = paste0(c(\"With\", \"Without\"), \": US$ \",\n                          round(expected[c(2, 1)]),\n                          \" expected\")) +\n  annotate(\"text\", x = 4.1, y = c(1.55, 0.45, -0.45, -1.55),\n           hjust = 0, label = paste(\"US$\", prettyNum(ends, \",\"))) +\n  coord_cartesian(xlim = c(0, 4.9)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-tree-1.svg",
+      "output": ""
+    },
+    "first-year": {
+      "code": "trial$offered <- trial$arm == \"programme\"\nextra_cost <- coef(lm(cost ~ offered, trial))[[2]]\nextra_qaly <- coef(lm(qaly ~ offered + u_0, trial))[[2]]\nround(c(cost = extra_cost, qaly = extra_qaly,\n        per_qaly = extra_cost / extra_qaly), 3)",
+      "output": "    cost     qaly per_qaly \n 252.501    0.050 5053.437 "
+    },
+    "follow": {
+      "code": "follow <- function(p = base, programme = FALSE, years = 3,\n                   start = 55, stop = 100) {\n  cycles <- stop - start\n  now <- c(stable = 1, after = 0, dead = 0)\n  trace <- matrix(now, cycles + 1, 3, byrow = TRUE,\n                  dimnames = list(NULL, names(now)))\n  events <- numeric(cycles)\n  for (t in 1:cycles) {\n    m <- lifetable$m[findInterval(start + t - 1, lifetable$age)]\n    year <- transition(m, programme && t <= years, p)\n    events[t] <- now[[\"stable\"]] * year$attack\n    now[] <- drop(now %*% year$move)\n    trace[t + 1, ] <- now\n  }\n  list(trace = trace, events = events)\n}",
+      "output": ""
+    },
+    "half": {
+      "code": "mid <- (usual$trace[-1, ] + usual$trace[-46, ]) / 2\nc(at_start = sum(usual$trace[-46, 1:2]),\n  at_end = sum(usual$trace[-1, 1:2]),\n  in_between = sum(mid[, 1:2]))",
+      "output": "  at_start     at_end in_between \n  16.20820   15.20823   15.70822 "
+    },
+    "hazard": {
+      "code": "library(survival)\nratio_of <- function(months, happened) {\n  fit <- coxph(Surv(months, happened) ~ offered, data = trial)\n  summary(fit)$conf.int[1, c(1, 3, 4)]\n}\nhazards <- rbind(\n  attack_or_death = ratio_of(trial$event_month, trial$event),\n  death = ratio_of(trial$death_month, trial$died))\nround(hazards, 2)",
+      "output": "                exp(coef) lower .95 upper .95\nattack_or_death      0.72      0.45      1.14\ndeath                0.74      0.38      1.44"
+    },
+    "horizon": {
+      "code": "horizon <- c(3, 5, 10, 15, 20, 30, 45)\nso_far <- sapply(horizon, function(h) compare(stop = 55 + h))\nby_horizon <- data.frame(years = horizon,\n  per_qaly = so_far[\"cost\", ] / so_far[\"qaly\", ])\nround(by_horizon)",
+      "output": "  years per_qaly\n1     3     3983\n2     5     3431\n3    10     2708\n4    15     2385\n5    20     2229\n6    30     2134\n7    45     2128"
+    },
+    "inputs": {
+      "code": "inputs <- read.csv(\"../../data/model-inputs.csv\")\ninputs[, c(\"name\", \"value\", \"source\")]\nbase <- setNames(as.list(inputs$value), inputs$name)",
+      "output": "          name  value  source\n1   rate_event   0.10   trial\n2     hr_event   0.72   trial\n3      p_fatal   0.10 assumed\n4   smr_stable   1.30 assumed\n5    smr_after   3.00 assumed\n6     u_stable   0.79   trial\n7      u_after   0.68 assumed\n8       u_gain   0.05   trial\n9  c_programme 252.00   trial\n10    c_stable 250.00 assumed\n11     c_after 600.00 assumed\n12     c_event 816.00  tariff"
+    },
+    "life-table": {
+      "code": "general <- replace(base, c(\"rate_event\", \"smr_stable\"),\n                   list(0, 1))\nm_age <- lifetable$m[findInterval(55:99, lifetable$age)]\nalive <- c(1, exp(-cumsum(m_age))) # share alive at each birthday\nc(model = run_model(general)$life_years,\n  life_table = sum(alive[-1] + alive[-46]) / 2,\n  heart_patients = without$life_years)",
+      "output": "         model     life_table heart_patients \n      22.83483       22.83483       15.70822 "
+    },
+    "nothing": {
+      "code": "useless <- replace(base, c(\"hr_event\", \"u_gain\"), list(1, 0))\nround(compare(useless), 3)",
+      "output": "   cost    qaly \n699.701   0.000 "
+    },
+    "one-year": {
+      "code": "cohort <- c(stable = 1000, after = 0, dead = 0)\nround(cohort %*% year1$move, 1)",
+      "output": "     stable after dead\n[1,]  892.9  85.1   22"
+    },
+    "parts": {
+      "code": "worlds <- list(\n  both = base,\n  feeling_better_only = replace(base, \"hr_event\", 1),\n  fewer_attacks_only = replace(base, \"u_gain\", 0))\nparts <- t(sapply(worlds, compare))\nround(cbind(parts, per_qaly = parts[, 1] / parts[, 2]), 3)",
+      "output": "                       cost  qaly per_qaly\nboth                601.995 0.283 2128.392\nfeeling_better_only 699.701 0.139 5040.000\nfewer_attacks_only  601.995 0.144 4194.713"
+    },
+    "published": {
+      "code": "theirs <- c(age_55 = 0.050, age_65 = 0.131, age_75 = 0.326)\nours <- 1 - exp(-base$smr_after *\n                lifetable$m[lifetable$age %in% c(55, 65, 75)])\nround(rbind(theirs, ours), 3)",
+      "output": "       age_55 age_65 age_75\ntheirs   0.05  0.131  0.326\nours     0.03  0.070  0.169"
+    },
+    "rate": {
+      "code": "lifetable <- subset(read.csv(\"../../data/lifetable.csv\"),\n                    sex == \"both\")\nm <- lifetable$m[lifetable$age == 55]\nattack_rate <- base$rate_event\ndeath_rate <- m * base$smr_stable # death without an attack\nout <- attack_rate + death_rate\nleave <- 1 - exp(-out)\nc(attack_alone = 1 - exp(-attack_rate), leave = leave,\n  attack = leave * attack_rate / out,\n  death = leave * death_rate / out)",
+      "output": "attack_alone        leave       attack        death \n  0.09516258   0.10713376   0.09454216   0.01259160 "
+    },
+    "results": {
+      "code": "with_it <- run_model(programme = TRUE)\nwithout <- run_model()\nboth <- rbind(programme = unlist(with_it[1:3]),\n              usual = unlist(without[1:3]))\nboth <- rbind(both, difference = both[1, ] - both[2, ])\ndata.frame(cost = round(both[, \"cost\"]),\n           qaly = round(both[, \"qaly\"], 3),\n           life_years = round(both[, \"life_years\"], 2))",
+      "output": "           cost  qaly life_years\nprogramme  5994 9.133      15.91\nusual      5392 8.850      15.71\ndifference  602 0.283       0.20"
+    },
+    "run-model": {
+      "code": "run_model <- function(p = base, programme = FALSE, years = 3,\n                      start = 55, stop = 100, discount = 0.03) {\n  cohort <- follow(p, programme, years, start, stop)\n  trace <- cohort$trace\n  events <- cohort$events\n  cycles <- stop - start\n  mid <- (trace[-1, ] + trace[-(cycles + 1), ]) / 2\n  alive <- mid[, 1] + mid[, 2]\n  treated <- programme * (seq_len(cycles) <= years)\n  weight <- 1 / (1 + discount)^(seq_len(cycles) - 0.5)\n  cost <- mid[, 1] * p$c_stable + mid[, 2] * p$c_after +\n    events * p$c_event + treated * alive * p$c_programme\n  qaly <- mid[, 1] * p$u_stable + mid[, 2] * p$u_after +\n    treated * alive * p$u_gain\n  list(cost = sum(weight * cost), qaly = sum(weight * qaly),\n       life_years = sum(alive), trace = trace, events = events,\n       yearly_cost = cost)\n}\ncompare <- function(p = base, ...) {\n  with_it <- run_model(p, programme = TRUE, ...)\n  without <- run_model(p, programme = FALSE, ...)\n  c(cost = with_it$cost - without$cost,\n    qaly = with_it$qaly - without$qaly)\n}",
+      "output": ""
+    },
+    "sums": {
+      "code": "range(rowSums(with_it$trace))",
+      "output": "[1] 1 1"
+    },
+    "tariff": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\nidn <- subset(spending, code == \"IDN\" & year == 2022)\nrupiah <- 12118800 # one heart attack, from the published model\nc(rate = idn$rate, dollars = rupiah / idn$rate)",
+      "output": "      rate    dollars \n14849.9000   816.0863 "
+    },
+    "thresholds": {
+      "code": "round(c(one_gdp_a_head = idn$gdp_usd,\n        woods_low = 0.14 * idn$gdp_usd,\n        woods_high = 0.51 * idn$gdp_usd))",
+      "output": "one_gdp_a_head      woods_low     woods_high \n          4731            662           2413 "
+    },
+    "transition": {
+      "code": "transition <- function(m, treated, p = base) {\n  rate <- p$rate_event * if (treated) p$hr_event else 1\n  out <- rate + m * p$smr_stable\n  leave <- 1 - exp(-out)\n  attack <- leave * rate / out\n  survive <- attack * (1 - p$p_fatal)\n  die <- 1 - exp(-m * p$smr_after)\n  move <- rbind(stable = c(1 - leave, survive, leave - survive),\n                after  = c(0, 1 - die, die),\n                dead   = c(0, 0, 1))\n  colnames(move) <- rownames(move)\n  list(move = move, attack = attack)\n}",
+      "output": ""
+    },
+    "tree": {
+      "code": "p_attack <- 1 - exp(-base$rate_event *\n                    c(usual = 1, programme = base$hr_event))\npaid <- c(usual = 0, programme = base$c_programme)\nexpected <- paid + p_attack * base$c_event\nround(rbind(p_attack, expected), 3)",
+      "output": "          usual programme\np_attack  0.095     0.069\nexpected 77.653   308.687"
+    },
+    "trial": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "year-table": {
+      "code": "year1 <- transition(m, treated = FALSE)\nround(year1$move, 4)\nrowSums(year1$move)",
+      "output": "       stable  after   dead\nstable 0.8929 0.0851 0.0220\nafter  0.0000 0.9697 0.0303\ndead   0.0000 0.0000 1.0000\nstable  after   dead \n     1      1      1 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/model/figures/fig-gap-1.svg": "1fe6d9b8b96e3deb1c7a79540b39a45d2d05b863ddcde022aaa83a2617c9396d",
+    "content/lectures/health-economics/model/figures/fig-horizon-1.svg": "3e0692c72bdeba2a40361837a8a582cbcde8c5d64cf14eb5fcdbb19633239508",
+    "content/lectures/health-economics/model/figures/fig-states-1.svg": "3f961f432050ac5cceb9bed30c811058bb015c2bdf66968714f3c9b8cefb9b38",
+    "content/lectures/health-economics/model/figures/fig-trace-1.svg": "2c89162d5f647477c9f21fa0394d2d7045759a7eae01bf610ba4dc9cf16602f6",
+    "content/lectures/health-economics/model/figures/fig-tree-1.svg": "15a478d7ddaf97777dba8012fb085f1350ee96ac14fa3903dbd1d532131d05d0",
+    "content/lectures/health-economics/model/index.md": "d8a330a1af66a07f3c58111f5960ed03bebf4cf76cb9caac734e4d2edd0dd7c5",
+    "content/lectures/health-economics/model/index.qmd": "123e8d55575521641e2a16eb4932062a2f2b501697e7733fd4aeb91442148960",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

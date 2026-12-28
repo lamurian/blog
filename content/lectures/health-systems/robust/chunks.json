@@ -1,0 +1,141 @@
+{
+  "chunks": {
+    "fig-futures": {
+      "alt": "Dot plot of deaths avoided in five futures. Free tablets stay at 4 in every future. Visits: 61, 39, 61, 61, 38. Less salt: 38, 38, 11, 77, 38. Order of futures: as hoped, nurses leave, makers refuse, makers do twice as much, visits work less well.",
+      "caption": "Deaths avoided over 20 years: average of ten runs, with a line from the lowest to the highest. Simulated district.",
+      "code": "library(ggplot2)\nshort <- c(\"As hoped\", \"Nurses\\nleave\", \"Makers\\nrefuse\",\n           \"Makers do\\ntwice as much\", \"Visits work\\nless well\")\nopt <- colnames(deaths)\ndots <- do.call(rbind, lapply(opt, function(o) data.frame(\n  option = factor(o, opt), row = 5:1, mean = deaths[, o],\n  low = apply(by_run[[o]], 2, min),\n  high = apply(by_run[[o]], 2, max))))\ndots$y <- dots$row + c(0.24, 0, -0.24)[dots$option]\nggplot(dots, aes(mean, y, colour = option, shape = option)) +\n  geom_hline(yintercept = 1:4 + 0.5, colour = \"#dadbdb\") +\n  geom_segment(aes(x = low, xend = high, yend = y),\n               linewidth = 0.7) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#6b7078\", \"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(17, 16, 15)) +\n  scale_y_continuous(breaks = 5:1, labels = short) +\n  labs(x = \"Deaths avoided in 20 years\", y = NULL,\n       colour = NULL, shape = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-futures-1.svg",
+      "output": ""
+    },
+    "fig-regret": {
+      "alt": "A grid of five futures by three options. The last row is the worst regret of each option: free tablets 73, visits 15, less salt 51.",
+      "caption": "Regret: the deaths we could have avoided, had we known which envelope was ours. Smaller is better. Simulated district.",
+      "code": "rows <- c(short, \"Worst of\\nthe five\")\ncells <- data.frame(\n  future = factor(rep(rows, 3), rev(rows)),\n  option = factor(rep(opt, each = 6), opt),\n  lost = c(rbind(regret, worst)))\nggplot(cells, aes(option, future)) +\n  geom_tile(aes(fill = lost), colour = \"white\", linewidth = 1.5) +\n  geom_text(aes(label = half(lost),\n                colour = ifelse(lost > 40, \"light\", \"dark\"))) +\n  geom_hline(yintercept = 1.5, colour = \"#161c26\") +\n  scale_fill_gradient(low = \"#f1ece6\", high = \"#8a4b00\",\n                      guide = \"none\") +\n  scale_colour_manual(values = c(dark = \"#161c26\", light = \"white\"),\n                      guide = \"none\") +\n  scale_x_discrete(position = \"top\") +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-regret-1.svg",
+      "output": ""
+    },
+    "fig-salt": {
+      "alt": "Deaths avoided against grams of salt less a day, from 0 to 3. The salt line rises steadily from 0 to 116. It crosses the level of visits working less well at about 1.0 g and the level of visits as hoped at about 1.6 g.",
+      "caption": "Salt needs more grams to overtake visits that work as hoped. Averages of ten runs, bands from lowest to highest. Simulated district.",
+      "code": "curve <- data.frame(g = grams, mid = mid,\n  low = apply(by_grams, 2, min), high = apply(by_grams, 2, max))\nband <- function(v, a) annotate(\"rect\", xmin = 0, xmax = 3,\n  ymin = min(v), ymax = max(v), fill = \"#0f7981\", alpha = a)\nggplot(curve, aes(g, mid)) +\n  band(vis, 0.18) + band(vis_weak, 0.12) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#8a4b00\",\n              alpha = 0.25) +\n  geom_line(colour = \"#8a4b00\", linewidth = 1) +\n  geom_hline(yintercept = mean(vis), colour = \"#0f7981\",\n             linewidth = 1) +\n  geom_hline(yintercept = mean(vis_weak), colour = \"#0f7981\",\n             linewidth = 1, linetype = \"longdash\") +\n  geom_vline(xintercept = c(weak_at, hoped_at),\n             linetype = \"dotted\") +\n  annotate(\"text\", x = c(weak_at, hoped_at), y = 2, hjust = -0.15,\n           vjust = 0, label = paste(f1(c(weak_at, hoped_at)), \"g\")) +\n  annotate(\"text\", x = 0, y = max(vis) + 3, hjust = 0, vjust = 0,\n           label = \"Visits, as hoped\") +\n  annotate(\"text\", x = 0, y = max(vis_weak) + 1.5, hjust = 0,\n           vjust = 0, label = \"Visits, less well\") +\n  annotate(\"text\", x = 2.15, y = 108, hjust = 1,\n           colour = \"#8a4b00\", label = \"Less salt\") +\n  labs(x = \"Grams of salt less a day\", y = \"Deaths avoided\")",
+      "figure": "figures/fig-salt-1.svg",
+      "output": ""
+    },
+    "find": {
+      "code": "dear <- change(c_visit = settings$c_visit + 10)\nfind <- colMeans(cbind(\n  hoped = runs(\"visits\", dear),\n  leave = runs(\"visits\", modifyList(dear, list(reach = 0.4))),\n  weak = runs(\"visits\", modifyList(dear, list(visit = 3.2)))))\npeople_now <- sum(reach_of(\"visits\")$helped)\npeople_dear <- sum(reach_of(\"visits\", dear)$helped)\n# the same five futures, every one with the dearer visit\ndeaths_dear <- deaths\ndeaths_dear[, \"Visits\"] <-\n  find[c(\"hoped\", \"leave\", \"hoped\", \"hoped\", \"weak\")]\nround(deaths_dear, 1)\nround(worst_of(deaths_dear), 1)\nround(apply(deaths_dear, 2, min), 1)\nround(colMeans(deaths_dear), 1)\n# where between 0 and 10 US$ does worst regret turn?\nextra <- c(5, 6)\nnear <- sapply(extra, function(x)\n  mean(runs(\"visits\", change(c_visit = settings$c_visit + x))))\nrbind(extra, visits = mean(salt_double) - near,\n      salt = near - mean(salt_refuse))",
+      "output": "                        Free tablets Visits Less salt\nAs hoped                         4.2   34.3      37.9\nNurses leave                     4.2   36.3      37.9\nMakers refuse                    4.2   34.3      10.6\nMakers do twice as much          4.2   34.3      76.7\nVisits work less well            4.2   20.9      37.9\nFree tablets       Visits    Less salt \n        72.5         42.4         23.7 \nFree tablets       Visits    Less salt \n         4.2         20.9         10.6 \nFree tablets       Visits    Less salt \n         4.2         32.0         40.2 \n       [,1] [,2]\nextra   5.0  6.0\nvisits 31.6 34.3\nsalt   34.5 31.8"
+    },
+    "futures": {
+      "code": "# run again only what a future changes\ntab <- runs(\"tablets\")\nvis <- runs(\"visits\")\nvis_leave <- runs(\"visits\", change(reach = 0.4))\nvis_weak <- runs(\"visits\", change(visit = 3.2))\nsalt <- runs(\"salt\")\nsalt_refuse <- runs(\"salt\", change(grams = 0.3))\nsalt_double <- runs(\"salt\", change(grams = 2))\n\nfutures <- c(\"As hoped\", \"Nurses leave\", \"Makers refuse\",\n             \"Makers do twice as much\", \"Visits work less well\")\nby_run <- list(\n  \"Free tablets\" = cbind(tab, tab, tab, tab, tab),\n  \"Visits\" = cbind(vis, vis_leave, vis, vis, vis_weak),\n  \"Less salt\" = cbind(salt, salt, salt_refuse, salt_double, salt))\ndeaths <- sapply(by_run, colMeans) # means of the ten runs\nrownames(deaths) <- futures\nround(deaths, 1)",
+      "output": "                        Free tablets Visits Less salt\nAs hoped                         4.2   61.3      37.9\nNurses leave                     4.2   39.0      37.9\nMakers refuse                    4.2   61.3      10.6\nMakers do twice as much          4.2   61.3      76.7\nVisits work less well            4.2   37.8      37.9"
+    },
+    "grams": {
+      "code": "grams <- seq(0, 3, 0.25) # grams of salt less a day\nby_grams <- sapply(grams, function(g) switch(as.character(g),\n  \"1\" = salt, \"2\" = salt_double, \"3\" = salt3,\n  runs(\"salt\", change(grams = g))))\ncolnames(by_grams) <- grams\nmid <- colMeans(by_grams)\nround(mid, 1)\n# grams at which salt catches up with visits\ncross <- function(v) approx(mid, grams, mean(v))$y\n# the same in each run on its own\ncross_run <- function(v) sapply(1:10, function(i)\n  approx(by_grams[i, ], grams, v[i], ties = \"ordered\")$y)\nhoped_at <- cross(vis)\nweak_at <- cross(vis_weak)\nhoped_range <- range(cross_run(vis))\nweak_range <- range(cross_run(vis_weak))\nround(c(hoped_at, hoped_range), 2)\nround(c(weak_at, weak_range), 2)",
+      "output": "    0  0.25   0.5  0.75     1  1.25   1.5  1.75     2  2.25   2.5  2.75     3 \n  0.0   8.7  19.9  27.9  37.9  47.2  57.7  67.2  76.7  86.7  96.0 105.3 115.6 \n[1] 1.59 1.31 1.86\n[1] 1.00 0.81 1.32"
+    },
+    "lists": {
+      "code": "# worst regret of each option, for a list of futures\nworst_of <- function(d) apply(apply(d, 1, max) - d, 2, max)\nsalt3 <- runs(\"salt\", change(grams = 3))\nwithout <- deaths[rownames(deaths) != \"Makers refuse\", ]\nsix <- rbind(deaths, \"3 g less salt\" =\n               c(mean(tab), mean(vis), mean(salt3)))\nlists <- rbind(\"Our five\" = worst_of(deaths),\n               \"Makers never refuse\" = worst_of(without),\n               \"A sixth: 3 g less\" = worst_of(six))\nround(lists, 1)",
+      "output": "                    Free tablets Visits Less salt\nOur five                    72.5   15.4      50.7\nMakers never refuse         72.5   15.4      23.4\nA sixth: 3 g less          111.4   54.3      50.7"
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\n\n# deaths avoided in ten runs of one option under one set of settings\nruns <- function(option, s = settings)\n  sapply(1:10, function(seed) try_option(option, s, seed)$deaths)\n# the usual settings with something changed\nchange <- function(...) modifyList(settings, list(...))",
+      "output": ""
+    },
+    "regret": {
+      "code": "best <- apply(deaths, 1, max)  # best option in each future\nregret <- best - deaths\nworst <- apply(regret, 2, max) # the worst regret of each option\nround(regret, 1)\nround(worst, 1)",
+      "output": "                        Free tablets Visits Less salt\nAs hoped                        57.1    0.0      23.4\nNurses leave                    34.8    0.0       1.1\nMakers refuse                   57.1    0.0      50.7\nMakers do twice as much         72.5   15.4       0.0\nVisits work less well           33.7    0.1       0.0\nFree tablets       Visits    Less salt \n        72.5         15.4         50.7 "
+    },
+    "rules": {
+      "code": "rules <- rbind(\n  \"Average, all equally likely\" = colMeans(deaths),\n  \"Worst case\" = apply(deaths, 2, min),\n  \"Worst regret\" = worst)\nround(rules, 1)",
+      "output": "                            Free tablets Visits Less salt\nAverage, all equally likely          4.2   52.1      40.2\nWorst case                           4.2   37.8      10.6\nWorst regret                        72.5   15.4      50.7"
+    },
+    "ties": {
+      "code": "# in how many of the ten runs do visits beat salt?\nahead <- c(leave = sum(vis_leave > salt), weak = sum(vis_weak > salt))\nahead",
+      "output": "leave  weak \n    5     4 "
+    },
+    "two": {
+      "code": "# two bad signs at once: visits, against salt\nboth <- mean(runs(\"visits\", change(reach = 0.4, visit = 3.2)))\nround(c(visits = both, salt = mean(salt)))",
+      "output": "visits   salt \n    24     38 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-systems/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-systems/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-systems/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-systems/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-systems/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-systems/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-systems/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "content/lectures/health-systems/robust/figures/fig-futures-1.svg": "8c75b3ddb9bb251047495e4eb131ecdbc60649124aaf764fe2bc78d49ed33113",
+    "content/lectures/health-systems/robust/figures/fig-regret-1.svg": "83e90ff6077f01664fb30974845b234003150f8e164d7ee90815646e53fa03c3",
+    "content/lectures/health-systems/robust/figures/fig-salt-1.svg": "e3d84c1b9280c8d70b6574f57c3ccdf973df31ee7bf06ce24e29a35d060f7606",
+    "content/lectures/health-systems/robust/index.md": "63e0b2ddbcf24a670bd4a4479fd780c250599f35f707c51e2ef2040ad2c294b1",
+    "content/lectures/health-systems/robust/index.qmd": "ba57d9468d960e592ba5453e6bd612c2aa7d5ec2d9b53e678ca653bab4147e7f",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

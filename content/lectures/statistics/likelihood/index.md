@@ -760,7 +760,7 @@ c(deaths = sum(cohort$died), years = sum(cohort$years))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is the sum of [Eleven Years Later](/lectures/comm-epid/cohort/).
+This is the sum of [Eleven Years Later](/lectures/community-epidemiology/cohort/).
 
 {{% lectures/keynumber %}}
 17.3
@@ -991,7 +991,7 @@ Another way is to charge for every knob. **AIC** is minus twice the logarithm of
 the likelihood at its top, plus 2 for each number estimated, and smaller is better:
 384.1 for one share, 379.7 for two. It turns up in
 [Predicting Yes or No](/lectures/biostatistics/glm/) and
-[After the Trial Ends](/lectures/health-econ/survival/).
+[After the Trial Ends](/lectures/health-economics/survival/).
 
 In the cohort, people with high blood pressure (or treatment for it) died at
 25.1 per 1,000

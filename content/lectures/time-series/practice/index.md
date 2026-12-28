@@ -68,7 +68,7 @@ share of the country's cases it admits, and how long each patient stays.
 
 And use only what was known on the day. Our file is the final one. At the end
 of December the latest months would still have been
-[filling up](/lectures/comm-epid/surveillance/) with late reports.
+[filling up](/lectures/community-epidemiology/surveillance/) with late reports.
 
 Suppose that December's count had been only 70% complete, a delay that we have
 made up. Our forecast for the whole of 2025 would then be
@@ -956,7 +956,7 @@ who came in this morning: how long until they go home?"
 No series answers that. It is one person and one wait, and some waits are still
 running when we look. How long until something happens to one person? That is
 the next course, on survival, and it starts by asking from when to count:
-[When Does the Clock Start?](/lectures/survival/time-zero/)
+[When Does the Clock Start?](/lectures/survival-analysis/time-zero/)
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

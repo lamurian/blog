@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "anxiety": {
+      "code": "g3 <- update(m3, . ~ . + gad)\nround(cbind(without = coef(m3)[c(\"stress\", \"isi\")],\n            with_gad = coef(g3)[c(\"stress\", \"isi\")]), 3)\nc(summary(m3)$r.squared, summary(g3)$r.squared)\n# variance inflation factor of stress\n1 / (1 - summary(lm(stress ~ age + sex + isi + gad,\n                    data = mind))$r.squared)\ncoef(update(m4, . ~ . + gad))[[\"stress:isi\"]]",
+      "output": "       without with_gad\nstress   0.187    0.100\nisi      0.438    0.257\n[1] 0.5519307 0.6712902\n[1] 1.70991\n[1] 0.002050632"
+    },
+    "blocks": {
+      "code": "m0 <- lm(phq ~ 1, data = mind)\nm1 <- lm(phq ~ age + sex, data = mind)      # block 1\nm2 <- update(m1, . ~ . + stress)            # block 2\nm3 <- update(m2, . ~ . + isi)               # block 3\nanova(m0, m1, m2, m3)",
+      "output": "Analysis of Variance Table\n\nModel 1: phq ~ 1\nModel 2: phq ~ age + sex\nModel 3: phq ~ age + sex + stress\nModel 4: phq ~ age + sex + stress + isi\n  Res.Df   RSS Df Sum of Sq         F    Pr(>F)    \n1   3187 40248                                     \n2   3185 40177  2      71.0    6.2702  0.001915 ** \n3   3184 23249  1   16927.7 2987.7802 < 2.2e-16 ***\n4   3183 18034  1    5215.2  920.4918 < 2.2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "cells": {
+      "code": "mind$s_group <- cut(mind$stress, c(-1, 14, 22, 56),\n  labels = c(\"14 or less\", \"15 to 22\", \"23 or more\"))\nmind$i_group <- cut(mind$isi, c(-1, 0, 7, 28),\n  labels = c(\"0\", \"1 to 7\", \"8 or more\"))\ncells <- tapply(mind$phq, mean,\n  INDEX = list(isi = mind$i_group, stress = mind$s_group))\nround(cells, 2)\ntable(mind$i_group, mind$s_group)\nround(cbind(points = cells[, 3] - cells[, 1],\n            times = cells[, 3] / cells[, 1]), 2)",
+      "output": "           stress\nisi         14 or less 15 to 22 23 or more\n  0               0.61     1.61       2.87\n  1 to 7          1.89     3.19       5.76\n  8 or more       5.23     6.45       9.44\n           \n            14 or less 15 to 22 23 or more\n  0                539      287        121\n  1 to 7           481      833        616\n  8 or more         13       64        234\n          points times\n0           2.25  4.67\n1 to 7      3.87  3.05\n8 or more   4.21  1.81"
+    },
+    "centre": {
+      "code": "mind$stress_c <- mind$stress - mean(mind$stress)\nmind$isi_c <- mind$isi - mean(mind$isi)\nc4 <- lm(phq ~ age + sex + stress_c * isi_c, data = mind)\nround(cbind(raw = coef(m4), centred = coef(c4)), 4)\nmax(abs(fitted(m4) - fitted(c4))) # any prediction changed?\nc(cor(mind$stress, mind$stress * mind$isi),\n  cor(mind$stress_c, mind$stress_c * mind$isi_c))",
+      "output": "                raw centred\n(Intercept)  0.3636  4.3860\nage         -0.0535 -0.0535\nsexmale     -0.0353 -0.0353\nstress       0.1595  0.1927\nisi          0.1613  0.3687\nstress:isi   0.0113  0.0113\n[1] 2.176037e-13\n[1] 0.6338949 0.1967524"
+    },
+    "collider": {
+      "code": "set.seed(2020)                 # simulated people\necg <- rnorm(5000)             # how worrying the tracing is\nworry <- rnorm(5000)           # how worried the person is\nreferred <- ecg + worry + rnorm(5000, sd = 0.5) > 1.5\ncor(ecg, worry)                      # everybody\ncor(ecg[referred], worry[referred])  # the clinic's folder\ncoef(lm(worry ~ ecg))[[\"ecg\"]]\ncoef(lm(worry ~ ecg + referred))[[\"ecg\"]]",
+      "output": "[1] 0.01113174\n[1] -0.5435695\n[1] 0.01085702\n[1] -0.2204128"
+    },
+    "fig-collider": {
+      "alt": "A round cloud of dots with no tilt. The referred people, drawn as triangles, fill its upper right corner beyond a diagonal edge, and a line fitted to them falls from left to right.",
+      "caption": "SIMULATED people. Among those referred (triangles) the line falls, although tracing and worry are unrelated among all 5,000.",
+      "code": "drawn <- data.frame(ecg, worry,\n  who = ifelse(referred, \"referred\", \"not referred\"))\nggplot(drawn, aes(ecg, worry, colour = who, shape = who)) +\n  geom_point(alpha = 0.4) +\n  geom_smooth(data = drawn[referred, ], method = \"lm\",\n              formula = y ~ x, se = FALSE, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#9aa0a6\", \"#8a4b00\")) +\n  labs(x = \"Heart tracing (0 is average)\",\n       y = \"Worry (0 is average)\", colour = NULL, shape = NULL)",
+      "figure": "figures/fig-collider-1.svg",
+      "output": ""
+    },
+    "fig-cut": {
+      "alt": "Bar chart of insomnia scores. A tall bar at 0 and most students below 7, with a thin tail to 28. Scores 0 to 2 are one colour, labelled better, and 3 and above another, labelled worse. A dashed line at 10 stands far to the right of the cut.",
+      "caption": "Insomnia scores of the students. The cut at the middle score calls everybody from 3 upwards a worse sleeper.",
+      "code": "counts <- as.data.frame(table(isi = mind$isi))\ncounts$isi <- as.numeric(as.character(counts$isi))\ncounts$sleep <- ifelse(counts$isi > median(mind$isi),\n                       \"worse\", \"better\")\nggplot(counts, aes(isi, Freq, fill = sleep)) +\n  geom_col(colour = NA, width = 0.85) +\n  geom_vline(xintercept = 9.5, linetype = \"dashed\") +\n  annotate(\"text\", x = 10.3, y = Inf, hjust = 0, vjust = 1.3,\n           label = \"10 or more:\\nthe score that\\npicks out insomnia\") +\n  scale_fill_manual(\n    values = c(better = \"#0f7981\", worse = \"#8a4b00\"),\n    labels = c(better = \"\\\"better\\\": 0 to 2\",\n               worse = \"\\\"worse\\\": 3 to 28\")) +\n  labs(x = \"Insomnia score\", y = \"Students\", fill = NULL)",
+      "figure": "figures/fig-cut-1.svg",
+      "output": ""
+    },
+    "fig-order": {
+      "alt": "Two stacked bars of equal length, about 55% each. With stress first, stress gets 42% and sleep 13%. With sleep first, sleep gets 41% and stress only 14%.",
+      "caption": "The same total, shared out in two ways. Age and sex go in first both times and add too little to see.",
+      "code": "library(ggplot2)\nbars <- data.frame(row = c(2, 2, 1, 1),\n  part = c(\"Stress\", \"Sleep\", \"Sleep\", \"Stress\"),\n  share = 100 * c(diff(r2), diff(r2_other)))\nbars$end <- 100 * r2[1] + ave(bars$share, bars$row, FUN = cumsum)\nbars$start <- bars$end - bars$share\nbars$label <- sprintf(\"%s\\n%.0f%%\", bars$part, bars$share)\nggplot(bars) +\n  geom_rect(aes(xmin = start, xmax = end, ymin = row - 0.4,\n                ymax = row + 0.4, fill = part),\n            colour = \"white\") +\n  geom_text(aes((start + end) / 2, row, label = label),\n            colour = \"white\", lineheight = 0.95) +\n  scale_fill_manual(values = c(Stress = \"#0f7981\",\n                               Sleep = \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_y_continuous(breaks = c(2, 1),\n                     labels = c(\"Stress\\nfirst\", \"Sleep\\nfirst\")) +\n  labs(x = \"Share accounted for (%)\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-order-1.svg",
+      "output": ""
+    },
+    "fig-scale": {
+      "alt": "Two panels, each with three rising lines, one for each insomnia group, over three stress groups. The means are written at the points. In points the lines spread apart as stress rises. On the logarithm scale the same lines draw closer together.",
+      "caption": "The same nine means of students. In points the lines spread apart as stress rises; on a ratio scale they draw together.",
+      "code": "long <- as.data.frame(as.table(cells))\nboth <- rbind(\n  data.frame(long, value = long$Freq, scale = \"In points\"),\n  data.frame(long, value = log(long$Freq), scale = \"In ratios\"))\nboth$scale <- factor(both$scale, c(\"In points\", \"In ratios\"))\nggplot(both, aes(stress, value, group = isi, colour = isi,\n                 linetype = isi, shape = isi)) +\n  geom_line() +\n  geom_point(size = 2.5) +\n  geom_text(aes(label = sprintf(\"%.1f\", Freq),\n                vjust = ifelse(isi == \"0\", 1.8, -0.8)),\n            show.legend = FALSE) +\n  facet_wrap(~scale, scales = \"free_y\") +\n  scale_x_discrete(labels = c(\"14 or\\nless\", \"15 to\\n22\",\n                              \"23 or\\nmore\")) +\n  scale_colour_manual(values = colours) +\n  scale_y_continuous(expand = expansion(mult = 0.15)) +\n  labs(x = \"Stress score\", y = \"Mean depression score\",\n       colour = \"Insomnia\", linetype = \"Insomnia\",\n       shape = \"Insomnia\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-scale-1.svg",
+      "output": ""
+    },
+    "fig-slopes": {
+      "alt": "Three rising straight lines of expected depression score against stress from 4 to 32. The long-dashed line for insomnia score 10 is highest and steepest, the short-dashed line for 5 is in the middle, and the solid line for 0 is lowest and flattest.",
+      "caption": "Expected depression score of students (female, average age) by stress, at three insomnia scores. The bands show plausible values (95% confidence intervals).",
+      "code": "new <- expand.grid(stress = 4:32, isi = c(0, 5, 10),\n                   age = mean(mind$age), sex = \"female\")\nnew <- cbind(new, predict(m4, new, interval = \"confidence\"))\nnew$sleep <- factor(new$isi)\ncolours <- c(\"#0f7981\", \"#8a4b00\", \"#161c26\")\nggplot(new, aes(stress, fit, colour = sleep, linetype = sleep)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr, fill = sleep),\n              alpha = 0.15, colour = NA) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = colours) +\n  scale_fill_manual(values = colours) +\n  labs(x = \"Stress score\", y = \"Expected depression score\",\n       colour = \"Insomnia score\", linetype = \"Insomnia score\",\n       fill = \"Insomnia score\")",
+      "figure": "figures/fig-slopes-1.svg",
+      "output": ""
+    },
+    "nosleep": {
+      "code": "mind$phq_no_sleep <- mind$phq - mind$phq3\nno_sleep <- update(m4, phq_no_sleep ~ .)\nsignif(coef(summary(no_sleep))[\"stress:isi\", ], 3)",
+      "output": "  Estimate Std. Error    t value   Pr(>|t|) \n  1.08e-02   1.30e-03   8.32e+00   1.26e-16 "
+    },
+    "open": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56\nnrow(mind)\nround(cor(mind[c(\"phq\", \"stress\", \"isi\", \"gad\")]), 2)",
+      "output": "[1] 3188\n        phq stress  isi  gad\nphq    1.00   0.65 0.64 0.76\nstress 0.65   1.00 0.52 0.61\nisi    0.64   0.52 1.00 0.58\ngad    0.76   0.61 0.58 1.00"
+    },
+    "order": {
+      "code": "other <- update(m1, . ~ . + isi)            # sleep before stress\nr2_other <- c(r2[1], summary(other)$r.squared, r2[3])\nround(diff(r2_other), 3)  # added by insomnia, then by stress",
+      "output": "[1] 0.415 0.136"
+    },
+    "product": {
+      "code": "m4 <- lm(phq ~ age + sex + stress * isi, data = mind)\nsignif(coef(summary(m4)), 3)\nanova(m3, m4)",
+      "output": "            Estimate Std. Error t value  Pr(>|t|)\n(Intercept)   0.3640    0.44800   0.811  4.17e-01\nage          -0.0535    0.02080  -2.580  1.01e-02\nsexmale      -0.0353    0.08930  -0.395  6.93e-01\nstress        0.1600    0.00693  23.000 1.49e-108\nisi           0.1610    0.03790   4.260  2.15e-05\nstress:isi    0.0113    0.00143   7.880  4.39e-15\nAnalysis of Variance Table\n\nModel 1: phq ~ age + sex + stress + isi\nModel 2: phq ~ age + sex + stress * isi\n  Res.Df   RSS Df Sum of Sq      F    Pr(>F)    \n1   3183 18034                                  \n2   3182 17688  1    345.33 62.123 4.395e-15 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "robust": {
+      "code": "robust <- function(m) {\n  X <- model.matrix(m)\n  e <- resid(m) / (1 - hatvalues(m))\n  bread <- solve(crossprod(X))\n  v <- bread %*% crossprod(X * e) %*% bread\n  est <- coef(m)[[\"stress:isi\"]]\n  se <- sqrt(diag(v))[[\"stress:isi\"]]\n  c(b = est, se = se,\n    low = est - 1.96 * se, high = est + 1.96 * se)\n}\nsignif(rbind(points = robust(m4), curves = robust(curved)), 3)\nc(summary(m4)$r.squared, summary(curved)$r.squared)",
+      "output": "            b      se      low   high\npoints 0.0113 0.00198  0.00739 0.0152\ncurves 0.0050 0.00299 -0.00087 0.0109\n[1] 0.5605110 0.5734263"
+    },
+    "rsquared": {
+      "code": "r2 <- sapply(list(m1, m2, m3), function(m) summary(m)$r.squared)\ndata.frame(step = 1:3, r2 = round(r2, 3),\n           change = round(diff(c(0, r2)), 3))",
+      "output": "  step    r2 change\n1    1 0.002  0.002\n2    2 0.422  0.421\n3    3 0.552  0.130"
+    },
+    "size": {
+      "code": "apart <- slopes[, \"slope\"] * sd(mind$stress)\nsetNames(round(apart, 2), c(\"ISI 0\", \"ISI 5\", \"ISI 10\"))\nsummary(m4)$r.squared - summary(m3)$r.squared",
+      "output": " ISI 0  ISI 5 ISI 10 \n  1.31   1.77   2.23 \n[1] 0.008580239"
+    },
+    "slopes": {
+      "code": "slope_at <- function(v) {\n  m <- lm(phq ~ age + sex + stress * I(isi - v), data = mind)\n  c(isi = v, slope = coef(m)[[\"stress\"]], confint(m)[\"stress\", ])\n}\nslopes <- t(sapply(c(0, 5, 10), slope_at))\nround(slopes, 3)",
+      "output": "     isi slope 2.5 % 97.5 %\n[1,]   0 0.160 0.146  0.173\n[2,]   5 0.216 0.202  0.230\n[3,]  10 0.272 0.248  0.296"
+    },
+    "split": {
+      "code": "median(mind$isi)\nmind$sleep <- ifelse(mind$isi > median(mind$isi),\n                     \"worse\", \"better\")\nhalves <- lm(phq ~ age + sex + stress * sleep, data = mind)\nround(coef(halves), 3)\ntable(mind$sleep)\nsummary(halves)$r.squared",
+      "output": "[1] 2\n      (Intercept)               age           sexmale            stress \n            0.283            -0.041             0.056             0.157 \n       sleepworse stress:sleepworse \n           -1.090             0.160 \n\nbetter  worse \n  1824   1364 \n[1] 0.5121452"
+    },
+    "standard": {
+      "code": "z <- function(x) (x - mean(x)) / sd(x)\nstd <- lm(z(phq) ~ z(age) + sex + z(stress) + z(isi), data = mind)\nround(cbind(points = coef(m3), in_sd = coef(std)), 3)\nround(sapply(mind[c(\"phq\", \"stress\", \"isi\", \"age\")], sd), 1)",
+      "output": "            points  in_sd\n(Intercept) -0.315  0.005\nage         -0.047 -0.027\nsexmale     -0.054 -0.015\nstress       0.187  0.431\nisi          0.438  0.421\n   phq stress    isi    age \n   3.6    8.2    3.4    2.0 "
+    },
+    "table": {
+      "code": "steps <- list(m1, update(m1, . ~ . + stress_c),\n              update(m1, . ~ . + stress_c + isi_c), c4)\nnames(steps) <- paste(\"Step\", 1:4)\nrows <- c(Age = \"age\", Male = \"sexmale\", Stress = \"stress_c\",\n          Insomnia = \"isi_c\",\n          \"Stress x insomnia\" = \"stress_c:isi_c\")\nentry <- function(term, m) {\n  if (!term %in% names(coef(m))) return(\"\")\n  ci <- confint(m)[term, ]\n  sprintf(\"%.3f (%.3f, %.3f)\", coef(m)[[term]], ci[1], ci[2])\n}\nbody <- sapply(steps, function(m) sapply(rows, entry, m = m))\nr2_all <- sapply(steps, function(m) summary(m)$r.squared)\nfit <- rbind(\"R squared\" = sprintf(\"%.3f\", r2_all),\n  \"Change\" = sprintf(\"%.3f\", diff(c(0, r2_all))))\nknitr::kable(rbind(body, fit))",
+      "output": ""
+    },
+    "versions": {
+      "code": "curved <- update(m4, . ~ . + I(stress^2) + I(isi^2))\nlogged <- update(m4, log(phq + 1) ~ .)\nratio <- glm(formula(m4), family = quasipoisson, data = mind)\nversions <- list(points = m4, \"points, curves\" = curved,\n                 \"log(phq + 1)\" = logged, \"quasi-Poisson\" = ratio)\nt(sapply(versions, function(m) {\n  signif(coef(summary(m))[\"stress:isi\", c(1, 3)], 3)\n}))\nsummary(ratio)$dispersion",
+      "output": "               Estimate t value\npoints          0.01130    7.88\npoints, curves  0.00500    2.30\nlog(phq + 1)   -0.00300   -8.24\nquasi-Poisson  -0.00484  -14.00\n[1] 1.760891"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/regression/figures/fig-collider-1.svg": "b80db9076637f6018bb34879a1cb7eb09a7d8d967a3f4119fbe081b3e0da9243",
+    "content/lectures/psychological-statistics/regression/figures/fig-cut-1.svg": "b4f5972c6cf63d1e755d5cdce0c9a98e6435a3b33daab4791c2a4b1f41f10096",
+    "content/lectures/psychological-statistics/regression/figures/fig-order-1.svg": "2bead332c1eead44dab179cc98e3e7b05c3bbd9d46d76bc826e2fd17540da638",
+    "content/lectures/psychological-statistics/regression/figures/fig-scale-1.svg": "594d77d5614404060ae0e2d873852208bbb4e86ba397e2288dd157fb7ecf4492",
+    "content/lectures/psychological-statistics/regression/figures/fig-slopes-1.svg": "712be88eff1f2af9b43ccd57aa3813eb9ee22918df37c11dff4093b91e4b031c",
+    "content/lectures/psychological-statistics/regression/index.md": "94e7d98a0bafef831c1b141af0ff005c7969213a66a794592be10ab2102ddb2e",
+    "content/lectures/psychological-statistics/regression/index.qmd": "28206638afc286366e9d19350883667eae452c4c356c4e0e932cb4cacc53209d",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

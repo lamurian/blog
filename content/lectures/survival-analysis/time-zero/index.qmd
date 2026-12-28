@@ -1,0 +1,717 @@
+---
+title: "When Does the Clock Start?"
+description: >-
+  Two hospitals report survival times two years apart for the same patients
+  and the same deaths. Before anybody can say how long, we must say from when,
+  until what, and who is no longer being watched.
+date: 2021-09-04
+weight: 10
+tags: ["survival-analysis", "r"]
+math: true
+aliases:
+  - /lectures/survival/time-zero/
+  - /lectures/survival/time-zero/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+```
+
+You are new at a heart clinic. A senior doctor keeps asking questions, and in
+this course every one of them has a *when* in it. The clinic's folder cannot
+answer them. It describes each of its 303 heart patients on the day of the
+examination and says nothing about what happened to them afterwards. So this
+course uses other studies, which followed their patients for years, and each
+chapter says where its patients come from.
+
+The doctor comes back from a meeting, pleased. "Our patients live two years
+longer than theirs."
+
+The statistician does not look up. "From when?"
+
+"From diagnosis, to death. What else?"
+
+The handling of times until something happens is called **survival analysis**.
+[Most Are Still Alive](/lectures/statistics/survival/) is its short version. Here
+we go slowly, and we begin where the stopwatch is pressed.
+
+## Same patients, same deaths
+
+The obvious check is to put the two hospitals' figures side by side. That only
+repeats the claim. To find where the two years come from, we must see behind the
+figures, so **both hospitals here are invented**. We simulate their patients and
+know everything that happens to them.
+
+```{r}
+#| chunk: hospitals
+library(survival)
+library(ggplot2)
+set.seed(1) # both hospitals and all their patients are invented
+n <- 1000
+sim <- data.frame(symptoms = round(runif(n, 50, 70), 1)) # age
+lead <- round(runif(n, 0.5, 3.5), 1) # years the test is ahead
+after <- pmax(0.1, round(rweibull(n, 1.5, 5.1), 1)) # then left
+sim$found <- sim$symptoms - lead
+sim$death <- sim$symptoms + after
+sim$theirs <- sim$death - sim$symptoms # from symptoms to death
+sim$ours <- sim$death - sim$found      # from the test to death
+head(sim, 5)
+```
+
+Take `r num(nrow(sim))` simulated people with a slow disease of the heart. Each
+one sooner or later feels ill, and dies of it some years after that. "Their"
+hospital gives the diagnosis when the patient comes in feeling ill. "Ours" also
+tests people who feel well, and so finds the disease earlier.
+
+In this invented world the test does nothing else. No treatment starts sooner,
+and every patient dies on the same day in both hospitals. @fig-five shows five of
+them.
+
+```{r}
+#| label: fig-five
+#| fig-cap: "Five simulated patients. The test moves the diagnosis to the left. The death stays where it was."
+#| fig-alt: "Five horizontal lines on an axis of age, one for each simulated patient. Each starts at an open circle, where the test would find the disease, passes a triangle at the first symptoms, and ends in a cross at death. The circles lie between half a year and three and a half years before the triangles."
+#| fig-height: 3.8
+marks <- c("Found by the test", "First symptoms", "Death")
+five <- sim[1:5, ]
+five$name <- factor(paste("Patient", 1:5),
+                    levels = paste("Patient", 5:1))
+points <- data.frame(name = rep(five$name, 3),
+  age = c(five$found, five$symptoms, five$death),
+  mark = factor(rep(marks, each = 5), levels = marks))
+ggplot(five, aes(y = name)) +
+  geom_segment(aes(x = found, xend = death, yend = name),
+               colour = "grey60", linewidth = 1.2) +
+  geom_point(data = points,
+             aes(age, shape = mark, colour = mark),
+             size = 3.5, stroke = 1.4) +
+  scale_shape_manual(values = c(1, 17, 4)) +
+  scale_colour_manual(
+    values = c("#0f7981", "#8a4b00", "#161c26")) +
+  guides(colour = guide_legend(nrow = 2),
+         shape = guide_legend(nrow = 2)) +
+  labs(x = "Age (years)", y = NULL, shape = NULL, colour = NULL) +
+  theme(legend.position = "top")
+```
+
+::: {.walkthrough title="How long did the first patient live after diagnosis?"}
+```{r}
+#| chunk: one
+one <- sim[1, c("found", "symptoms", "death")]
+one
+c(ours = one$death - one$found,
+  theirs = one$death - one$symptoms)
+```
+
+1. The test would find the disease at `r num(one$found, 1)` years of age.
+   Symptoms come at `r num(one$symptoms, 1)`, and death at
+   `r num(one$death, 1)`.
+
+2. Our hospital starts the clock at the test.
+
+   `r num(one$death, 1)` − `r num(one$found, 1)` =
+   `r num(one$death - one$found, 1)` years
+
+3. Theirs starts it at the symptoms.
+
+   `r num(one$death, 1)` − `r num(one$symptoms, 1)` =
+   `r num(one$death - one$symptoms, 1)` years
+
+::: {.result}
+Our hospital records `r num(one$symptoms - one$found, 1)` years more. It is the
+same life, ending on the same day.
+:::
+
+::: {.formula}
+$$T_{\text{ours}} = T_{\text{theirs}} + L$$
+
+\(T\) is the time from diagnosis to death, and \(L\) is how far the test is
+ahead of the symptoms.
+:::
+:::
+
+Now do this for everybody. @fig-curves shows the share still alive at each time
+after diagnosis, as each hospital would report it.
+
+```{r}
+#| chunk: curves
+both <- data.frame(
+  time = c(sim$ours, sim$theirs),
+  died = 1, # we follow every simulated patient to the end
+  hospital = rep(c("ours", "theirs"), each = n))
+fit <- survfit(Surv(time, died) ~ hospital, data = both)
+fit
+half <- summary(fit)$table[, "median"]
+five_year <- summary(fit, times = 5)$surv
+round(100 * five_year)
+c(difference_in_means = mean(sim$ours) - mean(sim$theirs),
+  mean_lead = mean(lead))
+```
+
+```{r}
+#| label: fig-curves
+#| fig-cap: !expr sprintf("The same %s simulated patients. Counted from the test they seem to live longer. Counted from symptoms, both hospitals would draw the lower curve.", num(n))
+#| fig-alt: !expr sprintf("Two falling curves of the share still alive against years since diagnosis. The curve of our hospital lies above theirs throughout. At five years it is at %.0f percent, theirs at %.0f percent. Half are dead after %.1f years in ours and %.1f in theirs.", 100 * five_year[1], 100 * five_year[2], half[1], half[2])
+#| fig-height: 3.6
+steps <- summary(fit, times = seq(0, 15, 0.1), extend = TRUE)
+drawn <- data.frame(years = steps$time, share = 100 * steps$surv,
+  hospital = ifelse(steps$strata == "hospital=ours",
+                    "Ours", "Theirs"))
+ggplot(drawn, aes(years, share, colour = hospital)) +
+  geom_hline(yintercept = 50, colour = "grey60",
+             linetype = "dotted") +
+  geom_line(aes(linetype = hospital), linewidth = 0.9) +
+  annotate("text", x = 7.6, y = 52, hjust = 0, label = "ours",
+           colour = "#0f7981") +
+  annotate("text", x = 1.9, y = 36, hjust = 1, label = "theirs",
+           colour = "#8a4b00") +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "longdash")) +
+  labs(x = "Years since diagnosis", y = "Still alive (%)") +
+  theme(legend.position = "none")
+```
+
+In their hospital half the patients have died within
+`r num(half[["hospital=theirs"]], 1)` years of diagnosis, and in ours within
+`r num(half[["hospital=ours"]], 1)` years. That middle time is the **median
+survival**. Five years on,
+`r in100(five_year[1])` in 100 of ours are alive against
+`r in100(five_year[2])` of theirs.
+
+::: {.keynumber value="`r num(half[['hospital=ours']] - half[['hospital=theirs']], 1)` years"}
+longer median survival in our hospital, although not one simulated patient lived
+a day longer.
+:::
+
+The head start has a name, **lead time**. [Test
+Everybody?](/lectures/community-epidemiology/screening/) shows what it does to claims for
+screening. It does not follow that testing is useless. A real test may lead to
+treatment that delays death. Survival counted from diagnosis cannot tell that
+apart from a clock that merely starts earlier, so no patient should be promised
+extra years on its strength.
+
+## Three things make a time
+
+"Then what is a survival time?" asks the doctor. Think of a stopwatch. Somebody
+decides when to press start, what will make them press stop, and what the dial
+counts. A survival time needs the same three choices.
+
+The start is the **time origin**. What stops the watch is the **event**. What
+the dial counts is the **time scale**: years since the start, say, or years of
+age.
+
+```{r}
+#| chunk: read
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+cohort$years <- cohort$months / 12 # time watched
+c(people = nrow(cohort), died = sum(cohort$died))
+```
+
+Real people show what the choice does. The statistician brings records of
+`r num(nrow(read.csv("../../data/cohort.csv")))` adults in the United States,
+aged 40 to 79, examined in a national health survey from 2005 to 2010. Public
+death records say who had died by the end of 2019, with a few details altered to
+protect people. We keep the `r num(nrow(cohort))` whose blood pressure and
+treatment are on record, and count them as they are. So our figures speak for
+them, not for all US adults.
+
+```{r}
+#| chunk: two-clocks
+since <- survfit(Surv(years, died) ~ 1, data = cohort)
+ten <- summary(since, times = 10)
+c(ten$surv, ten$lower, ten$upper)
+by_age <- survfit(Surv(age, age + years, died) ~ 1,
+                  data = cohort)
+middle <- unlist(quantile(by_age, 0.5))
+middle
+```
+
+Start at the examination, stop at death from any cause, and count years. Ten years
+on, `r in100(ten$surv)` in 100 were still alive (plausible values
+`r in100(ten$lower)` to `r in100(ten$upper)`, a 95% confidence interval). The
+records end before half had died, so this clock gives no median.
+
+Now keep the same people and the same deaths, and count from birth. Half of those
+alive at 40 would be dead by about age `r num(middle[["quantile.50"]])`
+(`r num(middle[["lower.50"]])` to `r num(middle[["upper.50"]])`). This pieces one
+life together from people born in different decades, a large assumption. Still,
+the start decides which questions the data can answer.
+
+### Who is in the room
+
+It also decides who gets compared with whom. @fig-room takes six of the people,
+picked by hand, and draws them on both clocks.
+
+```{r}
+#| chunk: six
+ids <- c(150, 4178, 6058, 9605, 9, 1425) # picked by hand
+six <- cohort[match(ids, cohort$person), ]
+six$who <- LETTERS[1:6]
+six$end_age <- six$age + six$years
+d <- six[six$who == "D", ]
+in_years <- six$who[six$years >= d$years]
+in_age <- six$who[six$age < d$end_age & six$end_age >= d$end_age]
+list(clock_from_examination = in_years, clock_of_age = in_age)
+everyone <- c(
+  from_examination = sum(cohort$months >= d$months),
+  by_age = sum(cohort$age < d$end_age &
+                 cohort$age + cohort$years >= d$end_age))
+everyone
+```
+
+```{r}
+#| label: fig-room
+#| fig-cap: "Six people on two clocks. The dashed line is the moment D dies. Coloured lines belong to those being watched at that moment."
+#| fig-alt: !expr sprintf("Two panels of six horizontal lines, people A to F. In the upper panel every line starts at year zero, the examination, and a dashed line at %.1f years crosses five of them, all but F. In the lower panel the lines start at each person's age, from 45 to 77, and a dashed line at age %.1f crosses only two, D and E.", d$years, d$end_age)
+#| fig-height: 5.6
+clocks <- c("Years since the examination", "Age in years")
+room <- rbind(
+  data.frame(who = six$who, clock = clocks[1], from = 0,
+             to = six$years, died = six$died,
+             in_room = six$who %in% in_years),
+  data.frame(who = six$who, clock = clocks[2], from = six$age,
+             to = six$end_age, died = six$died,
+             in_room = six$who %in% in_age))
+room$clock <- factor(room$clock, clocks)
+room$name <- factor(paste("Person", room$who),
+                    levels = paste("Person", rev(six$who)))
+now <- data.frame(clock = factor(clocks, clocks),
+                  at = c(d$years, d$end_age))
+ends <- c("Died", "Alive when last seen")
+room$end <- factor(ends[2 - room$died], levels = ends)
+ggplot(room, aes(y = name, colour = in_room)) +
+  geom_vline(data = now, aes(xintercept = at),
+             linetype = "dashed") +
+  geom_segment(aes(x = from, xend = to, yend = name),
+               linewidth = 1.2) +
+  geom_point(aes(to, shape = end), size = 3.5, stroke = 1.4) +
+  scale_colour_manual(values = c("grey65", "#0f7981"),
+                      guide = "none") +
+  scale_shape_manual(values = c(4, 1)) +
+  facet_wrap(~clock, ncol = 1, scales = "free_x") +
+  labs(x = NULL, y = NULL, shape = NULL) +
+  theme(legend.position = "top")
+```
+
+::: {.walkthrough title="Who was there when person D died?"}
+```{r}
+#| chunk: room
+six[, c("who", "age", "years", "end_age", "died")]
+```
+
+1. D was examined at `r d$age` and died `r num(d$years, 1)` years later, at
+   about `r num(d$end_age, 1)`.
+
+2. Count from the examination. Who was still watched
+   `r num(d$years, 1)` years after theirs?
+
+   `r paste(in_years, collapse = ", ")`: `r length(in_years)` people
+
+3. Count by age. Who was being watched at `r num(d$end_age, 1)`? A, B and C
+   were last seen at younger ages, and F, examined at
+   `r six$age[6]`, had not yet joined.
+
+   `r paste(in_age, collapse = " and ")`: `r length(in_age)` people
+
+::: {.result}
+The same death is one among `r length(in_years)` on one clock and one among
+`r length(in_age)` on the other.
+:::
+
+::: {.formula}
+The **risk set** at time \(t\) holds everybody who has been entered before
+\(t\) and has neither died nor left before it:
+
+$$R(t) = \{\, j : a_j < t \le b_j \,\}$$
+
+Person \(j\) is watched from \(a_j\) to \(b_j\).
+:::
+:::
+
+Those still watched at a given moment, who could have the event just then, are
+called the **risk set**. It is the room the statistician keeps asking about. Most
+methods of this course compare the person who has the event with the others in
+that room. In the whole file, D's room holds
+`r num(everyone[["from_examination"]])` people on the first clock and
+`r num(everyone[["by_age"]])` on the second. Joining a clock late, as F did, is
+the subject of [The People We Never Met](/lectures/survival-analysis/truncation/).
+
+::: {.deeper title="Two clocks in R, and which to use"}
+`Surv(time, event)` says how long somebody was watched and whether it ended in
+the event. A clock that people join late needs three things:
+`Surv(entry, exit, event)`. R counts a person in the risk set just after
+`entry` up to and including `exit`.
+
+```{r}
+#| chunk: clocks-code
+head(with(cohort, Surv(years, died)))
+head(with(cohort, Surv(age, age + years, died)))
+at <- summary(by_age, times = c(60, 70, 80))
+data.frame(age = at$time, at_risk = at$n.risk,
+           alive = round(at$surv, 3))
+```
+
+The age in this file is in whole years, so ages at death are good to about a
+year.
+
+Neither clock is right for every question. "What happens in the years after this
+check-up?" needs time since the examination. "How does death depend on age?"
+needs age. For following up a health survey to compare risk factors, Korn and
+colleagues recommend age as the scale.[^korn] A third scale, the calendar, matters
+when care or the world changes while we watch.
+:::
+
+A clock can be started at other moments too, and each has its trap.
+
+## Choose the start before comparing
+
+"Fine. Which start do I use?" The one that is the same kind of moment for
+everybody you compare. It must also be fixed without knowing what happens later.
+
+| Start the clock at | Suits | The trap |
+|---|---|---|
+| birth | what comes with age | people join late |
+| diagnosis | the course of an illness | the date moves with testing |
+| random allocation | comparing treatments | only in a trial |
+| first visit | what a clinic can promise | people arrive at all stages |
+
+: Four common origins. None is right for every question.
+
+Random allocation, or **randomisation**, is the moment in a trial when chance
+decides a patient's treatment. It gives neither group a head start, and that is
+why trials usually count from it.
+
+The last row catches our own file. `r num(sum(cohort$heart))` of the people said
+at the examination that they had already been told of coronary heart disease or a
+heart attack. For them the examination is a day somewhere in the middle of an
+illness. Some may have had it for a month, others for twenty years. Those who
+died of it before the survey came are not in the file at all.
+
+```{r}
+#| chunk: already
+table(had_heart_disease = cohort$heart, died = cohort$died)
+```
+
+## Not everybody reaches the event
+
+Starting the watch is one trouble. Often we never see it stop. Of our
+`r num(nrow(cohort))` people, `r num(sum(cohort$died == 0))` were alive at the
+end of 2019. We had watched them for between
+`r num(min(cohort$years[cohort$died == 0]), 1)` and
+`r num(max(cohort$years[cohort$died == 0]), 1)` years.
+
+```{r}
+#| chunk: watched
+range(cohort$years[cohort$died == 0]) # the living
+c(alive = sum(cohort$died == 0), share = mean(cohort$died == 0))
+```
+
+For each of them we know that the time to death is longer than what we saw, and
+nothing more. Such a time is **right censored**. To censor here means to cut off
+the view. Time can also be hidden on the other side, or in the middle, as
+@fig-censor shows with three invented people.
+
+```{r}
+#| label: fig-censor
+#| fig-cap: "Three invented people. The thick dashed stretch is where the event may be, and we cannot say where."
+#| fig-alt: "Three timelines from left to right. Right censored: watched from the start to a last visit with no event, so the event lies somewhere after. Left censored: the event had already happened at the first visit, so it lies somewhere before. Interval censored: absent at one visit and present at the next, so it lies between the two."
+#| fig-height: 3.6
+kinds <- c("Right censored: not yet at the last visit",
+           "Left censored: already there at the first",
+           "Interval censored: came between two visits")
+kind <- function(k) factor(kinds[k], kinds)
+unsure <- data.frame(kind = kind(1:3), from = c(6, 0, 4),
+                     to = c(10, 3, 7))
+seen <- data.frame(kind = kind(c(1, 1, 2, 3, 3)),
+  at = c(0, 6, 3, 4, 7),
+  found = c("not yet", "not yet", "there", "not yet", "there"))
+ggplot() +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_segment(data = unsure,
+               aes(x = from, xend = to, y = 0, yend = 0),
+               colour = "#8a4b00", linewidth = 4,
+               linetype = "22") +
+  geom_point(data = seen, aes(at, 0, shape = found), size = 4,
+             stroke = 1.4, fill = "white") +
+  scale_shape_manual(values = c("not yet" = 21, "there" = 16),
+    labels = c("Visit: not yet", "Visit: there")) +
+  facet_wrap(~kind, ncol = 1) +
+  scale_x_continuous(breaks = NULL, limits = c(0, 10)) +
+  scale_y_continuous(breaks = NULL, limits = c(-1, 1)) +
+  labs(x = "Time", y = NULL, shape = NULL) +
+  theme(legend.position = "top",
+        panel.grid.major = element_blank())
+```
+
+Our file holds the second kind too. Ask at what age heart disease began, and for
+those `r num(sum(cohort$heart))` people our copy says only: before the
+examination.
+That is **left censoring**. The third kind, **interval censoring**, comes with
+check-ups: diabetes found this year and absent last year began somewhere
+between.[^clark1]
+
+The right censored are not thrown away. The **Kaplan-Meier curve** estimates, at
+each time, the share who have not yet had the event, and counts each person for
+as long as they were watched. [Most Are Still
+Alive](/lectures/statistics/survival/) works it through by hand. The other two
+kinds need other tools, which come in [The People We Never
+Met](/lectures/survival-analysis/truncation/).
+
+::: {.deeper title="What each kind of censoring tells us"}
+Call the true time to the event \(T\), and write \(S(t) = P(T > t)\) for the
+share who have not had it by \(t\), and \(f\) for the density of \(T\). Each
+record says where \(T\) lies, and its share of the likelihood is the chance of
+exactly that:
+
+| What we saw | What it says | Contributes |
+|---|---|---|
+| event at \(t\) | \(T = t\) | \(f(t)\) |
+| right censored at \(c\) | \(T > c\) | \(S(c)\) |
+| left censored at \(l\) | \(T \le l\) | \(1 - S(l)\) |
+| between \(l\) and \(r\) | \(l < T \le r\) | \(S(l) - S(r)\) |
+
+Multiply these over people and choose the curve that makes the product largest:
+[Which World Fits?](/lectures/statistics/likelihood/) does this for censored
+times. In R all of them go into one form, with a missing end for "no limit":
+
+```{r}
+#| chunk: interval
+# invented ages: exact, right, left and interval censored
+low  <- c(62, 70, NA, 55)
+high <- c(62, NA, 48, 58)
+Surv(low, high, type = "interval2")
+```
+
+`survfit` and `survreg` accept it. Using the visit that found the disease as the
+date of the event is a shortcut that makes it later than it was.
+:::
+
+Counting people for as long as they are watched sounds fair to everybody. It
+rests on one condition.
+
+## Those who leave the room
+
+Somebody who is censored leaves the room. The curve carries on with those who
+stay, and takes for granted that those who left will fare like them. A school
+that judged its teaching by the pupils who turned up to the exam would be taking
+the same thing for granted.
+
+In our US file nobody had to keep coming back, because death records did the
+watching. A clinic is different, since patients stop coming. To see when that
+matters, we need to know the truth, so **we simulate again**.
+
+Take `r num(2000)` invented patients, half with a mild form of a disease and half
+with a severe one. We watch them for five years. First nobody leaves. Then the
+same patients, with the same deaths, leave by lot. Then they leave more often
+when the disease is severe.
+
+```{r}
+#| chunk: leaving
+set.seed(1) # invented patients again
+m <- 2000
+severe <- rep(c(FALSE, TRUE), m / 2)
+death <- rexp(m, ifelse(severe, 0.35, 0.05)) # years to death
+u <- rexp(m) # how soon each would tire of coming
+goes <- list(
+  nobody = rep(Inf, m),
+  by_lot = u / 0.12,
+  sick = u / ifelse(severe, 0.30, 0.02),
+  well = u / ifelse(severe, 0.02, 0.30))
+watch <- function(leave) {
+  data.frame(time = pmin(death, leave, 5),
+             died = death <= pmin(leave, 5), severe)
+}
+seen <- lapply(goes, watch)
+fits <- lapply(seen, function(d) {
+  survfit(Surv(time, died) ~ 1, data = d)
+})
+at5 <- sapply(fits, function(f) {
+  s <- summary(f, times = 5, extend = TRUE)
+  c(alive = s$surv, low = s$lower, high = s$upper)
+})
+left <- sapply(seen, function(d) sum(!d$died & d$time < 5))
+round(100 * at5, 1)
+left
+```
+
+```{r}
+#| label: fig-leave
+#| fig-cap: !expr sprintf("The same %s simulated patients and the same deaths. Only who stopped coming differs.", num(m))
+#| fig-alt: !expr sprintf("Three falling survival curves over five years. The curve with everybody watched and the curve where patients left by lot lie almost on top of each other, ending near %.0f percent. The curve where the severely ill left more often lies above them and ends near %.0f percent.", 100 * at5["alive", "nobody"], 100 * at5["alive", "sick"])
+#| fig-height: 3.8
+ways <- c("Everybody watched", "Left by lot",
+          "The sick left more")
+lines <- do.call(rbind, lapply(1:3, function(i) {
+  s <- summary(fits[[i]], times = seq(0, 5, 0.05), extend = TRUE)
+  data.frame(years = s$time, share = 100 * s$surv,
+             way = ways[i])
+}))
+lines$way <- factor(lines$way, ways)
+ggplot(lines, aes(years, share, colour = way)) +
+  geom_line(aes(linetype = way, linewidth = way)) +
+  scale_colour_manual(
+    values = c("grey65", "#0f7981", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "22", "solid")) +
+  scale_linewidth_manual(values = c(2.6, 1, 1)) +
+  guides(colour = guide_legend(ncol = 1)) +
+  labs(x = "Years watched", y = "Still alive (%)",
+       colour = NULL, linetype = NULL, linewidth = NULL) +
+  theme(legend.position = "top")
+```
+
+With everybody watched, `r in100(at5["alive", "nobody"])` in 100 are alive at five
+years. When `r num(left[["by_lot"]])` patients leave by lot, the curve still says about
+the same, `r in100(at5["alive", "by_lot"])`. When `r num(left[["sick"]])` leave
+and they are mostly the sick, it says `r in100(at5["alive", "sick"])` (plausible values
+`r in100(at5["low", "sick"])` to `r in100(at5["high", "sick"])`). The interval does
+not even reach the truth. It measures chance, and knows nothing about who walked
+out.
+
+It can go the other way. If those who feel well stop coming, the same curve says
+only `r in100(at5["alive", "well"])`. Leaving that says something about what would have
+happened next is called **informative censoring**. The times and deaths on file
+cannot show whether it happened.[^tsiatis]
+
+::: {.takeaway}
+A censored patient is counted as if those who stayed could speak for them.
+:::
+
+So a clinic writes down why each patient stopped, and tries to find out what
+became of them. A report says how many were lost before the end.[^clark4] And a
+curve from a clinic that loses its sickest patients is too hopeful to quote to
+the next patient.
+
+::: {.deeper title="The assumption, a repair, and the worst case"}
+Each patient has a time to the event and a time at which watching would stop,
+\(C\). We see the smaller, \(\min(T, C)\), and which of the two it was. The
+usual methods need censoring to be **non-informative**: among those still watched
+at \(t\), the ones censored then have the same danger afterwards as the ones who
+stay. With a model, it is enough that this holds among patients alike in
+everything the model knows.
+
+That gives a repair when the reason is on file. Here severity drives both death
+and leaving. Within each severity, leaving is by lot. So we draw one curve for
+each and average them in their shares at the start, one half and one half.
+
+```{r}
+#| chunk: repair
+parts <- survfit(Surv(time, died) ~ severe, data = seen$sick)
+each <- summary(parts, times = 5, extend = TRUE)$surv
+round(100 * c(mild = each[1], severe = each[2],
+              together = mean(each),
+              truth = at5[["alive", "nobody"]]), 1)
+```
+
+The average is `r in100(mean(each), 1)`, against a truth of
+`r in100(at5["alive", "nobody"], 1)`. The small gap that is left is chance. The
+repair works only for reasons somebody wrote down.
+
+When nothing is on file, ask how far the answer could move. Suppose first that
+everybody who left died at once, then that all of them lived to five years.
+
+```{r}
+#| chunk: bounds
+d <- seen$sick
+lost <- !d$died & d$time < 5
+bounds <- c(all_died = mean(!d$died & !lost),
+            all_lived = mean(!d$died))
+round(100 * bounds, 1)
+```
+
+The truth lies between `r in100(bounds[["all_died"]])` and
+`r in100(bounds[["all_lived"]])`. That is wide, and it assumes nothing at all.
+:::
+
+## One sentence before any curve
+
+"So what do I write down?" One sentence, before looking at any result, with five
+things in it.
+
+1. **The event**: what stops the clock.
+2. **The origin**: what starts it.
+3. **The scale**: what it counts.
+4. **Competing events**: what else can happen first and rule the event out.
+5. **The end of watching**: when and why we stop looking.
+
+For our US file: *death from any cause, timed in years from the examination; no
+other event can rule it out; people still alive are censored at the end of 2019.*
+
+Change the event to death from heart disease, and death from anything else can
+now get there first. That is a **competing event**, and censoring it needs care:
+[Most Are Still Alive](/lectures/statistics/survival/) shows why. The two
+hospitals would have been caught at the second item. One would have written "from
+the test" and the other "from the first symptoms".
+
+::: {.deeper title="From dates to a time and a status"}
+A clinic's records hold dates. A survival analysis needs, for each patient, a
+time and a yes or no. Three invented patients, counted from their first visit to
+death, with watching closed on 31 December 2019:
+
+```{r}
+#| chunk: dates
+visits <- data.frame(
+  patient = c("P", "Q", "R"), # invented
+  first = as.Date(c("2015-03-10", "2016-07-01", "2018-11-20")),
+  died = as.Date(c("2018-05-02", NA, NA)),
+  last_seen = as.Date(c("2018-05-02", "2017-02-14",
+                        "2019-12-31")))
+end <- as.Date("2019-12-31")
+visits$event <- !is.na(visits$died) & visits$died <= end
+stop_at <- pmin(visits$last_seen, end)
+stop_at[visits$event] <- visits$died[visits$event]
+visits$years <- as.numeric(stop_at - visits$first) / 365.25
+visits$years <- round(visits$years, 2)
+visits[, c("patient", "event", "years")]
+Surv(visits$years, visits$event)
+```
+
+The plus marks a censored time. Q was lost: we stop Q's clock on the last day Q
+was seen, not on the closing date, since a death after that day could have gone
+unnoticed. With a death register that covers everybody, the closing date would be
+right for Q too.
+
+Check before analysing: no time below zero, no event before the origin, and the
+same closing rule for every group compared. For a paper, report the five things
+above, the dates of entry and of closing, how long people were watched, and how
+many were lost, by group.
+:::
+
+"And your two years?" asks the statistician. The doctor has already crossed them
+out.
+
+We can now say when the clock starts. It runs, and some people leave the room
+before it stops. The longer it runs, the fewer are left to watch. What can the
+curve still tell us at its end? That is [The Last Step of the
+Curve](/lectures/survival-analysis/curves/).
+
+[^korn]: Korn, E. L., Graubard, B. I., & Midthune, D. (1997). Time-to-event
+    analysis of longitudinal follow-up of a survey: choice of the time-scale.
+    *American Journal of Epidemiology*, 145(1), 72-80.
+    <https://doi.org/10.1093/oxfordjournals.aje.a009034>
+
+[^clark1]: Clark, T. G., Bradburn, M. J., Love, S. B., & Altman, D. G. (2003).
+    Survival analysis part I: basic concepts and first analyses. *British Journal
+    of Cancer*, 89(2), 232-238. <https://doi.org/10.1038/sj.bjc.6601118>
+
+[^tsiatis]: Tsiatis, A. (1975). A nonidentifiability aspect of the problem of
+    competing risks. *Proceedings of the National Academy of Sciences*, 72(1),
+    20-22. Read leaving as a second risk beside death: without assuming that
+    risks act independently, such data do not fix each one's survival curve.
+    <https://doi.org/10.1073/pnas.72.1.20>
+
+[^clark4]: Clark, T. G., Bradburn, M. J., Love, S. B., & Altman, D. G. (2003).
+    Survival analysis part IV: further concepts and methods in survival analysis.
+    *British Journal of Cancer*, 89(5), 781-786.
+    <https://doi.org/10.1038/sj.bjc.6601117>

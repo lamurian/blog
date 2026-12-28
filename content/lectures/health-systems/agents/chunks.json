@@ -1,0 +1,169 @@
+{
+  "chunks": {
+    "alone": {
+      "code": "days <- 0:200                    # days after the first child\n# children ill on each day, from the day each one fell ill\nill_each_day <- function(onset) {\n  sapply(days, function(k)\n    sum(onset >= k - 5 & onset <= k, na.rm = TRUE))\n}\nreal_onset <- as.numeric(measles$ill - first_day)\nreal_ill <- ill_each_day(real_onset)\n# everybody alone: one fixed chance a day\nq <- 1 - 0.5^(1 / median(real_onset))\nnew_alone <- n * q * (1 - q)^days\n# the same count, from expected numbers of new cases\nill_from_new <- function(new) {\n  sapply(days, function(k)\n    sum(new[days >= k - 5 & days <= k]))\n}\nalone_ill <- ill_from_new(new_alone)",
+      "output": ""
+    },
+    "circles": {
+      "code": "me <- 116  # a pupil of the first class with three at home\ncircle <- ifelse(home == home[me], \"at home\",\n  ifelse(school == school[me], \"in the class\",\n         \"elsewhere in the village\"))\ncircle[me] <- \"this child\"\nin_circle <- table(circle)\nin_circle",
+      "output": "circle\n                 at home elsewhere in the village             in the class \n                       3                      155                       29 \n              this child \n                       1 "
+    },
+    "close": {
+      "code": "shut <- sapply(1:200, village, close_at = 5)\nshut_curves <- apply(shut, 2, ill_each_day)\n# cases, most ill on a day, most homes with illness, last day\nsummary_of <- function(got) {\n  homes <- sapply(days, function(k) length(unique(\n    home[which(got >= k - 5 & got <= k)])))\n  c(cases = sum(!is.na(got)), peak = max(ill_each_day(got)),\n    homes = max(homes), last = max(got, na.rm = TRUE))\n}\nboth <- rbind(open = apply(apply(runs, 2, summary_of), 1, median),\n              closed = apply(apply(shut, 2, summary_of), 1, median))\nboth\n# days the classes stay shut: from five ill to the last one ill\ndays_shut <- apply(shut, 2, function(got)\n  max(got, na.rm = TRUE) + 5 -\n    days[which(ill_each_day(got) >= 5)[1]])\nmedian(days_shut)",
+      "output": "       cases peak homes last\nopen     182   70    44   52\nclosed   171   38    25   72\n[1] 68"
+    },
+    "even": {
+      "code": "pair <- one_child(same_home, same_class, 1)\np_mean <- mean(pair[upper.tri(pair)])\nboxes <- function(p) {\n  new <- numeric(length(days))  # infected on each day\n  new[1] <- 1                   # the first child\n  for (day in 1:200) {\n    back <- day - 8:13          # infected 8 to 13 days ago\n    infectious <- sum(new[back[back >= 0] + 1])\n    new[day + 1] <- (n - sum(new)) * (1 - (1 - p)^infectious)\n  }\n  new\n}\nbox_new <- boxes(p_mean)\nbox_ill <- ill_from_new(box_new)\neven <- c(home = 0, school = 0, village = p_mean)\nshaken <- sapply(1:200, village, p = even)\nshaken_ill <- rowMeans(apply(shaken, 2, ill_each_day))\nc(p_mean = p_mean, boxes = max(box_ill),\n  agents = max(shaken_ill))",
+      "output": "     p_mean       boxes      agents \n 0.01181419 80.27681580 77.09000000 "
+    },
+    "fig-circles": {
+      "alt": "A map of the village with a dot for each child, clustered at their houses. One child is marked with a large black dot. Squares mark the few children of the same family at the same house. Triangles, scattered all over the village and joined to the child by thin lines, mark the classmates. All other children are small grey dots.",
+      "caption": "Around one child: 3 others at home, 29 in the class (lines) and 155 elsewhere. Real families, classes and house positions of 1861.",
+      "code": "# spread the children of one house in a small ring\nat <- paste(measles$x, measles$y)\nk <- ave(seq_len(n), at, FUN = seq_along)\nof <- ave(seq_len(n), at, FUN = length)\nring <- ifelse(of > 1, 4.5, 0)\nmap <- data.frame(\n  x = measles$x + ring * cos(2 * pi * k / of),\n  y = measles$y + ring * sin(2 * pi * k / of),\n  circle = factor(circle, c(\"this child\", \"at home\",\n    \"in the class\", \"elsewhere in the village\")))\nlinks <- map[map$circle == \"in the class\", ]\nlinks$x0 <- map$x[me]\nlinks$y0 <- map$y[me]\nmap <- map[order(map$circle, decreasing = TRUE), ]\nggplot(map, aes(x, y)) +\n  geom_segment(data = links, aes(x0, y0, xend = x, yend = y),\n               colour = \"#0f7981\", alpha = 0.35) +\n  geom_point(aes(colour = circle, shape = circle,\n                 size = circle)) +\n  scale_colour_manual(values = c(\"#161c26\", \"#8a4b00\",\n                                 \"#0f7981\", \"#a7abb0\")) +\n  scale_shape_manual(values = c(16, 15, 17, 16)) +\n  scale_size_manual(values = c(5, 3, 2.6, 1.6)) +\n  coord_equal() +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL,\n       size = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-circles-1.svg",
+      "output": ""
+    },
+    "fig-closure": {
+      "alt": "Two panels of thin lines over the same days, one for each run. With classes open the humps are tall, around 70 children ill, and over by about day 52. With classes closed they are much lower, around 38, flatter, and stretch to about day 72 or later.",
+      "caption": "Lower and longer. 200 simulated runs each; dashed, the most ill on one day in the middle run, 70 open and 38 closed.",
+      "code": "worlds <- c(\"Classes open\", \"Classes closed\")\nshow <- days <= 110\npolicy <- data.frame(\n  day = days[show],\n  ill = c(curves[show, ], shut_curves[show, ]),\n  run = rep(1:400, each = sum(show)),\n  world = factor(rep(worlds, each = 200 * sum(show)), worlds))\ntops <- data.frame(world = factor(worlds, worlds),\n                   y = c(a[[\"peak\"]], b[[\"peak\"]]))\nggplot(policy, aes(day, ill)) +\n  geom_line(aes(group = run, colour = world), alpha = 0.12) +\n  geom_hline(data = tops, aes(yintercept = y),\n             linetype = \"dashed\") +\n  facet_wrap(~world, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  labs(x = \"Days after the first child fell ill\",\n       y = \"Children ill\")",
+      "figure": "figures/fig-closure-1.svg",
+      "output": ""
+    },
+    "fig-even": {
+      "alt": "Three curves of children ill on each day. A solid line, the three boxes, peaks near 80. Points, the agents mixed evenly, follow it closely and peak near 77. A dashed line, the agents with homes and classes, rises earlier and peaks lower, near 70.",
+      "caption": "Evenly mixed agents (points) follow the three boxes (solid). With homes and classes (dashed) the wave is lower. Averages of 200 runs, computed.",
+      "code": "what <- c(\"three boxes\", \"agents, mixed evenly\",\n          \"agents with homes and classes\")\nshow <- days <= 60\nthree <- data.frame(\n  day = rep(days[show], 3),\n  ill = c(box_ill[show], shaken_ill[show],\n          rowMeans(curves)[show]),\n  what = factor(rep(what, each = sum(show)), what))\nggplot(three, aes(day, ill, colour = what)) +\n  geom_line(data = three[three$what != what[2], ],\n            aes(linetype = what), linewidth = 1) +\n  geom_point(data = three[three$what == what[2] &\n                            three$day %% 2 == 0, ], size = 2) +\n  scale_colour_manual(limits = what,\n    values = c(\"#0f7981\", \"#161c26\", \"#8a4b00\")) +\n  scale_linetype_manual(limits = what,\n    values = c(\"solid\", \"blank\", \"dashed\")) +\n  guides(colour = guide_legend(ncol = 1,\n    override.aes = list(linetype = c(\"solid\", \"blank\", \"dashed\"),\n                        shape = c(NA, 16, NA))),\n    linetype = \"none\") +\n  labs(x = \"Days after the first child fell ill\",\n       y = \"Children ill, average\", colour = NULL)",
+      "figure": "figures/fig-even-1.svg",
+      "output": ""
+    },
+    "fig-runs": {
+      "alt": "A bundle of thin humps, all rising in November and falling in December, their tops mostly between 62 and 80 children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches 85 about two weeks after the runs reach their top.",
+      "caption": "200 simulated runs (thin lines) and the real epidemic of 1861 (thick line). Same rules in every run, different luck.",
+      "code": "show <- days <= 70\nbundle <- data.frame(date = first_day + days[show],\n  ill = as.vector(curves[show, ]),\n  run = rep(1:200, each = sum(show)))\nreal <- data.frame(date = first_day + days, ill = real_ill)[show, ]\nggplot(bundle, aes(date, ill)) +\n  geom_line(aes(group = run), colour = \"#0f7981\",\n            alpha = 0.12) +\n  geom_line(data = real, colour = \"#8a4b00\", linewidth = 1.2) +\n  annotate(\"text\", x = first_day + 37, y = max(real_ill),\n           label = \"1861\", hjust = 0, colour = \"#8a4b00\") +\n  annotate(\"text\", x = first_day + 42, y = 55,\n           label = \"200 runs\", hjust = 0, colour = \"#0f7981\") +\n  date_axis +\n  labs(x = NULL, y = \"Children ill\")",
+      "figure": "figures/fig-runs-1.svg",
+      "output": ""
+    },
+    "fig-wave": {
+      "alt": "Bars show few children ill through early November, then a steep rise to 85 at the start of December and a fall to almost none by the middle of the month. A dashed line for children living alone rises in the first few days to about 23 and then sinks slowly, with no peak.",
+      "caption": "Children ill on each day: Hagelloch in 1861 (bars, real), and 188 children each on their own (dashed, computed). One child, ill in January, is off the picture.",
+      "code": "library(ggplot2)\ndate_axis <- scale_x_date(date_breaks = \"2 weeks\",\n                          date_labels = \"%e %b\")\nwave <- data.frame(date = first_day + days, real = real_ill,\n                   alone = alone_ill)[days <= 55, ]\nggplot(wave, aes(date)) +\n  geom_col(aes(y = real), width = 0.8) +\n  geom_line(aes(y = alone), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 1.1) +\n  annotate(\"text\", x = first_day + 2, y = max(alone_ill) + 13,\n           label = \"each child alone\", hjust = 0,\n           colour = \"#8a4b00\") +\n  annotate(\"text\", x = first_day + 29, y = 76, hjust = 1,\n           label = \"1861\", colour = \"#0f7981\") +\n  date_axis +\n  labs(x = NULL, y = \"Children ill\")",
+      "figure": "figures/fig-wave-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")  # real, 1861\nn <- nrow(measles)\nmeasles$ill <- as.Date(measles$prodrome)       # first symptoms\nfirst_day <- min(measles$ill)\nstart <- which.min(measles$ill)         # the child ill first\nhome <- as.integer(factor(measles$family))  # who lives together\n# 1 first class, 2 second class, 3 too young for school\nschool <- match(measles$class,\n                c(\"first\", \"second\", \"preschool\"))",
+      "output": ""
+    },
+    "other": {
+      "code": "middle <- function(p = chance, close_at = 5,\n                   after = p[[\"village\"]]) {\n  one <- function(got) c(sum(!is.na(got)),\n    max(ill_each_day(got)), max(got, na.rm = TRUE))\n  m <- function(...) apply(apply(\n    sapply(1:200, village, p = p, ...), 2, one), 1, median)\n  list(open = m(), closed = m(close_at = close_at,\n                              after = after))\n}\nlowered <- c(home = 0.15, school = 0.03, village = 0.0005)\ncases_of <- list(\n  as_above = middle(),\n  meet_more = middle(after = 2 * chance[[\"village\"]]),\n  fewer = middle(p = lowered),\n  later = middle(close_at = 20))",
+      "output": ""
+    },
+    "rule": {
+      "code": "chance <- c(home = 0.25, school = 0.05, village = 0.0008)\n# h ill at home, s ill in class, v ill in the village\none_child <- function(h, s, v, p = chance) {\n  1 - (1 - p[[\"home\"]])^h * (1 - p[[\"school\"]])^s *\n    (1 - p[[\"village\"]])^v\n}\ntoday <- one_child(h = 2, s = 1, v = 3)\ntoday",
+      "output": "[1] 0.4669065"
+    },
+    "runs": {
+      "code": "runs <- sapply(1:200, village)     # one column a run\ncurves <- apply(runs, 2, ill_each_day)\ncases <- colSums(!is.na(runs))\npeak <- apply(curves, 2, max)      # most ill on one day\nlast <- apply(runs, 2, max, na.rm = TRUE)\nround(sapply(list(cases = cases, peak = peak, last = last),\n             quantile, c(0.05, 0.5, 0.95)))",
+      "output": "    cases peak last\n5%    176   62   43\n50%   182   70   52\n95%   185   80   63"
+    },
+    "six": {
+      "code": "six <- 1 - (1 - c(one_child(1, 0, 1), one_child(0, 1, 1),\n                  one_child(0, 0, 1)))^6\nothers <- as.vector(in_circle[c(\"at home\", \"in the class\",\n                              \"elsewhere in the village\")])\ndata.frame(chance = six, children = others,\n           expected = six * others)",
+      "output": "      chance children  expected\n1 0.82287407        3 2.4686222\n2 0.26842950       29 7.7844555\n3 0.00479041      155 0.7425136"
+    },
+    "sources": {
+      "code": "i <- which(!is.na(measles$infector))  # has a likely source\nj <- measles$infector[i]\ntogether <- home[i] == home[j] |\n  (school[i] == school[j] & school[i] < 3)\nsame_home <- outer(home, home, \"==\")\nsame_class <- outer(school, school, \"==\") & school < 3\nof_pairs <- mean((same_home | same_class)[upper.tri(same_home)])\nc(lines = length(i), together = sum(together),\n  of_pairs = of_pairs)\n# days from the source's first symptoms to the child's\ngap <- as.numeric(measles$ill[i] - measles$ill[j])\nmean(gap)",
+      "output": "      lines    together    of_pairs \n184.0000000 145.0000000   0.1658892 \n[1] 10.3913"
+    },
+    "table": {
+      "code": "show <- function(x, k) paste(round(x$open[k]), \"to\",\n                             round(x$closed[k]))\nknitr::kable(\n  data.frame(\n    c(\"As above\", \"Meet more outside\", \"All chances lower\",\n      \"Close at 20 ill\"),\n    sapply(cases_of, show, 1), sapply(cases_of, show, 2),\n    sapply(cases_of, show, 3)),\n  col.names = c(\"Simulated, open to closed\", \"Fall ill\",\n                \"Worst day\", \"Days\"),\n  row.names = FALSE, align = \"lrrr\")",
+      "output": ""
+    },
+    "village": {
+      "code": "village <- function(run, p = chance, close_at = Inf,\n                    after = p[[\"village\"]], first = start) {\n  set.seed(run)                      # this run's own luck\n  luck <- matrix(runif(n * 300), n)  # a number, child and day\n  got <- rep(NA, n)     # the day each child is infected\n  got[first] <- 0\n  closed <- FALSE\n  for (day in 1:300) {\n    ill <- !is.na(got) & got >= day - 13 & got <= day - 8\n    h <- tabulate(home[ill], max(home))[home]    # at home\n    s <- c(tabulate(school[ill], 2), 0)[school]  # in class\n    if (sum(ill) >= close_at) closed <- TRUE\n    now <- p\n    if (closed) now[c(\"school\", \"village\")] <- c(0, after)\n    new <- is.na(got) &\n      luck[, day] < one_child(h, s, sum(ill), now)\n    got[new] <- day\n  }\n  got   # also the days from the first child's illness to theirs\n}",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-systems/agents/figures/fig-circles-1.svg": "414b6a7482fd0f26854b03288bf0caad1cb946d0716e0659a7fe71c8b3c13239",
+    "content/lectures/health-systems/agents/figures/fig-closure-1.svg": "48eec20cabef7faad3e70bc45dd1432787b858f16048907cd345d53a174182d6",
+    "content/lectures/health-systems/agents/figures/fig-even-1.svg": "b9f672a8bcca4a01b9470680b29509d07a4e14afb1a2dbccf1263f1810a384fb",
+    "content/lectures/health-systems/agents/figures/fig-runs-1.svg": "2c5534a558a759ee5a97e544507b768a5daec2951db57b4669a1b7fa62a0a1f6",
+    "content/lectures/health-systems/agents/figures/fig-wave-1.svg": "a8de931b38d3fe5aad8041fa0b2c588f6bff214f52a3692136efb7453d8cc99e",
+    "content/lectures/health-systems/agents/index.md": "178d2cb02fcc77c4c68f880c994c3dd1d873c87a72baf12d4127d5857f7e62e0",
+    "content/lectures/health-systems/agents/index.qmd": "37359dc85685b698e2bd326e919e879248be2c42fa4bca1dfa6baac24d9ee4fb",
+    "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-systems/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-systems/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-systems/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-systems/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-systems/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-systems/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-systems/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

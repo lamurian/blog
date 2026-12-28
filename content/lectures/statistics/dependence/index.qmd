@@ -159,7 +159,7 @@ rho
 ```
 
 How much closer is the **intraclass correlation**, called intracluster in
-[Thirty Villages](/lectures/comm-epid/survey/): 0 if two answers of one person
+[Thirty Villages](/lectures/community-epidemiology/survey/): 0 if two answers of one person
 are no more alike than those of strangers, 1 if they are copies. Here it is
 `r num(rho, 2)`. About `r num(100 * rho)` parts in 100 of all the variation (in
 the logarithms) are lasting differences between people.
@@ -479,7 +479,7 @@ advantage on average, one this large either way would turn up in about
 
 This takes for granted that people are independent and no gap is wildly out of
 line. It speaks about these words only; other words would be [a new draw
-too](/lectures/stats-in-psych/glmer/).
+too](/lectures/psychological-statistics/glmer/).
 
 ```{r}
 #| chunk: mixed
@@ -491,7 +491,7 @@ se_mixed <- 100 * c(own_speed = sqrt(vcov(speed)[2, 2]),
 round(se_mixed, 2)
 ```
 
-A [mixed model](/lectures/stats-in-psych/mixed/) also reaches
+A [mixed model](/lectures/psychological-statistics/mixed/) also reaches
 `r num(se_mixed[2], 1)`, if it gives each person an own gap; with only an own
 speed it says `r num(se_mixed[1], 1)`. Any file with several rows for a patient
 holds the same trap. Count rows as patients, and a treatment that does nothing can
@@ -656,7 +656,7 @@ colnames(ways) <- c("nurses", "se", "low", "high")
 round(ways, 2)
 ```
 
-Now [a real trial](/lectures/comm-epid/trial/). In Ghana, chance gave
+Now [a real trial](/lectures/community-epidemiology/trial/). In Ghana, chance gave
 `r length(unique(seen$centre))` health centres either health
 insurance, or insurance and nurses trained to treat high blood pressure.[^ghana] We compare
 systolic (upper) pressure after 12 months between patients who started at the
@@ -688,7 +688,7 @@ with nurses (95% confidence interval 0.5 to 6.1).
 ## This person, or people in general?
 
 We have met two cures, block errors and a mixed model. For times they agreed.
-For yes-or-no answers they need not, because they answer [different questions](/lectures/stats-in-psych/glmer/).
+For yes-or-no answers they need not, because they answer [different questions](/lectures/psychological-statistics/glmer/).
 
 An **invented** experiment shows why. A word is flashed for a shorter or a longer
 time, and longer is easier. Each person's chance of a correct answer climbs along

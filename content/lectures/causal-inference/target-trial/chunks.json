@@ -1,0 +1,146 @@
+{
+  "chunks": {
+    "by-hand": {
+      "code": "p_a <- a$chance[a$visit == 1]\np_c <- k$chance[k$visit < c_start]\nc(A_start = 1 / p_a, C_never = 1 / prod(1 - p_c))\n# the same from the unrounded chances\nexact <- c(A_start = 1 / w$p[clinic$patient == ids[\"A\"] &\n                             clinic$visit == 1],\n  C_never = 1 / prod(1 - w$p[clinic$patient == ids[\"C\"] &\n                             clinic$visit < c_start]))\nround(exact, 2)",
+      "output": " A_start  C_never \n5.102041 1.563071 \nA_start C_never \n   5.09    1.56 "
+    },
+    "caps": {
+      "code": "both <- c(\"copy\", \"capped\")\nround(1000 * cbind(ours = fewer[both], clinics = usual[both],\n  spread = apply(many[both, ], 1, sd)))\nround(1000 * limits[, both])",
+      "output": "       ours clinics spread\ncopy     37      73     41\ncapped   36      66     27\n      copy capped\n2.5%   -14    -18\n97.5%   84     84"
+    },
+    "clinics": {
+      "code": "set.seed(2)\nmany <- replicate(200, {\n  again <- compare(follow(2500), guess = w$guess)\n  again[, \"without\"] - again[, \"with\"]\n})\nusual <- rowMeans(many)\nround(1000 * usual, 1)",
+      "output": "   copy  capped    late already    ever     one    bare \n   73.5    66.3    58.4    25.3   205.0    78.1    -2.0 "
+    },
+    "count": {
+      "code": "# per patient: ever on the medicine? ever an event?\ntook <- tapply(clinic$medicine, clinic$patient, max)\nhad <- tapply(clinic$event, clinic$patient, max)\ncounts <- table(took, had)\ncounts\nshare <- counts[, \"1\"] / rowSums(counts)\nround(1000 * share, 1)",
+      "output": "    had\ntook    0    1\n   0  856  152\n   1 1384  108\n    0     1 \n150.8  72.4 "
+    },
+    "fig-copies": {
+      "alt": "Three panels of two horizontal lines, over months 0 to 36. A: the start copy runs to month 36, the never copy is cut at month 3. B: both copies end in a heart attack or stroke before month 3. C: the start copy is cut at month 3 and the never copy at month 9, and the event after that, drawn in grey, belongs to neither.",
+      "caption": "Three simulated patients, two copies each. A line stops where its copy stops being watched.",
+      "code": "strategy <- c(\"Start copy\", \"Never copy\")\nwho <- paste(\"Patient\", c(\"A\", \"B\", \"C\"))\nbars <- data.frame(\n  who = factor(rep(who, each = 2), who),\n  copy = factor(rep(strategy, 3), rev(strategy)),\n  to = c(36, 3, 1.5, 1.5, 3, 3 * c_start),\n  end = c(\"Watched to the end\", \"Censored\",\n          \"Heart attack or stroke\", \"Heart attack or stroke\",\n          \"Censored\", \"Censored\"))\nends <- c(\"Watched to the end\", \"Censored\",\n          \"Heart attack or stroke\")\nbars$end <- factor(bars$end, ends)\nunseen <- data.frame(who = factor(who[3], who),\n  copy = factor(strategy, rev(strategy)),\n  x = 3 * max(k$visit) + 1.5)\nggplot(bars, aes(y = copy)) +\n  geom_segment(aes(x = 0, xend = to, yend = copy, colour = copy,\n                   linetype = copy), linewidth = 1.3) +\n  geom_point(aes(to, shape = end, colour = copy), size = 3.5,\n             stroke = 1.4) +\n  geom_point(data = unseen, aes(x), shape = 4, size = 3.5,\n             stroke = 1.4, colour = \"#b4b7ba\") +\n  facet_wrap(~who, ncol = 1) +\n  scale_colour_manual(values = c(never_col, with_col),\n                      guide = \"none\") +\n  scale_linetype_manual(values = c(\"solid\", \"42\"),\n                        guide = \"none\") +\n  scale_shape_manual(values = c(16, 1, 4)) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  guides(shape = guide_legend(ncol = 1)) +\n  labs(x = \"Months from the first visit\", y = NULL,\n       shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-copies-1.svg",
+      "output": ""
+    },
+    "fig-curves": {
+      "alt": "Rising lines from month 0 to 36. The copy reaches 100 per 1,000 with the medicine started by the second visit and 137 with never. The dashed truth ends at 95 and 173, so the never line of the copy stays well below the truth.",
+      "caption": "Simulated patients. Solid: the copy made from our file. Dashed: the truth for the trial. People with a heart attack or stroke so far, per 1,000.",
+      "code": "curve <- function(weight) {\n  h <- rowsum(weight * clinic$event, clinic$visit) /\n    rowsum(weight, clinic$visit)\n  c(0, 1000 * (1 - cumprod(1 - h[, 1])))\n}\nmonth <- seq(0, 36, 3)\nstrategies <- c(\"Start by second visit\", \"Never start\")\nlines <- data.frame(month = month,\n  y = c(curve(w$with), curve(w$never),\n        0, 1000 * true_with, 0, 1000 * true_never),\n  strategy = factor(rep(rep(strategies, each = 13), 2),\n                    strategies),\n  from = rep(c(\"Copy\", \"Truth\"), each = 26))\nggplot(lines, aes(month, y, colour = strategy, linetype = from)) +\n  geom_line(linewidth = 0.9) +\n  geom_point(data = lines[lines$from == \"Copy\", ],\n             aes(shape = strategy), size = 2.2) +\n  scale_colour_manual(values = c(with_col, never_col)) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_linetype_manual(values = c(\"solid\", \"22\")) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  guides(colour = guide_legend(ncol = 1, order = 1),\n         shape = guide_legend(ncol = 1, order = 1),\n         linetype = guide_legend(order = 2)) +\n  labs(x = \"Months from the first visit\",\n       y = \"Events per 1,000 people\", colour = NULL,\n       shape = NULL, linetype = NULL) +\n  theme(legend.position = \"top\", legend.box = \"vertical\",\n        legend.margin = margin(0, 0, 0, 0))",
+      "figure": "figures/fig-curves-1.svg",
+      "output": ""
+    },
+    "held": {
+      "code": "# risk within the visits given, with a weight on every row:\n# 1 minus the chance of getting through each visit in turn\nrisk <- function(w, visit = clinic$visit, event = clinic$event) {\n  hazard <- rowsum(w * event, visit) / rowsum(w, visit)\n  1 - prod(1 - hazard)\n}\nfirst <- clinic[clinic$visit == 0, ]\nmodel <- glm(took ~ pressure + diabetes + age + female + smoker,\n             binomial, first)\ne <- fitted(model)[clinic$patient] # chance of ever taking it\never <- took[clinic$patient]\nheld <- c(with = risk((ever == 1) / e),\n          without = risk((ever == 0) / (1 - e)))\nround(1000 * held, 1)",
+      "output": "   with without \n   69.3   241.5 "
+    },
+    "immortal": {
+      "code": "started <- tapply(ifelse(clinic$medicine == 1, clinic$visit, 99),\n                  clinic$patient, min)\nvisits <- table(clinic$patient) # visits watched, each patient\nis_taker <- started < 99\nbefore <- sum(started[is_taker]) / sum(visits[is_taker])\nround(100 * before)",
+      "output": "[1] 31"
+    },
+    "look": {
+      "code": "quantile(w$with[w$with > 0 & clinic$visit > 0],\n         c(0.5, 0.9, 0.99, 1))\nquantile(w$never[w$never > 0], c(0.5, 0.9, 0.99, 1))",
+      "output": "       50%        90%        99%       100% \n  1.159073  15.154501  39.320726 155.441050 \n       50%        90%        99%       100% \n  1.356880   2.712402   9.513933 228.800070 "
+    },
+    "ours": {
+      "code": "w <- weigh(clinic)\nours <- compare(clinic)\nround(1000 * ours, 1)\nfewer <- ours[, \"without\"] - ours[, \"with\"]\nround(1000 * fewer, 1)",
+      "output": "         with without\ncopy     99.8   136.5\ncapped  103.6   139.5\nlate     77.2    86.1\nalready  66.4    87.9\never     69.3   241.5\none     100.8   137.6\nbare    124.4   113.9\n   copy  capped    late already    ever     one    bare \n   36.7    35.9     8.9    21.5   172.1    36.9   -10.5 "
+    },
+    "plain": {
+      "code": "# the same visit by visit, with nothing held equal\nplain <- c(with = risk(as.numeric(ever == 1)),\n           without = risk(as.numeric(ever == 0)))\nround(1000 * plain, 1)",
+      "output": "   with without \n   76.7   167.4 "
+    },
+    "read": {
+      "code": "clinic <- read.csv(\"../../data/clinic.csv\") # simulated\npeople <- max(clinic$patient)\nhead(clinic, 3)",
+      "output": "  patient visit age female smoker diabetes pressure medicine event left\n1       1     0  69      1      0        1      173        1     0    0\n2       1     1  69      1      0        1      159        1     0    0\n3       1     2  69      1      0        1      161        1     0    0"
+    },
+    "resample": {
+      "code": "# draw patients with replacement, all visits together\nset.seed(1)\nboot <- replicate(500, {\n  drawn <- tabulate(sample(people, replace = TRUE), people)\n  again <- compare(clinic, drawn[clinic$patient], w$guess)\n  again[, \"without\"] - again[, \"with\"]\n})\nlimits <- apply(boot, 1, quantile, c(0.025, 0.975))\nround(1000 * limits)",
+      "output": "      copy capped late already ever one bare\n2.5%   -14    -18  -39      -3  133 -17  -42\n97.5%   84     84   55      50  211  85   22"
+    },
+    "three": {
+      "code": "ids <- c(A = 222, B = 25, C = 17) # picked by hand\nthree <- clinic[clinic$patient %in% ids, ]\nthree$who <- names(ids)[match(three$patient, ids)]\nthree$chance <- round(w$p[clinic$patient %in% ids], 3)\nrows <- three[order(three$who, three$visit), ]\nrows[rows$visit <= 4,\n     c(\"who\", \"visit\", \"pressure\", \"medicine\", \"event\", \"chance\")]",
+      "output": "     who visit pressure medicine event chance\n2271   A     0      161        0     0  0.279\n2272   A     1      156        1     0  0.196\n2273   A     2      149        1     0  0.114\n2274   A     3      135        1     0  0.034\n2275   A     4      130        1     0  0.022\n244    B     0      168        0     1  0.310\n170    C     0      154        0     0  0.104\n171    C     1      159        0     0  0.155\n172    C     2      159        0     0  0.155\n173    C     3      161        1     1  0.180"
+    },
+    "tools": {
+      "code": "# a running product within each patient\nrunning <- function(x, id) {\n  total <- cumsum(log(x))\n  top <- match(id, id) # each patient's first row\n  exp(total - total[top] + log(x[top]))\n}\n# the two copies and their weights; m: times a patient counts\nweigh <- function(d, m = rep(1, nrow(d)), guess = NULL) {\n  id <- d$patient\n  on <- which(d$medicine == 1)\n  start <- rep(99, max(id)) # visit of the start, 99: never\n  start[rev(id[on])] <- rev(d$visit[on])\n  start <- start[id]\n  # chance of starting at a visit, if not yet on the medicine\n  open <- d$visit <= start\n  x <- cbind(1, d$pressure, d$diabetes, d$age, d$female,\n             d$smoker)\n  starting <- glm.fit(x[open, ], d$medicine[open], m[open],\n                      guess$starting, family = binomial())\n  p <- plogis(drop(x %*% starting$coefficients))\n  # chance of not coming back after a visit without an event\n  alive <- d$event == 0\n  z <- cbind(1, d$pressure, d$smoker)\n  leaving <- glm.fit(z[alive, ], d$left[alive], m[alive],\n                     guess$leaving, family = binomial())\n  q <- plogis(drop(z %*% leaving$coefficients))\n  stay <- running(1 - q, id) / (1 - q) # still coming by now\n  # copy \"start by the second visit\" (visit 1)\n  p1 <- rep(NA, max(id))\n  p1[id[d$visit == 1]] <- p[d$visit == 1]\n  w_with <- ifelse(d$visit == 0 | start == 0, 1,\n                   ifelse(start == 1, 1 / p1[id], 0))\n  # copy \"never\": weight 0 from the visit of the start\n  w_never <- ifelse(d$medicine == 0, 1 / running(1 - p, id), 0)\n  list(p = p, start = start, stay = stay,\n       with = w_with / stay, never = w_never / stay,\n       own_never = w_never,\n       guess = list(starting = starting$coefficients,\n                    leaving = leaving$coefficients))\n}",
+      "output": ""
+    },
+    "truth": {
+      "code": "source(\"../../data/clinic.R\") # the program behind the file\nsize <- 5e5\n# three worlds: the same invented people with the same luck\nworld <- function(plan) {\n  set.seed(2022)\n  run <- follow(size, plan, leaving = FALSE)\n  run[, c(\"patient\", \"visit\", \"pressure\", \"diabetes\", \"event\")]\n}\nat_once <- world(function(visit) 1)\nat_second <- world(function(visit) as.numeric(visit >= 1))\nnever <- world(function(visit) 0)\n# the doctor's habit at the first visit, as the program has it\nstart_rows <- at_once[at_once$visit == 0, ]\nhabit <- with(start_rows,\n  plogis(-2.6 + 0.09 * (pressure - 150) + 0.5 * diabetes))\n# events so far, visit by visit, as a share of all\nso_far <- function(run, who = 1) {\n  cumsum(rowsum(who * run$event, run$visit)[, 1]) / size\n}\ntrue_with <- so_far(at_once, habit[at_once$patient]) +\n  so_far(at_second, 1 - habit[at_second$patient])\ntrue_never <- so_far(never)\ntrue_first <- so_far(at_once)\ntruth <- c(with = true_with[[12]], never = true_never[[12]],\n           from_first_visit = true_first[[12]])\nround(1000 * truth, 1)\nrm(at_once, at_second, never)",
+      "output": "            with            never from_first_visit \n            95.0            172.8             89.0 "
+    },
+    "ways": {
+      "code": "# chance of a yes in `a`, from the five things on the rows given\nchance <- function(a, rows, m, d) {\n  x <- cbind(1, d$pressure, d$diabetes, d$age, d$female,\n             d$smoker)\n  fit <- glm.fit(x[rows, ], a[rows], m[rows], family = binomial())\n  plogis(drop(x %*% fit$coefficients))\n}\n# each way of counting: risk with and without the medicine\ncompare <- function(d, m = rep(1, nrow(d)), guess = NULL) {\n  d <- d[m > 0, ] # leave out patients not drawn (faster)\n  m <- m[m > 0]\n  w <- weigh(d, m, guess)\n  id <- d$patient\n  two <- function(a, b, keep = TRUE) {\n    v <- d$visit[keep]\n    y <- d$event[keep]\n    c(with = risk(m[keep] * a[keep], v, y),\n      without = risk(m[keep] * b[keep], v, y))\n  }\n  # the copy of the trial, and the same with weights capped\n  copy <- two(w$with, w$never)\n  capped <- two(pmin(w$with, 50), pmin(w$never, 50))\n  # a clock one year late (visit 4)\n  late <- two(w$with, w$never, d$visit >= 4)\n  # already treated: groups and clock at visit 4\n  at <- d$visit == 4\n  then <- function(x) { # each patient's value at visit 4\n    y <- rep(NA, max(id))\n    y[id[at]] <- x[at]\n    y[id]\n  }\n  e <- then(chance(d$medicine, at, m, d))\n  on <- then(d$medicine)\n  since <- then(w$stay) / w$stay\n  already <- two((on == 1) / e * since,\n    ifelse(on == 0, w$own_never / then(w$own_never), 0) /\n      (1 - e) * since,\n    keep = d$visit >= 4 & !is.na(on))\n  # groups by who ever took it, counted from the first visit\n  took <- as.numeric(w$start < 99)\n  e <- chance(took, d$visit == 0, m, d)[match(id, id)]\n  ever <- two(took / e, (1 - took) / (1 - e))\n  # one group each, by what was done by the second visit\n  one <- two(w$with * (w$start <= 1), w$never * (w$start > 1))\n  # the two copies, cut but not weighted\n  bare <- two(as.numeric(w$with > 0), as.numeric(w$never > 0))\n  rbind(copy, capped, late, already, ever, one, bare)\n}",
+      "output": ""
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/target-trial/figures/fig-copies-1.svg": "85066ca914576408a9dec358e82122164899c00e131883a87f48ad97233d2c41",
+    "content/lectures/causal-inference/target-trial/figures/fig-curves-1.svg": "b8bd844867220dbb09f3e02321854b4f5b6136f00fc36b504c01917b9dd76008",
+    "content/lectures/causal-inference/target-trial/index.md": "7435bc7c1982afb8384481eb253cf1595f89987b62a73277df8480cfc9de2123",
+    "content/lectures/causal-inference/target-trial/index.qmd": "0eab5b46d181e8ff6b3b1fb91e11c044fc08556d09f62cb4449b4f89738e1d01",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

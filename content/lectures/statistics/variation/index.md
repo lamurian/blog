@@ -580,7 +580,7 @@ More people shrink the scatter. They do nothing to the lean.
 {{% /lectures/takeaway %}}
 
 [Asking a Fair Question](/lectures/biostatistics/hypothesis/) calls this noise
-against a crooked ruler. [Thirty Villages](/lectures/comm-epid/survey/) lets
+against a crooked ruler. [Thirty Villages](/lectures/community-epidemiology/survey/) lets
 chance choose in a whole district.
 
 {{% lectures/deeper %}}

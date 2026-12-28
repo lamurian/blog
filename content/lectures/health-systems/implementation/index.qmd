@@ -1,0 +1,570 @@
+---
+title: "The Nurse Decides"
+description: >-
+  One rule for home visits, and two nurses who carry it out differently and are
+  both right. We write the chain from paper to door, run the rule in 72
+  simulated health centres, and ask what has to be there, who may decide, what
+  to watch and when to stop.
+date: 2024-12-21
+weight: 200
+tags: ["health-policy", "implementation", "simulation", "r"]
+aliases:
+  - /lectures/health-system/implementation/
+  - /lectures/health-system/implementation/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+num <- function(x) format(x, big.mark = ",", trim = TRUE)
+of100 <- function(x) round(100 * x)
+```
+
+```{r}
+#| chunk: day
+staff <- read.csv("../files/staff.csv")   # simulated
+said <- read.csv("../files/documents.csv") # invented
+# the rules of our small simulation, all ours
+rule <- list(
+  owed = 4,        # home visits a day the door is open
+  trip = 45,       # minutes a visit, walk included (invented)
+  day = 420,       # minutes of a nurse's day
+  patient = 27,    # nursing minutes a patient, other work included
+  present = 220 / 300, # chance that a nurse in post is there
+  days = 300)      # open days in a year
+
+# One day at a centre. habit: the share of the visits' time that
+# is set aside before the door opens.
+one_day <- function(nurses, door, habit) {
+  time <- nurses * rule$day
+  need <- rule$owed * rule$trip
+  left <- time - door * rule$patient
+  minutes <- pmin(time, need, pmax(habit * need, left))
+  visits <- floor(minutes / rule$trip)
+  seen <- pmin(door,
+    floor((time - visits * rule$trip) / rule$patient))
+  list(visits = visits, seen = seen, home = door - seen)
+}
+morning <- list(nurses = 3, door = 50) # one morning
+queue_first <- one_day(morning$nurses, morning$door, 0)
+visits_first <- one_day(morning$nurses, morning$door, 1)
+rbind(queue_first = unlist(queue_first),
+      visits_first = unlist(visits_first))
+```
+
+Two health centres in two villages had the same rule for a month: on every day
+the door is open, `r rule$owed` home visits to people with high blood pressure.
+
+One morning both had `r morning$nurses` nurses in and `r morning$door` people at
+the door. The nurse by the river made all `r visits_first$visits` visits, and
+`r visits_first$home` people went home unseen. The nurse on the hill made none,
+and `r queue_first$home` went home unseen.
+
+"One of you is not following the rule," says the adviser.
+
+"The paper says `r rule$owed`," says the nurse by the river. "I went."
+
+"I had `r morning$door` people at the door," says the nurse on the hill. "Which
+of them should I have left standing?"
+
+"They are both right," says the doctor.
+
+The district, its villages and its nurses are **invented** or **simulated**.
+Visits [held up best in the futures we invented](/lectures/health-systems/robust/),
+and the health office is trying the rule before anybody votes. The sum behind
+visits charged nothing for finding the people, which means measuring in every
+house. Somebody still has to knock.
+
+## The queue writes the policy
+
+The health officer has
+[the interviews](/lectures/health-systems/documents/), invented like the rest. A
+nurse: "`r said$text[13]`" The head of a centre: "`r said$text[20]`"
+
+The adviser smells cheating. But in 1980 Michael
+Lipsky wrote about public servants who meet people face to face. They have less
+time, information and means than each case asks for, and still have to decide.
+Lipsky called them **street-level bureaucrats**, and the room in which they choose
+is their **discretion**.
+
+As Lucy Gilson quotes Lipsky, their decisions, their routines
+and "the devices they invent to cope with uncertainties and work pressures,
+effectively become the public policies they carry out".[^gilson] What reaches
+the public is what the last person in the chain can make of the paper. Gilson's
+reading of later studies is that such workers generally do not set out to defeat
+a policy's aims.
+
+Walker and Gilson asked nurses in busy city clinics in South Africa about new
+national policies, the ending of fees among them. Their own views and values
+shaped what they did, they felt left out of the change, and it had been planned
+with too little thought for people and money.[^walker]
+
+The first misreading is to answer with a stricter rule. Gilson warns that
+tighter control can make such workers less able to respond to the person in
+front of them. Nor
+is every free choice a kind one: the same room lets somebody decide who is worth
+the trouble.
+
+## Write the chain down
+
+The doctor proposes to write out everything that must happen between the paper
+and a lower pressure, and what we take for granted at each step.
+
+| Link | What we assume |
+|:--|:--|
+| A day and money are there | The budget arrives, the day is given |
+| A visitor goes out | The queue leaves the time |
+| The door is found | Somebody knows who, and where |
+| Somebody says yes | People are at home and willing |
+| The visit does its work | Pressure is measured well and acted on |
+
+: The chain of one visit, invented district.
+
+Such a chain, with its assumptions, is a **theory of change**. British research
+guidance calls it programme theory: how a thing is expected to work, and under
+what conditions.[^mrc] The first link is shaky where
+[budgets signed in January arrive in November](/lectures/health-systems/money/).
+The third is the one our sum gave away free.
+
+## Five good links, one poor chain
+
+Now give each link a share, **invented**. "Eighty in a hundred at each," says
+the director, "is good."
+
+```{r}
+#| chunk: chain
+link <- c("A day and money\nare there" = 0.9,
+          "A visitor\ngoes out" = 0.5,
+          "The door\nis found" = 0.7,
+          "Somebody\nsays yes" = 0.9,
+          "The visit does\nits work" = 0.8)
+of_hundred <- 100 * cumprod(link)
+even <- 0.8^5
+weak <- replace(link, 2, link[[2]] + 0.1)
+strong <- replace(link, 1, link[[1]] + 0.1)
+round(c(even = 100 * even, now = prod(link) * 100,
+  mend_weakest = prod(weak) * 100,
+  mend_strong = prod(strong) * 100))
+```
+
+::: {.walkthrough title="What is left after five links?"}
+1. Five links that each pass 80 in 100. Multiply.
+
+   0.8 × 0.8 × 0.8 × 0.8 × 0.8 = `r sprintf("%.2f", even)`
+
+2. Real chains are uneven. Ours passes 90, 50, 70, 90 and 80.
+
+   0.9 × 0.5 × 0.7 × 0.9 × 0.8 = `r sprintf("%.2f", prod(link))`
+
+3. Add 10 points to the weakest link.
+
+   0.9 × 0.6 × 0.7 × 0.9 × 0.8 = `r sprintf("%.2f", prod(weak))`
+
+4. Or add them to a strong one.
+
+   1.0 × 0.5 × 0.7 × 0.9 × 0.8 = `r sprintf("%.2f", prod(strong))`
+
+::: {.result}
+Five links of 80 leave `r of100(even)` in 100. The same ten points bring
+`r of100(prod(weak)) - of100(prod(link))` more visits at the weakest link and
+`r of100(prod(strong)) - of100(prod(link))` at a strong one.
+:::
+:::
+
+```{r}
+#| label: fig-chain
+#| fig-cap: "Of 100 visits owed by the rule, those left after each link. The shares are invented. Grey is what has been lost."
+#| fig-alt: !expr 'sprintf("Six horizontal bars. Visits owed: 100. After each link in turn: %s.", paste(round(of_hundred), collapse = ", "))'
+#| fig-height: 4
+library(ggplot2)
+step <- c("Visits owed", names(link))
+chain <- data.frame(step = factor(step, rev(step)),
+                    left = c(100, of_hundred))
+ggplot(chain, aes(y = step)) +
+  geom_col(aes(x = 100), fill = "#d5d8dc", width = 0.65) +
+  geom_col(aes(x = left), fill = "#0f7981", width = 0.65) +
+  geom_text(aes(x = left, label = round(left)), hjust = -0.25) +
+  scale_x_continuous(limits = c(0, 112),
+                     breaks = c(0, 50, 100)) +
+  labs(x = "Of 100 visits owed", y = NULL)
+```
+
+In @fig-chain, look at the weakest link first, and then ask what ten points
+there cost.
+
+::: {.deeper title="When multiplying misleads"}
+Multiplying supposes that each share is the share of what reached that link,
+which is how we have defined it. It does not suppose that links are independent
+of your repairs. Send visitors out more often and they may reach the far houses,
+where fewer doors are found, so the third share falls as the second rises.
+
+Why the weakest link? Raise a share from 50 to 60 and the whole chain grows by a
+fifth, because 60 is a fifth more than 50. Raise one from 90 to 100 and the
+chain grows by a ninth. For the same *relative* rise, say a tenth of what each
+link has now, every link gives the same.
+:::
+
+## Seventy-two places, one rule
+
+"Why did the river and the hill differ?" asks the adviser. We give the same
+rule to the province's 72 health centres, with the nurses and queues of
+[Enough Nurses, Wrong Places](/lectures/health-systems/workforce/), in a **small
+simulation of our own**. Its rules:
+
+- A nurse works 7 hours, is there on 220 of 300 open days, and needs
+  `r rule$patient` minutes for a patient, other work included.
+- A visit takes `r rule$trip` minutes with the walk.
+- Each centre has a habit, drawn by lot: the share of the visiting time set
+  aside before the door opens, from none to all. The other visits happen only if
+  the queue leaves time.
+- A visit finds somebody with a chance of 60 to 90 in 100, also by lot.
+
+Like the sum, it supposes a ready list of who has high pressure.
+
+::: {.walkthrough title="One morning, two habits"}
+1. Three nurses give 3 × `r rule$day` minutes.
+
+   `r num(3 * rule$day)` minutes
+
+2. Fifty people need 50 × `r rule$patient`, more than there is.
+
+   `r num(50 * rule$patient)` minutes
+
+3. **Queue first.** No time is left over, so no visits. The minutes are enough
+   for `r queue_first$seen` people.
+
+   `r queue_first$home` go home
+
+4. **Visits first.** Set aside `r rule$owed` × `r rule$trip` =
+   `r rule$owed * rule$trip` minutes. The other
+   `r num(3 * rule$day - rule$owed * rule$trip)` are enough for
+   `r visits_first$seen` people.
+
+   `r visits_first$home` go home
+
+::: {.result}
+`r visits_first$visits` visits cost
+`r visits_first$home - queue_first$home` people their turn that day.
+:::
+:::
+
+Each nurse is choosing whom to miss. Now the whole year.
+
+```{r}
+#| chunk: run
+n <- nrow(staff)
+set.seed(2112)
+lot <- data.frame(habit = runif(n), found = runif(n, 0.6, 0.9))
+
+# A year in every centre. Returns the share of owed visits that
+# reached somebody, and the extra people sent home a day.
+year <- function(nurses = staff$filled, habit = lot$habit,
+                 found = lot$found, seed = 2112) {
+  habit <- rep_len(habit, n)
+  found <- rep_len(found, n)
+  out <- sapply(seq_len(n), function(i) {
+    set.seed(seed + i)
+    here <- rbinom(rule$days, nurses[i], rule$present)
+    door <- rpois(rule$days, staff$visits[i])
+    d <- one_day(here, door, habit[i])
+    reached <- rbinom(rule$days, d$visits, found[i])
+    none <- pmin(door, floor(here * rule$day / rule$patient))
+    c(reached = sum(reached) / (rule$owed * rule$days),
+      extra = mean(none - d$seen))
+  })
+  data.frame(t(out))
+}
+places <- cbind(staff, lot, year())
+round(quantile(places$reached, c(0, 0.25, 0.5, 0.75, 1)), 2)
+places$far <- cut(places$km, c(0, 40, 80, Inf), labels = c(
+  "within 40 km", "40 to 80 km", "beyond 80 km"))
+by_far <- aggregate(cbind(reached, extra) ~ far, places, median)
+by_far
+```
+
+```{r}
+#| label: fig-places
+#| fig-cap: "One rule in 72 simulated health centres: of 100 home visits owed in a year, those that reached somebody. Centres in order, lowest first. Distance is from the capital."
+#| fig-alt: !expr 'sprintf("72 points rising from 0 to %d per cent, a few at zero and the rest climbing without a level that most share. Centres beyond 80 km of the capital lie mostly low. The middle centre reaches %d.", of100(max(places$reached)), of100(median(places$reached)))'
+#| fig-height: 4.2
+places$order <- rank(places$reached, ties.method = "first")
+ggplot(places, aes(order, 100 * reached,
+                   colour = far, shape = far)) +
+  geom_hline(yintercept = 100 * median(places$reached),
+             linetype = "dashed", colour = "#484d54") +
+  geom_point(size = 2.4) +
+  annotate("text", x = 1, y = 100 * median(places$reached) + 5,
+           label = "middle centre", hjust = 0,
+           colour = "#484d54") +
+  scale_colour_manual(values = c("#0f7981", "#6a4c93",
+                                 "#8a4b00")) +
+  scale_shape_manual(values = c(16, 15, 17)) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Health centres, lowest to highest",
+       y = "Owed visits that reached (%)",
+       colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+```
+
+The same sentence on paper gave `r sum(places$reached == 0)` centres where no
+visit reached anybody, and `r sum(places$reached > 0.75)` where more than 75 of
+every 100 owed did (@fig-places). The middle centre reached
+`r of100(median(places$reached))`.
+
+::: {.keynumber value="`r of100(min(places$reached))` to `r of100(max(places$reached))`"}
+of 100 owed visits reach somebody, from the lowest of 72 simulated centres to
+the highest, under one rule.
+:::
+
+Within 40 km of the capital the middle centre reaches
+`r of100(by_far$reached[1])` in 100, beyond 80 km `r of100(by_far$reached[3])`.
+
+The second misreading is that the low centres have stubborn nurses. In a
+simulation we can take away one difference at a time.
+
+```{r}
+#| chunk: why
+# nurses shared out as the patients at the door are
+shared <- round(staff$visits * sum(staff$filled) /
+                  sum(staff$visits))
+worlds <- list(
+  "As it is" = places,
+  "Nurses shared\nas queues are" = year(nurses = shared),
+  "One habit\nfor all" = year(habit = 0.5),
+  "Every door as\neasy to find" = year(found = 0.75),
+  "All three\nalike" = year(shared, 0.5, 0.75))
+half <- sapply(worlds, function(w)
+  quantile(w$reached, c(0.25, 0.75)))
+round(100 * half)
+width <- of100(half[2, ]) - of100(half[1, ])
+```
+
+```{r}
+#| label: fig-why
+#| fig-cap: "The same 72 simulated centres with one difference removed at a time. Each dot is a centre."
+#| fig-alt: !expr 'sprintf("Five rows of dots from 0 to 100 per cent. The middle half of centres spans %d points as it is, %d with nurses shared as queues are, %d with one habit for all, %d with every door as easy to find, and %d with all three alike.", width[1], width[2], width[3], width[4], width[5])'
+#| fig-height: 4.2
+dots <- do.call(rbind, lapply(names(worlds), function(w)
+  data.frame(world = w, share = 100 * worlds[[w]]$reached)))
+dots$world <- factor(dots$world, rev(names(worlds)))
+set.seed(4)
+ggplot(dots, aes(share, world)) +
+  geom_point(colour = "#0f7981", size = 1.7, alpha = 0.7,
+             position = position_jitter(width = 0,
+                                        height = 0.18)) +
+  scale_x_continuous(limits = c(0, 100)) +
+  labs(x = "Owed visits that reached (%)", y = NULL)
+```
+
+As it is, the middle half of the centres spans `r width[[1]]` points. With
+nurses shared out as the queues are, it spans `r width[[2]]`. One habit for all
+leaves `r width[[3]]`, equal doors `r width[[4]]`. In our rules the queue matters
+most (@fig-why).
+
+::: {.takeaway}
+Before blaming the last person in the chain, ask what the chain left that person
+to work with.
+:::
+
+A centre at zero needs both, a queue that leaves no time and a habit of serving
+it first. All of this is a finding about our rules, not about nurses.
+
+::: {.deeper title="What we built in, and other lots"}
+Every centre owes the same four visits, whatever its size. The habit is all the
+discretion our nurses have, and it is one number fixed for a year. A real nurse changes it by the day, by who is waiting and by who was
+rude on Monday. Nurses walk the same 45 minutes to every house, which is
+generous to far villages. A visit that finds nobody costs as much as one that
+does. Volunteers are left out.
+
+```{r}
+#| chunk: lots
+again <- t(sapply(1000 * 1:5, function(s) {
+  set.seed(s)
+  h <- runif(n)
+  f <- runif(n, 0.6, 0.9)
+  r <- year(habit = h, found = f, seed = s)$reached
+  c(seed = s, lowest = min(r), middle = median(r),
+    highest = max(r))
+}))
+round(again, 2)
+```
+
+With all three differences removed, centres still run from
+`r of100(min(worlds[[5]]$reached))` to `r of100(max(worlds[[5]]$reached))` in
+100: luck, and the fact that a nurse cannot be cut in halves. Sharing out whole
+nurses also makes `r sum(shared)` of them where there were
+`r sum(staff$filled)`.
+
+The figures use seed 2112. With five other seeds for habits, doors and daily
+luck, the middle centre reaches between `r of100(min(again[, "middle"]))` and
+`r of100(max(again[, "middle"]))` in 100, and the highest between
+`r of100(min(again[, "highest"]))` and `r of100(max(again[, "highest"]))`.
+:::
+
+## Say what may bend
+
+The director wants every centre to do it the same way. The nurse on the hill
+wants to visit on market day, when half the village is in one place.
+
+Doing what was planned is **fidelity**. Changing it to fit the place is
+**adaptation**. Some changes help, and some quietly remove the point. The same guidance
+suggests holding steady what each part is *for* more than its exact form.
+
+| Stays | May bend |
+|:--|:--|
+| Far houses are looked for too | The day, nurse or volunteer |
+| Pressure is measured properly | House or market |
+| A high reading reaches somebody who can act | Phone, paper or walking there |
+
+: Our proposal, to be argued with those who do the work.
+
+## Who is allowed to decide
+
+The head of a centre asks, "May I?"
+
+Thomas Bossert asked which tasks are formally handed down to local officials,
+and with how much choice. That is **decision space**.[^bossert]
+
+| About | May the head of our centre... | Invented answer |
+|:--|:--|:--|
+| Staff | give a nurse's afternoon to visits? | Yes |
+| Staff | take on a volunteer? | No |
+| Money | pay that volunteer's petrol? | No line for it |
+| Medicine | let a nurse renew tablets at a house? | A doctor signs |
+
+: The decision space of one invented centre.
+
+Discretion is what people do when the paper runs out; decision space is what the
+paper allows.
+
+## What had to be there in Ghana
+
+In Kumasi in Ghana, chance chose 16 of 32 health centres where nurses would
+treat high blood pressure. Two nurses a centre had three days of training,
+repeated each year. They had written treatment steps with named medicines, saw
+patients monthly and sent those at high risk to hospital. The medicines were
+free for a year, and these patients, like the others, got health
+insurance.[^ogedegbe] In the authors' analysis pressure fell 3.6 mm Hg more
+with the nurses than with insurance alone; [Randomise the Village](/lectures/community-epidemiology/trial/) tells
+that story.
+
+The authors wrote in 2018 that the health service had no policy letting nurses
+prescribe these medicines, a major challenge to spreading the plan. That is
+decision space.
+
+```{r}
+#| chunk: ghana
+ghana <- read.csv("../../data/ghana.csv") # a real trial
+led <- subset(ghana, arm == "nurses")
+centre <- led[!duplicated(led$centre), ]
+# who was missed, centre by centre
+missed <- tapply(is.na(led$sbp_12), led$centre, sum)
+range(centre$nurses)
+sum(centre$doctors == 0)
+max(missed)
+```
+
+The real data show 16 centres that were not alike. Their nursing staff
+ran from `r min(centre$nurses)` to `r max(centre$nurses)`, and
+`r sum(centre$doctors == 0)` had no doctor. Even the smallest had more nurses
+than our typical centre, which has `r median(staff$filled)`.
+
+## Look before you start
+
+Researchers keep a long list of what else can matter, the **Consolidated
+Framework for Implementation Research**, or CFIR.[^cfir] We search its five
+drawers before the start.
+
+| Drawer | Ask | In our district (invented) |
+|:--|:--|:--|
+| The thing itself | Can it be adapted? | Five links to complete |
+| The world outside | Do laws and money allow it? | "`r said$text[4]`" |
+| The place | Are there people, time, supplies? | "`r said$text[12]`" |
+| The people | Who does it, who gets it, who leads? | "`r said$text[16]`" |
+| The way in | Who is asked, what is tried first? | "`r said$text[18]`" |
+
+: The five parts of CFIR, in our words.
+
+## Count the people, not the forms
+
+A nurse says, "`r said$text[14]`" An official says, "`r said$text[22]`"
+
+| Watch | For our visits |
+|:--|:--|
+| What goes in | Days set aside, volunteers paid, cuffs that work |
+| The steps | Doors found, people at home, visits made |
+| The result | Measured, followed up, pressure lower |
+| The harm | People sent home from the queue, numbers made good |
+| Who is missed | Far houses, people on no list |
+
+: Five things to watch.
+
+A result alone does not say why it came. A **process evaluation** asks what was
+done, by what route it worked, and what around it helped or hindered.[^moore]
+Give the counts back to those who made them, which is
+[audit and feedback](/lectures/digital-health/learning/). Count the missed too:
+in the Ghana data, up to `r max(missed)` patients of one centre had no reading
+after a year.
+
+## Start small, and say when to stop
+
+The director says, "All 72, on Monday." The health officer says, "Eight." Which
+eight?
+
+```{r}
+#| chunk: pilot
+near <- places$reached[order(places$km)[1:8]]
+passes <- places$reached >= 0.5 & places$extra <= 1
+c(near_eight = median(near), all = median(places$reached),
+  centres_passing = sum(passes))
+```
+
+The eight nearest the capital would report a middle figure of
+`r of100(median(near))` in 100, where all 72 give
+`r of100(median(places$reached))`. Put hard places in the pilot, and widen
+[in waves](/lectures/digital-health/scale/).
+
+Write the stopping rule before the first visit, with the
+[signposts and triggers](/lectures/health-systems/robust/) of the plan. Our
+proposal: widen only if, in three centres of four, half the owed visits reach
+somebody and no more than one extra person a day is sent home. In the simulated
+year `r sum(passes)` of 72 centres pass both, short of `r 0.75 * n`. We would change
+something, such as the visits owed where queues are long, and try again.
+
+The adviser now knows what it takes, in about thirty pages. Upstairs they have
+ten minutes. The last link of this chain ends at a desk: [Two Pages for the Minister](/lectures/health-systems/brief/).
+
+[^gilson]: Gilson L. Lipsky's Street Level Bureaucracy. In: Page E, Lodge M,
+    Balla S, eds. *Oxford Handbook of the Classics of Public Policy and
+    Administration*. Oxford University Press; 2015. Author's version:
+    <https://researchonline.lshtm.ac.uk/id/eprint/2305355>. It quotes Lipsky
+    M, *Street-Level Bureaucracy*, 30th anniversary edition, 2010.
+
+[^walker]: Walker L, Gilson L. 'We are bitter but we are satisfied': nurses as
+    street-level bureaucrats in South Africa. *Social Science & Medicine*.
+    2004;59:1251-1261. <https://doi.org/10.1016/j.socscimed.2003.12.020>
+
+[^mrc]: Skivington K, Matthews L, Simpson SA and others. A new framework for
+    developing and evaluating complex interventions: update of Medical Research
+    Council guidance. *BMJ*. 2021;374:n2061.
+    <https://doi.org/10.1136/bmj.n2061>
+
+[^bossert]: Bossert T. Analyzing the decentralization of health systems in
+    developing countries: decision space, innovation and performance. *Social
+    Science & Medicine*. 1998;47:1513-1527.
+    <https://doi.org/10.1016/S0277-9536(98)00234-2>
+
+[^ogedegbe]: Ogedegbe G, Plange-Rhule J, Gyamfi J and others. Health insurance
+    coverage with or without a nurse-led task shifting strategy for
+    hypertension control: a pragmatic cluster randomized trial in Ghana. *PLoS
+    Medicine*. 2018;15:e1002561. <https://doi.org/10.1371/journal.pmed.1002561>
+
+[^cfir]: Damschroder LJ, Reardon CM, Widerquist MAO, Lowery J. The updated
+    Consolidated Framework for Implementation Research based on user feedback.
+    *Implementation Science*. 2022;17:75.
+    <https://doi.org/10.1186/s13012-022-01245-0>
+
+[^moore]: Moore GF, Audrey S, Barker M and others. Process evaluation of complex
+    interventions: Medical Research Council guidance. *BMJ*. 2015;350:h1258.
+    <https://doi.org/10.1136/bmj.h1258>

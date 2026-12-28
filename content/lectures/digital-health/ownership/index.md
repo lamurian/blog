@@ -163,7 +163,7 @@ free software.
 
 The sum takes every dollar at face value. It adds nothing for prices that rise,
 and it does not **discount**, which means counting later money for less.
-[What Does It Cost?](/lectures/health-econ/costs/) explains both.
+[What Does It Cost?](/lectures/health-economics/costs/) explains both.
 
 {{% lectures/deeper %}}
 If prices rise, or later money counts for less
@@ -343,9 +343,9 @@ c(a_day = per_day, ten_years = all_visits,
 
 Whether so little is money well spent depends on what
 patients get in return, as in
-[Is It Worth It?](/lectures/health-econ/comparison/). Whether the money can be
+[Is It Worth It?](/lectures/health-economics/comparison/). Whether the money can be
 found in each year is another question, called **budget impact**, in
-[Worth It, but Can We Pay?](/lectures/health-econ/budget/).
+[Worth It, but Can We Pay?](/lectures/health-economics/budget/).
 
 The average also hides the small places. A place's own costs are the same on our
 sheet whether it sees ten patients a day or six hundred.

@@ -1,0 +1,134 @@
+{
+  "chunks": {
+    "fig-items": {
+      "alt": "Nine rows, one for each question. In most rows the circle for the survey and the cross for one shared ruler lie close together. In the row tired the circle lies far to the right of the cross, and in the row sleep somewhat to the right.",
+      "caption": "US adults: how much higher the group with a heart condition averages on each question (circles), and what one shared ruler would predict (crosses). Tiredness is furthest apart.",
+      "code": "apart <- function(x) unname(diff(tapply(x, nhanes$group, mean)))\nexpected <- fitted(scalar)\nseen <- c(\"in the survey\", \"one shared ruler\")\ndots <- data.frame(\n  item = factor(items, rev(items)),\n  gap = c(sapply(nhanes[questions], apart),\n          expected[[2]]$mean - expected[[1]]$mean),\n  source = rep(factor(seen, seen), each = 9))\nggplot(dots, aes(gap, item, shape = source, colour = source)) +\n  geom_point(size = 3.5, stroke = 1.3) +\n  scale_shape_manual(values = c(16, 4)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(limits = c(0, 0.4)) +\n  labs(x = \"Gap in average answer (points)\", y = NULL,\n       shape = NULL, colour = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-items-1.svg",
+      "output": ""
+    },
+    "fig-lines": {
+      "alt": "Three small panels, each with a solid line for group A and a dashed line for group B, rising from left to right. In the first, same ruler, the two lines lie on each other. In the second, other marks, the dashed line is steeper. In the third, other zero, the lines are parallel and the dashed one lies higher.",
+      "caption": "A drawing, not data. The answer expected to one question, at each hidden level, in two groups. Only when the lines lie on each other is the ruler the same.",
+      "code": "library(ggplot2)\ncases <- c(\"same ruler\", \"other marks\", \"other zero\")\ndrawing <- expand.grid(hidden = c(-2, 2),\n  group = c(\"Group A\", \"Group B\"), case = factor(cases, cases))\nb <- drawing$group == \"Group B\"\nslope <- 0.4 + 0.25 * (b & drawing$case == cases[2])\nstart <- 1.4 + 0.6 * (b & drawing$case == cases[3])\ndrawing$answer <- start + slope * drawing$hidden\nggplot(drawing, aes(hidden, answer, colour = group,\n                    linetype = group)) +\n  geom_line(linewidth = 1.2) +\n  facet_wrap(~case) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(-2, 0, 2)) +\n  scale_y_continuous(limits = c(0, 3)) +\n  labs(x = \"Hidden level\", y = \"Expected answer\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-lines-1.svg",
+      "output": ""
+    },
+    "fits": {
+      "code": "library(lavaan)\nmodel <- paste(\"depression =~\",\n               paste(questions, collapse = \" + \"))\nmodel\nfit <- function(..., spec = model)\n  cfa(spec, data = nhanes, group = \"group\",\n      estimator = \"MLR\", std.lv = TRUE, ...)\nconfigural <- fit()\nmetric <- fit(group.equal = \"loadings\")\nscalar <- fit(group.equal = c(\"loadings\", \"intercepts\"))",
+      "output": "[1] \"depression =~ phq1 + phq2 + phq3 + phq4 + phq5 + phq6 + phq7 + phq8 + phq9\""
+    },
+    "loadings": {
+      "code": "items <- c(\"little interest\", \"feeling down\", \"sleep\", \"tired\",\n  \"appetite\", \"feeling a failure\", \"concentration\",\n  \"slow or restless\", \"death or self-harm\")\nstd <- standardizedSolution(configural)\nloadings <- matrix(std$est.std[std$op == \"=~\"], nrow = 9,\n  dimnames = list(items, levels(nhanes$group)))\nround(loadings, 2)",
+      "output": "                   no heart condition heart condition\nlittle interest                  0.64            0.69\nfeeling down                     0.74            0.79\nsleep                            0.51            0.59\ntired                            0.65            0.63\nappetite                         0.53            0.61\nfeeling a failure                0.65            0.71\nconcentration                    0.63            0.63\nslow or restless                 0.53            0.59\ndeath or self-harm               0.49            0.48"
+    },
+    "lrt": {
+      "code": "lrt <- lavTestLRT(configural, metric, scalar)\nlrt",
+      "output": "\nScaled Chi-Squared Difference Test (method = \"satorra.bentler.2001\")\n\nlavaan NOTE:\n    The \"Chisq\" column contains standard test statistics, not the\n    robust test that should be reported per model. A robust difference\n    test is a function of two standard (not robust) statistics.\n \n           Df   AIC   BIC   Chisq Chisq diff Df diff Pr(>Chisq)    \nconfigural 54 86603 86955  922.60                                  \nmetric     62 86614 86915  950.06      8.936       8     0.3477    \nscalar     70 86661 86909 1012.55     58.688       8  8.426e-10 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "means": {
+      "code": "hidden <- function(m) {\n  p <- parameterEstimates(m)\n  p[p$lhs == \"depression\" & p$group == 2 & p$op != \"=~\",\n    c(\"op\", \"est\", \"ci.lower\", \"ci.upper\")]\n}\nhidden(scalar)\nhidden(partial)",
+      "output": "   op   est ci.lower ci.upper\n48 ~~ 1.823    1.519    2.127\n58 ~1 0.435    0.345    0.524\n   op   est ci.lower ci.upper\n48 ~~ 1.824    1.519    2.130\n58 ~1 0.403    0.314    0.491"
+    },
+    "ordered": {
+      "code": "ordinal <- function(..., spec = model)\n  cfa(spec, data = nhanes, group = \"group\", std.lv = TRUE,\n      ordered = questions, parameterization = \"theta\", ...)\no_free <- ordinal()\no_thr <- ordinal(group.equal = \"thresholds\")\no_both <- ordinal(group.equal = c(\"thresholds\", \"loadings\"))\nlavTestLRT(o_free, o_thr, o_both)\nsteps <- list(free = o_free, thresholds = o_thr, both = o_both)\nround(sapply(steps,\n  function(f) fitMeasures(f, \"cfi.scaled\")[[1]]), 3)",
+      "output": "\nScaled Chi-Squared Difference Test (method = \"satorra.2000\")\n\nlavaan NOTE:\n    The \"Chisq\" column contains standard test statistics, not the\n    robust test that should be reported per model. A robust difference\n    test is a function of two standard (not robust) statistics.\n \n       Df AIC BIC  Chisq Chisq diff Df diff Pr(>Chisq)  \no_free 54         282.93                                \no_thr  71         292.56     24.067      17    0.11762  \no_both 79         320.39     15.105       8    0.05714 .\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n      free thresholds       both \n     0.983      0.982      0.987 "
+    },
+    "partial": {
+      "code": "partial <- fit(group.equal = c(\"loadings\", \"intercepts\"),\n               group.partial = \"phq4 ~ 1\")\nfits$partial <- partial\nround(t(sapply(fits, fitMeasures, what[1:3])), 4)\nlavTestLRT(metric, partial)\nsubset(parameterEstimates(partial),\n       lhs == \"phq4\" & op == \"~1\", c(group, est, se))",
+      "output": "           cfi.robust rmsea.robust   srmr\nconfigural     0.9425       0.0763 0.0374\nmetric         0.9423       0.0714 0.0409\nscalar         0.9384       0.0694 0.0426\npartial        0.9413       0.0682 0.0414\n\nScaled Chi-Squared Difference Test (method = \"satorra.bentler.2001\")\n\nlavaan NOTE:\n    The \"Chisq\" column contains standard test statistics, not the\n    robust test that should be reported per model. A robust difference\n    test is a function of two standard (not robust) statistics.\n \n        Df   AIC   BIC  Chisq Chisq diff Df diff Pr(>Chisq)   \nmetric  62 86614 86915 950.06                                 \npartial 69 86621 86876 970.70     19.453       7   0.006881 **\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n   group   est    se\n23     1 0.630 0.018\n52     2 0.782 0.022"
+    },
+    "points": {
+      "code": "points <- function(m) {\n  e <- lavInspect(m, \"est\")\n  c(through_hidden = sum(e[[1]]$lambda) * e[[2]]$alpha[1],\n    extra_of_tired = sum(e[[2]]$nu - e[[1]]$nu))\n}\nparts <- rbind(scalar = points(scalar),\n               partial = points(partial))\nround(cbind(parts, model_total = rowSums(parts),\n            observed = diff(naive$estimate)), 2)",
+      "output": "        through_hidden extra_of_tired model_total observed\nscalar            1.57           0.00        1.57     1.67\npartial           1.45           0.15        1.61     1.67"
+    },
+    "score": {
+      "code": "off <- function(m) {\n  pars <- parTable(m)\n  test <- lavTestScore(m)$uni\n  row <- match(test$lhs, pars$plabel)\n  intercept <- pars$op[row] == \"~1\"\n  data.frame(\n    item = ifelse(intercept, pars$lhs[row], pars$rhs[row]),\n    held = ifelse(intercept, \"intercept\", \"loading\"),\n    X2 = round(test$X2, 1),\n    p = round(test$p.value, 3))[order(-test$X2), ]\n}\nhead(off(scalar), 5)",
+      "output": "   item      held   X2     p\n13 phq4 intercept 41.8 0.000\n12 phq3 intercept  8.4 0.004\n4  phq4   loading  8.4 0.004\n5  phq5   loading  6.5 0.011\n11 phq2 intercept  6.5 0.011"
+    },
+    "table": {
+      "code": "what <- c(\"cfi.robust\", \"rmsea.robust\", \"srmr\",\n          \"chisq.scaled\", \"df.scaled\")\nfits <- list(configural = configural, metric = metric,\n             scalar = scalar)\nshown <- t(sapply(fits, fitMeasures, what))\nround(shown, 3)\nround(diff(shown[, 1:3]), 4) # change from the step before",
+      "output": "           cfi.robust rmsea.robust  srmr chisq.scaled df.scaled\nconfigural      0.943        0.076 0.037      390.264        54\nmetric          0.942        0.071 0.041      386.907        62\nscalar          0.938        0.069 0.043      440.894        70\n       cfi.robust rmsea.robust   srmr\nmetric    -0.0002       -0.005 0.0035\nscalar    -0.0039       -0.002 0.0017"
+    },
+    "tired": {
+      "code": "own <- paste(model, \"\\n phq4 ~~ c(1, 1) * phq4\")\no_part <- ordinal(spec = own,\n  group.equal = c(\"thresholds\", \"loadings\"),\n  group.partial = c(\"depression =~ phq4\",\n                    paste0(\"phq4 | t\", 1:3)))\nlavTestLRT(o_part, o_both)\nhidden(o_both)\nhidden(o_part)",
+      "output": "\nScaled Chi-Squared Difference Test (method = \"satorra.2000\")\n\nlavaan NOTE:\n    The \"Chisq\" column contains standard test statistics, not the\n    robust test that should be reported per model. A robust difference\n    test is a function of two standard (not robust) statistics.\n \n       Df AIC BIC  Chisq Chisq diff Df diff Pr(>Chisq)  \no_part 76         313.56                                \no_both 79         320.39     8.2223       3    0.04163 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n    op   est ci.lower ci.upper\n111 ~~ 0.998    0.851    1.145\n130 ~1 0.466    0.390    0.542\n    op   est ci.lower ci.upper\n111 ~~ 1.035    0.863    1.207\n130 ~1 0.426    0.336    0.516"
+    },
+    "ttest": {
+      "code": "nhanes <- read.csv(\"../../data/nhanes.csv\")\nnhanes$group <- factor(nhanes$heart,\n  labels = c(\"no heart condition\", \"heart condition\"))\nquestions <- paste0(\"phq\", 1:9)\nnhanes$total <- rowSums(nhanes[questions])\ntable(nhanes$group)\nnaive <- t.test(total ~ group, data = nhanes)\nnaive",
+      "output": "\nno heart condition    heart condition \n              2527               2527 \n\n    Welch Two Sample t-test\n\ndata:  total by group\nt = -12.708, df = 4704.9, p-value < 2.2e-16\nalternative hypothesis: true difference in means between group no heart condition and group heart condition is not equal to 0\n95 percent confidence interval:\n -1.923936 -1.409662\nsample estimates:\nmean in group no heart condition    mean in group heart condition \n                        2.714681                         4.381480 "
+    },
+    "two": {
+      "code": "two <- \"somatic =~ phq3 + phq4 + phq5\n  mood =~ phq1 + phq2 + phq6 + phq7 + phq8 + phq9\"\ntwo_metric <- fit(spec = two, group.equal = \"loadings\")\ntwo_scalar <- fit(spec = two,\n                  group.equal = c(\"loadings\", \"intercepts\"))\ntwo_cfi <- sapply(list(metric = two_metric,\n                       scalar = two_scalar),\n                  function(f) fitMeasures(f, \"cfi.robust\")[[1]])\nround(two_cfi, 4)\nhead(off(two_scalar), 3)\nsubset(parameterEstimates(two_scalar),\n       group == 2 & op == \"~1\" & lhs %in% c(\"somatic\", \"mood\"),\n       c(lhs, est, ci.lower, ci.upper))",
+      "output": "metric scalar \n0.9651 0.9649 \n   item      held   X2     p\n2  phq4   loading 12.8 0.000\n3  phq5   loading  7.7 0.006\n11 phq4 intercept  6.9 0.008\n       lhs   est ci.lower ci.upper\n63 somatic 0.528    0.435    0.621\n64    mood 0.372    0.281    0.462"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/invariance/figures/fig-items-1.svg": "3dfea5f77bd548239c74c201d39c3a4dbc841205366efea7fc67c18db871fcae",
+    "content/lectures/psychological-statistics/invariance/figures/fig-lines-1.svg": "e424a66837601ae3bf854eacaf9aa78a3cbe2f1c6a388240772a95acce34f18c",
+    "content/lectures/psychological-statistics/invariance/index.md": "9d5ddf1b3b929f912cc4a67cea912ba62d7ecc5d0870a2846e937675de223806",
+    "content/lectures/psychological-statistics/invariance/index.qmd": "f11a01de495999683374537532acda1629407427020d2540511cb942616614dd",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

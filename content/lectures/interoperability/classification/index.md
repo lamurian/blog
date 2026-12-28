@@ -472,7 +472,7 @@ Angina goes from 31 visits to 63, and high
 blood pressure from 81 to 51, while the
 total stays at 200. The coders chose the same drawer for
 74 in 100 charts
-([Ask Again Tomorrow](/lectures/stats-in-psych/reliability/) tells how agreement is
+([Ask Again Tomorrow](/lectures/psychological-statistics/reliability/) tells how agreement is
 measured).
 
 Neither coder wrote anything that was not on the chart; that would be

@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "byage": {
+      "code": "by_age <- function(v, ages) {\n  sapply(ages, function(a) {\n    k <- meps$age == a\n    weighted.mean(meps[[v]][k], meps$weight[k])\n  })\n}\nround(by_age(\"uninsured\", 60:69), 2)\ntable(meps$age)[as.character(60:69)]",
+      "output": " [1] 6.70 6.95 5.70 5.32 6.71 1.44 1.22 0.87 0.59 0.78\n\n 60  61  62  63  64  65  66  67  68  69 \n303 318 347 300 308 333 346 342 323 269 "
+    },
+    "choices": {
+      "code": "# the hand points, weighted by people, give the same as everybody\nsix <- meps[meps$age %in% 62:67, ]\ncells <- data.frame(age = 62:67, y = by_age(\"uninsured\", 62:67),\n  w = as.vector(tapply(six$weight, six$age, sum)))\ncoef(lm(y ~ I(age >= 65) * I(age - 64.5), cells, weights = w))[2]\ntriangle <- function(h) {\n  meps$weight * pmax(0, 1 - abs(meps$age - 64.5) / h)\n}\nequal <- rep(1, nrow(meps))\nother <- sapply(c(5, 10), function(h) {\n  c(as_above = jump(\"uninsured\", h)[[\"jump\"]],\n    unweighted = jump(\"uninsured\", h, weights = equal)[[\"jump\"]],\n    triangular = jump(\"uninsured\", h,\n                      weights = triangle(h))[[\"jump\"]],\n    squared = jump(\"uninsured\", h, degree = 2)[[\"jump\"]],\n    without_65 = jump(\"uninsured\", h, leave = TRUE)[[\"jump\"]])\n})\ncolnames(other) <- c(\"h5\", \"h10\")\nround(other, 2)\nround(jump(\"uninsured\", 5, degree = 2), 2)",
+      "output": "I(age >= 65)TRUE \n       -5.084197 \n              h5   h10\nas_above   -4.43 -3.60\nunweighted -4.63 -3.87\ntriangular -4.67 -4.01\nsquared    -5.12 -4.65\nwithout_65 -4.61 -3.58\n   jump      se     low    high    left   right       n \n  -5.12    2.65  -10.32    0.08    6.85    1.73 3189.00 "
+    },
+    "counts": {
+      "code": "people <- as.vector(table(meps$age)[as.character(55:74)])\nheads <- data.frame(age = 55:74, people = people)\nheap <- jump(\"people\", 10, data = heads, weights = rep(1, 20))\nround(heap, 1)",
+      "output": " jump    se   low  high  left right     n \n 27.7  15.5  -2.7  58.1 319.0 346.7  20.0 "
+    },
+    "covers": {
+      "code": "round(found[\"covers\", ], 1)",
+      "output": "  line5  line10  line20 curve20 \n   95.0    83.5     1.3    95.5 "
+    },
+    "crude": {
+      "code": "adult <- meps[meps$age >= 18, ]\nold <- adult$age >= 65\nmeans <- function(v) {\n  x <- adult[[v]]\n  c(under_65 = weighted.mean(x[!old], adult$weight[!old]),\n    from_65 = weighted.mean(x[old], adult$weight[old]))\n}\ncrude <- rbind(uninsured = means(\"uninsured\"),\n               visits = means(\"visits\"), paid = means(\"paid\"))\nround(crude, 1)",
+      "output": "          under_65 from_65\nuninsured      9.7     0.4\nvisits         5.7    10.7\npaid         921.3  1619.9"
+    },
+    "fig-ages": {
+      "alt": "Dot chart of the uninsured share by age from 45 to 80. The dots fall unevenly from about 10 in 100 near age 45 to about 6 in 100 just before 65, then drop to 1.5 in 100 or less from 65 on. At 64 the share is 6.7 and at 65 it is 1.4.",
+      "caption": "US residents with no insurance in the whole of 2022, one dot for each year of age. The dashed line marks the 65th birthday.",
+      "code": "ages <- 45:80\ndots <- data.frame(age = ages, share = by_age(\"uninsured\", ages),\n  side = ifelse(ages < 65, \"Under 65\", \"65 and over\"))\ndots$side <- factor(dots$side, c(\"Under 65\", \"65 and over\"))\nggplot(dots, aes(age, share, colour = side, shape = side)) +\n  geom_vline(xintercept = 64.5, linetype = \"dashed\") +\n  geom_point(size = 2.5) +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  labs(x = \"Age in years\", y = \"Uninsured, in 100\",\n       colour = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-ages-1.svg",
+      "output": ""
+    },
+    "fig-money": {
+      "alt": "Two panels of dots by age from 55 to 75. Money paid out of pocket scatters widely between about 1,000 and 2,200 dollars. Office visits rise slowly, from about 7 to about 11. In both panels the two straight lines arrive at age 65 at nearly the same height.",
+      "caption": "Averages by age in 2022, with straight lines over ten ages a side. Age 65 (open circle) is left out of the lines.",
+      "code": "ages <- 55:75\npanel <- c(\"Paid out of pocket (US$)\",\n           \"Office visits in the year\")\nvars <- c(\"paid\", \"visits\")\nspots <- do.call(rbind, lapply(1:2, function(i) {\n  data.frame(age = ages, y = by_age(vars[i], ages),\n             panel = panel[i])\n}))\n# the two fitted lines, age 65 left out\nlines <- do.call(rbind, lapply(1:2, function(i) {\n  d <- meps[meps$age %in% c(55:64, 66:75), ]\n  d$x <- d$age - 65\n  d$past <- as.numeric(d$age > 65)\n  fit <- lm(d[[vars[i]]] ~ past * x, d, weights = weight)\n  ends <- data.frame(past = c(0, 0, 1, 1), x = c(-10, 0, 0, 10))\n  data.frame(age = ends$x + 65, panel = panel[i],\n    past = ends$past, y = predict(fit, ends))\n}))\nspots$panel <- factor(spots$panel, panel)\nlines$panel <- factor(lines$panel, panel)\nspots$kind <- ifelse(spots$age == 65, \"out\",\n                     ifelse(spots$age < 65, \"before\", \"after\"))\nggplot(spots, aes(age, y)) +\n  geom_vline(xintercept = 65, linetype = \"dashed\",\n             colour = \"grey60\") +\n  geom_point(aes(shape = kind, colour = kind), size = 2.5) +\n  geom_line(data = lines, aes(group = past), linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_shape_manual(values = c(before = 16, after = 17,\n                                out = 1)) +\n  scale_colour_manual(values = c(before = teal, after = brown,\n                                 out = \"black\")) +\n  expand_limits(y = 0) +\n  labs(x = \"Age in years\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-money-1.svg",
+      "output": ""
+    },
+    "fig-placebo": {
+      "alt": "Two panels of dots around zero. With 5 ages a side the false steps at ages 35 to 60 lie between -4.6 and 3.8 points, and the real one at 65 is -4.4, at the edge of that cloud. With 10 ages a side the false steps are within 2.3 of zero and the real one, -3.6, lies below them all.",
+      "caption": "Steps in the uninsured share at false cut-offs below 65 (circles) and at 65 (triangle).",
+      "code": "panel <- c(\"5 ages a side\", \"10 ages a side\")\npoints <- rbind(\n  data.frame(fake, real = \"False\"),\n  data.frame(h = c(5, 10), first = 65,\n    jump = c(five[[\"jump\"]], ten[[\"jump\"]]), real = \"Real\"))\npoints$panel <- factor(panel[match(points$h, c(5, 10))], panel)\nggplot(points, aes(first, jump, shape = real, colour = real)) +\n  geom_hline(yintercept = 0, colour = \"grey60\") +\n  geom_point(aes(size = real)) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_shape_manual(values = c(False = 1, Real = 17)) +\n  scale_colour_manual(values = c(False = teal, Real = brown)) +\n  scale_size_manual(values = c(False = 2, Real = 4)) +\n  labs(x = \"Age at which the line was drawn\",\n       y = \"Step (points)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-placebo-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Four estimates of a step whose truth is 1 visit. Straight lines with 5 ages a side average 1.2, with a long bar around the truth. With 10 they average 1.8. With 20 they average 3.3, with a short bar that misses the truth entirely. A curve of the sixth degree averages 1.0, with a very long bar.",
+      "caption": "Simulated people, 1,000 studies. Dots are average answers, bars hold 95 of every 100 studies, and the dashed line is the true step of one visit.",
+      "code": "labels <- c(\"Lines,\\n5 ages\", \"Lines,\\n10 ages\",\n            \"Lines,\\n20 ages\", \"Wiggly curve,\\n20 ages\")\nsim <- data.frame(way = factor(labels, rev(labels)),\n  mean = found[\"mean\", ], low = found[\"2.5%\", ],\n  high = found[\"97.5%\", ])\nggplot(sim, aes(mean, way)) +\n  geom_vline(xintercept = truth, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = way),\n               linewidth = 1, colour = teal) +\n  geom_point(size = 3.5, colour = teal) +\n  labs(x = \"Step found (visits a year)\", y = NULL)",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "hand": {
+      "code": "left <- by_age(\"uninsured\", 62:64)\nright <- by_age(\"uninsured\", 65:67)\nslope <- c(left = (left[3] - left[1]) / 2,\n           right = (right[3] - right[1]) / 2)\n# the middle dot is 1.5 years from the line\nat_line <- c(left = mean(left) + 1.5 * slope[[\"left\"]],\n             right = mean(right) - 1.5 * slope[[\"right\"]])\nrbind(left, right)\nslope\nat_line\nat_line[[\"right\"]] - at_line[[\"left\"]]",
+      "output": "          [,1]     [,2]     [,3]\nleft  5.697337 5.321937 6.711886\nright 1.443982 1.219632 0.873080\n      left      right \n 0.5072744 -0.2854510 \n    left    right \n6.671298 1.607075 \n[1] -5.064223"
+    },
+    "income": {
+      "code": "cuts <- sapply(1:4, function(top) {\n  meps$p <- 100 * (meps$poverty <= top)\n  jump(\"p\", 10, data = meps)[c(\"jump\", \"low\", \"high\")]\n})\ncolnames(cuts) <- c(\"under1\", \"under1.25\", \"under2\", \"under4\")\nround(cuts, 1)",
+      "output": "     under1 under1.25 under2 under4\njump   -4.3      -5.4   -4.2   -1.7\nlow    -7.8      -9.3   -9.3   -7.9\nhigh   -0.9      -1.5    0.8    4.6"
+    },
+    "jump": {
+      "code": "# lines on both sides of a birthday, h ages a side; the line\n# runs between the ages first - 1 and first\njump <- function(y, h, first = 65, data = meps, leave = FALSE,\n                 degree = 1, weights = data$weight) {\n  before <- first - h:1\n  after <- first + seq_len(h) - 1 + leave # leave out age first\n  cut <- if (leave) first else first - 0.5\n  k <- data$age %in% c(before, after) & !is.na(data[[y]])\n  d <- data.frame(y = data[[y]][k], x = data$age[k] - cut,\n    past = as.numeric(data$age[k] >= first), w = weights[k])\n  d$w <- d$w / mean(d$w)\n  fit <- lm(y ~ past * poly(x, degree, raw = TRUE), data = d,\n            weights = w)\n  # errors that let the scatter differ from person to person\n  X <- model.matrix(fit)\n  bread <- solve(crossprod(X, d$w * X))\n  meat <- crossprod(X * (d$w * resid(fit)))\n  v <- bread %*% meat %*% bread * nrow(d) / (nrow(d) - ncol(X))\n  b <- coef(fit)\n  se <- sqrt(v[\"past\", \"past\"])\n  c(jump = b[[\"past\"]], se = se,\n    low = b[[\"past\"]] - 1.96 * se, high = b[[\"past\"]] + 1.96 * se,\n    left = b[[1]], right = b[[1]] + b[[\"past\"]], n = nrow(d))\n}\nthree <- jump(\"uninsured\", 3)\nround(three, 2)",
+      "output": "   jump      se     low    high    left   right       n \n  -5.08    2.18   -9.37   -0.80    6.69    1.61 1976.00 "
+    },
+    "money": {
+      "code": "show <- function(v, h) jump(v, h, leave = TRUE)\nrows <- expand.grid(h = c(5, 7, 10), v = c(\"paid\", \"visits\"),\n                    stringsAsFactors = FALSE)\nmoney <- t(mapply(show, rows$v, rows$h))\ndata.frame(rows, round(money[, 1:4], 1), row.names = NULL)\n# and with age 65 kept, for comparison\nround(sapply(c(\"paid\", \"visits\"), function(v)\n  jump(v, 5)[c(\"jump\", \"low\", \"high\")]), 1)",
+      "output": "   h      v   jump    se     low  high\n1  5   paid -632.5 282.8 -1186.8 -78.3\n2  7   paid -177.2 241.3  -650.2 295.8\n3 10   paid   39.5 226.4  -404.3 483.3\n4  5 visits   -1.4   1.1    -3.6   0.8\n5  7 visits   -0.4   1.0    -2.2   1.5\n6 10 visits    0.1   0.8    -1.5   1.7\n       paid visits\njump -135.3    0.2\nlow  -584.0   -2.1\nhigh  313.4    2.4"
+    },
+    "placebo": {
+      "code": "placebo <- function(h, firsts) {\n  data.frame(h = h, first = firsts, jump = sapply(firsts,\n    function(a) jump(\"uninsured\", h, first = a)[[\"jump\"]]))\n}\n# every window ends before 65\nfake <- rbind(placebo(5, 35:60), placebo(10, 40:55))\ntapply(fake$jump, fake$h, range)",
+      "output": "$`5`\n[1] -4.555732  3.775841\n\n$`10`\n[1] -1.566051  2.344313"
+    },
+    "public": {
+      "code": "meps$pub <- 100 * (meps$insurance == \"public\")\nround(by_age(\"pub\", 63:68))",
+      "output": "[1] 20 17 26 44 47 48"
+    },
+    "read": {
+      "code": "meps <- read.csv(\"../../data/meps.csv\") # real people\nno_age <- sum(is.na(meps$age))\nmeps <- meps[!is.na(meps$age), ]\nfor (v in c(\"paid\", \"visits\", \"weight\")) {\n  meps[[v]] <- as.numeric(meps[[v]])\n}\nmeps$uninsured <- 100 * (meps$insurance == \"none\") # in 100\nnrow(meps)",
+      "output": "[1] 21559"
+    },
+    "report": {
+      "code": "round(c(five[c(\"jump\", \"low\", \"high\", \"n\")],\n        age_missing = no_age), 1)",
+      "output": "       jump         low        high           n age_missing \n       -4.4        -7.6        -1.3      3189.0       188.0 "
+    },
+    "sim": {
+      "code": "ages <- 45:84\nx <- ages - 64.5\npast <- as.numeric(x > 0)\ntruth <- 1\nworld <- 6 + 6 * plogis((x - 0.5) / 3) + truth * past\none <- function(y, h, degree) {\n  k <- abs(x) < h\n  fit <- lm(y[k] ~ past[k] * poly(x[k], degree, raw = TRUE))\n  s <- summary(fit)\n  c(jump = coef(fit)[[2]],\n    half = qt(0.975, s$df[2]) * s$coefficients[2, 2])\n}\nset.seed(80) # invented people, 300 of each age\nstudies <- replicate(1000, rnorm(40, world, 14 / sqrt(300)))\nways <- list(c(5, 1), c(10, 1), c(20, 1), c(20, 6))\nruns <- lapply(ways,\n  function(w) apply(studies, 2, one, w[1], w[2]))\nfound <- sapply(runs, function(r) {\n  c(mean = mean(r[\"jump\", ]),\n    quantile(r[\"jump\", ], c(0.025, 0.975)),\n    covers = 100 * mean(abs(r[\"jump\", ] - truth) < r[\"half\", ]))\n})\ncolnames(found) <- c(\"line5\", \"line10\", \"line20\", \"curve20\")\nround(found, 2)",
+      "output": "       line5 line10 line20 curve20\nmean    1.18   1.83   3.32    1.03\n2.5%   -0.81   0.45   2.27   -2.91\n97.5%   3.06   3.15   4.31    4.95\ncovers 95.00  83.50   1.30   95.50"
+    },
+    "traits": {
+      "code": "meps$woman <- 100 * (meps$sex == 0)\nmeps$low <- 100 * (meps$poverty <= 3) # under twice the line\nmeps$unwell <- 100 * (meps$health >= 4)\nmeps$heart_told <- 100 * meps$heart\ntraits <- c(\"woman\", \"low\", \"unwell\", \"heart_told\")\nsame <- t(sapply(traits, jump, h = 5))\nround(same[, 1:4], 1)",
+      "output": "           jump  se  low high\nwoman       5.2 4.6 -3.8 14.1\nlow        -2.0 3.7 -9.3  5.2\nunwell     -0.8 3.2 -7.1  5.5\nheart_told -0.5 2.1 -4.7  3.7"
+    },
+    "windows": {
+      "code": "widths <- c(3, 5, 7, 10)\nwide <- t(sapply(widths, function(h) jump(\"uninsured\", h)))\nround(cbind(ages_a_side = widths, wide), 2)",
+      "output": "     ages_a_side  jump   se   low  high left right    n\n[1,]           3 -5.08 2.18 -9.37 -0.80 6.69  1.61 1976\n[2,]           5 -4.43 1.61 -7.58 -1.28 5.92  1.49 3189\n[3,]           7 -4.36 1.34 -6.99 -1.73 5.86  1.49 4401\n[4,]          10 -3.60 1.13 -5.82 -1.39 5.01  1.40 6153"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/threshold/figures/fig-ages-1.svg": "d591c6de133327c30e79855f4570a8612886a91af83d1a5842c2d411416605c2",
+    "content/lectures/causal-inference/threshold/figures/fig-money-1.svg": "7e55144a569bfec6c5973286fc3d4dda13e0f058cb0cbdfdf172bdfe9ebb4b19",
+    "content/lectures/causal-inference/threshold/figures/fig-placebo-1.svg": "6395e22336f780f54c517b1f6f21dab95cdaf8d3b8e74b15a54a643bfa8cef48",
+    "content/lectures/causal-inference/threshold/figures/fig-sim-1.svg": "3315fc4a8d3f155784358cc22f57f399dd3aedbc4047a66fc980fc58d9c74e74",
+    "content/lectures/causal-inference/threshold/index.md": "20ecb15c9c2697cee1e80027025216ae43530dff3b264e5562254dbe62c1b53d",
+    "content/lectures/causal-inference/threshold/index.qmd": "2bfbf35c8277f9736f79f0ed2febed1e084cff11da866566d7905175a789fcee",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

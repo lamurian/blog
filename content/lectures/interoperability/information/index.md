@@ -245,7 +245,7 @@ tiresome.
 
 The 3 is a **code**, a short mark that stands for a longer meaning,
 and the list of meanings is the
-[**code book**](/lectures/comm-epid/fieldwork/). Ours says that 3 is **typical
+[**code book**](/lectures/community-epidemiology/fieldwork/). Ours says that 3 is **typical
 angina**: chest pain from a heart that gets too little blood, in its textbook
 form. But our table is a copy, and the file it was copied from uses other marks.
 

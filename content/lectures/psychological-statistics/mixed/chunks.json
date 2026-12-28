@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "allfit": {
+      "code": "tries <- summary(allFit(first_try, verbose = FALSE))\nround(cbind(loglik = tries$llik,\n            corr = tries$sdcor[, \"therapist.armcounselling\"]), 3)",
+      "output": "                                 loglik corr\nbobyqa                        -7932.162    1\nNelder_Mead                   -7932.162    1\nnlminbwrap                    -7932.162    1\nnloptwrap.NLOPT_LN_NELDERMEAD -7932.162    1\nnloptwrap.NLOPT_LN_BOBYQA     -7932.162    1"
+    },
+    "ancova": {
+      "code": "wide <- reshape(subset(therapy, week %in% c(0, 12),\n                       c(patient, arm, week, phq)),\n                idvar = c(\"patient\", \"arm\"), timevar = \"week\",\n                direction = \"wide\")\nancova <- lm(phq.12 ~ phq.0 + arm, data = wide)\nround(c(gap = coef(ancova)[[3]], confint(ancova)[3, ]), 2)",
+      "output": "   gap  2.5 % 97.5 % \n -2.75  -3.61  -1.89 "
+    },
+    "armslope": {
+      "code": "first_try <- lmer(phq ~ week * arm + (1 + week | patient) +\n                    (1 + arm | therapist), data = therapy)\nfirst_try@optinfo$conv$lme4$messages\nVarCorr(first_try)",
+      "output": "[1] \"Model failed to converge with max|grad| = 0.00215563 (tol = 0.002, component 1)\"\n Groups    Name           Std.Dev. Corr  \n patient   (Intercept)    3.47628        \n           week           0.21195  -0.150\n therapist (Intercept)    0.79760        \n           armcounselling 0.27901  1.000 \n Residual                 1.92562        "
+    },
+    "blues": {
+      "code": "blues <- read.csv(\"../../data/beatblues.csv\") # real patients\nblues$treatment <- factor(blues$treatment,\n                          levels = c(\"usual\", \"program\"))\nmonths <- c(2, 3, 5, 8)\ncolSums(!is.na(blues[paste0(\"bdi_\", c(0, months))]))\nlong <- reshape(blues, direction = \"long\", idvar = \"patient\",\n  varying = paste0(\"bdi_\", months), v.names = \"bdi\",\n  timevar = \"month\", times = months)\nreal <- lmer(bdi ~ bdi_0 + drug + episode + month + treatment +\n               (1 + month | patient), data = long)\nplain <- update(real, . ~ . - drug - episode)\nrows <- sapply(list(with_drug_episode = real, without = plain),\n  function(m) {\n    est <- summary(m)$coefficients[\"treatmentprogram\", ]\n    ci <- confint(m, \"treatmentprogram\", method = \"Wald\")\n    c(gap = est[[1]], low = ci[1], high = ci[2], p = est[[5]])\n  })\nround(rows, 3)",
+      "output": "bdi_0 bdi_2 bdi_3 bdi_5 bdi_8 \n  100    97    73    58    52 \n     with_drug_episode without\ngap             -2.367  -3.261\nlow             -5.730  -6.459\nhigh             0.997  -0.063\np                0.171   0.048"
+    },
+    "complete": {
+      "code": "stayed <- subset(therapy,\n                 patient %in% names(last)[last == 12])\nfit_stayed <- update(fit, data = stayed)\nround(sapply(list(complete_only = fit_stayed, everybody = fit),\n  function(m) c(patients = ngrps(m)[[\"patient\"]],\n    start_calls = fixef(m)[[1]], extra_a_week = fixef(m)[[4]],\n    gap_12 = contest1D(m, week_12)$Estimate)), 2)",
+      "output": "             complete_only everybody\npatients            232.00    302.00\nstart_calls          11.40     11.81\nextra_a_week         -0.23     -0.24\ngap_12               -2.62     -2.87"
+    },
+    "delta": {
+      "code": "gone <- tapply(last < 12, arm_of, mean)\nworse_by <- c(0, 3, 6, 9, 12)\nshift <- worse_by * gone[[\"counselling\"]]\nround(data.frame(worse_by, gap = gap12$Estimate + shift,\n  low = gap12$lower + shift, high = gap12$upper + shift), 2)\ntip <- -gap12$upper / gone[[\"counselling\"]]\nround(tip, 1)",
+      "output": "  worse_by   gap   low  high\n1        0 -2.87 -3.83 -1.90\n2        3 -2.18 -3.15 -1.22\n3        6 -1.50 -2.46 -0.53\n4        9 -0.82 -1.78  0.15\n5       12 -0.13 -1.10  0.83\n[1] 8.3"
+    },
+    "errors": {
+      "code": "intercepts <- lmer(phq ~ week * arm + (1 | patient) +\n                     (1 | therapist), data = therapy)\nse <- function(m) summary(m)$coefficients[, \"Std. Error\"]\nround(cbind(naive = se(naive), intercepts = se(intercepts),\n            slopes = se(fit)), 3)\nround(cbind(naive = coef(naive), slopes = fixef(fit)), 3)",
+      "output": "                    naive intercepts slopes\n(Intercept)         0.187      0.389  0.384\nweek                0.028      0.014  0.023\narmcounselling      0.257      0.422  0.419\nweek:armcounselling 0.038      0.020  0.032\n                     naive slopes\n(Intercept)         11.830 11.813\nweek                -0.231 -0.195\narmcounselling       0.011  0.036\nweek:armcounselling -0.228 -0.242"
+    },
+    "fig-bend": {
+      "alt": "Two falling lines over 12 weeks, counselling below calls, with points around them. The counselling points drop faster than the line during the first six weeks and then level off, crossing below the line in the middle.",
+      "caption": "SIMULATED trial: counselled patients improve fast at first, then slowly. Average PHQ-9 score from the straight-line model (lines) and with a separate average for each week (points).",
+      "code": "free <- lmer(phq ~ factor(week) * arm + (1 + week | patient) +\n               (1 | therapist), data = therapy)\ngrid <- expand.grid(week = 0:12,\n                    arm = factor(levels(therapy$arm),\n                                 levels(therapy$arm)))\ngrid$line <- predict(fit, newdata = grid, re.form = NA)\ngrid$weekly <- predict(free, newdata = grid, re.form = NA)\nggplot(grid, aes(week, colour = arm)) +\n  geom_line(aes(y = line, linetype = arm)) +\n  geom_point(aes(y = weekly, shape = arm), size = 2.5) +\n  scale_colour_manual(values = colours, labels = says) +\n  scale_shape_discrete(labels = says) +\n  scale_linetype_discrete(labels = says) +\n  scale_x_continuous(breaks = seq(0, 12, 2)) +\n  labs(x = \"Week\", y = \"Mean PHQ-9 score\", colour = NULL,\n       linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-bend-1.svg",
+      "output": ""
+    },
+    "fig-patients": {
+      "alt": "Twelve small panels of weekly scores with a fitted line. The lines start at very different heights, from about 6 to about 20 points, and slope differently: most fall, some steeply, a few are flat or rise. Points scatter a couple of points around each line.",
+      "caption": "SIMULATED trial: weekly PHQ-9 scores of twelve patients drawn at random, each with a straight line through that patient’s own scores.",
+      "code": "library(ggplot2)\ncolours <- c(calls = \"#8a4b00\", counselling = \"#0f7981\")\nsays <- c(calls = \"Phone calls\", counselling = \"Counselling\")\nset.seed(7)\nsome <- sample(start$patient, 12)\ntwelve <- subset(scored, patient %in% some)\nggplot(twelve, aes(week, phq, colour = arm, shape = arm)) +\n  geom_point() +\n  geom_smooth(aes(linetype = arm), method = \"lm\",\n              formula = y ~ x, se = FALSE, linewidth = 0.7) +\n  facet_wrap(~patient, ncol = 3, labeller = as_labeller(\n    function(n) paste(\"Patient\", n))) +\n  scale_colour_manual(values = colours, labels = says) +\n  scale_shape_discrete(labels = says) +\n  scale_linetype_discrete(labels = says) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  scale_y_continuous(breaks = c(5, 15)) +\n  labs(x = \"Week\", y = \"PHQ-9 score\", colour = NULL,\n       shape = NULL, linetype = NULL)",
+      "figure": "figures/fig-patients-1.svg",
+      "output": ""
+    },
+    "fig-qq": {
+      "alt": "Three panels of points against a straight line. In each the points follow the line closely, with only the last few at the ends straying a little.",
+      "caption": "SIMULATED trial: points close to the line mean a shape close to a bell curve.",
+      "code": "parts_of <- c(\"Wobble\", \"Levels\", \"Slopes\")\nnormal <- rbind(\n  data.frame(part = parts_of[1], x = resid(fit)),\n  data.frame(part = parts_of[2], x = ranef(fit)$patient[, 1]),\n  data.frame(part = parts_of[3], x = ranef(fit)$patient[, 2]))\nnormal$part <- factor(normal$part, parts_of)\nggplot(normal, aes(sample = x)) +\n  stat_qq(size = 0.8) +\n  stat_qq_line() +\n  facet_wrap(~part, scales = \"free\") +\n  scale_x_continuous(breaks = c(-2, 0, 2)) +\n  labs(x = \"Where a bell curve puts it\", y = \"Value found\")",
+      "figure": "figures/fig-qq-1.svg",
+      "output": ""
+    },
+    "fig-shrink": {
+      "alt": "Six panels, each with three lines. In the top row each patient has only a few points, and the dashed line from those points alone shoots steeply up or down, leaving the range of the scale, while the solid line stays much closer to the dotted average. In the bottom row, with thirteen points each, dashed and solid lines almost coincide.",
+      "caption": "SIMULATED trial: with few scores, the model trusts the average more. Top row: left early, picked for their steep lines. Bottom row: drawn from those with all 13 scores.",
+      "code": "own <- t(sapply(split(scored, scored$patient),\n                function(d) coef(lm(phq ~ week, data = d))))\nn_scores <- table(scored$patient)\nfew <- names(n_scores)[n_scores <= 4]\nsteep <- few[order(-abs(own[few, \"week\"]))][1:3]\nset.seed(3)\nchosen <- c(steep, sample(names(n_scores)[n_scores == 13], 3))\nsix <- do.call(rbind, lapply(chosen, function(p) {\n  person <- start[start$patient == p,\n                  c(\"patient\", \"arm\", \"therapist\")]\n  d <- merge(person, data.frame(week = 0:12))\n  d$alone <- own[p, 1] + own[p, 2] * d$week\n  d$model <- predict(fit, newdata = d)\n  d$average <- predict(fit, newdata = d, re.form = NA)\n  d\n}))\nsix$panel <- factor(six$patient, levels = chosen,\n  labels = paste0(\"Patient \", chosen, \"\\n\", n_scores[chosen],\n                  \" scores\"))\nseen <- subset(scored, patient %in% chosen)\nseen$panel <- six$panel[match(seen$patient, six$patient)]\nkind <- c(\"Own scores only\", \"Mixed model\", \"Arm average\")\nggplot(six, aes(week)) +\n  geom_point(aes(y = phq), data = seen) +\n  geom_line(aes(y = alone, linetype = kind[1], colour = kind[1])) +\n  geom_line(aes(y = model, linetype = kind[2], colour = kind[2]),\n            linewidth = 0.8) +\n  geom_line(aes(y = average, linetype = kind[3],\n                colour = kind[3])) +\n  scale_linetype_manual(breaks = kind,\n    values = setNames(c(\"dashed\", \"solid\", \"dotted\"), kind)) +\n  scale_colour_manual(breaks = kind,\n    values = setNames(c(\"#8a4b00\", \"#0f7981\", \"#333333\"), kind)) +\n  coord_cartesian(ylim = c(0, 27)) +\n  facet_wrap(~panel) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Week\", y = \"PHQ-9 score\", linetype = NULL,\n       colour = NULL)",
+      "figure": "figures/fig-shrink-1.svg",
+      "output": ""
+    },
+    "fig-therapists": {
+      "alt": "Two panels of sixteen dots with horizontal intervals, one row per therapist. Nearly all intervals cross zero and overlap one another heavily; only one therapist, at the bottom of the level panel, stands clear of zero.",
+      "caption": "SIMULATED trial: therapists differ less surely than their order suggests. Each dot is how far one therapist is from the average, with a 95% interval. Left of zero means lower scores, or a larger fall under counselling.",
+      "code": "effects <- as.data.frame(ranef(by_therapist, condVar = TRUE))\neffects <- subset(effects, grpvar == \"therapist\")\nslope <- effects$term == \"counselled_week\"\ntimes <- ifelse(slope, 12, 1) # weekly slope to 12 weeks\neffects$value <- times * effects$condval\neffects$half <- 1.96 * times * effects$condsd\neffects$what <- ifelse(slope, \"Effect of counselling\",\n                       \"Level of their patients\")\neffects$what <- factor(effects$what, unique(effects$what))\norder_by <- effects$grp[!slope][order(effects$value[!slope])]\neffects$grp <- factor(effects$grp, levels = order_by)\nggplot(effects, aes(value, grp)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = value - half, xmax = value + half),\n                  size = 0.3) +\n  facet_wrap(~what) +\n  theme(panel.spacing = unit(2, \"lines\")) +\n  labs(x = \"PHQ-9 points from the average\", y = \"Therapist\")",
+      "figure": "figures/fig-therapists-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "library(lme4)\nlibrary(lmerTest)\nfit <- lmer(phq ~ week * arm + (1 + week | patient) +\n              (1 | therapist), data = therapy)\nsummary(fit, correlation = FALSE)",
+      "output": "Linear mixed model fit by REML. t-tests use Satterthwaite's method [\nlmerModLmerTest]\nFormula: phq ~ week * arm + (1 + week | patient) + (1 | therapist)\n   Data: therapy\n\nREML criterion at convergence: 15864.6\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-3.8778 -0.6140  0.0005  0.6355  4.1003 \n\nRandom effects:\n Groups    Name        Variance Std.Dev. Corr \n patient   (Intercept) 12.10777 3.4796        \n           week         0.04492 0.2119   -0.15\n therapist (Intercept)  0.88762 0.9421        \n Residual               3.70806 1.9256        \nNumber of obs: 3487, groups:  patient, 302; therapist, 16\n\nFixed effects:\n                     Estimate Std. Error        df t value Pr(>|t|)    \n(Intercept)          11.81280    0.38381  34.38522  30.778  < 2e-16 ***\nweek                 -0.19524    0.02307 260.86963  -8.463 1.90e-15 ***\narmcounselling        0.03590    0.41881 286.25791   0.086    0.932    \nweek:armcounselling  -0.24189    0.03176 259.98396  -7.616 4.87e-13 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+    },
+    "gap": {
+      "code": "week_12 <- c(0, 0, 1, 12) # 1 x gap at week 0, 12 x extra\ngap12 <- contest1D(fit, week_12, confint = TRUE)\nround(gap12[c(\"Estimate\", \"lower\", \"upper\")], 2)",
+      "output": "  Estimate lower upper\n1    -2.87 -3.83  -1.9"
+    },
+    "icc": {
+      "code": "at_0 <- subset(as.data.frame(VarCorr(fit)), is.na(var2) &\n                 (is.na(var1) | var1 == \"(Intercept)\"))\nshare <- setNames(at_0$vcov / sum(at_0$vcov), at_0$grp)\nround(share, 2)",
+      "output": "  patient therapist  Residual \n     0.72      0.05      0.22 "
+    },
+    "left": {
+      "code": "last <- tapply(scored$week, scored$patient, max)\narm_of <- start$arm[match(names(last), start$patient)]\ntable(arm_of, left = last < 12)",
+      "output": "             left\narm_of        FALSE TRUE\n  calls         110   34\n  counselling   122   36"
+    },
+    "naive": {
+      "code": "naive <- lm(phq ~ week * arm, data = therapy)\nround(summary(naive)$coefficients, 3)",
+      "output": "                    Estimate Std. Error t value Pr(>|t|)\n(Intercept)           11.830      0.187  63.350    0.000\nweek                  -0.231      0.028  -8.398    0.000\narmcounselling         0.011      0.257   0.043    0.966\nweek:armcounselling   -0.228      0.038  -6.028    0.000"
+    },
+    "open": {
+      "code": "therapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\ntherapy$arm <- factor(therapy$arm,\n                      levels = c(\"calls\", \"counselling\"))\nscored <- subset(therapy, !is.na(phq))\nstart <- subset(therapy, week == 0)\nc(rows = nrow(therapy), scores = nrow(scored),\n  patients = nrow(start),\n  therapists = length(unique(start$therapist)))\nrange(table(start$therapist, start$arm))",
+      "output": "      rows     scores   patients therapists \n      3926       3487        302         16 \n[1]  9 10"
+    },
+    "range": {
+      "code": "b <- coef(fit)$patient # average plus the patient's own shift\ncounselled <- start$arm[match(rownames(b), start$patient)] ==\n  \"counselling\"\nmodel <- b$week + b$`week:armcounselling` * counselled\nslopes <- rbind(alone = range(own[, \"week\"]),\n                mixed_model = range(model))\ncolnames(slopes) <- c(\"lowest\", \"highest\")\nround(slopes, 1)",
+      "output": "            lowest highest\nalone         -2.0     3.0\nmixed_model   -0.8     0.3"
+    },
+    "rank": {
+      "code": "end <- subset(scored, week == 12)\nraw <- tapply(end$phq, end$therapist, mean)\nlevel <- ranef(fit)$therapist[, 1]\nc(best_raw = which.min(raw)[[1]],\n  best_model = which.min(level)[[1]])\nround(c(raw = diff(range(raw)), model = diff(range(level))), 1)",
+      "output": "  best_raw best_model \n         8          3 \n  raw model \n  4.2   2.6 "
+    },
+    "ranova": {
+      "code": "ranova(fit)\nconfint(fit, \"sd_(Intercept)|therapist\", oldNames = FALSE,\n        quiet = TRUE)",
+      "output": "ANOVA-like table for random-effects: Single term deletions\n\nModel:\nphq ~ week + arm + (1 + week | patient) + (1 | therapist) + week:arm\n                             npar  logLik   AIC     LRT Df Pr(>Chisq)    \n<none>                          9 -7932.3 15883                          \nweek in (1 + week | patient)    7 -8034.6 16083 204.573  2  < 2.2e-16 ***\n(1 | therapist)                 8 -7935.7 15888   6.846  1   0.008885 ** \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n                             2.5 %   97.5 %\nsd_(Intercept)|therapist 0.3338483 1.585259"
+    },
+    "rightslope": {
+      "code": "therapy$counselled_week <- with(therapy,\n  week * (arm == \"counselling\"))\nby_therapist <- lmer(phq ~ week * arm + (1 + week | patient) +\n    (1 + counselled_week | therapist), data = therapy)\nVarCorr(by_therapist)\nround(rbind(\n  same_for_all = summary(fit)$coefficients[4, 1:3],\n  may_differ = summary(by_therapist)$coefficients[4, 1:3]), 3)\nanova(fit, by_therapist, refit = FALSE)",
+      "output": " Groups    Name            Std.Dev. Corr  \n patient   (Intercept)     3.479604       \n           week            0.203906 -0.144\n therapist (Intercept)     0.919205       \n           counselled_week 0.075941 0.089 \n Residual                  1.925933       \n             Estimate Std. Error      df\nsame_for_all   -0.242      0.032 259.984\nmay_differ     -0.241      0.036  40.290\nData: therapy\nModels:\nfit: phq ~ week * arm + (1 + week | patient) + (1 | therapist)\nby_therapist: phq ~ week * arm + (1 + week | patient) + (1 + counselled_week | therapist)\n             npar   AIC   BIC  logLik deviance  Chisq Df Pr(>Chisq)\nfit             9 15883 15938 -7932.3    15865                     \nby_therapist   11 15883 15951 -7930.6    15861 3.3227  2     0.1899"
+    },
+    "shape": {
+      "code": "anova(fit, free)\nweekly_gap <- with(grid, weekly[arm == \"counselling\"] -\n                     weekly[arm == \"calls\"])\nround(setNames(weekly_gap, 0:12)[c(\"0\", \"6\", \"12\")], 2)",
+      "output": "Data: therapy\nModels:\nfit: phq ~ week * arm + (1 + week | patient) + (1 | therapist)\nfree: phq ~ factor(week) * arm + (1 + week | patient) + (1 | therapist)\n     npar   AIC   BIC  logLik deviance  Chisq Df Pr(>Chisq)    \nfit     9 15871 15926 -7926.3    15853                         \nfree   31 15831 16022 -7884.4    15769 83.735 22  3.897e-09 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n    0     6    12 \n 0.38 -1.78 -2.61 "
+    },
+    "week0": {
+      "code": "at_start <- t.test(phq ~ arm, data = start, var.equal = TRUE)\nc(t_test = at_start$stderr,\n  naive = summary(naive)$coefficients[\"armcounselling\", 2])",
+      "output": "   t_test     naive \n0.4487599 0.2574611 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/mixed/figures/fig-bend-1.svg": "64d43aec873c053ee4b48c0341c164382ce0d4dc3854f9a266d72ddb00b3c42d",
+    "content/lectures/psychological-statistics/mixed/figures/fig-patients-1.svg": "2262a8ee0dc771a4a9d5d99cef2c99b3583e37ea261d3fecccd701058a8c448e",
+    "content/lectures/psychological-statistics/mixed/figures/fig-qq-1.svg": "bc573559d53ecd23537caebfe45d0ef1970759fc4e09b7cb32db3e7f6bb5fd88",
+    "content/lectures/psychological-statistics/mixed/figures/fig-shrink-1.svg": "3d2d4d653c3eaf6922a687d1ed4fab35e3600438edfe77615dd915ce58845615",
+    "content/lectures/psychological-statistics/mixed/figures/fig-therapists-1.svg": "c4e2f649df96b77cb12556df7771c2dfff2536c92bcc02053d7978e3b742baf0",
+    "content/lectures/psychological-statistics/mixed/index.md": "9b716108f6804e9ff8e4ed2c49f00cf54b01230396b2a367bb96488723a1f6c3",
+    "content/lectures/psychological-statistics/mixed/index.qmd": "a3524a03d107c0dfcd9850e6b1217c3ec072e220a87b489502ada813f68058c3",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

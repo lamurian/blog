@@ -1,0 +1,169 @@
+{
+  "chunks": {
+    "alike": {
+      "code": "same <- people\nsame$age <- 42\nsame$sbp <- 130                     # everybody alike\nalike <- sapply(1:40, function(seed) {\n  a <- dead(follow(0, d = same, seed = seed))\n  c(base = a, visits = a - dead(follow(mm, d = same, seed = seed)))\n})\nround(rowMeans(alike))",
+      "output": "  base visits \n  2851     41 "
+    },
+    "check": {
+      "code": "source(\"../files/policy.R\", chdir = TRUE) # the whole, as kept\nstopifnot(                  # our steps give the same\n  identical(drop, reach_of(\"visits\")$drop),\n  identical(now, follow(0, seed = 1)),\n  identical(with_visits, follow(drop, seed = 1)))",
+      "output": ""
+    },
+    "cohort": {
+      "code": "average <- function(drop = 0, age = 42) { # share dead by year 20\n  p <- chance(age + 0:19, exp(-per_mm * drop))\n  1 - prod(1 - p)\n}\nmm <- mean(plans$visits$drop)         # mm Hg, spread over all\nsalt_mm <- mean(plans$salt$drop)\ncohort <- n * c(base = average(),\n  visits = average() - average(mm),\n  salt = average() - average(salt_mm))\nround(cohort)",
+      "output": "  base visits   salt \n  2842     39     35 "
+    },
+    "everybody": {
+      "code": "live <- function(drop = 0, seed = 1) {\n  set.seed(seed)\n  luck <- matrix(runif(n * 20), n)\n  risk <- times * exp(-per_mm * drop)\n  died <- rep(NA_integer_, n)   # NA: alive after 20 years\n  for (t in 1:20) {\n    dies <- is.na(died) &\n      luck[, t] < chance(people$age + t - 1, risk)\n    died[dies] <- t\n  }\n  died\n}\nnow <- live()                   # carry on as now\nsum(!is.na(now))",
+      "output": "[1] 4785"
+    },
+    "exact": {
+      "code": "expect <- function(drop) {\n  risk <- times * exp(-per_mm * drop)\n  alive <- 1\n  years <- 0\n  for (t in 1:20) {\n    p <- chance(people$age + t - 1, risk)\n    years <- years + alive * (1 - p / 2)\n    alive <- alive * (1 - p)\n  }\n  list(dead = 1 - alive, years = years)\n}\nbefore <- expect(0)\nexact <- sapply(plans, function(r) {\n  after <- expect(r$drop)\n  gain <- after$years - before$years\n  c(deaths = sum(before$dead - after$dead),\n    poorest = 100 * sum(gain[people$wealth == 1]) / sum(gain))\n})\nround(exact)",
+      "output": "        tablets visits salt near\ndeaths        4     61   39   60\npoorest      14     24   20   15"
+    },
+    "fig-fifths": {
+      "alt": "Three panels of bars, poorest to richest fifth. Free tablets: 14, 12, 18, 26, 31 per cent. Visits: 25, 25, 20, 19, 11 per cent. Less salt: 22, 19, 17, 21, 20 per cent.",
+      "caption": "Share of the years gained by each fifth of households. The dashed line is an even share. All 40 runs, simulated.",
+      "code": "fifths <- c(\"Poorest\", \"Second\", \"Middle\", \"Fourth\", \"Richest\")\ntitle <- sprintf(\"%s: %s years a run\", three,\n                 sapply(years[names(three)], num))\nbars <- data.frame(\n  plan = factor(rep(title, each = 5), title),\n  fifth = factor(rep(fifths, 3), rev(fifths)),\n  share = 100 * as.vector(t(share[names(three), ])))\nggplot(bars, aes(share, fifth)) +\n  geom_col(width = 0.7) +\n  geom_vline(xintercept = 20, linetype = \"22\") +\n  geom_text(aes(x = 37, label = round(share)), hjust = 1) +\n  facet_wrap(~plan, ncol = 1) +\n  scale_x_continuous(limits = c(0, 37),\n                     breaks = c(0, 10, 20, 30)) +\n  labs(x = \"Of 100 years gained\", y = NULL)",
+      "figure": "figures/fig-fifths-1.svg",
+      "output": ""
+    },
+    "fig-lives": {
+      "alt": "Six people, two lines each: as now and with visits, over 20 years. Person A dies in year 5 as now and lives with visits. Person B dies in year 3 as now and in year 10 with visits. C and D die in the same year either way. E and F live either way.",
+      "caption": "Six visited people, simulated and picked to show what can happen, each followed twice. A cross is a death, a dot alive at year 20.",
+      "code": "library(ggplot2)\nsix <- c(1070, 4040, 89, 114, 6, 32)\n\nwho6 <- sprintf(\"%s: age %d,\\n%d mm Hg\", LETTERS[1:6],\n                people$age[six], people$sbp[six])\ntwo <- c(\"As now\", \"With visits\")\nlives <- data.frame(\n  who = rep(6:1, 2),\n  world = factor(rep(two, each = 6), two),\n  died = c(now[six], with_visits[six]))\nlives$end <- ifelse(is.na(lives$died), 20, lives$died)\nlives$mark <- ifelse(is.na(lives$died), \"alive\", \"dies\")\nlives$at <- lives$who + ifelse(lives$world == \"As now\", .17, -.17)\nggplot(lives, aes(y = at, colour = world)) +\n  geom_segment(aes(x = 0, xend = end, yend = at,\n                   linetype = world), linewidth = 1) +\n  geom_point(aes(x = end, shape = mark), size = 3, stroke = 1.3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\"), name = NULL) +\n  scale_linetype_manual(values = c(\"22\", \"solid\"), name = NULL) +\n  scale_shape_manual(values = c(alive = 16, dies = 4),\n                     guide = \"none\") +\n  scale_y_continuous(breaks = 6:1, labels = who6) +\n  labs(x = \"Years from today\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-lives-1.svg",
+      "output": ""
+    },
+    "fig-near": {
+      "alt": "Two panels of bars by fifth of wealth. Poorest villages first: 181, 177, 146, 136, 80 years, from poorest to richest fifth. Nearest villages first: 108, 139, 140, 173, 172 years.",
+      "caption": "Visits in two orders: about as many years, given to different people. Years per run, mean of 40, simulated.",
+      "code": "order_of <- c(\"Poorest villages first\", \"Nearest villages first\")\nboth <- data.frame(\n  order = factor(rep(order_of, each = 5), order_of),\n  fifth = factor(rep(fifths, 2), rev(fifths)),\n  years = c(by_fifth[\"visits\", ], by_fifth[\"near\", ]) / 40)\nggplot(both, aes(years, fifth, fill = order)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = round(years)), hjust = -0.25) +\n  facet_wrap(~order, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 215)) +\n  labs(x = \"Years of life gained\", y = NULL)",
+      "figure": "figures/fig-near-1.svg",
+      "output": ""
+    },
+    "fig-runs": {
+      "alt": "Dots for 40 runs. With the same numbers, tablets avoid 1 to 10 deaths, salt 29 to 54, visits 36 to 74. With new numbers all three spread from far below zero to far above, visits from -137 to 237.",
+      "caption": "Each dot is one of 40 runs, simulated. Above, both worlds draw the same numbers. Below, the policy world draws new ones, and the policy drowns in luck.",
+      "code": "three <- c(tablets = \"Free tablets\", visits = \"Visits\",\n           salt = \"Less salt\")\nluck_of <- c(\"Same numbers in both worlds\",\n             \"New numbers in the policy world\")\nd <- subset(runs, plan != \"near\")\ndots <- data.frame(\n  plan = factor(three[d$plan], rev(three)),\n  luck = factor(rep(luck_of, each = nrow(d)), luck_of),\n  deaths = c(d$deaths, d$fresh))\nggplot(dots, aes(deaths, plan)) +\n  geom_vline(xintercept = 0, colour = \"#484d54\") +\n  geom_point(alpha = 0.45, size = 2.2, position =\n    position_jitter(width = 0, height = 0.22, seed = 1)) +\n  facet_wrap(~luck, ncol = 1) +\n  labs(x = \"Deaths avoided in 20 years\", y = NULL)",
+      "figure": "figures/fig-runs-1.svg",
+      "output": ""
+    },
+    "inputs": {
+      "code": "low_high <- sapply(c(3.2, 7.1), function(mm) {\n  r <- reach_of(\"visits\", modifyList(settings, list(visit = mm)))\n  mean(sapply(1:40, function(seed)\n    v$base[seed] - dead(follow(r$drop, seed = seed))))\n})\nround(low_high)",
+      "output": "[1] 36 81"
+    },
+    "load": {
+      "code": "people <- read.csv(\"../../data/district.csv\")  # simulated adults\npeople$high <- with(people,        # high blood pressure\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\nrates <- read.csv(\"../../data/lifetable.csv\")  # real death rates\nrates <- subset(rates, sex == \"both\")\nn <- nrow(people)",
+      "output": ""
+    },
+    "one-life": {
+      "code": "who <- 1070                        # one of the simulated adults\nset.seed(1)\nluck <- matrix(runif(n * 20), n)   # a number a person a year\nnudge <- exp(-per_mm * 5.2)        # visits: 5.2 mm Hg lower\nage <- people$age[who] + 0:4\none <- data.frame(year = 1:5, age,\n  lot = 1000 * luck[who, 1:5],\n  now = 1000 * chance(age, times[who]),\n  visits = 1000 * chance(age, times[who] * nudge))\nround(one, 1)",
+      "output": "  year age   lot  now visits\n1    1  67 462.4 33.8   31.5\n2    2  68 457.8 33.8   31.5\n3    3  69 985.1 33.8   31.5\n4    4  70 920.9 52.7   49.1\n5    5  71  51.2 52.7   49.1"
+    },
+    "policy": {
+      "code": "villages <- read.csv(\"../../data/villages.csv\")\nwealth <- tapply(people$wealth, people$village, mean)\nline <- order(wealth)          # poorest village first\nset.seed(1301)\nreached <- people$high & runif(n) < 0.8    # 8 in 10\nbill <- cumsum(tabulate(people$village[reached], 96)[line]) * 14\nseen <- reached & people$village %in% line[bill <= 60000]\ndrop <- ifelse(seen, 5.2, 0)   # mm Hg lower\nc(visited = sum(seen), cost = 14 * sum(seen))\nwith_visits <- live(drop)      # the same numbers drawn\nc(sum(!is.na(now)), sum(!is.na(with_visits)))",
+      "output": "visited    cost \n   4211   58954 \n[1] 4785 4724"
+    },
+    "population": {
+      "code": "some <- c(2, 1070, 9144, 18352)   # four of the adults\npeople[some, c(\"age\", \"sbp\", \"wealth\", \"high\")]",
+      "output": "      age sbp wealth high\n2      51 165      4 TRUE\n1070   67 168      3 TRUE\n9144   55 142      1 TRUE\n18352  56 137      2 TRUE"
+    },
+    "risk": {
+      "code": "per_mm <- -log(0.87) / 10  # 13% fewer deaths, 10 mm Hg less\nband <- findInterval(people$age, seq(20, 80, 10)) # age group\ntimes <- exp(per_mm * (people$sbp - ave(people$sbp, band)))\ntimes <- times / ave(times, band)   # 1 on average in a group\nusual <- function(age) rates$m[findInterval(age, rates$age)]\nchance <- function(age, times) 1 - exp(-usual(age) * times)",
+      "output": ""
+    },
+    "runs": {
+      "code": "nearest <- modifyList(settings, list(first = \"nearest\"))\nplans <- list(tablets = reach_of(\"tablets\"),\n  visits = reach_of(\"visits\"), salt = reach_of(\"salt\"),\n  near = reach_of(\"visits\", nearest))\ndead <- function(died) sum(!is.na(died))\nruns <- do.call(rbind, lapply(1:40, function(seed) {\n  now <- follow(0, seed = seed)        # once for all plans\n  do.call(rbind, lapply(names(plans), function(k) {\n    new <- follow(plans[[k]]$drop, seed = seed)\n    other <- follow(plans[[k]]$drop, seed = seed + 1000)\n    gain <- years_lived(new) - years_lived(now)\n    data.frame(seed, plan = k, base = dead(now),\n      early = sum(now == 1, na.rm = TRUE),\n      deaths = dead(now) - dead(new),\n      fresh = dead(now) - dead(other),   # new numbers\n      years = sum(gain), t(tapply(gain, people$wealth, sum)))\n  }))\n}))\nstopifnot(runs$deaths[2] == try_option(\"visits\", seed = 1)$deaths)",
+      "output": ""
+    },
+    "summary": {
+      "code": "mean_of <- function(x) tapply(x, factor(runs$plan, names(plans)), mean)\ndeaths <- mean_of(runs$deaths)\nyears <- mean_of(runs$years)\nlow <- tapply(runs$deaths, runs$plan, min)\nhigh <- tapply(runs$deaths, runs$plan, max)\nv <- runs[runs$plan == \"visits\", ]\nround(cbind(deaths, years,\n            spread = tapply(runs$deaths, runs$plan, sd)[names(plans)]), 1)\nc(same = sd(v$deaths), new = sd(v$fresh))\nrange(v$fresh); sum(v$fresh < 0)",
+      "output": "        deaths years spread\ntablets    4.3  59.1    2.1\nvisits    58.7 719.9    8.9\nsalt      38.0 394.2    6.0\nnear      58.9 730.5    8.0\n     same       new \n 8.901743 82.654610 \n[1] -137  237\n[1] 9"
+    },
+    "who": {
+      "code": "q <- c(\"X1\", \"X2\", \"X3\", \"X4\", \"X5\")\nby_fifth <- rowsum(as.matrix(runs[q]), runs$plan)[names(plans), ]\nshare <- by_fifth / rowSums(by_fifth)\nround(100 * share)",
+      "output": "        X1 X2 X3 X4 X5\ntablets 14 12 18 26 31\nvisits  25 25 20 19 11\nsalt    22 19 17 21 20\nnear    15 19 19 24 23"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-systems/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-systems/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-systems/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-systems/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-systems/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-systems/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-systems/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "content/lectures/health-systems/microsimulation/figures/fig-fifths-1.svg": "2523a069001bca4d44b2feb0d3e9ee8c3881f64070bf529a000caf65c58fbf34",
+    "content/lectures/health-systems/microsimulation/figures/fig-lives-1.svg": "d4a2f2bebd290f04c49ecb28c3b90155c4f477a1c6159bb819499898029450f7",
+    "content/lectures/health-systems/microsimulation/figures/fig-near-1.svg": "3121d63ede950f631b1da28713b2a4a311e9e05577daf8dccb2f65fb89275414",
+    "content/lectures/health-systems/microsimulation/figures/fig-runs-1.svg": "ecf7069f88236bd1889e49e1ec5bae61e2b9b48a3580da8ebee35d54501e8744",
+    "content/lectures/health-systems/microsimulation/index.md": "f10abc9abcc65245e2a24d761d60df0ae4a2d972f999f96e6b8c0c06a7e0487d",
+    "content/lectures/health-systems/microsimulation/index.qmd": "099836c7205435ab4755e831980ff042a9e47f9f1ad2e88d7c2207d8fd3d8024",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

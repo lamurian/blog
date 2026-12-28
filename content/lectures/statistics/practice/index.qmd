@@ -156,7 +156,7 @@ people with high pressure die sooner than others like them?
 
 "Like them" means alike in age, sex, smoking, body mass index (weight for
 height), diabetes and family income. We chose these by
-[drawing what leads to what](/lectures/comm-epid/confounding/), not by p-values.
+[drawing what leads to what](/lectures/community-epidemiology/confounding/), not by p-values.
 
 ::: {.deeper title="Estimands, and what happens after the start"}
 ```{r}
@@ -246,7 +246,7 @@ borrow the habit.
 : Our plan, and where each line is explained.
 
 This plan was not written before the data: our main answer is
-[already printed](/lectures/comm-epid/confounding/) in another course. A plan
+[already printed](/lectures/community-epidemiology/confounding/) in another course. A plan
 made after a peek has to say so, which makes our analysis **exploratory**.
 
 ## Look at the data, not the answer
@@ -483,7 +483,7 @@ studied.[^ettehad]
 Some choices are changes of question in disguise. Holding equal the heart
 disease people already had would hold equal something high pressure may have
 caused, so it is not on our list. Weight and diabetes sit on the border, which
-depends on the [arrows you draw](/lectures/comm-epid/confounding/). A shorter
+depends on the [arrows you draw](/lectures/community-epidemiology/confounding/). A shorter
 list also shifts what "like them" means.
 
 ::: {.deeper title="A hundred roads, and why they are not a hundred witnesses"}
@@ -583,7 +583,7 @@ round(cor(t(pairs))["planned", ], 3)
 
 The road that calls 130/80 high moves less closely with the planned one
 (correlation `r num(cor(t(pairs))[1, 3], 1)`), and it answers something else.
-[Would It Happen Again?](/lectures/stats-in-psych/replication/) follows many roads
+[Would It Happen Again?](/lectures/psychological-statistics/replication/) follows many roads
 through one trial.
 :::
 
@@ -750,13 +750,13 @@ In the other courses:
 
 - Which test: [Biostatistics](/lectures/biostatistics/)
 - A questionnaire:
-  [Psychological Statistics](/lectures/stats-in-psych/)
+  [Psychological Statistics](/lectures/psychological-statistics/)
 - A machine that predicts:
   [Artificial Intelligence](/lectures/artificial-intelligence/)
-- A figure: [Data Visualization](/lectures/dataviz/)
-- Worth the money: [Health Economics](/lectures/health-econ/)
+- A figure: [Data Visualization](/lectures/data-visualization/)
+- Worth the money: [Health Economics](/lectures/health-economics/)
 - A district or an outbreak:
-  [Community Epidemiology](/lectures/comm-epid/)
+  [Community Epidemiology](/lectures/community-epidemiology/)
 
 The STRATOS initiative writes guidance for studies that
 watch people without assigning anything.[^stratos] All chapters are on the

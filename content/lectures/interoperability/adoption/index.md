@@ -486,7 +486,7 @@ This says where to look, and is no score sheet.
 If we go ahead, these are things to ask for.
 
 - **Measure first.** Time the waits before anything changes, though a
-  [before and after](/lectures/comm-epid/evaluation/) comparison has its traps.
+  [before and after](/lectures/community-epidemiology/evaluation/) comparison has its traps.
 - **Start small**, at one desk, and say when old and new stop running side by
   side.
 - **Train at the desk**, on the real screen, shortly before use.

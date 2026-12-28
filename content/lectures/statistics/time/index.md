@@ -29,9 +29,9 @@ This chapter is a short introduction to forecasting, and it leaves much out.
 
 Dengue is a viral illness that mosquitoes pass from person to person. Our file
 holds the cases reported in Indonesia each month from 2015 to 2024, the same
-file as in [Who, Where, When](/lectures/comm-epid/description/). We add its
+file as in [Who, Where, When](/lectures/community-epidemiology/description/). We add its
 provinces up, to one number a month.[^1] Such a sum can fall while some
-provinces rise, [as an average can](/lectures/dataviz/change/).
+provinces rise, [as an average can](/lectures/data-visualization/change/).
 
 A **reported** case is somebody who fell ill, sought care, was recognised and
 was written down. That is not every infection, and it is not a bed: the file
@@ -403,7 +403,7 @@ The same models can judge a change of policy. Add a column that is 0 before a
 rule and 1 after it (`xreg` in `arima`), and its coefficient estimates the step,
 with the season and the memory taken into account. Schaffer and colleagues give
 a worked guide.[^2] [Before and After the
-Rule](/lectures/comm-epid/evaluation/) shows what such a step can and cannot
+Rule](/lectures/community-epidemiology/evaluation/) shows what such a step can and cannot
 prove.
 
 {{% lectures/code %}}
@@ -970,7 +970,7 @@ value with an allowance for the season.[^6] So make every clever forecast race
 
 A forecast also says nothing about *why* dengue rises. A month far above the
 range is a question to take to the field, as in
-[The Monday Report](/lectures/comm-epid/surveillance/).
+[The Monday Report](/lectures/community-epidemiology/surveillance/).
 
 {{% lectures/takeaway %}}
 
@@ -986,7 +986,7 @@ We forecast one series from its own past. The course
 [all the provinces](/lectures/time-series/many/), with a level that
 [drifts unseen](/lectures/time-series/state-space/) and with
 [a law](/lectures/time-series/intervention/), as in
-[Before and After the Rule](/lectures/comm-epid/evaluation/). Free online:
+[Before and After the Rule](/lectures/community-epidemiology/evaluation/). Free online:
 Hyndman and Athanasopoulos,
 [*Forecasting: Principles and Practice*](https://otexts.com/fpp3/).
 

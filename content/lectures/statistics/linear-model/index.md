@@ -696,7 +696,7 @@ without, at the same age. Plausible values run from 11 to
 "At the same age" needs care. The model reads it off its two lines. Nobody was
 made younger, and nothing shows that disease *causes* the gap. Only what has a
 column is held equal. Medicines that slow the heart are not in our
-file. [The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows what can
+file. [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows what can
 hide behind a gap.
 
 "You drew them parallel," says the doctor. "Who told you they were?"
@@ -1301,7 +1301,7 @@ through the ranks never differed by more than
 Welch's test and exact tests lie outside. A yes or no, or a count, needs
 **generalized linear models**, a wider family with our line in it.[^4]
 [Predicting Yes or No](/lectures/biostatistics/glm/) has one. Repeated readings
-of one patient need [mixed models](/lectures/stats-in-psych/mixed/).
+of one patient need [mixed models](/lectures/psychological-statistics/mixed/).
 
 {{% lectures/code %}}
 

@@ -228,7 +228,7 @@ lies a share <span class="lc-nowrap">\(q\),</span> the same steps give
 
 The result assumes a normal \(X\) and a straight truth. With a hill, a cut can
 lose nearly everything.
-[True Numbers, False Picture](/lectures/dataviz/distortion/) watches a hunt for
+[True Numbers, False Picture](/lectures/data-visualization/distortion/) watches a hunt for
 a cut-off on real patients.
 
 {{% lectures/code %}}
@@ -862,7 +862,7 @@ Fit powers up to the sixth on people of 30 to 70 only, and it answers
 are 64 and 66. Any **extrapolation**, reading a
 curve past its data, rests on the assumed shape alone. A natural spline
 continues straight, which is calm and may still be wrong, as when
-[survival curves are stretched](/lectures/health-econ/survival/).
+[survival curves are stretched](/lectures/health-economics/survival/).
 *Fractional polynomials* are another family of bends, built from a few chosen
 powers such as the square root or the reciprocal. There is no agreed best way to
 choose the shape of a measurement's effect.[^5] Choosing shapes and

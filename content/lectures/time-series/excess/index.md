@@ -148,7 +148,7 @@ deaths**.
 
 The baseline describes a 2020 without the pandemic, which did not happen. As
 for the seat belts, we borrow that
-[counterfactual](/lectures/causal/question/) from the series' own past.
+[counterfactual](/lectures/causal-inference/question/) from the series' own past.
 
 <figure id="fig-weeks">
 <img src="figures/fig-weeks-1.svg" alt="Weekly deaths in the United States. Until early 2020 they swing with the seasons between about 48,000 and 68,000. In April 2020 they jump to 79,000, then rise to about 87,000 in the winter of 2020 to 2021, with further peaks in late 2021 and early 2022. From 2020 two baselines are drawn: a flat one that repeats the same year, and one that climbs a little each year. By 2023 the counts lie close to the climbing one." loading="lazy">
@@ -936,7 +936,7 @@ and will grow. Here are the last six
 weeks of ours: 55,306, 54,466, 52,892, 50,814, 47,232, 37,874. We dropped everything
 after June 2023. Where the newest weeks are the point, the alternative is to
 estimate what is still to come, the **nowcasting** of
-[The Monday Report](/lectures/comm-epid/surveillance/). Our counts are by week
+[The Monday Report](/lectures/community-epidemiology/surveillance/). Our counts are by week
 of death, so late paperwork does not move a death to another week.
 
 Week 53 of 2020 ran from 27 December to 2 January and had

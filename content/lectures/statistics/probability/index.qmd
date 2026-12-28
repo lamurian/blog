@@ -483,7 +483,7 @@ outbreaks puts the average, from first symptoms to first symptoms, near 12
 days.[^3] So a child who catches it from a brother or sister usually falls ill
 more than a week later, which fits the second hump. The first fits children who
 caught it at about the same time from somebody else. Who gave it to whom is a
-[story of its own](/lectures/comm-epid/transmission/).
+[story of its own](/lectures/community-epidemiology/transmission/).
 
 Independence belongs to two *events*, not to two children. Could the gap
 between `r pct(fam14)` and `r pct(oth14)` be luck? That can be checked without
@@ -690,7 +690,7 @@ average scatters a tenth as much as one of them. Four times the people, half the
 scatter, as
 [Two Honest Teams](/lectures/statistics/variation/) found by sending many teams.
 The same arithmetic lets
-[a large insurance pool](/lectures/health-econ/insurance/#a-group-can-carry-what-one-person-cannot)
+[a large insurance pool](/lectures/health-economics/insurance/#a-group-can-carry-what-one-person-cannot)
 sleep at night, as long as bad luck does not strike everybody at once. An
 epidemic does.
 
@@ -715,7 +715,7 @@ plays no part. The doctor wants the chance that family plays no part, *given* a
 shared day. These are different numbers. Getting from one to the
 other takes [Bayes' theorem](/lectures/artificial-intelligence/mathematics/#believing-means-updating)
 and a view of how likely a family link was before we looked. A
-[screening alarm](/lectures/comm-epid/screening/) sets the same trap.
+[screening alarm](/lectures/community-epidemiology/screening/) sets the same trap.
 
 The doctor closes the register and looks once more at @fig-shuffle. "That is not
 one chance," the doctor says. "That is all of them, side by side. Can you do that

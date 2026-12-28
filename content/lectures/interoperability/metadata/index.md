@@ -588,7 +588,7 @@ On Monday you can do, or ask for, five things.[^7]
 - Keep the first file untouched, and write down how later ones were made.
 
 Sharing data with a published paper is in
-[Show Your Work](/lectures/dataviz/reporting/), and the history of a single
+[Show Your Work](/lectures/data-visualization/reporting/), and the history of a single
 value in [Good Enough for What?](/lectures/interoperability/quality/)
 
 Nobody can now say which file last year's report used. Next year somebody will.

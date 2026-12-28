@@ -119,7 +119,7 @@ deaths**.
 
 The baseline describes a 2020 without the pandemic, which did not happen. As
 for the seat belts, we borrow that
-[counterfactual](/lectures/causal/question/) from the series' own past.
+[counterfactual](/lectures/causal-inference/question/) from the series' own past.
 
 ```{r}
 #| label: fig-weeks
@@ -796,7 +796,7 @@ and will grow. Here are the last six
 weeks of ours: `r paste(num(late$all), collapse = ", ")`. We dropped everything
 after June 2023. Where the newest weeks are the point, the alternative is to
 estimate what is still to come, the **nowcasting** of
-[The Monday Report](/lectures/comm-epid/surveillance/). Our counts are by week
+[The Monday Report](/lectures/community-epidemiology/surveillance/). Our counts are by week
 of death, so late paperwork does not move a death to another week.
 
 Week 53 of 2020 ran from 27 December to 2 January and had

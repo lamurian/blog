@@ -1,0 +1,827 @@
+---
+title: "Worth It, but Can We Pay?"
+description: >-
+  The programme may be good value, and the director still has to find the money by
+  January. We count who could join, follow them year by year, ask which savings are
+  real, and see how something worth its price can be too big to buy.
+date: 2024-09-28
+weight: 130
+tags: ["health-economics", "r"]
+math: true
+aliases:
+  - /lectures/health-econ/budget/
+  - /lectures/health-econ/budget/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+n0 <- function(x) formatC(x, format = "f", digits = 0, big.mark = ",")
+```
+
+[How Wrong Could We Be?](/lectures/health-economics/uncertainty/) ended on a careful yes:
+probably worth it. The director, who holds the budget, lets that sink in, and
+says: "Good value. And next January?"
+
+The doctor, who wants the programme for everybody, looks at you.
+
+## What we bring to the meeting
+
+```{r}
+#| chunk: known
+source("../../data/model.R", chdir = TRUE)
+one <- compare()
+round(one, 3)
+ratio <- one[["cost"]] / one[["qaly"]]    # US$ per QALY
+round(ratio)
+```
+
+```{r}
+#| include: false
+spending <- read.csv("../../data/spending.csv")
+idn <- subset(spending, code == "IDN" & year == 2022)
+```
+
+[Our model](/lectures/health-economics/model/) follows heart patients from age 55 for life,
+with three years of the exercise programme and without it. For each patient the
+programme adds US$ `r n0(one[["cost"]])` (of 2022) and `r round(one[["qaly"]], 3)`
+**quality-adjusted life years**, or QALYs, each one a year in full health. Both figures
+are **discounted**, so what comes later counts a little less. Together they give US$
+`r n0(ratio)` per QALY.
+
+A **threshold** is the most we are prepared to pay for a QALY. Our figure is below a
+threshold of one Indonesian GDP a head, the economy's yearly output for each person:
+US$ `r n0(idn$gdp_usd)` in 2022. It is near the top of another range, US$
+`r n0(0.14 * idn$gdp_usd)` to `r n0(0.51 * idn$gdp_usd)`, an estimate of what a health
+system gives up per QALY when it pays for something new.
+[Is It Worth It?](/lectures/health-economics/comparison/) explains both.
+
+Remember what is underneath: much of the model's input comes from a **simulated**
+trial of 302 patients, in which only age, sex and diagnosis are real. It lets us
+practise the method and does not show that exercise works.
+
+## A sum that looks right
+
+```{r}
+#| chunk: naive
+1000 * one[["cost"]]
+```
+
+We have money per patient. Suppose 1,000 patients a year could have the programme.
+Multiply, and you get about US$
+`r n0(round(1000 * one[["cost"]], -3))`.
+
+That is not next January's bill. The US$ `r n0(one[["cost"]])` is spread over a whole
+life and shrunk by discounting, and not everybody joins at once.
+
+## Two questions, two sums
+
+A huge sack of rice can be the cheapest per kilo and still more than you can pay
+today. Cost-effectiveness is the price per kilo. The director asks what you pay at the
+till.
+
+That second sum is a **budget impact analysis**. It works out, year by year, what
+adopting something does to the spending of one particular payer.
+
+| | Cost-effectiveness | Budget impact |
+|:--|:--|:--|
+| Question | Is it good value? | Can we pay for it? |
+| Who is counted | a typical patient | all who take it up |
+| How long | the whole life | often 1 to 5 years |
+| Later money | discounted | not discounted |
+| Health | counted | not counted |
+| Result | cost per QALY | money per year |
+
+It counts only what the **payer** of the care spends, not lost paid work, and it does
+not replace the first sum.
+
+::: {.deeper title="What goes into a budget impact analysis"}
+A task force of ISPOR, the society for health economics and outcomes research, lists
+the ingredients:[^sullivan]
+
+- who is eligible;
+- what care they get now, and what they would get with the new thing;
+- how many take it up;
+- what it all costs;
+- what changes in the other costs of the condition.
+
+It advises a simple cost calculator where that will do, or a model that can follow
+patients who come and go. Alternative scenarios should be chosen from the point of view
+of whoever decides.
+
+**Why no discounting?** The budget holder must find the whole amount in the year it
+falls due. A bill in year four is not smaller for being later, and a health budget can
+seldom be invested in the meantime.[^bilinski] We keep prices of 2022, though a real
+budget would add price rises.
+
+In real work, counting who is eligible deserves the most effort.
+
+**What researchers ask for.** Bilinski and colleagues ask analysts to report budget
+impact beside cost-effectiveness, to set it against the current budget, and to say what
+might be cut to make room. In a registry of cost-effectiveness studies from low- and
+middle-income countries, they found a formal budget impact analysis in 12 of 384
+articles.
+:::
+
+## From people to patients
+
+```{r}
+#| chunk: funnel
+funnel <- data.frame(
+  step = c("live in the district",
+           "newly found to have heart disease",
+           "reached by a clinic with the programme",
+           "able to exercise: eligible"),
+  share = c(1, 0.008, 0.5, 0.5))            # all invented
+funnel$people_a_year <- as.integer(500000 * cumprod(funnel$share))
+funnel
+```
+
+How many patients are there? Pour an invented district through three invented
+sieves.
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Live in the district", "Newly found to have heart disease",
+      "... and reached by a clinic that offers it",
+      "... and able to exercise: eligible"),
+    c("", sprintf("%g%%", 100 * funnel$share[-1])),
+    n0(funnel$people_a_year)),
+  col.names = c("Step", "Share passing", "People"),
+  align = "lrr",
+  caption = "An invented district, in one year.")
+```
+
+**Every number here is invented**, and says nothing about how common heart disease is.
+Those left at the end are **eligible**: they may be offered the programme,
+`r n0(funnel$people_a_year[4])` new ones a year. People already
+living with heart disease form a waiting list, for later.
+
+## The classes pile up
+
+```{r}
+#| chunk: cohorts
+uptake <- c(0.2, 0.4, 0.6, 0.8, 0.8)        # invented
+joiners <- funnel$people_a_year[4] * uptake
+years <- 1:5
+since <- outer(years, years,                # year on programme
+               function(cohort, year) year - cohort + 1)
+places <- ifelse(since >= 1 & since <= 3, joiners, 0)
+dimnames(places) <- list(joined = years, year = years)
+places
+colSums(places)
+```
+
+**Uptake** is the share of the eligible who join. We invent a slow
+start: 20% in year one, then 40%, 60%, 80% and 80%.
+
+Those who join stay for three years, like classes in a school that takes one a year:
+by year three it holds three. Each year's class of patients is a **cohort**.
+
+```{r}
+#| label: fig-places
+#| fig-cap: "Places needed, one shade for each year's newcomers, before anybody dies. District and uptake are invented."
+#| fig-alt: "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the classes still on the programme, at most three of them."
+library(ggplot2)
+classes <- data.frame(year = rep(years, each = 5),
+                      joined = factor(rep(years, 5)),
+                      n = as.vector(places))
+classes <- subset(classes, n > 0)
+classes$ink <- ifelse(classes$joined %in% 1:2, "white", "#161c26")
+tall <- data.frame(year = years, n = colSums(places))
+ggplot(classes, aes(year, n, fill = joined)) +
+  geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +
+  geom_text(aes(label = n, colour = ink, group = joined),
+            position = position_stack(vjust = 0.5, reverse = TRUE)) +
+  geom_text(data = tall, aes(year, n, label = format(n, big.mark = ",",
+            trim = TRUE)), inherit.aes = FALSE, vjust = -0.5,
+            fontface = "bold") +
+  scale_fill_manual(values = c("#0a4b50", "#0f7981", "#5fb0b5",
+                               "#9fd0d3", "#d3ebec")) +
+  scale_colour_identity() +
+  expand_limits(y = 2450) +
+  labs(x = "Budget year", y = "Places on the programme",
+       fill = "Joined in year")
+```
+
+```{r}
+#| chunk: per-patient
+with_it <- run_model(programme = TRUE)
+without <- run_model()
+net <- with_it$yearly_cost - without$yearly_cost
+alive <- 1 - with_it$trace[, "dead"]
+mid <- (head(alive, -1) + tail(alive, -1)) / 2    # mid-year
+on <- mid * (seq_along(mid) <= 3)                 # on programme
+spent <- base$c_programme * on
+saved <- net - spent
+first <- rbind(spent, saved, net)[, 1:6]
+colnames(first) <- paste0("y", 1:6)               # since joining
+round(first)
+```
+
+Now the money, not discounted this time. In the model, where every newcomer is 55,
+each patient adds about US$ `r n0(round(net[2], -1))` a year while on the programme:
+what we **spend**, less what we **save** on other care. Then the spending stops, and
+for some years fewer heart attacks leave a small saving.
+
+::: {.walkthrough title="What does the programme add in year two?"}
+1. Last year's `r n0(joiners[1])` are in their second year, at US$ `r n0(net[2])` each.
+
+   `r n0(joiners[1])` × `r n0(net[2])` = `r n0(joiners[1] * round(net[2]))`
+
+2. This year's `r n0(joiners[2])` are in their first, at US$ `r n0(net[1])` each.
+
+   `r n0(joiners[2])` × `r n0(net[1])` = `r n0(joiners[2] * round(net[1]))`
+
+3. Add the two cohorts.
+
+   `r n0(joiners[1] * round(net[2]))` + `r n0(joiners[2] * round(net[1]))` =
+   `r n0(joiners[1] * round(net[2]) + joiners[2] * round(net[1]))`
+
+::: {.result}
+In year two the programme adds about US$
+`r n0(round(sum(joiners[1:2] * net[2:1]), -3))` to the district's spending.
+:::
+
+::: {.formula}
+With \(n_k\) patients joining in year \(k\), and \(d_s\) the net cost of one patient
+in the \(s\)th year after joining, budget year \(y\) costs
+
+$$B_y = \sum_{k=1}^{y} n_k \, d_{\,y-k+1}$$
+:::
+:::
+
+## The bill grows
+
+```{r}
+#| chunk: budget
+by_year <- function(per_patient, joiners) {
+  sapply(seq_along(joiners),
+         function(y) sum(joiners[1:y] * per_patient[y:1]))
+}
+budget <- rbind(spent = by_year(spent, joiners),
+                saved = by_year(saved, joiners),
+                net = by_year(net, joiners))
+colnames(budget) <- paste("year", years)
+round(budget / 1000)                        # thousand US$
+```
+
+Now all five years: the director's bill.
+
+```{r}
+#| label: fig-budget
+#| fig-cap: "Spending above zero, savings below, the net as a dot. Thousand US$ (2022), not discounted. Invented district and uptake, simulated trial."
+#| fig-alt: "Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand."
+#| fig-height: 4
+library(ggplot2)
+parts <- data.frame(
+  year = rep(years, 2),
+  part = rep(c("spent on programme", "saved elsewhere"),
+             each = 5),
+  amount = c(budget["spent", ], budget["saved", ]) / 1000)
+total <- data.frame(year = years, net = budget["net", ] / 1000,
+                    top = budget["spent", ] / 1000)
+ggplot(parts, aes(year, amount)) +
+  geom_col(aes(fill = part), width = 0.7) +
+  geom_hline(yintercept = 0) +
+  geom_point(data = total, aes(y = net), colour = "#161c26",
+             size = 3) +
+  geom_text(data = total, nudge_y = 40,
+            aes(y = top, label = paste("net", round(net)))) +
+  scale_fill_manual(values = c("#8a4b00", "#0f7981")) +
+  labs(x = "Budget year", y = "Thousand US$ (2022)", fill = NULL)
+```
+
+```{r}
+#| chunk: later
+later <- c(joiners, rep(800, 10))           # 800 go on joining
+round(by_year(net, later)[c(5, 6, 10, 15)] / 1000)
+```
+
+The programme adds US$ `r n0(round(budget["net", 1], -3))` in year one and US$
+`r n0(round(budget["net", 5], -3))` in year five, US$
+`r n0(round(sum(budget["net", ]), -3))` over the five: spending of US$
+`r n0(round(sum(budget["spent", ]), -3))` less savings of US$
+`r n0(round(-sum(budget["saved", ]), -3))`. The quick sum was far too high
+for year one and less than half of the five-year bill. Approve the small first year, and you have approved
+the fifth.
+
+Nor does the bill go away. If 800 keep joining each year, then from year five to year
+fifteen it stays between about US$
+`r n0(round(min(by_year(net, later)[5:15]), -4))` and
+`r n0(round(max(by_year(net, later)[5:15]), -4))` a year.
+
+## Is that a lot?
+
+```{r}
+#| chunk: share
+usual <- by_year(without$yearly_cost, joiners)
+round(usual / 1000)
+round(100 * budget["net", ] / usual)        # extra, in percent
+```
+
+Set US$ `r n0(round(budget["net", 5], -3))` beside what we would spend on the same
+patients anyway.
+
+```{r}
+#| include: false
+on_top <- round(100 * budget["net", 5] / usual[5])
+```
+
+::: {.keynumber value="`r on_top`%"}
+is what the programme adds, in year five, on top of the cost of looking after those
+who have joined.
+:::
+
+Against all health spending it is small. In 2022 Indonesia spent US$
+`r n0(idn$health_usd)` a head, all payers together. For 500,000 people that is US$
+`r round(500000 * idn$health_usd / 1e6, 1)` million, and year five takes
+`r round(100 * budget["net", 5] / (500000 * idn$health_usd), 1)`% of that. But the
+director holds only part of that money, all of it promised.
+
+And what does it buy? On the model's assumptions, the `r n0(sum(joiners))` who join
+gain about `r n0(sum(joiners) * one[["qaly"]])` QALYs over their lives, at a lifetime
+extra cost of about US$ `r n0(round(sum(joiners) * one[["cost"]], -4))`. Both are
+discounted, unlike the bill.
+
+## A freed bed is not a refund
+
+```{r}
+#| chunk: trial
+trial <- read.csv("../../data/trial.csv", na.strings = "",
+  colClasses = c(eq_0 = "character", eq_6 = "character",
+                 eq_12 = "character")) # simulated
+values <- read.csv("../../data/eq5d.csv")
+utility <- function(answers) {
+  loss <- sapply(1:5, function(d) {
+    level <- as.integer(substr(answers, d, d))
+    values$loss[5 * (d - 1) + level]
+  })
+  1 - rowSums(loss)
+}
+trial$u_0 <- utility(trial$eq_0)
+trial$u_6 <- utility(trial$eq_6)
+trial$u_12 <- utility(trial$eq_12)
+# from death on, the utility is 0
+trial$u_6[trial$died == 1 & trial$death_month < 6] <- 0
+trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
+trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
+trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
+```
+
+```{r}
+#| chunk: arms
+per_arm <- aggregate(cbind(sessions, visits, nights) ~ arm,
+                     data = trial, FUN = mean)
+per_arm
+unit <- c(sessions = 4, visits = 15, nights = 60)   # invented
+extra <- unit * unlist(per_arm[1, -1] - per_arm[2, -1])
+round(extra)
+round(sum(extra), 1)
+```
+
+Are the savings real money? Some are fewer heart attacks. Others hide inside the US$
+`r n0(base$c_programme)` for a year of the programme: in the simulated trial, fewer
+clinic visits and hospital nights pay back a little of the US$
+`r n0(extra[["sessions"]])` that the sessions cost, at invented prices.
+
+```{r}
+#| chunk: nights
+test <- t.test(nights ~ factor(arm, c("usual", "programme")),
+               data = trial)
+round(test$estimate, 2)
+round(test$conf.int, 2)   # nights saved per patient: 95% CI
+```
+
+```{r}
+#| include: false
+fewer <- test$estimate[[1]] - test$estimate[[2]]
+freed <- sum(places[, 5]) * fewer
+```
+
+The programme group had `r round(fewer, 2)` fewer nights in hospital a patient.
+Plausible values run from `r round(-test$conf.int[1], 2)` more nights to
+`r round(test$conf.int[2], 2)` fewer (a 95% confidence interval, which takes each
+patient's nights to be independent of the others'). We cannot tell whether nights are
+saved. That is not the same as knowing that none are.
+
+::: {.deeper title="Inside the US$ 252, and how sure we are of the nights"}
+```{r}
+#| echo: false
+use <- as.matrix(per_arm[, -1])
+knitr::kable(
+  data.frame(
+    c("Sessions", "Clinic visits", "Nights in hospital",
+      "Together"),
+    c(sprintf("%.1f", use[1, 1]), sprintf("%.2f", use[1, 2:3]), ""),
+    c(sprintf("%.0f", use[2, 1]), sprintf("%.2f", use[2, 2:3]), ""),
+    c(sprintf("%.0f", extra), sprintf("%.1f", sum(extra)))),
+  col.names = c("Per patient", "Programme", "Usual care",
+                "Extra (US$)"),
+  align = "lrrr",
+  caption = paste(
+    "Average use in the first year, patients with known costs, simulated",
+    "trial. Invented prices: US$ 4 a session, 15 a visit, 60 a night."))
+```
+
+```{r}
+#| chunk: nights-check
+known <- lapply(split(trial$nights, trial$arm), na.omit)
+sapply(known, function(x) {
+  c(known = length(x), none = sum(x == 0), most = max(x))
+})
+set.seed(1)
+again <- replicate(10000,
+  mean(sample(known$usual, replace = TRUE)) -
+    mean(sample(known$programme, replace = TRUE)))
+round(quantile(again, c(0.025, 0.975)), 2)
+```
+
+The model takes US$ `r n0(base$c_programme)` as the extra cost of a programme year.
+
+Nights are known for `r length(known$usual)` patients in usual care and
+`r length(known$programme)` on the programme. Most spent none:
+`r round(100 * mean(unlist(known) == 0))`%. One spent `r max(unlist(known))`. That is
+far from a bell curve.
+
+The interval in the text is Welch's, which lets the two groups differ in spread and
+leans on their averages behaving like a bell curve. As a check we redraw each group
+from its own patients, 10,000 times, and take the difference each time. This is a
+[**bootstrap**](/lectures/statistics/bootstrap/). The middle 95% of the differences runs from
+`r round(quantile(again, 0.025), 2)` to `r round(quantile(again, 0.975), 2)`, close to
+Welch's `r round(test$conf.int[1], 2)` to `r round(test$conf.int[2], 2)`. Both count
+nights saved, so a minus sign means more nights.
+
+Neither can mend missing answers. For `r sum(is.na(trial$nights))` of the
+`r nrow(trial)` patients the nights are unknown:
+`r sum(is.na(trial$nights[trial$arm == "usual"]))` in usual care and
+`r sum(is.na(trial$nights[trial$arm == "programme"]))` on the programme. [The Trial with a Price Tag](/lectures/health-economics/trial/) deals with that.
+:::
+
+Even if the estimate is right, and holds each programme year, year five frees about
+`r n0(round(freed, -1))` nights: `r round(freed / 365, 1)` beds kept full all year,
+spread over many wards. No money comes back for that. The next patient lies down in the bed, and the nurses are paid as before. That
+is worth having, since somebody else gets care, but it is **capacity**, not **cash**. Cash appears when you stop buying something, such as a
+ward or a shift. A careful director asks for the bill with no saving at all.
+
+## Change the guesses
+
+```{r}
+#| chunk: function
+impact <- function(price = 252, uptake = c(.2, .4, .6, .8, .8),
+                   eligible = 1000, waiting = 0) {
+  p <- base
+  p$c_programme <- price       # extra cost of a programme year
+  d <- run_model(p, programme = TRUE)$yearly_cost -
+    run_model(p)$yearly_cost
+  joiners <- eligible * uptake
+  joiners[1] <- joiners[1] + waiting
+  by_year(d, joiners)
+}
+```
+
+```{r}
+#| chunk: scenarios
+scenarios <- list(
+  "as above" = impact(),
+  "price a quarter lower" = impact(price = 189),
+  "price half" = impact(price = 126),
+  "price a quarter higher" = impact(price = 315),
+  "slower uptake" = impact(uptake = c(.1, .2, .3, .4, .5)),
+  "faster uptake" = impact(uptake = c(.4, .6, .8, .8, .8)),
+  "500 eligible a year" = impact(eligible = 500),
+  "2,000 eligible a year" = impact(eligible = 2000),
+  "plus 1,000 waiting" = impact(waiting = 1000),
+  "no saving in cash" =
+    by_year(extra[["sessions"]] * on, joiners))
+result <- t(sapply(scenarios, function(x)
+  c(year_1 = x[1], year_5 = x[5], five_years = sum(x))))
+round(result / 1000)                        # thousand US$
+```
+
+```{r}
+#| include: false
+cheaper <- sapply(c(189, 126), function(price) {
+  p <- base
+  p$c_programme <- price
+  x <- compare(p)
+  x[["cost"]] / x[["qaly"]]
+})
+```
+
+Price, uptake and numbers are guesses, so we change one at a time. "Price"
+means the US$ `r n0(base$c_programme)` a programme year adds. "No saving in cash" pays
+every session, US$ `r n0(extra[["sessions"]])` a year, in full.
+
+```{r}
+#| label: fig-scenarios
+#| fig-cap: "Five-year bill, one guess changed at a time (dashed: as planned). Million US$ (2022), not discounted. Guesses invented, trial simulated."
+#| fig-alt: "Dot plot of five-year cost. It runs from 0.57 million at half price to 2.61 million with 2,000 eligible a year. The plan as it stands is at 1.31 million. Counting no savings in cash raises it to 1.63 million."
+#| fig-height: 4.2
+five <- data.frame(scenario = rownames(result),
+                   cost = result[, "five_years"] / 1e6)
+five$scenario[five$scenario == "as above"] <- "as planned"
+ggplot(five, aes(cost, reorder(scenario, cost))) +
+  geom_vline(xintercept = five$cost[1], linetype = "dashed") +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf("%.2f", cost),
+                hjust = ifelse(cost < five$cost[1], 1.3, -0.3))) +
+  expand_limits(x = c(0, 2.9)) +
+  labs(x = "Million US$ over five years", y = NULL)
+```
+
+```{r}
+#| chunk: value
+sapply(c(full = 252, quarter_less = 189, half = 126),
+  function(price) {
+    p <- base
+    p$c_programme <- price
+    x <- compare(p)
+    round(x[["cost"]] / x[["qaly"]])        # US$ per QALY
+  })
+```
+
+In @fig-scenarios, twice the eligible patients means twice the bill. A lower price cuts
+it more than in proportion, because the savings stay the same. With no saving in cash,
+five years cost US$
+`r n0(round(result["no saving in cash", "five_years"], -3))`. A waiting list of 1,000,
+all joining at once, lifts year one to US$
+`r n0(round(result["plus 1,000 waiting", "year_1"], -3))`.
+
+For value, a price a quarter lower brings the cost per QALY down to US$
+`r n0(cheaper[1])`, and half price to US$ `r n0(cheaper[2])`. Uptake and patient numbers
+leave it exactly where it was, at least in a model that treats patient 2,000 as cheaply
+and as well as patient one.
+
+## Good value, and still too big
+
+"If each patient is good value," says the doctor, "then more patients are more good
+value. What is the problem?"
+
+The problem is where the money comes from. A fixed budget pays for something new by
+stopping something old. At home you first cancel what you would miss least, and so does
+a budget. Those least missed services are at its **margin**, and a threshold
+describes what is lost there. A small programme pushes
+out only those. A big one reaches further in, to better things.
+
+Here are four services the director pays for now, all **invented**, each costing
+less per QALY than one GDP a head. A high cost per QALY means little health for the
+money, so such a service goes first.
+
+```{r}
+#| chunk: ladder
+services <- data.frame(                     # all invented
+  service = c("A", "B", "C", "D"),
+  budget = c(100, 200, 400, 1500) * 1000,
+  per_qaly = c(4500, 3000, 1800, 900))
+given_up <- function(money) {
+  before <- c(0, head(cumsum(services$budget), -1))
+  taken <- pmin(services$budget, pmax(0, money - before))
+  sum(taken / services$per_qaly)            # QALYs lost
+}
+```
+
+```{r}
+#| chunk: swap
+patients <- c(small = 100, all = sum(joiners))
+money <- patients * one[["cost"]]
+round(rbind(money,
+            gained = patients * one[["qaly"]],
+            given_up = sapply(money, given_up)))
+```
+
+```{r}
+#| label: fig-margin
+#| fig-cap: "Four invented services, weakest first. Dashed: our cost per QALY (simulated trial). Dotted: money for 100 patients and for all."
+#| fig-alt: "Four grey steps falling from 4,500 to 900 dollars per QALY, each wider than the one before. A dashed line at 2,128 lies below the first two steps and above the last two. The money for 100 patients comes out of the first step only; the money for all 2,800 reaches deep into the last."
+#| fig-height: 3.8
+services$to <- cumsum(services$budget) / 1000
+services$from <- services$to - services$budget / 1000
+ggplot(services) +
+  geom_rect(aes(xmin = from, xmax = to, ymax = per_qaly),
+            ymin = 0, fill = "grey85", colour = "white") +
+  geom_hline(yintercept = ratio, linetype = "dashed",
+             colour = "#8a4b00", linewidth = 1) +
+  geom_vline(xintercept = money / 1000, linetype = "dotted",
+             colour = "#0f7981", linewidth = 1) +
+  geom_label(aes((from + to) / 2, per_qaly - 300,
+                 label = service)) +
+  annotate("text", x = 1200, y = ratio + 300,
+           label = "our programme", colour = "#8a4b00") +
+  annotate("text", x = money / 1000 + 30, y = 5000, hjust = 0,
+           label = c("100 patients", "all 2,800")) +
+  labs(x = "Money taken away (thousand US$)",
+       y = "US$ per QALY given up")
+```
+
+To keep it simple, we charge each patient's lifetime US$ `r n0(one[["cost"]])` at once.
+For 100 patients that is US$ `r n0(round(money[["small"]], -2))`, all taken from service A.
+The district gives up `r n0(given_up(money[["small"]]))` QALYs and gains
+`r n0(patients[["small"]] * one[["qaly"]])`. A good swap. Now try everybody.
+
+::: {.walkthrough title="What does the district give up to serve all 2,800?"}
+1. Find the money.
+
+   `r n0(patients[["all"]])` × `r n0(one[["cost"]])` =
+   `r n0(patients[["all"]] * round(one[["cost"]]))`
+
+2. Stop services A, B and C. Each budget, divided by its cost per QALY, is the health
+   lost.
+
+   `r paste(n0(services$budget[1:3] / services$per_qaly[1:3]), collapse = " + ")`
+   = `r n0(sum(services$budget[1:3] / services$per_qaly[1:3]))` QALYs
+
+3. Those three free US$ `r n0(sum(services$budget[1:3]))`. Take the rest from D.
+
+   `r n0(patients[["all"]] * round(one[["cost"]]) - sum(services$budget[1:3]))` /
+   `r n0(services$per_qaly[4])` =
+   `r n0((patients[["all"]] * round(one[["cost"]]) - sum(services$budget[1:3])) / services$per_qaly[4])`
+   QALYs
+
+4. Compare what is lost with what is gained.
+
+   lost `r n0(given_up(money[["all"]]))`, gained
+   `r n0(patients[["all"]] * one[["qaly"]])`
+
+::: {.result}
+The district loses health:
+`r n0(round(given_up(money[["all"]])) - round(patients[["all"]] * one[["qaly"]]))`
+more QALYs are given up than gained.
+:::
+:::
+
+Only the size has changed. Price, cost per QALY and threshold are as before. In
+@fig-margin, money from a step above the dashed line buys more health with us, and from
+a step below it, less.
+
+::: {.takeaway}
+Cost per QALY tells us whether something is worth buying. It does not tell us whether
+we can pay for it.
+:::
+
+The ladder is made up, the point is not: Bilinski and colleagues argue that health
+budgets are often too small for all that passes a threshold.
+
+## Three ways to make it fit
+
+```{r}
+#| chunk: risk
+halves <- sapply(c(lower = 0.06, higher = 0.14), function(rate) {
+  p <- base
+  p$rate_event <- rate
+  d <- run_model(p, programme = TRUE)$yearly_cost -
+    run_model(p)$yearly_cost
+  x <- compare(p)
+  c(five_years = round(sum(by_year(d, joiners / 2))),
+    qaly_each = round(x[["qaly"]], 3),
+    per_qaly = round(x[["cost"]] / x[["qaly"]]))
+})
+t(halves)
+```
+
+```{r}
+#| include: false
+quiet <- base
+quiet$u_gain <- 0
+from_feeling <- 1 - compare(quiet)[["qaly"]] / one[["qaly"]]
+```
+
+Can we shrink the bill? We could phase the programme in, pay less for it, or offer it
+only to the half of patients at higher risk.
+
+```{r}
+#| echo: false
+ways <- result[c("as above", "slower uptake", "price half"), "five_years"]
+knitr::kable(
+  data.frame(
+    c("As planned", "Phase in slowly", "Pay half",
+      "Higher-risk half only"),
+    n0(round(c(ways, halves["five_years", "higher"]), -3)),
+    n0(c(sum(joiners), sum(1000 * c(.1, .2, .3, .4, .5)),
+         sum(joiners), sum(joiners) / 2)),
+    n0(c(ratio, ratio, cheaper[2], halves["per_qaly", "higher"]))),
+  col.names = c("Way", "Five-year bill", "Patients", "Per QALY"),
+  row.names = FALSE, align = "lrrr",
+  caption = "US$ of 2022, on invented guesses and the model.")
+```
+
+Phasing in buys time to hire and train, not better value, and those left out gain nothing. Paying half assumes
+that larger groups or fewer sessions do the same good, which nobody has tested.
+Choosing by risk halves the bill mostly by helping half as many, and improves value
+only a little. A risk score makes
+mistakes, and somebody has to explain the line to the patient just below it.
+
+::: {.deeper title="Choosing patients by risk"}
+Suppose we could split the patients into two equal halves, with 6 and 14 heart attacks
+per 100 patients a year where the model uses 10. These rates are invented, and we
+assume the programme lowers both in the same proportion.
+
+The higher-risk half costs US$ `r n0(halves["per_qaly", "higher"])` per QALY, the half
+turned away US$ `r n0(halves["per_qaly", "lower"])`, and everyone together US$
+`r n0(ratio)`. Why so close? About `r round(100 * from_feeling)`% of the model's gain
+comes from feeling better while on the programme, and that does not depend on risk.
+Each patient turned away would have gained `r round(halves["qaly_each", "lower"], 3)`
+QALYs, against `r round(halves["qaly_each", "higher"], 3)` for those let in.
+:::
+
+## How Indonesia asks for both
+
+Indonesia's national health insurance has a committee that advises on what to pay for.
+Its guideline of 2022 asks every economic evaluation for a budget impact
+analysis.[^guideline] Our sum has one large gap: the guideline also wants patients
+who already live with the disease. With 1,000 of them waiting, a number we made up, five
+years cost US$
+`r n0(round(result["plus 1,000 waiting", "five_years"], -3))`.
+
+::: {.deeper title="Our sum beside the Indonesian guideline"}
+The insurance, called JKN, began in 2014, and by June 2022 it covered 241.7 million
+people. The committee for **health technology assessment** was formed the same year. An
+assessment is a structured look at what a technology does, what it costs and what
+follows from paying for it.[^review]
+
+| The guideline asks for | What we did |
+|:--|:--|
+| The payer's view, direct medical costs | the same |
+| Five years, each year shown | the same |
+| No discounting | the same |
+| A realistic course of implementation | invented uptake |
+| Alternative scenarios | nine |
+| Patients already ill, and new ones | new ones only |
+
+: What the 2022 guideline asks of a budget impact analysis.
+
+Patients who already have a disease are **prevalent**, newly found ones **incident**.
+The guideline counts both, since people treated today may come for the new thing too.
+
+The rules for the other sum differ. For cost-effectiveness the guideline asks for the
+view of society, which adds costs such as lost work, while our model took the payer's.
+Its thresholds are GDP a head: up to one per QALY it calls very cost-effective, and one
+to three cost-effective, until a figure made for Indonesia exists. By that rule our US$
+`r n0(ratio)` per QALY is very cost-effective at a threshold of US$
+`r n0(idn$gdp_usd)`, although it sits near the top of the range for what is given up.
+
+The committee weighs more than cost, among other things equity, ethics, religion and
+affordability. It may advise to list a technology, delist it, negotiate its price or
+restrict its use. Its advice is first published as interim, and
+stakeholders have 30 days to object before it goes to the Minister of Health.
+
+An earlier guideline appeared in 2017. The review cited above collected 84 economic
+evaluations for Indonesia published up to 2021, more than half of them before 2019.
+Only 2 cited that guideline, and only 8 had a budget impact analysis, although its
+authors note that a ministry decree of 2017 calls for one. Some of those authors also
+welcomed the clearer process of 2022, and found the methods advice still too thin to guide an inexperienced
+team.[^comment] None of this tells us how often a study changed a decision, so we will
+not guess.
+:::
+
+## What we can say, and what we cannot
+
+On our assumptions, the programme adds about US$
+`r n0(round(sum(budget["net", ]), -3))` over five years and buys about
+`r n0(sum(joiners) * one[["qaly"]])` QALYs over the lifetimes of those who join. The
+bill grows for years after a modest start, and the cost per QALY says nothing about its
+size.
+
+We cannot say that the district can afford it, or that the savings will arrive as
+money. District, uptake and other services are invented, the effect comes
+from a simulated trial, and
+we ignored what families spend or lose.
+
+The director reads to the last line. "So you can say what it costs and what it buys," says the
+director, and pushes the page back across the table. "Now tell me why I should believe
+you."
+
+A fair question for any economic study, ours included:
+[Would You Fund It?](/lectures/health-economics/appraisal/)
+
+[^sullivan]: Sullivan, S. D., Mauskopf, J. A., Augustovski, F., Caro, J. J., Lee, K. M.,
+    Minchin, M., Orlewska, E., Penna, P., Rodriguez Barrios, J. M., & Shau, W. Y.
+    (2014). Budget impact analysis: principles of good practice. Report of the ISPOR
+    2012 Budget Impact Analysis Good Practice II Task Force. *Value in Health*, 17(1),
+    5-14. <https://doi.org/10.1016/j.jval.2013.08.2291>
+
+[^bilinski]: Bilinski, A., Neumann, P., Cohen, J., Thorat, T., McDaniel, K., & Salomon,
+    J. A. (2017). When cost-effective interventions are unaffordable: Integrating
+    cost-effectiveness and budget impact in priority setting for global health
+    programs. *PLoS Medicine*, 14(10), e1002397.
+    <https://doi.org/10.1371/journal.pmed.1002397>
+
+[^review]: Chavarina, K. K., Faradiba, D., Sari, E. N., Wang, Y., & Teerawattananon,
+    Y. (2023). Health economic evaluations for Indonesia: a systematic review
+    assessing evidence quality and adherence to the Indonesian Health Technology
+    Assessment (HTA) Guideline. *The Lancet Regional Health - Southeast Asia*, 13,
+    100184. <https://doi.org/10.1016/j.lansea.2023.100184>
+
+[^guideline]: Suryawati, S., Nadjib, M., Hidayat, B., et al. (2022). *Pedoman Umum
+    Penilaian Teknologi Kesehatan di Indonesia* [General guideline for health technology
+    assessment in Indonesia]. Komite Penilaian Teknologi Kesehatan. Jakarta: Badan
+    Kebijakan Pembangunan Kesehatan.
+    <https://repository.badankebijakan.kemkes.go.id/id/eprint/5670/1/PEDOMAN%20UMUM%20PENILAIAN%20TEKNOLOGI%20KESEHATAN%20DI%20INDONESIA.pdf>
+
+[^comment]: Chavarina, K. K., Faradiba, D., & Teerawattananon, Y. (2023). Navigating
+    HTA implementation: a review of Indonesia's revised HTA guideline. *The Lancet
+    Regional Health - Southeast Asia*, 17, 100280.
+    <https://doi.org/10.1016/j.lansea.2023.100280>

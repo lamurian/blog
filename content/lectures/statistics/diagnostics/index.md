@@ -653,7 +653,7 @@ A straight line in dollars says that the step from 9,000 to 10,000 Int\$ goes
 with as many years as the step from 100 to 1,100. The arch says otherwise. So
 change the ruler and count **doublings**, on which 500, 1,000, 2,000 and 4,000
 stand equally far apart. This is the **logarithm** of spending, and
-[Nothing Is Free](/lectures/health-econ/scarcity/) tells the story of the
+[Nothing Is Free](/lectures/health-economics/scarcity/) tells the story of the
 curve.
 
 <figure id="fig-log">

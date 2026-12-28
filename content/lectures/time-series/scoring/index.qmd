@@ -271,7 +271,7 @@ luck has much room: plausible values run from `r pct(held_range[[1]])` to
 `r pct(held_range[[2]])` (a rough 95% interval).
 
 Two things flatter us. Our file is the final one, while in real life the latest
-months [arrive late and incomplete](/lectures/comm-epid/surveillance/). And the
+months [arrive late and incomplete](/lectures/community-epidemiology/surveillance/). And the
 shape of the model was chosen by people who had seen all ten years.
 
 Coverage alone is also easy to cheat. A rogue forecaster says "between 0 and a

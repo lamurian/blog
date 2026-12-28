@@ -1,0 +1,783 @@
+---
+title: "A Line with a Doubt"
+description: >-
+  The doctor asks how fast blood pressure rises with age, and what to expect
+  for one person. A Bayesian line answers with a cloud of lines, and shows that
+  knowing the average well says little about the next one.
+date: 2022-10-15
+weight: 50
+tags: ["regression", "uncertainty", "r"]
+math: true
+aliases:
+  - /lectures/bayes/regression/
+  - /lectures/bayes/regression/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  out <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(round(x, d) < 0, "\u2212", ""), out)
+}
+# "a to b" from the last two of: middle, low, high
+range_of <- function(x, d = 0) {
+  paste(num(x[[2]], d), "to", num(x[[3]], d))
+}
+```
+
+```{r}
+#| chunk: load
+bp <- read.csv("../../data/bp.csv") # US adults, not our patients
+d <- bp[!is.na(bp$sbp) & !is.na(bp$bmi), ]
+d$age10 <- (d$age - 50) / 10   # decades from age 50
+d$male <- as.numeric(d$sex == "male")
+d$bmi5 <- (d$bmi - 30) / 5     # steps of 5 from 30
+c(adults = nrow(bp), with_both = nrow(d))
+```
+
+"Pressure rises with age," says the doctor. "Everybody knows that. By how much?
+And for me? I am sixty."
+
+The [engine runs](/lectures/bayesian-statistics/computation/), and the first thing we drive
+with it is a [straight line](/lectures/biostatistics/cor/).
+
+Our folder has one blood pressure for each patient, but no height or weight. So
+we borrow the file of [Curves That Stay in the Family](/lectures/bayesian-statistics/families/),
+from the US health survey NHANES of 2017 and 2018.[^nhanes] Of its
+`r num(nrow(bp))` adults, `r num(nrow(d))` have both a blood pressure and a
+**body mass index**: weight in kilograms divided by height in metres, squared.
+The pressure is the **systolic** one, the upper number, in mm Hg. These are not
+our patients. We ignore the survey's weights, so the results speak of those
+examined and not of all US adults.
+
+That chapter told apart the average of women in their forties and the next single
+woman. Here we want both at every age.
+
+## Fifteen people, three answers
+
+A study often starts small. So draw 15 of the adults at random, and lay through
+them the line that misses them least, known as **least squares**. Its **tilt**,
+or slope, is what ten more years of age add to the line.
+
+```{r}
+#| chunk: three
+draw15 <- function(seed) {
+  set.seed(seed)
+  d[sample(nrow(d), 15), ]
+}
+slopes <- sapply(1:3, function(seed) {
+  coef(lm(sbp ~ age10, data = draw15(seed)))[2]
+})
+round(slopes, 1)
+```
+
+The tilt comes out at `r num(slopes[1], 1)` mm Hg. Draw another 15 and it is
+`r num(slopes[2], 1)`. A third draw gives `r num(slopes[3], 1)`.
+
+Each line is drawn with a firmness that 15 people cannot give it. We would rather have every line that could be true,
+and how much to believe each. That is the **posterior**: what to believe after
+seeing the data. It starts from the **prior**, what we believed before.
+
+## Lines before any data
+
+A line needs a **level**, its pressure at one chosen age, and a tilt. We count
+age from 50, so that the level speaks of 50-year-olds. Counted from birth, it
+would be the pressure of a newborn, read off a line drawn through adults.
+
+We take the mild priors of
+[Where Beliefs Come From](/lectures/bayesian-statistics/priors/), which let them invent people
+before it used any. Under them an average at 50 below 105 or above 145 mm Hg
+would be a surprise, and so would ten years that add or take off more than 10.
+They were not tuned to the lines above. Here is what they allow.
+
+```{r}
+#| label: fig-priors
+#| fig-cap: "Forty lines from the prior, drawn before any data."
+#| fig-alt: "Forty straight lines over ages 18 to 80 in a broad band between about 90 and 170 mm Hg, some rising and some falling."
+#| fig-height: 2.8
+library(ggplot2)
+set.seed(5)
+drawn <- data.frame(level = rnorm(40, 125, 10),
+                    tilt = rnorm(40, 0, 5))
+drawn$young <- drawn$level + drawn$tilt * (18 - 50) / 10
+drawn$old <- drawn$level + drawn$tilt * (80 - 50) / 10
+ggplot(drawn) +
+  geom_segment(aes(x = 18, xend = 80, y = young, yend = old),
+               colour = "#0f7981", alpha = 0.5) +
+  labs(x = "Age (years)", y = "Pressure (mm Hg)")
+```
+
+In @fig-priors pressure may fall with age as readily as rise, so the data must
+decide the direction. No line strays anywhere near zero.
+
+::: {.deeper title="The model and its priors, written out"}
+Each person's pressure lies around the line in a bell curve whose standard
+deviation \(\sigma\) is the **spread**:
+
+$$y_i \sim \text{Normal}(\alpha + \beta a_i, \; \sigma)$$
+
+Here \(a_i\) is age in decades from 50, and the survey records every age above
+80 as 80. Our priors are
+
+$$\alpha \sim \text{Normal}(125, 10)$$
+
+$$\beta \sim \text{Normal}(0, 5)$$
+
+$$\log \sigma \sim \text{Normal}(\log 18, \, 0.4)$$
+
+In the fuller model below, the prior of \(\beta\) is used for every tilt and
+difference.
+
+One detail of `brms`: it centres all predictors itself, so its prior for the
+`Intercept` sits at the **average** of the predictors. In the whole file the
+average age is `r num(mean(d$age), 1)`, as good as 50. The reported intercept
+is the level where every column is zero. Centring also loosens the tie between
+level and tilt that made the ridge in
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/).
+:::
+
+## A cloud of lines
+
+Now the engine sees the first 15. A line is believed as much as the prior
+allowed it, times its **likelihood**: how probably people scattered around that
+line would give these 15 readings. Stan returns 4,000 lines, each kind as often
+as it deserves.
+
+```{r}
+#| chunk: fit
+suppressPackageStartupMessages(library(brms))
+priors <- c(prior(normal(125, 10), class = Intercept),
+            prior(normal(0, 5), class = b),
+            prior(lognormal(log(18), 0.4), class = sigma))
+# everybody: each sex its own slope, and body mass index
+fit <- brm(sbp ~ age10 * male + bmi5, data = d, prior = priors,
+           chains = 4, iter = 2000, cores = 1, seed = 1,
+           refresh = 0, silent = 2)
+fixef(fit)
+```
+
+```{r}
+#| chunk: small
+few <- draw15(1)
+# the same compiled program, age only
+small <- update(fit, formula. = sbp ~ age10, newdata = few,
+                recompile = FALSE, chains = 4, iter = 2000,
+                cores = 1, seed = 2, refresh = 0, silent = 2)
+whole <- update(small, newdata = d, recompile = FALSE,
+                chains = 4, iter = 2000, cores = 1, seed = 3,
+                refresh = 0, silent = 2)
+slope15 <- fixef(small)["age10", c("Estimate", "Q2.5", "Q97.5")]
+slope_all <- fixef(whole)["age10", c("Estimate", "Q2.5", "Q97.5")]
+round(rbind(fifteen = slope15, everybody = slope_all), 2)
+```
+
+```{r}
+#| label: fig-cloud
+#| fig-cap: !expr 'sprintf("A hundred believable lines from 15 people, and a hundred from %s. Dots are people; some lie off the scale.", num(nrow(d)))'
+#| fig-alt: !expr 'sprintf("Two panels of pressure against age. In the upper panel, 15 dots and a wide bundle of lines that fans out at both ends. In the lower panel, %s dots and a hundred lines so close together that they look like one thick line rising with age.", num(nrow(d)))'
+#| fig-height: 5.4
+bundle <- function(f, name) {
+  w <- as.matrix(f)[seq(40, 4000, 40),
+                    c("b_Intercept", "b_age10")]
+  data.frame(young = w[, 1] + w[, 2] * (18 - 50) / 10,
+             old = w[, 1] + w[, 2] * (80 - 50) / 10,
+             who = name)
+}
+names2 <- c("15 people", paste(num(nrow(d)), "people"))
+clouds <- rbind(bundle(small, names2[1]),
+                bundle(whole, names2[2]))
+dots <- rbind(data.frame(few[, c("age", "sbp")], who = names2[1]),
+              data.frame(d[, c("age", "sbp")], who = names2[2]))
+dots$who <- factor(dots$who, names2)
+clouds$who <- factor(clouds$who, names2)
+size <- ifelse(dots$who == names2[1], 2.5, 0.5)
+dark <- ifelse(dots$who == names2[1], 0.9, 0.1)
+ggplot(clouds) +
+  geom_point(data = dots, aes(age, sbp), size = size,
+             alpha = dark) +
+  geom_segment(aes(x = 18, xend = 80, y = young, yend = old),
+               colour = "#0f7981", alpha = 0.15) +
+  facet_wrap(~who, ncol = 1) +
+  coord_cartesian(ylim = c(80, 180)) +
+  labs(x = "Age (years)", y = "Pressure (mm Hg)")
+```
+
+The upper panel of @fig-cloud is the answer for 15 people: a cloud of lines,
+widest at the ends. The middle tilt is `r num(slope15[1], 1)` mm Hg for ten
+years, with a 95% **credible interval** from `r num(slope15[2], 1)` to
+`r num(slope15[3], 1)`. Given the model and the prior, the tilt lies in that
+range with a probability of 95%.
+
+Least squares said `r num(slopes[1], 1)`. The prior pulled it down, and we can
+work out how hard with a shortcut.
+
+::: {.walkthrough title="How far does the prior pull the tilt of 15 people?"}
+```{r}
+#| chunk: weigh
+line15 <- coef(summary(lm(sbp ~ age10, data = few)))
+# rounded as in the steps, so that they can be redone by hand
+b <- round(line15["age10", "Estimate"], 1)
+se <- round(line15["age10", "Std. Error"], 2)
+weight <- c(prior = 1 / 5^2, data = 1 / se^2)
+pulled <- sum(weight * c(0, b)) / sum(weight)
+round(c(b = b, se = se, weight, pulled = pulled,
+        doubt = 1 / sqrt(sum(weight))), 3)
+# the same weights for everybody
+se_all <- coef(summary(lm(sbp ~ age10, data = d)))[2, 2]
+share <- (1 / 5^2) / (1 / se_all^2)
+share # the prior's weight beside the data's
+```
+
+1. Least squares gives a tilt and its give or take, the **standard error**.
+
+   `r num(b, 1)`, give or take `r num(se, 2)`
+
+2. A source weighs more the less it wavers: 1 divided by its give or take,
+   squared. The prior says 0, give or take 5.
+
+   prior: 1 / 5² = `r num(weight[1], 3)`
+
+   data: 1 / `r num(se, 2)`² = `r num(weight[2], 3)`
+
+3. Take the weighted average of the prior's 0 and the data's `r num(b, 1)`.
+
+   (`r num(weight[1], 3)` x 0 + `r num(weight[2], 3)` x `r num(b, 1)`) /
+   `r num(sum(weight), 3)` = `r num(pulled, 1)`
+
+::: {.result}
+The tilt moves from `r num(b, 1)` to about `r num(pulled, 1)`. Stan, which
+also treats the spread as unknown, says `r num(slope15[1], 1)`.
+:::
+
+::: {.formula}
+$$\text{tilt} = \frac{w_0 \cdot 0 + w_1 b}{w_0 + w_1}$$
+
+\(w_0 = 1/5^2\), \(w_1 = 1/\text{se}^2\), and \(b\) is the least squares
+tilt. It is exact if the spread is known.
+:::
+:::
+
+This is the weighted average of
+[Curves That Stay in the Family](/lectures/bayesian-statistics/families/), for a tilt instead
+of a mean. With all `r num(nrow(d))` adults the tilt is `r num(slope_all[1], 1)`
+(`r range_of(slope_all, 1)`), so this time the prior pulled the right way. That
+is partly luck: a prior centred on zero would drag a true tilt of 10 down too.
+What it can be relied on to do is stop 15 people from claiming something wild.
+
+In the lower panel the cloud has closed into what looks like one line. There the
+prior weighs about one part in `r num(signif(1 / share, 2))` of what the data
+weigh, and least squares gives nearly the same answer.
+
+::: {.deeper title="With a flat prior you get least squares back"}
+If the prior is flat for the level, for every tilt and for \(\log \sigma\),
+the posterior needs no engine. It is the conjugate sum with an unknown spread of
+[Curves That Stay in the Family](/lectures/bayesian-statistics/families/), now for a line. The
+coefficients follow a t distribution centred on least squares, with its standard
+errors, so the 95% credible intervals equal its confidence intervals, and the
+range for a new person equals its prediction interval.[^bda] We check this in
+base R, and compare our weak priors with it.
+
+```{r}
+#| chunk: flat
+least <- lm(sbp ~ age10 * male + bmi5, data = d)
+set.seed(4)
+df <- least$df.residual
+s2 <- df * sigma(least)^2 / rchisq(4000, df) # spread, unknown
+z <- matrix(rnorm(4000 * 5), 4000)
+beta <- sweep(z %*% chol(vcov(least)) * sqrt(s2) / sigma(least),
+              2, coef(least), "+")
+# a woman of 60 with body mass index 30
+x60 <- c(1, 1, 0, 0, 0)
+her <- data.frame(age10 = 1, male = 0, bmi5 = 0)
+next_flat <- beta %*% x60 + rnorm(4000, 0, sqrt(s2))
+rbind(flat = quantile(next_flat, c(0.025, 0.975)),
+      lm = predict(least, her, interval = "prediction")[, 2:3])
+round(cbind(lm = coef(least), stan = fixef(fit)[, 1]), 2)
+gap <- max(abs(coef(least) - fixef(fit)[, 1]))
+gap
+```
+
+The two ranges differ only by the luck of 4,000 draws, and no estimate from
+Stan differs from least squares by more than `r num(ceiling(10 * gap) / 10, 1)`
+mm Hg.
+:::
+
+## Men and women get their own lines
+
+[One Model Underneath](/lectures/statistics/linear-model/) found in this survey
+that men have the higher pressure when young and women when old. So each sex
+gets its own tilt, and body mass index comes in too. As there, each number
+compares people who are alike in the other things.
+
+```{r}
+#| chunk: slopes
+w <- as.matrix(fit)
+middle <- function(v) {
+  unname(quantile(v, c(0.5, 0.025, 0.975)))
+}
+women <- middle(w[, "b_age10"])
+men <- middle(w[, "b_age10"] + w[, "b_age10:male"])
+rows <- rbind(
+  level = middle(w[, "b_Intercept"]), women = women, men = men,
+  male = middle(w[, "b_male"]), bmi = middle(w[, "b_bmi5"]))
+round(rows, 2)
+steeper <- mean(-w[, "b_age10:male"] > 2.5)
+cross <- 50 - 10 * median(w[, "b_male"] / w[, "b_age10:male"])
+c(steeper = steeper, cross = cross)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Woman of 50, index 30", "Ten years older: women",
+      "Ten years older: men", "Man, not woman, at 50",
+      "Index 5 higher"),
+    paste0(c("", "+", "+", "+", "+"), num(rows[, 1], 1)),
+    apply(rows, 1, range_of, d = 1)),
+  col.names = c("What", "mm Hg", "95% interval"),
+  align = "lrr", row.names = FALSE,
+  caption = paste("The first row is a pressure, the others are",
+                  "differences. Index: body mass index.")
+)
+```
+
+Women's pressure is higher by `r num(women[1], 1)` mm Hg for each ten years of
+age, men's by `r num(men[1], 1)`. Men start higher, and the lines cross at about
+`r num(cross)`.
+
+A posterior lets us say things directly. Given this model, the probability that
+the women's line is steeper than the men's by more than 2.5 mm Hg for ten years
+is about `r num(100 * steeper)` in 100. A p-value cannot put it like that.
+
+It does not let us say that age *causes* this rise, or that anyone's pressure
+will climb by that much each decade. These are different people, measured once.
+Many of the older ones take medicine that lowers pressure, and the oldest are
+those who lived that long. Some studies did follow the same people. In one long
+study, systolic pressure in people without treatment rose in a straight line from
+30 to 84.[^franklin] An analysis of four studies found a steeper rise in
+women.[^ji]
+
+::: {.takeaway}
+A tilt from one survey compares people of different ages. It is not one person
+growing older.
+:::
+
+## The average woman, and the next one
+
+"Lines are for statisticians," says the doctor. "Somebody is about to walk in.
+A woman of sixty. What will the cuff say?" We give her a body mass index of 30.
+
+::: {.walkthrough title="Where will the next woman of 60 land?"}
+```{r}
+#| chunk: next
+who <- data.frame(age10 = 1, male = 0, bmi5 = 0)
+set.seed(6)
+average <- posterior_epred(fit, newdata = who)  # the line there
+one <- posterior_predict(fit, newdata = who)    # plus a person
+level <- median(w[, "b_Intercept"])
+step <- median(w[, "b_age10"])
+spread <- median(w[, "sigma"])
+doubt <- sd(average)
+total <- sqrt(doubt^2 + spread^2)
+middle60 <- round(level, 1) + round(step, 1)
+by_hand <- middle60 + c(-1.96, 1.96) * total
+round(rbind(average = middle(average), next_one = middle(one)), 1)
+round(c(doubt = doubt, spread = spread, total = total), 2)
+round(by_hand)
+```
+
+1. Read the average off the women's line: the level at 50, plus one step of
+   ten years.
+
+   `r num(level, 1)` + `r num(step, 1)` = `r num(middle60, 1)`
+
+2. We doubt where the line runs there, typically by `r num(doubt, 1)` mm Hg.
+   The women themselves lie around it, typically by `r num(spread, 1)`, the
+   spread.
+
+3. The two add up as squares, and the doubt about the line all but vanishes.
+
+   √(`r num(doubt, 1)`² + `r num(spread, 1)`²) = `r num(total, 1)`
+
+4. In a bell curve, 95 in 100 lie within 1.96 times that of the middle.
+
+   `r num(middle60, 1)` ± `r num(1.96 * total)`
+
+::: {.result}
+The average of such women is `r num(median(average), 1)` mm Hg
+(`r range_of(middle(average), 1)`). The next one woman: anywhere from about
+`r num(by_hand[1])` to `r num(by_hand[2])`.
+:::
+
+::: {.formula}
+$$s_{\text{next}} = \sqrt{s_{\text{line}}^2 + \sigma^2}$$
+
+\(s_{\text{line}}\) is the doubt about the average at her age, \(\sigma\) the
+spread of people around the line. The engine does this draw by draw, and gets
+`r num(quantile(one, 0.025))` to `r num(quantile(one, 0.975))`.
+:::
+:::
+
+The average is pinned down to within about 1 mm Hg. The woman herself is
+not.
+
+::: {.keynumber value="`r num(by_hand[1])` to `r num(by_hand[2])`"}
+mm Hg: where this first model expects the next woman of 60, with 95%
+probability.
+:::
+
+So there are two doubts, and more data treats them very differently. Here are
+both clouds of @fig-cloud, asked about a person of 60.
+
+```{r}
+#| chunk: two-doubts
+sixty <- data.frame(age10 = 1)
+ask <- function(f) {
+  set.seed(7)
+  list(average = middle(posterior_epred(f, newdata = sixty)),
+       one = middle(posterior_predict(f, newdata = sixty)))
+}
+a15 <- ask(small)
+a_all <- ask(whole)
+round(rbind(a15$average, a15$one, a_all$average, a_all$one), 1)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("The average", "The next person"),
+    c(range_of(a15$average), range_of(a15$one)),
+    c(range_of(a_all$average), range_of(a_all$one))),
+  col.names = c("At age 60", "15 people",
+                paste(num(nrow(d)), "people")),
+  align = "lrr",
+  caption = "95% ranges of systolic pressure, in mm Hg."
+)
+```
+
+This draw of 15 runs low: its range for the average only just reaches the one
+from everybody, which has shrunk to a sliver. The range for one person
+stays tens of mm Hg wide, however many we count.
+
+::: {.takeaway}
+More data makes the line sharper. It does not make people more alike.
+:::
+
+## One spread does not fit all ages
+
+Our model gave a woman of 25 and a woman of 75 the same spread,
+`r num(spread)` mm Hg. If that is right, about 5 in 100 people should fall
+outside their own 95% range at every age.
+
+The counts in @tbl-outside say no: too few of the young fall outside, and too
+many of the old. So we let the spread have a line of its own, which may grow or
+shrink with age.
+
+```{r}
+#| chunk: wide
+wide <- brm(
+  bf(sbp ~ age10 * male + bmi5, sigma ~ age10), data = d,
+  prior = c(
+    prior(normal(125, 10), class = Intercept),
+    prior(normal(0, 5), class = b),
+    prior(normal(2.89, 0.4), class = Intercept, dpar = sigma),
+    prior(normal(0, 0.3), class = b, dpar = sigma)),
+  chains = 4, iter = 1000, cores = 1, seed = 8,
+  refresh = 0, silent = 2)
+fixef(wide)
+```
+
+```{r}
+#| chunk: outside
+band <- cut(d$age, c(17, 39, 59, 80),
+            c("18 to 39", "40 to 59", "60 and over"))
+outside <- function(f) {
+  r <- predictive_interval(f, prob = 0.95)
+  out <- d$sbp < r[, 1] | d$sbp > r[, 2]
+  list(share = 100 * tapply(out, band, mean),
+       above = 100 * mean(d$sbp > r[, 2]),
+       below = 100 * mean(d$sbp < r[, 1]))
+}
+set.seed(9)
+out1 <- outside(fit)
+out2 <- outside(wide)
+round(rbind(one = out1$share, growing = out2$share), 1)
+round(c(above = out2$above, below = out2$below), 1)
+grows <- 100 * (exp(fixef(wide)["sigma_age10", 1]) - 1)
+grows
+```
+
+```{r}
+#| label: tbl-outside
+#| tbl-cap: "People out of 100 who fall outside their 95% range. It should be about 5."
+#| echo: false
+knitr::kable(
+  data.frame(levels(band), num(out1$share, 1),
+             num(out2$share, 1)),
+  col.names = c("Age", "One spread", "Growing spread"),
+  align = "lrr", row.names = FALSE
+)
+```
+
+```{r}
+#| label: fig-misses
+#| fig-cap: "How far each person lies from the line. One spread for all (dashed) is too wide for the young and too narrow for the old. The solid range opens with age."
+#| fig-alt: "A cloud of dots of the misses against age, narrow at 18 and much wider at 80, reaching further up than down. Two dashed horizontal lines lie well outside the young people and inside many of the old. Two solid curves start close to the middle at age 18 and widen steadily to age 80."
+miss <- data.frame(age = d$age,
+                   miss = d$sbp - fitted(wide)[, "Estimate"])
+ws <- fixef(wide)[, "Estimate"]
+ages <- data.frame(age = 18:80)
+ages$half <- 1.96 * exp(ws["sigma_Intercept"] +
+  ws["sigma_age10"] * (ages$age - 50) / 10)
+flat <- 1.96 * spread
+ggplot(miss, aes(age, miss)) +
+  geom_point(size = 0.5, alpha = 0.15) +
+  geom_hline(yintercept = c(-flat, flat), linetype = "dashed",
+             linewidth = 0.8) +
+  geom_line(data = ages, aes(age, half), colour = "#8a4b00",
+            linewidth = 1) +
+  geom_line(data = ages, aes(age, -half), colour = "#8a4b00",
+            linewidth = 1) +
+  coord_cartesian(ylim = c(-60, 80)) +
+  labs(x = "Age (years)", y = "Miss (mm Hg)")
+```
+
+The young and the old are now much closer to 5 in 100, though the middle group
+is no better. The spread grows by about `r num(grows)`% with every ten years. In
+@fig-misses the range now opens like a trumpet. Ask again about women with a
+body mass index of 30.
+
+```{r}
+#| chunk: again
+ages3 <- data.frame(age10 = c(-2.5, 1, 2.5), male = 0, bmi5 = 0)
+set.seed(10)
+at3 <- posterior_predict(wide, newdata = ages3)
+ranges <- apply(at3, 2, middle)
+round(ranges)
+```
+
+At 25 the next woman is expected between `r num(ranges[2, 1])` and
+`r num(ranges[3, 1])` mm Hg, at 60 between `r num(ranges[2, 2])` and
+`r num(ranges[3, 2])`, and at 75 between `r num(ranges[2, 3])` and
+`r num(ranges[3, 3])`. The misses still reach further up than down: of 100
+people, `r num(out2$above, 1)` lie above their range and
+`r num(out2$below, 1)` below, which a symmetrical bell cannot follow. Comparing data with what a model would produce
+has [its own chapter](/lectures/bayesian-statistics/checking/).
+
+::: {.deeper title="A line for the spread, and what else could move the answer"}
+The second model has a line for the logarithm of the spread, which keeps the
+spread positive. Its prior at the average is the one used before:
+
+$$\log \sigma_i = \gamma_0 + \gamma_1 a_i$$
+
+In `brms` this is `bf(sbp ~ ..., sigma ~ age10)`, and \(e^{\gamma_1}\) is the
+factor for ten years. The women's tilt in this model is
+`r num(fixef(wide)["age10", 1], 1)` and the men's
+`r num(fixef(wide)["age10", 1] + fixef(wide)["age10:male", 1], 1)`: young,
+less spread-out people now count for more. The probability that the women's
+line is steeper by more than 2.5 falls from `r num(100 * steeper)` to
+`r num(100 * mean(-as.matrix(wide)[, "b_age10:male"] > 2.5))` in 100: it is
+only as good as its model. A straight line is still a choice:
+[The Line That Saw Nothing](/lectures/statistics/curves/) shows diastolic
+pressure, the lower number, rising and falling.
+
+**Medicine.** Leaving out everybody on treatment is no cure, since it removes
+mainly people whose pressure had been high. Here is least squares for both
+groups:
+
+```{r}
+#| chunk: untreated
+untreated <- d[!(d$treated %in% 1), ]
+both <- sapply(list(all = d, untreated = untreated), function(x) {
+  k <- coef(lm(sbp ~ age10 * male + bmi5, data = x))
+  c(women = k[["age10"]], men = k[["age10"]] + k[["age10:male"]])
+})
+round(both, 1)
+```
+
+The women's tilt goes from `r num(both["women", "all"], 1)` to
+`r num(both["women", "untreated"], 1)`, the men's from
+`r num(both["men", "all"], 1)` to `r num(both["men", "untreated"], 1)`.
+Neither is "the effect of age". A report must say which people it describes.
+:::
+
+## One wild reading
+
+Back to the 15. One more person is added by hand, not by chance: the highest
+reading of anyone under 30 in the file.
+
+```{r}
+#| chunk: wild
+under30 <- d[d$age < 30, ]
+young <- under30[which.max(under30$sbp), ]
+young[, c("age", "sex", "sbp")]
+more <- rbind(few, young)
+bell16 <- update(small, newdata = more, recompile = FALSE,
+                 chains = 4, iter = 2000, cores = 1, seed = 11,
+                 refresh = 0, silent = 2)
+# the same line, thicker tails; nu says how thick
+thick16 <- brm(sbp ~ age10, data = more, family = student(),
+               prior = c(priors,
+                         prior(gamma(2, 0.1), class = nu)),
+               chains = 4, iter = 2000, cores = 1, seed = 12,
+               refresh = 0, silent = 2)
+thick15 <- update(thick16, newdata = few, recompile = FALSE,
+                  chains = 4, iter = 2000, cores = 1, seed = 13,
+                  refresh = 0, silent = 2)
+slope <- sapply(list(bell15 = small, bell16 = bell16,
+                     thick15 = thick15, thick16 = thick16),
+                function(f) fixef(f)["age10", 1])
+round(slope, 2)
+# and among everybody, where this is one of thousands
+without <- d[d$person != young$person, ]
+moved <- max(abs(coef(lm(sbp ~ age10 * male + bmi5, without)) -
+                   coef(least)))
+moved
+```
+
+It is a man of `r young$age` with `r num(young$sbp)` mm Hg. Among
+`r num(nrow(d))` people he is hardly noticed: leaving him out moves no number
+of the least squares line by more than `r num(ceiling(10 * moved) / 10, 1)`.
+Among 16 he drags the tilt from `r num(slope["bell15"], 1)` down to
+`r num(slope["bell16"], 1)`.
+
+The bell curve holds a reading so far from its line to be next to impossible,
+so the line tilts to bring it closer. A curve with thicker tails, **Student's t
+distribution**, expects a wild value now and then, and is less
+impressed.[^kruschke] The engine also learns how thick the tails should be.
+
+```{r}
+#| label: fig-wild
+#| fig-cap: "Fifteen people and one more (the triangle). Lines: without him (solid), with him and a bell (dashed), with him and thick tails (dotted)."
+#| fig-alt: "Fifteen dots of pressure against age and one triangle high at the left, age 25 and 185 mm Hg. A solid line rises with age. A dashed line, fitted with the triangle, is nearly flat. A dotted line lies between them."
+kinds <- c("bell15", "bell16", "thick16")
+both_of <- c("Intercept", "age10")
+three <- t(sapply(list(small, bell16, thick16),
+                  function(f) fixef(f)[both_of, 1]))
+segs <- data.frame(
+  kind = factor(kinds, kinds),
+  young = three[, 1] + three[, 2] * (18 - 50) / 10,
+  old = three[, 1] + three[, 2] * (80 - 50) / 10)
+ggplot(few, aes(age, sbp)) +
+  geom_point(size = 2.5) +
+  geom_point(data = young, shape = 17, size = 4,
+             colour = "#8a4b00") +
+  geom_segment(aes(x = 18, xend = 80, y = young, yend = old,
+                   linetype = kind), data = segs,
+               inherit.aes = FALSE, linewidth = 0.9) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotted"),
+                        guide = "none") +
+  labs(x = "Age (years)", y = "Pressure (mm Hg)")
+```
+
+With thick tails the tilt with him is `r num(slope["thick16"], 1)` instead of
+`r num(slope["bell16"], 1)`, and without him `r num(slope["thick15"], 1)`. He
+still pulls, only less. Sixteen people cannot show how common wild values are,
+so the protection is partial. Deleting him would be no answer: the reading may
+well be right, and then he is the one who most needs a doctor.
+
+::: {.deeper title="Student's t, the engine's checks, and what to report"}
+The t distribution replaces the bell for each person:
+
+$$y_i \sim \text{Student}(\nu, \; \alpha + \beta a_i, \; \sigma)$$
+
+The **degrees of freedom** \(\nu\) set the tails. Small values mean thick
+tails; large ones give back the bell. Our prior is the default of `brms`,
+\(\text{Gamma}(2, 0.1)\). With 16 people the posterior mean of \(\nu\) is
+`r num(summary(thick16)$spec_pars["nu", "Estimate"])`, with a 95% interval from
+`r num(summary(thick16)$spec_pars["nu", "l-95% CI"])` to
+`r num(summary(thick16)$spec_pars["nu", "u-95% CI"])`: hardly known. Here
+\(\sigma\) is a scale, not the standard deviation. For other recipes see
+[The Country That Bends the Line](/lectures/statistics/diagnostics/).
+
+The checks of the engine, explained in
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/), for every fit of
+this chapter:
+
+```{r}
+#| chunk: checks
+check <- function(f) {
+  s <- summary(f)
+  cols <- c("Rhat", "Bulk_ESS", "Tail_ESS")
+  tab <- rbind(s$fixed[, cols], s$spec_pars[, cols])
+  nuts <- nuts_params(f)
+  c(diverged = sum(nuts$Value[nuts$Parameter == "divergent__"]),
+    rhat = max(tab$Rhat),
+    ess = min(tab$Bulk_ESS, tab$Tail_ESS))
+}
+fits <- list(fit = fit, small = small, whole = whole,
+             wide = wide, bell16 = bell16, thick16 = thick16,
+             thick15 = thick15)
+checks <- t(sapply(fits, check))
+round(checks, 3)
+```
+
+Divergences: `r sum(checks[, "diverged"])`. The largest R-hat is
+`r num(max(checks[, "rhat"]), 3)` and the smallest effective sample size is
+about `r num(signif(min(checks[, "ess"]), 2))`.
+
+**What to report.** "Systolic pressure of `r num(nrow(d))` adults (NHANES
+2017-2018, unweighted) was modelled on age, sex, their interaction and body
+mass index, with a residual standard deviation whose logarithm was linear in
+age. Priors were normal: mean 125 and standard deviation 10 for the pressure of
+an average person, mean 0 and standard deviation 5 for each tilt or difference,
+and mean log 18 and standard deviation 0.4 for the logarithm of the spread
+there (0 and 0.3 for its change per decade).
+The model was fitted with `brms` in Stan (4 chains of 1,000 draws, half
+discarded). Pressure was higher by `r num(fixef(wide)["age10", 1], 1)` mm Hg per
+decade of age in women (95% credible interval
+`r num(fixef(wide)["age10", "Q2.5"], 1)` to
+`r num(fixef(wide)["age10", "Q97.5"], 1)`)." Add the men's slope, the checks,
+how the ranges were compared with the data, and that the line for the spread
+was added after seeing them.
+:::
+
+## What we tell the doctor
+
+> Among these US adults, systolic pressure was higher at older ages: by about
+> `r num(fixef(wide)["age10", 1], 1)` mm Hg for each ten years in women and
+> `r num(fixef(wide)["age10", 1] + fixef(wide)["age10:male", 1], 1)` in men. The
+> average at a given age we know closely. For the next woman of sixty with a
+> body mass index of 30 I can only say: with 95% probability, if the model
+> holds, `r num(ranges[2, 2])` to `r num(ranges[3, 2])` mm Hg.
+
+"And for you," we add, "the same kind of range. To know your pressure, we would
+do better to measure it." No line from a survey says what pressure is healthy,
+or who needs treatment.
+
+"Fine," says the doctor. "A pressure can be almost any number, and you have a
+line for it. But much of what I ask has only a few answers. Ill or not. How many
+children caught it. How many days."
+
+A straight line with a bell around it is the wrong tool for those, and fixing
+that is [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/).
+
+[^nhanes]: National Center for Health Statistics. *National Health and
+    Nutrition Examination Survey*, 2017-2018.
+    <https://wwwn.cdc.gov/nchs/nhanes/>. US government data. Each pressure is a
+    mean of up to four readings.
+
+[^bda]: Further reading: Gelman, A., Carlin, J. B., Stern, H. S., Dunson,
+    D. B., Vehtari, A., & Rubin, D. B. *Bayesian Data Analysis* (3rd ed.),
+    <https://sites.stat.columbia.edu/gelman/book/>. For `brms`: Bürkner, P.-C.
+    (2017). brms: An R package for Bayesian multilevel models using Stan.
+    *Journal of Statistical Software*, 80(1).
+    <https://doi.org/10.18637/jss.v080.i01>
+
+[^franklin]: Franklin, S. S., Gustin, W., Wong, N. D., and others (1997).
+    Hemodynamic patterns of age-related changes in blood pressure: the
+    Framingham Heart Study. *Circulation*, 96(1), 308-315.
+    <https://doi.org/10.1161/01.cir.96.1.308>
+
+[^ji]: Ji, H., Kim, A., Ebinger, J. E., and others (2020). Sex differences in
+    blood pressure trajectories over the life course. *JAMA Cardiology*, 5(3).
+    <https://doi.org/10.1001/jamacardio.2019.5306>
+
+[^kruschke]: Kruschke, J. K. (2013). Bayesian estimation supersedes the t test.
+    *Journal of Experimental Psychology: General*, 142(2), 573-603.
+    <https://doi.org/10.1037/a0029146>. It compares two groups, not a line.

@@ -518,7 +518,7 @@ Add up each year, and 2016, 2019, 2022 and
 3, 3 and 2
 years, and the heights differ greatly. Nothing in the calendar sets them. Dengue
 also has a season, which
-[Who, Where, When](/lectures/comm-epid/description/) draws, so one line carries
+[Who, Where, When](/lectures/community-epidemiology/description/) draws, so one line carries
 a season and longer waves at once. Ten years show only a few waves. From inside
 one, a rise of several years can pass for a trend.
 

@@ -71,7 +71,7 @@ Table 1: One model, two jobs.
 {{% /lectures/table %}}
 
 **Explaining** takes its columns from what we know about causes, so that
-[a hidden third thing](/lectures/comm-epid/confounding/) does not answer in the
+[a hidden third thing](/lectures/community-epidemiology/confounding/) does not answer in the
 place of the one we ask about. [If They Had Not Quit](/lectures/statistics/causal/)
 is about that job. **Predicting** only asks for a good guess about a new
 patient.[^1]

@@ -383,7 +383,7 @@ with a flat prior, "stop when the probability passes 97.5%" is the 1.96 line
 again, for benefit.
 
 A trial watched with a belief instead of a bar is in
-[May We Stop Now?](/lectures/bayes/trials/).
+[May We Stop Now?](/lectures/bayesian-statistics/trials/).
 
 {{% lectures/code %}}
 
@@ -596,7 +596,7 @@ ggplot(winners, aes(look, drop, colour = plan, linetype = plan,
 
 The same problem, sideways. Some students who filled in forms online in 2021
 answered 37 items on mood, worry, sleep and stress.[^3] We clean the answers
-as in [You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/) and keep
+as in [You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/) and keep
 3,188 students. Does each item differ between women and men, and does it go
 with age? That is 74 questions.
 
@@ -1051,7 +1051,7 @@ fewer errors and saves real leads.[^7] A middle way is to call a search explorat
 it.
 
 No rule repairs a look or a question that nobody reports.
-[Would It Happen Again?](/lectures/stats-in-psych/replication/) follows that
+[Would It Happen Again?](/lectures/psychological-statistics/replication/) follows that
 trail.
 
 ## What we tell the doctor

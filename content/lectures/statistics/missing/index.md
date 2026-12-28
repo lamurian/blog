@@ -476,7 +476,7 @@ treating patients as separate draws would make it
 
 This is our own reanalysis. The trial's planned analysis
 uses every visit and reported 3.6 mm Hg in favour of the nurses (0.5 to 6.1).
-[Randomise the Village](/lectures/comm-epid/trial/) shows how the two differ.
+[Randomise the Village](/lectures/community-epidemiology/trial/) shows how the two differ.
 
 {{% lectures/code %}}
 
@@ -579,7 +579,7 @@ Our rule draws on age, sex, literacy, town or country and the three readings, in
 each group separately. The holes at months 6 and 12 are filled in turn, each
 helping the other (**chained equations**). Each guess is borrowed from a real
 patient with a close prediction (**predictive mean matching**), as for
-[the costs of a trial](/lectures/health-econ/trial/).
+[the costs of a trial](/lectures/health-economics/trial/).
 
 <figure id="fig-guesses">
 <img src="figures/fig-guesses-1.svg" alt="Eight rows of dots. Each row spreads over a wide range of pressures, roughly 100 to 180 mm Hg. Rows of patients with a higher reading at month 6 lie somewhat further right, but much less far than their own reading." loading="lazy">
@@ -624,7 +624,7 @@ Here the choices move the gap very little, and the centre switches widen the
 standard error. In a study with more holes such choices could matter a great
 deal. Better tools
 for clusters guess from a
-[mixed model](/lectures/stats-in-psych/mixed/); ours is deliberately plain.
+[mixed model](/lectures/psychological-statistics/mixed/); ours is deliberately plain.
 
 In a prediction study there is one more rule: learn the filling from the training
 patients only, like every step that
@@ -1035,7 +1035,7 @@ c(share = share, ten, by_hand = mi[["gap"]] + 10 * share)
 
 Shifting both groups alike changes little, since the two shifts largely cancel.
 What matters is a difference between the groups in *why* people stay away. The
-[bands](/lectures/dataviz/uncertainty/) include zero almost everywhere, as the
+[bands](/lectures/data-visualization/uncertainty/) include zero almost everywhere, as the
 first interval did.
 
 {{% lectures/keynumber %}}
@@ -1100,7 +1100,7 @@ All five say much the same: a small gap in favour of the nurses, with no clear
 answer about its size.
 
 Another route treats every blank as an unknown inside the model:
-[Everything Unknown Is a Parameter](/lectures/bayes/unknowns/).
+[Everything Unknown Is a Parameter](/lectures/bayesian-statistics/unknowns/).
 
 {{% lectures/code %}}
 

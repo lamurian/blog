@@ -661,8 +661,8 @@ Granger causality means that one past helped to forecast another series. It does
 not mean that one causes the other, or that it will help next year.
 :::
 
-Causes are for [What If We Did?](/lectures/causal/question/) and
-[Reading the Arrows](/lectures/causal/diagrams/).
+Causes are for [What If We Did?](/lectures/causal-inference/question/) and
+[Reading the Arrows](/lectures/causal-inference/diagrams/).
 
 ## Let every province listen
 
@@ -773,7 +773,7 @@ The larger models are worse. With all thirty-two, an equation has dozens of
 numbers to set, at first from hardly more months. It learns their accidents by
 heart, and three months ahead goes wildly wrong. Borrowing with more care,
 small places leaning on neighbours, is the matter of
-[Neighbours Know Something](/lectures/bayes/maps/).
+[Neighbours Know Something](/lectures/bayesian-statistics/maps/).
 
 ::: {.deeper title="The vector autoregression written out"}
 Let \(z_{i,t}\) be the logarithm of one plus the cases of province \(i\) in

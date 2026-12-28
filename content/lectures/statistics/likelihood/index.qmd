@@ -672,7 +672,7 @@ person-years.
 :::
 :::
 
-This is the sum of [Eleven Years Later](/lectures/comm-epid/cohort/).
+This is the sum of [Eleven Years Later](/lectures/community-epidemiology/cohort/).
 
 ::: {.keynumber value="`r num(1000 * rate, 1)`"}
 deaths per 1,000 person-years: the constant rate under which the records of the
@@ -837,7 +837,7 @@ Another way is to charge for every knob. **AIC** is minus twice the logarithm of
 the likelihood at its top, plus 2 for each number estimated, and smaller is better:
 `r num(AIC(one), 1)` for one share, `r num(AIC(two), 1)` for two. It turns up in
 [Predicting Yes or No](/lectures/biostatistics/glm/) and
-[After the Trial Ends](/lectures/health-econ/survival/).
+[After the Trial Ends](/lectures/health-economics/survival/).
 
 In the cohort, people with high blood pressure (or treatment for it) died at
 `r num(1000 * with(cohort, sum(died[high]) / sum(years[high])), 1)` per 1,000

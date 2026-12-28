@@ -96,7 +96,7 @@ The rule behind one weekly number in the simulated district.
 
 The "what" needs a rule of its own, a **case definition**, which says who counts
 as ill. Ours is three or more watery stools in 24 hours, as in [Count, Then
-Divide](/lectures/comm-epid/frequency/), and every line of our invented list
+Divide](/lectures/community-epidemiology/frequency/), and every line of our invented list
 already meets it. A real record system can pick out such lines only if the
 illness was written in a way that a machine can find.
 
@@ -272,7 +272,7 @@ c(never_sent = sum(silent),
 {{% /lectures/walkthrough %}}
 
 A blank is no zero, as [The Monday
-Report](/lectures/comm-epid/surveillance/) shows. Centre 7 is the quiet one,
+Report](/lectures/community-epidemiology/surveillance/) shows. Centre 7 is the quiet one,
 with 42 of the unsent reports.
 
 {{% lectures/keynumber %}}
@@ -334,7 +334,7 @@ would think the outbreak was still near its height.
 No curve is wrong. The day of falling ill helps to find when people caught
 something. The day of the visit says how busy the centre was, and our weekly
 reports count it. The day of arrival says what the office could know, and its
-newest weeks are [never complete](/lectures/comm-epid/surveillance/). The
+newest weeks are [never complete](/lectures/community-epidemiology/surveillance/). The
 sentence has to name one, and a graph has to keep to it.
 
 {{% lectures/deeper %}}
@@ -525,7 +525,7 @@ village can all be had from it, as a by-product of looking after the patient.
 </figure>
 
 The chain in <a href="#fig-once" class="quarto-xref">Figure 2</a> still has blind spots. It knows nothing of people who
-[never came](/lectures/comm-epid/population/), or of the patient seen on paper
+[never came](/lectures/community-epidemiology/population/), or of the patient seen on paper
 on a day without power and never typed in. And its rule may miss what a person
 would find. At one health centre in the United States, the computer said that 27
 in 100 of the patients due a vaccine against pneumonia had had it. People

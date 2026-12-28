@@ -328,7 +328,7 @@ the figures back. Each chapter repairs one figure. The course is about reporting
 so that a reader gets it at once (chapters 1, 2 and 7) and can check it (3 to 6 and 8).
 It is for health students and researchers. A reader may start here, as in the course
 before. The papers behind each chapter are in
-[dataviz-references.md](dataviz-references.md).
+[data-visualization-references.md](data-visualization-references.md).
 
 By the end you can choose a figure for a question and a reader, show data and
 uncertainty without distortion, spot a misleading figure, and hand in one that others
@@ -385,7 +385,7 @@ the room. A reader may start here.
 By the end you can say why health care is not an ordinary market, measure costs and
 QALYs, run a within-trial and a model-based evaluation, show their uncertainty, work
 out the effect on a budget, and appraise a published study. The papers are in
-[health-econ-references.md](health-econ-references.md).
+[health-economics-references.md](health-economics-references.md).
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
@@ -455,7 +455,7 @@ before the name of the method.
 By the end you can score and clean a questionnaire, judge its reliability and structure,
 compare groups fairly, model repeated and nested data, follow an effect through a step in
 between, pool studies, and report all of it. The papers are in
-[stats-in-psych-references.md](stats-in-psych-references.md).
+[psychological-statistics-references.md](psychological-statistics-references.md).
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
@@ -617,7 +617,7 @@ frequency and association, standardise, plan and clean a survey, judge a test an
 surveillance system, investigate an outbreak, follow a chain of infection, read cohort and
 case-control studies, look for confounding, count what is preventable, find who is left
 behind, evaluate a programme, carry a result to another place, and put it all on one page.
-The papers are in [comm-epid-references.md](comm-epid-references.md).
+The papers are in [community-epidemiology-references.md](community-epidemiology-references.md).
 
 | Weight | Directory | Title | Opens with | Ends with |
 |---|---|---|---|---|
@@ -864,10 +864,10 @@ differ:
   plain and kind about 1995.
 - `intervention` (`Seatbelts` in base R: drivers killed or seriously hurt in Great Britain,
   1969 to 1984; law of 31 January 1983): the forecast from before the law as the
-  **counterfactual** (explain in a sentence, link to `causal/question`); step, pulse, ramp; an
+  **counterfactual** (explain in a sentence, link to `causal-inference/question`); step, pulse, ramp; an
   ARIMA model with the law in it; rear passengers as a control series; petrol price and
   kilometres; what must be true: nothing else changed that month. Segmented regression with a
-  comparison city is in `comm-epid/evaluation`: link, do not repeat.
+  comparison city is in `community-epidemiology/evaluation`: link, do not repeat.
 - `excess` (`weekly-deaths`): expected deaths from the years before; five baselines side by
   side; for 2020 a trend and season from 2015 to 2019 gives about 481,000 more than expected
   (95% interval 393,000 to 569,000), without a trend about 601,000, against 358,000 with COVID-19 as underlying cause; the error
@@ -889,9 +889,9 @@ differ:
   course with a map: which chapter for which problem.
 
 **Do not repeat, link to it**: the fair race, MASE and the ARIMA box in `statistics/time`;
-alarms, reporting delay and nowcasting in `comm-epid/surveillance`; before and after with a
-comparison city in `comm-epid/evaluation`; dengue by person, place and time in
-`comm-epid/description`; Poisson and negative binomial models in `statistics/counts`; splines
+alarms, reporting delay and nowcasting in `community-epidemiology/surveillance`; before and after with a
+comparison city in `community-epidemiology/evaluation`; dengue by person, place and time in
+`community-epidemiology/description`; Poisson and negative binomial models in `statistics/counts`; splines
 and additive models in `statistics/curves`; clustered errors in `statistics/dependence`.
 
 ### Survival Analysis
@@ -944,7 +944,7 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
 - `hazard` (`cohort`, `survexp.us`, `veteran`): from a curve to its steepness; cumulative
   hazard and Nelson-Aalen; smoothing a hazard; shapes: falling, flat, rising, bathtub (the US
   life table); deaths over person-time in pieces, and the same fit from a Poisson regression;
-  exponential and Weibull as shapes. Link to `comm-epid/cohort` for person-years.
+  exponential and Weibull as shapes. Link to `community-epidemiology/cohort` for person-years.
 - `cox` (`pbc`, 312 randomised patients with a liver disease, Mayo Clinic, 1974 to 1984):
   at each death, who was it likely to be, among those at risk: the **partial likelihood** by
   hand for a few patients; why the baseline drops out; ties; reading several hazard ratios
@@ -965,7 +965,7 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
   with censoring; the time ratio; Weibull is both; log-normal and log-logistic; choosing by
   AIC and by the picture; a flexible cumulative hazard with a spline (Royston and Parmar) by
   `optim` or `survreg`, folded; cure models in a sentence. Extrapolation and the five curves
-  are in `health-econ/survival`: link, do not repeat.
+  are in `health-economics/survival`: link, do not repeat.
 - `time-dependent` (`jasa`, `heart`: Stanford heart transplants, 1967 to 1974, 103 patients,
   69 transplanted): "ever transplanted" gives a hazard ratio of 0.27; counting the waiting
   time as waiting gives about 1.1 (0.6 to 2.0). **Immortal time** drawn as lines; rows of
@@ -994,8 +994,8 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
   `multiplicity`); a reporting checklist; the map that closes the course.
 
 **Do not repeat, link to it**: Kaplan-Meier by hand, the first Cox model and competing risks
-in `statistics/survival`; person-years and rates in `comm-epid/cohort`; extrapolation, life
-tables and partitioned survival in `health-econ/survival`; optimism and external validation in
+in `statistics/survival`; person-years and rates in `community-epidemiology/cohort`; extrapolation, life
+tables and partitioned survival in `health-economics/survival`; optimism and external validation in
 `statistics/selection`; censored likelihood in `statistics/likelihood`; interim looks in
 `statistics/multiplicity`. **Two chapters and one course share the name `survival`**: always
 link with the course.
@@ -1006,7 +1006,7 @@ The director must act, and asks what an action would do. The doctor, the health 
 the statistician each hold a different piece of the answer.
 [If They Had Not Quit](/lectures/statistics/causal/) in the statistics
 course is the short version (two futures, propensity score, weighting, standardising,
-E-value), and [The Smokers Looked Fine](/lectures/comm-epid/confounding/)
+E-value), and [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/)
 has the first diagrams. **This course asks where a believable comparison can come from when
 nobody tossed a coin.** The words *potential outcome*, *counterfactual*, *exchangeability*,
 *positivity* and *consistency* are explained again in a sentence each at first use.
@@ -1088,7 +1088,7 @@ differ:
   expected, though 4 of 26 unchanged states moved as far (p = 0.19), so luck is not ruled out; the table of four numbers; **parallel trends** as an assumption, looked at before
   the change; event study; one treated state, so errors from the other states (placebo);
   staggered starts and why the usual regression then compares wrongly, on a small simulation;
-  link to `comm-epid/evaluation`.
+  link to `community-epidemiology/evaluation`.
 - `synthetic` (`tobacco`: packs per head, 51 areas, 1970 to 2019; California's Proposition 99
   taxed cigarettes from January 1989): weights on other states so that their mixture was
   California before 1989 (`quadprog`); leave out states with large programmes or tax rises of
@@ -1098,7 +1098,7 @@ differ:
   `time-series/state-space`.
 - `target-trial` (`clinic`, **simulated**): the trial written as a protocol, row by row; three
   mistakes in one table: starting the clock late, counting those already treated, sorting by
-  the future (**immortal time**, link to `survival/time-dependent`); start within two visits
+  the future (**immortal time**, link to `survival-analysis/time-dependent`); start within two visits
   against never: **clone, censor, weight**; the truth from `clinic.R` within
   three years: 17.3% for "never", 9.5% for "start by the second visit" (8.9% for "from the
   first visit"); TARGET reporting.
@@ -1122,9 +1122,9 @@ differ:
 
 **Do not repeat, link to it**: potential outcomes, weighting, standardising, double
 robustness and the E-value in `statistics/causal`; Mantel-Haenszel, first diagrams and Hill in
-`comm-epid/confounding`; mediation in `stats-in-psych/path`; before and after with a neighbour
-in `comm-epid/evaluation`; the forecast as counterfactual in `time-series/intervention` and
-`excess`; cluster trials in `comm-epid/trial`; randomisation in `statistics/design`.
+`community-epidemiology/confounding`; mediation in `psychological-statistics/path`; before and after with a neighbour
+in `community-epidemiology/evaluation`; the forecast as counterfactual in `time-series/intervention` and
+`excess`; cluster trials in `community-epidemiology/trial`; randomisation in `statistics/design`.
 
 ### Bayesian Statistics
 
@@ -1232,9 +1232,9 @@ the lesson. Round so that the text survives another seed.
 
 **Do not repeat, link to it**: Bayes' theorem for a test in
 `artificial-intelligence/mathematics`; beta-binomial by hand, Metropolis and the 32 centres in
-`statistics/bayes`; meta-analysis in `stats-in-psych/meta`; mixed models in `mixed` and
+`statistics/bayes`; meta-analysis in `psychological-statistics/meta`; mixed models in `mixed` and
 `glmer`; probabilistic sensitivity analysis and the value of information in
-`health-econ/uncertainty`; missing values and measurement error in `statistics/missing` and
+`health-economics/uncertainty`; missing values and measurement error in `statistics/missing` and
 `error`; interim looks in `statistics/multiplicity`.
 
 ### Health Informatics and Interoperability
@@ -1489,15 +1489,15 @@ differ:
 | `age` | no birth date can be made from it | say that it is unknown |
 
 **Do not repeat, link to it**: the code book, double entry and range checks in
-`comm-epid/fieldwork`; alarms, late and silent reports in `comm-epid/surveillance`; small
-tables that give a family away in `comm-epid/report`; names removed and who answers for a
+`community-epidemiology/fieldwork`; alarms, late and silent reports in `community-epidemiology/surveillance`; small
+tables that give a family away in `community-epidemiology/report`; names removed and who answers for a
 model in `artificial-intelligence/practice`; the reversed diagnosis in
 `biostatistics/independence` (here it is known from the start, in the usual words); zeros
 that mean "not measured", and imputation, in `statistics/missing`; other hospitals and
-prediction in `statistics/selection`; kappa in `stats-in-psych/reliability`, reversed items in
-`stats-in-psych/constructs`; sensitivity and predictive values in `comm-epid/measurement`
-and `comm-epid/screening`; data and code beside a paper in `dataviz/reporting`; before and after in
-`comm-epid/evaluation`. **Two chapters share the name `practice` with this one's**: always link with
+prediction in `statistics/selection`; kappa in `psychological-statistics/reliability`, reversed items in
+`psychological-statistics/constructs`; sensitivity and predictive values in `community-epidemiology/measurement`
+and `community-epidemiology/screening`; data and code beside a paper in `data-visualization/reporting`; before and after in
+`community-epidemiology/evaluation`. **Two chapters share the name `practice` with this one's**: always link with
 the course. Inside the course, each idea in bold above belongs to its chapter; elsewhere a
 sentence and a link.
 
@@ -1666,7 +1666,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   differ; evidence in proportion to risk (NICE's framework; Germany's list of apps on prescription, DiGA); four
   stages: does it work as made, do people use it, does it help, does it help here; **monitoring** against
   **evaluation**; a product that changes every month; an app store is not a regulator. Before and after,
-  trials: link to `comm-epid/evaluation`, `comm-epid/trial`, `stats-in-psych/replication`.
+  trials: link to `community-epidemiology/evaluation`, `community-epidemiology/trial`, `psychological-statistics/replication`.
 - `governance` (`rollout`, `apps`; the papers): who decides what: a table of decisions with one name each;
   strategy, money, law, standards, workforce, infrastructure, services: seven parts of the WHO and ITU toolkit (2012); a standard as
   something with an owner, a version and a way to change it; testing and **certification**; **stewardship** of data;
@@ -1675,10 +1675,10 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   no; publishing decisions. Countries one by one are in `countries`.
 - `ownership` (`costs`, invented, US dollars of 2023): the licence costs 0; the start US$ 1.06 million; every year
   US$ 608,200; after ten years about US$ 7.1 million, 85% of it after the start (ten full years, nothing for
-  inflation or discounting: say so, link to `health-econ`); per place and per visit; **total cost of ownership**; build, buy, share
+  inflation or discounting: say so, link to `health-economics`); per place and per visit; **total cost of ownership**; build, buy, share
   (open source: free as in free speech, still to be fed); **lock-in** and what leaving costs; what to
   write into a contract (data out in a standard form, the code kept by a third party, service, price of changes, end); digital public goods; donors who
-  pay for the start only. Value for money is in `health-econ`: link.
+  pay for the start only. Value for money is in `health-economics`: link.
 - `scale` (`rollout`, `facilities`): five pilots, then five waves of 23, 115 of 120 joined by July 2023, five never (no network);
   visits sent while connected: 86% in the pilot over two years, 65% to 74% in the other waves; in December 2023 60% of all visits; the
   pilot places were better off: all with fixed lines, 20 or more hours of power: compare like with like; calls
@@ -1736,7 +1736,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   as a ladder, and its limits; the ten mistakes of this course; twelve questions for Monday; the European law as it stands today: general
   application from 26 March 2027, and three implementing acts of September 2026 (2026/2083, 2026/2098, 2026/2099: read each before naming what it says);
   what we left out; a map of the course (which chapter for which trouble); the author's own project, Konsulin (`/work/konsulin/`), may be named
-  once, as such. **This closes the course** and hands over to `health-system`: the others asked what numbers say and whether they still say it elsewhere, this one
+  once, as such. **This closes the course** and hands over to `health-systems`: the others asked what numbers say and whether they still say it elsewhere, this one
   whether anybody can read them on a Monday morning when the power is out. The last scene returns to the folder and the 303 patients, and to
   `/lectures/`.
 
@@ -1744,8 +1744,8 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
 interoperability in `levels`; wires, hub, one store or index, chance that a store answers in `exchange`; messages, FHIR, profiles in
 `messages`, `resources`, `requests`, `profiles`; codes in `terminology`; linking people in `identity`; many hospitals, one
 question in `common-model`; reports from records in `aggregate`; names removed, k-anonymity in `privacy`; roles, logs, consent to read in `access`; alerts in
-`decision-support`; one front desk, workarounds, NASSS in `adoption`. Costs, thresholds and budgets in `health-econ`; surveys, before and after,
-inequality in `comm-epid`. **`practice` is also a chapter of other courses, `evaluation` of two, `equity` of `health-econ`**: always link with the
+`decision-support`; one front desk, workarounds, NASSS in `adoption`. Costs, thresholds and budgets in `health-economics`; surveys, before and after,
+inequality in `community-epidemiology`. **`practice` is also a chapter of other courses, `evaluation` of two, `equity` of `health-economics`**: always link with the
 course. Inside this course each idea in bold above belongs to its chapter; elsewhere a sentence and a link.
 
 **Real events and laws.** State what a source that you opened says, with its date, and name the article of a law. Hospitals and countries are not
@@ -1790,7 +1790,7 @@ By the end you can say what a health system is for, compare systems without a le
 whether there are enough staff and money in the right places, draw a feedback loop, read a policy with the policy triangle,
 explain why its time came, map who can stop it, read documents and interviews with rigour, state a problem, weigh options in
 the open, choose and build a simulation of the right kind, doubt it properly, choose when nobody knows the future, see a policy
-through to the last door, and write it on two pages. The papers are in [health-system-references.md](health-system-references.md).
+through to the last door, and write it on two pages. The papers are in [health-systems-references.md](health-systems-references.md).
 
 | Weight | Directory | Title | Date | Opens with | Ends with |
 |---|---|---|---|---|---|
@@ -1833,13 +1833,13 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   basic sanitation) for the 77 countries with all four in 2019: Indonesia is 49th by a geometric mean, 51st by a plain one, 25th by its worst
   service; ranks move by up to 30 places when the rule changes; money against results: Sri Lanka, Thailand, Vietnam and Indonesia in 2019
   (child deaths 7.2, 10.4, 20, 21.8 per 1,000 births), the United States; health is not made by care alone; the WHO index of
-  service coverage in words. The shape of the spending curve is in `health-econ/scarcity`: link.
+  service coverage in words. The shape of the spending curve is in `health-economics/scarcity`: link.
 - `coverage` (`district`, `villages`, simulated): **access** has several doors (there, near, affordable, acceptable, good enough);
   **Tanahashi's** five steps and **effective coverage**; in the district 6,699 of 20,399 have high blood pressure, 26.6% of those have been told,
   21.2% are treated, 9.3% are controlled; treated: 14.7% of the poorest fifth, 29.1% of the richest; told: 30.8% within 2 km, 13.8% beyond 10 km;
   for each leak, which part of the system lets it happen and which option would touch it (**free tablets help only those already told**);
   quality: Kruk 2018, more people die of poor care than of no care, in their estimate for treatable causes. The national cascade is in
-  `comm-epid/screening`, gaps by wealth in `comm-epid/inequality`: link.
+  `community-epidemiology/screening`, gaps by wealth in `community-epidemiology/inequality`: link.
 - `workforce` (`staff`, `tasks`, simulated; `systems`, real): staff per 1,000 people says nothing about where or for what; **workload-based
   need** (WISN) by hand for one centre, then all 72: 21.6 minutes of nursing a patient, 300 days, a quarter more for other work,
   220 days of 7 hours a nurse: the province needs 465 nurses and has 498, yet 26 of 72 centres have too few; median of what
@@ -1849,7 +1849,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   branches; Indonesia 2022: US$ 127 a person, 33% out of pocket; budgets that arrive in October; **fragmentation** (small
   invented pools: the same money buys less protection); share a budget among ten districts by heads, by beds, by need (a **needs-based formula**, weights stated as
   ours) and see who wins; passive and strategic purchasing; earmarks. How insurance spreads risk and how clinics are paid
-  are in `health-econ/insurance`; who carries the bill in `health-econ/equity`: link.
+  are in `health-economics/insurance`; who carries the bill in `health-economics/equity`: link.
 - `feedback` (small simulations, ours): a new evening clinic shortens the queue, the news spreads, the queue is back; **causal loop diagram** by hand:
   plus, minus, **reinforcing** and **balancing** loops, **delay**; a thermostat with a delay swings (simulate); **policy
   resistance** (Sterman 2006); nurses leave, the rest work more, more leave: a vicious circle with a tipping point (simulate); what is a
@@ -1869,7 +1869,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   supplier); your own place at the table; keep such a table confidential; a small simulation: move uncertain positions and see how often each option keeps a majority.
 - `documents` (`documents`, invented): "nine in ten centres visit patients", says the report, and the nurse says something else; what **qualitative** evidence can answer; choosing
   papers and people (purposive); **document analysis** by READ (Dalglish 2020); **coding** by hand: 30 extracts, seven codes; two readers agree on 22 of 30:
-  why, and what agreement does and does not prove (kappa is in `stats-in-psych/reliability`: link); themes; compare sources (triangulation); **case study**; **reflexivity**; saturation and its critics;
+  why, and what agreement does and does not prove (kappa is in `psychological-statistics/reliability`: link); themes; compare sources (triangulation); **case study**; **reflexivity**; saturation and its critics;
   consent and small places where everybody is known; reporting (COREQ, SRQR).
 - `problem` (`district`, `options`, simulated and invented): "too few nurses" is a solution in disguise; a **problem statement**: what, who, how many, since when, compared with
   what; **Bardach's** eight steps; causes: ask why until somebody can act; **control knobs** (Roberts and others); build a long list, then a short one;
@@ -1879,11 +1879,11 @@ What each one teaches, and with which data. The numbers are ours, to notice when
 - `tradeoffs` (`options`, invented; rough sums only): the options table (rows criteria, columns options); an option worse on everything can go; rough
   effect as people times mm Hg: 1,611, 21,897, 19,719: visits and salt look alike; the criteria of **GRADE evidence to decision**; **multi-criteria analysis**: score, weigh, add;
   swing weights; change the weights and the winner changes (draw it); double counting; scores hide a price; who wins and who loses; a sum does not decide, people do.
-  Priority scores for a district are in `comm-epid/report`, cost for each year of health in `health-econ/comparison`: link. The simulation comes later: do not give its results.
+  Priority scores for a district are in `community-epidemiology/report`, cost for each year of health in `health-economics/comparison`: link. The simulation comes later: do not give its results.
 - `simulation` (small examples, ours): a flight simulator for a policy; what a **model** is for: predict, explain, compare, talk; draw it before you program it (**conceptual model**, with those who work there);
   ask three questions: do people differ, do they affect each other, does waiting matter? They lead to a **decision tree or cohort model, microsimulation, system dynamics, discrete-event simulation, agent-based model**; the
   same tiny problem done three ways (100 people, one risk): average, by lot, by lot with contact; when **not** to model; what data it takes;
-  steps from question to report; combine models; good practice (ISPOR-SMDM 2012); SIMULATE (2015) helps to see whether a dynamic model is needed. The cohort model is in `health-econ/model`: link.
+  steps from question to report; combine models; good practice (ISPOR-SMDM 2012); SIMULATE (2015) helps to see whether a dynamic model is needed. The cohort model is in `health-economics/model`: link.
 - `stocks` (`staff`, simulated): a bath with a tap and a drain; **stock, flow, delay**; **system dynamics**: nurses in training, in post, gone; start from the province (498 in post, 41 left and 35 were hired in 2023);
   a school that takes four years to give its first nurse; double the students or halve the leaving: which helps sooner, which more; add the vicious circle
   of `feedback`; small steps of time and what goes wrong when they are too large; people read stocks badly (Sterman); check: does it stay still when it should?
@@ -1899,30 +1899,30 @@ What each one teaches, and with which data. The numbers are ours, to notice when
 - `agents` (`measles`, real, Hagelloch 1861): first the **compartment model** (susceptible, infected, recovered) in ten lines and its even mixing; then children with a house and a class who meet:
   an **agent-based model** in base R (within a house, a class, the village; ill 8 to 13 days after infection); the curve, and why every run differs; **emergence**; close the classes when five are ill: nearly as many children fall ill, but it
   lasts about 1.4 times as long (52 and 72 days): what that would be worth, and to whom; show that with even mixing the agents give back the compartment model; **ODD** as a way to write a model down; agents who copy habits (salt, smoking) and why
-  that is harder to check; when it is worth the trouble (Tracy 2018). Twelve children died: be plain and kind. The reproduction number is in `comm-epid/transmission`: link.
+  that is harder to check; when it is worth the trouble (Tracy 2018). Twelve children died: be plain and kind. The reproduction number is in `community-epidemiology/transmission`: link.
 - `trust` (`scotland`, real; `measles`; `policy.R`): "The model says" is not an argument; **verification** (built right) and **validation** (built the right thing): faces, parts, against data, against the future (Eddy
   2012); **calibration**: fit the contact in houses and classes of the agent model to the real curve, several answers fit; forecast and facts in Scotland; raw deaths rose;
   a **sensitivity** picture for our model: visits at 3.2 mm Hg avoid 36 deaths and at 7.1 about 81 (40 runs); what we cannot check; openness, code, somebody else's eyes; models used as shields (Saltelli 2020); a
-  model passport: ten questions for a minister to ask. Calibration of forecasts is in `time-series/scoring`, the comparison itself in `comm-epid/evaluation`: link.
+  model passport: ten questions for a minister to ask. Calibration of forecasts is in `time-series/scoring`, the comparison itself in `community-epidemiology/evaluation`: link.
 - `robust` (`policy.R`, simulated): risk with known odds and **deep uncertainty**; five futures, deaths avoided (tablets, visits, salt): as hoped 4, 61, 38; nurses leave (reach 0.4) 4, 39, 38; the makers refuse (0.3 g) 4, 61, 11; the makers do twice as much (2 g) 4, 61, 77;
   visits work less well (3.2 mm Hg) 4, 38, 38 (means of 10 runs); **scenario**; **regret**: what we lose by not having known; worst regret 73, 15 and 51: visits; and when salt wins; the threshold in grams
   at which the choice turns; **robust** against best; plans that change (**signposts and triggers**): what to measure, when to switch; keep doors open; a pilot buys knowledge. Weighing by
-  probability and the value of information are in `health-econ/uncertainty` and `bayes/decisions`: link.
+  probability and the value of information are in `health-economics/uncertainty` and `bayesian-statistics/decisions`: link.
 - `implementation` (`ghana`, real; `documents`, invented; a small simulation, ours): the **street-level bureaucrat** (Lipsky; nurses in South Africa, Walker and Gilson 2004): rules meet a queue; a **theory of change** as a chain
   of steps with an assumption at each; what is done against what was planned (**fidelity**), and changes that help; multiply the steps (invented shares): how 80% five times becomes 33%;
   Ghana: nurse-led care in a real trial, what had to be there; **CFIR** in plain words; **decision space** (Bossert 1998): who may decide what, in districts; what to watch: inputs, steps, outcomes, harm; process evaluation (MRC 2021); start small, learn, widen.
   The rollout in waves is in `digital-health/scale`, audit and feedback in `digital-health/learning`: link.
 - `brief` (`policy.R`, `options`): the adviser has ten minutes; what a decision maker asks first; a **policy brief** (Lavis 2009): title, problem, options, what we know and how sure, what it takes; **write one**: ours, in full; the first
   version (nine pages, no answer) and its repair; numbers people can picture (59 of 4,785); show doubt without hiding behind it; **policy dialogue**; evidence is one voice among several
-  (Cairney and Oliver 2017); honest broker or advocate; a plain-language version for the villages; what must not be left out: who paid, who gains, what we do not know. Charts for readers are in `dataviz/audience`: link.
+  (Cairney and Oliver 2017); honest broker or advocate; a plain-language version for the villages; what must not be left out: who paid, who gains, what we do not know. Charts for readers are in `data-visualization/audience`: link.
 - `practice` (everything): the council votes: scene. The whole analysis in one pass, each step with its number and its chapter; visits, the poorest villages first, for a year, with triggers for
   a change to salt: one person votes against and has a point; a year later what would tell us; **twelve questions** of a good analysis; ten common mistakes (of this course); what the course left out (law, global health politics, general equilibrium, participatory
   methods in depth); a map of the course: which chapter for which trouble. **This closes the course and all courses.** The last scene returns to the folder and the 303 patients of the first chapter, and to `/lectures/`: the first course asked what a typical patient looks like, this one what we owe
   to people we will never meet.
 
-**Do not repeat, link to it.** Cohort models, budgets, thresholds: `health-econ/model`, `budget`, `comparison`. Insurance, fees, payment, burden: `health-econ/insurance`, `demand`, `equity`. Priority scores: `comm-epid/report`.
-Trials, before and after, carrying results over: `comm-epid/trial`, `evaluation`, `generalizability`, `time-series/intervention`. Reproduction number: `comm-epid/transmission`. Governance, scale and countries in the digital sense: `digital-health/governance`, `scale`,
-`countries`. Causal diagrams (not causal loops): `causal/diagrams`. Meta-analysis: `stats-in-psych/meta`. Each idea in bold above belongs to its chapter; elsewhere a sentence and a link. **`practice` is also a chapter of other courses, `evaluation` of two**: always link with the course.
+**Do not repeat, link to it.** Cohort models, budgets, thresholds: `health-economics/model`, `budget`, `comparison`. Insurance, fees, payment, burden: `health-economics/insurance`, `demand`, `equity`. Priority scores: `community-epidemiology/report`.
+Trials, before and after, carrying results over: `community-epidemiology/trial`, `evaluation`, `generalizability`, `time-series/intervention`. Reproduction number: `community-epidemiology/transmission`. Governance, scale and countries in the digital sense: `digital-health/governance`, `scale`,
+`countries`. Causal diagrams (not causal loops): `causal-inference/diagrams`. Meta-analysis: `psychological-statistics/meta`. Each idea in bold above belongs to its chapter; elsewhere a sentence and a link. **`practice` is also a chapter of other courses, `evaluation` of two**: always link with the course.
 
 **The results of `policy.R` that chapters share.** Load it with `source("../files/policy.R", chdir = TRUE)`, show the call and link to `microsimulation`. Use `try_option(option, s, seed)` for seeds 1 to 40 where a chapter gives
 deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 for the futures of `robust`. Before `microsimulation` a chapter uses `reach_of()` at most. Say each time: simulated people, invented prices, real death rates and trial effects.
@@ -2279,7 +2279,7 @@ drawn from them.** The province does not exist. The truth is written in `provinc
 
 ### Data of the course on health systems
 
-Its own files are in `content/lectures/health-system/files/`, read as `../files/<file>`; the shared ones as
+Its own files are in `content/lectures/health-systems/files/`, read as `../files/<file>`; the shared ones as
 `../../data/<file>`, those of digital health as `../../digital-health/files/<file>`, with the rules written above.
 `system.R` makes the simulated files, `sources.R` the real ones; the invented ones were typed by hand.
 

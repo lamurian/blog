@@ -1,0 +1,657 @@
+---
+title: "Twice the Risk of What?"
+description: >-
+  Four counts in a table give a risk ratio, an odds ratio, a difference and a
+  number of patients. They answer different questions, and one of them is
+  often misread.
+date: 2025-02-01
+weight: 50
+tags: ["epidemiology", "odds-ratio", "r"]
+math: true
+aliases:
+  - /lectures/comm-epid/association/
+  - /lectures/comm-epid/association/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+# A ratio or a difference with its 95% limits, as "2.12 to 2.67".
+span <- function(x, d = 2) paste(num(x[1], d), "to", num(x[2], d))
+```
+
+You are on loan from the heart clinic to the district health office. The health
+officer, who answers for everybody in the district, is preparing a talk for the
+villages. The doctor drops by with a sentence for it.
+
+"High blood pressure doubles the risk," says the doctor.
+
+"Of what?" asks the health officer. "And from what?"
+
+Of death, says the doctor, after a moment, within nine years. Twice as much as
+without high pressure.
+
+Now there is something to count. Our district, an invented one in Indonesia, has
+no record of who had high pressure and who died later, so we borrow. A health
+survey in the United States examined adults from 2005 to 2010, and public death
+records say who had died by the end of 2019.
+
+```{r}
+#| chunk: cohort
+cohort <- read.csv("../../data/cohort.csv")
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+```
+
+```{r}
+#| include: false
+short <- sum(cohort$died == 0 & cohort$months < 108)
+```
+
+We take the `r num(nrow(cohort))` people aged 40 to 79 whose blood pressure and
+treatment are known. These US adults can show us how to count, not what the risk
+is in our villages.
+
+**High blood pressure** means here an upper pressure of 140 mm Hg or more, a
+lower one of 90 or more, or treatment for it. Elsewhere in this course, having
+been told about it also counts, but we lack that answer here.
+
+## Four counts in a box
+
+The doctor looks at the deaths first. "`r num(sum(cohort$high & cohort$dead))`
+of the people who died had high pressure. Only
+`r num(sum(!cohort$high & cohort$dead))` did not."
+
+That is `r num(100 * mean(cohort$high[cohort$dead]))` in every 100 deaths. But
+`r num(100 * mean(cohort$high[!cohort$dead]))` in every 100 survivors had high
+pressure too. The comparison has to run the other way: of those *with* high pressure, how many
+died, and of those *without*, how many?
+
+For that, sort everybody twice, by blood pressure and by death. The four counts
+make a **two by two table**.
+
+```{r}
+#| chunk: table
+h_dead <- sum(cohort$high & cohort$dead)
+h_alive <- sum(cohort$high & !cohort$dead)
+o_dead <- sum(!cohort$high & cohort$dead)
+o_alive <- sum(!cohort$high & !cohort$dead)
+matrix(c(h_dead, o_dead, h_alive, o_alive), 2,
+       dimnames = list(pressure = c("high", "not high"),
+                       after_9_years = c("died", "alive")))
+```
+
+```{r}
+#| label: tbl-two
+#| tbl-cap: "Four counts and their totals: US adults of 40 to 79, nine years after their examination."
+#| echo: false
+died <- c(h_dead, o_dead, h_dead + o_dead)
+alive <- c(h_alive, o_alive, h_alive + o_alive)
+knitr::kable(
+  data.frame(c("High", "Not high", "Everybody"),
+             num(died), num(alive), num(died + alive)),
+  col.names = c("Blood pressure", "Died", "Alive", "All"),
+  align = "lrrr"
+)
+```
+
+::: {.walkthrough title="How much more often did people with high pressure die?"}
+```{r}
+#| chunk: risk
+r1 <- h_dead / (h_dead + h_alive) # risk with high pressure
+r0 <- o_dead / (o_dead + o_alive) # risk without
+rr <- r1 / r0
+rd <- r1 - r0
+c(risk_high = r1, risk_other = r0, ratio = rr,
+  difference = rd, number_needed = 1 / rd)
+```
+
+1. Of those with high pressure, what share died?
+
+   `r num(h_dead)` / `r num(h_dead + h_alive)` = `r num(r1, 4)`
+
+2. And of those without?
+
+   `r num(o_dead)` / `r num(o_dead + o_alive)` = `r num(r0, 4)`
+
+3. Divide the first share by the second.
+
+   `r num(r1, 4)` / `r num(r0, 4)` = `r num(rr, 2)`
+
+4. Or take the second away from the first.
+
+   `r num(r1, 4)` − `r num(r0, 4)` = `r num(rd, 4)`
+
+5. Turn that difference upside down.
+
+   1 / `r num(rd, 4)` = `r num(1 / rd, 1)`
+
+::: {.result}
+With high pressure, `r num(100 * r1)` in 100 died within nine years. Without,
+`r num(100 * r0)` in 100. That is `r num(rr, 1)` times the risk.
+:::
+:::
+
+The share who die in a given time is the **risk**, as in
+[Count, Then Divide](/lectures/community-epidemiology/frequency/). One risk divided by the
+other is the **risk ratio**, also called the relative risk: `r num(rr, 2)`. One
+risk minus the other is the **risk difference**: `r num(100 * rd, 1)` more deaths
+in every 100 people with high pressure. The doctor's "doubles" was a risk ratio.
+
+## Of what, and from what
+
+The health officer is not satisfied. "A village does not think in ratios. How
+many people?"
+
+Picture a hundred people from each group, one dot each.
+
+```{r}
+#| chunk: dots
+hundred <- function(deaths, group) {
+  data.frame(x = rep(1:10, 10), y = rep(1:10, each = 10), group,
+             state = ifelse(1:100 <= deaths, "Died", "Alive"))
+}
+words <- paste0(c("Not high", "High pressure"), "\n",
+                round(100 * c(r0, r1)), " of 100 died")
+dots <- rbind(hundred(round(100 * r0), words[1]),
+              hundred(round(100 * r1), words[2]))
+dots$group <- factor(dots$group, levels = words)
+```
+
+```{r}
+#| label: fig-hundred
+#| fig-cap: !expr sprintf("Out of 100 US adults aged 40 to 79, about %.0f without high pressure died within nine years, and about %.0f with it.", 100 * r0, 100 * r1)
+#| fig-alt: !expr sprintf("Two square grids of 100 dots. In the grid for people without high blood pressure, %.0f dots are filled, less than one row. In the grid for people with high blood pressure, %.0f dots are filled, almost two rows.", 100 * r0, 100 * r1)
+#| fig-height: 3.6
+library(ggplot2)
+ggplot(dots, aes(x, y, shape = state, colour = state)) +
+  geom_point(size = 3, stroke = 0.8) +
+  facet_wrap(~group) +
+  coord_equal() +
+  scale_shape_manual(values = c(Alive = 1, Died = 16)) +
+  scale_colour_manual(values = c(Alive = "#484d54",
+                                 Died = "#8a4b00")) +
+  labs(x = NULL, y = NULL, shape = NULL, colour = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank(),
+        strip.text = element_text(hjust = 0.5))
+```
+
+@fig-hundred shows what the ratio hides: most people in both groups were alive.
+A ratio does not say where you start. Had the risks been
+1 in 1,000 and `r num(rr, 1)` in 1,000, the ratio would be the same, and the
+difference only `r num(rr - 1, 1)` extra deaths in 1,000.
+
+The ratio is a **relative** measure, the difference an **absolute** one. A ratio
+helps to judge how strong a link is, a difference how many people it concerns.
+Give both.
+
+::: {.keynumber value="`r num(100 * rd)`"}
+more deaths in nine years for every 100 people with high pressure than for every
+100 without, before we take age into account.
+:::
+
+The last step of our first sum said this backwards: over nine years, one extra
+death for about every `r num(1 / rd, 0)` people with high pressure. This is the **number needed to
+harm**. For a treatment tried in a trial, the same sum gives the **number needed
+to treat**, the number treated for one to benefit.
+
+Be careful with ours. It does **not** say that treating `r num(1 / rd, 0)` people
+saves one life. We tested no treatment, many in the high group were already
+treated, and much of the difference turns out to be age.
+
+## How far chance could move it
+
+Another sample of this size would not give the same counts. So each number gets a
+**95% confidence interval**, a range of plausible values. The method that draws
+it catches the true value in about 95 of 100 studies, if only chance is at work.
+
+::: {.walkthrough title="How sure are we of the ratio and the difference?"}
+```{r}
+#| chunk: intervals
+se_rr <- sqrt(1 / h_dead - 1 / (h_dead + h_alive) +
+              1 / o_dead - 1 / (o_dead + o_alive))
+ci_rr <- exp(log(rr) + c(-1.96, 1.96) * se_rr)
+se_rd <- sqrt(r1 * (1 - r1) / (h_dead + h_alive) +
+              r0 * (1 - r0) / (o_dead + o_alive))
+ci_rd <- rd + c(-1.96, 1.96) * se_rd
+ci_rr
+ci_rd
+rev(1 / ci_rd) # number needed to harm
+```
+
+1. A ratio is worked with logarithms (the "ln" key of a calculator). Find its
+   **standard error**, the usual size of its chance error.
+
+   1/`r h_dead` − 1/`r h_dead + h_alive` + 1/`r o_dead` − 1/`r o_dead + o_alive`
+   = `r num(se_rr^2, 5)`
+
+   Its square root is `r num(se_rr, 4)`.
+
+2. Go 1.96 standard errors to each side of ln `r num(rr, 3)`.
+
+   `r num(log(rr), 4)` ± `r num(1.96 * se_rr, 4)`: from
+   `r num(log(ci_rr[1]), 4)` to `r num(log(ci_rr[2]), 4)`
+
+3. Undo the logarithm with the "exp" key.
+
+   Risk ratio: `r span(ci_rr)`
+
+4. The difference needs no logarithm. Its standard error is the square root of
+
+   `r num(r1, 4)` × `r num(1 - r1, 4)` / `r h_dead + h_alive` &plus;
+   `r num(r0, 4)` × `r num(1 - r0, 4)` / `r o_dead + o_alive`,
+   which is `r num(se_rd, 5)`
+
+5. Again 1.96 of them on each side of `r num(rd, 5)`.
+
+   `r num(ci_rd[1], 5)` to `r num(ci_rd[2], 5)`
+
+6. For the number needed, turn both ends upside down and swap them.
+
+   1 / `r num(ci_rd[2], 5)` = `r num(1 / ci_rd[2], 1)`, and
+   1 / `r num(ci_rd[1], 5)` = `r num(1 / ci_rd[1], 1)`
+
+::: {.result}
+Plausible risk ratios run from `r span(ci_rr)`, and plausible differences from
+`r span(100 * ci_rd, 1)` deaths per 100 people.
+:::
+
+::: {.formula}
+$$SE_{\ln RR} = \sqrt{\frac{1}{a} - \frac{1}{a+b} + \frac{1}{c} - \frac{1}{c+d}}$$
+
+$$SE_{RD} = \sqrt{\frac{p_1(1-p_1)}{n_1} + \frac{p_0(1-p_0)}{n_0}}$$
+
+\(a\) and \(b\) are the dead and alive with high pressure, \(c\) and \(d\) without.
+\(p_1\) and \(p_0\) are the two risks, \(n_1\) and \(n_0\) the two group totals.
+:::
+:::
+
+"No difference" would be a ratio of 1 and a difference of 0, and neither interval
+comes near. A test agrees. If blood pressure had nothing to do with dying, we
+would expect about
+`r num((h_dead + h_alive) * (h_dead + o_dead) / nrow(cohort))` deaths in the high
+group, not `r num(h_dead)`, and a gap that large would turn up by chance in fewer
+than 1 study in 1,000 (chi-squared test, p < 0.001). The test takes each person
+as independent of the others.
+
+::: {.deeper title="Chi-squared, Fisher, and what they take for granted"}
+The **chi-squared test** compares the four counts with those expected if both
+rows had the same risk. **Fisher's exact test** counts every possible table with
+the same totals, and is the one to use when expected counts are small. Both are
+built step by step in
+[The Label That Lied](/lectures/biostatistics/independence/).
+
+```{r}
+#| chunk: tests
+two <- table(high = cohort$high, dead = cohort$dead)
+chisq.test(two, correct = FALSE)
+chisq.test(two)$expected
+fisher.test(two)
+```
+
+The smallest expected count is
+`r num(min(suppressWarnings(chisq.test(two))$expected))`, far above the usual
+floor of 5, so the two tests agree. Fisher's function also prints an odds ratio,
+estimated in a slightly different way from the one worked out by hand.
+
+Both tests, and the intervals above, treat people as drawn one by one. This survey
+drew areas first and then people within them, and neighbours resemble each other.
+Allowing for that widens the interval of the risk ratio a little:
+
+```{r}
+#| chunk: clusters
+# each person's pull on the log risk ratio
+pull <- with(cohort, ifelse(high,
+  (dead - r1) / (r1 * sum(high)),
+  -(dead - r0) / (r0 * sum(!high))))
+area <- paste(cohort$year, cohort$stratum)
+sums <- aggregate(pull ~ area + psu,
+  data.frame(pull, area, psu = cohort$psu), sum)
+# spread between sampled areas within each stratum
+v <- tapply(sums$pull, sums$area,
+  function(x) length(x) * var(x))
+ci_area <- exp(log(rr) + c(-1.96, 1.96) * sqrt(sum(v)))
+ci_area
+```
+
+It becomes `r span(ci_area)`. We analyse the people as they are, without the
+survey's weights, so our numbers describe them and not the whole United States.
+[Thirty Villages](/lectures/community-epidemiology/survey/) explains clusters.
+:::
+
+One number is still missing, a favourite of medical journals.
+
+## The number that gets misread
+
+At the racetrack they count differently: not winners among all horses, but
+winners against losers. Do that with our table, the dead against the living, and
+you have the **odds**. A risk of 1 in 5 is odds of 1 to 4.
+
+::: {.walkthrough title="What is the odds ratio, and how sure are we?"}
+```{r}
+#| chunk: odds
+odds1 <- h_dead / h_alive
+odds0 <- o_dead / o_alive
+or <- odds1 / odds0
+se_or <- sqrt(1 / h_dead + 1 / h_alive +
+              1 / o_dead + 1 / o_alive)
+ci_or <- exp(log(or) + c(-1.96, 1.96) * se_or)
+c(odds_high = odds1, odds_other = odds0, odds_ratio = or)
+ci_or
+```
+
+1. With high pressure, divide the dead by the living.
+
+   `r num(h_dead)` / `r num(h_alive)` = `r num(odds1, 4)`
+
+2. Do the same without.
+
+   `r num(o_dead)` / `r num(o_alive)` = `r num(odds0, 4)`
+
+3. Divide one odds by the other.
+
+   `r num(odds1, 4)` / `r num(odds0, 4)` = `r num(or, 2)`
+
+4. For the interval, add up one over each of the four counts and take the square
+   root.
+
+   1/`r h_dead` + 1/`r h_alive` + 1/`r o_dead` + 1/`r o_alive`
+   = `r num(se_or^2, 5)`, with square root `r num(se_or, 4)`
+
+5. Go 1.96 of these to each side of ln `r num(or, 3)`, then undo the logarithm.
+
+   `r num(log(or), 3)` ± `r num(1.96 * se_or, 3)`, which gives
+   `r span(ci_or)`
+
+::: {.result}
+The odds ratio is `r num(or, 2)`, with plausible values from `r span(ci_or)`.
+:::
+
+::: {.formula}
+$$OR = \frac{a/b}{c/d} = \frac{a \times d}{b \times c}$$
+
+$$SE_{\ln OR} = \sqrt{\frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}}$$
+:::
+:::
+
+The **odds ratio** is `r num(or, 2)`, the risk ratio `r num(rr, 2)`. Same four
+counts, two answers. The mistake is to read the first as "people with high
+pressure have `r num(or, 1)` times the risk". Try it: `r num(or, 2)` times
+the `r num(100 * r0, 2)` in 100 without high pressure would be
+`r num(100 * r0 * or, 1)` in 100. The table says `r num(100 * r1, 1)`.
+
+::: {.takeaway}
+An odds ratio of `r num(or, 1)` does not mean `r num(or, 1)` times the risk.
+:::
+
+```{r}
+#| label: tbl-four
+#| tbl-cap: "One table, four numbers: death within nine years, high blood pressure against not, age not yet considered."
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Risk ratio", "Odds ratio", "Difference, per 100",
+      "Number needed to harm"),
+    c(num(rr, 2), num(or, 2), num(100 * rd, 1), num(1 / rd, 1)),
+    c(span(ci_rr), span(ci_or), span(100 * ci_rd, 1),
+      span(rev(1 / ci_rd), 1))
+  ),
+  col.names = c("Measure", "Estimate", "95% interval"),
+  align = "lrr"
+)
+```
+
+## Common outcomes pull them apart
+
+Why did the two ratios in @tbl-four differ? Odds divide by the survivors. While
+death is rare, survivors are almost everybody, and odds and risk are nearly equal.
+As death gets common, survivors run short and the odds shoot up.
+
+To see it, hold the risk ratio at 2, "twice the risk", and change only how common
+death is. (Arithmetic only, no patients.)
+
+```{r}
+#| chunk: drift
+usual <- seq(0.005, 0.4, by = 0.005) # risk without
+twice <- 2 * usual                   # risk with
+drift <- data.frame(usual,
+  or = (twice / (1 - twice)) / (usual / (1 - usual)))
+marks <- drift[c(2, 20, 40, 60, 80), ] # at 1, 10, 20, 30, 40%
+```
+
+```{r}
+#| label: fig-drift
+#| fig-cap: "Arithmetic, not data: the risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common."
+#| fig-alt: "A line chart. The horizontal axis is the risk in the group without the exposure, from 0 to 40 percent. The risk ratio is a flat dashed line at 2. The odds ratio is a solid curve that starts at 2, is 2.25 at a risk of 10 percent, 2.67 at 20, 3.5 at 30, and 6 at 40 percent."
+#| fig-height: 3.8
+ggplot(drift, aes(100 * usual, or)) +
+  geom_line(linewidth = 1, colour = "#8a4b00") +
+  geom_hline(yintercept = 2, linetype = "dashed",
+             linewidth = 0.8, colour = "#0f7981") +
+  geom_point(data = marks, size = 2.5, colour = "#8a4b00") +
+  geom_text(data = marks, aes(label = round(or, 2)),
+            hjust = c(0.2, 0.9, 0.9, 0.9, 0.9), vjust = -0.6) +
+  annotate("text", x = 29, y = 4.6, label = "odds ratio",
+           hjust = 1, colour = "#8a4b00") +
+  annotate("text", x = 40, y = 1.6, hjust = 1, colour = "#0f7981",
+           label = "risk ratio: always 2") +
+  scale_y_continuous(limits = c(1, 6.5), breaks = 1:6) +
+  labs(x = "Risk without the exposure (%)", y = "Ratio")
+```
+
+In @fig-drift the two lines start together. At a risk of 10 in 100 the odds ratio
+is `r num(marks$or[2], 2)`; at 40 in 100, where twice the risk is 80 in 100, it
+is `r num(marks$or[5])`. An odds ratio is never closer to 1 than the risk
+ratio.[^davies] Read as a risk ratio, it overstates the link, whether harmful or
+protective.
+
+Why keep it? Some studies can give nothing else, and
+[logistic regression](/lectures/biostatistics/glm/), a much used model, hands out
+odds ratios in cohort studies and trials too, where readers easily take them for
+risk ratios.[^knol]
+
+::: {.deeper title="What the odds ratio can do that the risk ratio cannot"}
+**It does not mind which outcome you count.** Count survivors instead of deaths
+and the odds ratio simply turns upside down: 1 / `r num(or, 2)` =
+`r num(1 / or, 2)`. The risk ratio of surviving is
+`r num((1 - r1) / (1 - r0), 2)`, which is not 1 / `r num(rr, 2)` =
+`r num(1 / rr, 2)`. So say which outcome a risk ratio counts.
+
+**It survives a lopsided choice of people.** Keep every one of the
+`r num(h_dead + o_dead)` who died and only one survivor in ten. The dead and the
+living no longer stand in their true proportions, so no risk from this sample
+means anything. Yet on average both odds are multiplied by ten, and the tens
+cancel in the odds ratio. That is the basis of
+[Start with the Sick](/lectures/community-epidemiology/case-control/).
+
+**When risk ratios are wanted from a model**, there are others that give them
+directly, for survey prevalences too.[^barros]
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) uses one.
+:::
+
+## Not every study gives every number
+
+Which of these you can have depends on the kind of study. Ours followed people
+forward in time: a **cohort study**.
+
+| Study | What it does | Ratio it can give |
+|:--|:--|:--|
+| Cross-sectional | looks once | prevalence ratio |
+| Cohort | follows people | risk, rate or hazard ratio |
+| Case-control | starts with the sick | odds ratio |
+| Trial | gives a treatment | as a cohort |
+
+: Which ratio comes from which study. An odds ratio can be computed from any two
+by two table.
+
+Our survey also gives a **cross-sectional** view, the day of the examination
+itself. A single look gives a **prevalence**, the share who have something at that
+moment. Then `r num(100 * mean(cohort$diabetes[cohort$high], na.rm = TRUE), 1)` in 100
+people with high pressure had been told they have diabetes, against
+`r num(100 * mean(cohort$diabetes[!cohort$high], na.rm = TRUE), 1)` in 100
+without.
+
+```{r}
+#| chunk: prevalence
+known <- cohort[!is.na(cohort$diabetes), ]
+p <- tapply(known$diabetes, known$high, mean)
+x <- tapply(known$diabetes, known$high, sum)
+n <- table(known$high)
+pr <- p[["TRUE"]] / p[["FALSE"]]
+ci_pr <- exp(log(pr) + c(-1.96, 1.96) * sqrt(sum(1 / x - 1 / n)))
+odds_pr <- (p / (1 - p))[["TRUE"]] / (p / (1 - p))[["FALSE"]]
+c(prevalence_ratio = pr, low = ci_pr[1], high = ci_pr[2],
+  odds_ratio = odds_pr)
+```
+
+Dividing one by the other gives the **prevalence ratio**: this was
+`r num(pr, 1)` times as common with high pressure (95% confidence interval
+`r span(ci_pr, 1)`), crudely again. The odds ratio from the same counts is
+`r num(odds_pr, 1)`. And one look cannot say which of the two came first.
+
+A **case-control study** picks people with a disease and people without it, and
+asks what each had before. The researcher decides how many of each, so the share
+who are sick in the study means nothing: no risk, no risk ratio, no difference.
+An odds ratio can still be computed. In a **randomised trial**, chance decides who gets the treatment, so
+a difference can much more safely be read as what the treatment did.
+
+A **rate ratio** compares deaths per person per year of follow-up, and a **hazard
+ratio** how fast deaths come among those still alive. Both need to know *when*,
+not only *whether*, someone died, so neither comes from a two by two table.
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) computes both.
+
+Which number to report depends on the question as well as the design.[^greenland]
+
+## Not yet a cause
+
+The health officer has been looking at something else. "Who are these people with
+high pressure?"
+
+```{r}
+#| chunk: ages
+age <- cut(cohort$age, c(39, 49, 59, 69, 79),
+           labels = c("40s", "50s", "60s", "70s"))
+by_age <- tapply(cohort$dead, list(age, cohort$high), mean)
+colnames(by_age) <- c("not_high", "high")
+round(cbind(100 * by_age,
+            ratio = by_age[, 2] / by_age[, 1]), 1)
+tapply(cohort$age, cohort$high, median)
+```
+
+```{r}
+#| include: false
+middle_age <- tapply(cohort$age, cohort$high, median)
+gap <- by_age[, "high"] - by_age[, "not_high"]
+```
+
+Older people. Half of those with high pressure are `r middle_age[["TRUE"]]` or
+older; half of the others are `r middle_age[["FALSE"]]` or younger. Older people
+die more, whatever their pressure. Our `r num(rr, 2)` is a **crude** ratio: age
+is still mixed into it.
+
+Compare people of about the same age and the picture changes. In their forties,
+`r num(100 * by_age["40s", "not_high"])` in 100 died without high pressure and
+`r num(100 * by_age["40s", "high"])` with it. In their seventies,
+`r num(100 * by_age["70s", "not_high"])` and
+`r num(100 * by_age["70s", "high"])`. In each of the four ten-year age groups
+the extra deaths are only `r num(100 * min(gap))` to `r num(100 * max(gap))` in
+100, less than half of our `r num(100 * rd)`. Nor is there one ratio: it runs from
+`r num(by_age["70s", "high"] / by_age["70s", "not_high"], 1)` in the oldest group
+to `r num(by_age["40s", "high"] / by_age["40s", "not_high"], 1)` in the youngest.
+Each of these smaller comparisons is also less certain.
+
+This mixing is **confounding**, and
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) takes it apart. Age
+is not the only suspect, since nobody gave these people their blood pressure by
+lot.
+
+::: {.deeper title="For the formal version: formulas, assumptions, reporting"}
+| | Outcome | No outcome | Total |
+|:--|:-:|:-:|:-:|
+| Exposed | \(a\) | \(b\) | \(n_1 = a + b\) |
+| Not exposed | \(c\) | \(d\) | \(n_0 = c + d\) |
+
+With \(p_1 = a / n_1\) and \(p_0 = c / n_0\):
+
+$$RR = \frac{p_1}{p_0}$$
+
+$$RD = p_1 - p_0$$
+
+$$NNH = \frac{1}{RD}$$
+
+$$OR = RR \times \frac{1 - p_0}{1 - p_1}$$
+
+The interval of a ratio is \(\exp(\ln \text{ratio} \pm 1.96\, SE)\), with the
+standard errors of the worked sums above. The prevalence ratio uses that of the
+risk ratio. These are large-sample intervals.
+
+**Assumptions.** Each person is counted once and independently. Exposure and
+outcome are recorded correctly, here from one examination; pressure can change in
+nine years. Everybody is watched for the whole period. In our data
+`r short` people still alive were watched for a little less than nine years, and
+we count them as alive. The death records are public ones, in which a few details
+are altered to protect people. An interval covers chance, not confounding or a
+poor measurement.
+
+**A number needed with an awkward interval.** Among people in their seventies the
+difference is `r num(100 * gap[["70s"]], 1)` in 100, with an interval that runs
+from below zero to above it:
+
+```{r}
+#| chunk: oldest
+old <- cohort[age == "70s", ]
+p70 <- tapply(old$dead, old$high, mean)
+se70 <- sqrt(sum(p70 * (1 - p70) / table(old$high)))
+ci70 <- diff(p70)[[1]] + c(-1.96, 1.96) * se70
+ci70
+1 / ci70
+```
+
+The reciprocals are &minus;`r num(abs(1 / ci70[1]))` and `r num(1 / ci70[2])`, and the
+interval is *not* everything between them. It runs from a number needed to harm of
+`r num(1 / ci70[2])`, out to infinity (no difference), and back to a number needed
+to benefit of `r num(-1 / ci70[1])`.[^altman]
+
+**For a report**, give the counts, both risks, a ratio and the difference: "Among
+`r num(h_dead + h_alive)` adults with high blood pressure,
+`r num(h_dead)` (`r num(100 * r1, 1)`%) died within nine years, against
+`r num(o_dead)` of `r num(o_dead + o_alive)` (`r num(100 * r0, 1)`%) without
+(crude risk ratio `r num(rr, 2)`, 95% confidence interval `r span(ci_rr)`; risk
+difference `r num(100 * rd, 1)` percentage points,
+`r span(100 * ci_rd, 1)`)."
+:::
+
+So, does high blood pressure double the risk? These US adults with it died within
+nine years `r num(rr, 1)` times as often, `r num(100 * r1)` in 100 against
+`r num(100 * r0)`. That compares two groups. It is not yet what high pressure does
+to a person, and not a number for our district.
+
+Still, we can now compare two groups. For our own district we have no such
+table. Somebody has to knock on doors, and not on all of them:
+[Thirty Villages](/lectures/community-epidemiology/survey/).
+
+[^davies]: Davies, H. T. O., Crombie, I. K., & Tavakoli, M. (1998). When can
+    odds ratios mislead? *BMJ*, 316(7136), 989-991.
+    <https://doi.org/10.1136/bmj.316.7136.989>
+[^knol]: Knol, M. J., Le Cessie, S., Algra, A., et al. (2012). Overestimation of
+    risk ratios by odds ratios in trials and cohort studies: alternatives to
+    logistic regression. *Canadian Medical Association Journal*, 184(8),
+    895-899. <https://doi.org/10.1503/cmaj.101715>
+[^barros]: Barros, A. J. D., & Hirakata, V. N. (2003). Alternatives for logistic
+    regression in cross-sectional studies. *BMC Medical Research Methodology*,
+    3, 21. <https://doi.org/10.1186/1471-2288-3-21>
+[^greenland]: Greenland, S. (1987). Interpretation and choice of effect measures
+    in epidemiologic analyses. *American Journal of Epidemiology*, 125(5),
+    761-768. <https://doi.org/10.1093/oxfordjournals.aje.a114593>
+[^altman]: Altman, D. G. (1998). Confidence intervals for the number needed to
+    treat. *BMJ*, 317(7168), 1309-1312.
+    <https://doi.org/10.1136/bmj.317.7168.1309>

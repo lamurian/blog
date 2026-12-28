@@ -159,7 +159,7 @@ future quitters were older (46 years against
 So in <a href="#fig-age" class="quarto-xref">Figure 1</a> the quitters included many people who would have gained little
 anyway. Something that goes with the habit we study, and also
 with the outcome, is a **confounder**.
-[The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows one hiding a
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows one hiding a
 harm. Here one hides part of a gain. The cure is to compare like with like.
 
 {{% lectures/walkthrough id="1" %}}
@@ -231,7 +231,7 @@ sum(within * size / n)
 {{% /lectures/walkthrough %}}
 
 That mixing by shares is called
-[standardisation](/lectures/comm-epid/standardisation/). But the file also has
+[standardisation](/lectures/community-epidemiology/standardisation/). But the file also has
 sex, race as the survey recorded it, schooling, cigarettes a day, years of
 smoking, exercise, daily activity and weight at the start. Slice by all nine and
 there are more slices than people.
@@ -1179,12 +1179,12 @@ Two chances to be right: the doubly robust estimate
 > holds if what we measured accounts for who stopped, and it speaks of people in
 > the 1970s who lived to be asked. It is no reason to keep smoking.
 
-We left out [mediation](/lectures/stats-in-psych/path/) (by what route an effect
-travels). The course [Causal Inference](/lectures/causal/) takes up
-[instruments](/lectures/causal/instruments/) (nudges towards a treatment that
+We left out [mediation](/lectures/psychological-statistics/path/) (by what route an effect
+travels). The course [Causal Inference](/lectures/causal-inference/) takes up
+[instruments](/lectures/causal-inference/instruments/) (nudges towards a treatment that
 touch the outcome in no other way),
-[treatments that change over time](/lectures/causal/time-varying/) and
-[matching](/lectures/causal/matching/).
+[treatments that change over time](/lectures/causal-inference/time-varying/) and
+[matching](/lectures/causal-inference/matching/).
 [Hernán and Robins](https://miguelhernan.org/whatifbook) go much further.
 
 The statistician looks once more at the list of nine. "Who chose those?" We did,

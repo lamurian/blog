@@ -33,7 +33,7 @@ country's dengue, thousands of cases a month. **When a week brings three cases,
 or none, what replaces the bell curve and the logarithm?**
 
 The district is invented, the one of [The Monday
-Report](/lectures/comm-epid/surveillance/), and every count here is
+Report](/lectures/community-epidemiology/surveillance/), and every count here is
 **simulated**. We learn from 2022 and 2023 and keep 2024 hidden. In
 3 of those 104 weeks no report came. They are
 blank, which is not zero.
@@ -539,7 +539,7 @@ that anybody infected anybody.
 {{% /lectures/takeaway %}}
 
 Real outbreaks are a matter for [the Monday
-report](/lectures/comm-epid/surveillance/) and for somebody who goes and looks.
+report](/lectures/community-epidemiology/surveillance/) and for somebody who goes and looks.
 
 {{% lectures/deeper %}}
 Endemic and epidemic, and other ways to let the past in

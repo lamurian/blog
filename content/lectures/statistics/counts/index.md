@@ -36,7 +36,7 @@ There are 21 such children. But 126
 infected nobody, and one child is the likely source for 30
 others. The average had to be near one, since a
 child catches measles only once ([Who Gave It to
-Whom?](/lectures/comm-epid/transmission/) says why). But the infections are
+Whom?](/lectures/community-epidemiology/transmission/) says why). But the infections are
 shared very unevenly. Could that be luck?
 
 {{% lectures/code %}}
@@ -697,7 +697,7 @@ $$\log E(Y_i) = \log t_i + x_i^\top \beta$$
 The term <span class="lc-nowrap">\(\log t_i\),</span> with its coefficient fixed at 1, is the **offset**. With
 no columns at all the model returns events divided by person-years, here deaths
 among US adults followed for years ([Eleven Years
-Later](/lectures/comm-epid/cohort/)).
+Later](/lectures/community-epidemiology/cohort/)).
 
 {{% lectures/code %}}
 
@@ -874,7 +874,7 @@ The doctor's question was really two. Does a person go at all? And if so, how
 often? A **hurdle model** answers them one at a time: a [logistic
 regression](/lectures/biostatistics/glm/) for any visit, then a negative binomial
 for those who went, adjusted for the fact that they cannot have zero. [Spending
-is split the same way](/lectures/health-econ/expenditure/).
+is split the same way](/lectures/health-economics/expenditure/).
 
 Take two women of 65. Without heart disease, 89 in 100 are
 expected to make at least one visit, and those who go make about
@@ -1068,7 +1068,7 @@ Table 1: One recipe, chosen by what was measured.
 {{% /lectures/table %}}
 
 The first row is the straight line of [One Model
-Underneath](/lectures/statistics/linear-model/), the last how [health care bills are modelled](/lectures/health-econ/expenditure/).
+Underneath](/lectures/statistics/linear-model/), the last how [health care bills are modelled](/lectures/health-economics/expenditure/).
 Nelder and Wedderburn showed in 1972 that one method of computing serves a whole
 family of such models.[^6]
 

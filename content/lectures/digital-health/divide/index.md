@@ -215,7 +215,7 @@ on whether you count the success or the failure, so say which you counted.
 
 Other measures use every group at once instead of two, among them the slope
 index and the concentration index. They are taught in
-[The Average Village](/lectures/comm-epid/inequality/).
+[The Average Village](/lectures/community-epidemiology/inequality/).
 
 {{% lectures/code %}}
 
@@ -329,7 +329,7 @@ opinions of one's own skill.
 
 Now to district 1 of our province. The province is **invented**, and the
 district's adults are **simulated**, the same ones as in
-[community epidemiology](/lectures/comm-epid/population/). Line the households up
+[community epidemiology](/lectures/community-epidemiology/population/). Line the households up
 from poorest to richest, cut the line into five equal parts, and take the adults
 of the two ends, the poorest and the richest **fifth**.
 

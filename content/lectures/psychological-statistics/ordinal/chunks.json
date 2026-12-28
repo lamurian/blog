@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "ages": {
+      "code": "band <- cut(nhanes$age, c(19, 54, 64, 74, 80),\n  labels = c(\"20 to 54\", \"55 to 64\", \"65 to 74\", \"75 and over\"))\nor_in <- function(d) {\n  m <- MASS::polr(ordered(phq4) ~ heart + sex, data = d,\n                  Hess = TRUE)\n  exp(coef(m)[[\"heart\"]])\n}\nby_age <- sapply(split(nhanes, band), or_in)\nround(by_age, 2)\ntable(band)\nvaries <- update(fit, . ~ . + heart:decades) # differs by age\np_age <- pchisq(deviance(fit) - deviance(varies), 1,\n                lower.tail = FALSE)\np_age",
+      "output": "   20 to 54    55 to 64    65 to 74 75 and over \n       3.00        1.98        2.07        1.71 \nband\n   20 to 54    55 to 64    65 to 74 75 and over \n        676        1132        1588        1547 \n[1] 0.008155264"
+    },
+    "average": {
+      "code": "average <- rowsum(fitted(fit), nhanes$group) /\n  as.vector(table(nhanes$group))\nround(average, 3)",
+      "output": "                       0     1     2     3\nno heart condition 0.594 0.255 0.065 0.086\nheart condition    0.425 0.314 0.104 0.158"
+    },
+    "cuts": {
+      "code": "cut_at <- function(k) {\n  m <- glm(phq4 >= k ~ heart + decades + sex,\n           family = binomial, data = nhanes)\n  c(cut = k, exp(c(or = coef(m)[[\"heart\"]],\n                   confint.default(m)[\"heart\", ])))\n}\ncuts <- t(sapply(1:3, cut_at))\nround(cuts, 2)",
+      "output": "     cut   or 2.5 % 97.5 %\n[1,]   1 1.89  1.69   2.12\n[2,]   2 2.25  1.95   2.60\n[3,]   3 2.49  2.07   2.98"
+    },
+    "fig-bars": {
+      "alt": "Horizontal bars in pairs, one pair for each of four answers. Without a heart condition, not at all is 59%, several days 27%, more than half the days 7% and nearly every day 8%. With one, the shares are 43%, 30%, 10% and 17%.",
+      "caption": "Tiredness in US adults with and without a heart condition, matched on sex and age. Each group adds up to 100%.",
+      "code": "library(ggplot2)\nlong <- as.data.frame(shares)\nnames(long) <- c(\"group\", \"answer\", \"share\")\nlong$answer <- factor(long$answer, 0:3, answers)\ngreys <- c(\"#d5dada\", \"#9fcbce\", \"#2b7f86\", \"#0b474d\")\nbroken <- setNames(c(\"not at all\", \"several\\ndays\",\n  \"more than half\\nthe days\", \"nearly\\nevery day\"), answers)\nbeside <- position_dodge2(reverse = TRUE, padding = 0.1)\nggplot(long, aes(share, answer, fill = group)) +\n  geom_col(position = beside, width = 0.8) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", 100 * share)),\n            position = position_dodge2(0.8, reverse = TRUE),\n            hjust = -0.15) +\n  scale_fill_manual(values = c(\"#9fcbce\", \"#0b474d\")) +\n  scale_x_continuous(limits = c(0, 0.72), breaks = NULL) +\n  scale_y_discrete(limits = rev, labels = broken) +\n  labs(x = NULL, y = NULL, fill = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-bars-1.svg",
+      "output": ""
+    },
+    "fig-check": {
+      "alt": "Two panels, one per group, with four answers in each. Filled circles for the observed shares and crosses for the model's chances lie close together for every answer.",
+      "caption": "The model’s chances lie close to the shares that people gave. US adults.",
+      "code": "model <- as.data.frame(as.table(average))\nnames(model) <- names(long)\nmodel$answer <- factor(model$answer, 0:3, answers)\nboth <- rbind(data.frame(long, what = \"observed\"),\n              data.frame(model, what = \"model\"))\nggplot(both, aes(share, answer, shape = what, colour = what)) +\n  geom_point(size = 3, stroke = 1.2) +\n  facet_wrap(~group) +\n  scale_shape_manual(values = c(model = 4, observed = 16)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_x_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_discrete(limits = rev, labels = broken) +\n  labs(x = \"Share of the group\", y = NULL,\n       shape = NULL, colour = NULL)",
+      "figure": "figures/fig-check-1.svg",
+      "output": ""
+    },
+    "fig-cuts": {
+      "alt": "Three dots with upright intervals rise from left to right, from about 1.9 to about 2.5. A dashed line in a shaded band near 2.0 runs across. The first dot lies just below it and the third well above it. A dotted line at 1, no difference, is far below all of them.",
+      "caption": "Odds ratio at each cut (dots, 95% intervals) and the single one (dashed line, band). US adults.",
+      "code": "ggplot(as.data.frame(cuts), aes(cut, or)) +\n  annotate(\"rect\", xmin = 0.6, xmax = 3.4, fill = \"#0f7981\",\n           ymin = ratios[\"heart\", 2], ymax = ratios[\"heart\", 3],\n           alpha = 0.2) +\n  geom_hline(yintercept = ratios[\"heart\", 1],\n             linetype = \"dashed\") +\n  geom_hline(yintercept = 1, linetype = \"dotted\") +\n  annotate(\"text\", x = 0.6, y = 1.14, label = \"1 = no difference\",\n           hjust = 0) +\n  annotate(\"text\", x = 3.4, y = 1.62, label = \"single odds ratio\",\n           hjust = 1, colour = \"#0f7981\") +\n  geom_pointrange(aes(ymin = `2.5 %`, ymax = `97.5 %`)) +\n  scale_y_continuous(limits = c(1, 3.05)) +\n  scale_x_continuous(breaks = 1:3, labels = c(\n    \"several days\\nor more\", \"more than half\\nor more\",\n    \"nearly every\\nday\")) +\n  labs(x = \"Answer counted as yes\", y = \"Odds ratio\")",
+      "figure": "figures/fig-cuts-1.svg",
+      "output": ""
+    },
+    "fig-fences": {
+      "alt": "Two bell-shaped hills, one above the other, crossed by the same three dashed upright lines. The lower hill sits to the right of the upper one, so less of it lies left of the first line and more of it right of the last line.",
+      "caption": "The fences stay, the hill moves: below, it is pushed 0.7 to the right. US adults without a heart condition set the fences.",
+      "code": "x <- seq(-5, 7, 0.01)\ncurve <- data.frame(x, y = c(dlogis(x), dlogis(x - 0.7)),\n  group = factor(rep(levels(nhanes$group), each = length(x)),\n                 levels(nhanes$group)))\ncurve$answer <- factor(answers[findInterval(curve$x, fences) + 1],\n                       answers)\nggplot(curve, aes(x, y)) +\n  geom_area(aes(fill = answer), position = \"identity\") +\n  geom_line() +\n  geom_vline(xintercept = fences, linetype = \"dashed\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = greys) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = \"Hidden tiredness, less to more\", y = NULL,\n       fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-fences-1.svg",
+      "output": ""
+    },
+    "fig-spread": {
+      "alt": "Two bell-shaped hills with the same centre, one above the other. The upper one is tall and narrow, the lower one low and wide. Three dashed upright lines stand right of the centre. Much more of the wide hill lies beyond the last line.",
+      "caption": "SIMULATED people: the same centre, different widths, the same fences.",
+      "code": "z <- seq(-5, 5, 0.01)\nkinds <- c(\"SIMULATED: less varied\", \"SIMULATED: more varied\")\ndrawn <- data.frame(z, y = c(dnorm(z), dnorm(z, sd = 2)),\n  group = factor(rep(kinds, each = length(z)), kinds))\ndrawn$answer <- factor(\n  answers[findInterval(drawn$z, c(0.2, 1.1, 1.4)) + 1], answers)\nggplot(drawn, aes(z, y)) +\n  geom_area(aes(fill = answer), position = \"identity\") +\n  geom_line() +\n  geom_vline(xintercept = c(0.2, 1.1, 1.4), linetype = \"dashed\") +\n  facet_wrap(~group, ncol = 1) +\n  scale_fill_manual(values = greys) +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = \"Hidden tiredness, less to more\", y = NULL,\n       fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-spread-1.svg",
+      "output": ""
+    },
+    "fit": {
+      "code": "fit <- MASS::polr(ordered(phq4) ~ heart + decades + sex,\n                  data = nhanes, Hess = TRUE)\nsummary(fit)",
+      "output": "Call:\nMASS::polr(formula = ordered(phq4) ~ heart + decades + sex, data = nhanes, \n    Hess = TRUE)\n\nCoefficients:\n           Value Std. Error t value\nheart    0.69998    0.05428  12.897\ndecades -0.08631    0.02235  -3.862\nsexmale -0.57677    0.05627 -10.250\n\nIntercepts:\n    Value    Std. Error t value \n0|1  -0.0117   0.0536    -0.2187\n1|2   1.3567   0.0572    23.7205\n2|3   2.0037   0.0626    32.0175\n\nResidual Deviance: 11489.01 \nAIC: 11501.01 "
+    },
+    "interval": {
+      "code": "ratios <- exp(cbind(or = coef(fit), confint(fit)))\nround(ratios, 2)",
+      "output": "          or 2.5 % 97.5 %\nheart   2.01  1.81   2.24\ndecades 0.92  0.88   0.96\nsexmale 0.56  0.50   0.63"
+    },
+    "nine": {
+      "code": "set.seed(2021) # SIMULATED: same hidden means, spreads 1 and 2\nperson <- c(rnorm(2500, sd = 1), rnorm(2500, sd = 2))\nsum_of_nine <- function(at)\n  rowSums(replicate(9, findInterval(person + rnorm(5000), at)))\nlow <- sum_of_nine(c(0.2, 1.1, 1.4))  # fences on one side\nmiddle <- sum_of_nine(c(-1, 0, 1))    # fences around the middle\nsums <- rbind(\"one side\" = tapply(low, group, mean),\n              middle = tapply(middle, group, mean))\nround(sums, 1)",
+      "output": "         narrow wide\none side    7.6  9.4\nmiddle     13.7 13.6"
+    },
+    "open": {
+      "code": "nhanes <- read.csv(\"../../data/nhanes.csv\")\nnhanes$group <- factor(nhanes$heart,\n  labels = c(\"no heart condition\", \"heart condition\"))\nnhanes$decades <- (nhanes$age - 65) / 10 # 0 means 65 years\nanswers <- c(\"not at all\", \"several days\",\n             \"more than half the days\", \"nearly every day\")\ncounts <- table(nhanes$group, nhanes$phq4)\nshares <- prop.table(counts, 1) # shares within each group\ncounts\nround(shares, 3)",
+      "output": "                    \n                        0    1    2    3\n  no heart condition 1486  682  168  191\n  heart condition    1095  753  256  423\n                    \n                         0     1     2     3\n  no heart condition 0.588 0.270 0.066 0.076\n  heart condition    0.433 0.298 0.101 0.167"
+    },
+    "probs": {
+      "code": "who <- data.frame(heart = c(0, 1), decades = 0, sex = \"female\")\nprobs <- predict(fit, who, type = \"probs\")\nrownames(probs) <- levels(nhanes$group)\nround(probs, 3)\n# the heart row by hand: move the fences, take differences\nround(unname(diff(c(0, plogis(fit$zeta - coef(fit)[\"heart\"]),\n                    1))), 3)",
+      "output": "                       0     1     2     3\nno heart condition 0.497 0.298 0.086 0.119\nheart condition    0.329 0.329 0.128 0.214\n[1] 0.329 0.329 0.128 0.214"
+    },
+    "push": {
+      "code": "fences <- qlogis(cumsum(shares[1, 1:3])) # group without\npushed <- diff(c(0, plogis(fences - 0.7), 1))\nround(rbind(\"pushed curve\" = unname(pushed),\n            \"heart, seen\" = shares[2, ]), 3)",
+      "output": "                 0     1     2     3\npushed curve 0.415 0.335 0.109 0.141\nheart, seen  0.433 0.298 0.101 0.167"
+    },
+    "scores": {
+      "code": "codes <- list(\"0 1 2 3\" = 0:3, \"long last step\" = c(0, 1, 2, 5),\n  \"long first step\" = c(0, 3, 4, 5), \"days\" = c(0, 4, 9.5, 13))\nrecoded <- t(sapply(codes, function(s) {\n  y <- s[nhanes$phq4 + 1]\n  pooled <- sqrt(mean(tapply(y, nhanes$group, var)))\n  c(gap_in_sd = unname(diff(tapply(y, nhanes$group, mean))) /\n      pooled, t = -t.test(y ~ nhanes$group)$statistic[[1]])\n}))\nround(recoded, 2)",
+      "output": "                gap_in_sd     t\n0 1 2 3              0.37 13.18\nlong last step       0.36 12.62\nlong first step      0.36 12.79\ndays                 0.37 13.12"
+    },
+    "simulate": {
+      "code": "set.seed(2020) # SIMULATED people\nhidden <- c(rnorm(2500, sd = 1), rnorm(2500, sd = 2))\ngroup <- rep(c(\"narrow\", \"wide\"), each = 2500)\nanswer <- findInterval(hidden, c(0.2, 1.1, 1.4)) # fences\nround(tapply(hidden, group, mean), 2) # hidden means\nfooled <- t.test(answer ~ group)\nfooled",
+      "output": "narrow   wide \n -0.03  -0.03 \n\n    Welch Two Sample t-test\n\ndata:  answer by group\nt = -11.885, df = 4565.1, p-value < 2.2e-16\nalternative hypothesis: true difference in means between group narrow and group wide is not equal to 0\n95 percent confidence interval:\n -0.4282397 -0.3069603\nsample estimates:\nmean in group narrow   mean in group wide \n              0.6108               0.9784 "
+    },
+    "steps": {
+      "code": "above <- sapply(1:3, function(k)\n  tapply(nhanes$phq4 >= k, nhanes$group, mean))\nd <- above[2, ] - above[1, ]\nround(d, 3)\nsum(d) # steps of 1: the difference between the means",
+      "output": "[1] 0.155 0.127 0.092\n[1] 0.3731698"
+    },
+    "test": {
+      "code": "one <- MASS::polr(ordered(phq4) ~ heart, data = nhanes,\n                  Hess = TRUE)\nfree <- -2 * sum(counts * log(shares)) # deviance of the shares\nmisfit <- deviance(one) - free\np_one <- pchisq(misfit, df = 2, lower.tail = FALSE)\nc(misfit = misfit, p = p_one)\n# model minus observed, in percentage points\noff <- predict(one, data.frame(heart = 0:1), type = \"probs\") -\n  unclass(shares)\nrownames(off) <- levels(nhanes$group)\nround(100 * off, 1)\n# the same with a normal curve for the hidden tiredness\nbell <- update(one, method = \"probit\")\np_bell <- pchisq(deviance(bell) - free, 2, lower.tail = FALSE)\np_bell",
+      "output": "      misfit            p \n10.168494864  0.006193546 \n                      0    1    2    3\nno heart condition  0.6 -1.5 -0.1  1.1\nheart condition    -0.8  1.6  0.2 -1.0\n[1] 0.1928508"
+    },
+    "times": {
+      "code": "at_least <- sapply(2:4, function(k)\n  rowSums(probs[, k:4, drop = FALSE]))\ntimes <- at_least[2, ] / at_least[1, ]\nround(times, 2)     # \"at least\" answers 1, 2 and 3\nround(probs[2, ] / probs[1, ], 2) # each answer alone",
+      "output": "[1] 1.33 1.67 1.80\n   0    1    2    3 \n0.66 1.10 1.49 1.80 "
+    },
+    "ttest": {
+      "code": "naive <- t.test(phq4 ~ group, data = nhanes)\nnaive",
+      "output": "\n    Welch Two Sample t-test\n\ndata:  phq4 by group\nt = -13.184, df = 4876, p-value < 2.2e-16\nalternative hypothesis: true difference in means between group no heart condition and group heart condition is not equal to 0\n95 percent confidence interval:\n -0.4286616 -0.3176779\nsample estimates:\nmean in group no heart condition    mean in group heart condition \n                       0.6296003                        1.0027701 "
+    },
+    "unequal": {
+      "code": "hidden_fit <- function(tab) {\n  minus_log_lik <- function(q) { # 3 fences, mean, log spread\n    cuts_at <- c(-Inf, q[1:3], Inf)\n    if (is.unsorted(cuts_at)) return(1e10)\n    p <- rbind(diff(pnorm(cuts_at)),\n               diff(pnorm(cuts_at, q[4], exp(q[5]))))\n    -sum(tab * log(p))\n  }\n  best <- optim(c(0, 0.5, 1, 0, 0), minus_log_lik,\n                method = \"BFGS\", hessian = TRUE)\n  se <- sqrt(diag(solve(best$hessian)))\n  c(mean = best$par[4], low = best$par[4] - 1.96 * se[4],\n    high = best$par[4] + 1.96 * se[4], spread = exp(best$par[5]))\n}\nfound <- rbind(simulated = hidden_fit(table(group, answer)),\n               \"US adults\" = hidden_fit(counts))\nround(found, 2)",
+      "output": "          mean   low high spread\nsimulated  0.0 -0.12 0.12   1.99\nUS adults  0.4  0.34 0.47   1.07"
+    },
+    "warning": {
+      "code": "sim <- MASS::polr(ordered(answer) ~ group, Hess = TRUE)\nround(coef(summary(sim))[\"groupwide\", ], 2)\nsim_cuts <- sapply(1:3, function(k)\n  exp(coef(glm(answer >= k ~ group, binomial))[[2]]))\nround(sim_cuts, 2)",
+      "output": "     Value Std. Error    t value \n      0.43       0.06       7.83 \n[1] 1.22 2.76 3.51"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/ordinal/figures/fig-bars-1.svg": "f7175e564a9d9f6a05698f1701d97cb1b29a8d66ad978f8cef11bceab2e893c8",
+    "content/lectures/psychological-statistics/ordinal/figures/fig-check-1.svg": "e73b381a44be695e5c5c8fe7ebb04d271ee8fa809c972a7c2dfa46239ee68d1d",
+    "content/lectures/psychological-statistics/ordinal/figures/fig-cuts-1.svg": "9f8e5180c8ee52068c71876382f954498c48ed6035654f4fe4ab11789727d0f7",
+    "content/lectures/psychological-statistics/ordinal/figures/fig-fences-1.svg": "e141c3d00b56a4fc3f95eba3d343e2e0941ba521ae490e789cb52bc1b2e3c9b2",
+    "content/lectures/psychological-statistics/ordinal/figures/fig-spread-1.svg": "328fb62572a4ccc404d81c238671bef7a6dbe9aef5fa5d575861fc7fc4c04d28",
+    "content/lectures/psychological-statistics/ordinal/index.md": "83b1a7db7c85ce512bdf7b862956b082256558cbd9d72b99ee28238036be7a8d",
+    "content/lectures/psychological-statistics/ordinal/index.qmd": "e4cd1cfb11d4480277b6dba4ded6109bc0a9ccc3100c162500e843706eb074d5",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

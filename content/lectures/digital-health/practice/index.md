@@ -243,7 +243,7 @@ table. A place that joins during a year is charged a full year of running, which
 errs upwards. The five places on paper have their start money set aside in the
 second year, though they may not spend it then. Over ten years the plan comes to
 about 7.0 million dollars. Nothing is added for
-inflation and nothing discounted; [health economics](/lectures/health-econ/)
+inflation and nothing discounted; [health economics](/lectures/health-economics/)
 shows how to do that.
 
 {{% lectures/code %}}
@@ -373,7 +373,7 @@ simulated data were built to sag, so they cannot prove it right.
 Stopping needs its own sentence: if, a year after wave 1, joined places do no better for children than waiting
 ones, the health officer
 and the director change the plan or drop it. That comparison is
-[no trial](/lectures/comm-epid/evaluation/), but it beats a feeling.
+[no trial](/lectures/community-epidemiology/evaluation/), but it beats a feeling.
 
 {{% lectures/takeaway %}}
 
@@ -719,7 +719,7 @@ Today somebody can.
 That is the end of this course. One question has stood behind every page of it
 and never had a chapter: who decides what a health system does, and how would we
 know that they chose well? That is the last course,
-[Health Systems and Policy Analysis](/lectures/health-system/).
+[Health Systems and Policy Analysis](/lectures/health-systems/).
 
 {{% lectures/code %}}
 
