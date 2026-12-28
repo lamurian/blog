@@ -581,6 +581,12 @@ Where the spec is silent, the simplest option was chosen.
     WHO's index of service coverage (its terms of use are narrower than an open licence). Dates: Saturdays
     from 2024-05-04 to 06-29 and from 2024-10-12 to 2025-01-04, so that it pauses for health economics; the last
     shares its Saturday with the first of community epidemiology.
+40. **The home page gets shape**, at the owner's request. Dimming the inactive sections
+    was rejected for its contrast (body text 3.0:1). Instead: one opening block, ruled
+    sections with sticky labels, HISTORY as a numbered path, EXAMPLES as three cards with
+    ASCII covers (Konsulin, OpenDraft, research; Notes stays in the navigation),
+    COMPATIBILITY as two cards without repeats, and QUIRKS as the owner's own, written
+    as flags. No JavaScript was added.
 
 ## Risks
 

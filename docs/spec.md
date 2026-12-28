@@ -125,6 +125,8 @@ Rules:
 - Cards and inputs: 8px radius, 1px hairline border, white surface.
 - Touch targets at least 44px. Text contrast at least 4.5:1.
 - Light theme only.
+- The home covers may move: once, under 5 seconds, then on hover or focus. With
+  reduced motion, or without support, they show the finished drawing.
 
 Tokens (from Konsulin's `DESIGN_TOKENS.md`), as CSS custom properties:
 
@@ -166,20 +168,32 @@ layout and spacing; this spec wins where they differ.
 
 Sections, in order:
 
-- **NAME**: `aly lamuri — digital health infrastructure engineer`
-- **SYNOPSIS**: `lamuri [--fhir] [--go] [--typescript] [--r] [--agents] <health-data-problem>`
-- **DESCRIPTION**: headline "Health data lives in silos. I build the
-  infrastructure that standardises it at the source." One supporting paragraph.
-  Buttons: "read the story" (anchor to HISTORY), "see the work" (`/work/`).
-  Then `curl <site host>/cv.txt` (host taken from `baseURL`) and a status line: `Groningen, NL · open to
-  digital health roles and research collaborations`.
-- **HISTORY**: the three story beats from section 1, each with a short heading.
-- **EXAMPLES**: three cards: Konsulin case study, one research line, notes.
-- **ENVIRONMENT**: rows for os (GNU/Linux), languages (Go, TypeScript, R),
-  standards (FHIR, SNOMED CT), agents (decide, delegate, verify, approve).
-- **COMPATIBILITY**: two lists, "For employers" and "For collaborators".
-- **QUIRKS**: one or two light, honest lines.
-- **SEE ALSO**: GitHub (`lamurian`, `konsulin-care`, `namakala`), LinkedIn.
+- **NAME**: `Aly Lamuri – Digital Health System Architect`, in the mono font,
+  only the name bold.
+- **SYNOPSIS**: `lamuri [--fhir] [--go] [--typescript] [--r] [--agents] <health-data-problem>`,
+  the bracketed flags in `charcoal-600`.
+- **DESCRIPTION**: headline "I design the infrastructure that standardises
+  health data for research". One supporting paragraph. Buttons: "read the story"
+  (anchor to HISTORY), "see the work" (`/work/`). Then `curl <site host>/cv.txt`
+  (host taken from `baseURL`) and a status line with a pulsing dot:
+  `Groningen, NL · open to digital health roles and research collaborations`,
+  only the place on narrow screens.
+- **HISTORY**: the three story beats from section 1, each with a short heading,
+  as one numbered path.
+- **EXAMPLES**: three cards of one shape: the Konsulin and OpenDraft case
+  studies and one research line. Each has an ASCII cover, a kicker, a title and
+  one sentence of at most about 70 characters.
+- **ENVIRONMENT**: flags like QUIRKS: `--os` (GNU/Linux), `--language` (Go,
+  TypeScript, R), `--standard` (FHIR, SNOMED CT), `--agent` (decide, delegate,
+  verify, approve). No rules between the lines.
+- **COMPATIBILITY**: two cards, "Hiring" and "Collaborating", each one sentence
+  and one link. Nothing ENVIRONMENT already says.
+- **QUIRKS**: Aly's own quirks, written as command flags, one line each, with no rules between them. No
+  SEE ALSO section: the footer has the links.
+
+NAME, SYNOPSIS and DESCRIPTION read as one block; a hairline sets off each later
+section. A section's label stays in view while the section is read. No section
+is dimmed: that would break the contrast rule.
 
 Copy lives in `content/_index.md` frontmatter and body, not in templates.
 
