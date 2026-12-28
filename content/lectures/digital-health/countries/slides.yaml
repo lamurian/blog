@@ -1,4 +1,203 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The same six questions, and the gaps left open
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      Our province is invented. On its table, a map with six pins: Estonia,
+      Finland, England, Australia, India, Indonesia.
+
+      "Which one do we copy?"
+    notes: |
+      These six countries are real. The director wants a winner; we will not
+      give one.
+
+  - layout: statement
+    heading: Looked at their record online, 2022
+    body: |
+      Finland **79%**. Estonia **64%**.
+
+      For the other four, no figure for that year.
+    notes: |
+      Eurostat, people aged 16 to 74, past three months. For 2020 there is a
+      figure for the whole United Kingdom, not England. Looking says nothing
+      about whether a record is right.
+
+  - layout: content
+    heading: The same six questions
+    body: |
+      1. Who began?
+      2. Where do the records lie?
+      3. How is a person known?
+      4. May one say no?
+      5. What do patients see?
+      6. What went wrong?
+    notes: |
+      Only what we read in an opened source, with its date. A gap is written as
+      "we did not find it". The chapter is dated April 2024.
+
+  - layout: figure
+    heading: When things happened
+    chunk: fig-timeline
+    body: |
+      A dot is a start, a triangle a later change or finding.
+    notes: |
+      Read across each row. Not a race: the starts are different things.
+
+  - layout: content
+    heading: Estonia
+    body: |
+      - One central record, launched December 2008
+      - Data travel over X-Road
+      - A personal code and an electronic identity
+      - A patient may close the data to care providers
+    notes: |
+      The portal shows visits, prescriptions and which providers looked. Sources:
+      a review of 2022 and the Health Services Organisation Act.
+
+  - layout: statement
+    heading: A law does not send data
+    body: |
+      In 2012, **92%** of providers of specialist care sent nothing to the
+      record.
+
+      The law had required it since 2008.
+    notes: |
+      National Audit Office, February 2014. At most 4 in 100 sent more than a
+      quarter. This counts providers, not records. 15 million euros spent, 2.8
+      million planned.
+
+  - layout: content
+    heading: Finland
+    body: |
+      - Decided 2002, prescriptions from May 2010
+      - National archive, kept by Kela
+      - A personal identity code
+      - A patient may refuse sharing
+    notes: |
+      Since January 2024 refusals can cover all patient data, once a provider's
+      system is changed. Audit of 2011: weak leadership, late,
+      unrealistic timetables.
+
+  - layout: content
+    heading: England
+    body: |
+      - National programme: 2002 to 2011
+      - Too centralised, too fast (review, 2016)
+      - What lived: the NHS number, electronic prescribing, a summary record
+      - A patient may opt out of the summary
+    notes: |
+      The £12.4 billion programme was discontinued. The summary record is a short
+      extract from the family doctor's record, stored nationally. Online access
+      to new entries: the default from October 2023.
+
+  - layout: statement
+    heading: Australia asked, then assumed
+    body: |
+      Opt-in from 2012. Opt-out in 2018 and 2019.
+
+      **9.9%** said no. **90.1%** got a record.
+    notes: |
+      Reported 22 February 2019, quoted by the National Audit Office. Having a
+      record is not using it.
+
+  - layout: statement
+    heading: The emergency button
+    body: |
+      Pressed 205 times in March 2019.
+
+      Only **8.2%** of the uses opened a record with extra locks.
+    notes: |
+      Audit of November 2019. The 8.2% is how the auditors put it for the uses of
+      the button. They read it as a need for training. By June 2019 only 0.1% of
+      records had an access code.
+
+  - layout: content
+    heading: India
+    body: |
+      - Pilot 2020, national from September 2021
+      - **Federated**: records stay where they were made
+      - A 14 digit health account number, voluntary
+      - Sharing goes through a consent manager
+    notes: |
+      The design is described by authors from the National Health Authority. It
+      tells us what was meant, less how it works.
+
+  - layout: statement
+    heading: Voluntary?
+    body: |
+      2022, a paper: reports of numbers made at Covid vaccination without asking
+      outright.
+
+      2022, the government: only after consent.
+    notes: |
+      Ganesan, Health and Human Rights, and a written answer in the Lok Sabha. We
+      cannot settle which happened where.
+
+  - layout: content
+    heading: Indonesia
+    body: |
+      A circular of 4 May 2023:
+
+      - electronic records by 31 December 2023
+      - exchange with SATUSEHAT using FHIR
+      - named code lists
+    notes: |
+      We use this circular and nothing else. No peer-reviewed evaluation of the
+      exchange found. FHIR is Fast Healthcare Interoperability Resources.
+
+  - layout: content
+    heading: May one say no? To what?
+    body: |
+      | Country | Yes, to |
+      |---|---|
+      | Estonia | providers seeing |
+      | Finland | sharing |
+      | England | the summary |
+      | Australia | having a record |
+      | India | having a number |
+      | Indonesia | we did not find it |
+    notes: |
+      Ask the room which of these they would want. Each protects against
+      something else.
+
+  - layout: content
+    heading: What they share
+    steps: true
+    body: |
+      - It starts with a government
+      - It takes years
+      - A number for each person, in five of the six
+      - Existing, filled and read are three things
+    notes: |
+      Finland: eight years from resolution to first service. The sixth, Indonesia,
+      we did not find a number for.
+
+  - layout: content
+    heading: For the engineer and the doctor
+    body: |
+      **Engineer:** where do records lie, who has no number, what arrives each
+      month?
+
+      **Doctor:** what does the patient see, what can be closed, who may open it
+      in an emergency?
+    notes: |
+      No country to copy. Questions to take to our own province.
+
+  - layout: statement
+    heading: On Monday
+    body: |
+      Six questions about our own province.
+
+      "We do not know" is an answer.
+    notes: |
+      Fill in only what somebody can show. Give the sheet to whoever asks which
+      country to copy.
+
+  - layout: statement
+    heading: The pin at the border
+    body: |
+      A patient on holiday, the tablets at home.
+    notes: |
+      Estonia and Finland first exchanged electronic prescription data in January
+      2019. Next chapter: A Prescription Abroad.
