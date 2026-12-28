@@ -1,5 +1,48 @@
 {
-  "chunks": {},
+  "chunks": {
+    "both": {
+      "code": "both <- round(100 * tapply(ill$told,\n  list(ill$fifth, ill$far), mean))\nboth[c(1, 5), ]",
+      "output": "              Within 2 km 2 to 5 km 5 to 10 km Over 10 km\nPoorest fifth          20        23         19         12\nRichest fifth          37        41         26         20"
+    },
+    "chain": {
+      "code": "share <- unname(n[-1] / n[-4]) # of those left, who passes\nround(share, 3)\nround(prod(share), 3)",
+      "output": "[1] 0.266 0.797 0.437\n[1] 0.093"
+    },
+    "fig-pipe": {
+      "alt": "Four horizontal bars. Have high blood pressure: 100. Have been told: 27. Take treatment: 21. Treated and below 140 over 90: 9.",
+      "caption": "Of 100 adults with high blood pressure, those left at each step. The grey part of a bar is those lost by then. Simulated district.",
+      "code": "library(ggplot2)\nstep <- c(\"Have high\\nblood pressure\", \"Have been\\ntold\",\n          \"Take\\ntreatment\", \"Treated and\\nbelow 140/90\")\npipe <- data.frame(step = factor(step, rev(step)), left = left)\nggplot(pipe, aes(y = step)) +\n  geom_col(aes(x = 100), fill = \"#d5d8dc\", width = 0.6) +\n  geom_col(aes(x = left), fill = \"#0f7981\", width = 0.6) +\n  geom_text(aes(x = left, label = left), hjust = -0.25) +\n  scale_x_continuous(limits = c(0, 112),\n                     breaks = c(0, 50, 100)) +\n  labs(x = \"Of 100 with high blood pressure\", y = NULL)",
+      "figure": "figures/fig-pipe-1.svg",
+      "output": ""
+    },
+    "fig-who": {
+      "alt": "Two panels of horizontal bars. Told, by distance, from within 2 km to over 10 km: 31, 29, 24, 14 in 100. Treated, by wealth, from the poorest fifth to the richest: 15, 18, 21, 23, 29 in 100.",
+      "caption": "Fewer are told far from the centre, and fewer of the poor are treated. Out of 100 with high blood pressure in each group, simulated district.",
+      "code": "what <- c(\"Told, by distance\", \"Treated, by wealth\")\ngroup <- c(names(told_far), names(treated_fifth))\nwho <- data.frame(\n  what = factor(rep(what, c(4, 5)), what),\n  group = factor(group, rev(group)),\n  share = 100 * c(told_far, treated_fifth))\nggplot(who, aes(share, group, fill = what)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = round(share)), hjust = -0.25) +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 36)) +\n  labs(x = \"Of 100 with high blood pressure\", y = NULL)",
+      "figure": "figures/fig-who-1.svg",
+      "output": ""
+    },
+    "gap": {
+      "code": "ends <- ill[ill$wealth %in% c(1, 5), ]\nends_n <- rbind(has = table(ends$wealth),\n  told = tapply(ends$told, ends$wealth, sum),\n  treated = tapply(ends$treated, ends$wealth, sum))\nends_n",
+      "output": "           1    5\nhas     1383 1334\ntold     253  494\ntreated  203  388"
+    },
+    "groups": {
+      "code": "km <- places$distance[ill$village]\nill$far <- cut(km, c(0, 2, 5, 10, Inf), labels = c(\n  \"Within 2 km\", \"2 to 5 km\", \"5 to 10 km\", \"Over 10 km\"))\nill$fifth <- factor(ill$wealth, labels = c(\n  \"Poorest fifth\", \"Second\", \"Middle\", \"Fourth\", \"Richest fifth\"))\ntold_far <- tapply(ill$told, ill$far, mean)\ntreated_fifth <- tapply(ill$treated, ill$fifth, mean)\nround(100 * told_far)\nround(100 * treated_fifth)",
+      "output": "Within 2 km   2 to 5 km  5 to 10 km  Over 10 km \n         31          29          24          14 \nPoorest fifth        Second        Middle        Fourth Richest fifth \n           15            18            21            23            29 "
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nill <- people[people$high, ]\nill$controlled <- ill$treated == 1 & ill$sbp < 140 & ill$dbp < 90",
+      "output": ""
+    },
+    "reach": {
+      "code": "tablets <- reach_of(\"tablets\")\nvisits <- reach_of(\"visits\")\ncount <- c(\n  \"Told, not treated\" = sum(ill$told == 1 & ill$treated == 0),\n  \"Reached by free tablets\" = sum(tablets$helped),\n  \"Reached by visits\" = sum(visits$helped),\n  \"of them never told\" = sum(visits$helped & people$told == 0))\ncbind(people = count)",
+      "output": "                        people\nTold, not treated          362\nReached by free tablets    179\nReached by visits         4211\nof them never told        3170"
+    },
+    "steps": {
+      "code": "n <- c(has = nrow(ill), told = sum(ill$told),\n       treated = sum(ill$treated), controlled = sum(ill$controlled))\nn\nleft <- round(100 * n / n[[\"has\"]]) # of a hundred\nleft",
+      "output": "       has       told    treated controlled \n      6699       1781       1419        620 \n       has       told    treated controlled \n       100         27         21          9 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,13 +101,15 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-system/coverage/index.md": "2c61e83033d9d3af119b8ef3a589e4acdcb6966c40d617edb3d90ca76ec2246e",
-    "content/lectures/health-system/coverage/index.qmd": "ea5b35a2f70b17d7d952a9f634175bc9c503e69044b646af0386279621905cad",
+    "content/lectures/health-system/coverage/figures/fig-pipe-1.svg": "f29786a217f3b3f749705db53506ef6edea8667ebd1a550b0fff72202b2c270b",
+    "content/lectures/health-system/coverage/figures/fig-who-1.svg": "61a9899787365e25ad25f116292a1ecd967b60fbbf74036ba5cf78dd386f1ab9",
+    "content/lectures/health-system/coverage/index.md": "449d8ce3bb9f34ba4f36b32f7c9a5ab444a8899c43cee8e143c5ee8b2a78b61f",
+    "content/lectures/health-system/coverage/index.qmd": "ca2b791f5c07746671d7ba782c6ec61607ffd803476d24508894d8e5442e7ee5",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
