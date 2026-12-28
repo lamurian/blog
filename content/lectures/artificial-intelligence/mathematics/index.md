@@ -21,24 +21,7 @@ params:
 ---
 
 
-You work at a heart clinic. You keep a folder with 303 records of
-patients who came in with a suspected heart problem, one of them entered twice, and a
-senior doctor keeps asking about them. We have
-[drawn them](/lectures/artificial-intelligence/visualization/) two and three
-columns at a time, and paper will not take many more.
-
-This morning a new patient walks in. The doctor reads the chart, then turns to
-you. "Find me the patient in our folder who is most like this one. I want to know
-how that one did."
-
-An experienced person would skim the records and say "that one". A machine must
-be told what "like" means, in numbers.
-
-## A patient is a row of numbers
-
-These are real records from the Cleveland Clinic, collected in the
-1980s.[^1] You can [download the file](/lectures/data/heart.csv). We take
-patient 216 out of the folder to play the newcomer.
+Five measurements of one patient lie on your desk.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -56,8 +39,46 @@ patient 216 out of the folder to play the newcomer.
 The newcomer, as the machine sees this person.
 {{% /lectures/table %}}
 
-Such a list of numbers, in a fixed order, is called a **vector**: swap age and cholesterol, and you have
-described somebody very strange.
+"Find me the patient in our folder who is most like this one," the doctor says,
+"and tell me how that one did."
+
+Since the doctor first asked
+[whether a machine could judge a patient](/lectures/artificial-intelligence/introduction/),
+you have been at it from your desk at the heart clinic. The folder there has 303 records from the Cleveland Clinic, taken in
+the 1980s,[^1] with one patient in it twice. Patient 216 will play
+the newcomer. Our
+[charts](/lectures/artificial-intelligence/visualization/) showed two or three
+columns at a time, and here we want all of them.
+
+An experienced person would skim the records and name one. A machine must be told
+in numbers what "like" means.
+
+{{% lectures/code %}}
+
+``` r
+heart <- read.csv("../../data/heart.csv")
+cols <- c("age", "trestbps", "chol", "thalach", "oldpeak")
+X <- as.matrix(heart[, cols])
+rownames(X) <- 1:nrow(X) # label each row with its patient
+dim(X)
+```
+
+    [1] 303   5
+
+``` r
+X[216, ]
+```
+
+         age trestbps     chol  thalach  oldpeak 
+          43      132      341      136        3 
+
+{{% /lectures/code %}}
+
+## A patient is a row of numbers
+
+To a machine, patient 216 is this list of five numbers in a fixed order. Such a
+list is called a **vector**. Swap age and cholesterol and you have described
+somebody very strange.
 
 {{% lectures/deeper %}}
 Scalars, matrices, tensors and vector spaces
@@ -84,7 +105,7 @@ Neither of them need exist.
 A collection in which you may add any two members, or multiply one by any number,
 and always stay inside is a **vector space**, provided the usual rules of
 arithmetic hold. All lists of five numbers form one, including people aged minus
-40. Our patients are 303 points in a much larger space.
+40. The records are 303 points in a much larger space.
 
 The **dimension** of the space is the number of independent directions you can
 move in: with five columns, five.
@@ -115,29 +136,6 @@ round(colMeans(X), 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-heart <- read.csv("../../data/heart.csv")
-cols <- c("age", "trestbps", "chol", "thalach", "oldpeak")
-X <- as.matrix(heart[, cols])
-rownames(X) <- 1:nrow(X) # label each row with its patient
-dim(X)
-```
-
-    [1] 303   5
-
-``` r
-X[216, ]
-```
-
-         age trestbps     chol  thalach  oldpeak 
-          43      132      341      136        3 
-
-{{% lectures/then %}}
-Scalars, matrices, tensors and vector spaces
-{{% /lectures/then %}}
-{{% /lectures/code %}}
 
 ## Nearest means a distance
 
@@ -162,7 +160,7 @@ patient 162, whom we call A. Patient 99, or B, is exactly the newcomer's age.
 The newcomer and two candidates.
 {{% /lectures/table %}}
 
-Which would you call more similar? The ruler decides by Pythagoras' rule.
+The ruler decides by Pythagoras' rule.
 
 {{% lectures/walkthrough id="1" %}}
 Who is nearer to the newcomer in years and mg/dL, A or B?
@@ -204,10 +202,10 @@ The sign \(\sum\) means "add them all up", once for each column.
 {{% /lectures/walkthrough %}}
 
 This straight-line length is called **Euclidean distance**, and its verdict is
-odd: 12 years of age counted for less than
-26 mg/dL of cholesterol. The ruler treats a
-year and a mg/dL as equal lengths. Cholesterol runs over hundreds of
-units and age over a few dozen, so the bigger numbers do nearly all the deciding.
+odd. It counted 12 years of age for less than
+26 mg/dL of cholesterol, because it treats a
+year and a mg/dL as equal lengths. Cholesterol runs over hundreds of units and age
+over a few dozen, so the bigger numbers do nearly all the deciding.
 
 {{% lectures/code %}}
 
@@ -232,12 +230,11 @@ two[c(216, a), ]
 ## Change the unit, change the patient
 
 Much of the world writes cholesterol in mmol/L, which is mg/dL divided by 38.67.
-Same patients, same blood, different numbers.
 
 Now the gap in cholesterol between the newcomer and B shrinks to
-0.7, and the ruler answers with
-patient 99, our B. The unit on the lab report should not decide who is like
-whom.
+0.7, and the ruler answers
+with patient 99, our B. Nothing about anybody has changed except the unit on
+the lab report, and that should not decide who is like whom.
 
 {{% lectures/code %}}
 
@@ -257,7 +254,7 @@ two[b, ]
 
 The fix is to ask of each gap whether it is large for that column. The yardstick
 is the **standard deviation**, a kind of typical distance from the average
-([Meet the Patients](/lectures/biostatistics/intro/) builds it): about
+(which [Meet the Patients](/lectures/biostatistics/intro/) builds), about
 9 years for age, 52 mg/dL for
 cholesterol. Counting gaps in standard deviations is called **standardising**.
 
@@ -336,20 +333,21 @@ because dividing by the standard deviation removes it.
 
 <figure id="fig-neighbour">
 <img src="figures/fig-neighbour-1.svg" alt="Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross." loading="lazy">
-<figcaption>Figure 1: The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in years and mg/dL, A (patient 162). The solid ellipse reaches the nearest in standard deviations, B (patient 99).</figcaption>
+<figcaption>Figure 1: The newcomer (cross). The dashed circle reaches A, nearest in years and mg/dL. The solid ellipse reaches B, nearest in standard deviations.</figcaption>
 </figure>
 
 In <a href="#fig-neighbour" class="quarto-xref">Figure 1</a>, "equally far" in years and mg/dL is a circle. In standard
-deviations it becomes a tall ellipse: a gap in cholesterol is now cheap, and a gap
-in age is dear.
+deviations it becomes a tall ellipse, so a gap in cholesterol is now cheap and a
+gap in age is dear.
 
-Is patient 216 a freak case? Let every patient take a turn as the newcomer.
+Patient 216 might be a freak case, so we let every record take a turn as the
+newcomer.
 
 {{% lectures/keynumber %}}
 152
 <!--slot-->
 
-of the 303 patients are given a different "nearest patient" by the two
+of the 303 records are given a different "nearest patient" by the two
 rulers.
 
 {{% /lectures/keynumber %}}
@@ -406,7 +404,7 @@ sum(differ)
 
 ## There is more than one way to walk
 
-In a city of square blocks you cannot cut through buildings: you add the blocks
+In a city of square blocks you add the blocks
 east to the blocks north. Adding up gaps like that is **Manhattan distance**.
 Other rulers look mostly at the largest gap, or at the direction in which a
 patient differs from average. They can name somebody else.
@@ -511,8 +509,8 @@ range(raw)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The choice of columns can change the answer too. With all five, each standardised, the closest
-patient is number 281.
+The choice of columns can change the answer too. With all five measurements, each
+standardised, the closest patient is number 281.
 
 But everybody has drifted apart. The closest patient was
 0.50 standard deviations away with two columns, and is
@@ -520,16 +518,6 @@ But everybody has drifted apart. The closest patient was
 nearest might be far off, unless we had vastly more patients. This is the
 **curse of dimensionality**.
 
-The doctor wanted to know how that one did. Patient 99 had no heart disease; patient
-281 had heart disease. Our ruler and columns decide which
-story the doctor hears, and one similar patient is no diagnosis.
-
-{{% lectures/takeaway %}}
-
-Mathematics offers rulers. Choosing one is our decision, and we have to say
-which.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -558,9 +546,9 @@ c(two = min(far(zz)[-216]), five = min(far(Z)[-216]))
 
 ## Learning means being less wrong
 
-The doctor has a new question. "What highest heart rate should I expect in an
-exercise test, at this age?" With age along the bottom and heart rate up the
-side, we want a straight line through the cloud of dots.
+While you work, the doctor has a second question. "What highest heart rate should
+I expect in an exercise test, at this age?" With age along the bottom and heart
+rate up the side, we want a straight line through the cloud of dots.
 
 The naive way is to run it through two patients, say the first two in the folder.
 
@@ -586,7 +574,7 @@ everybody. This is the **cost**, and smaller is better.
 
 </div>
 <!--slot-->
-Typical miss: the square root of the cost, in beats a minute.
+The typical miss is the square root of the cost, in beats a minute.
 {{% /lectures/table %}}
 
 A flat line, the same heart rate at every age, beats our line through two
@@ -746,13 +734,12 @@ round(coef(lm(y ~ x)), 2)
 {{% /lectures/deeper %}}
 
 We start with a line that says everybody's heart stands still, and take 50 steps
-with a learning rate of 0.1. The walker ends where algebra does, to within a hundredth of a beat.
-That line falls by
-about 1.0 beats a minute for each year
-of age.
-It describes this folder; how sure we can be of it is a matter for
-[Drawing the Line](/lectures/biostatistics/cor/). Why walk at all? Many models
-have no formula that gives the answer at once.
+with a learning rate of 0.1. The walker ends where algebra does, to within a
+hundredth of a beat. That line falls by about
+1.0 beats a minute for each year of
+age. For how sure we can be of it, see
+[Drawing the Line](/lectures/biostatistics/cor/). We bother with walking because
+many models have no formula that gives the answer at once.
 
 ## A step too far
 
@@ -812,11 +799,12 @@ ggplot(paths, aes(b, cost)) +
 
 ## Believing means updating
 
-The doctor's next question: "This one gets chest pain during exercise. How likely
-is heart disease now?"
+Then the doctor asks, "This one gets chest pain during exercise. How likely is
+heart disease now?"
 
-The diagnosis in our folder was recorded backwards, as the first course
-[found out](/lectures/biostatistics/independence/). We repair it, and count.
+The diagnosis in our copy is stored backwards, as
+[The Label That Lied](/lectures/biostatistics/independence/) found, so we turn it
+round and count.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -833,22 +821,19 @@ Patients by diagnosis and exercise chest pain.
 {{% /lectures/table %}}
 
 Before we ask about the pain, 46% of the
-patients have disease.
-This one has the pain, so only the pain column counts:
-76 of 99, or
-77%.
-
-This is **conditional probability**: the chance of one thing once we know
-another.
+records show disease. This one has the pain, so only the pain column counts.
+There 76 of 99 patients have disease, or
+77%. This is
+**conditional probability**, the chance of one thing once we know another.
 
 Think of exercise pain as a test. Tests are usually described the other way
-round. Of the patients *with* disease,
-55% had the pain: its **sensitivity**. Of those *without*,
-86% had none: its **specificity**. So exercise pain misses many
-people with disease. Do not mix up the two directions: "how many of the sick have
-pain?" is not "how many with pain are sick?".
+round. Of the patients *with* disease, 55% had the pain, and
+this share is the test's **sensitivity**. Of those *without*,
+86% had none, which is its **specificity**. So exercise pain
+misses many people with disease. "How many of the sick have pain?" and "how many
+with pain are sick?" are different questions.
 
-Both are estimates: plausible values run from
+Both are estimates, and plausible values run from
 46% to 64% for
 sensitivity and 80% to
 91% for specificity (95%
@@ -943,10 +928,10 @@ Bayes' theorem, and what a probability is
 
 ## The same test in a different crowd
 
-Our patients came in with a suspected heart problem. Now try the same test where
+The patients in the folder were sent in with a suspected heart problem. Now try
+the same test where
 disease is rare, say 1 in 100, a number made up for the argument. We also assume
-that sensitivity and specificity stay as they are, which is optimistic: they can
-change with the kind of people tested.
+that sensitivity and specificity stay as they are, which is optimistic, since they can change with the kind of people tested.
 
 {{% lectures/walkthrough id="3" %}}
 Disease is rare and the patient has the pain. How likely is disease?
@@ -973,7 +958,8 @@ Disease is rare and the patient has the pain. How likely is disease?
 {{% lectures/result %}}
 
 With the pain, the chance of disease is now about
-4%, not 77%.
+4%, where in the folder it was
+77%.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -987,8 +973,8 @@ bayes(0.01)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The healthy swamp the sick. The test did not change; only the starting point
-moved.
+So many people are healthy that even a small share of them with pain outnumbers
+the sick who have it. Only the starting point has moved.
 
 <figure id="fig-prior">
 <img src="figures/fig-prior-1.svg" alt="A rising curve from 0 to 100 per cent. The horizontal axis is the chance of disease before the test, the vertical axis the chance after exercise pain. The curve lies above the dashed diagonal. A dot at 1% before gives about 4% after; a dot at 46% before gives 77% after." loading="lazy">
@@ -996,14 +982,9 @@ moved.
 </figure>
 
 <a href="#fig-prior" class="quarto-xref">Figure 4</a> shows every starting point at once. On the dashed line, a test would
-teach nothing.
+teach nothing. A test result moves the chance you started with, so you cannot
+read it without knowing where that was.
 
-{{% lectures/takeaway %}}
-
-A test result moves the chance you started with. You cannot read it without
-knowing where you started.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -1027,19 +1008,32 @@ ggplot(odds, aes(prior, after)) +
 
 {{% /lectures/code %}}
 
-## It could start right away
+## Two stories for one patient
 
-A patient is a vector, likeness is a
-distance, learning is a walk downhill, and evidence moves a probability. For more,
-see [What Counts as Unusual?](/lectures/biostatistics/data/) on chance, and
-[Predicting Yes or No](/lectures/biostatistics/glm/) on predicting disease from
-many columns at once.
+You go back to the doctor's first request. With age and cholesterol counted in
+standard deviations, the nearest patient to 216 is number
+99, who
+had no heart disease. With all five measurements it is
+number 281, who had heart disease.
 
-"Fine," says the doctor, who has been waiting. "Can it learn who is sick?"
+"Which one do I believe?" the doctor asks.
 
-The machine can measure, improve and update a belief. It could start right away.
-But how would we know that it had learnt anything? That needs a plan first, in
-[Before the Machine Starts](/lectures/artificial-intelligence/workflow/).
+Each answers a slightly different question, you say, because we chose what
+likeness means when we picked the columns and the yardstick. One similar patient
+is also no diagnosis.
+
+{{% lectures/takeaway %}}
+
+The patient most like 216 depends on what we choose to measure, and our two
+choices name one patient who had no heart disease and one
+who had heart disease.
+
+{{% /lectures/takeaway %}}
+
+Once a patient is a row of numbers, a machine can do three things. It can
+measure how alike two patients are, improve a line by walking downhill, and
+update a probability when evidence arrives. Which columns to
+measure, and what counts as a miss, we had to tell it.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -18,25 +18,22 @@ params:
 ---
 
 
-[The Level Nobody Sees](/lectures/time-series/state-space/) followed one line,
-the whole country's. It is a sum over thirty-three provinces. Do they move
-together, and do thirty-three series know more than one?
+"I added up your provinces and got
+11,100," says the district health officer,
+putting two printouts on [your desk](/lectures/time-series/order/). "Your forecast for
+the country says 11,500. Which one do I send?"
 
-The district health officer's question is more urgent. At the end of November 2024 you forecast December for each province of Indonesia and for the whole country,
-one at a time, each from its own past. "I added up your provinces and got
-11,100," says the officer. "Your forecast
-for the country says 11,500. Which one do I send?"
+Both are forecasts of December 2024, made as from the end of November, as if
+December had not come. You made one for each of the 33 provinces of Indonesia and
+one for the whole country, each from its own past. So far the officer's sheet of
+reported dengue cases, month by month from 2015 to 2024, has been one total for
+Indonesia. Now we open it up by province.[^1] February 2016 and
+September 2020 are blank everywhere. Where a forecast needs a blank month it
+takes a value between the neighbouring months, and no such value is ever scored.
+The forecaster is deliberately plain, with the calendar month and the last two
+months of the same place, a short [echo](/lectures/time-series/arima/).
 
-So we ask: **does one province run ahead of another, does its past help to
-forecast the other, and how do we make thirty-three forecasts add up to the
-forecast for the country?**
-
-The numbers are real reports of cases by province and month, 2015 to
-2024.[^1] February 2016 and September 2020 are blank everywhere. Where a
-forecast needs a blank month, it takes a value between the neighbouring months,
-and no such value is ever scored. Our forecaster is deliberately plain: the
-calendar month, and the last two months of the same place, a short
-[echo](/lectures/time-series/arima/).
+Before choosing, we look at what the provinces can tell about each other.
 
 {{% lectures/code %}}
 
@@ -143,26 +140,25 @@ round(opening)
 
 ## Thirty-three calendars
 
-First, each province's busiest month in an average year.
-
 <figure id="fig-peaks">
 <img src="figures/fig-peaks-1.svg" alt="A map of Indonesia made of 33 squares, one for each province, each labelled with its busiest month. January appears on 23 squares and February on 6. April is on Jakarta and Bali, September on North Sumatra and November on West Kalimantan. East Nusa Tenggara and South Kalimantan are darkest." loading="lazy">
 <figcaption>Figure 1: The busiest month of an average year. Darker means a stronger season: the busiest month stands further above the quietest.</figcaption>
 </figure>
 
-In <a href="#fig-peaks" class="quarto-xref">Figure 1</a> 23 provinces peak in January and
-6 in February. Be careful with January: across the country,
-every January stood above the December before it, and the file does not say why.
+In <a href="#fig-peaks" class="quarto-xref">Figure 1</a>, 23 provinces peak in January and
+6 in February. January needs care, because in the national total
+every January stood above the December before it. As with
+[the rain](/lectures/time-series/regression/), nothing in the file explains that.
 
 Size differs far more. West Java reports about
 2,200 cases in an average
-month, Maluku about 17. And
-54 times, a province reports no case at all for
-a month. Remember those zeros.
+month and Maluku about 17. And
+54 times a province reports no case at all for a
+month.
 
-Dengue can travel. In Thailand, a wave that returned about every
-three years spread out from Bangkok at roughly 148 km a month.[^2] We ask
-something smaller: does one province run a few months ahead of another?
+Dengue can travel. In Thailand, a wave that came back about every three years
+spread out from Bangkok at roughly 148 km a month.[^2] We ask something
+smaller, whether one province runs a few months ahead of another.
 
 {{% lectures/code %}}
 
@@ -223,42 +219,46 @@ ggplot(map, aes(column, row)) +
 
 ## A shared season can point the wrong way
 
-Slide one line along the other and see at which shift they fit best. The [correlation](/lectures/biostatistics/cor/) at each shift is the
+To find out, we slide one line along the other and see at which shift they fit
+best. The [correlation](/lectures/biostatistics/cor/) at each shift is the
 **cross-correlation**.
 
-We try it first where we know the answer. A computer makes two **simulated**
-districts. What surprises the first turns up in the second two months later, so
-the first runs ahead. Both have a season, and the second district's season
-peaks two months before the first's.
+We try it first where we know the answer, on two **simulated districts**. What
+surprises the first turns up in the second two months later, so the first runs
+ahead. Both have a season, and the second district's season peaks two months
+before the first's.
 
 <figure id="fig-sim">
 <img src="figures/fig-sim-1.svg" alt="Three bar charts over shifts from 6 months behind to 6 ahead. As recorded, a smooth wave of bars with its top at -2 months, 0.79. Season taken out, a hill with its top at 2 months, 0.64. Season and memory taken out, one clear bar at 2 months, 0.46, and small bars elsewhere." loading="lazy">
-<figcaption>Figure 2: Simulated. The truth is that the first district leads by two months (dashed line).</figcaption>
+<figcaption>Figure 2: Simulated districts. The first leads by two months (dashed line).</figcaption>
 </figure>
 
-As recorded, the best fit in <a href="#fig-sim" class="quarto-xref">Figure 2</a> is at −2 months:
-the second district seems to lead. That is exactly backwards, because its
-season comes first.
+As recorded, the best fit in <a href="#fig-sim" class="quarto-xref">Figure 2</a> is at −2 months,
+so the second district seems to lead. That is backwards, and it happens because
+the second district's season comes first.
 
-So take out each month's usual value and keep the distance from it, the
+So we take out each month's usual value and keep the distance from it, the
 [anomaly](/lectures/time-series/regression/). The best shift moves to the right
-one, 2, on a broad hill, because each series also
-remembers its own past. Take that memory out too, keeping only each month's
-surprise (**prewhitening**), and one bar stands, at 2.
+one, 2, but on a broad hill, since each series also
+remembers its own past. With that memory taken out too, so that only each month's
+surprise is left (**prewhitening**), one bar stands out, at
+2.
 
 <figure id="fig-pair">
 <img src="figures/fig-pair-1.svg" alt="Two bar charts over shifts from 6 months behind to 6 ahead. As recorded, a broad hill of bars with its top at the same month, 0.77. Season and memory taken out, one tall bar at the same month, 0.43, a small one where Jakarta leads by one month, 0.13, and the rest near zero." loading="lazy">
-<figcaption>Figure 3: Right of zero, Jakarta leads. Dashed lines: roughly how far chance goes.</figcaption>
+<figcaption>Figure 3: Right of zero, Jakarta leads. The dashed lines show roughly how far chance goes.</figcaption>
 </figure>
 
-Now real neighbours. As recorded, Jakarta and West Java fit at almost any
-small shift (<a href="#fig-pair" class="quarto-xref">Figure 3</a>). With season and memory out, one tall bar remains, at
-the same month (0.43). The bar for Jakarta a month ahead
-(0.13) is within reach of chance. Mostly the two move together.
+Now two real neighbours. As recorded, Jakarta and West Java fit at almost any
+small shift (<a href="#fig-pair" class="quarto-xref">Figure 3</a>). With season and memory out, one tall bar remains, at the
+same month (0.43). The bar for Jakarta a month ahead
+(0.13) is small enough for chance to explain. Mostly the two
+move together.
 
-So do the others. With each season taken out, 95% of
-all pairs of provinces still rise and fall together to some degree. The typical
-correlation in the same month is 0.46.
+So do the other provinces. With each one's season taken out,
+95% of all pairs still rise and fall together to some
+degree, and the typical correlation in the same month is
+0.46.
 
 {{% lectures/deeper %}}
 Cross-correlation written out, and how often each way is right
@@ -438,18 +438,20 @@ Cross-correlation written out, and how often each way is right
 
 ## Does the neighbour's past help?
 
-A forecaster would ask it another way. Forecast West Java from its own past.
-Then let the forecast also see Jakarta's past. If the misses shrink by more
-than luck would shrink them, Jakarta's past carries something. Clive Granger
-proposed this idea, and it is called **Granger causality**.[^3]
+A forecaster would test this another way, by forecasting West Java from its own
+past and then letting the forecast see Jakarta's past as well. If the misses
+shrink by more than luck would shrink them, Jakarta's past carries something.
+Clive Granger proposed this idea, and it is called **Granger
+causality**.[^3]
 
 {{% lectures/walkthrough id="1" %}}
 Does Jakarta's past help to forecast West Java?
 <!--slot-->
 
-1.  Explain this month's cases in West Java, on the scale of ratios, by the
-    calendar month and its own two months before. Square what is left over in
-    each of 112 months, and add up.
+1.  Explain this month's cases in West Java by the calendar month and its own two
+    months before. Use logarithms, so that a doubling counts the same in a small
+    month and a large one. Square what is left over in each of 112
+    months, and add up.
 
     9.135
 
@@ -457,9 +459,9 @@ Does Jakarta's past help to forecast West Java?
 
     8.003
 
-3.  More numbers always fit the past better, so judge the fall. Share it over
-    the 2 numbers added, and compare with what is left for each of the 96
-    spare months.
+3.  More numbers always fit the past better, so the fall has to be judged. Share
+    it over the 2 numbers added, and set it against what is left for each of the
+    96 spare months.
 
     (9.135 − 8.003) / 2 = 0.566
 
@@ -468,8 +470,8 @@ Does Jakarta's past help to forecast West Java?
 
 {{% lectures/result %}}
 
-Each added number removes 6.8 times as much as an average spare
-month holds. Useless numbers would give a ratio near 1.
+Each added number removed 6.8 times as much as is left, on average,
+for one spare month. Useless numbers would give a ratio near 1.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -528,7 +530,7 @@ Java. With only one month of each past, though, the same test finds nothing
 clear.
 
 {{% lectures/deeper %}}
-The test checked: lags, halves and leftovers
+The test checked with other lags, halves and leftovers
 <!--slot-->
 
 The two lines are **nested**: the first is the second with two coefficients set
@@ -592,21 +594,20 @@ round(box$p.value, 2)
 
 ## The name promises too much
 
-The test did not find that dengue travels from Jakarta to West Java. It found
-that one past helps to forecast another series, in the data at hand.
+"So it comes over from Jakarta," says the doctor. The test did not find that. It
+found that Jakarta's past helps to forecast West Java, in the data at hand.
 
-One trap is a shared cause. Suppose rain reaches one valley a month before the
-next, and mosquitoes follow it. The first valley's cases will help to forecast
-the second's, though nothing passes between them.
+A shared cause can do the same. Suppose rain reaches one valley a month before
+the next, and mosquitoes follow it. The first valley's cases will help to
+forecast the second's, though nothing passes between them.
 
 In a **simulation** of exactly that, the test declared that the first valley
 "Granger-causes" the second in 999 of 1,000
 runs. Told about the rain, it did so in 55,
-close to the 50 that chance allows. Shared causes are real: across Southeast Asia, dengue
-rose together in the hot El Niño years of 1997 and 1998.[^4]
+close to the 50 that chance allows. Across Southeast
+Asia, dengue rose together in the hot El Niño years of 1997 and 1998.[^4]
 
-The other trap is the number of questions. We picked one pair. With
-thirty-three provinces there are 33 × 32 ordered pairs to try.
+Another trap is that we picked one pair out of 33 × 32.
 
 {{% lectures/keynumber %}}
 1,056
@@ -618,17 +619,17 @@ pairs of provinces in which the past of one might help to forecast the other.
 
 If no past helped anywhere, about 53 pairs would still
 pass at the usual line of p below 0.05. We find 242.
-The strongest is odd: Lampung "causes" West Kalimantan, far away. Were
-there no link, a result this strong would come up about
+The strongest is odd, because it has Lampung "causing" West Kalimantan, far
+away. Were there no link, a result this strong would come up about
 1.5 times in 100 million.
 
-Look before you publish. Lampung reports 0 cases in
+Lampung reports 0 cases in
 December 2016, between 127 the month before and
 487 the month after. West Kalimantan reports none from October to
-December. These are almost surely
-reports that never arrived. We set aside every zero in a province that usually
-reports 50 cases or more a month, 27 in all, and the star pair
-falls to p = 0.07. From here on such zeros count as blanks.
+December. These are almost surely reports that never arrived. We set aside every
+zero in a province that usually reports 50 cases or more a month,
+27 in all, and the strongest pair falls to p = 0.07.
+From here on such zeros count as blanks.
 
 <figure id="fig-many">
 <img src="figures/fig-many-1.svg" alt="A histogram of p-values from 0 to 1 in twenty bars. The first bar, p below 0.05, is by far the tallest with 265 pairs. The dashed line at about 53 marks what chance alone would give. The bars fall steadily and are below the line at the right." loading="lazy">
@@ -637,27 +638,28 @@ falls to p = 0.07. From here on such zeros count as blanks.
 
 Still 265 pairs pass (<a href="#fig-many" class="quarto-xref">Figure 4</a>), far more than chance.
 If each test also sees the warmth and El Niño of earlier months,
-195 pass. If it sees the recent past of the rest of the
-country, 143. Much of it was movement that many provinces
-share. The rest these data cannot explain.
+195 pass, and if it sees the recent past of the rest of
+the country, 143. Much of it was movement that many
+provinces share. These data cannot explain the rest.
 
-Does Jakarta's help last on new months?
-
-On the weighted interval score of
-[Seventy Per Cent Sure](/lectures/time-series/scoring/), where lower is better,
-West Java's forecast, refitted each month on earlier data only, scored 480 without Jakarta and
-477 with it, one month ahead. Three months ahead it did
-worse with it, 731 against 695.
+To see whether Jakarta's help lasts, we refit West Java's forecast each month on
+earlier data only and give it the
+[weighted interval score](/lectures/time-series/scoring/), a miss in cases with a
+charge for width, where lower is better. One month ahead it scored
+480 without Jakarta and 477 with it. Three
+months ahead it did worse with Jakarta, 731 against
+695.
 
 {{% lectures/takeaway %}}
 
-Granger causality means that one past helped to forecast another series. It does
-not mean that one causes the other, or that it will help next year.
+Jakarta's past passed the test (p = 0.002), yet on new months it
+moved West Java's score only from 480 to
+477 one month ahead, and made it worse three months ahead.
 
 {{% /lectures/takeaway %}}
 
-Causes are for [What If We Did?](/lectures/causal/question/) and
-[Reading the Arrows](/lectures/causal/diagrams/).
+For causes, see [What If We Did?](/lectures/causal-inference/question/) and
+[Reading the Arrows](/lectures/causal-inference/diagrams/).
 
 {{% lectures/code %}}
 
@@ -803,11 +805,12 @@ round(ahead2)
 ## Let every province listen
 
 Perhaps one neighbour was too few, and thirty-three series know more together
-than one does alone. When every series is explained by the past of all, the set of equations is a **vector autoregression**.
+than one does alone. When every series is explained by the past of all, the set
+of equations is a **vector autoregression**.
 
-We add to each forecast the latest month of others: their average, as one
-number; each other province of its island group; or all thirty-two. Each is
-scored on months it had not seen, 2020 to 2024.
+We add to each forecast the latest month of other provinces in three ways, as one
+average of all the others, as each other province of its island group, or as all
+thirty-two. Each is scored on 2020 to 2024, on months that its fit had not seen.
 
 {{% lectures/table id="tbl-var" %}}
 
@@ -828,13 +831,13 @@ Table 1: Scores added over the 33 provinces, by months ahead. Lower is better.
 
 The more elaborate way does not win (<a href="#tbl-var" class="quarto-xref">Table 1</a>). Borrowing the average helps a
 little one month ahead, 2%, which is
-within luck. Three months ahead it helps nothing.
+within luck, and three months ahead it helps nothing.
 
 The larger models are worse. With all thirty-two, an equation has dozens of
 numbers to set, at first from hardly more months. It learns their accidents by
-heart, and three months ahead goes wildly wrong. Borrowing with more care,
-small places leaning on neighbours, is the matter of
-[Neighbours Know Something](/lectures/bayes/maps/).
+heart, and three months ahead it goes wildly wrong. More careful borrowing is
+the matter of
+[Neighbours Know Something](/lectures/bayesian-statistics/maps/).
 
 {{% lectures/deeper %}}
 The vector autoregression written out
@@ -872,7 +875,7 @@ Three months ahead, 4 of the large fits had fewer months than
 numbers, and some numbers could not be set at all. The software sets them
 aside without stopping.
 
-Is the plain forecaster any good? "The same as last month" scores
+For comparison, "the same as last month" scores
 2,179 one month ahead, against 1,997, and is beaten
 in 25 of 33 provinces. More lags, other sums of
 neighbours or a penalty on the large model might do better. Choosing among them
@@ -1023,7 +1026,7 @@ The vector autoregression written out
 ## Forecasts that add up
 
 Counts of the country, six groups of islands and thirty-three provinces add up
-exactly. Forty forecasts made one by one do not.
+exactly, and forty forecasts made one by one do not.
 
 <figure id="fig-gap">
 <img src="figures/fig-gap-1.svg" alt="Bars for each month from 2020 to 2024, above and below zero. They go from −19% to 28%, most within 15 per cent of zero." loading="lazy">
@@ -1057,7 +1060,7 @@ the forecasts are 276 cases, 2,166 cases, and
 
     4%, 43% and 53%
 
-3.  Each takes its share of the gap: the provinces move up, the total down.
+3.  Each takes its share of the gap, the provinces moving up and the total down.
 
     276 + 2 = 278
 
@@ -1104,12 +1107,12 @@ round(fc)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Bottom up would have sent 2,442, and top down given Jakarta
-22% of 2,488. December brought
-382 and 2,792 cases: all three forecasts were
-too low. Making numbers agree does not make them right.
+Bottom up would have sent 2,442, and top down would have
+given Jakarta 22% of 2,488. December brought
+382 and 2,792 cases. Reconciliation made the
+three forecasts agree and left them all too low.
 
-Forty series need a matrix.
+With forty series the same sum needs a matrix.
 
 {{% lectures/table id="tbl-rec" %}}
 
@@ -1129,11 +1132,11 @@ Forty series need a matrix.
 Table 2: One month ahead, 2020 to 2024. Scores in cases, added within a level. Lower is better.
 {{% /lectures/table %}}
 
-Only the first row of <a href="#tbl-rec" class="quarto-xref">Table 2</a> does not add up. Bottom up makes the country
-22% worse: its middle forecast missed by
-2,227 cases on average, against 1,828. Top down
-multiplies the provinces' score by 2.0, since
-a fixed share cannot follow a province's own season.
+Only the first row of <a href="#tbl-rec" class="quarto-xref">Table 2</a> does not add up. Bottom up makes the country's
+score 22% worse, and its middle forecast
+missed by 2,227 cases on average, against 1,828.
+With top down the provinces' score is 2.0 times
+as large, since a fixed share cannot follow a province's own season.
 
 Reconciliation is mixed. With equal weights the provinces gain
 4% and the country loses
@@ -1141,7 +1144,7 @@ Reconciliation is mixed. With equal weights the provinces gain
 3% and the loss
 14%. Three months ahead the gain for
 the provinces all but vanishes. The method is that of Wickramasuriya and
-colleagues;[^5] its promise of smaller errors rests on conditions that these
+colleagues.[^5] Its promise of smaller errors rests on conditions that these
 forecasts need not meet.
 
 {{% lectures/deeper %}}
@@ -1416,18 +1419,16 @@ Reconciliation with a matrix, and ranges that add up
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What the officer can send
+## One country to plan for
 
-Provinces move together, and Jakarta and West Java within the month. A past
-that seems to help another often reflects shared movement, luck or lost
-reports. On new months, borrowing gave next to nothing.
+Neither of your two totals should go as it stands, you tell the officer. Send one
+set for the country, the islands and the provinces that adds up,
+reconciled by a rule chosen beforehand, and say on it that the numbers were made
+to agree.
 
-For the totals, send one set that adds up, reconciled by a rule chosen
-beforehand, and say that it was made to agree. It is not much sharper. It does
-stop two departments planning for two countries.
-
-"The hospital wants next year's number by four o'clock," says the officer. "One
-page." We have more tools than one page can hold. Which go on it? That is [The Forecast on One Page](/lectures/time-series/practice/).
+It will not be much sharper, since on new months borrowing gave next to nothing.
+But two departments that receive this set will be
+planning for one country.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

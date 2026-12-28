@@ -1,0 +1,166 @@
+{
+  "chunks": {
+    "brm-counts": {
+      "code": "# an average and a scatter for each class: two knobs each\ncounts <- brm(\n  bf(infected ~ 0 + class, shape ~ 0 + class),\n  data = measles, family = negbinomial(),\n  prior = c(\n    prior(normal(0, 1), class = b),\n    prior(normal(0, 1.5), class = b, dpar = shape)),\n  chains = 4, iter = 2000, cores = 1, seed = 2,\n  refresh = 0, silent = 2\n)\nround(check(counts), 3)",
+      "output": "divergences        rhat         ess \n      0.000       1.001    1842.177 "
+    },
+    "brm-logistic": {
+      "code": "suppressPackageStartupMessages(library(brms))\n# \"0 + Intercept\" puts the first prior on the other women,\n# not on the average woman\nyes_no <- brm(\n  disease ~ 0 + Intercept + typical,\n  data = transform(women, disease = as.numeric(disease)),\n  family = bernoulli(),\n  prior = c(\n    prior(normal(0, 1.5), class = b, coef = Intercept),\n    prior(normal(0, 2.5), class = b, coef = typical)),\n  chains = 4, iter = 2000, cores = 1, seed = 1,\n  refresh = 0, silent = 2\n)\ncheck <- function(fit) {\n  s <- posterior::summarise_draws(fit)\n  nuts <- nuts_params(fit)\n  c(divergences = sum(nuts$Value[nuts$Parameter ==\n                                   \"divergent__\"]),\n    rhat = max(s$rhat, na.rm = TRUE),\n    ess = min(s$ess_bulk, s$ess_tail, na.rm = TRUE))\n}\nround(check(yes_no), 3)\nd <- as.matrix(yes_no)\nstan <- plogis(d[, \"b_Intercept\"] + d[, \"b_typical\"])\nstan <- c(mean = mean(stan), quantile(stan, c(0.025, 0.975)))\nround(100 * rbind(grid = typical, stan = stan), 1)",
+      "output": "divergences        rhat         ess \n      0.000       1.004    1778.428 \n     mean low high\ngrid  8.6 0.1 39.4\nstan  8.5 0.1 37.0"
+    },
+    "brm-ordered": {
+      "code": "steps <- brm(\n  tired | weights(people) ~ heart + decades + male,\n  data = alike, family = cumulative(\"logit\"),\n  prior = c(prior(normal(0, 2), class = Intercept), # fences\n            prior(normal(0, 1), class = b)),\n  chains = 4, iter = 2000, cores = 1, seed = 3,\n  refresh = 0, silent = 2\n)\nround(check(steps), 3)\nround(fixef(steps), 2)",
+      "output": "divergences        rhat         ess \n      0.000       1.001    1923.613 \n             Estimate Est.Error  Q2.5 Q97.5\nIntercept[1]    -0.01      0.05 -0.11  0.09\nIntercept[2]     1.36      0.06  1.24  1.47\nIntercept[3]     2.00      0.06  1.88  2.13\nheart            0.70      0.06  0.59  0.81\ndecades         -0.09      0.02 -0.13 -0.04\nmale            -0.58      0.06 -0.69 -0.46"
+    },
+    "cauchy": {
+      "code": "g <- expand.grid(a = seq(-2.3, 0.1, 0.02),\n                 b = seq(-600, 15, 0.1))\nh <- fits(g$a, g$b) + dnorm(g$a, 0, 1.5, log = TRUE) +\n  dcauchy(g$b, 0, 2.5, log = TRUE)\np <- exp(h - max(h))\ncauchy <- range95(plogis(g$a + g$b), p / sum(p))\nround(100 * cauchy, 1)",
+      "output": "mean  low high \n 6.1  0.0 35.4 "
+    },
+    "compare": {
+      "code": "plain <- MASS::polr(ordered(tired) ~ heart + decades + male,\n                    data = nhanes)\nround(c(without_prior = exp(coef(plain)[[\"heart\"]]),\n        with_prior = median(exp(d[, \"b_heart\"]))), 2)",
+      "output": "without_prior    with_prior \n         2.01          2.01 "
+    },
+    "elsewhere": {
+      "code": "others3 <- read.csv(\"../../data/hospitals.csv\")\nher <- others3$sex == 0 & others3$cp == 1 # 1 is typical here\nelsewhere <- c(women = sum(her),\n               with_disease = sum(others3$num[her] > 0))\nelsewhere",
+      "output": "       women with_disease \n           6            1 "
+    },
+    "fig-counts": {
+      "alt": "Two panels. In the first, the average number of others infected is about 0.4 for preschool, 2.8 for first class and 0.9 for second class under both models, but the negative binomial intervals are much wider. In the second, the number of children in 100 who infect nobody, the Poisson puts first class near 6 and second class near 40, far from the crosses of the record at 23 and 72, while the negative binomial intervals lie around the crosses.",
+      "caption": "Each class under a Poisson and a negative binomial model (95% credible intervals), with the record.",
+      "code": "panels <- c(\"Others one child infects, on average\",\n            \"Of 100 sick children, infect nobody\")\nshown <- c(\"Preschool\", \"First class\", \"Second class\")\nmodels <- c(\"Poisson\", \"Negative binomial\", \"The record\")\ntidy <- function(x) {\n  factor(x, levels = levels(measles$class), labels = shown)\n}\ndraws <- summaries\nscale <- ifelse(draws$what == \"nobody\", 100, 1)\ndraws[c(\"mean\", \"low\", \"high\")] <-\n  scale * draws[c(\"mean\", \"low\", \"high\")]\nrecord <- data.frame(\n  class = rep(raw$class, 2), model = \"The record\",\n  what = rep(c(\"average\", \"nobody\"), each = 3),\n  mean = c(raw$mean, 100 * raw$nobody / raw$children))\ndress <- function(x) {\n  x$class <- tidy(x$class)\n  x$class <- factor(x$class, levels = rev(shown))\n  x$model <- factor(x$model, levels = models)\n  x$panel <- factor(x$what, c(\"average\", \"nobody\"), panels)\n  x\n}\ndraws <- dress(draws)\nrecord <- dress(record)\nnudge <- position_dodge(width = 0.7)\nggplot(rbind(draws[names(record)], record),\n       aes(mean, class, colour = model, shape = model)) +\n  geom_linerange(data = draws, aes(xmin = low, xmax = high),\n                 position = position_dodge2(width = 0.7),\n                 linewidth = 1, show.legend = FALSE) +\n  geom_point(position = position_dodge2(width = 0.7), size = 3) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_x\") +\n  scale_colour_manual(values =\n    c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_shape_manual(values = c(17, 16, 4)) +\n  guides(colour = guide_legend(nrow = 2),\n         shape = guide_legend(nrow = 2)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-counts-1.svg",
+      "output": ""
+    },
+    "fig-hill": {
+      "alt": "Three stacked curves over the odds multiplier, from far below one in 10,000 to above 100. The curve of the data alone is flat at its highest on the whole left side and falls to nothing to the right of one. The prior is a wide bell centred at one. The posterior, both together, is a hill with its top below one and a long tail to the left that sinks to nothing.",
+      "caption": "What typical angina does to the odds. The data never come down on the left. The prior does.",
+      "code": "library(ggplot2)\nb <- seq(-12, 5, 0.05)\ndata_only <- sapply(b, function(x) {\n  optimize(fits, c(-4, 2), b = x, maximum = TRUE)$objective\n})\nkinds <- c(\"The data alone\", \"The prior\", \"Posterior: both\")\npanel <- function(x, y, i) {\n  data.frame(b = x, height = y / max(y),\n             kind = factor(kinds[i], levels = kinds))\n}\nmargin <- tapply(ours$p, ours$b, sum)\nat <- sort(unique(ours$b))\nkeep <- at >= -12 & at <= 5\ncurves <- rbind(panel(b, exp(data_only - max(data_only)), 1),\n                panel(b, dnorm(b, 0, 2.5), 2),\n                panel(at[keep], as.vector(margin)[keep], 3))\nggplot(curves, aes(b, height)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_area(fill = \"#0f7981\", alpha = 0.2) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  facet_wrap(~kind, ncol = 1) +\n  scale_x_continuous(\n    breaks = log(c(1e-4, 1e-2, 1, 100)),\n    labels = c(\"1/10,000\", \"1/100\", \"1\", \"100\")) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"Typical angina multiplies the odds by\", y = NULL)",
+      "figure": "figures/fig-hill-1.svg",
+      "output": ""
+    },
+    "fig-priors": {
+      "alt": "Two panels of three intervals each, for a narrow, our and a very wide prior. For the four women with typical angina the dots fall from about 17 through 9 to 2 in 100, and the upper ends from about 45 to 21. For the 92 other women the three intervals are the same, around 26 in 100.",
+      "caption": "Chance of heart disease (dot: average, line: 95% credible interval) under three priors.",
+      "code": "rows <- c(\"Narrow prior\", \"Our prior\", \"Very wide\\nprior\")\ngroups <- c(paste(n1, \"women with typical angina\"),\n            paste(n0, \"other women\"))\nspread <- do.call(rbind, lapply(1:3, function(i) {\n  data.frame(prior = factor(rows[i], levels = rev(rows)),\n             group = factor(groups, levels = groups),\n             100 * tried[[i]])\n}))\nggplot(spread, aes(mean, prior)) +\n  geom_pointrange(aes(xmin = low, xmax = high),\n                  colour = \"#0f7981\", linewidth = 1) +\n  facet_wrap(~group, ncol = 1) +\n  scale_x_continuous(limits = c(0, 50)) +\n  labs(x = \"Chance of heart disease, in 100\", y = NULL)",
+      "figure": "figures/fig-priors-1.svg",
+      "output": ""
+    },
+    "firth": {
+      "code": "half <- (tab[\"1\", \"TRUE\"] + 0.5) / (n1 + 1)\nround(100 * half)",
+      "output": "[1] 10"
+    },
+    "grid": {
+      "code": "# log likelihood: a is the level of the other women,\n# b the push of typical angina, both as log odds\nfits <- function(a, b) {\n  y0 * plogis(a, log.p = TRUE) +\n    (n0 - y0) * plogis(-a, log.p = TRUE) +\n    y1 * plogis(a + b, log.p = TRUE) +\n    (n1 - y1) * plogis(-(a + b), log.p = TRUE)\n}\n# the posterior on a grid, for a prior of a given width on b\nposterior <- function(width) {\n  g <- expand.grid(a = seq(-2.3, 0.1, 0.01),\n                   b = seq(-60, 15, 0.02))\n  h <- fits(g$a, g$b) + dnorm(g$a, 0, 1.5, log = TRUE) +\n    dnorm(g$b, 0, width, log = TRUE)\n  g$p <- exp(h - max(h))\n  g$p <- g$p / sum(g$p)\n  g\n}\n# average and 95% range of a chance, weighted over the grid\nrange95 <- function(chance, p) {\n  o <- order(chance)\n  w <- cumsum(p[o])\n  c(mean = sum(chance * p),\n    low = chance[[o[which(w >= 0.025)[1]]]],\n    high = chance[[o[which(w >= 0.975)[1]]]])\n}\nours <- posterior(2.5)\ntypical <- range95(plogis(ours$a + ours$b), ours$p)\nothers <- range95(plogis(ours$a), ours$p)\nround(100 * rbind(typical, others), 1)",
+      "output": "        mean  low high\ntypical  8.6  0.1 39.4\nothers  26.2 17.9 35.4"
+    },
+    "hundred": {
+      "code": "d <- as.matrix(steps)\nfences <- d[, paste0(\"b_Intercept[\", 1:3, \"]\")]\n# shares of the four answers, for a woman of 65, in each draw\nshares <- function(heart) {\n  below <- plogis(fences - heart * d[, \"b_heart\"])\n  t(apply(cbind(0, below, 1), 1, diff))\n}\nwithout <- shares(0)\nwith_heart <- shares(1)\nround(100 * rbind(colMeans(without), colMeans(with_heart)), 1)",
+      "output": "     b_Intercept[1] b_Intercept[2] b_Intercept[3]     \n[1,]           49.7           29.8            8.6 11.9\n[2,]           32.9           32.9           12.8 21.3"
+    },
+    "load": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5\nheart$disease <- heart$target == 0\nwomen <- heart[heart$sex == 0, ]\nwomen$typical <- as.numeric(women$cp == 3) # typical angina\ntab <- table(typical = women$typical, disease = women$disease)\ntab",
+      "output": "       disease\ntypical FALSE TRUE\n      0    68   24\n      1     4    0"
+    },
+    "measles": {
+      "code": "measles <- read.csv(\"../../data/measles.csv\")\n# how many others each child is the likely source of\nmeasles$infected <- tabulate(measles$infector,\n                             nbins = nrow(measles))\nmeasles$class <- factor(measles$class,\n  levels = c(\"preschool\", \"first\", \"second\"))\nraw <- aggregate(infected ~ class, data = measles, function(y)\n  c(children = length(y), infected = sum(y),\n    nobody = sum(y == 0), mean = mean(y)))\nraw <- data.frame(class = raw$class, raw$infected)\nraw",
+      "output": "      class children infected nobody      mean\n1 preschool       90       34     70 0.3777778\n2     first       30       87      7 2.9000000\n3    second       68       63     49 0.9264706"
+    },
+    "nhanes": {
+      "code": "nhanes <- read.csv(\"../../data/nhanes.csv\")\nnhanes$tired <- nhanes$phq4 + 1          # 1 to 4, in order\nnhanes$decades <- (nhanes$age - 65) / 10 # 0 means 65 years\nnhanes$male <- as.numeric(nhanes$sex == \"male\")\n# count alike people together: the same fit, much faster\nalike <- aggregate(people ~ tired + heart + decades + male,\n                   data = transform(nhanes, people = 1), sum)\nc(people = sum(alike$people), heart = sum(nhanes$heart),\n  rows = nrow(alike))",
+      "output": "people  heart   rows \n  5054   2527    733 "
+    },
+    "poisson": {
+      "code": "# one unknown for each class: a grid is enough\nlog_mean <- seq(-4, 3, 0.001)\npoisson <- lapply(split(measles$infected, measles$class),\n  function(y) {\n    h <- sum(y) * log_mean - length(y) * exp(log_mean) +\n      dnorm(log_mean, 0, 1, log = TRUE)\n    p <- exp(h - max(h))\n    p / sum(p)\n  })\nt(sapply(poisson, function(p)\n  round(range95(exp(log_mean), p), 2)))",
+      "output": "          mean  low high\npreschool 0.39 0.27 0.53\nfirst     2.87 2.30 3.50\nsecond    0.93 0.71 1.17"
+    },
+    "profile": {
+      "code": "best <- function(b) {\n  optimize(fits, c(-4, 2), b = b, maximum = TRUE)\n}\ntop <- best(-50)$objective\ndrop <- qchisq(0.95, 1) / 2\nb_up <- uniroot(function(b) top - best(b)$objective - drop,\n                c(-10, 10))$root\nupper <- plogis(best(b_up)$maximum + b_up)\nround(100 * upper)",
+      "output": "[1] 37"
+    },
+    "runaway": {
+      "code": "runs <- function(steps) { # stop the search after so many steps\n  m <- glm(disease ~ typical, family = binomial, data = women,\n           control = list(maxit = steps, epsilon = 1e-30))\n  c(steps = steps, coef(summary(m))[\"typical\", 1:2])\n}\nsearch <- t(sapply(c(5, 10, 15, 25), runs))\nsignif(search, 3)",
+      "output": "     steps Estimate Std. Error\n[1,]     5    -5.52   8.09e+00\n[2,]    10   -10.50   9.85e+01\n[3,]    15   -15.50   1.20e+03\n[4,]    25   -25.50   1.78e+05"
+    },
+    "summaries": {
+      "code": "d <- as.matrix(counts)\nsummaries <- do.call(rbind, lapply(levels(measles$class),\n  function(cl) {\n    mu <- exp(d[, paste0(\"b_class\", cl)])\n    k <- exp(d[, paste0(\"b_shape_class\", cl)])\n    w <- poisson[[cl]]\n    lambda <- exp(log_mean)\n    even <- rep(1 / length(mu), length(mu))\n    rows <- rbind(\n      range95(mu, even), range95(lambda, w),\n      range95((k / (k + mu))^k, even),\n      range95(exp(-lambda), w))\n    data.frame(class = cl,\n      model = rep(c(\"Negative binomial\", \"Poisson\"), 2),\n      what = rep(c(\"average\", \"nobody\"), each = 2),\n      rows, k = median(k), mu = mean(mu))\n  }))\ncbind(summaries[, 1:3], round(summaries[, 4:6], 2))",
+      "output": "       class             model    what mean  low high\n1  preschool Negative binomial average 0.41 0.24 0.66\n2  preschool           Poisson average 0.39 0.27 0.53\n3  preschool Negative binomial  nobody 0.77 0.68 0.85\n4  preschool           Poisson  nobody 0.68 0.59 0.76\n5      first Negative binomial average 2.87 1.81 4.43\n6      first           Poisson average 2.87 2.30 3.50\n7      first Negative binomial  nobody 0.30 0.17 0.45\n8      first           Poisson  nobody 0.06 0.03 0.10\n9     second Negative binomial average 1.01 0.55 1.81\n10    second           Poisson average 0.93 0.71 1.17\n11    second Negative binomial  nobody 0.70 0.59 0.80\n12    second           Poisson  nobody 0.40 0.31 0.49"
+    },
+    "tail": {
+      "code": "mu <- exp(d[, \"b_classfirst\"])\nk <- exp(d[, \"b_shape_classfirst\"])\ntail_nb <- mean(pnbinom(most - 1, size = k, mu = mu,\n                        lower.tail = FALSE))\ntail_pois <- ppois(most - 1, raw$mean[2], lower.tail = FALSE)\nsignif(c(negbin = tail_nb, poisson = tail_pois), 2)\n# five or more others, in the model and in the record\nfive <- mean(pnbinom(4, size = k, mu = mu, lower.tail = FALSE))\nseen <- sum(measles$infected[measles$class == \"first\"] >= 5)\nround(c(model_in_100 = 100 * five, record = seen), 1)",
+      "output": " negbin poisson \n1.0e-03 1.7e-20 \nmodel_in_100       record \n        21.8          2.0 "
+    },
+    "widths": {
+      "code": "widths <- c(narrow = 1, ours = 2.5, wide = 10)\nunder <- lapply(widths, posterior)\nboth <- function(g) {\n  rbind(typical = range95(plogis(g$a + g$b), g$p),\n        others = range95(plogis(g$a), g$p))\n}\ntried <- lapply(under, both)\nround(100 * t(sapply(tried, function(x) x[\"typical\", ])), 1)\nround(100 * t(sapply(tried, function(x) x[\"others\", ])), 1)",
+      "output": "       mean low high\nnarrow 17.4 3.0 45.0\nours    8.6 0.1 39.4\nwide    2.1 0.0 21.1\n       mean  low high\nnarrow 25.8 17.7 35.0\nours   26.2 17.9 35.4\nwide   26.5 18.1 35.9"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/bayesian-statistics/outcomes/figures/fig-counts-1.svg": "261bf0703e9ea2a533ad151cd409b8c8e58c472e5e110ee172d0ce6c832d3c81",
+    "content/lectures/bayesian-statistics/outcomes/figures/fig-hill-1.svg": "e04a4a984328a1b8a5dd135006564750bde367816a98b143684ad95bf0bb4bea",
+    "content/lectures/bayesian-statistics/outcomes/figures/fig-priors-1.svg": "bdfbf896ec3b3bbf6291a5c4ead16a30ed0df69fda60ad420be9cc1f5e6969a1",
+    "content/lectures/bayesian-statistics/outcomes/index.md": "39a2c798e929428ba680d51e3b884f0a296346f3bdfbfa589b50cdb93a1f0e4d",
+    "content/lectures/bayesian-statistics/outcomes/index.qmd": "98fb331ac37eb8ac773777768f1bf843b6deeea9ae6eff3e07dd23293ce216f7",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

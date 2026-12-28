@@ -1,0 +1,805 @@
+---
+title: "Would You Fund It?"
+description: >-
+  Two reports land on the desk, a published one about statins and our own about
+  the exercise programme. We ask both the same ten questions, try to rebuild the
+  published model, and write down a decision.
+date: 2024-10-05
+weight: 140
+tags: ["health-economics", "r"]
+math: true
+aliases:
+  - /lectures/health-econ/appraisal/
+  - /lectures/health-econ/appraisal/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  formatC(x, format = "f", digits = d, big.mark = ",")
+}
+```
+
+Two reports land on your desk, put there by the director, who holds the budget.
+"Which of these may I believe," the director asks, "and is either a reason to spend money?"
+
+One is a journal paper on a higher against a lower dose of a statin, a drug that
+lowers cholesterol, after a heart emergency in Indonesia. The other is ours, on the
+exercise programme of supervised sessions, and it rests on the simulated trial. You
+look after the numbers at this heart clinic, with a folder of 303 rows and 302
+patients, heart patients examined at the Cleveland Clinic in the 1980s. The doctor
+[asked for the programme](/lectures/health-economics/scarcity/), has since struck the
+word "everybody" from the page.
+
+"Ours comes with a probability," says the doctor. A probability is only as good as
+its model, so we first **appraise** both reports, which means reading them as
+somebody who has to act on them, as in
+[Would You Believe This Study?](/lectures/biostatistics/appraisal/)
+
+## Two reports, one number
+
+Both are **economic evaluations**: they compare what choices cost with what they
+do for health. A **QALY** is one year lived in full health. Each report ends on a
+**cost per QALY**, the extra money for each extra one.
+
+```{r}
+#| chunk: convert
+spending <- read.csv("../../data/spending.csv")
+idn <- subset(spending, code == "IDN" & year == 2022)
+ratio_printed <- 31843492 # rupiah per QALY, from the paper
+c(US_2022 = ratio_printed / idn$rate,
+  Int_PPP_2022 = ratio_printed / idn$ppp)
+```
+
+```{r}
+#| chunk: ours
+source("../../data/model.R", chdir = TRUE) # simulated trial
+d <- compare()
+d
+d[["cost"]] / d[["qaly"]]
+table(inputs$source)
+```
+
+```{r}
+#| label: fig-headline
+#| fig-cap: "Almost the same claim. Ours rests on a simulated trial."
+#| fig-alt: !expr sprintf("Two dots on a scale of US dollars per QALY. The published report sits at %s and ours at %s. Both are inside a shaded band from %s to %s, near its upper end, and well left of a dashed line at %s.", num(ratio_printed / idn$rate), num(d[["cost"]] / d[["qaly"]]), num(0.14 * idn$gdp_usd), num(0.51 * idn$gdp_usd), num(idn$gdp_usd))
+#| fig-height: 2.8
+library(ggplot2)
+claims <- data.frame(
+  report = factor(c("Published", "Ours"), c("Ours", "Published")),
+  ratio = c(ratio_printed / idn$rate, d[["cost"]] / d[["qaly"]]))
+marks <- c(0.14, 0.51, 1) * idn$gdp_usd
+ggplot(claims, aes(ratio, report)) +
+  annotate("rect", xmin = marks[1], xmax = marks[2], ymin = -Inf,
+           ymax = Inf, alpha = 0.15, fill = "#0f7981") +
+  geom_vline(xintercept = marks[3], linetype = "dashed") +
+  geom_point(size = 4) +
+  geom_text(aes(label = num(ratio)), vjust = -1) +
+  annotate("text", x = mean(marks[1:2]), y = 2.75,
+           label = "stricter range") +
+  annotate("text", x = marks[3] - 100, y = 2.75, hjust = 1,
+           label = "one GDP") +
+  scale_x_continuous(limits = c(0, 5200), breaks = 0:5 * 1000,
+                     labels = num) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1))) +
+  labs(x = "US$ per QALY (2022)", y = NULL)
+```
+
+By our conversion at the 2022 rate, the paper's Rp 31,843,492 is about US\$
+`r num(ratio_printed / idn$rate)`, and ours is US\$
+`r num(d[["cost"]] / d[["qaly"]])` (@fig-headline).
+
+Whether that is good value depends on the **threshold**, the most we are prepared to
+pay for one QALY. Indonesia's guideline calls a cost up to one GDP a head (the
+economy's output per person, US\$ `r num(idn$gdp_usd)` in 2022) very
+cost-effective.[^guide] A stricter estimate asks what health the system gives up
+to pay for something new, and puts a QALY at US\$ `r num(0.14 * idn$gdp_usd)` to
+`r num(0.51 * idn$gdp_usd)` ([Is It Worth It?](/lectures/health-economics/comparison/)).
+Both claims pass the guideline and would fail at the bottom of the
+stricter range.
+
+## Ten questions for any report
+
+Like a pilot's checklist, ten questions from the course go to each report.
+
+1. What is the choice, and against what?
+2. Will a price or a journey keep patients away?
+3. Whose costs are counted?
+4. Who gains and who misses out?
+5. Which costs, averaged how, in money of which year?
+6. What counts as better health, and who valued it?
+7. Worth it at which threshold?
+8. Can the trial behind it carry the weight?
+9. Could you rebuild what happens later?
+10. How wrong could it be, and can we pay?
+
+A report that answers all ten can still be wrong, so we check the sums as well.
+
+::: {.deeper title="The ten questions: chapters and the CHEERS list"}
+CHEERS 2022 is a list of 28 things that a report of an economic evaluation should
+tell its reader.[^cheers] The last column gives the numbers of its items.
+
+| Question | Chapter | CHEERS |
+|:--|:--|:--|
+| 1. The choice | [Nothing Is Free](/lectures/health-economics/scarcity/) | 3, 7 |
+| 2. Kept away | [What a Price Does to a Patient](/lectures/health-economics/demand/) | 5, 6 |
+| 3. Whose costs | [What Does It Cost?](/lectures/health-economics/costs/), [Paying for Bad Luck](/lectures/health-economics/insurance/) | 8 |
+| 4. Who gains | [Who Pays?](/lectures/health-economics/equity/) | 19 |
+| 5. Which costs | [What Does It Cost?](/lectures/health-economics/costs/), [Most Patients Cost Nothing](/lectures/health-economics/expenditure/) | 10, 14, 15 |
+| 6. Better health | [How Much Is a Better Year?](/lectures/health-economics/outcomes/) | 11 to 13 |
+| 7. Threshold | [Is It Worth It?](/lectures/health-economics/comparison/) | 23, 26 |
+| 8. The trial | [The Trial with a Price Tag](/lectures/health-economics/trial/) | 17 |
+| 9. Later years | [A Thousand Patients Who Do Not Exist](/lectures/health-economics/model/), [After the Trial Ends](/lectures/health-economics/survival/) | 9, 16, 22 |
+| 10. Doubt and money | [How Wrong Could We Be?](/lectures/health-economics/uncertainty/), [Worth It, but Can We Pay?](/lectures/health-economics/budget/) | 20, 24 |
+
+CHEERS is a list for **reporting**. Its authors say that it is not a score and
+does not judge the methods. For models, Philips and colleagues built another list
+from earlier guidelines, and found it helpful but too general to catch what is
+peculiar to each.[^philips]
+
+Measured against CHEERS, our own report names no analysis plan (item 4), and asked
+no patient what to study or what the results mean (items 21 and 25).
+:::
+
+## The row that lets nobody die
+
+The quickest check on a published model is to add it up again, as you would a bill.
+The paper uses a **Markov model**, which sorts patients into states such as
+"recovered" or "dead" and once a year moves them between states with fixed chances.
+
+::: {.walkthrough title="Where can a recovered patient be a year later?"}
+```{r}
+#| chunk: paper
+paper <- read.csv("../../data/statin-model.csv")
+v <- setNames(paper$value, paper$name)
+events <- v[c("RA_MI", "RA_CA", "RA_RV")]
+c(events, stays = 1 - sum(events))
+```
+
+1. Of 1,000 recovered patients on the lower dose, the table sends some to a
+   second heart attack, a cardiac arrest (the heart stops) or a
+   **revascularisation** (a blocked artery is opened).
+
+   `r 1000 * events[[1]]` attacks, `r 1000 * events[[2]]` arrest,
+   `r 1000 * events[[3]]` openings
+
+2. The paper prints a chance of 0.952 for staying recovered.
+
+   `r num(1000 * (1 - sum(events)))` patients
+
+3. Add the four groups.
+
+   `r num(1000 * (1 - sum(events)))` + `r 1000 * events[[1]]` +
+   `r 1000 * events[[2]]` + `r 1000 * events[[3]]` = 1,000
+
+::: {.result}
+All 1,000 are accounted for. In this table a recovered patient cannot die.
+:::
+:::
+
+The paper's drawing has no arrow from recovery to death either. Its text does name
+population death rates, so perhaps only the table leaves them out. We built the
+model from the table.
+
+```{r}
+#| chunk: moves
+states <- c("RA", "MI", "CA", "RV", "dead")
+life <- subset(read.csv("../../data/lifetable.csv"),
+               sex == "both")
+
+moves <- function(age, hr, again = TRUE, population = FALSE) {
+  P <- matrix(0, 5, 5, dimnames = list(states, states))
+  later <- if (again) hr else c(1, 1, 1)
+  P["RA", c("MI", "CA", "RV")] <- events * hr
+  P["MI", c("MI", "RV")] <- v[c("MI_MI", "MI_RV")] * later[-2]
+  P["RV", c("MI", "RV")] <- v[c("RV_MI", "RV_RV")] * later[-2]
+  band <- min(findInterval(age, seq(30, 80, 5)), 11)
+  for (s in c("MI", "CA", "RV")) {
+    deaths <- paper$value[paper$name == paste0(s, "_D")]
+    P[s, "dead"] <- deaths[band]
+  }
+  if (population) { # recovered people die like anybody else
+    m <- life$m[findInterval(age, life$age)]
+    P["RA", "dead"] <- 1 - exp(-m)
+  }
+  P[1:4, "RA"] <- 1 - rowSums(P[1:4, ]) # the rest is recovered
+  P["dead", "dead"] <- 1
+  P
+}
+```
+
+```{r}
+#| chunk: statin
+statin <- function(high, start = 30, end = 85, ...) {
+  hr <- c(1, 1, 1)
+  if (high) hr <- v[c("hr_MI", "hr_CA", "hr_RV")]
+  drug <- v[[if (high) "drug_high" else "drug_low"]]
+  cost <- v[c("cost_RA", "cost_MI", "cost_CA", "cost_RV")] + drug
+  u <- v[c("u_RA", "u_MI", "u_CA", "u_RV")] # quality of life
+  now <- c(1, 0, 0, 0, 0) # everybody starts recovered
+  total <- c(cost = 0, qaly = 0)
+  alive <- numeric(0)
+  for (age in start:(end - 1)) {
+    this_year <- c(sum(now[1:4] * cost), sum(now[1:4] * u))
+    total <- total + this_year / 1.03^(age - start)
+    now <- drop(now %*% moves(age, hr, ...))
+    alive <- c(alive, sum(now[1:4]))
+  }
+  list(total = total, alive = alive)
+}
+
+as_printed <- statin(high = FALSE)
+tail(as_printed$alive, 1)
+```
+
+```{r}
+#| label: fig-alive
+#| fig-cap: "By the printed table, heart patients outlive Indonesians in general (our rebuild, lower dose)."
+#| fig-alt: "Three falling curves from age 30 to 85. The curve for the printed table stays highest and ends near 70%. The curve for Indonesians in general ends far lower, and the curve with population death rates added to the printed table ends lowest."
+#| fig-height: 4.2
+library(ggplot2)
+added <- statin(high = FALSE, population = TRUE)
+everyone <- exp(-cumsum(life$m[findInterval(30:84, life$age)]))
+who <- c("Printed table", "Indonesians in general",
+         "Printed table, with ordinary deaths added")
+curves <- data.frame(age = 31:85,
+  alive = c(as_printed$alive, everyone, added$alive),
+  who = factor(rep(who, each = 55), who))
+ggplot(curves, aes(age, alive, colour = who, linetype = who)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(
+    values = c("#0f7981", "grey45", "#8a4b00")) +
+  scale_linetype_manual(values = c("solid", "dotted", "dashed")) +
+  scale_y_continuous(limits = c(0, 1),
+                     labels = function(x) paste0(100 * x, "%")) +
+  labs(x = "Age (years)", y = "Still alive", colour = NULL,
+       linetype = NULL) +
+  guides(colour = guide_legend(ncol = 1),
+         linetype = guide_legend(ncol = 1))
+```
+
+By the printed table, `r round(100 * tail(as_printed$alive, 1))`% of patients
+aged 30 are still alive at 85, against `r round(100 * tail(everyone, 1))`% of
+Indonesians in general (@fig-alive). 
+
+## Every reading, and the one in print
+
+A recipe without an oven temperature can be cooked in several ways, and a model
+has such gaps. The paper does not say at what age patients start and stop, whether
+the high dose acts on later attacks, or whether recovered people die like others.
+
+```{r}
+#| chunk: readings
+one <- function(...) {
+  d <- statin(TRUE, ...)$total - statin(FALSE, ...)$total
+  c(cost_m = d[["cost"]] / 1e6, qaly = d[["qaly"]],
+    m_per_qaly = d[["cost"]] / d[["qaly"]] / 1e6)
+}
+# the paper's results figure, without the uncertainty
+printed <- c(cost_m = (384716500 - 357340570) / 1e6,
+             qaly = 14.01 - 13.15,
+             m_per_qaly = ratio_printed / 1e6)
+readings <- rbind(
+  "as printed in the paper" = printed,
+  "printed table, to age 85" = one(),
+  "hazard ratios, first event only" = one(again = FALSE),
+  "followed to age 100" = one(end = 100),
+  "starting at age 60" = one(start = 60),
+  "plus population deaths" = one(population = TRUE),
+  "start at 65, followed to 100" = one(start = 65, end = 100))
+round(readings, 2)
+```
+
+Our plainest rebuild gives Rp `r num(one()[["m_per_qaly"]])` million per QALY, not
+the `r num(printed[["m_per_qaly"]], 1)` million in print. So we tried every
+combination.
+
+```{r}
+#| chunk: all
+choices <- expand.grid(start = c(30, 60, 65), end = c(85, 100),
+                       again = c(TRUE, FALSE),
+                       population = c(FALSE, TRUE))
+every <- as.data.frame(t(mapply(one,
+  start = choices$start, end = choices$end,
+  again = choices$again, population = choices$population)))
+nrow(every)
+round(range(every$m_per_qaly))
+```
+
+```{r}
+#| label: fig-readings
+#| fig-cap: "Our 24 readings (circles) and the printed result (triangle). Above a line, a QALY costs more than the line says."
+#| fig-alt: "Scatter plot of extra cost against extra QALYs for the high dose. All 24 circles lie above both lines, most of them with few extra QALYs. The triangle, the paper's result, sits far from all of them, with much more health for little cost."
+#| fig-height: 4.6
+gdp_m <- idn$gdp_usd * idn$rate / 1e6
+bars <- data.frame(line = c("Printed cost per QALY",
+                            "One GDP per head, 2022"),
+                   slope = c(ratio_printed / 1e6, gdp_m))
+ggplot(every, aes(qaly, cost_m)) +
+  geom_abline(data = bars, linewidth = 0.6,
+              aes(slope = slope, intercept = 0, linetype = line)) +
+  geom_point(size = 2.5) +
+  annotate("point", x = printed[["qaly"]],
+           y = printed[["cost_m"]], shape = 17, size = 4,
+           colour = "#8a4b00") +
+  annotate("text", x = 0.86, y = 20, label = "printed result") +
+  scale_linetype_manual(values = c("dotted", "dashed")) +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 80)) +
+  labs(x = "Extra QALYs per patient",
+       y = "Extra cost (million rupiah)", linetype = NULL) +
+  guides(linetype = guide_legend(ncol = 1))
+```
+
+The `r nrow(every)` readings run from Rp `r round(min(every$m_per_qaly))` million
+to Rp `r round(max(every$m_per_qaly))` million per QALY. Even the lowest is
+`r num(min(every$m_per_qaly) / ratio_printed * 1e6, 1)` times the printed figure,
+and above one GDP a head, Rp `r round(gdp_m)` million. Under the authors' own,
+higher bar of Rp 193 million, `r sum(every$m_per_qaly < 192.5)` of them would still pass.
+
+::: {.deeper title="The published report: its money, its strengths and our rebuild"}
+Dewi, Thavorncharoensap and Rahajeng ask a question that matters.[^dewi] In
+Indonesia the national insurance pays for the high dose in hospital and for three
+weeks afterwards. Should it pay for life?
+
+Both conversions here are our own. At the 2022 market rate of Rp
+`r num(idn$rate)` for a dollar, the cost per QALY is US\$
+`r num(ratio_printed / idn$rate)`. Adjusted for what money buys in Indonesia, at
+Rp `r num(idn$ppp)` for an international dollar in 2022, it is Int\$ (PPP)
+`r num(ratio_printed / idn$ppp)`. The paper's own figure of results converts at
+Rp 16,401.5, dated 31 March 2020, and gets US\$ 1,942, while its methods name 31
+March 2022 (CHEERS item 15).
+
+The authors note that their result is below one GDP a head, and draw their
+probability curve against higher bars: Rp 193 million, from a survey of
+willingness to pay, and Rp 206 million, three times GDP a head. The guideline
+calls a ratio up to three times GDP a head cost-effective.
+
+The paper does much that we ask. It says who decides and whose money is spent,
+draws its model, prints each input with an error and a source, and **discounts**
+(counts later money and health for less) at 3% a year. It takes the view of who
+pays for care, though, where the guideline asks for that of society. It varies
+inputs one at a time and all together, and reports cost, life years and QALYs for
+each group. Of 84 economic evaluations for Indonesia in one review, only 26 had
+varied all inputs together.[^chavarina]
+
+**How we rebuilt it.** In the code, `RA` is the recovered state, `MI` a heart
+attack, `CA` a cardiac arrest and `RV` a revascularisation. The probabilities after an event do not add up to 1, so we
+send the rest back to recovery. We start at age 30, as the text of the paper does, and first stop at
+85, because its death figures stop at ages 80 to 84. A **hazard ratio** says by
+how much the high dose multiplies the risk of an event, and we apply it to first
+and later events. Cost and QALYs are added up year by year, and both discounted
+at 3%.
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("As printed in the paper", "Printed table, to age 85",
+      "High dose acts on first events only", "Followed to age 100",
+      "Starting at age 60", "Ordinary deaths added",
+      "Start at 65, follow to 100"),
+    readings[, "cost_m"], readings[, "qaly"],
+    num(readings[, "m_per_qaly"], 1)),
+  col.names = c("Reading", "Extra cost (Rp million)", "Extra QALYs",
+                "Rp million per QALY"),
+  digits = c(0, 1, 2, 0), align = "lrrr", row.names = FALSE,
+  caption = "High dose against low dose, one change at a time.")
+```
+
+None of our rows comes near the printed one. In @fig-readings some of the 24
+readings come near the printed extra cost and some near the printed extra health,
+but none near both. To settle the matter we would need
+the model itself, or at least:
+
+- the death rate applied to recovered patients (CHEERS items 16 and 22);
+- the ages at which the model starts and stops (items 5 and 9);
+- where the survivors of each event go, and how many patients sit in each state
+  in each year (items 16 and 17).
+
+We would also ask why its text says that every simulated result gains QALYs,
+while its scatter plot, as we see it, shows many losses.
+:::
+
+This is no proof of a mistake. The authors may have used inputs that the paper does
+not show, or we may have misread it. Their model would settle the matter, and we have
+not yet asked for it, so for now the published result is unchecked.
+
+## The same questions, put to us
+
+"Now ours," says the director.
+
+Our report stands on the simulated trial, in which only the patients' ages, sexes and
+diagnoses are real, so it says nothing about whether exercise works. For a real
+decision the appraisal would end here. We carry on as practice, as if the numbers had
+been measured.
+
+In [our own model](/lectures/health-economics/model/) the programme costs, over a
+lifetime, US\$ `r num(d[["cost"]])` more a patient and adds
+`r num(d[["qaly"]], 3)` QALYs.
+
+```{r}
+#| chunk: trial
+trial <- read.csv("../../data/trial.csv", na.strings = "",
+  colClasses = c(eq_0 = "character", eq_6 = "character",
+                 eq_12 = "character")) # simulated
+values <- read.csv("../../data/eq5d.csv")
+utility <- function(answers) {
+  loss <- sapply(1:5, function(d) {
+    level <- as.integer(substr(answers, d, d))
+    values$loss[5 * (d - 1) + level]
+  })
+  1 - rowSums(loss)
+}
+trial$u_0 <- utility(trial$eq_0)
+trial$u_6 <- utility(trial$eq_6)
+trial$u_12 <- utility(trial$eq_12)
+# from death on, the utility is 0
+trial$u_6[trial$died == 1 & trial$death_month < 6] <- 0
+trial$u_12[trial$died == 1 & trial$death_month < 12] <- 0
+trial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)
+trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
+```
+
+```{r}
+#| chunk: first-year
+library(survival)
+trial$exercise <- trial$arm == "programme"
+fit <- lm(qaly ~ exercise + u_0, trial)
+gain <- coef(fit)[["exerciseTRUE"]] # allows for the start
+extra <- diff(tapply(trial$cost, trial$exercise, mean,
+                     na.rm = TRUE))[[1]]
+c(cost = extra, qaly = gain, per_qaly = extra / gain)
+cox <- summary(coxph(Surv(event_month, event) ~ exercise, trial))
+hazard <- cox$conf.int[1, c(1, 3, 4)]
+round(hazard, 2)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("In the trial's first year alone",
+      "Heart attack or death, against usual care",
+      "Model inputs that we assumed",
+      "Prices of sessions, visits and nights"),
+    c(paste(num(round(extra / gain, -1)), "per QALY"),
+      sprintf("%.2f times (%.2f to %.2f)", hazard[1], hazard[2],
+              hazard[3]),
+      sprintf("%d of %d", sum(inputs$source == "assumed"),
+              nrow(inputs)),
+      "invented")),
+  col.names = c("What", "Our figure"), align = "lr",
+  caption = "Behind our headline. US dollars of 2022.")
+```
+
+The second row is a **hazard ratio**: below 1 means fewer attacks and deaths with the
+programme. Its
+95% confidence interval runs from `r sprintf("%.2f", hazard[2])` to
+`r sprintf("%.2f", hazard[3])`, so the data fit a large benefit, none at all, and
+even some harm.
+
+Elsewhere we do badly too. We compare with usual care only (question 1),
+never asked who would turn up (2), left out patients' travel and time (3), and
+report nothing by income or distance (4). We counted no harms of exercise, and our model
+allows no second heart attack.
+
+## Our model misses our own trial
+
+```{r}
+#| chunk: validation
+km <- survfit(Surv(death_month, died) ~ 1,
+              data = subset(trial, arm == "usual"))
+# follow-up ends just short of 36 months
+at3 <- summary(km, times = 36, extend = TRUE)
+dead <- c(model = run_model()$trace[[4, "dead"]],
+          trial = 1 - at3$surv,
+          lower = 1 - at3$upper, upper = 1 - at3$lower)
+round(100 * dead, 1)
+```
+
+```{r}
+#| chunk: quick-test
+tries <- list(
+  after_doubled = replace(base, "smr_after", 2 * base$smr_after),
+  stable_tripled = replace(base, "smr_stable",
+                           3 * base$smr_stable))
+tries$both <- replace(tries$stable_tripled, "smr_after",
+                      2 * base$smr_after)
+tried <- sapply(tries, function(p) {
+  x <- compare(p)
+  x[["cost"]] / x[["qaly"]]
+})
+round(tried)
+```
+
+```{r}
+#| label: fig-check
+#| fig-cap: "Dead after three years of usual care. Our model is below the simulated trial's whole 95% interval."
+#| fig-alt: !expr sprintf("Two points on a scale of percent dead. The simulated trial is at %.1f, with a line from %.1f to %.1f. Our model is at %.1f, to the left of that line.", dead[["trial"]] * 100, dead[["lower"]] * 100, dead[["upper"]] * 100, dead[["model"]] * 100)
+#| fig-height: 2.4
+seen <- data.frame(
+  who = factor(c("Our model", "Simulated\ntrial"),
+               c("Simulated\ntrial", "Our model")),
+  dead = 100 * dead[c("model", "trial")])
+ggplot(seen, aes(dead, who)) +
+  annotate("segment", x = 100 * dead[["lower"]],
+           xend = 100 * dead[["upper"]], y = 1, yend = 1,
+           linewidth = 1) +
+  geom_point(size = 4) +
+  geom_text(aes(label = sprintf("%.1f%%", dead)), vjust = -1) +
+  scale_x_continuous(limits = c(0, 22),
+                     labels = function(x) paste0(x, "%")) +
+  scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +
+  labs(x = "Dead after three years", y = NULL)
+```
+
+After three years of usual care `r sprintf("%.1f", 100 * dead[["model"]])`% have died in the model and
+`r sprintf("%.1f", 100 * dead[["trial"]])`% in the simulated trial (@fig-check). Ours fails this check,
+which does not prove its conclusion wrong. It is a reason to fit its death rates
+to the trial and run it again, and we have not. A
+[quick test](/lectures/health-economics/model/) with higher rates moved the cost per
+QALY both ways, in two of three tries past the top of the stricter range.
+
+## Who could come to the sessions
+
+"If we begin with a first group," the doctor asks, "what would it look like?" In the simulated trial, those offered the programme
+attended on average `r round(mean(trial$sessions[trial$exercise]))` supervised
+sessions in the year, each one a journey. Somebody paid by the day, or caring for a
+parent, may not manage it, and we have no data on income or distance to say who.
+
+Whether a QALY should count for more when it goes to somebody worse off is a choice
+about fairness that no data can make, and it moves the answer either way.
+
+::: {.deeper title="A weight for the worse off, worked out"}
+Whoever makes this choice has to ask who gains, and who bears what is given up to
+pay ([Who Pays?](/lectures/health-economics/equity/)).[^cookson] Suppose we count
+health for the worse off one and a half times, a weight that we invented for this
+sum.
+
+```{r}
+#| chunk: weight
+weight <- 1.5 # a value judgement, not a measurement
+ratio <- d[["cost"]] / d[["qaly"]]
+round(c(gainers_worse_off = ratio / weight,
+        losers_worse_off = ratio * weight))
+```
+
+If those who gain are the worse off, the programme behaves as if it cost US\$
+`r num(ratio / weight)` per QALY. If they are the better off, and the worse off
+give up the care that the money would have bought, it behaves like US\$
+`r num(ratio * weight)`. The programme and the data are the same in both.
+:::
+
+## What the doctor's probability covers
+
+We ran the model 2,000 times, each time drawing every
+input afresh ([How Wrong Could We Be?](/lectures/health-economics/uncertainty/)).
+
+```{r}
+#| chunk: chance
+threshold <- c(low = 0.14, high = 0.51, one_gdp = 1) * idn$gdp_usd
+set.seed(1)
+draws <- t(replicate(2000, compare(draw_inputs())))
+chance <- sapply(threshold, function(k)
+  mean(k * draws[, "qaly"] > draws[, "cost"]))
+round(threshold)
+round(chance, 2)
+```
+
+::: {.keynumber value="`r round(100 * chance[['high']])`%"}
+of the runs found the programme worth its cost at US\$
+`r num(threshold[["high"]])` per QALY, the top of the stricter range.
+:::
+
+At US\$ `r num(threshold[["low"]])` hardly any run did, and at one GDP a head
+`r round(100 * chance[["one_gdp"]])`% did. All of this holds only inside our
+model, which has just failed a check, and no number of runs tests whether the model
+itself is right.
+
+The director turns the threshold round. If a QALY can be had elsewhere for that
+sum, money spent here is health not bought there, so we try 100 patients. We take the top of the range, the kinder end to the
+programme. [The budget sum](/lectures/health-economics/budget/) lost less because
+it used an invented service at US$ 4,500.
+
+::: {.walkthrough title="Does a place for 100 patients give more health than it takes away?"}
+```{r}
+#| chunk: given-up
+patients <- 100
+gained <- patients * d[["qaly"]]
+given_up <- patients * d[["cost"]] / threshold
+round(rbind(gained, given_up, net = gained - given_up), 1)
+
+with_it <- run_model(programme = TRUE)$yearly_cost
+without <- run_model()$yearly_cost
+by_year <- patients * (with_it - without)[1:3]
+round(by_year)
+```
+
+1. Count the health they gain.
+
+   `r patients` × `r num(d[["qaly"]], 3)` = `r num(gained)` QALYs
+
+2. Count the extra money, over their lifetimes.
+
+   `r patients` × US\$ `r num(d[["cost"]])` = US\$
+   `r num(patients * round(d[["cost"]]))`
+
+3. See what it buys elsewhere, at US\$ `r num(threshold[["high"]])` a QALY.
+
+   `r num(patients * round(d[["cost"]]))` / `r num(threshold[["high"]])` =
+   `r num(given_up[["high"]])` QALYs
+
+4. Take one from the other.
+
+   `r num(gained)` − `r num(given_up[["high"]])` =
+   `r num(gained - given_up[["high"]])` QALYs
+
+::: {.result}
+Only just, at the top of the stricter range, where it gives about
+`r num(gained - given_up[["high"]])` QALYs more than it takes. At US\$
+`r num(threshold[["low"]])` it would take `r num(given_up[["low"]])` QALYs from
+others and give `r num(gained)`.
+:::
+
+::: {.formula}
+$$\text{net} = n\,\Delta E - \frac{n\,\Delta C}{k}$$
+
+\(n\) is the number of patients, \(\Delta E\) the extra QALYs and \(\Delta C\)
+the extra cost of each, and \(k\) the threshold. At one GDP a head, 100
+patients would gain `r num(gained)` QALYs and take `r num(given_up[["one_gdp"]])`
+from others.
+:::
+:::
+
+"Ours is below one GDP a head," says the doctor. "The national guideline would
+call it very cost-effective."
+
+"That guideline asks for society's view, which we have not taken," says the
+director. "And at the bottom of your range the programme takes more health from
+other patients than it gives to ours." The doctor answers that at the top it gives
+a little more than it takes, and that in a year we could know whether people come.
+
+## What would change their minds
+
+```{r}
+#| chunk: limits
+ratio_with <- function(name, value) {
+  p <- base
+  p[[name]] <- value
+  x <- compare(p)
+  x[["cost"]] / x[["qaly"]]
+}
+limit <- function(name, range) uniroot(function(x)
+  ratio_with(name, x) - threshold[["high"]], range)$root
+c(highest_cost_a_year = limit("c_programme", c(100, 600)),
+  lowest_gain = limit("u_gain", c(0.01, 0.1)))
+ratio_with("hr_event", 1) # no effect on heart attacks
+```
+
+The model can say what would turn the answer at US\$
+`r num(threshold[["high"]])` per QALY: a year of the programme at more than US\$
+`r num(limit("c_programme", c(100, 600)))` extra, where we have
+`r num(base$c_programme)`, or a gain in quality of life under
+`r num(limit("u_gain", c(0.01, 0.1)), 3)`, where the trial found
+`r num(gain, 3)` (full health is 1). With no effect on heart attacks, a QALY would
+cost US\$ `r num(ratio_with("hr_event", 1))`, above even one GDP a head.
+
+A hundred patients cannot settle that last point, which takes well over a
+thousand followed for three years. They can tell us, though only roughly, about
+attendance, cost and quality of life. That is enough to look again after a year and
+to stop if the cost or the gain is on the wrong side.
+
+::: {.deeper title="The average of the runs, and what 100 patients can show"}
+The 2,000 runs average US\$
+`r num(mean(draws[, "cost"]) / mean(draws[, "qaly"]))` per QALY, a little above
+the `r num(d[["cost"]] / d[["qaly"]])` that the model gives with every input at its
+best guess.
+
+First, heart attacks. We want an 80% chance of detecting a true hazard ratio of
+0.72, with a two-sided test at 5% and two groups of equal size. The usual formula,
+from [How Sure, How Many?](/lectures/biostatistics/power/), gives the number of
+heart attacks or deaths that this takes:
+
+$$d = \frac{4\,(1.96 + 0.84)^2}{(\ln 0.72)^2}$$
+
+```{r}
+#| chunk: events
+needed <- 4 * (qnorm(0.975) + qnorm(0.8))^2 / log(0.72)^2
+per_year <- 0.1 * (1 + 0.72) / 2 # attacks per patient-year
+c(events = needed,
+  patients_for_3_years = needed / (1 - exp(-3 * per_year)))
+```
+
+That is `r num(needed)` heart attacks or deaths. At about
+`r round(100 * per_year)` for every 100 patients a year, it takes about
+`r num(round(needed / (1 - exp(-3 * per_year)), -2))` patients for three years.
+
+Quality of life is easier, but not easy. Suppose 100 get places, as many wait,
+and the answers scatter as they did in our simulated trial.
+
+```{r}
+#| chunk: precision
+half <- 1.96 * sigma(fit) * sqrt(1 / 100 + 1 / 100)
+round(half, 3)
+```
+
+The 95% confidence interval for the gain would reach about
+`r num(half, 3)` to either side. The distance from our estimate to the turning
+point is only `r num(gain - limit("u_gain", c(0.01, 0.1)), 3)`. A group of this
+size would often leave the question open, and the rule to stop should say what
+happens then.
+:::
+
+## A year, and a date
+
+We cannot say that exercise works, because our trial is simulated, and no real
+clinic should fund anything on our numbers. Nor can we say whether the high dose is
+good value in Indonesia, which threshold is right, or who would be left out. The
+doctor and the director therefore agree, as a matter of judgement, to spend one year
+finding out the numbers. Had they already been measured, they would support a step
+as small as this, one that can be taken back.
+
+- **Not yet for all who could benefit.** At the top of the stricter range the odds
+  are close to even, the first year alone is poor value, and our model misses the
+  trial's deaths.
+- **A first group.** Places for 100 are drawn by lot among those who qualify and
+  want one. The rest get theirs a year later, which is even-handed and gives a fair
+  comparison for that year.
+- **The money.** About US\$ `r num(round(by_year[1], -2))` extra in the first year,
+  after savings, and nearly as much in each of the next two if it goes on.
+- **Counting from the first day.** We record who comes, who stops and why, travel and
+  time, quality of life at 0, 6 and 12 months, visits, nights, heart attacks, deaths,
+  injuries and real costs. The model's death rates are checked before reuse.
+
+::: {.takeaway}
+Neither report is enough on its own. The published US\$
+`r num(ratio_printed / idn$rate)` per QALY could not be rebuilt in
+`r nrow(every)` readings, and our model has
+`r sprintf("%.1f", 100 * dead[["model"]])`% dead after three years against
+`r sprintf("%.1f", 100 * dead[["trial"]])`% in the simulated trial. The year and the
+100 places are there to measure.
+:::
+
+The director writes those terms on the doctor's page, under the line through
+"everybody". "Somebody who reads the threshold at its lower end could reasonably say
+no," the director says, writing that down too. Then the director signs, and puts
+the date of the next meeting on the page.
+
+[^cheers]: Husereau, D., Drummond, M., Augustovski, F., de Bekker-Grob, E., Briggs,
+    A. H., Carswell, C., et al. (2022). Consolidated Health Economic Evaluation
+    Reporting Standards 2022 (CHEERS 2022) statement: updated reporting guidance
+    for health economic evaluations. *Value in Health*, 25(1), 3–9.
+    <https://doi.org/10.1016/j.jval.2021.11.1351>. We read the open copy in
+    *BMC Medicine*, <https://doi.org/10.1186/s12916-021-02204-0>. Guidance.
+[^philips]: Philips, Z., Ginnelly, L., Sculpher, M., Claxton, K., Golder, S.,
+    Riemsma, R., Woolacoot, N., & Glanville, J. (2004). Review of guidelines for
+    good practice in decision-analytic modelling in health technology assessment.
+    *Health Technology Assessment*, 8(36).
+    <https://doi.org/10.3310/hta8360>. We read the abstract.
+[^dewi]: Dewi, P. E. N., Thavorncharoensap, M., & Rahajeng, B. (2024).
+    Cost–utility analysis of using high-intensity statin among post-hospitalized
+    acute coronary syndrome patients. *The Egyptian Heart Journal*, 76(1), 47.
+    <https://doi.org/10.1186/s43044-024-00478-2>. The inputs and results used here
+    are from its tables and figures, licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rebuilding and
+    any error in it are ours.
+[^guide]: Suryawati, S., Nadjib, M., Hidayat, B., et al. (2022). *Pedoman Umum
+    Penilaian Teknologi Kesehatan di Indonesia* [General guideline for health
+    technology assessment in Indonesia]. Komite Penilaian Teknologi Kesehatan.
+    Jakarta: Badan Kebijakan Pembangunan Kesehatan.
+    [Full text](https://repository.badankebijakan.kemkes.go.id/id/eprint/5670/1/PEDOMAN%20UMUM%20PENILAIAN%20TEKNOLOGI%20KESEHATAN%20DI%20INDONESIA.pdf).
+    In Indonesian, without a DOI. Guidance; we read its summary and parts of the
+    chapter on economic evaluation.
+[^chavarina]: Chavarina, K. K., Faradiba, D., Sari, E. N., Wang, Y., &
+    Teerawattananon, Y. (2023). Health economic evaluations for Indonesia: a
+    systematic review assessing evidence quality and adherence to the Indonesian
+    Health Technology Assessment (HTA) Guideline. *The Lancet Regional Health -
+    Southeast Asia*, 13, 100184. <https://doi.org/10.1016/j.lansea.2023.100184>
+[^cookson]: Cookson, R., Griffin, S., Norheim, O. F., Culyer, A. J., & Chalkidou,
+    K. (2021). Distributional cost-effectiveness analysis comes of age.
+    *Value in Health*, 24(1), 118–120.
+    <https://doi.org/10.1016/j.jval.2020.10.001>. A commentary.

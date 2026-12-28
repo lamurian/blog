@@ -1,0 +1,194 @@
+{
+  "chunks": {
+    "adjusted": {
+      "code": "adjusted <- sapply(c(drug = 1, dummy = 0), function(v) {\n  people <- liver\n  people$drug <- v\n  s <- survfit(with_five, newdata = people)\n  rowMeans(summary(s, times = 365.25 * c(5, 10))$surv)\n})\nrownames(adjusted) <- c(\"5 years\", \"10 years\")\nround(100 * adjusted)",
+      "output": "         drug dummy\n5 years    72    70\n10 years   47    44"
+    },
+    "all-rooms": {
+      "code": "# for each death: how much of the room held more slips\nabove <- sapply(which(liver$dead == 1), function(i) {\n  room <- liver$time >= liver$time[i]\n  mean(slips_all[room] > slips_all[i])\n})\nc(deaths = length(above), in_top_tenth = sum(above < 0.1))",
+      "output": "      deaths in_top_tenth \n         125           60 "
+    },
+    "baseline": {
+      "code": "r <- ratio[[\"six\"]]\nin_room <- c(3 * r + 3, 2 * r + 3, 2 * r + 2, 2) # slips\nH0 <- cumsum(1 / in_room)\nours <- basehaz(update(cox_six, ties = \"breslow\"),\n                centered = FALSE)\nrbind(by_hand = H0,\n      basehaz = ours$hazard[ours$time %in%\n                              six$time[six$dead == 1]])",
+      "output": "             [,1]      [,2]      [,3]      [,4]\nby_hand 0.1009252 0.2324081 0.3837959 0.8837959\nbasehaz 0.1009252 0.2324081 0.3837959 0.8837959"
+    },
+    "by-hand": {
+      "code": "# log of the partial likelihood; b is the log of the ratio\nlog_pl <- function(b, data) {\n  sum(sapply(which(data$dead == 1), function(i) {\n    room <- data$time >= data$time[i]\n    b * data$high[i] - log(sum(exp(b * data$high[room])))\n  }))\n}\nbest_six <- optimize(log_pl, c(-5, 5), data = six,\n                     maximum = TRUE, tol = 1e-8)\nbest_all <- optimize(log_pl, c(-5, 5), data = liver,\n                     maximum = TRUE, tol = 1e-8)\nratio <- exp(c(six = best_six$maximum,\n               all = best_all$maximum))\nratio",
+      "output": "     six      all \n2.302776 6.260206 "
+    },
+    "check-six": {
+      "code": "se <- sqrt(-1 / optimHess(best_six$maximum, log_pl, data = six))\nc(on_paper = (1 + sqrt(13)) / 2, optimize = ratio[[\"six\"]],\n  coxph = exp(coef(cox_six))[[1]])\nc(by_hand = se[1], coxph = sqrt(vcov(cox_six)[1]))",
+      "output": "on_paper optimize    coxph \n2.302776 2.302776 2.302776 \n by_hand    coxph \n1.229924 1.229924 "
+    },
+    "curves": {
+      "code": "km <- survfit(Surv(time, dead) ~ 1, data = liver)\ntypical <- survfit(full) # the patient with average values\neach <- survfit(full, newdata = liver) # one curve a patient\nwhen <- 365.25 * c(3, 5, 10)\nalive <- rbind(\n  observed = summary(km, times = when)$surv,\n  mean_of_curves = rowMeans(summary(each, times = when)$surv),\n  average_patient = summary(typical, times = when)$surv)\ncolnames(alive) <- c(\"3 years\", \"5 years\", \"10 years\")\nround(100 * alive)",
+      "output": "                3 years 5 years 10 years\nobserved             81      71       44\nmean_of_curves       81      71       45\naverage_patient      90      79       40"
+    },
+    "drug": {
+      "code": "liver$drug <- as.numeric(liver$trt == 1)\ntable(drug = liver$drug, died = liver$dead)\nplain <- coxph(Surv(time, dead) ~ drug, data = liver)\nwith_five <- update(full, . ~ . + drug)\nhr <- function(m) {\n  exp(c(coef(m)[[\"drug\"]], confint(m)[\"drug\", ]))\n}\ndrug_hr <- rbind(alone = hr(plain), with_five = hr(with_five))\nround(drug_hr, 2)",
+      "output": "    died\ndrug  0  1\n   0 94 60\n   1 93 65\n               2.5 % 97.5 %\nalone     1.06  0.75   1.50\nwith_five 0.87  0.61   1.26"
+    },
+    "either": {
+      "code": "either <- coxph(update(formula(full),\n  Surv(time, status > 0) ~ .), data = liver)\nround(exp(cbind(death = coef(full),\n                either = coef(either)) * step), 2)",
+      "output": "             death either\nage           1.39   1.21\nedema         2.19   2.12\nlog(bili)     1.84   1.83\nlog(albumin)  1.38   1.35\nlog(protime)  1.33   1.23"
+    },
+    "fig-average": {
+      "alt": "Three survival curves over ten years. The stepped curve of what was observed and the average of the patients' curves nearly coincide, at about 71 percent after five years. The curve of the average patient lies well above them for most of the first eight years, at 79 percent after five years, and ends below them.",
+      "caption": "The curve of the average patient is not the average of the curves, and only the second follows what happened. The axis starts at 35.",
+      "code": "years <- seq(0, 10, 0.05)\nat <- years * 365.25\nnames3 <- c(\"What happened (Kaplan-Meier)\",\n  paste(\"Mean of the\", nrow(liver), \"curves\"),\n  \"Curve of the average patient\")\ndrawn <- data.frame(years = rep(years, 3),\n  alive = 100 * c(\n    summary(km, times = at)$surv,\n    rowMeans(summary(each, times = at)$surv),\n    summary(typical, times = at)$surv),\n  line = factor(rep(names3, each = length(years)), names3))\nggplot(drawn, aes(years, alive, colour = line)) +\n  geom_line(aes(linetype = line, linewidth = line)) +\n  scale_linewidth_manual(values = c(2.2, 0.9, 0.9)) +\n  scale_colour_manual(\n    values = c(\"grey70\", \"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"22\", \"longdash\")) +\n  scale_x_continuous(breaks = seq(0, 10, 2)) +\n  coord_cartesian(ylim = c(35, 100)) +\n  labs(x = \"Years since joining\", y = \"Still alive (%)\",\n       colour = NULL, linetype = NULL, linewidth = NULL) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1),\n         linewidth = guide_legend(ncol = 1)) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-average-1.svg",
+      "output": ""
+    },
+    "fig-room": {
+      "alt": "Thirteen points, one for each person, labelled with age and bilirubin and ordered by chance. The chances run from 2.5 to 14.7 in 100. The one who died is near the middle, at 7.5. A dashed line marks the equal share of 7.7.",
+      "caption": "The chance, out of 100, that the death was each person’s. The dashed line is one slip each.",
+      "code": "room$label <- paste0(\"age \", floor(room$age), \", bili \",\n                     num(room$bili, 1))\nroom$label <- make.unique(room$label)\nroom$fate <- ifelse(room$dead == 1, \"Died\", \"Lived on\")\nggplot(room, aes(chance, reorder(label, chance))) +\n  geom_vline(xintercept = 100 / nrow(room),\n             linetype = \"dashed\", colour = \"grey50\") +\n  geom_segment(aes(x = 0, xend = chance,\n                   yend = reorder(label, chance)),\n               colour = \"grey75\") +\n  geom_point(aes(colour = fate, shape = fate), size = 3.5,\n             stroke = 1.6) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(4, 16)) +\n  labs(x = \"Chance in 100\", y = NULL, colour = NULL,\n       shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-room-1.svg",
+      "output": ""
+    },
+    "fig-six": {
+      "alt": "Six horizontal lines from year zero, patients A to F. A, C and D have high bilirubin, B, E and F low. A dies at 0.8 years, B at 2.8, C at 4.0, D gets a new liver at 4.1, E dies at 6.9 and F is alive at 12.3. A dashed vertical line marks each of the four deaths.",
+      "caption": "Six patients. At each dashed line somebody dies, and the lines that reach it are the room.",
+      "code": "ends <- c(\"Died\", \"New liver\", \"Alive\")\nsix$end <- factor(ifelse(six$status == 2, ends[1],\n                  ifelse(six$status == 1, ends[2], ends[3])),\n                  levels = ends)\nsix$name <- factor(\n  paste0(six$who, ifelse(six$high == 1, \", high\", \", low\")),\n  levels = rev(paste0(six$who,\n    ifelse(six$high == 1, \", high\", \", low\"))))\nggplot(six, aes(y = name, colour = factor(high))) +\n  geom_vline(xintercept = six$years[six$dead == 1],\n             linetype = \"dashed\", colour = \"grey50\") +\n  geom_segment(aes(x = 0, xend = years, yend = name),\n               linewidth = 1.3) +\n  geom_point(aes(years, shape = end), size = 3.5,\n             stroke = 1.4) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(4, 17, 1)) +\n  labs(x = \"Years watched\", y = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-six-1.svg",
+      "output": ""
+    },
+    "fig-try": {
+      "alt": "Two curves over hazard ratios from 0.25 to 32, on a scale of doublings. The curve for six patients is low and broad with its top at 2.3. The curve for all patients is a narrow peak with its top at 6.3.",
+      "caption": "How well each ratio explains the deaths, with the best set to 100. Six patients can hardly choose. All 312 can.",
+      "code": "grid <- 2^seq(-2, 5, 0.05)\nrelative <- function(data, best) {\n  100 * exp(sapply(log(grid), log_pl, data = data) - best)\n}\ncurve <- data.frame(ratio = rep(grid, 2),\n  value = c(relative(six, best_six$objective),\n            relative(liver, best_all$objective)),\n  who = rep(c(\"Six\", \"All\"), each = length(grid)))\nggplot(curve, aes(ratio, value, colour = who)) +\n  geom_vline(xintercept = 1, linetype = \"dotted\") +\n  geom_line(aes(linetype = who), linewidth = 0.9) +\n  annotate(\"text\", x = 0.55, y = 90, label = \"six\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 16, y = 80,\n           label = paste(\"all\", nrow(liver)),\n           colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\")) +\n  scale_x_continuous(transform = \"log2\",\n                     breaks = c(0.25, 1, 4, 16)) +\n  labs(x = \"Hazard ratio, high against low\",\n       y = \"Best = 100\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-try-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "full <- coxph(Surv(time, dead) ~ age + edema + log(bili) +\n              log(albumin) + log(protime), data = liver)\nsummary(full)$coefficients[, c(1, 3)]",
+      "output": "                    coef    se(coef)\nage           0.03322341 0.008658492\nedema         0.78585257 0.298968335\nlog(bili)     0.88005627 0.098742453\nlog(albumin) -3.05992605 0.724037064\nlog(protime)  3.01401180 1.023945871"
+    },
+    "five-by-hand": {
+      "code": "X <- with(liver, cbind(age, edema, log(bili), log(albumin),\n                       log(protime)))\nX <- scale(X, scale = FALSE) # centred, for the search\nminus_pl <- function(b) {\n  eta <- drop(X %*% b)\n  o <- order(liver$time, decreasing = TRUE)\n  in_room <- cumsum(exp(eta[o])) # slips, latest first\n  # everybody on the same day shares the same room\n  in_room <- ave(in_room, liver$time[o], FUN = max)\n  -sum((eta[o] - log(in_room))[liver$dead[o] == 1])\n}\nfit <- optim(rep(0, 5), minus_pl, method = \"BFGS\",\n             control = list(reltol = 1e-12, maxit = 500))\nbreslow <- update(full, ties = \"breslow\")\nrbind(by_hand = fit$par, coxph = coef(breslow))",
+      "output": "               age     edema log(bili) log(albumin) log(protime)\nby_hand 0.03326589 0.7846860 0.8792076    -3.053269     3.015682\ncoxph   0.03326621 0.7846863 0.8792078    -3.053267     3.015679"
+    },
+    "known-truth": {
+      "code": "# SIMULATED patients; the true hazard ratio is 2\none_study <- function(k) {\n  x <- rep(0:1, each = 100)\n  death <- (rexp(200) / 2^x)^(1 / k)\n  end <- runif(200, 0, 3)         # watching stops\n  fit <- coxph(Surv(pmin(death, end), death <= end) ~ x)\n  ci <- confint(fit)\n  c(log_ratio = coef(fit)[[1]],\n    covers = ci[1] < log(2) && log(2) < ci[2])\n}\nset.seed(50)\nshapes <- c(falling = 0.5, flat = 1, rising = 3)\nsim <- sapply(shapes, function(k) {\n  rowMeans(replicate(1000, one_study(k)))\n})\nrbind(typical_ratio = exp(sim[\"log_ratio\", ]),\n      intervals_holding_2 = sim[\"covers\", ])",
+      "output": "                     falling     flat   rising\ntypical_ratio       2.002749 2.007467 2.032617\nintervals_holding_2 0.946000 0.949000 0.964000"
+    },
+    "last-room": {
+      "code": "last <- max(liver$time[liver$dead == 1]) # the last death\nroom <- liver[liver$time >= last, ]\nroom[, c(\"id\", \"time\", \"dead\", \"age\", \"bili\", \"albumin\",\n         \"protime\", \"edema\")]",
+      "output": "   id time dead      age bili albumin protime edema\n2   2 4500    0 56.44627  1.1    4.14    10.6   0.0\n19 19 4232    0 49.56057  0.7    3.56    11.0   0.5\n29 29 4509    0 63.87680  0.7    3.78    10.6   0.0\n32 32 4523    0 53.99589  1.8    3.34    10.6   0.0\n40 40 4467    0 46.66940  1.3    3.34    11.0   0.0\n42 42 4453    0 33.69473  2.1    3.54    11.0   0.0\n43 43 4556    0 48.87064  1.1    3.64    10.6   0.0\n48 48 4427    0 49.13621  1.9    3.70    11.0   0.0\n58 58 4459    0 44.56947  0.7    4.08    10.6   0.0\n60 60 4365    0 58.38193  0.9    3.40    10.3   0.0\n61 61 4256    0 43.89870  0.6    3.94    13.0   0.0\n66 66 4191    1 46.45311  1.4    3.70    11.0   0.0\n71 71 4196    0 48.84600  1.2    3.57    11.5   0.0"
+    },
+    "pair": {
+      "code": "pair <- room[match(c(32, 58), room$id),\n             c(\"age\", \"bili\", \"albumin\", \"protime\", \"edema\")]\nrownames(pair) <- c(\"P\", \"Q\")\npair\nx <- with(pair, cbind(age, edema, log(bili), log(albumin),\n                      log(protime)))\nfactors <- exp(coef(full) * (x[1, ] - x[2, ]))\nc(factors, together = prod(factors))",
+      "output": "       age bili albumin protime edema\nP 53.99589  1.8    3.34    10.6     0\nQ 44.56947  0.7    4.08    10.6     0\n         age        edema    log(bili) log(albumin) log(protime)     together \n    1.367765     1.000000     2.296025     1.844801     1.000000     5.793453 "
+    },
+    "ranks": {
+      "code": "ranked <- coxph(Surv(rank(time), dead) ~ high, data = liver,\n                ties = \"breslow\")\nc(days = coef(cox_all)[[1]], ranks = coef(ranked)[[1]])",
+      "output": "    days    ranks \n1.834213 1.834213 "
+    },
+    "ratios": {
+      "code": "# one step of each measurement, as a person would say it\nstep <- c(age = 10, edema = 1, \"log(bili)\" = log(2),\n          \"log(albumin)\" = log(0.9), \"log(protime)\" = log(1.1))\nratios <- exp(cbind(coef(full), confint(full)) * step)\nratios <- cbind(ratio = ratios[, 1],\n                low = pmin(ratios[, 2], ratios[, 3]),\n                high = pmax(ratios[, 2], ratios[, 3]))\nround(ratios, 2)",
+      "output": "             ratio  low high\nage           1.39 1.18 1.65\nedema         2.19 1.22 3.94\nlog(bili)     1.84 1.61 2.10\nlog(albumin)  1.38 1.19 1.60\nlog(protime)  1.33 1.10 1.61"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\n# the 312 patients of the trial; status 2 is death,\n# 1 a new liver (we stop watching then), 0 alive at the end\nliver <- pbc[!is.na(pbc$trt), ]\nliver$dead <- as.numeric(liver$status == 2)\nc(patients = nrow(liver), died = sum(liver$dead),\n  new_liver = sum(liver$status == 1))",
+      "output": " patients      died new_liver \n      312       125        19 "
+    },
+    "shares": {
+      "code": "slips_all <- exp(predict(full, type = \"lp\"))\nshare <- slips_all[liver$time >= last]\nroom$chance <- 100 * share / sum(share)\nroom[order(-room$chance),\n     c(\"age\", \"bili\", \"dead\", \"chance\")]\ntop <- max(room$chance)\ndied <- room$chance[room$dead == 1]",
+      "output": "        age bili dead    chance\n32 53.99589  1.8    0 14.723687\n48 49.13621  1.9    0 10.740344\n40 46.66940  1.3    0  9.691987\n71 48.84600  1.2    0  9.055517\n42 33.69473  2.1    0  8.039244\n60 58.38193  0.9    0  8.037794\n19 49.56057  0.7    0  7.540580\n66 46.45311  1.4    1  7.509077\n43 48.87064  1.1    0  6.187796\n29 63.87680  0.7    0  6.097506\n2  56.44627  1.1    0  5.367798\n61 43.89870  0.6    0  4.467234\n58 44.56947  0.7    0  2.541436"
+    },
+    "six": {
+      "code": "liver$high <- as.numeric(liver$bili > 2)\n# six real patients, picked by hand, in order of leaving\nsix <- liver[match(c(12, 3, 26, 5, 6, 2), liver$id), ]\nsix$who <- LETTERS[1:6]\nsix$years <- six$time / 365.25\nsix[, c(\"who\", \"years\", \"bili\", \"high\", \"dead\", \"status\")]",
+      "output": "   who      years bili high dead status\n12   A  0.8323066  3.6    1    1      2\n3    B  2.7707050  1.4    0    1      2\n26   C  3.9534565  5.2    1    1      2\n5    D  4.1177276  3.4    1    0      1\n6    E  6.8528405  0.8    0    1      2\n2    F 12.3203285  1.1    0    0      0"
+    },
+    "slips": {
+      "code": "slips <- c(A = 1, B = 2, C = 5) # three invented people\nround(rbind(quiet_day = slips / sum(slips),\n            bad_day = 3 * slips / sum(3 * slips)), 3)",
+      "output": "              A    B     C\nquiet_day 0.125 0.25 0.625\nbad_day   0.125 0.25 0.625"
+    },
+    "strata": {
+      "code": "table(stage = liver$stage, died = liver$dead)\nby_stage <- update(full, . ~ . + strata(stage))\nround(exp(cbind(one_baseline = coef(full),\n                by_stage = coef(by_stage)) * step), 2)",
+      "output": "     died\nstage  0  1\n    1 15  1\n    2 51 16\n    3 77 43\n    4 44 65\n             one_baseline by_stage\nage                  1.39     1.35\nedema                2.19     2.04\nlog(bili)            1.84     1.79\nlog(albumin)         1.38     1.28\nlog(protime)         1.33     1.34"
+    },
+    "theirs": {
+      "code": "cox_six <- coxph(Surv(time, dead) ~ high, data = six)\ncox_all <- coxph(Surv(time, dead) ~ high, data = liver,\n                 ties = \"breslow\")\nends_six <- exp(confint(cox_six))\nends_all <- exp(confint(cox_all))\nrbind(six = c(exp(coef(cox_six)), ends_six),\n      all = c(exp(coef(cox_all)), ends_all))",
+      "output": "        high                    \nsix 2.302776 0.2066991 25.654570\nall 6.260206 4.2609300  9.197565"
+    },
+    "ties": {
+      "code": "table(table(liver$time[liver$dead == 1])) # deaths on a day\nsapply(c(breslow = \"breslow\", efron = \"efron\", exact = \"exact\"),\n  function(how) exp(coef(coxph(Surv(time, dead) ~ high,\n                               data = liver, ties = how))))",
+      "output": "\n  1   2 \n119   3 \nbreslow.high   efron.high   exact.high \n    6.260206     6.263158     6.263403 "
+    },
+    "try": {
+      "code": "# chance of each death as it happened, for a ratio r\nchances <- function(r) {\n  c(A = r / (3 * r + 3), B = 1 / (2 * r + 3),\n    C = r / (2 * r + 2), E = 1 / 2)\n}\ntried <- sapply(c(one = 1, two = 2, five = 5), chances)\nround(tried, 3)\nproduct <- apply(tried, 2, prod)\nsignif(product, 3)",
+      "output": "    one   two  five\nA 0.167 0.222 0.278\nB 0.200 0.143 0.077\nC 0.250 0.333 0.417\nE 0.500 0.500 0.500\n    one     two    five \n0.00417 0.00529 0.00445 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival-analysis/cox/figures/fig-average-1.svg": "cd854a9eee9a8d95dea3a026b08fa1f5c937b0b7a381ec2bd9d160b8390c1784",
+    "content/lectures/survival-analysis/cox/figures/fig-room-1.svg": "f5d9b728b008a9ec8c5f2c4f54cdbb7d9c22f0d9d753a9bdd6fbced3dcacc4e2",
+    "content/lectures/survival-analysis/cox/figures/fig-six-1.svg": "4c95a8033975fab047961d82a9a4de2dc94346587c50f140845c3c101452bcc5",
+    "content/lectures/survival-analysis/cox/figures/fig-try-1.svg": "bc4c251b1d8c407d59b06a6a0fe205ce81ac7a03f9b857065f5bdf02fd1baf82",
+    "content/lectures/survival-analysis/cox/index.md": "8ff8c75685cc5dc8cba3cb9c40f11a6f7f1e5a43e3421b2a36513a011566074d",
+    "content/lectures/survival-analysis/cox/index.qmd": "e9a00fb4e7ccff6e9bc45cc25b1a08ced34065b374ec549b5ff21a8e92564a17",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

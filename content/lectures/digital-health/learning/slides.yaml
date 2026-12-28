@@ -10,8 +10,8 @@ slides:
 
       *The province is invented, its numbers simulated.*
     notes: |
-      The team is in place and the records arrive every night. Say clearly that
-      the province does not exist and that a program made every number about it.
+      The records arrive every night. Say clearly that the province does not
+      exist and that a program made every number about it.
 
   - layout: statement
     heading: '"What changed because of them?"'
@@ -132,7 +132,8 @@ slides:
 
       Next month we show how they improved.
     notes: |
-      Ask what those places would look like next month if nobody went.
+      The statistician asks what those five would look like next month if nobody
+      went.
 
   - layout: statement
     heading: Regression to the mean
@@ -230,8 +231,10 @@ slides:
       do it, and looks again.
 
   - layout: statement
-    heading: '"Could a machine?"'
+    heading: One number for Monday
     body: |
-      The director has been waiting with a brochure.
+      Place 108, 21%: the district officer telephones on Monday.
+
+      The place gets its own curve back.
     notes: |
-      The next chapter: what must stand around a model before we switch it on.
+      With the curve goes a line saying what was done about it.

@@ -4,7 +4,7 @@ subtitle: One box on the form, and a patient with three illnesses
 slides:
   - layout: statement
     body: |
-      The other hospital sends a form with one box.
+      The hospital in the other town sends a form with one box empty.
 
       **Main diagnosis, ICD-10 code.**
 
@@ -161,7 +161,7 @@ slides:
       nervous system.
 
   - layout: content
-    heading: What to do on Monday
+    heading: Back to the empty box
     steps: true
     body: |
       - Ask what the codes were written for
@@ -177,8 +177,6 @@ slides:
       The form says I20.9, and beside it "typical angina".
 
       "I asked what the man has."
-
-      How do we say that?
     notes: |
-      Next chapter: A Heart by Any Other Name. Names as fine as the doctor's, and
-      a computer that knows which names mean the same.
+      The code is fit for counting him and too coarse to say what he has. That is
+      why the words go beside it.

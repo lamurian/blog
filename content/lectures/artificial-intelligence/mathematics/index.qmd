@@ -25,21 +25,6 @@ num <- function(x, d = 0) {
 }
 ```
 
-You work at a heart clinic. You keep a folder with `r folder_size` records of
-patients who came in with a suspected heart problem, one of them entered twice, and a
-senior doctor keeps asking about them. We have
-[drawn them](/lectures/artificial-intelligence/visualization/) two and three
-columns at a time, and paper will not take many more.
-
-This morning a new patient walks in. The doctor reads the chart, then turns to
-you. "Find me the patient in our folder who is most like this one. I want to know
-how that one did."
-
-An experienced person would skim the records and say "that one". A machine must
-be told what "like" means, in numbers.
-
-## A patient is a row of numbers
-
 ```{r}
 #| chunk: matrix
 heart <- read.csv("../../data/heart.csv")
@@ -50,9 +35,7 @@ dim(X)
 X[216, ]
 ```
 
-These are real records from the Cleveland Clinic, collected in the
-1980s.[^source] You can [download the file](/lectures/data/heart.csv). We take
-patient 216 out of the folder to play the newcomer.
+Five measurements of one patient lie on your desk.
 
 ```{r}
 #| echo: false
@@ -70,8 +53,25 @@ knitr::kable(
 )
 ```
 
-Such a list of numbers, in a fixed order, is called a **vector**: swap age and cholesterol, and you have
-described somebody very strange.
+"Find me the patient in our folder who is most like this one," the doctor says,
+"and tell me how that one did."
+
+Since the doctor first asked
+[whether a machine could judge a patient](/lectures/artificial-intelligence/introduction/),
+you have been at it from your desk at the heart clinic. The folder there has `r folder_size` records from the Cleveland Clinic, taken in
+the 1980s,[^source] with one patient in it twice. Patient 216 will play
+the newcomer. Our
+[charts](/lectures/artificial-intelligence/visualization/) showed two or three
+columns at a time, and here we want all of them.
+
+An experienced person would skim the records and name one. A machine must be told
+in numbers what "like" means.
+
+## A patient is a row of numbers
+
+To a machine, patient 216 is this list of five numbers in a fixed order. Such a
+list is called a **vector**. Swap age and cholesterol and you have described
+somebody very strange.
 
 ::: {.deeper title="Scalars, matrices, tensors and vector spaces"}
 A single number, such as an age of `r X[216, "age"]`, is a **scalar**. An ordered
@@ -108,7 +108,7 @@ round(colMeans(X), 1)
 A collection in which you may add any two members, or multiply one by any number,
 and always stay inside is a **vector space**, provided the usual rules of
 arithmetic hold. All lists of five numbers form one, including people aged minus
-40. Our patients are `r nrow(X)` points in a much larger space.
+40. The records are `r nrow(X)` points in a much larger space.
 
 The **dimension** of the space is the number of independent directions you can
 move in: with five columns, five.
@@ -149,7 +149,7 @@ knitr::kable(
 )
 ```
 
-Which would you call more similar? The ruler decides by Pythagoras' rule.
+The ruler decides by Pythagoras' rule.
 
 ::: {.walkthrough title="Who is nearer to the newcomer in years and mg/dL, A or B?"}
 1. Take the gaps between the newcomer and A.
@@ -185,15 +185,15 @@ The sign \(\sum\) means "add them all up", once for each column.
 :::
 
 This straight-line length is called **Euclidean distance**, and its verdict is
-odd: `r X[a, "age"] - X[216, "age"]` years of age counted for less than
-`r abs(X[99, "chol"] - X[216, "chol"])` mg/dL of cholesterol. The ruler treats a
-year and a mg/dL as equal lengths. Cholesterol runs over hundreds of
-units and age over a few dozen, so the bigger numbers do nearly all the deciding.
+odd. It counted `r X[a, "age"] - X[216, "age"]` years of age for less than
+`r abs(X[99, "chol"] - X[216, "chol"])` mg/dL of cholesterol, because it treats a
+year and a mg/dL as equal lengths. Cholesterol runs over hundreds of units and age
+over a few dozen, so the bigger numbers do nearly all the deciding.
 
 ## Change the unit, change the patient
 
 Much of the world writes cholesterol in mmol/L, which is mg/dL divided by 38.67.
-Same patients, same blood, different numbers.
+
 
 ```{r}
 #| chunk: units
@@ -204,15 +204,15 @@ two[b, ]
 ```
 
 Now the gap in cholesterol between the newcomer and B shrinks to
-`r num(abs(X[99, "chol"] - X[216, "chol"]) / 38.67, 1)`, and the ruler answers with
-patient `r b`, our B. The unit on the lab report should not decide who is like
-whom.
+`r num(abs(X[99, "chol"] - X[216, "chol"]) / 38.67, 1)`, and the ruler answers
+with patient `r b`, our B. Nothing about anybody has changed except the unit on
+the lab report, and that should not decide who is like whom.
 
 ## Give every column the same say
 
 The fix is to ask of each gap whether it is large for that column. The yardstick
 is the **standard deviation**, a kind of typical distance from the average
-([Meet the Patients](/lectures/biostatistics/intro/) builds it): about
+(which [Meet the Patients](/lectures/biostatistics/intro/) builds), about
 `r round(sd(X[, "age"]))` years for age, `r round(sd(X[, "chol"]))` mg/dL for
 cholesterol. Counting gaps in standard deviations is called **standardising**.
 
@@ -267,7 +267,7 @@ because dividing by the standard deviation removes it.
 
 ```{r}
 #| label: fig-neighbour
-#| fig-cap: "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in years and mg/dL, A (patient 162). The solid ellipse reaches the nearest in standard deviations, B (patient 99)."
+#| fig-cap: "The newcomer (cross). The dashed circle reaches A, nearest in years and mg/dL. The solid ellipse reaches B, nearest in standard deviations."
 #| fig-alt: "Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross."
 #| fig-height: 6
 library(ggplot2)
@@ -304,10 +304,11 @@ ggplot(heart, aes(age, chol)) +
 ```
 
 In @fig-neighbour, "equally far" in years and mg/dL is a circle. In standard
-deviations it becomes a tall ellipse: a gap in cholesterol is now cheap, and a gap
-in age is dear.
+deviations it becomes a tall ellipse, so a gap in cholesterol is now cheap and a
+gap in age is dear.
 
-Is patient 216 a freak case? Let every patient take a turn as the newcomer.
+Patient 216 might be a freak case, so we let every record take a turn as the
+newcomer.
 
 ```{r}
 #| chunk: disagree
@@ -318,7 +319,7 @@ sum(differ)
 ```
 
 ::: {.keynumber value="`r sum(differ)`"}
-of the `r nrow(X)` patients are given a different "nearest patient" by the two
+of the `r nrow(X)` records are given a different "nearest patient" by the two
 rulers.
 :::
 
@@ -327,7 +328,7 @@ think that age matters more.
 
 ## There is more than one way to walk
 
-In a city of square blocks you cannot cut through buildings: you add the blocks
+In a city of square blocks you add the blocks
 east to the blocks north. Adding up gaps like that is **Manhattan distance**.
 Other rulers look mostly at the largest gap, or at the direction in which a
 patient differs from average. They can name somebody else.
@@ -410,8 +411,8 @@ lengths and angles. All of this assumes flat space; a pilot crossing the curved
 Earth needs another ruler.
 :::
 
-The choice of columns can change the answer too. With all five, each standardised, the closest
-patient is number `r nearest(Z, 216)`.
+The choice of columns can change the answer too. With all five measurements, each
+standardised, the closest patient is number `r nearest(Z, 216)`.
 
 ```{r}
 #| chunk: five-columns
@@ -431,28 +432,11 @@ But everybody has drifted apart. The closest patient was
 nearest might be far off, unless we had vastly more patients. This is the
 **curse of dimensionality**.
 
-```{r}
-#| include: false
-had <- function(i) {
-  if (heart$target[i] == 0) "had heart disease" else
-    "had no heart disease"
-}
-```
-
-The doctor wanted to know how that one did. Patient 99 `r had(99)`; patient
-`r nearest(Z, 216)` `r had(nearest(Z, 216))`. Our ruler and columns decide which
-story the doctor hears, and one similar patient is no diagnosis.
-
-::: {.takeaway}
-Mathematics offers rulers. Choosing one is our decision, and we have to say
-which.
-:::
-
 ## Learning means being less wrong
 
-The doctor has a new question. "What highest heart rate should I expect in an
-exercise test, at this age?" With age along the bottom and heart rate up the
-side, we want a straight line through the cloud of dots.
+While you work, the doctor has a second question. "What highest heart rate should
+I expect in an exercise test, at this age?" With age along the bottom and heart
+rate up the side, we want a straight line through the cloud of dots.
 
 The naive way is to run it through two patients, say the first two in the folder.
 
@@ -514,7 +498,7 @@ knitr::kable(
   col.names = c("Line", "Cost", "Typical miss"),
   align = "lrr",
   caption = paste(
-    "Typical miss: the square root of the cost,",
+    "The typical miss is the square root of the cost,",
     "in beats a minute."
   )
 )
@@ -615,13 +599,12 @@ single top, so we **minimise a convex** function and **maximise a concave** one.
 :::
 
 We start with a line that says everybody's heart stands still, and take 50 steps
-with a learning rate of 0.1. The walker ends where algebra does, to within a hundredth of a beat.
-That line falls by
-about `r num(-coef(lm(thalach ~ age, heart))[2], 1)` beats a minute for each year
-of age.
-It describes this folder; how sure we can be of it is a matter for
-[Drawing the Line](/lectures/biostatistics/cor/). Why walk at all? Many models
-have no formula that gives the answer at once.
+with a learning rate of 0.1. The walker ends where algebra does, to within a
+hundredth of a beat. That line falls by about
+`r num(-coef(lm(thalach ~ age, heart))[2], 1)` beats a minute for each year of
+age. For how sure we can be of it, see
+[Drawing the Line](/lectures/biostatistics/cor/). We bother with walking because
+many models have no formula that gives the answer at once.
 
 ## A step too far
 
@@ -670,11 +653,12 @@ valleys, and where you end up depends on where you started.
 
 ## Believing means updating
 
-The doctor's next question: "This one gets chest pain during exercise. How likely
-is heart disease now?"
+Then the doctor asks, "This one gets chest pain during exercise. How likely is
+heart disease now?"
 
-The diagnosis in our folder was recorded backwards, as the first course
-[found out](/lectures/biostatistics/independence/). We repair it, and count.
+The diagnosis in our copy is stored backwards, as
+[The Label That Lied](/lectures/biostatistics/independence/) found, so we turn it
+round and count.
 
 ```{r}
 #| chunk: bayes-counts
@@ -703,13 +687,10 @@ knitr::kable(
 ```
 
 Before we ask about the pain, `r round(100 * mean(heart$disease))`% of the
-patients have disease.
-This one has the pain, so only the pain column counts:
-`r counts["TRUE", "1"]` of `r sum(counts[, "1"])`, or
-`r round(100 * counts["TRUE", "1"] / sum(counts[, "1"]))`%.
-
-This is **conditional probability**: the chance of one thing once we know
-another.
+records show disease. This one has the pain, so only the pain column counts.
+There `r counts["TRUE", "1"]` of `r sum(counts[, "1"])` patients have disease, or
+`r round(100 * counts["TRUE", "1"] / sum(counts[, "1"]))`%. This is
+**conditional probability**, the chance of one thing once we know another.
 
 ```{r}
 #| chunk: accuracy
@@ -724,13 +705,13 @@ rbind(sensitivity = ci_sens$conf.int,
 ```
 
 Think of exercise pain as a test. Tests are usually described the other way
-round. Of the patients *with* disease,
-`r round(100 * sens)`% had the pain: its **sensitivity**. Of those *without*,
-`r round(100 * spec)`% had none: its **specificity**. So exercise pain misses many
-people with disease. Do not mix up the two directions: "how many of the sick have
-pain?" is not "how many with pain are sick?".
+round. Of the patients *with* disease, `r round(100 * sens)`% had the pain, and
+this share is the test's **sensitivity**. Of those *without*,
+`r round(100 * spec)`% had none, which is its **specificity**. So exercise pain
+misses many people with disease. "How many of the sick have pain?" and "how many
+with pain are sick?" are different questions.
 
-Both are estimates: plausible values run from
+Both are estimates, and plausible values run from
 `r round(100 * ci_sens$conf.int[1])`% to `r round(100 * ci_sens$conf.int[2])`% for
 sensitivity and `r round(100 * ci_spec$conf.int[1])`% to
 `r round(100 * ci_spec$conf.int[2])`% for specificity (95%
@@ -778,10 +759,10 @@ update it as data arrive.
 
 ## The same test in a different crowd
 
-Our patients came in with a suspected heart problem. Now try the same test where
+The patients in the folder were sent in with a suspected heart problem. Now try
+the same test where
 disease is rare, say 1 in 100, a number made up for the argument. We also assume
-that sensitivity and specificity stay as they are, which is optimistic: they can
-change with the kind of people tested.
+that sensitivity and specificity stay as they are, which is optimistic, since they can change with the kind of people tested.
 
 ::: {.walkthrough title="Disease is rare and the patient has the pain. How likely is disease?"}
 ```{r}
@@ -815,12 +796,13 @@ well_pain <- round(10000 * 0.99 * (1 - spec))
 
 ::: {.result}
 With the pain, the chance of disease is now about
-`r round(100 * bayes(0.01))`%, not `r round(100 * bayes(mean(heart$disease)))`%.
+`r round(100 * bayes(0.01))`%, where in the folder it was
+`r round(100 * bayes(mean(heart$disease)))`%.
 :::
 :::
 
-The healthy swamp the sick. The test did not change; only the starting point
-moved.
+So many people are healthy that even a small share of them with pain outnumbers
+the sick who have it. Only the starting point has moved.
 
 ```{r}
 #| label: fig-prior
@@ -845,26 +827,41 @@ ggplot(odds, aes(prior, after)) +
 ```
 
 @fig-prior shows every starting point at once. On the dashed line, a test would
-teach nothing.
+teach nothing. A test result moves the chance you started with, so you cannot
+read it without knowing where that was.
+
+## Two stories for one patient
+
+```{r}
+#| include: false
+had <- function(i) {
+  if (heart$target[i] == 0) "had heart disease" else
+    "had no heart disease"
+}
+```
+
+You go back to the doctor's first request. With age and cholesterol counted in
+standard deviations, the nearest patient to 216 is number
+`r nearest(Z[, c("age", "chol")], 216)`, who
+`r had(nearest(Z[, c("age", "chol")], 216))`. With all five measurements it is
+number `r nearest(Z, 216)`, who `r had(nearest(Z, 216))`.
+
+"Which one do I believe?" the doctor asks.
+
+Each answers a slightly different question, you say, because we chose what
+likeness means when we picked the columns and the yardstick. One similar patient
+is also no diagnosis.
 
 ::: {.takeaway}
-A test result moves the chance you started with. You cannot read it without
-knowing where you started.
+The patient most like 216 depends on what we choose to measure, and our two
+choices name one patient who `r had(nearest(Z[, c("age", "chol")], 216))` and one
+who `r had(nearest(Z, 216))`.
 :::
 
-## It could start right away
-
-A patient is a vector, likeness is a
-distance, learning is a walk downhill, and evidence moves a probability. For more,
-see [What Counts as Unusual?](/lectures/biostatistics/data/) on chance, and
-[Predicting Yes or No](/lectures/biostatistics/glm/) on predicting disease from
-many columns at once.
-
-"Fine," says the doctor, who has been waiting. "Can it learn who is sick?"
-
-The machine can measure, improve and update a belief. It could start right away.
-But how would we know that it had learnt anything? That needs a plan first, in
-[Before the Machine Starts](/lectures/artificial-intelligence/workflow/).
+Once a patient is a row of numbers, a machine can do three things. It can
+measure how alike two patients are, improve a line by walking downhill, and
+update a probability when evidence arrives. Which columns to
+measure, and what counts as a miss, we had to tell it.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

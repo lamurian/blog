@@ -1,0 +1,210 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "It was true over there. Is it true in our district?"
+
+slides:
+  - layout: statement
+    body: |
+      "Our one page needs a figure for high blood pressure. This has one."
+
+      "For Americans," says the doctor.
+
+      Our district is **simulated**. The evidence is from real people elsewhere.
+    notes: |
+      The meeting is on Thursday. The health officer has a smoke-free rule from a capital city, a trial of
+      nurses from Ghana, and figures from the US. Ask the room: which of these would you carry
+      to an Indonesian district, and why? No number about our invented district serves as
+      evidence today.
+
+  - layout: statement
+    heading: Two questions about any finding
+    body: |
+      Is it right for the people the study drew from? **Internal validity.**
+
+      Does it hold for the people we care about? **External validity.**
+    notes: |
+      The people we care about are the target population. A finding can do well on
+      the first question and badly on the second.
+
+  - layout: statement
+    heading: The US figure
+    body: |
+      **40.6%** of US adults of 20 and over had hypertension (2017 and 2018).
+
+      140/90 or higher, or ever told, or on drugs.
+    notes: |
+      NHANES, a health examination survey, weighted to US adults. 95% confidence
+      interval 36.9 to 44.3. Why not copy it into the plan?
+
+  - layout: figure
+    heading: Indonesia is younger
+    chunk: fig-ages
+    notes: |
+      Indonesia in 2023 from World Bank figures, the US mix from the survey.
+      Hypertension climbs from about 10 in 100 in the twenties to about 80 in 100
+      at 80 and over, in US adults.
+
+  - layout: content
+    heading: Lend the Americans Indonesia's ages
+    chunk: by-hand
+    show: [output]
+    body: |
+      Same US risk at each age, other people: **40.6%** becomes **34.8%**.
+    notes: |
+      The first two rows are percentages: US hypertension by age, then the age mix.
+      The third row is Indonesia's mix. This is direct standardisation.
+
+  - layout: content
+    heading: Finer groups, both sexes
+    chunk: weights
+    show: [code]
+    body: |
+      **33.6%** (30.3 to 36.9). This is **reweighting**.
+    notes: |
+      Each American counts for more or less until the sample has Indonesia's mix of
+      sex and five-year age group. The interval covers only chance in who was
+      examined.
+
+  - layout: statement
+    heading: It seems to work
+    body: |
+      Indonesia's own survey, 2023: **31.6%**.
+
+      A gap of 9 points has shrunk to 2.
+    notes: |
+      Muharram and others, BMJ Open 2025, adults of 18 and over. Let the room
+      enjoy it for a moment. Then: one success is a thin test.
+
+  - layout: figure
+    heading: The same trick, and it fails
+    chunk: fig-three
+    notes: |
+      Of those with hypertension, 81 in 100 US adults were diagnosed, 80 with
+      Indonesia's ages, 27 in Indonesia. A diagnosis is made by a health service
+      and the people who use it. Reweighting changes who is counted and leaves
+      what happened to them as it was.
+
+  - layout: statement
+    body: |
+      A figure that a health service makes has to be measured where that service
+      is.
+    notes: |
+      "So the first figure travels and the second does not." That is still too kind
+      to the first.
+
+  - layout: content
+    heading: Count only the high readings
+    chunk: bounds
+    show: [code, output]
+    body: |
+      Indonesia: **29 to 30** in 100 adults. US with Indonesia's ages: **15**.
+    notes: |
+      Our arithmetic on the Indonesian paper's rounded figures. Never diagnosed
+      (73.1 of 100 with hypertension) must have been high when measured; so were
+      those on drugs and not controlled (18.2). The 4.5 told and untreated are
+      unknown. US measured only: 19.4, with Indonesia's ages 15.3.
+
+  - layout: figure
+    heading: Same height, different insides
+    chunk: fig-inside
+    notes: |
+      The full definition counts people with a diagnosis and a normal reading. The
+      US has many, Indonesia few. More Indonesians have high readings. The two
+      differences pull opposite ways and nearly cancel.
+
+  - layout: statement
+    heading: Partly luck
+    body: |
+      Other years, other numbers of readings, perhaps other devices, weights, diets.
+
+      Two numbers can agree for reasons that cancel out.
+    notes: |
+      Indonesia's own figure was 34.2% in 2018. Drugs: with Indonesia's ages, 53
+      in 100 Americans with hypertension take them, against 22 in Indonesia. The
+      plan should quote Indonesia's figure, and the district needs its own survey.
+
+  - layout: statement
+    heading: What travels?
+    body: |
+      What a drug does in a body: we expect more.
+
+      How common, how many treated: less.
+
+      And an **effect modifier** can change even the first.
+    notes: |
+      An effect modifier changes how much a treatment or programme does, for
+      instance what care people already get. Cole and Stuart weighted a US HIV
+      trial to people infected ten years later: the benefit became somewhat
+      smaller.
+
+  - layout: statement
+    heading: Would the Ghana trial work here?
+    body: |
+      32 health centres, chosen by chance. Nurse-led care took the upper pressure
+      down **3.6 mm Hg more** (0.5 to 6.1).
+
+      It fell 17 to 20 mm Hg in **both** halves.
+    notes: |
+      Ogedegbe and others, 2018. Both halves had health insurance and nurse
+      visits. One average per centre gives 2.9, with an interval that includes
+      zero. Never promise the 20: no group was left as before, and high readings
+      tend to read lower next time.
+
+  - layout: content
+    heading: What must be true here (RE-AIM)
+    steps: true
+    body: |
+      - **Reach:** those who need it are found, and come
+      - **Effectiveness:** it adds to what we do now
+      - **Adoption:** centres take it on; nurses may prescribe
+      - **Implementation:** staff, time, drugs
+      - **Maintenance:** it lasts
+    notes: |
+      Ghana began with people already found. Its authors name the lack of a policy
+      for nurse prescribing as a major barrier even there. Drugs were free for the
+      year in the nurse half. At two years the halves showed no clear difference.
+      Glasgow and others (1999) named the five.
+
+  - layout: content
+    heading: The parts multiply
+    chunk: reaim
+    show: [code, output]
+    body: |
+      Invented reach and adoption: **1.4 mm Hg** over everybody who fits, not 3.6.
+    notes: |
+      Reach half, adopt in 6 of 8 centres, nothing for the others. The shares are
+      made up to show the arithmetic.
+
+  - layout: content
+    heading: Can a small pilot show that it works?
+    chunk: pilot
+    show: [output]
+    body: |
+      Two centres against two: the difference is known only to within about
+      **23 mm Hg**.
+    notes: |
+      Centre spread taken from the real Ghana data, about 5.4 mm Hg. With 16
+      centres in each half, the trial's size, about 4. A small pilot cannot tell
+      3.6 from nothing.
+
+  - layout: statement
+    heading: A pilot is for delivery
+    body: |
+      Do people come back? Are the drugs there in month six? Who signs the
+      prescription?
+
+      Say beforehand what would make us stop.
+    notes: |
+      Worth it when the doubt is about delivery, the answer could change the
+      decision, and there is time to act. Include a centre far from town.
+
+  - layout: content
+    heading: Four lines for the page
+    body: |
+      - **Quote** Indonesia's figure for hypertension
+      - **Measure** here how many are diagnosed
+      - **Try** nurse-led care, with a pilot first
+      - **Check** the five things of RE-AIM
+
+      No American figure goes on the page.
+    notes: |
+      A yes to trying and no promise of a size. Then keep counting.

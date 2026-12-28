@@ -44,7 +44,7 @@
     },
     "fig-oldpeak": {
       "alt": "A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm.",
-      "caption": "ST depression in all 303 patients: a crowd at zero and a long tail.",
+      "caption": "ST depression in all 303 patients, with a crowd at zero and a long tail.",
       "code": "ggplot(heart, aes(oldpeak)) +\n  geom_histogram(binwidth = 0.25, boundary = 0) +\n  labs(x = \"ST depression (mm)\", y = \"Patients\")",
       "figure": "figures/fig-oldpeak-1.svg",
       "output": ""
@@ -58,14 +58,14 @@
     },
     "fig-paired": {
       "alt": "Sixty lines joining each patient's cholesterol at month 0 and month 6. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards. The few that rise are dashed.",
-      "caption": "SIMULATED follow-up, one line a patient. Most fall.",
+      "caption": "Rehearsal (simulated), one line a patient. Most fall.",
       "code": "before_after <- data.frame(\n  patient = rep(follow$patient, 2),\n  month = rep(c(0, 6), each = nrow(follow)),\n  chol = c(follow$chol_0, follow$chol_6),\n  direction = rep(ifelse(change < 0, \"fell\", \"rose\"), 2)\n)\nggplot(before_after, aes(month, chol, group = patient)) +\n  geom_line(aes(linetype = direction, colour = direction)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(0, 6),\n                     labels = c(\"month 0\", \"month 6\"),\n                     expand = expansion(mult = 0.08)) +\n  labs(x = \"Simulated visits\", y = \"Cholesterol (mg/dL)\",\n       linetype = NULL, colour = NULL)",
       "figure": "figures/fig-paired-1.svg",
       "output": ""
     },
     "fig-qq": {
       "alt": "Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a bell curve has.",
-      "caption": "The sick group follows a bell curve closely; the other does not.",
+      "caption": "The sick group follows a bell curve closely, and the other does not.",
       "code": "ggplot(heart, aes(sample = thalach, colour = group)) +\n  geom_qq(show.legend = FALSE) +\n  geom_qq_line(show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  facet_wrap(~group, labeller = kinds) +\n  theme(panel.spacing = unit(1.5, \"lines\")) +\n  labs(x = \"Where a bell curve puts them\", y = \"Heart rate\")",
       "figure": "figures/fig-qq-1.svg",
       "output": ""
@@ -187,8 +187,8 @@
     "content/lectures/biostatistics/par-meandiff/figures/fig-shuffle-1.svg": "73c547e1452c96c19128d75e561e03c989e806a65cd83067eb0897ac76976e36",
     "content/lectures/biostatistics/par-meandiff/figures/fig-t-1.svg": "4b64b183292af407d5ed5d3071cb13e3d12a6ffe6a63998894adfc33bd0aa401",
     "content/lectures/biostatistics/par-meandiff/figures/fig-tukey-1.svg": "a150b8fd2e6001e935cfe81ac2a13fbf9695d84bcea5268e6fa467f943ead0f9",
-    "content/lectures/biostatistics/par-meandiff/index.md": "b33ad1c0221c7e948cee190dbeb9e5aa0720e954ea6bd72d469c93ec1847eb24",
-    "content/lectures/biostatistics/par-meandiff/index.qmd": "65554f49e875e8066bd80782f2c0ce50ad3ddf8ba66278bece5001274d292c41",
+    "content/lectures/biostatistics/par-meandiff/index.md": "1d98cdcced11eef56d28f0bac99a17a91636522bed0d5c3b7f3fac7cf64f8bde",
+    "content/lectures/biostatistics/par-meandiff/index.qmd": "8bdfa246ca610cfa2cf51bae7f4710aadfa53fefb5a184dee0ebdf4555a107e9",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

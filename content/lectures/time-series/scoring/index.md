@@ -18,20 +18,19 @@ params:
 ---
 
 
-The hospital's form is on the doctor's desk. Next to December 2025 you wrote a
-range for the month's dengue cases.
-
 "Between 5,000 and 18,000," the doctor reads.
 "That is not a forecast. That is a shrug."
 
-A narrower range is easy to write. Would it be true? Every recipe of
-[Forgetting Slowly](/lectures/time-series/smoothing/) gave a number.
-**How sure is a forecast, and who checks?**
+The doctor is holding [the hospital's form](/lectures/time-series/order/), which
+asks how many beds to keep free. Beside December 2025 you have pencilled a range
+of cases, because you cannot yet speak of beds. The doctor would like the range
+narrower, which is reasonable. Before touching it we ask
+**how sure a forecast is, and who checks**.
 
-Dengue is a viral illness that mosquitoes pass from person to person. Our file
-holds the cases reported in Indonesia each month from 2015 to 2024, all
-provinces added together.[^1] These are real reports, not hospital beds, and
-two months are blank, February 2016 and September 2020.
+The range counts reported cases of dengue, a virus that mosquitoes carry, in all
+of Indonesia. You worked it out from the district health officer's sheet of
+monthly reports, 2015 to 2024, which has no figure for February 2016 or
+September 2020.[^1]
 
 {{% lectures/code %}}
 
@@ -70,10 +69,10 @@ round(shrug)
 ## Seventy per cent sure means something
 
 A weather report says "a 70% chance of rain". It does not say whether it will
-rain, yet it can be checked: of many days with that label, about seven in ten
-should be wet.
+rain, yet it can be checked, because about seven in ten of the days with that
+label should be wet.
 
-Cases can be forecast in the same way. Instead of one number, we share our
+Cases can be forecast the same way. Instead of one number, we share our
 belief among all the counts that could happen. This is a **forecast
 distribution**.
 
@@ -87,15 +86,16 @@ surprise of a year ago ripple back. <a href="#fig-one" class="quarto-xref">Figur
 <figcaption>Figure 1: The forecast for March 2021, made at the end of February. Higher means more believable. The bands hold the middle 50, 70 and 90 in 100, and the dashed line is what happened.</figcaption>
 </figure>
 
-The middle of the forecast is 4,379: we hold the truth as
-likely to fall above it as below. The band that holds 70 in 100 runs from
-3,599 to 5,327. That is a **70% range**.
+The middle of the forecast is 4,379, and the truth is as likely
+to fall above it as below. The band that holds 70 in 100 runs from
+3,599 to 5,327. That is a **70% range**, one
+with seven chances in ten.
 
 Each end is a **quantile**: a number that the truth should stay below with a
 stated chance, here 15 and 85 in 100.
 
-March brought 5,712 cases, above the range. Was the forecast
-wrong? One month cannot say, since a 70% range promises to miss 3 times in 10.
+March brought 5,712 cases, above the range. That alone does not
+make the forecast wrong, since a 70% range promises to miss 3 times in 10.
 
 {{% lectures/code %}}
 
@@ -148,7 +148,7 @@ ggplot(belief, aes(cases, height)) +
 
 ## Count the promises kept
 
-So check it many times. Stand at the end of each month from December 2019 to
+So we check it many times. Stand at the end of each month from December 2019 to
 November 2024, fit the model to what had happened by then, forecast the next
 month, and only then look at the answer. This is the **rolling origin** of
 [Same as Last Year?](/lectures/statistics/time/).
@@ -256,11 +256,15 @@ delivered 68. Neighbouring months hang together, so
 luck has much room: plausible values run from 44% to
 85% (a rough 95% interval).
 
-Two things flatter us. Our file is the final one, while in real life the latest
-months [arrive late and incomplete](/lectures/comm-epid/surveillance/). And the
+Two things flatter us. Our sheet is the final one, while in real life the latest
+months [arrive late and incomplete](/lectures/community-epidemiology/surveillance/). And the
 shape of the model was chosen by people who had seen all ten years.
 
-Coverage alone is also easy to cheat. A rogue forecaster says "between 0 and a
+"Still, close to seventy," says the doctor. "Your ranges are honest, so tighten
+the one on the form." The 68 comes from forecasts one
+month ahead, though, and December 2025 lies a year beyond the end of the sheet.
+
+Coverage is also easy to cheat. A rogue forecaster says "between 0 and a
 million" seven months in ten, and "between 0 and 1" in the other three. That is
 70% coverage from somebody who knows nothing. A score must charge for width too.
 
@@ -313,15 +317,13 @@ ggplot(record, aes(month)) +
 
 ## A miss has a price
 
-Suppose the hospital asks for one number that the count should stay below 85
-times in 100. To keep you careful, there is a fine afterwards. You pay 0.85
+Suppose the hospital's form asked for one number that the count should stay below
+85 times in 100. To keep you careful, there is a fine afterwards. You pay 0.85
 points for every case above your number, and 0.15 points for every case below
 it.
 
-A number that is too low costs a lot when it fails. One that is too high costs
-a little, but often. On average the cheapest number to name is exactly the one
-that the truth stays below 85 times in 100. For the 15 in 100 point, swap the
-two prices.
+On average the cheapest number to name is exactly the one that the truth stays
+below 85 times in 100. For the 15 in 100 point, swap the two prices.
 
 This fine is the **pinball loss**, named for the kink in its graph.
 
@@ -371,9 +373,9 @@ mean(loss)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A range can be charged as one thing. Charge its width, so that a shrug costs
-something. If the truth lands outside, add the miss about 6.7 times over, for a
-70% range. This is the **interval score**.
+A range can also be charged as a whole. First comes its width, so that a shrug
+costs something. If the truth lands outside, the miss is added about 6.7 times
+over, for a 70% range. This is the **interval score**.
 
 {{% lectures/walkthrough id="2" %}}
 What is the whole score of that forecast?
@@ -425,8 +427,8 @@ c(width = width, miss = miss, interval = score, weighted = both)
 {{% /lectures/walkthrough %}}
 
 This blend is the **weighted interval score**.[^2] Read it as a miss in
-cases that counts both where you aimed and how unsure you said you were.
-Smaller is better. From here on we use four ranges, 50, 70, 80 and 90%,
+cases with a charge for width, so that it counts both where you aimed and how
+unsure you said you were. Lower is better. From here on we use four ranges, 50, 70, 80 and 90%,
 in the same recipe.
 
 {{% lectures/deeper %}}
@@ -505,8 +507,8 @@ c(by_ranges = by_ranges, by_pinball = wis(march, truth_march),
 
 ## Honesty gets the best score
 
-Does this score reward the truth, or sounding sure? Real months never show
-what the right range was. So we **simulate** a world where each month's count is
+A good score should reward the truth more than it rewards sounding sure. Real
+months never show what the right range was, so we **simulate** a world where each month's count is
 drawn from a bell curve of our choosing, on the log scale, with middle 10,000.
 
 Every forecaster there knows the middle. The honest one states the true spread.
@@ -520,24 +522,16 @@ The boaster states a spread half as wide, and the timid one twice as wide.
 The boaster's "70%" ranges held only 40% of the months, and
 <a href="#fig-honest" class="quarto-xref">Figure 3</a> shows the price: an average score
 15% worse than the honest one. Yet
-the boaster scored better in 51% of single months. Sounding
-sure often looks good on the day. Over many months it loses.
-
-And the rogue? Its coverage is 70%, and its interval score
+the boaster scored better in 51% of single months. A forecaster
+who sounds sure often looks good on the day and loses over many months. The rogue
+fares far worse. Its coverage is 70%, and its interval score
 is 722,000, against 8,000 for
 the honest range.
 
-A score with this property is a **proper score**:[^4] on average, nothing
-scores better than reporting what you really believe.
-
-{{% lectures/takeaway %}}
-
-Under a proper score, the best thing to say is what you believe. Judge it over
-many forecasts, never over one.
-
-{{% /lectures/takeaway %}}
-
-Other proper scores look at the whole curve, not at nine points of it.
+A score with this property is a **proper score**,[^4] which means that on
+average nothing scores better than reporting what you really believe. So we judge
+it over many forecasts and never over one. Other proper scores look at the whole
+curve.
 
 {{% lectures/deeper %}}
 Two more proper scores: CRPS and the logarithmic score
@@ -716,14 +710,14 @@ numbers.
 Table 1: One month ahead, 59 months. A lower score is better. A 70% range should hold about 41 of them. Width is the upper end divided by the lower, in a typical month.
 {{% /lectures/table %}}
 
-In <a href="#tbl-race" class="quarto-xref">Table 1</a> ARIMA comes first. It beats smoothing clearly: the gap is
+In <a href="#tbl-race" class="quarto-xref">Table 1</a> ARIMA comes first. It beats smoothing clearly, by
 664 cases, with plausible values from
 404 to 1,113. Its lead over "same
 as last month" could be luck.
 
-The average comes second, ahead of three of its own four members, and nobody had
-to guess beforehand which member would win.[^5] Its ranges seem too wide,
-though: they held 48 of 59,
+The average comes second, ahead of three of its members, and nobody had to guess
+beforehand which member would win.[^5] Its ranges seem too wide,
+though, since they held 48 of 59,
 partly because one member is very unsure and drags the ends apart.
 
 {{% lectures/deeper %}}
@@ -825,9 +819,8 @@ Is the difference real, and other ways to mark
 
 ## Further ahead, the promise slips
 
-The doctor's question was about a year ahead. So we forecast the same
-59 months again, from two, three and up to twelve months
-before.
+The range on the form is a year ahead. So we forecast the same months again, from
+up to twelve months before.
 
 <figure id="fig-horizon">
 <img src="figures/fig-horizon-1.svg" alt="Three lines over 1 to 12 months ahead. Same as last month stays close to the 70% line all the way. ARIMA starts at 68%, drops to 58% at three months and ends at 58%. Smoothing starts near 68%, drops to about 53% at three months and climbs back above 70% near the end." loading="lazy">
@@ -841,20 +834,28 @@ ARIMA's held 58%, short too, though luck could
 explain that. "Same as last month", whose range comes from its own past at
 that distance, held 68% (<a href="#fig-horizon" class="quarto-xref">Figure 5</a>).
 
-[Two Kinds of Memory](/lectures/time-series/arima/) drew 80% ranges and asked
-whether they hold. One month ahead, 81 in
+[Two Kinds of Memory](/lectures/time-series/arima/) drew 80% ranges and did not
+check that they hold. One month ahead, 81 in
 100 did. Three and twelve months ahead, only
 69 and
 68 did, short of the promise, though
 luck is not ruled out.
 
-Keeping a promise has a price: a year ahead, the upper end of the range for
-"same as last month" is 4.6 times the lower.
-The range you gave the doctor came from ARIMA. A year ahead its ranges are
-narrower, typically 3.2 times, and held
+Keeping a promise has a price. A year ahead, the upper end of the range for
+"same as last month" is 4.6 times the lower. The
+pencilled range came from ARIMA. A year ahead its ranges are narrower, typically
+3.2 times, and held
 58% (plausibly 37% to
-75%). If anything, your shrug was too small.
+75%). The plausible values reach past 70, so we cannot be
+sure, but if anything the shrug was too small.
 
+{{% lectures/takeaway %}}
+
+ARIMA's seven-in-ten ranges held 68 times in 100 one
+month ahead and 58 a year ahead, which is no
+ground for narrowing December 2025.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -951,11 +952,10 @@ hang together. In <a href="#fig-slices" class="quarto-xref">Figure 6</a> the ta
 18, 19 and 21 months. Cases came in
 very high more often than the forecast allowed. One month ahead that is at the
 edge of luck. Three months ahead, 17 truths lay above the
-70% range and 8 below: the forecast leans low.
+70% range and 8 below, so the forecast leans low.
 
 This is **calibration**, which
-[the statistics course](/lectures/statistics/selection/) asks of patients'
-risks: when we say 40%, does it happen 40 times in 100?
+[the statistics course](/lectures/statistics/selection/) asks of patients' risks.
 
 {{% lectures/code %}}
 
@@ -1016,9 +1016,9 @@ ggplot(slices, aes(slice, months)) +
 
 ## A calmer series keeps its word
 
-[Forgetting Slowly](/lectures/time-series/smoothing/) left its ranges for the
-weekly cancer deaths of 2019 in the United States unjudged.[^7] We judge
-them now, one week ahead and for the whole year from the end of 2018.
+[Forgetting Slowly](/lectures/time-series/smoothing/) gave ranges for the weekly
+cancer deaths of 2019 in the United States without checking them.[^7] We
+check them now, one week ahead and for the whole year from the end of 2018.
 
 {{% lectures/table id="tbl-cancer" %}}
 
@@ -1037,12 +1037,11 @@ Table 2: Weeks of 2019, out of 52, in which the range held the count of cancer 
 {{% /lectures/table %}}
 
 One week ahead the 70% ranges held 37 of 52 weeks, which is
-71%. That is seventy per cent sure, as promised. The
+71%, as promised. The
 95% ranges held every week (<a href="#tbl-cancer" class="quarto-xref">Table 2</a>).
 
-Over the whole year the 50% and 70% ranges held more than promised. But all 52
-forecasts start on one day and share one level, which is close to a single
-trial.
+Over the whole year the 50% and 70% ranges held more than promised, but those 52 forecasts start on
+one day and share one level, which is close to a single trial.
 
 {{% lectures/code %}}
 
@@ -1080,23 +1079,17 @@ held
 
 {{% /lectures/code %}}
 
-## What to tell the doctor
+## Beside the range
 
-"For January 2025, about 27,700 reported cases, and seventy
-per cent sure of 22,800 to 33,500. Ranges
-made this way have held 68 times in 100. For December
-2025 the range is wide, and may still be too narrow."
+For January 2025 you can write about 27,700 reported cases, with
+seven chances in ten for 22,800 to 33,500.
+Ranges made this way one month ahead have held 68 times
+in 100, but that record does not cover December 2025. So say the chance with the
+range, check it from many starting points and report how often it has held.
 
-Reported cases are not patients in beds, and no range here says why a month was
-high.
-
-So, how sure, and who checks? Say the chance with the range. Check it from many
-starting points on months not yet seen, score width and misses together, and
-report how often your ranges have held.
-
-"Fine," says the doctor. "But your forecasts know only their own past.
-Everybody says that rain comes before dengue." Can we use it? That is the next
-chapter, [Rain Before Fever](/lectures/time-series/regression/).
+The doctor, who wanted the range tighter, takes the pencil, writes "held
+58 times in 100" beside December 2025 and
+leaves it as wide as it was.
 
 {{% lectures/code %}}
 

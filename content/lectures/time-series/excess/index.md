@@ -18,18 +18,20 @@ params:
 ---
 
 
-[The seat belt law](/lectures/time-series/intervention/) had a date and a purpose.
-What about a blow that nobody planned? The doctor has one in mind. "The certificates say one number. The graves say
-another."
+"The certificates say one number," says the doctor. "The graves say another."
+[The district health officer](/lectures/time-series/order/) wants one line from
+you on how many died.
 
-In 2020 a new disease, COVID-19, reached the United States. When somebody dies,
-a certificate records why. Its **underlying cause** is the disease or injury
-that started the chain of events leading to the death.
+The doctor is talking about the United States from 2020, when a new disease,
+COVID-19, reached it. When somebody dies, a certificate records why. Its
+**underlying cause** is the disease or injury that started the chain of events
+leading to the death. By the graves the doctor means all the deaths that were
+counted, whatever the cause.
 
-We have real counts for the whole country, week by week: all deaths, and those
-with COVID-19 as the underlying cause.[^1] They are final up to 2019 and
-**provisional** after, as the files stood on 27 September 2023. The last weeks
-are far from complete: the week ending 16 September 2023 shows
+We have counts of deaths from all causes for the whole country, week by week,
+and of those with COVID-19 as the underlying cause.[^1] They are final up to
+2019 and **provisional** after, as the files stood on 27 September 2023. The last weeks
+are far from complete. The week ending 16 September 2023 shows
 37,874 deaths, five weeks earlier 55,306. So
 we stop at the end of June 2023.
 
@@ -39,8 +41,8 @@ never have been tested, and others may have died because care was harder to
 reach. Every count here stands for thousands of
 people, and we count with care.
 
-So the question is this. **How many more people died than expected, when nobody
-can see the expected?**
+What we have to find is **how many more people died than expected, when nobody
+can see what was expected**.
 
 {{% lectures/code %}}
 
@@ -91,8 +93,8 @@ yearly
 
 ## Two totals and a trap
 
-The first idea: from all deaths of 2020, take away a usual year, say the
-average of 2015 to 2019.
+The first idea is to take a usual year, say the average of 2015 to 2019, away
+from all the deaths of 2020.
 
 {{% lectures/walkthrough id="1" %}}
 How far was 2020 above a usual year?
@@ -140,15 +142,16 @@ round(c(seen = seen_2020, usual = usual_year,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A year of weekly reports has 52 weeks and now and then 53, as
-[Shuffle the Months](/lectures/time-series/order/) warned. So we compare week
+A year of weekly reports has 52 weeks and now and then 53, one of the
+[calendar traps](/lectures/time-series/order/) of a series. So we compare week
 with week. For each week we write down the number we would have expected, and
 call that the **baseline**. Deaths seen minus baseline are the **excess
 deaths**.
 
 The baseline describes a 2020 without the pandemic, which did not happen. As
-for the seat belts, we borrow that
-[counterfactual](/lectures/causal/question/) from the series' own past.
+for the [seat belts](/lectures/time-series/intervention/), we take that
+[counterfactual](/lectures/causal-inference/question/) from the series' own
+past.
 
 <figure id="fig-weeks">
 <img src="figures/fig-weeks-1.svg" alt="Weekly deaths in the United States. Until early 2020 they swing with the seasons between about 48,000 and 68,000. In April 2020 they jump to 79,000, then rise to about 87,000 in the winter of 2020 to 2021, with further peaks in late 2021 and early 2022. From 2020 two baselines are drawn: a flat one that repeats the same year, and one that climbs a little each year. By 2023 the counts lie close to the climbing one." loading="lazy">
@@ -209,16 +212,15 @@ ggplot(lines3, aes(ending, n / 1000, colour = what,
 
 ## Five baselines for one week
 
-What would you have expected of a week in April 2020? A sensible person might
-give any of five answers.
+A week in April 2020 has at least five sensible expectations.
 
 - The same as that week in 2019.
 - The average of that week over 2015 to 2019.
 - The average risk of dying, applied to the people of 2020, since the country
   had grown.
-- The average, carried on along the **trend**: deaths had been rising from year
+- The average, carried on along the **trend**, since deaths had been rising from year
   to year.
-- Both at once: the trend of the risk, applied to the people of 2020.
+- Both together, the trend of the risk applied to the people of 2020.
 
 The third and fifth work with a **rate**, deaths divided by the number of
 people.[^2] All five take their deaths from the past only.
@@ -327,14 +329,14 @@ Five baselines, one year. Certificates name COVID-19 358,331 times.
 {{% /lectures/table %}}
 
 The answers run from 481,000 to 601,000. A study of 26
-countries found the same: the choices behind a baseline can change the answer a
-lot.[^3] So how do we choose?
+countries also found that the choices behind a baseline can change the answer a
+lot.[^3] To choose we need reasons and, better, a test.
 
 The two smallest come from the baselines with a trend, and a trend has reasons
 behind it. The country gains people, and it grows older: those aged 65 and over
 were 14.3% of the people in 2015 and
 16.1% in 2020. A rate
-for each person allows for the first and not for the second.
+for each person allows for the first and leaves out the second.
 
 {{% lectures/deeper %}}
 The five baselines written out, and a check
@@ -418,9 +420,6 @@ round(spring)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-We have reasons to prefer a trend. Reasons are not yet a test.
-
 {{% lectures/code %}}
 
 ``` r
@@ -444,10 +443,10 @@ The five baselines written out, and a check
 
 ## Try them when nothing happened
 
-We cannot check a baseline for 2020. We can do what
-[The Seat Belt Law](/lectures/time-series/intervention/) did with its false
-dates. Stand at the end of 2016, 2017 or 2018, make each baseline from the years
-since 2014, and forecast the next year. No pandemic came in those years, so a
+Those reasons for a trend are untested. We cannot check a baseline for 2020,
+but we can use false dates again. Stand at
+the end of 2016, 2017 or 2018, make each baseline from the years since 2014, and
+forecast the next year. No pandemic came in those years, so a
 good baseline should find an excess near zero.
 
 <figure id="fig-quiet">
@@ -458,11 +457,11 @@ good baseline should find an excess near zero.
 In <a href="#fig-quiet" class="quarto-xref">Figure 2</a> the plain average finds more than
 100,000 extra deaths every time,
 even in 2019, when nothing unusual is known to have happened. The average rate
-does better and still sits well above zero: it allows for a growing country
-and not for an ageing one.
+does better and still sits well above zero, since it allows for a growing
+country and leaves out its ageing.
 
 The baselines with a trend land on both sides of zero. "Same week last year"
-is not bad here, but it hangs on whatever that one year was. None is exact: the
+is not bad here, but it hangs on whatever that one year was. None is exact, and the
 trend was off by 51,000 in 2019. That is a first
 idea of how wrong a baseline can be, from only three tries.
 
@@ -507,18 +506,18 @@ flicker largely cancels. Set the scale ten grams low, and every weighing is ten
 grams low, the same way. A baseline drawn too low stays too low week after
 week.
 
-To size both, we **simulate** 4,000 made-up pasts and
-futures without a pandemic, with weeks that hang together as the real ones did.
-The new step, beyond the seat belts: from each made-up past we draw the trend
-baseline again, and see how far it misses its made-up future.
+To size both, we **simulate** 4,000 pasts and futures without a
+pandemic, with weeks that hang together as the real ones did. One step is new
+since the seat belts. From each simulated past we draw the trend baseline again
+and see how far it misses its simulated future.
 
 <figure id="fig-futures">
 <img src="figures/fig-futures-1.svg" alt="Two panels of simulated data, each with 40 thin wavy lines that start near zero and spread out over 53 weeks. In the upper panel, with the true baseline known, 95 in 100 end within about 61,000 of zero. In the lower panel, with the baseline estimated from five years, the lines spread further, to about 89,000 either way." loading="lazy">
 <figcaption>Figure 3: Simulated. The running total of the miss in 40 years with no pandemic. Dashed lines hold 95 in 100 of all 4,000.</figcaption>
 </figure>
 
-The lower panel of <a href="#fig-futures" class="quarto-xref">Figure 3</a> is wider: that is the price of not seeing the
-line.
+The lower panel of <a href="#fig-futures" class="quarto-xref">Figure 3</a> is wider because the line had to be estimated
+from a few years.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -553,12 +552,6 @@ That interval takes a straight line to be the right kind of line. It does not
 cover the choice among the five, which lie
 120,000 apart.
 
-{{% lectures/takeaway %}}
-
-An excess death count is a count minus a guess. Name the guess, give it a range,
-and show what another guess would have said.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 How the range was computed, and whether to trust it
 <!--slot-->
@@ -782,14 +775,14 @@ Now set the doctor's two numbers side by side, week by week through 2020.
 <figcaption>Figure 4: Running totals through 2020. The band is the 95% range of the trend baseline.</figcaption>
 </figure>
 
-The year in <a href="#fig-gap" class="quarto-xref">Figure 4</a> starts below the trend: the first nine weeks, before
+The year in <a href="#fig-gap" class="quarto-xref">Figure 4</a> starts below the trend. The first nine weeks, before
 COVID-19 took many lives here, ran 12,000 under it. From
 March the excess climbs faster than the certificates. By the end of the year the
 gap is 123,000 with the trend baseline (95% interval 35,000 to
 211,000), and 243,000 with the plain
 average.
 
-What is in the gap? The other causes of death give a hint.
+The other causes of death give a hint of what is in the gap.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -808,16 +801,16 @@ What is in the gap? The other causes of death give a hint.
 The excess of 2020, split by underlying cause.
 {{% /lectures/table %}}
 
-Cancer is a check: we would expect a pandemic to move it little within a year,
-and the method finds next to nothing. Heart disease and stroke stand above their trends. That could be
+Cancer serves as a check. We would expect a pandemic to move it little within a
+year, and the method finds next to nothing. Heart disease and stroke stand above their trends. That could be
 COVID-19 that was not recognised, or care that people avoided or could not get.
 These counts cannot tell which.
 
 So the gap is not a count of missed COVID-19 deaths. The excess is a balance.
-Some things add to it: COVID-19 deaths not written down as such, and other
-deaths that the pandemic brought about. Some take away: deaths with COVID-19 on
-the certificate that would have come that year anyway, and deaths from other
-causes that did not happen. We see only the sum.
+COVID-19 deaths that were not written down as such add to it, and so do other
+deaths that the pandemic brought about. Deaths with COVID-19 on the certificate
+that would have come that year anyway take away from it, and so do deaths from
+other causes that did not happen. We see only the sum.
 
 Elsewhere the two can lie much further apart. For the world in 2020 and 2021,
 the World Health Organization estimated 14.83 million excess deaths
@@ -914,11 +907,12 @@ still have been at risk, and some of them would have died in these later years.
 [The Heat and the Day After](/lectures/time-series/exposure/) met this as
 **harvesting**, deaths brought forward.
 
-A baseline drawn before 2020 does not know it. As a picture of a world without
-the pandemic, that is right: later shortfalls then cancel some of the earlier
-excess in the total. As a picture of what the people still alive were likely to
-do, it is too high, and the later excess too small. Saying how much needs deaths
-and people by age, which our file does not have.
+A baseline drawn before 2020 does not know this. If we want to picture a world
+without the pandemic, that is as it should be, because later shortfalls then
+cancel some of the earlier excess in the total. If we want to know what the
+people still alive were likely to do, the baseline is too high and the later
+excess too small. Saying by how much needs deaths and people by age, which our
+file does not have.
 
 Over the three and a half years, the trend baseline gives
 1.3 million excess deaths (95% interval
@@ -936,7 +930,7 @@ and will grow. Here are the last six
 weeks of ours: 55,306, 54,466, 52,892, 50,814, 47,232, 37,874. We dropped everything
 after June 2023. Where the newest weeks are the point, the alternative is to
 estimate what is still to come, the **nowcasting** of
-[The Monday Report](/lectures/comm-epid/surveillance/). Our counts are by week
+[The Monday Report](/lectures/community-epidemiology/surveillance/). Our counts are by week
 of death, so late paperwork does not move a death to another week.
 
 Week 53 of 2020 ran from 27 December to 2 January and had
@@ -1017,19 +1011,24 @@ ggplot(marks, aes(year, n)) +
 
 {{% /lectures/code %}}
 
-## What the officer can be told
+## One line for the officer
 
-The health officer wants one line. In 2020 about 481,000 more
-people died in the United States than the trend of the years before led us to
-expect; other reasonable baselines give up to 601,000. The
-certificates name COVID-19 358,000 times. They say why each of those
-people died. Excess deaths say how many more died than expected, without
-pointing to any one of them.
+The certificates and the excess answer different questions. A certificate says
+why one person died. The excess says how many more people died than expected,
+and it cannot point to any one of them.
 
-Every baseline here assumed a level that we never see: how many would die in a
-week, season and chance aside. We drew it as an average or a straight line, and
-had to hope. Can we follow it as it drifts? That is
-[The Level Nobody Sees](/lectures/time-series/state-space/).
+{{% lectures/takeaway %}}
+
+In 2020 about 481,000 more people died in the United States than
+the trend of earlier years led us to expect. Other reasonable baselines give up
+to 601,000, and certificates name COVID-19 358,000 times.
+
+{{% /lectures/takeaway %}}
+
+The doctor reads it twice. "Leave the words about the trend in when it goes
+upstairs," the doctor says. "Somebody will want to take them out." The officer
+keeps them in, so that the number travels with the baseline it was counted
+against.
 
 [^1]: National Center for Health Statistics. Weekly counts of deaths by state
     and select causes, 2014-2019 (final), and Weekly provisional counts of

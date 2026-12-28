@@ -170,7 +170,7 @@ slides:
       lowering a pressure saves anyone.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Where the wobble sits
     body: |
       Noise in the result costs precision.
 
@@ -182,10 +182,11 @@ slides:
       wider interval.
 
   - layout: statement
-    heading: Next
+    heading: The card again
     body: |
-      Two readings of one person.
+      Neither **133** nor **123** is the pressure.
 
-      Do they count as two?
+      If nothing changed, **128** is the better guess.
     notes: |
-      The next chapter: seven thousand answers from twenty-five people.
+      Both readings are evidence about the pressure. One high reading is no
+      diagnosis yet.

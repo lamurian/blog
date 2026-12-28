@@ -1,0 +1,232 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The practice trial, 16 therapists, and those who left
+
+slides:
+  - layout: statement
+    body: |
+      "Was it the therapy, or was it the **therapist**?"
+
+      Practice trial (simulated): 302 patients, 16 therapists, PHQ-9 every week.
+    notes: |
+      The director's question. A program made the trial up, with counselling
+      against phone calls, so it says nothing about whether counselling works. PHQ-9 runs from 0 to
+      27, higher is worse. Each therapist saw patients of both arms.
+
+  - layout: content
+    heading: One regression on every row
+    chunk: naive
+    show: [code, output]
+    body: |
+      Simulated data: 3,487 scores.
+    notes: |
+      lm() believes every row is a new person. Asking one person 13 times is not
+      asking 13 people. Do not comment yet on the intervals; the next slide does.
+
+  - layout: content
+    heading: Caught at week 0
+    chunk: week0
+    show: [code, output]
+    body: |
+      One score each, 302 people: **0.45**. The regression claims **0.26**.
+    notes: |
+      Simulated data. Standard error of the gap between the arms at the start.
+      No method can honestly know the starting gap better than the starting
+      scores themselves allow here.
+
+  - layout: figure
+    heading: Own level, own slope
+    chunk: fig-patients
+    body: |
+      Practice trial (simulated), twelve patients at random.
+    notes: |
+      SIMULATED. Ask what differs between panels: the height and the slope. The
+      idea: one average line per arm, plus a personal deviation in each.
+
+  - layout: content
+    heading: A mixed model
+    body: |
+      $$\text{score} = (b_0 + u_p + v_t) + (b_1 + s_p)\,w + \text{noise}$$
+
+      - \(b_0, b_1\): the average line (**fixed**)
+      - \(u_p, s_p\): the patient's own level and slope (**random**)
+      - \(v_t\): the therapist's level (**random**)
+      - Counselling adds its own terms to \(b_0\) and \(b_1\)
+    notes: |
+      Random does not mean haphazard: patients and therapists are treated as
+      drawn from a larger crowd, and we estimate how much the crowd varies. The
+      data are simulated.
+
+  - layout: content
+    heading: Read it in spreads and in averages
+    body: |
+      | Practice trial (simulated) | |
+      |:--|--:|
+      | Patients, starting level (SD) | 3.5 points |
+      | Patients, pace (SD) | 0.21 a week |
+      | Therapists, level (SD) | 0.9 points |
+      | Week to week noise (SD) | 1.9 points |
+      | Counselling, **extra change a week** | **-0.24** |
+
+      At week 0: patients 72% of the variance, therapists 5%.
+    notes: |
+      Code: lmer(phq ~ week * arm + (1 + week | patient) + (1 | therapist)),
+      with lmerTest, Satterthwaite degrees of freedom: about 260 for the arm by
+      week line, not 3,487. The share is an intraclass correlation.
+
+  - layout: content
+    heading: At week 12
+    body: |
+      | Practice trial (simulated), counselling minus calls | Points | 95% CI |
+      |:--|--:|:--|
+      | Mixed model, all 302 | -2.87 | -3.83 to -1.90 |
+      | ANCOVA, 232 with week 12 | -2.75 | -3.61 to -1.89 |
+
+      Other data, other assumptions, a similar answer.
+    notes: |
+      Gap at week 0 plus 12 times the extra weekly change. ANCOVA uses two scores
+      of the complete patients; the mixed model every score of everybody, with
+      straight lines.
+
+  - layout: content
+    heading: The naive fit, compared
+    body: |
+      | Standard error, simulated data | `lm` | levels only | levels and slopes |
+      |:--|--:|--:|--:|
+      | gap at week 0 | 0.257 | 0.422 | 0.419 |
+      | extra change a week | 0.038 | 0.020 | 0.032 |
+    notes: |
+      Between patients the naive error is too small. For the change within
+      patients it is too large here. Allowing patients to differ in level only is
+      too sure in the other direction: it takes everybody to change at one pace.
+
+  - layout: figure
+    heading: Two reviews do not make a ranking
+    chunk: fig-shrink
+    body: |
+      Practice trial (simulated). Dashed: alone. Solid: mixed model. Dotted: arm average.
+    notes: |
+      SIMULATED. Top row: left early, chosen for the steepest own lines. With few
+      scores the model leans to the average (partial pooling, shrinkage). With 13
+      scores the patient's own data win. Own slopes: -2.0 to 3.0 a week; in the
+      model -0.8 to 0.3.
+
+  - layout: content
+    heading: "A therapist slope of `arm`: two alarms"
+    chunk: armslope
+    show: [output]
+    body: |
+      **Failed to converge**, and a correlation of 1.000 (**singular**).
+    notes: |
+      Simulated data. Converge: the computer cannot confirm that it stands on the
+      top. Singular: a correlation at 1 or -1, or a variance at 0. isSingular()
+      says FALSE here because its tolerance is strict.
+
+  - layout: content
+    heading: What a careful analyst does
+    chunk: allfit
+    show: [code, output]
+    body: |
+      Then ask: is this the right term?
+    notes: |
+      Simulated data. All optimisers reach the same height, so the convergence
+      warning is a false alarm; the correlation of 1 stays. And arm alone is the
+      gap at week 0, before any counselling. The effect is the extra weekly
+      change. Report what you did.
+
+  - layout: figure
+    heading: Read the overlap, not the order
+    chunk: fig-therapists
+    body: |
+      Practice trial (simulated).
+    notes: |
+      SIMULATED. A caterpillar plot. Never rank therapists by raw averages: the
+      raw week 12 means name therapist 8 as best, the model therapist 3.
+
+  - layout: content
+    heading: If therapists may differ
+    body: |
+      | Extra change a week, practice trial | Estimate | SE | `df` |
+      |:--|--:|--:|--:|
+      | Same effect for every therapist | -0.242 | 0.032 | 260 |
+      | Effect may differ | -0.241 | 0.036 | 40 |
+
+      Same estimate, wider error. Therapists' effects: SD **0.076** a week.
+    notes: |
+      Simulated data. A slope of the counselled weeks, no warning. SD 0.076 a
+      week, about 0.9 points over 12 weeks; the test gives p = 0.19, which does
+      not show that therapists are alike. Sixteen therapists are few: a study of
+      1,800 therapists (Schiefele and others) asks for at least 40 with 30
+      patients each.
+
+  - layout: content
+    heading: Those who left
+    body: |
+      **70** of 302 left before week 12 (simulated). All their scores count.
+
+      **Missing at random:** leaving may depend on what we **have seen**, not on
+      what we have not.
+
+      | Gap at week 12 | |
+      |:--|--:|
+      | Complete patients only | -2.62 |
+      | Everybody | -2.87 |
+    notes: |
+      A high score last week may drive leaving; a bad week after the last visit
+      may not. It cannot be tested from the data, because the evidence would be in
+      the scores we do not have.
+
+  - layout: content
+    heading: How wrong would it have to be?
+    chunk: delta
+    show: [output]
+    body: |
+      Counselled leavers **worse** than expected by so many points.
+    notes: |
+      Simulated data. The interval reaches zero at about 8 points, about three
+      times the gap. A shortcut that keeps the width of the interval; multiple
+      imputation does it fully.
+
+  - layout: figure
+    heading: Is the change straight?
+    chunk: fig-bend
+    body: |
+      Practice trial (simulated). Points: a mean for each week.
+    notes: |
+      SIMULATED. Counselling improves fast in the first six weeks, slowly after,
+      so 0.24 a week is an average pace. Gap at week 12: 2.6 with weekly means,
+      2.9 with straight lines.
+
+  - layout: content
+    heading: A real trial, and two choices
+    chunk: blues
+    show: [output]
+    body: |
+      Beating the Blues against usual care, 100 patients (Proudfoot and others,
+      2003). Month 8: only 52 scores.
+    notes: |
+      Real patients, a part of a trial of 167. Columns: with and without drug and
+      episode as covariates. One gives p = 0.17, the other 0.048. Same data.
+      Write the model down before looking.
+
+  - layout: statement
+    heading: In the paper
+    body: |
+      Simulated: 3,487 scores, 302 patients, 16 therapists. Counselling fell
+      **0.24** points a week more (95% CI 0.17 to 0.31); gap at week 12 **2.9**
+      (1.8 to 3.9).
+
+      Say what was random, how it was fitted, what you assumed about the missing.
+    notes: |
+      Misreading: the arm line has p = 0.93, "so counselling did nothing". That
+      line is the gap at week 0. This sentence uses the model with a therapist
+      slope of the counselled weeks.
+
+  - layout: statement
+    heading: Sixteen is too few to rank
+    body: |
+      The therapists **did not make the gap**.
+
+      Which therapist is best: we cannot tell.
+    notes: |
+      Practice trial, so this is about the method. Every therapist saw patients
+      of both arms, and the intervals of the therapists overlap.

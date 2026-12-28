@@ -1,0 +1,180 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who decides what we believed before?
+
+slides:
+  - layout: statement
+    body: |
+      "Give me a middle value, and two limits you would be **very surprised** to
+      see crossed."
+    notes: |
+      The statistician asks the director about the share of patients with heart
+      disease. A prior needs a reason that others can check. Where does a good
+      one come from, and how do we notice a bad one before any data arrive?
+
+  - layout: content
+    heading: Ask for a range
+    steps: true
+    body: |
+      - A middle value: **20 in 100**
+      - Very surprised below **10** or above **30**
+      - The director and these answers are invented
+    notes: |
+      Ask in units the person knows, about the thing itself. Nobody knows the
+      two numbers of a beta curve. We turn the answer into a curve afterwards.
+
+  - layout: figure
+    heading: Surer than the director is
+    chunk: fig-words
+    notes: |
+      The words are worth about 63 imagined patients, 13 ill and 50 not. The
+      earlier pocket held 100, and says "very surprised below 13 or above 28".
+
+  - layout: content
+    heading: Say it back in other words
+    body: |
+      "Of your next ten patients, five or more ill only **5 times in 100**?"
+
+      - If yes, keep the curve
+      - If no, change the curve
+    notes: |
+      Ranges that people give are often too narrow. Ask whether it would be
+      absurd for a trusted colleague to say the truth lies outside.
+
+  - layout: content
+    heading: Two people who know nothing
+    body: |
+      How much belief that fewer than 1 in 10 are ill?
+
+      - Every **share** equally likely: **9 in 100**
+      - Every **"one in N"** equally likely, N up to 100: **90 in 100**
+    notes: |
+      Flat on one scale is not flat on another. Both say they have no opinion.
+
+  - layout: figure
+    heading: A wide bell behind the S-curve
+    chunk: fig-flat
+    notes: |
+      A model for yes or no works on a hidden level and bends it into a share. A
+      very wide bell there puts 65 in 100 of its belief below 1 or above 99 in
+      100: almost nobody ill, or almost everybody.
+
+  - layout: statement
+    body: |
+      To judge a prior, let it **invent patients**.
+    notes: |
+      Three unknowns for a line: the average pressure at 50, what ten years add,
+      and the spread. Draw them from the prior, then draw a person. The people
+      are simulated.
+
+  - layout: content
+    heading: Two priors for a line
+    body: |
+      | Very surprised beyond | Knows nothing | Mild |
+      |---|---|---|
+      | Average at 50 | -400 to 400 | 105 to 145 |
+      | Ten years add | up to ±200 | up to ±10 |
+      | Typical distance | 0 to 200 | 8 to 40 |
+    notes: |
+      In mm Hg. The mild one is what a doctor might say (invented). The ages of
+      the invented people come from 5,250 adults in a US survey.
+
+  - layout: figure
+    heading: Simulated people
+    chunk: fig-invent
+    notes: |
+      Simulated, 400 from each prior. Knows nothing: half have a pressure below
+      zero, 15 in 100 above 300, 1 in 100 above 700. Mild: nearly all inside the
+      range of real readings, the grey band.
+
+  - layout: content
+    heading: Units matter
+    body: |
+      "Add or take off at most 10"
+
+      - per **ten years**: sensible
+      - per **year**: an 80-year-old up to 600 mm Hg above or below a
+        20-year-old
+    notes: |
+      Centre each measurement and use a unit in which one step is a sensible
+      step. In brms, set priors for slopes: the default is flat.
+
+  - layout: content
+    heading: A sceptic and an enthusiast
+    body: |
+      Gap in resting pressure, heart disease or not, in mm Hg
+
+      | Who | Expects | Very surprised |
+      |---|---|---|
+      | Director | 0 | beyond ±5 |
+      | Statistician | 0 | beyond ±20 |
+      | Doctor | 15 | below 5, above 25 |
+    notes: |
+      All three are invented, and written down before the gap is computed:
+      sceptical, weakly informative, enthusiastic.
+
+  - layout: content
+    heading: The patients
+    body: |
+      302 patients: the 138 with heart disease run **5.1 mm Hg** higher
+
+      95% confidence interval 1.2 to 9.1
+    notes: |
+      Standard error 2.0. It is an observation about patients sent for an X-ray,
+      not a cause: the ill are also older, 57 against 53.
+
+  - layout: content
+    heading: A weighted average
+    chunk: update
+    show: [code, output]
+    notes: |
+      The surer side weighs more: one over the standard deviation squared. The
+      sceptic moves from 0 to 3.1 mm Hg, 95% credible interval about 0 to 6.2.
+
+  - layout: figure
+    heading: How the answer moves
+    chunk: fig-three
+    notes: |
+      The cross is the patients' own gap. At 20 patients it is -2.3 and the
+      doctor still believes 10. At 302: director 3.1, statistician 4.9, doctor
+      6.5. Counted in patients, the priors are worth about 200, 13 and 50.
+
+  - layout: content
+    heading: Say how far it moves
+    body: |
+      Probability that the gap is above 5 mm Hg
+
+      - Director: **11 in 100**
+      - Statistician: **49 in 100**
+      - Doctor: **79 in 100**
+    notes: |
+      All three think the gap is very probably above zero. The size is not
+      settled. With the same gap, sceptic and enthusiast would come within 1 mm
+      Hg only after about 1,400 patients.
+
+  - layout: figure
+    heading: Two unknowns make a map
+    chunk: fig-map
+    notes: |
+      Dashed: the mild prior. Dark: after 20 real adults. The hill is centred
+      near 127 mm Hg at 50 and 3 mm Hg per ten years. All 5,250 give 126 and 5.
+
+  - layout: content
+    heading: The clinic's rule for priors
+    steps: true
+    body: |
+      1. Each prior, its reason and a date
+      2. Let it invent patients
+      3. Show what other priors give
+      4. Say what you changed after looking
+    notes: |
+      We had handled this folder before writing our three priors, so those are
+      only for practice. In a real study they come before the file is opened.
+
+  - layout: statement
+    heading: Three priors, one file
+    body: |
+      **3.1**, **4.9** and **6.5** mm Hg.
+
+      All very probably above zero, and different in size.
+    notes: |
+      Director, statistician, doctor.

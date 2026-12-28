@@ -60,6 +60,12 @@
 .chapter-place a { display: inline-flex; align-items: center; min-height: 44px; }
 .chapter-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1ch; min-height: 44px; margin: -0.5rem 0 0; }
 .chapter-meta a { display: inline-flex; align-items: center; min-height: 44px; }
+/* The data of a chapter: one line a data set, its kind in front. */
+.chapter-data { display: grid; row-gap: 0.25rem; margin: 0; padding: 0.3rem 0 0; list-style: none; font-size: 0.9375rem; line-height: 1.5; color: var(--charcoal-700); }
+.chapter-data li { display: grid; grid-template-columns: 9ch minmax(0, 1fr); column-gap: 1.5ch; align-items: baseline; }
+.chapter-data__kind { font: 400 0.8125rem/1.5 var(--mono); color: var(--charcoal-600); }
+.chapter-data__kind--simulated, .chapter-data__kind--invented, .chapter-data__kind--mixed { font-weight: 700; color: var(--charcoal-900); }
+.chapter-data__own { color: var(--charcoal-600); }
 
 /* Previous and next: the next card is the wider, framed one. */
 .neighbours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }

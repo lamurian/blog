@@ -1,0 +1,218 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Simulated patients, and a trial that exists only on paper
+
+slides:
+  - layout: statement
+    body: |
+      "Which trial are you copying?"
+
+      "None. We have the data."
+    notes: |
+      The director wants to compare those who took the medicine with those who did
+      not. Ask the room what they would compare.
+
+  - layout: content
+    heading: The records
+    chunk: read
+    show: [code, output]
+    body: |
+      2,500 patients, **simulated**. A visit every three months for three years.
+    notes: |
+      A computer made up every patient: nothing here says anything about a real
+      medicine. All start without treatment. The doctor may start the medicine at any
+      visit, and nobody stops it.
+
+  - layout: content
+    heading: The director counts
+    chunk: count
+    show: [output]
+    body: |
+      Events in 1,000: **72** among takers, **151** among others.
+    notes: |
+      78 fewer. It will turn out to be close to the truth, by accident.
+
+  - layout: content
+    heading: Count more carefully
+    chunk: held
+    show: [output]
+    body: |
+      Pressure and four other things held equal: **172** fewer in 1,000.
+    notes: |
+      The doctor gave the medicine to people with high pressure, so weight until the
+      groups look alike. The answer more than doubles. Something else is wrong.
+
+  - layout: content
+    heading: Write the trial down first
+    body: |
+      | Part | The trial | The copy |
+      |---|---|---|
+      | Who | high pressure, untreated | at the first visit |
+      | Strategies | start by 2nd visit, or never | the same |
+      | Who gets which | a lot | hold five things equal |
+      | Clock | at the lot | at the first visit |
+      | Result | event within 3 years | as recorded |
+    notes: |
+      The target trial and its protocol, each row written twice. The result is a
+      heart attack or stroke, and we compare how many fewer there would be if all
+      kept to their strategy. "By the second visit" is a grace period of three
+      months.
+
+  - layout: statement
+    heading: The truth, from the program
+    body: |
+      Never start: **173** in 1,000 within three years.
+
+      Start by the second visit: **95**.
+
+      The trial would find **78** fewer.
+    notes: |
+      Only a simulation has this line. Half a million invented people a strategy.
+
+  - layout: content
+    heading: A clock that starts late
+    body: |
+      Count from the one-year visit, same two strategies.
+
+      Our file: **9** fewer. Average of 200 simulated clinics: **58**.
+
+      The truth for those two years: **61**.
+    notes: |
+      The first year and everybody with an event in it are gone. It answers a smaller
+      question. A medicine with early harm would look safe.
+
+  - layout: content
+    heading: Counting those already treated
+    body: |
+      At one year: on the medicine against not, with that day's pressure held equal.
+
+      Our file: **22** fewer. 200 clinics: **25**. Truth: 61.
+    notes: |
+      Most of the treated already have a lowered pressure. Holding it equal removes
+      much of what the medicine did.
+
+  - layout: content
+    heading: Sorted by the future
+    chunk: immortal
+    show: [code, output]
+    body: |
+      31% of the takers' time came **before** the first tablet.
+
+      **Immortal time.**
+    notes: |
+      An event in that time would have made the person a never-taker. This is what
+      lifted the answer to 172. Heart transplants: the survival course.
+
+  - layout: statement
+    heading: One person, two copies
+    body: |
+      At the first visit, who is in which group?
+
+      Both. **Clone**, then **censor** a copy when the records stop agreeing with it.
+    notes: |
+      A person without the medicine at visit one can still follow either strategy.
+
+  - layout: figure
+    heading: Three simulated patients, six copies
+    chunk: fig-copies
+    notes: |
+      A starts at the second visit. B has an event before it: both copies count it.
+      C starts at month 9: the start copy was cut at month 3, the never copy at
+      month 9, and neither counts the later event.
+
+  - layout: content
+    heading: Those who stay count for more
+    chunk: by-hand
+    show: [output]
+    body: |
+      $$W = \prod_j \frac{1}{1 - p_j}$$
+
+      for a "never" copy. Start copy A stands for **5.1** people, never copy C for
+      **1.56**.
+    notes: |
+      Cuts are not made by lot: high pressure brings the medicine. A's start copy
+      stands for 1/0.196, about 5 people. C's never copy stands for about 1.56.
+      The second pair of numbers repeats it with unrounded chances.
+
+  - layout: content
+    heading: Some copies are very heavy
+    chunk: look
+    show: [code, output]
+    body: |
+      One copy stands for **155** people. Without any weights the medicine seems to
+      do nothing.
+    notes: |
+      First the start copies after the first visit, then the never copies. Positivity
+      is thin in places.
+
+  - layout: figure
+    heading: What the copy says, in simulated patients
+    chunk: fig-curves
+    notes: |
+      Solid: our copy. Dashed: the truth. Simulated patients. Our never line stays
+      well below the truth, by the luck of this file.
+
+  - layout: statement
+    heading: With its interval
+    body: |
+      **37** fewer in 1,000.
+
+      95% interval: from 14 more to 84 fewer.
+
+      The truth, 78, is inside. So is no difference.
+    notes: |
+      Resample patients, with all visits and both copies. These 2,500 cannot settle
+      whether the medicine helps. That is not the same as showing it does not.
+
+  - layout: content
+    heading: Every way, side by side
+    body: |
+      | Fewer in 1,000 | Our file | 200 clinics |
+      |---|---|---|
+      | Truth, three years | 78 | 78 |
+      | Copy of the trial | 37 | 73 |
+      | Clock a year late | 9 | 58 |
+      | Already on it | 22 | 25 |
+      | Ever took it | 172 | 205 |
+    notes: |
+      Simulated data. The two late starts cover two years, where the truth is 61.
+      Sorting by the future is more than twice the truth.
+
+  - layout: content
+    heading: How steady is the copy?
+    chunk: caps
+    show: [code, output]
+    body: |
+      Capping weights at 50: less spread, more bias.
+    notes: |
+      The numbers are fewer in 1,000. Over 200 clinics the spread falls from 41 to
+      27, the average from 73 to 66, against a truth of 78. Report both.
+
+  - layout: content
+    heading: What to write down
+    body: |
+      **TARGET** (2025): report the trial **and** its copy, row by row.
+
+      Say that nobody was allocated by lot, how many patients and copies, why copies
+      were censored, and how precise the result is.
+    notes: |
+      A checklist makes a study readable. It cannot make it right.
+
+  - layout: statement
+    heading: What no copy supplies
+    body: |
+      The lot.
+    notes: |
+      Five things are enough here because we wrote the program. A real doctor sees
+      more than is written down. No patient should start or stop a medicine on the
+      strength of records like these.
+
+  - layout: statement
+    heading: What the director is told
+    body: |
+      Fix the strategy and the clock on the first day.
+
+      This file is **too small** to say whether starting by the second visit helps.
+    notes: |
+      37 fewer in 1,000, 95% interval 14 more to 84 fewer. The director's 78 came
+      close by accident. The trial fixes a rule on day one; the doctor decides
+      again at every visit.

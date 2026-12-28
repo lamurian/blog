@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "correct": {
+      "code": "alpha_of <- function(x) {\n  k <- ncol(x)\n  k / (k - 1) * (1 - sum(apply(x, 2, var)) / var(rowSums(x)))\n}\nsix <- paste0(\"pss\", c(1, 2, 3, 8, 11, 14))\nconfirm$stress6 <- rowSums(confirm[six])\nr <- cor(confirm$stress6, confirm$gad)\nrel <- c(alpha_of(confirm[six]),\n         alpha_of(confirm[paste0(\"gad\", 1:7)]))\nround(c(sums = r, corrected = r / sqrt(prod(rel))), 2)",
+      "output": "     sums corrected \n     0.70      0.82 "
+    },
+    "fig-equivalent": {
+      "alt": "Four panels, each with the same four ovals and six numbered arrows. In our napkin all arrows are teal and Insomnia to Anxiety is 0.15. With depression first, arrows leave Depression for the three others, and the arrow between Insomnia and Anxiety is 0.02 and dashed. With anxiety and depression swapped, the arrow runs from Depression to Anxiety with 0.54. With sleep first, one brown arrow runs from Insomnia to Stress with 0.63 and the other numbers equal those of our napkin.",
+      "caption": "Four drawings that fit the same students equally well. Brown arrows with solid heads point the other way than on our napkin. A dashed arrow has a 95% interval that includes 0.",
+      "code": "pair <- function(p) paste(p$from, p$to)\nours <- pair(paths_of(m2))\nquad <- do.call(rbind, lapply(names(all4), function(n) {\n  p <- paths_of(all4[[n]])\n  p$turned <- !pair(p) %in% ours\n  p$panel <- factor(n, names(all4))\n  p\n}))\ndraw(quad, rx = 1.15) +\n  facet_wrap(~panel, labeller = label_wrap_gen(20))",
+      "figure": "figures/fig-equivalent-1.svg",
+      "output": ""
+    },
+    "fig-growth": {
+      "alt": "Two panels, friendly calls and counselling, over weeks 0 to 12. In both, the scores fall. The solid curve falls more steeply than the dashed line up to week 6 and more slowly after. The bend is clearer under counselling. The points of late weeks lie a little below the curves.",
+      "caption": "Practice trial (simulated). Average depression score of those still answering each week (points), and each arm’s curve from the growth model: straight (dashed) or shaped by the data (solid).",
+      "code": "curve_of <- function(fit, arm, model) {\n  p <- parameterEstimates(fit)\n  get <- function(l, op, r = \"\")\n    p$est[p$lhs == l & p$op == op & p$rhs == r]\n  shape <- p$est[p$op == \"=~\" & p$lhs == \"Pace\"]\n  start <- get(\"Level\", \"~1\") +\n    arm * get(\"Level\", \"~\", \"counselled\")\n  slope <- get(\"Pace\", \"~1\") +\n    arm * get(\"Pace\", \"~\", \"counselled\")\n  data.frame(week = 0:12, phq = start + shape * slope,\n    model = model, arm = c(\"calls\", \"counselling\")[arm + 1])\n}\ncurves <- rbind(\n  curve_of(g1, 0, \"straight\"), curve_of(g1, 1, \"straight\"),\n  curve_of(g2, 0, \"free\"), curve_of(g2, 1, \"free\"))\nseen <- aggregate(phq ~ week + arm, data = therapy, FUN = mean)\nggplot(curves, aes(week, phq)) +\n  geom_point(data = seen) +\n  geom_line(aes(linetype = model)) +\n  facet_wrap(~arm, labeller = as_labeller(c(\n    calls = \"Friendly calls\",\n    counselling = \"Counselling\"))) +\n  scale_linetype_manual(values = c(free = \"solid\",\n                                   straight = \"dashed\"),\n    labels = c(\"shaped by the data\", \"straight\")) +\n  scale_x_continuous(breaks = c(0, 6, 12)) +\n  labs(x = \"Week\", y = \"PHQ-9 score\", linetype = NULL)",
+      "figure": "figures/fig-growth-1.svg",
+      "output": ""
+    },
+    "fig-idea": {
+      "alt": "A diagram with four ovals at the corners of a square: Stress top left, Insomnia top right, Anxiety bottom left and Depression bottom right. Each oval has thin arrows to three small squares of question names. One square, phq3, receives arrows from both Insomnia and Depression. Thick arrows join the ovals: from Stress to the other three, from Insomnia to Anxiety and Depression, and from Anxiety to Depression.",
+      "caption": "The model in outline. Squares are questions, and grey lines show what each one measures. Teal arrows between the hidden things are the path model. Only a few of the 29 questions are drawn.",
+      "code": "library(ggplot2)\nat <- data.frame(\n  name = c(\"Stress\", \"Insomnia\", \"Anxiety\", \"Depression\"),\n  x = c(0, 3, 0, 3), y = c(2, 2, 0, 0)) # a square\nrx <- 0.55 # half the width and the height of an oval\nry <- 0.24\nplace <- function(d, rx = 0.55) { # where each arrow runs\n  i <- match(d$from, at$name)\n  j <- match(d$to, at$name)\n  dx <- at$x[j] - at$x[i]\n  dy <- at$y[j] - at$y[i]\n  edge <- 1 / sqrt((dx / rx)^2 + (dy / ry)^2)\n  d$x <- at$x[i] + edge * dx\n  d$y <- at$y[i] + edge * dy\n  d$xend <- at$x[j] - edge * dx\n  d$yend <- at$y[j] - edge * dy\n  # the two diagonals cross, so their numbers sit off centre\n  part <- ifelse(dx != 0 & dy != 0, 0.3, 0.5)\n  a <- pmin(i, j)\n  b <- pmax(i, j)\n  d$lx <- at$x[a] + part * (at$x[b] - at$x[a])\n  d$ly <- at$y[a] + part * (at$y[b] - at$y[a])\n  # on a level arrow the number sits outside the square\n  d$ly <- d$ly + ifelse(dy == 0, sign(at$y[i] - 1) * 0.19, 0)\n  d\n}\nangle <- seq(0, 2 * pi, length.out = 60)\novals_of <- function(rx) do.call(rbind, lapply(1:4, function(k)\n  data.frame(name = at$name[k], x = at$x[k] + rx * cos(angle),\n             y = at$y[k] + ry * sin(angle))))\nhead_of <- arrow(length = unit(8, \"pt\"), type = \"closed\")\nno_axes <- theme(axis.text = element_blank(),\n  axis.title = element_blank(),\n  panel.grid.major = element_blank())\n\nlinks_drawn <- place(data.frame(\n  from = c(\"Stress\", \"Stress\", \"Stress\", \"Insomnia\",\n           \"Insomnia\", \"Anxiety\"),\n  to = c(\"Insomnia\", \"Anxiety\", \"Depression\", \"Anxiety\",\n         \"Depression\", \"Depression\")))\n# three questions for each hidden thing\nboxes <- data.frame(\n  of = rep(c(\"Stress\", \"Insomnia\", \"Anxiety\", \"Depression\"),\n           each = 3),\n  x = rep(c(-0.95, 3.95, -0.95, 3.95), each = 3),\n  y = rep(c(2, 2, 0, 0), each = 3) + c(0.45, 0, -0.45))\nsleep <- data.frame(of = c(\"Insomnia\", \"Depression\"),\n                    x = 3.62, y = 1) # the question on two\ntails <- rbind(boxes, sleep)\ntails$x0 <- at$x[match(tails$of, at$name)]\ntails$y0 <- at$y[match(tails$of, at$name)]\nggplot() +\n  geom_segment(aes(x0, y0, xend = x, yend = y), data = tails,\n               colour = \"#9a9fa6\") +\n  geom_segment(aes(x, y, xend = xend, yend = yend),\n    data = links_drawn, colour = \"#0f7981\", linewidth = 1.2,\n    arrow = head_of) +\n  geom_polygon(aes(x, y, group = name), data = ovals_of(rx),\n               fill = \"white\", colour = \"#0f7981\") +\n  geom_point(aes(x, y), data = boxes, shape = 22, size = 4,\n             fill = \"white\", colour = \"#6b7078\") +\n  geom_text(aes(x, y, label = name), data = at) +\n  geom_label(aes(x, y), label = \"sleep\\nquestion\",\n             data = sleep[1, ], fill = \"white\",\n             label.r = unit(0, \"pt\")) +\n  no_axes",
+      "figure": "figures/fig-idea-1.svg",
+      "output": ""
+    },
+    "fig-model": {
+      "alt": "Four ovals at the corners of a square, Stress top left, Insomnia top right, Anxiety bottom left and Depression bottom right, joined by six arrows with numbers. The largest are Stress to Anxiety 0.74, Stress to Insomnia 0.63 and Anxiety to Depression 0.50. Smaller are Stress to Depression 0.32, Insomnia to Depression 0.16 and Insomnia to Anxiety 0.15.",
+      "caption": "The same napkin between hidden things, without the questions. Each number is the strength of its arrow, in standard deviations; thicker means larger.",
+      "code": "draw <- function(d, rx = 0.55) { # d: from, to, std, low, high\n  d <- place(d, rx)\n  d$size <- abs(d$std)\n  d$zero <- ifelse(d$low < 0 & d$high > 0,\n                   \"interval includes 0\", \"interval excludes 0\")\n  if (is.null(d$turned)) d$turned <- FALSE\n  one <- function(rows, colour, type) geom_segment(\n    aes(x, y, xend = xend, yend = yend, linewidth = size,\n        linetype = zero), data = rows, colour = colour,\n    arrow = arrow(length = unit(8, \"pt\"), type = type))\n  ggplot() +\n    one(d[!d$turned, ], \"#0f7981\", \"open\") +\n    one(d[d$turned, ], \"#8a4b00\", \"closed\") +\n    geom_polygon(aes(x, y, group = name), data = ovals_of(rx),\n                 fill = \"white\", colour = \"#484d54\") +\n    geom_text(aes(x, y, label = name), data = at) +\n    geom_label(aes(lx, ly, label = sprintf(\"%.2f\", std)),\n               data = d, fill = \"white\") +\n    scale_linewidth(range = c(0.4, 2), limits = c(0, 1),\n                    guide = \"none\") +\n    scale_linetype_manual(values = c(\n      \"interval excludes 0\" = \"solid\",\n      \"interval includes 0\" = \"dashed\"), guide = \"none\") +\n    coord_cartesian(xlim = c(-rx - 0.05, 3.05 + rx),\n                    ylim = c(-0.35, 2.35)) +\n    no_axes\n}\ndraw(paths_of(m2))",
+      "figure": "figures/fig-model-1.svg",
+      "output": ""
+    },
+    "fig-sums": {
+      "alt": "A dot chart with one row for each of six arrows and three markers per row: totals with 14 stress questions, totals with six stress questions, and hidden things. For the three arrows from stress, the sum of 14 questions is lowest, the sum of six questions in between or close to it, and the hidden things highest. For the two arrows from insomnia to anxiety and depression the order is reversed: the values between hidden things, about 0.15, are lowest. For anxiety to depression all three lie near 0.45 to 0.50.",
+      "caption": "The same six arrows from three models, with 95% intervals. Totals make the arrows from stress too weak and those from insomnia too strong.",
+      "code": "six_path <- gsub(\"stress\", \"stress6\", sums_path)\npa6 <- sem(six_path, data = confirm, estimator = \"MLR\")\nkinds <- c(\"totals, 14 stress questions\",\n           \"totals, 6 stress questions\",\n           \"hidden things\")\nplain <- c(isi = \"Insomnia\", gad = \"Anxiety\", phq = \"Depression\",\n           stress = \"Stress\", stress6 = \"Stress\")\ntidy <- function(fit, kind) {\n  p <- paths_of(fit)\n  if (kind != kinds[3]) {\n    p$from <- unname(plain[p$from])\n    p$to <- unname(plain[p$to])\n  }\n  cbind(p, model = factor(kind, kinds))\n}\nall3 <- rbind(tidy(pa, kinds[1]), tidy(pa6, kinds[2]),\n              tidy(m2, kinds[3]))\nall3$arrow <- paste(all3$from, \"to\", tolower(all3$to))\nall3$arrow <- factor(all3$arrow, rev(unique(all3$arrow)))\n# the three versions of one arrow sit a little above each other\nall3$row <- as.numeric(all3$arrow) -\n  0.22 * (as.numeric(all3$model) - 2)\nggplot(all3, aes(std, row, colour = model, shape = model)) +\n  geom_pointrange(aes(xmin = low, xmax = high), size = 0.5) +\n  scale_y_continuous(breaks = 1:6,\n                     labels = levels(all3$arrow)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#6b7078\",\n                                 \"#0f7981\")) +\n  labs(x = \"Strength of the arrow\", y = NULL,\n       colour = NULL, shape = NULL) +\n  guides(colour = guide_legend(ncol = 1),\n         shape = guide_legend(ncol = 1)) +\n  theme(legend.location = \"plot\")",
+      "figure": "figures/fig-sums-1.svg",
+      "output": ""
+    },
+    "free": {
+      "code": "free <- paste(\"Pace =~ 0*phq0 +\",\n  paste(scores[2:12], collapse = \" + \"), \"+ 12*phq12\")\ng2 <- growth(paste(level, free, rest, sep = \"\\n\"),\n             data = wide, missing = \"fiml\")\nfits <- c(\"chisq\", \"df\", \"cfi\", \"rmsea\")\nrbind(straight = fitMeasures(g1, fits),\n      free = fitMeasures(g2, fits)) |> round(3)",
+      "output": "           chisq  df   cfi rmsea\nstraight 212.995 109 0.975 0.056\nfree     126.245  98 0.993 0.031"
+    },
+    "growth": {
+      "code": "therapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\nwide <- reshape(therapy[c(\"patient\", \"arm\", \"week\", \"phq\")],\n  idvar = c(\"patient\", \"arm\"), timevar = \"week\",\n  direction = \"wide\", sep = \"\")\nwide$counselled <- as.numeric(wide$arm == \"counselling\")\nscores <- paste0(\"phq\", 0:12)\nlevel <- paste(\"Level =~\",\n               paste0(\"1*\", scores, collapse = \" + \"))\npace <- paste(\"Pace =~\",\n              paste0(0:12, \"*\", scores, collapse = \" + \"))\nrest <- paste(c(\"Level + Pace ~ counselled\", # arm\n  paste0(scores, \" ~~ e*\", scores)), # one noise for all weeks\n  collapse = \"\\n\")\ng1 <- growth(paste(level, pace, rest, sep = \"\\n\"),\n             data = wide, missing = \"fiml\")\npaths <- parameterEstimates(g1)\npaths[paths$op == \"~\", c(\"lhs\", \"rhs\", \"est\", \"se\")]",
+      "output": "     lhs        rhs    est    se\n27 Level counselled  0.029 0.430\n28  Pace counselled -0.242 0.032"
+    },
+    "less": {
+      "code": "less <- '\n  Insomnia   ~ Stress\n  Anxiety    ~ Stress + Insomnia\n  Depression ~ Insomnia + Anxiety\n'\nm3 <- sem(paste(measure, less), data = confirm,\n          estimator = \"MLR\", std.lv = TRUE)\nlavTestLRT(m3, m2)\nrbind(all_arrows = fit_row(m2), one_left_out = fit_row(m3))\npaths_of(m3)[, 1:3]",
+      "output": "\nScaled Chi-Squared Difference Test (method = \"satorra.bentler.2001\")\n\nlavaan NOTE:\n    The \"Chisq\" column contains standard test statistics, not the\n    robust test that should be reported per model. A robust difference\n    test is a function of two standard (not robust) statistics.\n \n    Df   AIC   BIC  Chisq Chisq diff Df diff Pr(>Chisq)    \nm2 370 64752 65101 2155.5                                  \nm3 371 64804 65148 2209.8     39.597       1  3.122e-10 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n                chisq  df   cfi rmsea  srmr\nall_arrows   1380.565 370 0.930 0.052 0.039\none_left_out 1415.821 371 0.927 0.053 0.040\n      from         to  std\n1   Stress   Insomnia 0.64\n2   Stress    Anxiety 0.78\n3 Insomnia    Anxiety 0.13\n4 Insomnia Depression 0.21\n5  Anxiety Depression 0.75"
+    },
+    "links": {
+      "code": "links <- '\n  Insomnia   ~ s_i * Stress\n  Anxiety    ~ s_a * Stress + i_a * Insomnia\n  Depression ~ s_d * Stress + i_d * Insomnia + a_d * Anxiety\n  through_anxiety := s_a * a_d\n  through_sleep   := s_i * i_d\n  through_both    := s_i * i_a * a_d\n  total := s_d + through_anxiety + through_sleep + through_both\n'\nm2 <- sem(paste(measure, links), data = confirm,\n          estimator = \"MLR\", std.lv = TRUE)",
+      "output": ""
+    },
+    "links-out": {
+      "code": "est <- parameterEstimates(m2, standardized = TRUE)\nshown <- est[est$op == \"~\",\n             c(\"lhs\", \"rhs\", \"est\", \"se\", \"z\", \"std.all\")]\nprint(format(shown, digits = 2), row.names = FALSE)\nround(lavInspect(m2, \"r2\")[c(\"Insomnia\", \"Anxiety\",\n                             \"Depression\")], 2)",
+      "output": "        lhs      rhs  est    se    z std.all\n   Insomnia   Stress 0.81 0.048 17.1    0.63\n    Anxiety   Stress 1.38 0.090 15.4    0.74\n    Anxiety Insomnia 0.22 0.054  4.0    0.15\n Depression   Stress 0.72 0.126  5.7    0.32\n Depression Insomnia 0.28 0.060  4.8    0.16\n Depression  Anxiety 0.60 0.081  7.5    0.50\n  Insomnia    Anxiety Depression \n      0.40       0.71       0.80 "
+    },
+    "loose": {
+      "code": "set.seed(2026) # the noise is invented\nloose <- confirm\nloose$stress <- loose$stress +\n  rnorm(nrow(loose), sd = sd(loose$stress))\npa_loose <- sem(sums_path, data = loose, estimator = \"MLR\")\ndata.frame(paths_of(pa)[c(\"from\", \"to\")],\n           as_is = paths_of(pa)$std,\n           noisy = paths_of(pa_loose)$std)",
+      "output": "    from  to as_is noisy\n1 stress isi  0.52  0.38\n2 stress gad  0.42  0.23\n3    isi gad  0.35  0.48\n4 stress phq  0.22  0.14\n5    isi phq  0.25  0.28\n6    gad phq  0.49  0.55"
+    },
+    "measure": {
+      "code": "measure <- '\n  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14\n  Depression =~ phq1 + phq2 + phq3 + phq4 + phq5 +\n                phq6 + phq7 + phq8 + phq9\n  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 + gad7\n  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +\n                isi7 + phq3\n'\nm1 <- cfa(measure, data = confirm, estimator = \"MLR\",\n          std.lv = TRUE)",
+      "output": ""
+    },
+    "measure-fit": {
+      "code": "fit_row <- function(fit) {\n  m <- fitMeasures(fit, c(\"chisq.scaled\", \"df.scaled\",\n    \"cfi.robust\", \"rmsea.robust\", \"srmr\"))\n  names(m) <- c(\"chisq\", \"df\", \"cfi\", \"rmsea\", \"srmr\")\n  round(m, 3)\n}\nfit_row(m1)\nround(lavInspect(m1, \"cor.lv\"), 2)",
+      "output": "   chisq       df      cfi    rmsea     srmr \n1380.565  370.000    0.930    0.052    0.039 \n           Stress Dprssn Anxity Insomn\nStress       1.00                     \nDepression   0.84   1.00              \nAnxiety      0.84   0.86   1.00       \nInsomnia     0.63   0.67   0.62   1.00"
+    },
+    "mixed": {
+      "code": "library(lme4)\ntherapy$counselled <- as.numeric(therapy$arm == \"counselling\")\nmm <- lmer(phq ~ week * counselled + (1 + week | patient),\n           data = therapy, REML = FALSE)\nround(fixef(mm), 3)",
+      "output": "    (Intercept)            week      counselled week:counselled \n         11.813          -0.195           0.029          -0.242 "
+    },
+    "open": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56\n\nset.seed(2020)\nhalf <- sample(nrow(mind), floor(nrow(mind) / 2))\nexplore <- mind[half, ]\nconfirm <- mind[-half, ]\nnrow(confirm)",
+      "output": "[1] 1594"
+    },
+    "rival": {
+      "code": "rival <- '\n  Stress     =~ pss1 + pss2 + pss3 + pss8 + pss11 + pss14\n  Depression =~ phq1 + phq2 + phq4 + phq5\n  Anxiety    =~ gad1 + gad2 + gad3 + gad4 + gad5 + gad6 +\n                gad7 + phq6 + phq7 + phq8 + phq9\n  Insomnia   =~ isi1 + isi2 + isi3 + isi4 + isi5 + isi6 +\n                isi7 + phq3\n'\nm4 <- sem(paste(rival, links), data = confirm,\n          estimator = \"MLR\", std.lv = TRUE)\nrbind(ours = fit_row(m2), rival = fit_row(m4))\npaths_of(m4)[, 1:3]",
+      "output": "         chisq  df  cfi rmsea  srmr\nours  1380.565 370 0.93 0.052 0.039\nrival 1380.581 371 0.93 0.052 0.040\n      from         to  std\n1   Stress   Insomnia 0.65\n2   Stress    Anxiety 0.73\n3 Insomnia    Anxiety 0.18\n4   Stress Depression 0.31\n5 Insomnia Depression 0.21\n6  Anxiety Depression 0.42"
+    },
+    "same": {
+      "code": "rbind(measurement = fit_row(m1), with_arrows = fit_row(m2))",
+      "output": "               chisq  df  cfi rmsea  srmr\nmeasurement 1380.565 370 0.93 0.052 0.039\nwith_arrows 1380.565 370 0.93 0.052 0.039"
+    },
+    "stories": {
+      "code": "stories <- c(\n  \"depression first\" = '\n    Insomnia ~ Depression\n    Stress   ~ Depression + Insomnia\n    Anxiety  ~ Depression + Insomnia + Stress',\n  \"anxiety and depression swapped\" = '\n    Insomnia   ~ Stress\n    Depression ~ Stress + Insomnia\n    Anxiety    ~ Stress + Insomnia + Depression',\n  \"sleep first\" = '\n    Stress     ~ Insomnia\n    Anxiety    ~ Insomnia + Stress\n    Depression ~ Insomnia + Stress + Anxiety')\nothers <- lapply(stories, function(s)\n  sem(paste(measure, s), data = confirm, estimator = \"MLR\",\n      std.lv = TRUE))\nall4 <- c(list(\"our napkin\" = m2), others)\nt(sapply(all4, fit_row))",
+      "output": "                                  chisq  df  cfi rmsea  srmr\nour napkin                     1380.565 370 0.93 0.052 0.039\ndepression first               1380.565 370 0.93 0.052 0.039\nanxiety and depression swapped 1380.564 370 0.93 0.052 0.039\nsleep first                    1380.564 370 0.93 0.052 0.039"
+    },
+    "sumpath": {
+      "code": "library(lavaan)\nsums_path <- '\n  isi ~ stress\n  gad ~ stress + isi\n  phq ~ stress + isi + gad\n'\npa <- sem(sums_path, data = confirm, estimator = \"MLR\")\npaths_of <- function(fit) { # the arrows, standardised\n  s <- standardizedSolution(fit)\n  s <- s[s$op == \"~\", ]\n  data.frame(from = s$rhs, to = s$lhs,\n             std = round(s$est.std, 2),\n             low = round(s$ci.lower, 2),\n             high = round(s$ci.upper, 2))\n}\npaths_of(pa)",
+      "output": "    from  to  std  low high\n1 stress isi 0.52 0.48 0.55\n2 stress gad 0.42 0.38 0.47\n3    isi gad 0.35 0.29 0.40\n4 stress phq 0.22 0.18 0.26\n5    isi phq 0.25 0.20 0.30\n6    gad phq 0.49 0.44 0.54"
+    },
+    "two-ways": {
+      "code": "both <- lavInspect(m2, \"cor.lv\")[\"Insomnia\", \"Depression\"]\nround(both, 2)",
+      "output": "[1] 0.67"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/sem/figures/fig-equivalent-1.svg": "532d626e6d022e22cb65fc9f9ae55dae70046b0bade5bba20a4cca04e624fa8c",
+    "content/lectures/psychological-statistics/sem/figures/fig-growth-1.svg": "e18109c04115a4d013d3971b77400d683dd0487a2f3d9ad1d1bb748bb45b8cd4",
+    "content/lectures/psychological-statistics/sem/figures/fig-idea-1.svg": "12d5b18a767eec4ea9d956f74803bf690de137de092a56a355e2c99283309364",
+    "content/lectures/psychological-statistics/sem/figures/fig-model-1.svg": "1420a0f6ddc7b8b40802e755611d4310dfa9949ae20b349361f7067c33cab7b5",
+    "content/lectures/psychological-statistics/sem/figures/fig-sums-1.svg": "efe7353ccea524a7170c82214e214fa6c98fb4b526fcfa53faadb05981ef19fb",
+    "content/lectures/psychological-statistics/sem/index.md": "5b20a924bba257184b4ac99a366837a5c12ac8f5b72dbc6d842952f2a44134ec",
+    "content/lectures/psychological-statistics/sem/index.qmd": "30157130313e7753ef5f1d457c79197552fc7057eb411a28b8eb2964e05c87aa",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -47,21 +47,21 @@
     },
     "fig-finger": {
       "alt": "Two bar charts over 1 to 26 months apart. Autocorrelation: fading smoothly from 0.93 to zero at eight months, then below zero for over a year. Partial autocorrelation: a bar near 0.93, one near 0.51 below zero, then small bars, with one at 14 months below zero. Dots follow the bars closely up to about a year, and less well just after.",
-      "caption": "Year-on-year change in dengue. Bars: the data. Dots: what the chosen model would leave.",
+      "caption": "Year-on-year change in dengue. The bars are the data and the dots are what the chosen model would leave.",
       "code": "ar <- coef(fit)[c(\"ar1\", \"ar2\")]\nma <- c(rep(0, 11), coef(fit)[[\"sma1\"]]) # a ripple at 12\nfinger <- data.frame(apart = rep(1:26, 2),\n  r = c(ac(yearly, 26), pc(yearly, 26)),\n  model = c(ARMAacf(ar, ma, 26)[-1],\n            ARMAacf(ar, ma, 26, pacf = TRUE)),\n  panel = factor(rep(kinds, each = 26), levels = kinds))\nggplot(finger, aes(apart, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_point(aes(y = model), colour = \"#8a4b00\", size = 1.8) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(length(yearly)),\n             linetype = \"dashed\", linewidth = 0.4) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Months apart\", y = NULL)",
       "figure": "figures/fig-finger-1.svg",
       "output": ""
     },
     "fig-home": {
       "alt": "Three line charts of 40 past months and 12 forecast months. Echo: after the last high point the forecast glides back down towards the usual level. Ripple: the forecast stays up for one month and then lies on the usual level. Random walk: the forecast is a flat line at the height of the last value.",
-      "caption": "Simulated. Solid: the past. Dashed: the forecast. The dotted line is the usual level.",
+      "caption": "Simulated. The solid line is the past and the dashed line the forecast. The dotted line is the usual level.",
       "code": "names3 <- c(\"Echo\", \"Ripple\", \"Random walk\")\nhistory <- data.frame(t = rep(21:60, 3),\n  value = c(kept[21:60], brief[21:60], walk[21:60]),\n  panel = factor(rep(names3, each = 40), levels = names3))\nfuture <- data.frame(t = rep(60:72, 3),\n  value = c(kept[now], paths[[1]], brief[now], paths[[2]],\n            walk[now], paths[[3]]),\n  panel = factor(rep(names3, each = 13), levels = names3))\nggplot(history, aes(t, value)) +\n  geom_hline(yintercept = 0, linetype = \"dotted\") +\n  geom_line(linewidth = 0.6) +\n  geom_line(data = future, colour = \"#0f7981\",\n            linetype = \"dashed\", linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  labs(x = \"Month\", y = NULL)",
       "figure": "figures/fig-home-1.svg",
       "output": ""
     },
     "fig-prints": {
       "alt": "Four small bar charts over 1 to 8 months apart. Echo, autocorrelation: bars fading steadily from 0.80. Echo, partial: one tall bar, the rest near zero. Ripple, autocorrelation: one bar at 0.48, the rest near zero. Ripple, partial: bars that alternate above and below zero and shrink.",
-      "caption": "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. Dashed lines: how far chance usually goes.",
+      "caption": "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. The dashed lines show how far chance usually goes.",
       "code": "library(ggplot2)\npanels <- c(\"Echo: plain\", \"Echo: partial\",\n            \"Ripple: plain\", \"Ripple: partial\")\nprints <- data.frame(\n  apart = rep(1:8, 4),\n  r = c(ac(echo), pc(echo), ac(ripple), pc(ripple)),\n  panel = factor(rep(panels, each = 8), levels = panels))\nggplot(prints, aes(apart, r)) +\n  geom_col(width = 0.6, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-2, 2) / sqrt(n),\n             linetype = \"dashed\", linewidth = 0.4) +\n  facet_wrap(~panel, ncol = 2) +\n  scale_x_continuous(breaks = c(1, 4, 8)) +\n  labs(x = \"Months apart\", y = NULL)",
       "figure": "figures/fig-prints-1.svg",
       "output": ""
@@ -195,8 +195,8 @@
     "content/lectures/time-series/arima/figures/fig-prints-1.svg": "5b5bc67db8c5bc7119a36de669ec2f9ec93ed7f304b03d011e1757cc87c52a6d",
     "content/lectures/time-series/arima/figures/fig-resid-1.svg": "7cfba0913b1ebd2df5a00c2563670c240e835c0b76bc88595e1754e72d64e957",
     "content/lectures/time-series/arima/figures/fig-yearly-1.svg": "d4812d41745d8f938365cdf9916fe0279f02622267c4d4189d53b3410f68c019",
-    "content/lectures/time-series/arima/index.md": "5a183f3900abac8155b08ad599161ab67c6ae3e618b686f86442d28de3dc639f",
-    "content/lectures/time-series/arima/index.qmd": "f563b4c478d2483b90a112628b67c344bd9882bf91de04958be814f17c943777",
+    "content/lectures/time-series/arima/index.md": "72ec936814667c065a9171194bef82aca3d4a344a12bc1b1c0cb71b2d418bd59",
+    "content/lectures/time-series/arima/index.qmd": "7e11f258e571c9e2d466005e174eac7789bacbd5f2784cf86de3e99e37841580",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

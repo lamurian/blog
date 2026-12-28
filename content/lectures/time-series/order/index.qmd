@@ -24,24 +24,25 @@ signed <- function(x) paste0(ifelse(x < 0, "\u2212", "+"), abs(x))
 hundreds <- function(x) num(round(x, -2))
 ```
 
-The district health officer keeps a sheet with ten years of dengue on it, one
-number for each month. You find the doctor at the officer's desk, busy with the
-computer. A minute later the numbers stand in a new order, from the smallest to
-the largest.
+You have just started looking after the numbers in the office of the district
+health officer, and on your desk lies a form from the hospital. It asks how many
+beds to keep free next year, and the doctor wants to write one number on it.
+Looking for that number, the doctor has opened the officer's sheet and sorted
+its ten years of dengue from the smallest month to the largest.
 
 "Tidier," says the doctor. The officer turns pale.
 
-Nothing has been deleted. Every number is still there, and each is still
-correct. So what is wrong? **What do we lose if we shuffle the months?**
+"Every number is still there," the doctor says, "and each is still correct."
+That is true, so we need to say what sorting took away.
 
-Dengue is a viral illness that mosquitoes pass from person to person. The sheet
-holds the cases reported in Indonesia each month from 2015 to 2024, all
-provinces added together.[^data] These are real reports. A **reported** case is
-one that somebody recognised and wrote down, so many infections are missing. Two
-months are blank in every province, February 2016 and September 2020, and we
-will come back to them.
+Dengue is a viral illness that mosquitoes pass from person to person. The
+officer's sheet holds the cases reported in Indonesia each month from 2015 to
+2024, all provinces added together.[^data] A case is **reported** when somebody
+recognises it and writes it down, so many infections are missing, and no column
+counts beds. Two months are blank in every province, February 2016 and September
+2020.
 
-## The pile survives, the story does not
+## Sorting keeps the totals
 
 ```{r}
 #| chunk: months
@@ -55,9 +56,8 @@ length(monthly)
 length(pile)
 ```
 
-Think of a tune. Play its notes sorted from low to high and nothing is missing,
-yet the tune is gone. So we take the `r length(pile)` numbers of the sheet three
-ways: as they happened, sorted as the doctor left them, and shuffled like a deck
+A tune played with its notes sorted has every note and no tune. So we take the `r length(pile)` numbers of the sheet and look at them
+as they happened, then as the doctor sorted them, and then shuffled like a deck
 of cards.
 
 ```{r}
@@ -103,17 +103,17 @@ The top row of @fig-three has slopes: you can follow each wave up and down. In
 the bottom row a very high month may stand beside a very low one.
 
 A list of numbers in which the order in time is part of the information is
-called a **time series**. Keep the numbers and lose the order, and what remains
-is only a pile.
+called a **time series**. Without that order the officer's sheet would be a pile
+of `r length(monthly)` entries with nothing to say which came first.
 
-Look again at the middle row. A shuffled sheet looks like a mess, and a careful
-person becomes suspicious. A sorted sheet looks calm and believable, and shows
-dengue climbing for ten years, which never happened.
+A careful person would be suspicious of a shuffled sheet, because it looks a
+mess. The sorted row looks calm and believable, and it shows dengue climbing for
+ten years, which never happened.
 
 ## Neighbours are alike
 
-So the order held something. What, exactly? Think of the weather. Days that sit
-side by side resemble each other more than days picked at random.
+Days of weather that sit side by side resemble each other more than days picked
+at random.
 
 ```{r}
 #| chunk: steps
@@ -122,13 +122,12 @@ apart_next <- mean(abs(diff(monthly)), na.rm = TRUE) # neighbours
 round(c(any_two = apart_any, neighbours = apart_next))
 ```
 
-Do our months do the same? Two drawn blindly from the pile differ by
-`r hundreds(apart_any)` cases on average. Two that stand side by side in the
+Our months do the same. Two drawn blindly from the pile differ by
+`r hundreds(apart_any)` cases on average, and two that stand side by side in the
 real series differ by only `r hundreds(apart_next)`.
 
-A picture shows it better. Make one dot for every month. Its height is the count
-of that month, and its place from left to right is the count of the month
-before. This is a **lag plot**. The **lag** is how far apart in time the two
+In a picture, make one dot for every month. Its height is the count of that
+month, and its place from left to right is the count of the month before. This is a **lag plot**. The **lag** is how far apart in time the two
 months are, here one month.
 
 ```{r}
@@ -171,8 +170,8 @@ ggplot(dots, aes(before / 1000, after / 1000)) +
        y = "Later month (thousands)")
 ```
 
-In the first square of @fig-lag the dots crowd along the line: after a low month
-comes a low one. In the last, shuffled, the month before tells us nothing.
+In the first square of @fig-lag the dots crowd along the line, so a low month is
+followed by a low one. In the last, shuffled, the month before tells us nothing.
 
 The numbers in the titles are worth making by hand once, on six months in a row,
 April to September 2019, in thousands of cases.
@@ -310,11 +309,13 @@ For the six months, both sides are `r sum(diff(six)^2)`. In a long series
 \(r_1\) near 1 say the same.
 :::
 
-## Could luck have done this?
+## Luck gets ten thousand tries
 
-A doubter may say that any line of numbers shows some pattern. So let luck try.
-We shuffle the months `r num(10000)` times and compute the autocorrelation one
-month apart each time.
+The office works with a statistician, who trusts no forecast that has not been
+tried on months it had not seen.
+"Any line of numbers shows some pattern," the statistician says. "Let luck have
+a go." So we shuffle the months `r num(10000)` times and compute the
+autocorrelation one month apart each time.
 
 ```{r}
 #| chunk: thousands
@@ -350,20 +351,20 @@ The highest of all the shuffles in @fig-luck reaches `r two(max(lucky))`. If
 the order of the months did not matter, we would practically never see
 `r two(r[1])`.
 
-So the order matters. This does not show why, nor that one month's cases *caused*
-the next month's. Something slow, such as the weather, may lie behind both, and
-counts alone cannot tell.
+So the order matters. This does not show why it does, nor that one month's cases
+*caused* the next month's. Something slow, such as the weather, may lie behind
+both, and counts alone cannot tell.
 
-And the doctor's sorted sheet? Its autocorrelation is
-`r two(acf(sort(pile), plot = FALSE)$acf[2])`, higher than the truth: a
-wonderful memory, all of it made by sorting.
+The doctor's sorted sheet has an autocorrelation of
+`r two(acf(sort(pile), plot = FALSE)$acf[2])`, higher than the true one. All of
+that memory was made by sorting.
 
 ::: {.takeaway}
-A pile of numbers can tell you how much. Only their order can tell you when, and
-what may come next.
+In the officer's sheet a month is like its neighbour, with an autocorrelation of
+`r two(r[1])` one month apart, and no shuffle of the months came near it.
 :::
 
-That sentence can be turned into a test, for those who want one.
+The shuffles can also be read as a formal test.
 
 ::: {.deeper title="Shuffling as a test, and what it takes for granted"}
 The **null hypothesis** is that every order of these `r length(pile)` numbers
@@ -396,11 +397,10 @@ a time. Draw 24 lags from pure noise and one or so will step outside by chance.
 The average of the shuffles is a little below zero, close to \(-1/n\).
 :::
 
-## Three habits hidden in the order
+## Season, trend and cycle
 
-What kinds of order can a series have? Here is a second set of real numbers: all
-deaths in the United States, week by week, from 2014 to 2019.[^deaths] Each
-number stands for tens of thousands of people.
+A second set of real numbers shows other kinds of order more clearly. It counts
+all deaths in the United States, week by week, from 2014 to 2019.[^deaths]
 
 ```{r}
 #| chunk: weekly
@@ -478,7 +478,7 @@ Add up each year, and `r paste(head(peaks, -1), collapse = ", ")` and
 `r paste(head(diff(peaks), -1), collapse = ", ")` and `r tail(diff(peaks), 1)`
 years, and the heights differ greatly. Nothing in the calendar sets them. Dengue
 also has a season, which
-[Who, Where, When](/lectures/comm-epid/description/) draws, so one line carries
+[Who, Where, When](/lectures/community-epidemiology/description/) draws, so one line carries
 a season and longer waves at once. Ten years show only a few waves. From inside
 one, a rise of several years can pass for a trend.
 
@@ -573,7 +573,7 @@ Holidays bend a series too, when being counted needs an open clinic or office.
 Some move about the calendar, as Easter and Eid al-Fitr do. Our deaths are filed
 by the week in which people died, so late paperwork does not shift them.
 
-A slower trap: a country gains people every year, so a count can rise while each
+A country also gains people every year, so a count can rise while each
 person's risk stays put. A **rate** divides the count by the number of people.
 
 ```{r}
@@ -594,10 +594,11 @@ people by only `r num(100 * (rate[[2]] / rate[[1]] - 1), 1)`%, from
 more people. These numbers do not explain the rest; an older population is one
 thing to check.
 
-## A blank is not a zero
+## Two months are empty
 
-Now the two empty months. Dengue did not stop; the source has no figure. There
-are two tempting ways to tidy this up, and both do damage.
+The officer's sheet has nothing for February 2016 and September 2020. Dengue did
+not stop in those months. The source has no figure for them, and the two
+tempting ways to tidy this up both do damage.
 
 ```{r}
 #| chunk: blanks
@@ -671,23 +672,19 @@ grid by copying the last value forward invents data and tends to raise the
 autocorrelation.
 :::
 
-## What the officer gets back
+## Back in date order
 
-The officer sorts the sheet by date again, and you can say what was at stake.
-Shuffling keeps everything about *how much*: the total, the mean, the median,
-the spread. It destroys everything about *when*: that neighbouring months are
-alike, that the calendar brings a season, that the level drifts, and that large
-waves come and go.
+The officer sorts the sheet by date again. The form still lies beside it, asking
+for beds next year, and the sheet still holds reported cases.
 
-So look at a time series in order first: against time, one year on top of
-another, and against its own past. Check the calendar and the blanks before
-believing any of it.[^regression] A forecast leans on that order, as
+Before computing anything from it, we plot such a series against time, one year
+on another and against its own past, and check the calendar and the
+blanks.[^regression] A forecast leans on that order, as
 [Same as Last Year?](/lectures/statistics/time/) shows.[^review]
 
-A trend, a season and longer waves can sit on top of one another in a single
-line. A count that rises in December may be any of them. Can we pull them apart?
-That is the business of
-[Three Things in One Line](/lectures/time-series/decomposition/).
+The total and the mean of these ten years could never have said when dengue
+comes, because a shuffled sheet gives the same ones. The order can, so the form
+will have to be answered from the sheet as it stands, month after month.
 
 [^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

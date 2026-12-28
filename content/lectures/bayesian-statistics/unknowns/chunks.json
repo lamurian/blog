@@ -1,0 +1,214 @@
+{
+  "chunks": {
+    "ahead": {
+      "code": "living <- which(early$alive == 1)\nX <- cbind(1, early$p, early$age, early$male)\nscales <- scale_of(X)\nset.seed(5)\n# Weibull times that are known to be beyond 4 years\nluck <- matrix(rexp(length(k) * length(living)), length(k))\ndeath <- scales[, living] * ((4 / scales[, living])^k + luck)^(1 / k)\nexpected <- middle(rowSums(death <= 8))\nactual <- sum(few$died == 1 & few$years > 4 & few$months <= 96)\nc(expected = expected, actual = actual)",
+      "output": "expected1 expected2 expected3    actual \n       98        66       139       133 "
+    },
+    "by-hand": {
+      "code": "# rounded as in the steps\nall_var <- round(var(reading))\nnoise_var <- 15^2\nkept <- round((all_var - noise_var) / all_var, 2)\ncrowd <- round(mean(reading))\nbest <- crowd + kept * (170 - crowd)\ngive <- sqrt(kept * noise_var)\nc(all = all_var, kept = kept, best = best, give = give)",
+      "output": "      all      kept      best      give \n601.00000   0.63000 154.09000  11.90588 "
+    },
+    "calibrate": {
+      "code": "fix_by <- function(error) {\n  lambda <- 1 - error^2 / var(reading)\n  exp(log(believed[1]) / lambda)\n}\nround(sapply(c(ten = 10, fifteen = 15, twenty = 20), fix_by), 3)",
+      "output": "    ten.odds fifteen.odds  twenty.odds \n       1.135        1.184        1.373 "
+    },
+    "checks": {
+      "code": "check <- function(f) {\n  s <- summary(f)\n  tab <- rbind(s$fixed[, 5:7], s$spec_pars[, 5:7])\n  nuts <- nuts_params(f)\n  c(diverged = sum(nuts$Value[nuts$Parameter == \"divergent__\"]),\n    rhat = max(tab[, 1]), ess = min(tab[, 2:3]))\n}\nchecks <- t(sapply(list(inside = fit, drop = drop_rows,\n                        average = use_average), check))\nround(checks, 3)",
+      "output": "        diverged  rhat      ess\ninside         0 1.001  893.851\ndrop           0 1.005 2469.609\naverage        0 1.003 2499.458"
+    },
+    "cohort": {
+      "code": "cohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ndead <- as.numeric(cohort$died == 1 & cohort$months <= 108)\nc(people = nrow(cohort), died_in_9_years = sum(dead))",
+      "output": "         people died_in_9_years \n           9218            1221 "
+    },
+    "compare": {
+      "code": "w <- as.matrix(fit)\nguess <- to_mg(w[, grep(\"^Ymi_chol\", colnames(w))])\nhigh <- function(x) x >= 239.5     # 240 or more, as recorded\nseen <- h$chol[!is.na(h$chol)]\n# share with high cholesterol among all, one for each draw\nshare <- (sum(high(seen)) + rowSums(high(guess))) / nrow(h)\nmiddle <- function(v) {\n  unname(quantile(v, c(0.5, 0.025, 0.975)))\n}\n# odds of disease: 275 mg/dL against 225\nodds <- function(f) {\n  slope <- as.matrix(f)[, \"bsp_disease_michol\"]\n  middle(exp(slope * (to_step(275) - to_step(225))))\n}\nways <- rbind(drop = odds(drop_rows), average = odds(use_average),\n              inside = odds(fit))\nhighs <- c(drop = mean(high(seen)),\n           average = (sum(high(seen)) + sum(is.na(h$chol)) *\n                        high(filled)) / nrow(h))\nround(ways, 2)\nround(c(highs, inside = middle(share)), 3)",
+      "output": "        [,1] [,2] [,3]\ndrop    1.29 1.06 1.57\naverage 1.30 1.08 1.58\ninside  1.29 1.07 1.57\n   drop average inside1 inside2 inside3 \n  0.489   0.656   0.506   0.451   0.554 "
+    },
+    "curves": {
+      "code": "d <- as.matrix(floor_fit)\nk <- d[, \"shape\"]\nB <- d[, c(\"b_Intercept\", \"b_p\", \"b_age\", \"b_male\")]\n# Weibull scale, one row a draw and one column a person\nscale_of <- function(X) exp(B %*% t(X)) / gamma(1 + 1 / k)\n# a man of 70 with a pressure of 150\none <- scale_of(rbind(c(1, 2, 1, 1)))\nat4 <- median(exp(-(4 / one)^k))\nat8 <- median(exp(-(8 / one)^k))\nround(1000 * c(at4, at8))",
+      "output": "[1] 891 779"
+    },
+    "early": {
+      "code": "set.seed(1)\nfew <- cohort[sample(nrow(cohort), 2000), ]\nfew$years <- few$months / 12\nearly <- data.frame(\n  years = pmin(few$years, 4),                 # time watched\n  alive = as.numeric(!(few$died == 1 & few$years <= 4)),\n  p = (few$sbp - 130) / 10,\n  age = (few$age - 60) / 10,\n  male = as.numeric(few$sex == \"male\"))\ntable(alive = early$alive)",
+      "output": "alive\n   0    1 \n  93 1907 "
+    },
+    "fig-ahead": {
+      "alt": "Share dead against years since the examination. A stepped line of what happened and a shaded band from the model rise together up to 4 years. After the dashed line at 4 years the observed line runs near the upper edge of the band, which widens.",
+      "caption": "The model saw only what is left of the dashed line. The band is its 95% credible interval for the share dead and the line is what happened.",
+      "code": "years <- seq(0, 8, 0.25)\nahead <- t(sapply(years, function(t) {\n  middle(rowMeans(1 - exp(-(t / scales)^k)))\n}))\nahead <- data.frame(years = years, mid = ahead[, 1],\n                    low = ahead[, 2], high = ahead[, 3])\nahead$real <- sapply(years, function(t) {\n  mean(few$died == 1 & few$months <= 12 * t)\n})\nggplot(ahead, aes(years)) +\n  geom_ribbon(aes(ymin = 100 * low, ymax = 100 * high),\n              fill = \"#0f7981\", alpha = 0.3) +\n  geom_step(aes(y = 100 * real), linewidth = 0.9) +\n  geom_vline(xintercept = 4, linetype = \"dashed\") +\n  annotate(\"text\", x = 3.8, y = 11, label = \"study closes\",\n           hjust = 1) +\n  scale_y_continuous(breaks = c(0, 5, 10)) +\n  labs(x = \"Years since the examination\",\n       y = \"Dead, in 100\")",
+      "figure": "figures/fig-ahead-1.svg",
+      "output": ""
+    },
+    "fig-one": {
+      "alt": "Two histograms of cholesterol, one above the other. Both are broad humps from about 100 to 400 mg/dL or beyond, with the bars from 240 up shaded darker. A single vertical line at 247 cuts through each.",
+      "caption": "One blank, seen two ways. The darker parts are 240 or more, and the line is the average that would be filled in.",
+      "code": "library(ggplot2)\npanels <- c(\"Look-alikes\", \"Model, same patient\")\ntwo <- rbind(data.frame(chol = like, panel = panels[1]),\n             data.frame(chol = c(his), panel = panels[2]))\ntwo$panel <- factor(two$panel, panels)\ntwo$high <- two$chol >= 240\nggplot(two, aes(chol, fill = high)) +\n  geom_histogram(binwidth = 20, boundary = 240) +\n  geom_vline(xintercept = filled, linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_fill_manual(values = c(\"#9aa0a6\", \"#8a4b00\"),\n                    guide = \"none\") +\n  coord_cartesian(xlim = c(60, 480)) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL) +\n  theme(axis.text.y = element_blank())",
+      "figure": "figures/fig-one-1.svg",
+      "output": ""
+    },
+    "fig-slope": {
+      "alt": "Three horizontal intervals for how much the odds of death rise per 10 mm Hg. As recorded, about 1.16. With added noise taken at face value, clearly lower, about 1.11. With the noise modelled, back up to about 1.18, with a wider interval that covers the recorded value.",
+      "caption": "Noise that is believed flattens the slope. When the noise is modelled the slope comes back, with more doubt.",
+      "code": "rows <- c(\"As recorded\", \"Noise added,\\nbelieved\",\n          \"Noise added,\\nmodelled\")\nthree <- data.frame(rbind(recorded, believed, modelled))\nnames(three) <- c(\"mid\", \"low\", \"high\")\nthree$what <- factor(rows, rev(rows))\nggplot(three, aes(mid, what)) +\n  geom_vline(xintercept = recorded[1], linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = what),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.2) +\n  labs(x = \"Odds of death per 10 mm Hg, times\", y = NULL)",
+      "figure": "figures/fig-slope-1.svg",
+      "output": ""
+    },
+    "fig-swiss": {
+      "alt": "A histogram of the model's draws for the Swiss difference, a bell centred on zero and spread from about minus 25 to plus 25 per cent, lying exactly under the smooth curve of the prior.",
+      "caption": "Swiss against Budapest, as we told the model (line) and as it believes after the data (bars).",
+      "code": "ggplot(data.frame(shift = shift), aes(shift)) +\n  geom_histogram(aes(y = after_stat(density)), binwidth = 1.6,\n                 fill = \"#9aa0a6\") +\n  stat_function(fun = dnorm, args = list(0, 8), linewidth = 0.9) +\n  labs(x = \"Swiss against Budapest (%)\", y = NULL) +\n  theme(axis.text.y = element_blank())",
+      "figure": "figures/fig-swiss-1.svg",
+      "output": ""
+    },
+    "fig-trust": {
+      "alt": "Three rows. Hidden by lot: cross and dot both lie near the line of the truth, 59 in 100. Old hidden more often: the cross falls a little to the left, the dot sits on the line. High values hidden more often: cross and dot both lie far to the left, near 40 in 100, with a narrow interval.",
+      "caption": "Simulated patients, share with high cholesterol. The line is the truth, the cross the values seen and the dot the model with its 95% interval.",
+      "code": "why <- c(\"Hidden by lot\", \"Old hidden\\nmore often\",\n         \"High values\\nhidden more\")\ntr <- data.frame(why = factor(why, rev(why)), 100 * res)\nnames(tr)[2:5] <- c(\"seen\", \"mid\", \"low\", \"high\")\nggplot(tr, aes(mid, why)) +\n  geom_vline(xintercept = 100 * truth, linewidth = 0.8) +\n  geom_segment(aes(x = low, xend = high, yend = why),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.2, colour = \"#0f7981\") +\n  geom_point(aes(x = seen), shape = 4, size = 3.5, stroke = 1.2,\n             colour = \"#8a4b00\") +\n  labs(x = \"High cholesterol, in 100\", y = NULL)",
+      "figure": "figures/fig-trust-1.svg",
+      "output": ""
+    },
+    "fits-seen": {
+      "code": "cols <- c(\"Intercept\", \"age\", \"male\", \"nopain\", \"longbeach\",\n          \"swiss\")\nX <- cbind(1, as.matrix(blanks[!is.na(blanks$chol), cols[-1]]))\nmu <- w[, paste0(\"b_chol_\", cols)] %*% t(X)\nexpected_high <- rowMeans(pnorm(to_step(239.5), mu,\n                                w[, \"sigma_chol\"],\n                                lower.tail = FALSE))\nround(c(model = middle(expected_high), real = mean(high(seen))), 3)",
+      "output": "model1 model2 model3   real \n 0.502  0.463  0.539  0.489 "
+    },
+    "hide": {
+      "code": "hidden <- lapply(chance, function(p) {\n  d <- town\n  d$chol[u < p] <- NA\n  f <- update(fit, newdata = d, recompile = FALSE, chains = 4,\n              iter = 1000, cores = 1, seed = 7,\n              refresh = 0, silent = 2)\n  draws <- as.matrix(f)\n  g <- to_mg(draws[, grep(\"^Ymi_chol\", colnames(draws))])\n  left <- to_mg(d$chol[!is.na(d$chol)])\n  list(seen = mean(high(left)),\n       model = middle((sum(high(left)) + rowSums(high(g))) / n),\n       odds = odds(f),\n       check = check(f))\n})\nres <- t(sapply(hidden, function(x) c(seen = x$seen, x$model)))\nround(res, 3)",
+      "output": "       seen                  \nlot   0.574 0.575 0.552 0.602\nage   0.537 0.592 0.562 0.620\nvalue 0.401 0.410 0.382 0.437"
+    },
+    "hide-slopes": {
+      "code": "round(t(sapply(hidden, function(x) x$odds)), 2)\nhide_checks <- t(sapply(hidden, function(x) x$check))\nround(hide_checks, 3)",
+      "output": "      [,1] [,2] [,3]\nlot   1.71 1.42 2.10\nage   1.79 1.46 2.22\nvalue 1.64 1.29 2.12\n      diverged  rhat      ess\nlot          0 1.006 1171.300\nage          0 1.003 1003.544\nvalue        0 1.005 1030.979"
+    },
+    "hospitals": {
+      "code": "h <- read.csv(\"../../data/hospitals.csv\")\nh$chol[h$chol == 0] <- NA      # a zero means: not measured\nh$disease <- as.numeric(h$num > 0)\ncounts <- data.frame(\n  patients = c(table(h$hospital)),\n  blank = c(tapply(is.na(h$chol), h$hospital, sum)),\n  ill = c(tapply(h$disease, h$hospital, mean)))\ncounts",
+      "output": "            patients blank       ill\nbudapest         294    23 0.3605442\nlongbeach        200    56 0.7450000\nswitzerland      123   123 0.9349593"
+    },
+    "invented": {
+      "code": "set.seed(11)\ntrue_p <- rnorm(9218, 127, 19)\ndied <- rbinom(9218, 1, plogis(-2 + log(1.16) * (true_p - 130) / 10))\nnoisy_p <- true_p + rnorm(9218, 0, 15)\nslope_of <- function(y, p) {\n  coef(glm(y ~ I(p / 10), family = binomial))[[2]]\n}\ntest <- sapply(four(noisy_p, died, error = 15),\n               function(ch) ch[, 2])\nknown <- c(perfect = exp(slope_of(died, true_p)),\n           believed = exp(slope_of(died, noisy_p)),\n           middle(exp(test)))\nround(known, 3)\n# 100 more such data sets, with the shortcut in place of sampling\nmany <- sapply(1:100, function(i) {\n  p <- rnorm(9218, 127, 19)\n  y <- rbinom(9218, 1, plogis(-2 + log(1.16) * (p - 130) / 10))\n  w <- p + rnorm(9218, 0, 15)\n  b <- slope_of(y, w)\n  exp(c(believed = b, mended = b / (1 - 15^2 / var(w))))\n})\nround(rowMeans(many), 3)\ness <- c(real = rstan::ess_bulk(slopes), known = rstan::ess_bulk(test))\nrhat <- c(real = rstan::Rhat(slopes), known = rstan::Rhat(test))\nround(rbind(ess, rhat), 3)",
+      "output": " perfect believed                            \n   1.151    1.074    1.125    1.079    1.174 \nbelieved   mended \n   1.096    1.160 \n        real   known\ness  542.289 568.708\nrhat   1.003   1.003"
+    },
+    "lookalikes": {
+      "code": "swiss_man <- which(h$hospital == \"switzerland\" & h$sex == 1 &\n                     h$age == 56 & h$cp == 4)[1]\nlike <- h$chol[!is.na(h$chol) & h$sex == 1 & h$cp == 4 &\n                 h$age >= 50 & h$age <= 59]\nc(look_alikes = length(like), high = sum(like >= 240))\nquantile(like, c(0.025, 0.5, 0.975))",
+      "output": "look_alikes        high \n         78          36 \n   2.5%     50%   97.5% \n126.825 230.500 408.050 "
+    },
+    "one-blank": {
+      "code": "his <- guess[, which(which(is.na(h$chol)) == swiss_man)]\nround(middle(his))\nmean(high(his))\n# the look-alikes of each hospital\nwhere <- h$hospital[!is.na(h$chol) & h$sex == 1 & h$cp == 4 &\n                      h$age >= 50 & h$age <= 59]\nlocal <- tapply(like >= 240, where, mean)\nlocal",
+      "output": "[1] 257 151 426\n[1] 0.6021667\n budapest longbeach \n0.5609756 0.3513514 "
+    },
+    "other-ways": {
+      "code": "# the same compiled program on the other two tables\ndrop_rows <- update(\n  fit, newdata = blanks[!is.na(blanks$chol), ], recompile = FALSE,\n  chains = 4, iter = 2000, cores = 1, seed = 2,\n  refresh = 0, silent = 2)\naveraged <- blanks\naveraged$chol[is.na(averaged$chol)] <- to_step(filled)\nuse_average <- update(\n  fit, newdata = averaged, recompile = FALSE,\n  chains = 4, iter = 2000, cores = 1, seed = 3,\n  refresh = 0, silent = 2)",
+      "output": ""
+    },
+    "quick": {
+      "code": "filled <- mean(h$chol, na.rm = TRUE)   # the average of the rest\nill <- tapply(h$disease, is.na(h$chol), mean)\nc(average = filled, ill_measured = ill[[\"FALSE\"]],\n  ill_blank = ill[[\"TRUE\"]])",
+      "output": "     average ill_measured    ill_blank \n 246.9349398    0.4987952    0.8069307 "
+    },
+    "run-sampler": {
+      "code": "chains <- four(reading, dead, error = 15)\nslopes <- sapply(chains, function(ch) ch[, 2])\nmodelled <- middle(exp(slopes))\nround(modelled, 3)",
+      "output": "[1] 1.187 1.143 1.232"
+    },
+    "sampler": {
+      "code": "sampler <- function(reading, dead, error, draws = 2500) {\n  n <- length(reading)\n  p <- reading                    # true pressures: a first guess\n  centre <- mean(reading)\n  spread <- sqrt(var(reading) - error^2)\n  start <- glm(dead ~ I((reading - 130) / 10), family = binomial)\n  line <- unname(coef(start))\n  step <- t(chol(vcov(start))) * 1.7\n  loglik <- function(line, p) {   # for each person\n    eta <- line[1] + line[2] * (p - 130) / 10\n    dead * eta - log1p(exp(eta))\n  }\n  now <- loglik(line, p)\n  out <- matrix(NA, draws, 2)\n  for (i in seq_len(draws)) {\n    # 1. each true pressure, from its reading and the outcome\n    part <- spread^2 / (spread^2 + error^2)\n    new <- rnorm(n, centre + part * (reading - centre),\n                 sqrt(part) * error)\n    then <- loglik(line, new)\n    keep <- log(runif(n)) < then - now\n    p[keep] <- new[keep]\n    now[keep] <- then[keep]\n    # 2. the crowd of pressures, from the true ones\n    centre <- rnorm(1, mean(p), spread / sqrt(n))\n    spread <- sqrt(sum((p - centre)^2) / rchisq(1, n))\n    # 3. the line for death, from the true pressures\n    new <- line + as.vector(step %*% rnorm(2))\n    then <- loglik(new, p)\n    if (log(runif(1)) < sum(then) - sum(now)) {\n      line <- new\n      now <- then\n    }\n    out[i, ] <- line\n  }\n  out[-(1:500), ]                 # drop the warm-up\n}\nfour <- function(...) {           # four chains\n  lapply(1:4, function(k) {\n    set.seed(k)\n    sampler(...)\n  })\n}",
+      "output": ""
+    },
+    "stancode": {
+      "code": "program <- strsplit(stancode(fit), \"\\n\")[[1]]\nblock <- grep(\"^parameters \\\\{\", program)\ncat(program[block + 0:7], sep = \"\\n\")",
+      "output": "parameters {\n  vector[Kc_disease] b_disease;  // regression coefficients\n  real Intercept_disease;  // temporary intercept for centered predictors\n  vector[Ksp_disease] bsp_disease;  // special effects coefficients\n  vector[Nmi_chol] Ymi_chol;  // estimated missings\n  vector[K_chol] b_chol;  // regression coefficients\n  real<lower=0> sigma_chol;  // dispersion parameter\n}"
+    },
+    "swiss": {
+      "code": "shift <- 20 * w[, \"b_chol_swiss\"]  # per cent, nearly\nround(c(mean = mean(shift), sd = sd(shift)), 1)\nswiss_guess <- guess[, h$hospital[is.na(h$chol)] == \"switzerland\"]\nmoved <- sapply(c(lower = -30, as_told = 0, higher = 30),\n                function(by) median(rowMeans(high(swiss_guess + by))))\nround(moved, 2)",
+      "output": "mean   sd \n 0.7  7.8 \n  lower as_told  higher \n   0.40    0.59    0.77 "
+    },
+    "town": {
+      "code": "set.seed(5)\nn <- 600\nage <- rnorm(n)\nmale <- rbinom(n, 1, 0.75)\nnopain <- rbinom(n, 1, 0.5)\ncholest <- 0.4 * age + 1.2 * rnorm(n)  # in the model's steps\np_ill <- plogis(-1 + 0.4 * cholest + 0.5 * age + male +\n                  1.5 * nopain)\ntown <- data.frame(disease = rbinom(n, 1, p_ill), chol = cholest,\n                   age, male, nopain, longbeach = 0, swiss = 0)\nchance <- list(lot = rep(1 / 3, n),\n               age = plogis(-1 + 2 * age),\n               value = plogis(-1.2 + 2 * cholest / 1.2))\nu <- runif(n)\ntruth <- mean(high(to_mg(cholest)))\ntruth",
+      "output": "[1] 0.5933333"
+    },
+    "two-lines": {
+      "code": "suppressPackageStartupMessages(library(brms))\n# cholesterol on a ratio scale: it leans to the right\nto_step <- function(mg) log(mg / 250) / 0.2\nto_mg <- function(step) 250 * exp(0.2 * step)\nblanks <- data.frame(\n  disease = h$disease,\n  chol = to_step(h$chol),       # NA where blank\n  age = (h$age - 55) / 10,      # decades from 55\n  male = h$sex,\n  nopain = as.numeric(h$cp == 4),\n  longbeach = as.numeric(h$hospital == \"longbeach\"),\n  swiss = as.numeric(h$hospital == \"switzerland\"))\ntwo_lines <-\n  bf(disease ~ mi(chol) + age + male + nopain + longbeach +\n       swiss, family = bernoulli()) +\n  bf(chol | mi() ~ 0 + Intercept + age + male + nopain +\n       longbeach + swiss, family = gaussian()) +\n  set_rescor(FALSE)\npriors <- c(\n  prior(normal(0, 1.5), class = Intercept, resp = disease),\n  prior(normal(0, 1.5), class = b, resp = disease),\n  prior(normal(0, 0.4), class = b, resp = chol),\n  prior(normal(0, 1), class = b, coef = Intercept, resp = chol),\n  prior(exponential(1), class = sigma, resp = chol))\nfit <- brm(two_lines, data = blanks, prior = priors,\n           chains = 4, iter = 3000, cores = 1, seed = 1,\n           refresh = 0, silent = 2)\nfixef(fit)",
+      "output": "                     Estimate  Est.Error        Q2.5       Q97.5\ndisease_Intercept -2.00746275 0.32270353 -2.63579753 -1.40308763\ndisease_age        0.42691168 0.13527761  0.16765809  0.70078572\ndisease_male       1.08902345 0.31809038  0.47693115  1.72886340\ndisease_nopain     1.90890465 0.21484413  1.49197256  2.33103790\ndisease_longbeach  0.90738568 0.26669165  0.39502415  1.42987203\ndisease_swiss      2.48042718 0.39940933  1.72194098  3.29375938\nchol_Intercept    -0.14106366 0.14516236 -0.42841948  0.13454810\nchol_age           0.10258458 0.07194350 -0.03711034  0.24317093\nchol_male         -0.11133391 0.14891972 -0.40109940  0.17810857\nchol_nopain        0.31381892 0.12093856  0.07572689  0.54670978\nchol_longbeach    -0.31441192 0.14601206 -0.59915453 -0.02395123\nchol_swiss         0.03526869 0.39213001 -0.74075980  0.80625892\ndisease_michol     0.25296630 0.09970204  0.06504494  0.45214199"
+    },
+    "weibull": {
+      "code": "floor_fit <- brm(\n  years | cens(alive) ~ p + age + male, data = early,\n  family = weibull(),\n  prior = c(prior(normal(3.5, 1.5), class = Intercept),\n            prior(normal(0, 0.5), class = b),\n            prior(gamma(4, 3), class = shape)),\n  chains = 4, iter = 1000, cores = 1, seed = 4,\n  refresh = 0, silent = 2)\nfixef(floor_fit)",
+      "output": "             Estimate  Est.Error       Q2.5       Q97.5\nIntercept  4.45942300 0.33629353  3.8559676  5.15664483\np         -0.06286821 0.04541879 -0.1488514  0.03083746\nage       -0.65710450 0.10683156 -0.8727815 -0.46551497\nmale      -0.37289370 0.17859404 -0.7366612 -0.02929323"
+    },
+    "weibull-checks": {
+      "code": "s <- summary(floor_fit)\nround(rbind(s$fixed, s$spec_pars)[, c(1, 3:6)], 3)\nfloor_check <- check(floor_fit)\nround(floor_check, 3)",
+      "output": "          Estimate l-95% CI u-95% CI  Rhat Bulk_ESS\nIntercept    4.459    3.856    5.157 1.004  925.149\np           -0.063   -0.149    0.031 1.002 1333.049\nage         -0.657   -0.873   -0.466 1.003 1070.440\nmale        -0.373   -0.737   -0.029 1.002 1682.042\nshape        1.114    0.930    1.323 1.003  947.646\ndiverged     rhat      ess \n   0.000    1.004  925.149 "
+    },
+    "wobble": {
+      "code": "set.seed(1)   # the noise is ours, typically 15 mm Hg\nreading <- cohort$sbp + rnorm(nrow(cohort), 0, 15)\nline <- function(p) {\n  g <- glm(dead ~ I(p / 10), family = binomial)\n  setNames(exp(c(coef(g)[2], confint.default(g)[2, ])),\n           c(\"odds\", \"low\", \"high\"))\n}\nrecorded <- line(cohort$sbp)\nbelieved <- line(reading)\nround(rbind(recorded, believed), 3)",
+      "output": "          odds   low  high\nrecorded 1.163 1.130 1.198\nbelieved 1.112 1.085 1.138"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/bayesian-statistics/unknowns/figures/fig-ahead-1.svg": "af9b69ba1e1f7e110527b966b4cbd223a4bfefaafa034750bfafd1ce6802af87",
+    "content/lectures/bayesian-statistics/unknowns/figures/fig-one-1.svg": "f09aeb6773ae38bcd5064665435ec0bab334a193c08bbe8d03588b39485d52f1",
+    "content/lectures/bayesian-statistics/unknowns/figures/fig-slope-1.svg": "ee4b9e6e4eb202ce9a806d334b9cf6eb190b90538c6f046716c1f5f8b5703de2",
+    "content/lectures/bayesian-statistics/unknowns/figures/fig-swiss-1.svg": "a283bf388c67e0c0c24542798a192d7dfdb1098e5bc7129171991f7bdb35a15c",
+    "content/lectures/bayesian-statistics/unknowns/figures/fig-trust-1.svg": "d13eabe15e58e698badff3c73b14ad321298a73772b84693da87cc08e51bc1b2",
+    "content/lectures/bayesian-statistics/unknowns/index.md": "02dbb5fe7ceaf1319231d42cbafe98351dadb197d66991699b7c8aed49b9e326",
+    "content/lectures/bayesian-statistics/unknowns/index.qmd": "03f22749b5cb42d97bfe71501f8e6bd3341c1408ad8794a7618a3c2b0dc4693d",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

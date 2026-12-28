@@ -44,14 +44,14 @@
     },
     "fig-curse": {
       "alt": "A bell-shaped histogram of 2,000 weights for age, centred on the dashed line that marks the true value. Only the right half is dark, the studies in which age reached p below 0.05, so the average of the dark part lies well above the truth.",
-      "caption": "SIMULATED weights for age. The studies that keep age (dark) are those that happened to see a large one.",
+      "caption": "Simulated weights for age. The studies that keep age (dark) are those that happened to see a large one.",
       "code": "curse <- data.frame(weight = draws[\"weight\", ],\n  age = ifelse(win, \"kept\", \"dropped\"))\nggplot(curse, aes(weight, fill = age)) +\n  geom_histogram(binwidth = 0.005) +\n  geom_vline(xintercept = real, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"grey75\", \"#0f7981\")) +\n  labs(x = \"Estimated weight for one year of age\",\n       y = \"Studies\", fill = \"Age is\") +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-curse-1.svg",
       "output": ""
     },
     "fig-noise": {
       "alt": "Two histograms of the AUC, one above the other. On the patients used to choose, the values lie mostly above 0.5, around 0.69. On new patients they crowd tightly around 0.5, marked by a dashed line.",
-      "caption": "SIMULATED: 200 studies of pure noise. The chosen formula seems to work on the patients that chose it, and is a coin toss on new ones.",
+      "caption": "Simulated. 200 studies of pure noise. The chosen formula seems to work on the patients that chose it, and is a coin toss on new ones.",
       "code": "library(ggplot2)\nwhom <- c(\"On the patients used to choose\", \"On new patients\")\nscores <- data.frame(\n  auc = c(studies[\"here\", ], studies[\"new\", ]),\n  on = factor(rep(whom, each = 200), levels = whom))\nggplot(scores, aes(auc)) +\n  geom_histogram(binwidth = 0.02, boundary = 0.5) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  facet_wrap(~on, ncol = 1) +\n  labs(x = \"AUC (0.5 is a coin toss)\", y = \"Studies\")",
       "figure": "figures/fig-noise-1.svg",
       "output": ""
@@ -187,8 +187,8 @@
     "content/lectures/statistics/selection/figures/fig-curse-1.svg": "8d0a010602238d541152273d4fa8f8059c8fb2a485956f28feea6c263486b665",
     "content/lectures/statistics/selection/figures/fig-noise-1.svg": "7dbafc5907e1c9fb6f13d116574560ec26b57e8b8fb0e6e583b16c267f5f2e96",
     "content/lectures/statistics/selection/figures/fig-stability-1.svg": "bb908c5886676715092cd3e80d8c127ef18b1838e9706a27b053f3f5baf82e69",
-    "content/lectures/statistics/selection/index.md": "fa1f824f1caa7c66d9e980a4c6bcd6967770a6bd2d2000885f9733cd5e0f3e74",
-    "content/lectures/statistics/selection/index.qmd": "10271d66039aaf4cd27051e998a97d68445f1c9fcf19a7cac5444e97ab247d4e",
+    "content/lectures/statistics/selection/index.md": "53afc9727932a9aa8d1a8967735dda4c48d6dae56a4df6e56f723bb2982edd64",
+    "content/lectures/statistics/selection/index.qmd": "c7f399c61483f650deb4f0ad119025caf674d325fbc3f7ec0dd926ea2016e03c",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

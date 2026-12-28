@@ -17,17 +17,18 @@ params:
 ---
 
 
-"48,000 downloads!" The director is holding a leaflet from
-the maker of an app that reminds people to take their tablets. It is one of the
-forty programs in our invented province, and the director would like to pay for
-it everywhere. The list and its numbers are invented too.[^1]
+The maker comes on Monday, and the director is already holding the leaflet.
+"48,000 downloads!" it says, for an app that reminds people
+to take their tablets. The director would like to order it for the whole
+province.
 
-The engineer reads one column further along: 1,900 people used
-it last month. The doctor has a different question. Is anybody taking more of
-their tablets? Nothing on the list can say.
-
-[Last time](/lectures/digital-health/divide/) we asked who is left outside the
-digital door. Now we ask what those inside get. Does the app work?
+You look after the numbers at a heart clinic in the capital of an invented
+province of ten districts with 120 places of care. The app is one of 40 programs
+on [the list in the envelope](/lectures/digital-health/landscape/), and the list
+and its numbers are invented too.[^1] The engineer reads one column further
+along, where it says that 1,900 people used the app last month.
+The doctor wants to know whether anybody is taking more of their tablets. Nothing
+on the list can say.
 
 {{% lectures/code %}}
 
@@ -48,8 +49,9 @@ colSums(downloadable[c("downloads", "active")])
 
 ## Four things with one name
 
-A gym can count cards sold, visitors last month, what they did there, and whether
-anybody got fitter. Only the last is why people join. An app has the same four.
+A gym can count the cards it has sold, last month's visitors, what they did there
+and whether anybody got fitter. People join for the last of these. An app has the
+same four counts.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -68,8 +70,7 @@ Four counts that one word, success, can hide. Invented figures.
 
 Downloads pile up from the first day and nothing takes one away, so
 1,900 out of 48,000 is not the share who
-stayed for a month. It does show that the large number is a poor guide to the
-small one.
+stayed for a month.
 
 <figure id="fig-apps">
 <img src="figures/fig-apps-1.svg" alt="Horizontal bars, one for each downloadable app, showing people who used it last month for every 100 downloads. Looking at laboratory results and booking a visit lead with about 30. Most apps are below 10, the tablet reminder about 4, and video visits under 1." loading="lazy">
@@ -81,19 +82,13 @@ The twelve apps in <a href="#fig-apps" class="quarto-xref">Figure 1</a> add up 
 61,990 users. The text-message reminder for
 vaccination has 0 downloads and 5,200
 users, because there is nothing to download. The right amount of use depends on
-the job: a booking app may be opened twice a year and do well.
+the job, and a booking app may be opened twice a year and do well.
 
-Real apps look no better. A study took 93 popular apps for anxiety, depression
+Real apps fare no better. A study took 93 popular apps for anxiety, depression
 and wellbeing and measured their use independently of the makers. In the middle
 app of the 59 with figures on staying, about 3 of every 100 people who installed
 and opened it still opened it on the thirtieth day.[^2]
 
-{{% lectures/takeaway %}}
-
-Downloads count who came to the door. They say nothing about who stayed, or who
-got better.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -121,23 +116,24 @@ ggplot(d, aes(per100, label)) +
 
 ## People leave
 
-In 2005 Gunther Eysenbach gave this a name, the **law of attrition**: in trials
-of health programs on computers, many people drop out or stop using the
-program.[^3] Attrition means wearing away. People may stop using the
-thing, or stop answering the researchers. In one of his examples, a website
-against depression was completed by about 1 in 200 casual visitors, and by more
-than 1 in 5 people in a trial. Trials chase their people.
+In trials of health programs on computers, many people drop out or stop using
+the program. In 2005 Gunther Eysenbach named this the **law of
+attrition**.[^3] Attrition means wearing away, and it covers both people
+who stop using the thing and people who stop answering the researchers. In one of
+his examples, a website against depression was completed by about 1 in 200 casual
+visitors and by more than 1 in 5 people in a trial. Trial staff follow people up,
+which ordinary life does not.
 
-Now a trial we can open, with real patients. **Beating the Blues** is a program
-that teaches cognitive behavioural therapy, a talking therapy that works on
-thoughts and habits. It is no telephone app: patients of family doctors sat down
-to it at a computer. A lottery decided who got the program and who got usual
+One trial has real patients whose scores we can open. **Beating the Blues** is a
+program that teaches cognitive behavioural therapy, a talking therapy that works
+on thoughts and habits. Patients of family doctors sat down to it at a computer,
+so it is no telephone app. A lottery decided who got the program and who got usual
 care, with or without medicine in both. The published report describes 167
 adults.[^4] Our file holds 100 of them.[^5]
 
-Mood was scored on the Beck Depression Inventory, a questionnaire from 0 to 63,
-higher being worse: at the start, at two months, when the program was over, and
-at three, five and eight months.
+Mood was scored on the Beck Depression Inventory, a questionnaire from 0 to 63
+on which higher is worse. Scores were taken at the start, at two months when the
+program was over, and at three, five and eight months.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -164,7 +160,7 @@ patients in our file have no score at eight months.
 
 The groups thinned at much the same rate: 25 of
 52 are missing with the program and 23 of
-48 with usual care. That sounds reassuring. The
+48 with usual care. The
 file does not say how much anybody used the program. A blank score is a
 questionnaire not filled in, and no proof that somebody gave up.
 
@@ -324,8 +320,8 @@ antidepressant use and duration of the episode added, the difference was
 (−0.6 to 6.6)."
 
 Two other chapters use these patients over all the months at once, with a
-[mixed model](/lectures/stats-in-psych/mixed/), and find the same thing: the
-verdict hangs on [what is allowed for](/lectures/stats-in-psych/replication/).
+[mixed model](/lectures/psychological-statistics/mixed/), and find the same thing: the
+verdict hangs on [what is allowed for](/lectures/psychological-statistics/replication/).
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -352,10 +348,11 @@ round(ways, 1)
 
 {{% /lectures/code %}}
 
-## Who stayed is not who started
+## Who was still answering
 
-The groups lost much the same number of people. Did they lose the same kind? We
-cannot see their scores at eight months. We can see how they were doing at two.
+The groups lost much the same number of people, but they may have lost different
+kinds. We cannot see the missing patients' scores at eight months. We can see how
+they were doing at two.
 
 <figure id="fig-who">
 <img src="figures/fig-who-1.svg" alt="Two panels of mean depression score over months. With the program, those who stayed fall steeply from about 22 to 11 at month two and 9 at month eight, while those who left fall only from 23 to 19. With usual care the two lines from start to month two lie close together, and those who stayed drift down to about 14." loading="lazy">
@@ -375,8 +372,8 @@ from a program and stops turning up.
 
 At eight months a leaflet could say: program 8.9,
 usual care 13.6,
-and the benefit lasts. Part of that gap was there at the start. How much could
-the missing change the rest?
+and the benefit lasts. Part of that gap was there at the start, and the patients
+who went missing could change the rest.
 
 {{% lectures/walkthrough id="2" %}}
 What if those who left had done worse?
@@ -440,11 +437,6 @@ Some people stop because they feel well, and then the true lead could be larger.
 The trial cannot choose between these stories, so at eight months it says far
 less than the two averages suggest.
 
-{{% lectures/takeaway %}}
-
-Before you believe an average, ask who is missing from it.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Other suppositions, and two tempting repairs
 <!--slot-->
@@ -548,10 +540,10 @@ Other suppositions, and two tempting repairs
 ## Four questions, in order
 
 A guide of 2016 from the World Health Organization (WHO) separates two
-jobs.[^6] **Monitoring** asks whether the thing works as intended, from data
-gathered while it runs: were the reminders sent, did they arrive, who opened
-them? **Evaluation** asks what changed because of it, which needs something to
-compare with. Counting messages never shows that one more tablet was
+jobs.[^6] **Monitoring** uses data gathered while the thing runs to ask whether
+it works as intended, for instance whether the reminders were sent, arrived and
+were opened. **Evaluation** asks what changed because of it, which needs
+something to compare with. Counting messages never shows that one more tablet was
 swallowed.
 
 {{% lectures/table %}}
@@ -570,17 +562,18 @@ Each "no" makes the questions below it pointless. Our wording.
 {{% /lectures/table %}}
 
 For the third, comparing before and after has
-[traps of its own](/lectures/comm-epid/evaluation/), and a
-[lottery](/lectures/comm-epid/trial/) does better. Then ask
-[whether it would happen again](/lectures/stats-in-psych/replication/).
+[traps of its own](/lectures/community-epidemiology/evaluation/), and a
+[lottery](/lectures/community-epidemiology/trial/) does better. Then ask
+[whether it would happen again](/lectures/psychological-statistics/replication/).
 
-Apps add a problem. The tablet in a drug trial is the tablet in the shop. An app
-may have been rebuilt several times before its trial is published. So write down
+Apps add a problem. The tablet tested in a drug trial is the same tablet that the
+shop sells, but an app may have been rebuilt several times before its trial is
+published. So write down
 which version was tested, keep monitoring, and agree who says when something
 important changes.
 
-An app store is no regulator. A place on its shelf means that the store let the
-app in under its own rules. Software meant to diagnose or treat may count in law
+Being in an app store means only that the store let the app in under its own
+rules. Software meant to diagnose or treat may count in law
 as a [medical device](/lectures/digital-health/safety/).
 
 ## How much proof, for how much harm
@@ -610,7 +603,7 @@ certain apps and statutory health insurance pays. As the rules stood in 2020, an
 app had to be a medical device of lower risk. One that met the other demands but
 had no proof yet of helping could be listed for 12 months on trial, extendable once, while its maker ran a comparative
 study.[^8] The route leaves room for data from everyday use as
-evidence.[^9] It is a wager: the app now, the proof later.
+evidence.[^9] The insurers wager on the app and wait for the proof.
 
 {{% lectures/deeper %}}
 NICE and the German list, a little closer
@@ -634,7 +627,7 @@ plan for its evaluation drawn up by an independent body.
 
 ## Five questions for the seller
 
-The maker is coming on Monday. We hand the director a short form.
+Before Monday we hand the director a short form to put to the maker.
 
 1.  **What should change, and for whom?** A good answer names a health problem and
     a group of people. "Engagement" is not a health problem.
@@ -649,13 +642,18 @@ The maker is coming on Monday. We hand the director a short form.
 Then we ask ourselves what is the worst that happens if the app is wrong, and set
 the demand for proof by the answer.
 
-For our tablet reminder, 48,000 downloads answer none of the
-five. We do not know whether it works, which is different from knowing that it
-does not. The director could try it in a few clinics, with a comparison and a
-date to decide, both chosen beforehand.
+{{% lectures/takeaway %}}
 
-We can now tell good from popular, or say what it would take. Who decides what
-the province gets? Next: [Who Decides?](/lectures/digital-health/governance/)
+We do not know whether the tablet reminder works. It has
+48,000 downloads and 1,900 users last month,
+and nobody has counted whether anyone takes more tablets.
+
+{{% /lectures/takeaway %}}
+
+Not knowing is different from knowing that it fails. So there is no order for the
+whole province on Monday. What we can propose is a trial in a few clinics, with a
+comparison and a date to decide, both written down before the first reminder is
+sent.
 
 [^1]: The list of forty programs, with what each does and its numbers of
     downloads and users, was written by hand for this course. None of them

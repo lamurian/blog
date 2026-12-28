@@ -19,24 +19,29 @@ params:
 "Go on, then," says the doctor. "You have the folder, and the machine can measure
 and improve. Let it learn who is sick."
 
-Your hand is already on the keyboard. The folder holds 303 records of
-patients with a suspected heart problem.[^1] One record is in there twice,
-which leaves 302 different people. To **train** a machine is to
-let it adjust a rule until it fits patients whose answers we know. The rule that
-comes out is called a **model**.
+Your hand is already on the keyboard, and you take it off again.
 
-Training takes less than a second. But if the machine comes back and says "88%
-right", what will we have learnt? Perhaps something about hearts. Perhaps only
-something about these 302 sheets of paper. Which of the two
-depends on what we decide *now*, before it starts.
+The doctor's question is still
+[whether a machine could judge a new patient](/lectures/artificial-intelligence/introduction/),
+and at this heart clinic the numbers are yours to answer for. What we have to
+learn from are 303 records made at the Cleveland Clinic in the
+1980s.[^1] They cover 302 different people once a repeated
+record is dropped, and their backwards diagnosis has been repaired. To **train** a machine is to let it adjust a rule until it
+fits patients whose answers we know. The rule that comes out is called a
+**model**.
 
-## A wish is not a question
+Training takes less than a second. If the machine then comes back with "88%
+right", we may have learnt something about hearts, or only something about these
+302 sheets of paper. Which of the two depends on what we decide
+*now*, before it starts.
 
-"Who is sick" is a wish. A machine needs something it can be wrong about, and that
-takes four decisions.
+## Four decisions
 
-- **What** exactly do we predict? Here, the diagnosis in the folder, as recorded by
-  the clinic: heart disease, yes or no.
+"Who is sick" does not yet tell a machine what to do. It needs something it can be
+wrong about, and that takes four decisions.
+
+- **What** exactly do we predict? Here, the diagnosis as recorded in the folder, which is
+  heart disease, yes or no.
 - **For whom?** Patients sent to a clinic like this one, not everybody in the
   street.
 - **When?** As soon as the exercise test ends, and before anything else is done.
@@ -57,7 +62,7 @@ choose.
 So we keep seven measurements that are ready in time: age, sex, resting blood
 pressure, cholesterol, the highest heart rate in the test, chest pain during
 exercise, and a change the exercise leaves on the heart tracing (ECG). A model
-that peeks at anything from later has a **leak**. It is the most common way to be
+that peeks at anything from later has a **leak**, the most common way to be
 brilliant on paper.
 
 {{% lectures/deeper %}}
@@ -100,7 +105,8 @@ trying and choosing happens there.
 
 The drawer is opened once, at the very end, when nothing can be changed any more.
 Open it earlier, change something, open it again, and the test patients have
-helped to build the model. Then they are no longer strangers to it.
+helped to
+build the model.
 
 {{% lectures/deeper %}}
 How big a drawer, and who goes in
@@ -122,8 +128,7 @@ the drawer on the first day.
 {{% /lectures/deeper %}}
 
 Before we leave the drawer alone, we ask what a model gets without learning
-anything. The laziest one of all says "no disease" to everybody, without looking
-at them.
+anything. The laziest one of all says "no disease" to everybody.
 
 {{% lectures/keynumber %}}
 48%
@@ -134,10 +139,6 @@ wrong is the score to beat. The lazy model is right for
 none of the sick.
 
 {{% /lectures/keynumber %}}
-
-A model that is right 52% of the time has learnt
-nothing yet. A real one has to do better. But better on whom?
-
 {{% lectures/code %}}
 
 ``` r
@@ -162,17 +163,17 @@ mean(train$disease == "no")
 ## A machine that learns noise
 
 A student who learns last year's answers by heart gets full marks on last year's
-paper, and is lost on a new one. Can a machine do that?
+paper, and is lost on a new one. A machine can do the same, and we can watch it.
 
 We try it with **logistic regression**, a model that
 [gives each measurement a weight](/lectures/biostatistics/glm/), adds them up and
 turns the sum into a chance of disease. If the chance is above one half, it says yes.
 
-Then we hand it extra measurements that are **rubbish on purpose**: columns of
-random numbers, made up on the spot. An honest learner would ignore them. To see
+Then we hand it extra measurements that are **rubbish on purpose**, columns of
+random numbers made up on the spot. An honest learner would ignore them. To see
 whether this one does, we hide 62 of the training patients and let it learn from
-the other 150. The hidden ones are a **validation set**: a small drawer of our
-own, inside the training set. We do this 30 times with fresh rubbish, count the
+the other 150. The hidden ones are a
+**validation set**, a small drawer inside the training set. We do this 30 times with fresh rubbish, count the
 mistakes on both groups, and average.
 
 <figure id="fig-noise">
@@ -188,18 +189,12 @@ ones it gets worse, up to 39% wrong. It found, among
 all those random numbers, some that happen to separate these particular patients,
 and learnt them by heart.
 
-This is **overfitting**: learning the examples instead of what they have in
-common. The opposite, **underfitting**, is a model too simple to pick up what is
-there, like our lazy one, which does badly on everybody. The model we want lies in
-between, and only hidden patients can tell us where.
-
-{{% lectures/takeaway %}}
-
-A score on the patients a model learnt from measures its memory.
-
-{{% /lectures/takeaway %}}
-
-So nothing in this course will be judged on patients it learnt from.
+This is **overfitting**, learning the examples themselves and missing what they
+have in common. The opposite, **underfitting**, is a model too simple to pick up
+what is there, like our lazy one, which does badly on everybody. The model we want
+lies in between, and only hidden patients can tell us where. A score on the
+patients a model learnt from measures its memory, so nothing here will be judged
+on those.
 
 {{% lectures/deeper %}}
 The noise experiment in numbers
@@ -233,9 +228,6 @@ with. That is room enough to fit every one of them. The fitting software warns
 when this happens, and the experiment silences the warning.
 
 {{% /lectures/deeper %}}
-
-The hidden patients saved us. But how far can one hidden group be trusted?
-
 {{% lectures/code %}}
 
 ``` r
@@ -289,12 +281,11 @@ ggplot(curve, aes(extra, wrong, colour = on, linetype = on)) +
 
 {{% /lectures/code %}}
 
-## Hidden once is luck
+## One hidden group may be an easy one
 
-One validation set, then, and we are safe? Take the model without any noise, so
-that the **recipe** stays the same: the same kind of model, fed the same seven
-measurements. It learns from 150 patients and is judged on 62, ten times over with
-a different 62.
+It is tempting to stop at one validation set. Take the model without any noise, so that the **recipe** stays the same, the same kind of model fed the same seven
+measurements. It learns from 150 patients and is judged on 62, ten
+times over with a different 62.
 
 The same recipe on the same folder is wrong for anything from
 18% to 40% of the hidden patients, depending on
@@ -328,7 +319,7 @@ mistakes. Then hide the second, and so on, as <a href="#fig-folds" class="quarto
 <figcaption>Figure 2: One round to a row. The dark square is the hidden group, with its mistakes.</figcaption>
 </figure>
 
-This is **cross-validation**, and each group is a **fold**. Now we can count.
+This is **cross-validation**, and each group is a **fold**.
 
 {{% lectures/walkthrough id="1" %}}
 How often is the recipe wrong, if everybody is hidden once?
@@ -363,8 +354,7 @@ $$\text{share wrong} = \frac{1}{n} \sum_{k=1}^{10} m_k$$
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-Another deal would give other groups. So we deal ten times over, and compare that
-with the ten single hidden groups.
+We deal ten times over and compare that with the ten single hidden groups.
 
 <figure id="fig-luck">
 <img src="figures/fig-luck-1.svg" alt="Two rows of ten dots on one scale of share wrong. With one group of 62 hidden, the dots are scattered from 18% to 40%. With everybody hidden once, they sit close together between 23% and 25%." loading="lazy">
@@ -377,8 +367,9 @@ patient is judged exactly once. It costs ten trainings instead of one, which is
 usually cheap. Still, all ten deals used the same 212 people, so their
 agreement does not settle how the recipe will do on new ones.
 
-One catch: cross-validation judges a *recipe*, not one finished model.
-When the recipe is chosen, train it once more on everybody outside the drawer.
+What cross-validation judges is a *recipe*, and the ten models it builds on the
+way are thrown away. Once the recipe is chosen, we train it once more on
+everybody outside the drawer.
 
 {{% lectures/code %}}
 
@@ -450,13 +441,14 @@ ggplot(spread, aes(wrong, stack)) +
 
 ## The careful check that was fooled
 
-Cross-validation sounds safe. Here is how people break it without noticing.
+People can break cross-validation without noticing, with a step that sounds
+careful.
 
 Suppose a laboratory sends 1,000 measurements for each of 212
 patients. That is too many, so we first pick the ten that go best with the
-diagnosis, and then cross-validate a model on those ten. Sensible?
+diagnosis, and then cross-validate a model on those ten.
 
-Let us try it on **made-up data**: 1,000 columns of random numbers, and a
+Let us try it on **made-up data**, with 1,000 columns of random numbers and a
 "diagnosis" handed out by chance to half the patients. There is nothing to find,
 so an honest check must report about 50% wrong.
 
@@ -485,26 +477,28 @@ So pick the ten anew in every round, from the nine groups that are not hidden.
 <figcaption>Figure 4: Twenty sets of made-up data. Only picking inside lands near 50%.</figcaption>
 </figure>
 
-With that repair the miracle is gone: 48% wrong on average, as <a href="#fig-leak" class="quarto-xref">Figure 4</a> shows.
+With that repair the miracle is gone, as <a href="#fig-leak" class="quarto-xref">Figure 4</a> shows.
 
 {{% lectures/takeaway %}}
 
-Everything that learns from the data belongs inside the fold.
+On made-up data with nothing in them, picking the columns first gave
+30% wrong, and picking inside each fold gave 48%.
 
 {{% /lectures/takeaway %}}
 
-That covers choosing columns, filling in gaps, and working out the averages and
-spreads used to put measurements on one scale. There are other leaks to look for.
+So everything that learns from the data belongs inside the fold. That covers
+choosing columns, filling in gaps, and working out the averages and spreads used
+to put measurements on one scale.
 
 - **The same patient on both sides.** Our file had one patient twice. In imaging,
   one person may have five scans. Split by person, not by row.
 - **The future.** With data collected over years, learn from the earlier ones and
   test on the later ones, as you will have to in real life.
-- **A telltale column.** A ward number, a drug, a type of scanner: any trace of a
-  decision already made by somebody who knew.
+- **A telltale column.** A ward number, a drug, a type of scanner, or any other
+  trace of a decision already made by somebody who knew.
 
-If a result is too good to be true, look for the leak before you look for a
-journal.
+When a result of ours looks too good, we will look for a leak before we tell
+anybody.
 
 {{% lectures/deeper %}}
 How the made-up check was run
@@ -577,8 +571,6 @@ ggplot(dots, aes(wrong, stack)) +
 
 ## The whole road
 
-Training was one line. Around it lies the rest of the work.
-
 <div class="table-scroll">
 
 | Step | The question it answers | What goes wrong without it |
@@ -594,33 +586,34 @@ Training was one line. Around it lies the rest of the work.
 
 </div>
 
-The 4 that is no 4 is in our own file: in the count of heart vessels, it means
-that the number is missing. People draw these steps as a circle, since one often
-sends you back to an earlier one. Go back as often as you like, with one
-exception: the drawer.
+In our own file, a 4 in the count of heart vessels means that the number is
+missing. Go back to an
+earlier step as often as you like, but never to the drawer.
 
 It helps to write the plan down before you start, and to have someone else keep
-it. Not because you would cheat. Because after three weeks of trying, everybody
-finds a good reason to look just once more.
+it. After three weeks of trying, even an honest person finds a good reason to look
+just once more.
 
-## Now let it try
+## One page, signed
 
 The plan fits on one page.
 
-- **Question:** from seven measurements, ready when the exercise test ends, does a
+- **Question.** From seven measurements, ready when the exercise test ends, does a
   patient have heart disease?
-- **Data:** 212 patients to learn from, and 90 in the
-  drawer.
-- **Score to beat:** 48% wrong, for the model
+- **Data.** 212 patients to learn from, and 90 in the
+  drawer, to be opened once, at the end.
+- **Score to beat.** 48% wrong, for the model
   that never finds anybody.
-- **Rule:** choices are made by cross-validation, with everything inside the fold.
+- **Rule.** Choices are made by cross-validation, with everything inside the fold.
 
-The doctor reads it and signs at the bottom. "It says nothing about *how* the
-machine learns."
+The doctor reads it through. "It says nothing about *how* the machine learns."
 
-It does not, and that was on purpose. The plan holds for any method. Now we can
-afford to try a few, in
-[Letting the Machine Try](/lectures/artificial-intelligence/algorithms/).
+That is on purpose, you explain, since the plan holds for any method.
+
+The doctor signs at the bottom, under the line about cross-validation, folds the
+page and puts it in a coat pocket with the key to the drawer. Nothing has been
+trained on the 90 patients in there, and nothing will be until the
+end.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

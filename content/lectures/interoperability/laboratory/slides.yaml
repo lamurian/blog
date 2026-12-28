@@ -207,7 +207,7 @@ slides:
       wrong, it can be redone.
 
   - layout: content
-    heading: On Monday
+    heading: What we do
     steps: true
     body: |
       - Ask each laboratory for its list with LOINC and UCUM
@@ -221,9 +221,11 @@ slides:
   - layout: statement
     heading: Three lists became one
     body: |
-      Can we do that with anything?
+      Keep what was sent beside the code.
 
-      Next: **Lost in Translation**.
+      Ask the laboratory about March.
+
+      Sign for the match.
     notes: |
-      A laboratory test has six parts to line up. A word for a kind of chest
-      pain has fewer handles.
+      The shared code and unit sit beside the original, so that a wrong match can
+      be redone, and a person answers for the matches.

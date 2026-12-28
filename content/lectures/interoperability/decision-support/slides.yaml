@@ -24,7 +24,7 @@ slides:
       rule of the story and no advice on whom to treat.
 
   - layout: content
-    heading: It beeps at everybody
+    heading: Counting the beeps
     chunk: rule
     show: [code, output]
     body: |
@@ -223,8 +223,11 @@ slides:
       rules, not to grade doctors. See the AI course chapter "Who Answers for It?".
 
   - layout: statement
-    heading: The rule is better
+    heading: What it will miss
     body: |
-      Nobody uses it.
+      "So it will still miss some."
+
+      "Every way of beeping less does, and now it is written down."
     notes: |
-      Next chapter: The System Nobody Used.
+      The rule also says when it cannot tell. The doctor writes a name in the
+      owner's line, and it is the doctor's own.

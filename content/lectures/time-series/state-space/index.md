@@ -19,21 +19,20 @@ params:
 ---
 
 
-Every baseline in [Deaths Nobody Expected](/lectures/time-series/excess/) assumed
-a level that we never see: how many would die in a week, season and chance aside. We drew it as an average or a straight line, and had to
-hope.
+The district health officer is scrolling down the sheet of dengue reports and
+stops. "February 2016. Blank, in every province."
 
-The same trouble sits on the district health officer's desk. The officer scrolls
-down the dengue sheet and stops. "February 2016. Blank, in every province."
 "Dengue did not take February off," says the doctor. "Put something in."
 
-What number? **What is the true level behind a noisy count, how does it drift,
-and what do we put in a month that nobody recorded?**
-
-These are real reports of dengue in Indonesia, month by month from 2015 to 2024,
-all provinces added together.[^1] February 2016 and September 2020 are blank.
+Keeping [that sheet](/lectures/time-series/order/) is your job. It runs month by
+month from 2015 to 2024 and counts the dengue cases reported in all of
+Indonesia.[^1] The blanks, February 2016 and September 2020, do not mean that
+there were no cases.
 [Three Things in One Line](/lectures/time-series/decomposition/) put a value
 between the neighbours into each, and called it an invention.
+
+To put something better in, we need to know **the level behind a noisy count,
+how that level drifts, and what belongs in a month that nobody recorded**.
 
 {{% lectures/code %}}
 
@@ -57,30 +56,32 @@ month[is.na(monthly)]
 [The Drunkard's Walk](/lectures/time-series/stationarity/) had a tired walker
 with a dog on a leash. Meet them again on a dark night, when all you can see is
 the light on the dog's collar. The light jumps left and right. Somewhere behind
-it the walker goes a slow, wandering way. Where is the walker now?
+it the walker goes a slow, wandering way, and we want to know where the walker
+is now.
 
-The light is the count. The walker is the **level**: where the series really
-stands. Two things move the light. The walker takes a step, and the step stays:
-next month starts from there. The dog darts aside, and next month that is
-forgotten. The walker's steps are called **drift**, the dog's darts **noise**.
+The light is the count. The walker is the **level**, which is where the series
+really stands. Two things move the light. When the walker takes a step, the
+step stays, and next month starts from there. When the dog darts aside, next
+month forgets it. The walker's steps are called **drift** and the dog's darts
+**noise**.
 
 A model with a hidden part that moves by its own rule, and that we see only
 through noise, is a **state-space model**. The simplest, a level that takes
 random steps with counts scattered around it, is the **local level model**. It
-needs two sizes: how far the level steps in a month, and how far a count
-scatters.
+needs two sizes, which say how far the level steps in a month and how far a
+count scatters.
 
 ## Meet in the middle, and remember your doubt
 
 You have a belief about the level, and you are unsure of it. Then a new count
-arrives, which is noisy too. Which do you believe?
+arrives, which is noisy too, and you have to decide how much to believe each.
 
-Both, in shares. The surer you are of the old belief, the less the new count
-moves it. So we carry the belief and its **doubt**, the square of a typical
-miss (the variance). Such squares simply add.
+We believe both, in shares. The surer you are of the old belief, the less the
+new count moves it. So we carry the belief and its **doubt**, the square of a
+typical miss (the variance). Such squares simply add.
 
 We try July to November 2020, counts in thousands, with the blank September in
-the middle. We pick round sizes: a month of drift adds a doubt of 2 to the
+the middle. We pick round sizes. A month of drift adds a doubt of 2 to the
 level, and one count carries a doubt of 4.
 
 {{% lectures/walkthrough id="1" %}}
@@ -93,32 +94,32 @@ What do we believe, month by month?
 
     2 + 2 = 4
 
-3.  August says 4, with a doubt of 4. Equal doubts, so equal
-    trust: move half the way, and the doubt halves.
+3.  August says 4, with a doubt of 4. The two doubts are equal,
+    so we move half the way, and the doubt halves.
 
-    share: 4 / (4 + 4) = 0.5
+    share = 4 / (4 + 4) = 0.5
 
-    level: 6 + 0.5 × (4 − 6) = 5
+    level = 6 + 0.5 × (4 − 6) = 5
 
-    doubt: 4 × 0.5 = 2
+    doubt = 4 × 0.5 = 2
 
-4.  September is blank. The level stays and the doubt grows.
+4.  September is blank. The level stays at 5 and the doubt grows.
 
-    level 5, doubt 2 + 2 = 4
+    doubt = 2 + 2 = 4
 
 5.  October says 2. The doubt is larger now, so the count gets more.
 
-    share: 6 / (6 + 4) = 0.6
+    share = 6 / (6 + 4) = 0.6
 
-    level: 5 + 0.6 × (2 − 5) = 3.2
+    level = 5 + 0.6 × (2 − 5) = 3.2
 
-    doubt: 6 × 0.4 = 2.4
+    doubt = 6 × 0.4 = 2.4
 
 6.  November says 3.
 
-    share: 4.4 / (4.4 + 4) = 0.52
+    share = 4.4 / (4.4 + 4) = 0.52
 
-    level: 3.2 + 0.52 × (3 − 3.2) =
+    level = 3.2 + 0.52 × (3 − 3.2) =
     3.1
 
 {{% lectures/result %}}
@@ -183,12 +184,12 @@ This recipe is the **Kalman filter**, after R. E. Kalman, who published its
 general form in 1960.[^2] The share given to a new count is the **Kalman
 gain**.
 
-This is the nurse's rule from
-[Forgetting Slowly](/lectures/time-series/smoothing/): exponential smoothing
-gives the same forecasts as a settled local level model. The filter also works
-out the share, and raises it after a gap. On the weekly cancer deaths of that
-chapter it gives the newest week 38%. Trying weight after weight
-there gave 38%.
+This is the ward nurse's rule of thumb from
+[Forgetting Slowly](/lectures/time-series/smoothing/), because exponential
+smoothing gives the same forecasts as a settled local level model. The filter
+also works out the share by itself and raises it after a gap. On the weekly
+cancer deaths of that chapter it gives the newest week 38%, where
+trying weight after weight gave 38%.
 
 {{% lectures/deeper %}}
 Smoothing, ARIMA, and a forecast that watches other series
@@ -233,7 +234,7 @@ $$\mu_t = \mu_{t-1} + \eta_t$$
 Fit this up to the day of some event, then run it forward with only the watched
 series: the forecast, with its widening range, is the **counterfactual**, what
 would have been expected without the event.
-[The California That Never Was](/lectures/causal/synthetic/) does so with sales
+[The California That Never Was](/lectures/causal-inference/synthetic/) does so with sales
 of cigarettes. It holds only if the event left the watched series alone and
 their tie would have lasted.
 
@@ -282,8 +283,8 @@ Smoothing, ARIMA, and a forecast that watches other series
 
 ## What we knew then, and what we know now
 
-The filter runs forwards: its belief about September uses nothing later. Today
-we also have October, which came in low. The
+The filter runs forwards, so its belief about September uses nothing later. By now
+we also know October, which came in low. The
 **smoother** runs back from the last month to the first, and lets each month
 learn from those after it.
 
@@ -291,23 +292,23 @@ learn from those after it.
 What do we now think September was?
 <!--slot-->
 
-1.  Nothing comes after November, so there the smoother agrees with the filter:
+1.  Nothing comes after November, so there the smoother agrees with the filter at
     3.10.
 
 2.  In October the filter believed 3.20, and expected the same for
     November. November came out at 3.10. October takes a share of that
-    news: its own doubt over the doubt of the expectation.
+    news, equal to its own doubt over the doubt of the expectation.
 
-    share: 2.4 / 4.4 = 0.55
+    share = 2.4 / 4.4 = 0.55
 
     3.20 + 0.55 × (3.10 − 3.20)
     = 3.14
 
 3.  September, then August, take their share in the same way.
 
-    September: 3.76
+    September = 3.76
 
-    August: 4.38
+    August = 4.38
 
 {{% lectures/result %}}
 
@@ -415,20 +416,21 @@ stopifnot(all.equal(by_r, level[-1]),
 ## Does it find a level that we hid?
 
 A method that reports what nobody sees should first be tried where we can see.
-So we **simulate** a clinic. We set the level and let it take steps of typical
-size 4. Counts scatter around it with typical size 12. We delete eight months,
-and tell the filter the two sizes and the counts, never the level.
+So we **simulate** a clinic. We set its level ourselves and let it
+take steps of typical size 4. Counts scatter around it with typical size 12. We
+delete eight months and tell the filter the two sizes and the counts, never the
+level.
 
 <figure id="fig-sim">
 <img src="figures/fig-sim-1.svg" alt="Two panels over 100 simulated months. In both, noisy dots scatter around a slowly wandering dashed level, and a solid estimate follows it inside a band. In the upper panel, the filter, the band swells through the eight months without counts while the estimate runs flat, then shrinks at once. In the lower panel, the smoother, the line is smoother, lies closer to the dashed level, and crosses the gap in a slope with a lower, rounder band." loading="lazy">
-<figcaption>Figure 1: Simulated. Dots: counts. Dashed: the level we set. Solid line and band: the estimate and its 95% range. No counts in the shaded months.</figcaption>
+<figcaption>Figure 1: Simulated clinic. Dots are counts, the dashed line the level we set, and the solid line and band the estimate and its 95% range. Shaded months have no counts.</figcaption>
 </figure>
 
 In <a href="#fig-sim" class="quarto-xref">Figure 1</a> the counts typically miss the true level by
 12, the filter by 6
 and the smoother by 4. In the gap
 the filter carries its last level forward, and its range widens. The smoother
-knows where the level came out.
+also uses the months after the gap, so it knows where the level came out.
 
 Over 500 such series, the smoother's 95% range held the true level
 95% of the time, with the right model and sizes, which real data
@@ -507,7 +509,7 @@ held
 ## Dengue keeps a calendar
 
 Dengue rises and falls with the year, so a level alone will not do. We add a
-**season**: a factor for each calendar month, by which the level is multiplied,
+**season**, a factor for each calendar month, by which the level is multiplied,
 and which may itself change slowly. A model built from named parts like these is
 called a **structural model**.
 
@@ -515,11 +517,12 @@ Now there are three sizes: the level's step, the change in the season and the
 noise. The computer picks the three under which the ten years would be least
 surprising.
 
-The level's step comes out large: a typical month moves it by about
+The level's step comes out large. A typical month moves it by about
 21%. The other two come out at zero.
 
-A season that does not change gives every year the same calendar: January stands
-at 1.74 times the level, September at 0.63.
+A season that does not change gives every year the same calendar, in which
+January stands at 1.74 times the level and September at
+0.63.
 [Three Things in One Line](/lectures/time-series/decomposition/) drew a season
 that shrank. This model finds no need for that, and ten years cannot settle it.
 
@@ -531,11 +534,11 @@ out.
 
 <figure id="fig-level">
 <img src="figures/fig-level-1.svg" alt="Monthly dengue cases from 2015 to 2024 as dots, and two nearly coinciding lines for the level, which swings between about 2,600 and 26,100 with the highest peaks in 2016 and 2024. In 2016 the dashed line lies clearly apart from the solid one; later they are close. Each January the dots stand well above the lines, each September below." loading="lazy">
-<figcaption>Figure 2: Dengue. Dots: reported cases. Solid: the level with the season taken out, as we see it now. Dashed: as the filter saw it then. Log scale.</figcaption>
+<figcaption>Figure 2: Dengue. Dots are reported cases. The lines are the level with the season taken out, solid as we see it now and dashed as the filter saw it then. Log scale.</figcaption>
 </figure>
 
 In <a href="#fig-level" class="quarto-xref">Figure 2</a> the two lines part in 2016, when the model had seen each calendar
-month only once: a typical gap of 24%. From 2017 on it
+month only once, by a typical gap of 24%. From 2017 on it
 is 3%.
 
 The effect of rain or of a law can be one more hidden number for the filter to
@@ -854,7 +857,7 @@ For September 2020 the model says 2,800, from
 
 <figure id="fig-blanks">
 <img src="figures/fig-blanks-1.svg" alt="Two panels of monthly cases around the blanks. Around February 2016 the circle sits near 27,300 with a bar from 20,600 to 36,300; the triangle beside it has about the same height and a much longer bar, up to 46,400. Around September 2020 the circle sits near 2,800, between the recorded August and October, and the triangle is higher with a longer bar." loading="lazy">
-<figcaption>Figure 3: The two blank months. Circle: the estimate now, with all later months. Triangle: the guess at the time. Bars: 95% ranges.</figcaption>
+<figcaption>Figure 3: The two blank months. The circle is the estimate now, with all later months, and the triangle the guess at the time. Bars are 95% ranges.</figcaption>
 </figure>
 
 <a href="#fig-blanks" class="quarto-xref">Figure 3</a> also shows what the filter could have said at the time. For February
@@ -862,12 +865,6 @@ For September 2020 the model says 2,800, from
 16,100 to 46,400.
 The later months narrow it. For September 2020 the guess at the time was
 3,400.
-
-Keep a filled number apart from the reports, and say so when it goes into a
-total. The year 2016 comes to about
-199,000
-cases, of which about 27,000 are our estimate and
-nobody's report.
 
 {{% lectures/code %}}
 
@@ -939,16 +936,16 @@ ggplot(around, aes(month, cases)) +
 
 Nobody will ever tell us what February 2016 held. So we hide months that were
 recorded, from 2016 to 2023, one at a time, fill each from the rest, and
-compare. Four ways compete:
+compare four ways of filling.
 
-- our level and season model, its three sizes fitted again each time;
-- halfway between the month before and the month after;
-- the average of the same month in the year before and the year after;
+- Our level and season model, its three sizes fitted again each time.
+- Halfway between the month before and the month after.
+- The average of the same month in the year before and the year after.
 - SSA, the method of
-  [Three Things in One Line](/lectures/time-series/decomposition/): guess the
-  hole, rebuild the series from its main shapes, take the rebuilt value, and
-  repeat until it settles.[^5] We chose its window and number of shapes on
-  2015 and 2024, which are not in the test.
+  [Three Things in One Line](/lectures/time-series/decomposition/). It guesses
+  the hole, rebuilds the series from its main shapes, takes the rebuilt value
+  and repeats until that settles.[^5] We chose its window and number of
+  shapes on 2015 and 2024, which are not in the test.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -965,32 +962,33 @@ compare. Four ways compete:
 Filling 94 hidden months. Half of the fills came closer than the middle miss.
 {{% /lectures/table %}}
 
-The model did best, and the same month in the years beside did badly: dengue's
-level differs too much between years. The model is also a halfway rule, with the
+The model did best, and the same month in the years beside did badly, since
+dengue's level differs too much between years. The model is also a halfway rule, with the
 calendar taken out first. That brought it closer than plain halfway by
 460 cases a month on average, with plausible values from
 130 to 670 (a 95% interval).
 
-Did the ranges hold the truth? The 95% ranges held 90 of the
+The ranges were tested too. The 95% ones held 90 of the
 94 hidden counts.
 
 All the misses
-fell in a December or a January: the jump into January differs a lot from year
-to year. The narrower
-ranges were too wide: ranges meant to hold half the counts held
-68%. The model expects misses shaped like a bell, and
-dengue gives many small ones and a few large.
+fell in a December or a January, because the jump into January differs a lot
+from year to year. The narrower ranges were too wide, since ranges meant to hold
+half the counts held 68%. The model expects misses shaped
+like a bell, and dengue gives many small ones and a few large.
 
 SSA gave no range, and it depends heavily on what we ask of it.
 
 {{% lectures/takeaway %}}
 
-Fill a blank with an estimate and its doubt, mark it as an estimate, and test
-the way of filling on months whose answer you know.
+On hidden months the level and season model's middle miss was
+6.2%, against
+8.9% for halfway between the neighbours. So
+it fills the two blanks, each with its range and marked as an estimate.
 
 {{% /lectures/takeaway %}}
 
-These results are for single months. Longer holes are harder.
+These results are for single months, and longer holes are harder.
 
 {{% lectures/deeper %}}
 SSA's choices, and holes of three and six months
@@ -1238,16 +1236,15 @@ SSA's choices, and holes of three and six months
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## One line, and thirty-three
+## Back into the officer's sheet
 
-The officer types the two estimates into the sheet, in another colour, each with
+The officer types the two estimates into the sheet in another colour, each with
 its range. "February," you tell the doctor, "probably brought about
-27,000 cases."
-
-We followed one hidden level under one line, the whole country's. That line is a
-sum over thirty-three provinces, each with a level and a season of its own. Do
-they move together, and do thirty-three series know more than one? That is
-[Thirty-Three Provinces](/lectures/time-series/many/).
+27,000 cases." The colour stays with the number when
+it goes into a total. The year 2016 comes to about
+199,000
+cases, of which about 27,000 are our estimate and
+nobody's report.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

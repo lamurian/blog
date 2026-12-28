@@ -196,7 +196,7 @@ slides:
       and only combined results travel.
 
   - layout: content
-    heading: On Monday, ask
+    heading: Before the next such study
     steps: true
     body: |
       - Are the question and codes written down first?
@@ -205,5 +205,5 @@ slides:
       - Is each hospital's answer shown?
       - Who checks what leaves?
     notes: |
-      That was research. Every Monday somebody else wants numbers, counted their
-      own way. Next chapter: Typed Again Every Monday.
+      The doctor wanted one number. The page shows four, with who was counted at
+      each hospital, and then their sum, 509 of 920.

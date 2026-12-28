@@ -115,10 +115,10 @@ slides:
       Did it arrive?
     notes: |
       The nurse is invented. A lost request and a lost reply look the same from
-      her chair. What would you do?
+      the nurse's chair. What would you do?
 
   - layout: statement
-    heading: She sends it again
+    heading: Sent again
     body: |
       1,000 readings, one reply in ten lost.
 
@@ -202,7 +202,7 @@ slides:
       - It asks with addresses like ours
     notes: |
       Mandel and others, 2016. Prototypes with several vendors in 2014, not yet in
-      real clinical work when they wrote. Who gets a pass is a later chapter.
+      real clinical work when they wrote. Who gets a pass is a matter of access rules.
 
   - layout: content
     heading: An empty answer
@@ -241,8 +241,11 @@ slides:
       Their documentation, or one record of theirs that you know exists.
 
   - layout: statement
-    heading: '"It answers whatever we ask."'
+    heading: Read what was asked
     body: |
-      "And what if the answer is empty, and **correct**?"
+      The reply repeats the question: patient 7, code **85354-9**.
+
+      Our pressures are filed under 8480-6.
     notes: |
-      Next chapter: Optional Means Missing.
+      The server answered the question it was given. Read it back before anybody
+      reports that there are none.

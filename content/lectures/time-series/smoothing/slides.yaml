@@ -120,7 +120,7 @@ slides:
     notes: |
       The forecast is flat, about 11,610. The range widens from 11,270 to 11,950
       for week 1 to 10,620 to 12,600 for week 52. It assumes the future behaves
-      like the past. Judging ranges is the next chapter.
+      like the past. Nobody has checked how often these ranges hold.
 
   - layout: figure
     heading: All deaths, and the rule trails behind
@@ -215,8 +215,10 @@ slides:
       counts; a ward must let its own past choose.
 
   - layout: statement
-    heading: Every method gives a number
+    heading: What the ward can take from this
     body: |
-      How sure is it, and who checks?
+      A ward should let its own past choose its weight.
     notes: |
-      The next chapter: Seventy Per Cent Sure.
+      The nurse was nearly right. For cancer deaths the newest week earns 38% and
+      the one before 24%. With a strong season the answer depends on how far
+      ahead we look and on which week we stand at.

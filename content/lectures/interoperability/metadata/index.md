@@ -16,34 +16,37 @@ params:
 ---
 
 
-A year after the clinic sent out its
-[weekly numbers](/lectures/interoperability/aggregate/), the director puts a
-finger on one line of the report: the share of patients with heart disease.
-"Which version of the file did you use?" The records officer, who looks after
-the clinic's files, opens its shared drive.
+The director, who pays for the clinic and wants to know what things cost, has an
+old report of ours on the desk and a finger on one line of it, the share of
+patients with heart disease. "Which file did this come from?" The records
+officer, who has the clinic's files in their care, opens the shared drive.
 
-## "Which version did you use?"
+The report came from the heart clinic where you work
+([where the course begins](/lectures/interoperability/information/)), whose folder
+holds 303 patients from the Cleveland Clinic of the 1980s, published without their
+names.
 
-In a scene we have invented, three files lie there: `heart_final.csv`,
-`heart_final2.csv` and `heart_new_FINAL.csv`, each a plain table with one line
-per patient.
+## Three files and one question
 
-The first idea is to take the one saved last. But a file's date says when it was
-last saved, not when its numbers were collected. Open an old one, press save,
-and it is the youngest. The names are no better, since each was final on the day
-it was named.
+Suppose the drive holds three files called `heart_final.csv`, `heart_final2.csv`
+and `heart_new_FINAL.csv`, which we have made up for the story. Each is a plain
+table with one line per patient.
 
-Our own folder is a true case. The file `heart.csv` holds 303
-patients examined at the Cleveland Clinic in the 1980s. The original is in the
-UCI Machine Learning Repository,[^1] a public shelf of data sets at the
-University of California, Irvine. Ours is a widely shared copy. The obvious
-check, counting the rows of both, passes.
+The director suggests taking the one saved last. A file's date, however, records
+when it was last saved, so an old file that somebody opens and saves again looks
+the newest. The names help no more, since each file was final on the day it was
+named.
+
+Our folder itself gives a real example. The file `heart.csv` is a widely shared
+copy. Its original is in the UCI Machine Learning Repository,[^1] a public
+collection of data sets kept at the University of California, Irvine. If we count
+the rows of both, they agree.
 
 {{% lectures/walkthrough id="1" %}}
 What separates our copy from the original?
 <!--slot-->
 
-1.  Count the rows: the copy, then the original.
+1.  Count the rows of the copy and of the original.
 
     303 and 303
 
@@ -108,9 +111,10 @@ c(sum(heart$target == 1), sum(original$num > 0)) # "1 is ill"
 {{% /lectures/walkthrough %}}
 
 In the copy, 1 means *no* disease, as
-[The Label That Lied](/lectures/biostatistics/independence/) shows. Other
-columns are renumbered too. No program complained, and nothing
-that came with the copy says who changed it, or why.
+[The Label That Lied](/lectures/biostatistics/independence/) shows. Other columns
+are renumbered too. No program complained, and nothing that came with the copy
+says who changed it or why. So the director's share could have been read either
+way round, depending on which file it came from.
 
 {{% lectures/deeper %}}
 How the two files were compared
@@ -165,20 +169,18 @@ table(copy = heart$cp, original = partner$cp)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So what should the copy have carried with it?
-
 ## A label on the jar
 
-A jar without a label stands at the back of a shelf. You want to know what is in
-it, who made it, when, from what, and whether you may eat it. Nobody dares to
-taste it, so it waits there until somebody throws it away.
+A jar without a label stands at the back of a shelf. You would want to know what
+is in it, who made it, when and from what, and whether you may eat it. Nobody
+dares to taste it, so it waits until somebody throws it away.
 
-A file needs the same label. It is called **metadata**: data about data. The
-value 233 is data; that it is a cholesterol, in milligrams per decilitre of
-blood, measured in the 1980s, is
-[what turns it into information](/lectures/interoperability/information/).
-Written for a whole file, the label is often called a data sheet. Researchers
-have proposed that every data set come with one, as electronic parts do.[^2]
+A file needs the same kind of label, which is called **metadata**, meaning data
+about data. The value 233 is data. Knowing that it is a cholesterol, in
+milligrams per decilitre of blood, measured in the 1980s,
+[turns it into information](/lectures/interoperability/information/). Written for
+a whole file, the label is often called a data sheet, and researchers have
+proposed that every data set come with one, as electronic parts do.[^2]
 
 {{% lectures/table id="tbl-sheet" %}}
 
@@ -209,8 +211,6 @@ changed version to
 [say that it was changed](https://creativecommons.org/licenses/by/4.0/legalcode.en).
 Our copy reached us without that note, so we write it now.
 
-Would a stranger ask the same questions as we do?
-
 {{% lectures/code %}}
 
 ``` r
@@ -237,24 +237,24 @@ In 2016 a large group of researchers, publishers and funders proposed that
 research data should be **findable, accessible, interoperable and reusable**, or
 **FAIR**.[^3] They had computer programs in mind as much as people.
 
-One word first. An **identifier** is a name that means one thing and goes on
-meaning it. For data sets the best known kind is the DOI (Digital Object
-Identifier). Our original has one, 10.24432/C52P4X, which a registry keeps
-pointing to the right place. A web address is weaker: the site moves, or the
-file behind it is quietly replaced.
+An **identifier** is a name that means one thing and goes on meaning it. For data
+sets the best known kind is the DOI (Digital Object Identifier). Our original has
+one, 10.24432/C52P4X, which a registry keeps pointing to the right place. A web
+address is weaker, because a site moves or the file behind it is quietly
+replaced.
 
-Here are the four as questions. Each gets a file of ours that does better and
-one that does worse.
+Each of the four can be asked as a question of our own files, and each time one
+file does better than another.
 
 {{% lectures/table %}}
 <div class="table-scroll">
 
 | The question | A file that does better, and one that does worse |
 |:---------------------------|:-------------------------------------------|
-| **Findable**: can people learn that it exists? | Better: `kenya.csv`, a survey whose source has a DOI. Worse: `results.csv`, simulated, with none |
-| **Accessible**: can they get it, or learn how to ask? | Better: `heart.csv`, a download from this site. Worse: the invented `heart_final.csv`, on one drive |
-| **Interoperable**: can another system understand it? | Better: `bundle.json`, with public codes. Worse: `heart.csv`, with codes of its own |
-| **Reusable**: may they use it, and trust it? | Better: `bundle.json`, with a licence and an origin. Worse: `registers.csv`, simulated, no licence of its own |
+| **Findable**. Can people learn that it exists? | Better is `kenya.csv`, a survey whose source has a DOI. Worse is `results.csv`, simulated, with none |
+| **Accessible**. Can they get it, or learn how to ask? | Better is `heart.csv`, a download from this site. Worse is the invented `heart_final.csv`, on one drive |
+| **Interoperable**. Can another system understand it? | Better is `bundle.json`, with public codes. Worse is `heart.csv`, with codes of its own |
+| **Reusable**. May they use it, and trust it? | Better is `bundle.json`, with a licence and an origin. Worse is `registers.csv`, simulated, no licence of its own |
 
 </div>
 <!--slot-->
@@ -264,10 +264,9 @@ The four FAIR questions. Even the better files have gaps.
 The file `bundle.json` holds one synthetic patient, made by a program, in
 [FHIR](/lectures/interoperability/resources/) (Fast Healthcare Interoperability
 Resources, release R4 of 2019), a shared format for health records.
-**Interoperable**, the word of this whole course, means that another system can
-take the file in and
+**Interoperable** means that another system can take the file in and
 [understand what it says](/lectures/interoperability/levels/). Our heart file
-fails there: its 3 for chest pain means nothing without our notes.
+fails there, since its 3 for chest pain means nothing without our notes.
 
 {{% lectures/deeper %}}
 The finer points behind the four letters
@@ -292,19 +291,18 @@ or a particular technology.
 
 {{% /lectures/deeper %}}
 
-Four words are easy to agree with. How would our own files do?
-
 ## We mark our own homework
 
-We picked a dozen files of this site. Five are **simulated**, with invented
+The director wants to know how far our own files are from all this, so we picked a
+dozen files of this site. Five are **simulated**, with invented
 people and records: `followup.csv`, `registers.csv`, `catalogue.csv`,
 `results.csv` and `access.csv`. One, `bundle.json`, is synthetic. The rest hold
 real data.
 
-Each gets six checks, answered yes, part or no. Does it have an identifier of
-its own? A licence? A **code book**, saying what each column and number means?
-An origin and a date? A version? Codes that anyone can look up? The marks are
-ours, given by hand from the site's notes and scripts.
+Each gets six checks, answered yes, part or no. They ask whether it has an
+identifier of its own, a licence, a **code book** saying what each column and
+number means, an origin and a date, a version, and codes that anyone can look up.
+The marks are ours, given by hand from the site's notes and scripts.
 
 <figure id="fig-score">
 <img src="figures/fig-score-1.svg" alt="A grid of twelve files by six checks, each tile marked yes, part or no. No file has an identifier of its own. Six have a clear licence and six a partial one. Most have a code book. Only three state a version. bundle.json has yes on every check but the identifier." loading="lazy">
@@ -331,7 +329,7 @@ travel with a download. Only 3 state a version.
 The score is a judgement. You could give all twelve a version, because the
 system that holds the site's source keeps every earlier state of each file,
 though somebody who downloads one gets none of that. Tools made for judging FAIR
-disagree as well: a study put two data sets through ten of them and got widely
+disagree as well. A study put two data sets through ten of them and got widely
 varying results.[^4] So quote a score with the rules that made it. And only
 a stranger trying to use a file can show that it works.
 
@@ -381,10 +379,6 @@ why <- c(
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A version number depends on somebody remembering to change it. Can a file show by
-itself that it has changed?
-
 {{% lectures/code %}}
 
 ``` r
@@ -436,13 +430,72 @@ Why each mark is what it is
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
+## Findable does not mean open
+
+"Are you proposing to put our patients on the internet?" the director asks.
+
+No. A hospital's file can pass all four questions and never leave the building.
+The world sees only the label, which says that the data set exists, who keeps it,
+who may ask and how. The door stays locked, with a sign on it. The principles
+allow for that, since getting the data may require permission.
+
+The opposite failure is good data in a drawer and on no list. One team asked for
+the data behind 516 research articles, 2 to 22 years old. Where the authors said
+what had become of them, the odds that the data still existed (still there
+against gone) fell by 17% for each year of age.[^5]
+
+The cure is a **catalogue**, a searchable list of labels, written so that a
+machine can read them too. The health officer, who answers
+for the district's health, asks for its data to be listed in one. Our own entry, cut short, is written in a plain notation called
+JSON, with names from schema.org (version 22.0, 2023), a shared vocabulary that
+search engines read.
+
+    {
+      "@type": "Dataset",
+      "name": "heart.csv",
+      "description": "Recoded copy",
+      "isBasedOn": "10.24432/C52P4X",
+      "license": "CC BY 4.0",
+      "version": "not stated",
+      "@context": "https://schema.org"
+    }
+
+"isBasedOn" points to the original by its DOI, and the version line admits that
+there is none.
+
+The records officer asks what to do from now on, and the answer is short.[^6]
+
+- Write the label on the day the file is made.
+- Give each version its own number, and never put new values under an old one. A
+  date in the name beats "final".
+- State a licence. Without one, others may not assume that they can use it.
+- Use public codes, and let the code book travel with the file.
+- Keep the first file untouched, and write down how later ones were made.
+
+Sharing data with a published paper is in
+[Show Your Work](/lectures/data-visualization/reporting/), and the history of a
+single value in [Good Enough for What?](/lectures/interoperability/quality/)
+
+{{% lectures/code %}}
+
+``` r
+entry <- list(
+  "@type" = "Dataset", name = "heart.csv",
+  description = "Recoded copy",
+  isBasedOn = "10.24432/C52P4X", license = "CC BY 4.0",
+  version = "not stated",
+  "@context" = "https://schema.org")
+```
+
+{{% /lectures/code %}}
+
 ## A fingerprint to know a file again
 
-A fingerprint says nothing about a person's height or trade. It only answers
-whether this is the same finger. A file has something like it: a short string of
-letters and digits, computed from every character in it. Change anything and, for
-all practical purposes, the string changes. The general name is a **hash**, or checksum, and a common recipe
-is called MD5.
+A version number depends on somebody remembering to change it. A fingerprint does
+not, and a file has something like a person's one, a short string of letters and
+digits computed from every character in it. Change anything and, for all
+practical purposes, the string changes. The general name is a **hash**, or
+checksum, and a common recipe is called MD5.
 
 {{% lectures/walkthrough id="2" %}}
 Somebody changed one value. Which one?
@@ -498,23 +551,14 @@ where
 {{% /lectures/walkthrough %}}
 
 Our first saved copy has a different fingerprint from `heart.csv` itself,
-although every value is the same: the program put quotation marks round the
-column names and ends its lines another way. A fingerprint belongs to the file,
-not to its meaning. And `heart.csv` keeps a steady fingerprint, reversed
-diagnosis and all.
+although every value is the same, because the program put quotation marks round
+the column names and ends its lines another way. A fingerprint belongs to the
+file and says nothing about what the values mean. `heart.csv` keeps a steady
+fingerprint with its diagnosis still reversed.
 
-{{% lectures/takeaway %}}
-
-A fingerprint tells you that a file is the same as before, never that it is
-right.
-
-{{% /lectures/takeaway %}}
-
-This site uses the idea on itself: beside each chapter lies a list of
+This site uses the idea on itself. Beside each chapter lies a list of
 fingerprints of the files it was made from, and a test fails when one of them
-changes. On the label of our heart file we can now add its MD5 fingerprint:
-
-`f1800e98a8507551de5873226be1682b`
+changes.
 
 {{% lectures/deeper %}}
 MD5 can be fooled, and line endings count
@@ -523,7 +567,7 @@ MD5 can be fooled, and line endings count
 MD5 is fine for noticing accidents. It is not safe against somebody who wants to
 cheat, because two different files with the same MD5 can be made on purpose. The
 internet engineers' note RFC 6151 (2011) says that MD5 is no longer acceptable
-where that matters.[^5] For such cases use a stronger recipe, such as SHA-256,
+where that matters.[^7] For such cases use a stronger recipe, such as SHA-256,
 which is what this site's list of fingerprints uses.
 
 Computers end a line of text in one of two ways, and some tools convert one into
@@ -532,9 +576,6 @@ did. The site's own check removes that difference before it compares. Write
 beside every published fingerprint the recipe and the exact file it belongs to.
 
 {{% /lectures/deeper %}}
-
-Now we can know a file when we see it. Who gets to see it?
-
 {{% lectures/code %}}
 
 ``` r
@@ -546,69 +587,28 @@ c(own == prints[1], identical(read.csv(before), heart))
 
 {{% /lectures/code %}}
 
-## Findable does not mean open
+## What we can tell the director
 
-The director frowns. "Are you proposing to put our patients on the internet?"
+The label of our heart file now has one more line, its MD5 fingerprint.
 
-No. A hospital's file can pass all four questions and never leave the building.
-The world sees only the label: this data set exists, these people keep it, this
-is who may ask and how. The door stays locked, with a sign on it. The principles
-allow for that: getting the data may require permission.
+`f1800e98a8507551de5873226be1682b`
 
-The opposite failure is good data, in no list, in a drawer. One team asked for
-the data behind 516 research articles, 2 to 22 years old. Where the authors said
-what had become of them, the odds that the data still existed (still there
-against gone) fell by 17% for each year of age.[^6]
+From now on, each report will carry the fingerprint of the file it came from,
+which costs one line in the report. It will show that a file is the one the report
+used, and it will not show that the file is right.
 
-The cure is a **catalogue**, a searchable list of labels, written so that a
-machine can read them too. Here is ours, cut short, in a plain notation called
-JSON, with names from schema.org (version 22.0, 2023), a shared vocabulary that
-search engines read.
+{{% lectures/takeaway %}}
 
-    {
-      "@type": "Dataset",
-      "name": "heart.csv",
-      "description": "Recoded copy",
-      "isBasedOn": "10.24432/C52P4X",
-      "license": "CC BY 4.0",
-      "version": "not stated",
-      "@context": "https://schema.org"
-    }
+Our copy and the original have 303 rows each, yet a newcomer would
+count 165 sick patients in one and
+139 in the other, and neither file says
+what its codes mean, which a written label would.
 
-"isBasedOn" points to the original by its DOI, and the version line admits that
-there is none.
+{{% /lectures/takeaway %}}
 
-On Monday you can do, or ask for, five things.[^7]
-
-- Write the label on the day the file is made.
-- Give each version its own number, and never put new values under an old one.
-  A date in the name beats "final".
-- State a licence. Without one, others may not assume that they can use it.
-- Use public codes, and send the code book with the file.
-- Keep the first file untouched, and write down how later ones were made.
-
-Sharing data with a published paper is in
-[Show Your Work](/lectures/dataviz/reporting/), and the history of a single
-value in [Good Enough for What?](/lectures/interoperability/quality/)
-
-Nobody can now say which file last year's report used. Next year somebody will.
-The health officer wants the district's data listed in the catalogue too. The
-records officer reads the draft list slowly. Everybody can find these files now.
-Should everybody, even if the files hold no names? That is the next chapter,
-[Nobody's Name Is in It](/lectures/interoperability/privacy/).
-
-{{% lectures/code %}}
-
-``` r
-entry <- list(
-  "@type" = "Dataset", name = "heart.csv",
-  description = "Recoded copy",
-  isBasedOn = "10.24432/C52P4X", license = "CC BY 4.0",
-  version = "not stated",
-  "@context" = "https://schema.org")
-```
-
-{{% /lectures/code %}}
+The director points again at the line in the old report. You say that we cannot
+tell which of the three files made it, because nothing was written down at the
+time.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
@@ -627,14 +627,14 @@ entry <- list(
     (2022). FAIR assessment tools: evaluating use and performance. *NanoImpact*,
     27, 100402. <https://doi.org/10.1016/j.impact.2022.100402>
 
-[^5]: Turner S, Chen L (2011). *Updated Security Considerations for the MD5
-    Message-Digest and the HMAC-MD5 Algorithms*, RFC 6151.
-    <https://www.rfc-editor.org/rfc/rfc6151>
-
-[^6]: Vines TH, Albert AYK, Andrew RL and others (2014). The availability of
+[^5]: Vines TH, Albert AYK, Andrew RL and others (2014). The availability of
     research data declines rapidly with article age. *Current Biology*, 24(1),
     94-97. <https://doi.org/10.1016/j.cub.2013.11.014>
 
-[^7]: Wilson G, Bryan J, Cranston K, Kitzes J, Nederbragt L, Teal TK
+[^6]: Wilson G, Bryan J, Cranston K, Kitzes J, Nederbragt L, Teal TK
     (2017). Good enough practices in scientific computing. *PLOS Computational
     Biology*, 13(6), e1005510. <https://doi.org/10.1371/journal.pcbi.1005510>
+
+[^7]: Turner S, Chen L (2011). *Updated Security Considerations for the MD5
+    Message-Digest and the HMAC-MD5 Algorithms*, RFC 6151.
+    <https://www.rfc-editor.org/rfc/rfc6151>

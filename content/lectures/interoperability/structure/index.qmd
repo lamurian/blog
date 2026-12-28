@@ -22,20 +22,22 @@ day_words <- function(d) {
 }
 ```
 
-A referral form (invented) lands on the records officer's desk. Beside "date of birth" somebody has written
-**03/04/50**.
+One patient's record has to reach another town from the heart clinic where you
+are new. The patient is in our folder of 303 patients examined at the Cleveland
+Clinic in the 1980s, names removed, and has [fallen ill there](/lectures/interoperability/information/).
+Meanwhile a referral form, invented for this chapter, arrives from another
+hospital. Beside "date of birth" somebody has
+written **03/04/50**.
 
 "Third of April, 1950," says the doctor, who is in a hurry.
 
-"Or fourth of March," says the records officer. "Which hospital filled it in?"
-
-The last chapter built a road between hospitals. Now the parcel: how do you
-write a record that a machine at the other end cannot misread?
+"Or fourth of March," says the records officer, who does the clinic's
+filing. "Which hospital filled it in?"
 
 ## Ask the computer, and it answers
 
-The obvious move is to type the date in and let the computer decide. Told that
-the day comes first, it answers: `r day_words(as.Date("03/04/50", "%d/%m/%y"))`.
+The records officer tries it on the desk computer first. Told that the day comes
+first, it answers `r day_words(as.Date("03/04/50", "%d/%m/%y"))`.
 
 ```{r}
 #| chunk: ask
@@ -43,9 +45,9 @@ as.Date("03/04/50", format = "%d/%m/%y")  # day first
 as.Date("03/04/50", format = "%m/%d/%y")  # month first
 ```
 
-Our patient will be born in the middle of this century, because the software we
-use reads a year from 00 to 68 as 2000 and something. A machine rarely complains
-that a record is unclear. It picks a meaning and carries on.
+So the person on the form will not be born for years, because the software we use
+reads a year from 00 to 68 as 2000 and something. The computer has not said that
+anything was unclear. It picked a meaning and carried on.
 
 ::: {.walkthrough title="How many dates can 03/04/50 be?"}
 ```{r}
@@ -65,9 +67,9 @@ readings
 
 1. There is no month 50 and no day 50, so 50 is the year.
 
-2. The year has lost its century: 1950 or 2050.
+2. The year has lost its century, so it is 1950 or 2050.
 
-3. Of 03 and 04, one is the day and the other the month: two ways.
+3. Of 03 and 04, one is the day and the other the month, which makes two ways.
 
    2 centuries × 2 ways = `r length(readings)`
 
@@ -77,8 +79,8 @@ removes those in 2050. Nothing on the paper chooses between the other two.
 :::
 :::
 
-The cure is old and dull: four digits for the year, then two for the month and
-two for the day, **1950-04-03**. The international standard is **ISO 8601**. A
+The cure is old and dull. A date gets four digits for the year, then two for the
+month and two for the day, as in **1950-04-03**. The international standard is **ISO 8601**. A
 free internet document, RFC 3339 (2002), takes a strict slice of its 1988
 edition, and calls 10/11/1996 unfit for exchange between countries.[^rfc3339] Written the new way,
 our date has one reading, provided both sides have agreed to the rule.
@@ -102,9 +104,9 @@ part, "03:00" in two towns may be two different moments.
 
 ## Most of the year keeps quiet
 
-Why does the muddle survive? Because most dates can be read only one way, and
-pass without a quarrel: 25/04 can only have the day first. @fig-year colours every day of a year by what happens when
-day and month change places.
+The muddle survives because most dates can be read only one way and pass
+without a quarrel. In 25/04, for instance, 25 can only be the day. @fig-year
+colours every day of a year by what happens when day and month change places.
 
 ```{r}
 #| label: fig-year
@@ -144,21 +146,24 @@ two_ways <- sum(year$kind == "two readings")
 
 ::: {.keynumber value="`r two_ways`"}
 days of every year can be read as another day, if nobody says which part comes
-first: `r round(100 * two_ways / nrow(year))` days in every hundred.
+first. That is `r round(100 * two_ways / nrow(year))` days in every hundred.
 :::
 
-Beside such a date, the other days give no sign of which habit wrote them. Do
-not repair them by guessing. Ask the sender.
+Nothing in such a date says which habit wrote it, and guessing is no repair.
+Somebody has to ask the sender.
 
-The date of birth is worth this trouble: it stays put, and an age does not. The
-first of the 303 heart patients in our folder, real people examined in the
-1980s, is recorded as `r read.csv("../../data/heart.csv")$age[1]`, on a day the file does not give. So
-record the birth date, and let the computer work out the age.
+
+A birth date is worth this trouble because it stays the same, while an age goes
+out of date. Our folder holds only ages. Its first row is the patient who fell
+ill in the other town. His row is real, whatever we have made up around it. He is recorded as
+`r read.csv("../../data/heart.csv")$age[1]`, on a day that the file does not
+give, so no program can work out when he was born. Where the birth date is
+known, record it, and let the computer work out the age.
 
 ## A place for each kind of thing
 
-A date is one kind of thing. A record needs at least five kinds of place, and
-each goes wrong in its own way when filled like another.
+A record needs at least five kinds of place, and each goes wrong in its own way
+when filled like another.
 
 ```{r}
 #| chunk: kinds
@@ -192,12 +197,12 @@ knitr::kable(
 )
 ```
 
-A **code** is a short sign for one answer from a fixed list; *angina* is pain
-from a heart that gets too little blood. A computer will average codes if asked,
-which is like averaging postcodes.
+A **code** is a short sign for one answer from a fixed list, such as typical
+*angina*, the pain of a heart that gets too little blood. A computer will
+average codes if asked, and the result means as much as an average postcode.
 
-A number also needs its **unit**, as
-[the first chapter](/lectures/interoperability/information/) found. A
+A number also needs its **unit**, the measure that it
+[counts in](/lectures/interoperability/information/). A
 cholesterol of `r heart$chol[1]` mg/dL (milligrams in a tenth of a litre) is
 `r num(heart$chol[1] / 38.67, 1)` in mmol/L, which many laboratories use. A
 study of 1999 found the unit codes of the time incomplete and
@@ -216,8 +221,8 @@ before the program guesses.
 
 ## Nothing comes in six kinds
 
-Besides our 303 patients, the Heart Disease data hold `r nrow(other)` more, from
-Budapest, Switzerland and Long Beach, California.[^data]
+Some places hold nothing. Besides the Cleveland patients, the Heart Disease data
+hold `r nrow(other)` more, from Budapest, Switzerland and Long Beach, California.[^data]
 
 ```{r}
 #| label: fig-nothing
@@ -271,7 +276,8 @@ Counted as values, the zeros pull the Long Beach average cholesterol from
 `r num(mean(lb_chol, na.rm = TRUE))` mg/dL
 ([more on missing values](/lectures/statistics/missing/)).
 
-A zero and a blank both say "no number here", and not why. The reasons differ:
+A zero and a blank can both mean that there is no number, and neither says why.
+The reasons differ.
 
 | What happened | An invented case | What to record |
 |:--|:--|:--|
@@ -285,8 +291,9 @@ A zero and a blank both say "no number here", and not why. The reasons differ:
 : Six kinds of nothing. Only the last two are answers.
 
 For the first four, best practice is to leave the value out and write the reason
-beside it. In our three hospitals we can honestly write only what we saw, a zero
-or a blank. The file does not say whether a test was skipped or a result lost.
+beside it. For the three hospitals we can honestly write only what we saw, a
+zero or a blank. The file does not say whether a test was skipped or a result
+lost.
 
 ```{r}
 #| chunk: reason
@@ -298,18 +305,16 @@ clean$chol_why <- why                    # the reason stays
 table(clean$hospital, why)
 ```
 
-How finely to cut the reasons is something sensible people disagree on: six say
-more than one, and ask more of a nurse with a queue.
-[Standards have their own lists](/lectures/interoperability/profiles/).
+How finely to cut the reasons is open to argument. Six
+reasons say more than one, and they ask more of a nurse with a queue.
+[Standards have their own lists](/lectures/interoperability/profiles/). No list
+should fill an empty place with a number.
 
-::: {.takeaway}
-Never write a number where there is none. Write why there is none.
-:::
 
 ## One fact, one place
 
-The clinic follows 60 patients for six months, in **simulated** visits that
-never happened.
+To see what else a layout can get wrong, we take 60 of the folder's patients and
+follow them for six months in **simulated** visits, which never happened.
 
 ```{r}
 #| chunk: wide
@@ -340,7 +345,7 @@ unique(sheet[sheet$patient == 2, c("patient", "age_start")])
 
 The better repair is two tables. What is true of the person goes in a **patient
 table**, what is true of a day in a **visit table**. The patient number stands in
-both and ties them together: it is the **key**.
+both and ties them together. It is called the **key**.
 
 ```{r}
 #| label: fig-key
@@ -381,15 +386,15 @@ ggplot(grid, aes(x, y)) +
 ```
 
 In @fig-key the age stands once, and chest pain, not asked at month 3, can say
-so. A paper on tidying data puts the reason plainly: unless
-each fact is in one place only, inconsistencies can occur.[^tidy]
+so. A paper on tidying data gives the reason. Unless each fact is in one place
+only, inconsistencies can occur.[^tidy]
 
-## The same patient as a row and as a tree
+## The patient as a row and as a tree
 
-In a table, the first patient is one row: `r heart$age[1]`, male,
-`r heart$trestbps[1]`, `r heart$chol[1]`, and the column headings say what each
-is. In another shape, every value carries its own name. Here it is in **JSON**
-(JavaScript Object Notation).[^json]
+In a table, the patient who fell ill is one row, with `r heart$age[1]`, male,
+`r heart$trestbps[1]` and `r heart$chol[1]` side by side, and the column
+headings say what each is. In another shape, every value carries its own name.
+Here he is in **JSON** (JavaScript Object Notation).[^json]
 
 ```{r}
 #| chunk: tree
@@ -411,8 +416,8 @@ cat(jsonlite::toJSON(first, auto_unbox = TRUE, pretty = TRUE))
 
 Curly brackets hold pairs of name and value that belong together. Blood pressure
 has a number and a unit (millimetres of mercury).
-This is a **tree**: branches, with values at the tips. JSON has no kind for
-dates, so a date travels as text, written as above.
+The shape is called a **tree**, because it branches and the values sit at the
+tips. JSON has no kind for dates, so a date travels as text, year first.
 
 The same tree in **XML** (Extensible Markup Language) puts each value between an
 opening and a closing tag.[^xml] Our own code writes it.
@@ -438,9 +443,10 @@ cat(to_xml(first, "patient"), sep = "\n")
 ```
 
 A tree keeps one person's things together, lets a part repeat or be left out,
-and can be sent on its own. A table counts easily: both give our `r nrow(heart)`
-patients an average cholesterol of `r num(mean(heart$chol))` mg/dL, but the trees
-must be opened one by one. Systems often send trees and count in tables.
+and can be sent on its own. A table is easier to count. Both give our
+`r nrow(heart)` patients an average cholesterol of `r num(mean(heart$chol))`
+mg/dL, but the trees must be opened one by one. Systems often send trees and
+count in tables.
 
 ```{r}
 #| chunk: count
@@ -460,9 +466,9 @@ value with its own name, as we did beside the empty cholesterol places.
 
 ## Make the file promise
 
-The records officer wants every file checked before it is let in. A **schema**
-is a list of promises a file must keep: which places exist, what may stand in
-each, and whether it may be empty.
+The records officer wants every file checked before it is let in. For that we
+write a **schema**, a list of promises that a file must keep. It says which
+places exist, what may stand in each, and whether it may be empty.
 
 We write promises for the `r nrow(other)` patients from what we know about our
 own folder, where chest pain is a code from 0 to 3. At once
@@ -474,7 +480,7 @@ sum(!other$cp %in% 0:3)  # our own folder's codes
 table(other$cp)
 ```
 
-Nothing is wrong with them: their files use 1 to 4, with 4 for no chest pain.
+Nothing is wrong with them. Their files use 1 to 4, with 4 for no chest pain.
 Worse, the others passed, although
 [the same digits mean different things](/lectures/interoperability/levels/)
 there. A schema must come from the code book of the file it checks. We start
@@ -512,14 +518,16 @@ one[, c("cp", "trestbps", "chol", "ca")]
 check(one)
 ```
 
-1. Chest pain is coded `r one$cp`. That is on the list: kept.
+1. Chest pain is coded `r one$cp`, which is on the list. One kept.
 
-2. Blood pressure is `r one$trestbps`: filled in, and within 50 to 300. Two kept.
+2. Blood pressure is `r one$trestbps`. It is filled in and within 50 to 300.
+   Two more kept.
 
 3. Cholesterol is `r one$chol`. It is filled in, so that promise is kept, but it
-   is below 50: broken.
+   is below 50, so that one is broken.
 
-4. The vessel count is blank: broken.
+4. The vessel count is blank, so that promise is broken.
+
 
 ::: {.result}
 `r sum(check(one) == 0)` promises kept and `r sum(check(one) > 0)` broken. The
@@ -540,11 +548,11 @@ knitr::kable(
 )
 ```
 
-The last row warns in the other direction: insisting on a vessel count turns
+The last row warns in the other direction. Insisting on a vessel count turns
 away almost everybody, although an empty place may be in order. What a schema
 insists on depends on what the file is for.
 
-Now the slip that no schema sees. Suppose a typist swaps the cholesterol of the
+Some mistakes get through every list. Suppose a typist swaps the cholesterol of the
 first two patients, `r measured[1]` and `r measured[2]` (our invention).
 
 ```{r}
@@ -559,10 +567,13 @@ identical(check(slip), check(other))
 Both values are possible, every count stays the same, and two people now carry
 each other's result. Catching that takes the source the number came from, for
 instance by
-[typing it twice and checking](/lectures/comm-epid/fieldwork/).
+[typing it twice and checking](/lectures/community-epidemiology/fieldwork/).
 
 ::: {.takeaway}
-A check can say that a value is possible. It cannot say that it is true.
+Six promises run on `r nrow(other)` patients caught blank and impossible places,
+among them `r broken[["Cholesterol is 50 to 700"]]` cholesterol values outside 50 to 700. Two patients with
+swapped results passed all six, so a check can say that a value is possible and
+never that it is true.
 :::
 
 ::: {.deeper title="Schemas that a computer can read"}
@@ -575,23 +586,23 @@ when it also keeps the rules declared for it. A file can be the first without
 being the second.
 :::
 
-## What we can tell the records officer
+## The form goes back to its sender
 
-No record is safe from being misread, but we can leave a machine fewer choices.
-On Monday you can ask for:
+No clinic can stop every misreading, but it can leave a machine fewer choices.
+We can ask five things of the hospitals that send us forms, and of our own record
+before it leaves.
 
-- dates as year, month, day;
-- one kind of thing in each place, and a unit beside every number;
-- a reason, and no made-up number, where a value is missing;
-- each fact once, with a key to find it;
-- written promises, run on every file, and somebody to read what fails.
+- Dates as year, month and day.
+- One kind of thing in each place, and a unit beside every number.
+- A reason, and no made-up number, where a value is missing.
+- Each fact once, with a key to find it.
+- Written promises, run on every file, and somebody to read what fails.
 
-As for the form, the records officer telephones the hospital that sent it. For a
-date already written, no standard can do that part.
+These requests are too late for the form on the desk. Its date has two readings that
+are both possible, 3 April 1950 and 4 March 1950, and a check would let either
+through. Only the people who wrote it know which is true. The records officer
+finds the name of their hospital at the top of the page and telephones them.
 
-"Fine," says the doctor. "One row has its places. Now our computer has to send
-it to theirs. What do two machines say to each other?" That is
-[A Message at Three in the Morning](/lectures/interoperability/messages/).
 
 [^rfc3339]: Klyne, G., & Newman, C. (2002). *Date and Time on the Internet:
     Timestamps* (RFC 3339). <https://www.rfc-editor.org/rfc/rfc3339>

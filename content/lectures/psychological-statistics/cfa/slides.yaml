@@ -1,0 +1,240 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Theories written down before the second half is opened
+
+slides:
+  - layout: statement
+    body: |
+      "Write it down before you see the new patients."
+
+      "They are **students**."
+    notes: |
+      The psychologist and the doctor. The habit is for the clinic; we practise on
+      students of a medical university in China who answered online in 2021. Data:
+      Su (2023), Zenodo, CC BY 4.0, cleaned as in the first chapter.
+
+  - layout: content
+    heading: What exploring found
+    body: |
+      Students, one half. Three factors, **not** the three questionnaires:
+
+      - insomnia: ISI, plus the PHQ-9 sleep question
+      - anxiety: GAD-7, with PHQ-9 questions 6 to 9 leaning there
+      - low mood: little interest, feeling down, tired, appetite (weakly)
+    notes: |
+      23 questions: PHQ-9, GAD-7 and ISI. Three was a judgement. With five
+      factors most of the PHQ-9 came back together. The other half, confirm, has
+      not helped to choose any model.
+
+  - layout: content
+    heading: The note, before the first model
+    body: |
+      1. One distress.
+      2. **We commit:** three factors, one per questionnaire.
+      3. Rival from exploring: PHQ 6 to 9 on anxiety, `phq3` on insomnia.
+      4. One change allowed to 2: `phq3` also on insomnia.
+      5. Judge by how well correlations are rebuilt.
+    notes: |
+      Students' second half. Why commit to the questionnaires: they were built
+      that way, and their totals are what people add up and act on.
+
+  - layout: figure
+    heading: Every arrow is a promise
+    chunk: fig-paths
+    notes: |
+      Ovals are factors, squares are items, arcs are correlations. In CFA each
+      missing arrow claims a loading of exactly zero. That is why it can be wrong.
+      Students' questions, three of each drawn.
+
+  - layout: content
+    heading: Tell R what you promised
+    chunk: models
+    show: [code]
+    notes: |
+      Students, confirm half. =~ means "is measured by". MLR is robust maximum
+      likelihood. std.lv = TRUE gives each hidden factor a unit, a standard
+      deviation of 1. Fixing the first loading at 1 gives the same chi-squared.
+
+  - layout: content
+    heading: Loadings
+    chunk: loadings
+    show: [output]
+    body: |
+      Students. Read `std.all`. Item `phq9` asks about thoughts of being better
+      off dead or of self-harm.
+    notes: |
+      gad3 is worrying too much, a strong arrow. isi3 is waking too early, weak.
+      On phq9: in a real clinic an answer above 0 is followed up by a person the
+      same day. 95 of these students answered above 0.
+
+  - layout: content
+    heading: Factor correlations and uniqueness
+    chunk: covariances
+    show: [output]
+    body: |
+      Students. Depression and anxiety: **0.86**. Below, what each factor leaves
+      unexplained.
+    notes: |
+      Uniqueness is 1 minus the squared loading here. phq9 has 0.84, so most of
+      what it does has nothing to do with the common factor.
+
+  - layout: content
+    heading: Can it rebuild what we saw?
+    chunk: rebuild
+    show: [code, output]
+    notes: |
+      Students. Same factor: multiply the two loadings. Two factors: loading times
+      factor correlation times loading. The third pair is two sleep questions from
+      two questionnaires, and the model has no arrow that could do more.
+
+  - layout: content
+    heading: One factor against three
+    body: |
+      | Students | CFI | RMSEA | SRMR |
+      |:--|--:|--:|--:|
+      | One factor | 0.787 | 0.101 | 0.072 |
+      | Three factors | 0.912 | 0.065 | 0.048 |
+
+      Both rejected by chi-squared, as expected at this size.
+    notes: |
+      Robust columns: cfi.robust, rmsea.robust, and srmr. CFI compares with a model
+      with no correlations, RMSEA is misfit per degree of freedom, SRMR is roughly
+      the typical gap between seen and rebuilt correlations.
+
+  - layout: statement
+    heading: Is 0.91 good?
+    body: |
+      Hu and Bentler: CFI near **0.95**, RMSEA near 0.06, SRMR near 0.08.
+
+      Marsh and others: not golden rules.
+
+      Ours, on students, is **lukewarm**.
+    notes: |
+      The numbers came from simulations with particular wrong models. Comparing
+      nested models says more than a fixed line.
+
+  - layout: figure
+    heading: Where does it hurt?
+    chunk: fig-resid
+    notes: |
+      Students, confirm half. Seen minus rebuilt. D is the PHQ-9, A the GAD-7,
+      S the sleep sheet. The darkest cell is D3, the PHQ-9 sleep question, with
+      S1, falling asleep. D8 and A5 are both about restlessness.
+
+  - layout: content
+    heading: The one change we wrote down
+    chunk: planned
+    show: [output]
+    body: |
+      Students. `phq3` on insomnia too: CFI **0.931**, RMSEA **0.058**.
+    notes: |
+      It also tops the list of modification indices. It was in our note, the rest
+      of that list was not.
+
+  - layout: content
+    heading: The rival has its turn
+    body: |
+      | Students | CFI | RMSEA |
+      |:--|--:|--:|
+      | Questionnaires | 0.912 | 0.065 |
+      | Rival from exploring | 0.930 | 0.058 |
+      | Questionnaires, `phq3` twice | 0.931 | 0.058 |
+
+      The rival beats our theory. One planned arrow draws level.
+    notes: |
+      The first two have the same number of arrows and arcs. We keep the
+      questionnaires because a clinic adds up the PHQ-9, not because of fit, and
+      we report the rival.
+
+  - layout: content
+    heading: "The temptation: add them all"
+    chunk: search
+    show: [code]
+    notes: |
+      Students. Take the top modification index, refit, repeat ten times. Once in
+      all of confirm, once in 250 students from it.
+
+  - layout: figure
+    heading: Does the gain carry over?
+    chunk: fig-search
+    notes: |
+      Students. The explore half was not used by the search. With 250 students
+      about half of the gain is chance. With 1,594 most of it carries over.
+
+  - layout: content
+    heading: The meaning moved
+    chunk: meaning
+    show: [output]
+    body: |
+      Students. PHQ-9 loadings before and after ten changes; below, depression
+      with anxiety.
+    notes: |
+      phq9, thoughts of death or self-harm, nearly leaves the factor still called
+      depression. The fit improved; the score we add up no longer matches the
+      factor. These arrows are the rival coming in by the back door.
+
+  - layout: content
+    heading: Anxiety and depression, two things?
+    body: |
+      | Students | CFI | RMSEA |
+      |:--|--:|--:|
+      | Merged | 0.885 | 0.074 |
+      | Apart | 0.912 | 0.065 |
+
+      Correlation 0.86, 95% interval 0.83 to 0.89.
+    notes: |
+      Very close, not the same. It does not show two disorders. Sum scores
+      correlate at 0.76; the factor figure sets measurement error aside. In the
+      rival, low mood and anxiety correlate at 0.82.
+
+  - layout: content
+    heading: A general factor?
+    chunk: general
+    show: [output]
+    body: |
+      Students. In the bifactor model, depression nearly disappears.
+    notes: |
+      Second-order with three factors is the same model written differently, so
+      same fit. The bifactor model fits a little better and still less well than
+      the one planned arrow. Such models fit almost anything (Bonifay and Cai, on
+      item response models).
+
+  - layout: content
+    heading: Ordered answers (WLSMV)
+    body: |
+      | Students, CFI | scaled | robust |
+      |:--|--:|--:|
+      | One factor | 0.916 | 0.758 |
+      | Three factors | 0.966 | 0.893 |
+
+      Loadings rise. **Do not compare** with MLR indices.
+    notes: |
+      The one factor we rejected would now look as good as our three factors did.
+      Say which estimator and which column.
+
+  - layout: content
+    heading: The table for the paper
+    chunk: table
+    show: [output]
+    body: |
+      Students, MLR. Say which models were planned.
+    notes: |
+      Planned: one factor, three, the rival, and three with phq3 twice. The
+      two-factor and bifactor models were thought of later.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "The model fits, so it is **true**."
+
+      Other drawings fit as well or better.
+    notes: |
+      A good fit means the students' answers did not contradict the drawing, no
+      more.
+
+  - layout: statement
+    heading: Both go in the report
+    body: |
+      The drawing we committed to, and the **rival** beside it.
+    notes: |
+      The note written first shows which was which. All of this is about students;
+      our heart patients are older and live in another country.

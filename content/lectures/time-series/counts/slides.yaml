@@ -120,7 +120,7 @@ slides:
       anybody. "Epidemic" is only a name for what follows last week.
 
   - layout: figure
-    heading: Would it know a memory?
+    heading: A test of the method
     chunk: fig-truth
     notes: |
       Simulated series with a truth we chose, 300 of each. True share 0.4: the
@@ -190,16 +190,9 @@ slides:
       its score worsens from 1.36 to 1.49. Simulated counts.
 
   - layout: statement
-    heading: What to tell the nurse
+    heading: For the nurse at centre 5
     body: |
       About **6** next week. **2 to 10**, seven chances in ten.
     notes: |
       Nine in ten: 11 or fewer. If far more come, tell the district; do not wait
       for the forecast to catch up.
-
-  - layout: statement
-    heading: Next
-    body: |
-      Weekly numbers hide single days. What does one hot day do?
-    notes: |
-      The next chapter: The Heat and the Day After.

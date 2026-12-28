@@ -1,0 +1,278 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A simulated trial, and the step in between
+
+slides:
+  - layout: statement
+    body: |
+      "It works."
+
+      "**Through what?**"
+    notes: |
+      The doctor and the psychologist. The trial is SIMULATED, so nothing here
+      says whether counselling works, or how.
+
+  - layout: content
+    heading: The psychologist's idea
+    body: |
+      Fear for the heart → avoiding stairs, walks, people → low mood.
+
+      Counselling may loosen the avoidance.
+
+      `avoid`, 0 to 40, in the **simulated** practice trial.
+    notes: |
+      An idea, not a finding. In a survey of heart and lung rehabilitation
+      patients (Farris and others, 2019) fear and avoidance of exercise were
+      common, but among the 69 heart patients avoidance did not go with
+      depression scores.
+
+  - layout: content
+    heading: First this, then that
+    chunk: open
+    show: [output]
+    body: |
+      **Simulated.** Arm drawn at week 0, avoidance at week 6, PHQ-9 at week 12.
+    notes: |
+      302 randomised, 232 with all four scores. A cause must come before what it
+      causes, so the step in between is measured in between. Week 0 says where
+      each patient started. PHQ-9 is 0 to 27, higher is worse.
+
+  - layout: content
+    heading: The effect shrank. So what?
+    chunk: shrink
+    show: [code, output]
+    body: |
+      **Simulated** data. Holding the PHQ-9 of week 6 shrinks the gap too.
+    notes: |
+      Alone 2.77 points, with avoidance 1.30, with the week 6 PHQ-9 instead 1.43.
+      Anything that counselling changed and that goes with the outcome will
+      shrink it. Shrinking does not say which way the arrows point.
+
+  - layout: content
+    heading: Deciding by steps
+    body: |
+      Is each of three p-values small? Then: is the straight effect still
+      "significant"?
+
+      1,000 studies of 80 patients, drawn from our **simulated** trial:
+
+      | Verdict | Share |
+      |:--|--:|
+      | "Full mediation" | 64% |
+      | "Partial mediation" | 31% |
+      | No mediation shown | 5% |
+    notes: |
+      Baron and Kenny (1986) made the steps popular. With all 232 patients the
+      verdict is partial. Same patients, same truth, three verdicts. Not
+      significant is not zero, and the steps never give the size of the part
+      through avoidance. The psychologist will take a share of about half to mean
+      that a programme on avoidance alone could be cheaper.
+
+  - layout: statement
+    heading: Two pipes
+    body: |
+      Water runs from one tank to another. One pipe goes straight. The other
+      passes through a tank in the middle.
+
+      What arrives is the **sum** of both.
+    notes: |
+      Counselling opens the tap. The second pipe has two stretches: how much
+      counselling moves avoidance, and how much depression moves per point of
+      avoidance. Each is a regression slope.
+
+  - layout: figure
+    heading: A path diagram
+    chunk: fig-arrows
+    body: |
+      Simulated trial.
+    notes: |
+      SIMULATED. A box for each measured thing, an arrow for each claim, a slope
+      on each arrow. Both regressions also hold avoidance and PHQ-9 at week 0.
+
+  - layout: content
+    heading: Why a product
+    body: |
+      **5.4** points less avoidance, each worth **0.27** points of PHQ-9.
+
+      | Route | PHQ-9 points |
+      |:--|--:|
+      | Indirect, \(a \times b\) | -1.47 |
+      | Direct, \(c'\) | -1.30 |
+      | Total | -2.77 |
+    notes: |
+      Simulated data. a is the arrow into avoidance, b the arrow from avoidance to
+      PHQ-9, c' the straight one. Direct means everything that does not go through
+      this score, known or unknown. The total equals the coefficient without
+      avoidance in the model.
+
+  - layout: content
+    heading: Tell lavaan both regressions
+    chunk: model
+    show: [code]
+    notes: |
+      Simulated data. ~ is "is predicted by", a* names an arrow, := defines a new
+      number from names. c_prime is the straight arrow. The output gives
+      indirect -1.466 (SE 0.281) and total -2.769 (SE 0.432).
+
+  - layout: content
+    heading: Who is in?
+    body: |
+      **Simulated** trial.
+
+      | Patients | Indirect | Total |
+      |:--|--:|--:|
+      | 232 complete | -1.47 | -2.77 |
+      | All 302, `missing = "fiml"` | -1.48 | -2.78 |
+
+      FIML assumes that leavers are like stayers, **given what the model holds**.
+    notes: |
+      In this simulation leaving depends on travel time and the last weekly
+      score, and the model holds neither, so the assumption is only roughly true.
+      The ANCOVA of the earlier chapter gave -2.75: it did not hold avoidance at
+      week 0.
+
+  - layout: figure
+    heading: A product is lopsided
+    chunk: fig-boot
+    body: |
+      Simulated trial. 5,000 bootstrap samples.
+    notes: |
+      SIMULATED. Draw 232 patients with replacement, fit both regressions,
+      multiply. Middle 95%: -2.07 to -0.98. The bell of the standard error gives
+      -2.02 to -0.92. A small difference here; larger in small studies. Preacher
+      and Hayes (2008) advise at least 5,000 samples.
+
+  - layout: content
+    heading: '"Half is mediated"'
+    body: |
+      Indirect over total: **53%**.
+
+      Interval: **34%** to **81%**.
+
+      Report both effects in points.
+    notes: |
+      Simulated data. A ratio of two uncertain numbers. Wild when the total is
+      near zero, above 100% or below zero when the two routes pull apart.
+
+  - layout: content
+    heading: A model that cannot fail
+    chunk: nodirect
+    show: [output]
+    body: |
+      Our model: **0** degrees of freedom, perfect fit whatever the truth.
+
+      Below: the straight arrow left out (simulated data).
+    notes: |
+      A model can fail only where it forbids something. Chi-squared 8.05 on 1,
+      p = 0.005: reject "all through avoidance". CFI and SRMR would pass the
+      usual cut-offs, RMSEA would not. The test says nothing about the arrows
+      that are drawn.
+
+  - layout: figure
+    heading: The lot chose the arm, nothing else
+    chunk: fig-hidden
+    body: |
+      Simulated trial. "Hope" was never measured.
+    notes: |
+      SIMULATED. If hope lowers avoidance and PHQ-9, b is too large. Avoidance is
+      then a collider of arm and hope, so holding it still distorts the straight
+      arrow too: it comes out too small. The fit stays perfect.
+
+  - layout: figure
+    heading: How strong would hope have to be?
+    chunk: fig-sensitivity
+    body: |
+      Simulated trial.
+    notes: |
+      SIMULATED. rho is the correlation a hidden cause puts between the leftovers
+      of the two regressions. The indirect effect is zero at 0.40, and the band
+      touches zero at 0.29. No threshold says what is too strong (Imai and others,
+      2010). Scores are taken as measured without error.
+
+  - layout: content
+    heading: Open the script
+    body: |
+      `therapy.R`: **hope is really in there.**
+
+      | Points taken off | Truth | Our estimate | 95% interval |
+      |:--|--:|--:|:--|
+      | Through avoidance | 1.5 | 1.47 | 0.98 to 2.07 |
+      | Directly | 1.2 | 1.30 | 0.42 to 2.21 |
+    notes: |
+      The trial is simulated, so we can look. Nearly a bull's eye, although a
+      hidden cause should have made the first number too large. Why?
+
+  - layout: content
+    heading: Right for the wrong reasons
+    body: |
+      Points taken off, 100,000 **simulated** patients:
+
+      | Analysis | Through | Direct |
+      |:--|--:|--:|
+      | As we did it | 1.42 | 1.12 |
+      | Hope measured | 0.96 | 1.60 |
+      | Exact avoidance | 2.00 | 0.55 |
+      | Both | 1.43 | 1.13 |
+    notes: |
+      The hidden cause makes the indirect effect too large, error in measuring
+      avoidance makes it too small. In this recipe they nearly cancel. The last
+      row is a little under 1.5 because the PHQ-9 cannot go below zero. A real
+      study cannot see any of this.
+
+  - layout: content
+    heading: Sensitivity answers one question
+    chunk: true-rho
+    show: [output]
+    body: |
+      **Simulated.** Hope ties the leftovers by only **0.14**.
+    notes: |
+      Correcting our estimate for hope alone gives 0.99 points through avoidance,
+      further from 1.5 than before. The analysis handles the hidden cause and
+      takes every score as measured without error.
+
+  - layout: content
+    heading: All on one day
+    body: |
+      Week 12 only, **simulated** data. Both models fit perfectly.
+
+      | Arrows | "Indirect effect" |
+      |:--|:--|
+      | Arm → avoidance → PHQ-9 | 1.50 points of PHQ-9 |
+      | Arm → PHQ-9 → avoidance | 2.05 points of avoidance |
+
+      The script has **no arrow** from PHQ-9 to avoidance.
+    notes: |
+      Turn the last arrow round and an "effect" still appears, interval well away
+      from zero. Maxwell and Cole (2007): analyses of one moment typically give
+      substantially biased estimates of processes that unfold over time.
+
+  - layout: content
+    heading: What would convince
+    steps: true
+    body: |
+      - A trial that changes avoidance itself
+      - Avoidance and mood measured many times
+      - Likely hidden causes measured, and better scales
+    notes: |
+      Each closes one gap: who chose the mediator, which came first, and what
+      else or how badly we measured. The trial here is simulated.
+
+  - layout: statement
+    heading: In the paper
+    body: |
+      Indirect -1.47 PHQ-9 points (95% bootstrap CI -2.07 to -0.98), direct -1.30
+      (-2.21 to -0.42). 232 of 302, **simulated**.
+
+      Avoidance was **not randomised**.
+    notes: |
+      Say which patients, which adjustments, how the interval was made, and what
+      a causal reading assumes. Misreadings: "avoidance is the mechanism", and
+      "full mediation" because a direct effect is not significant.
+
+  - layout: statement
+    heading: The page comes back
+    body: |
+      "Probably in part, and here is what that rests on."
+    notes: |
+      The psychologist had written a page for the director proposing a cheaper
+      programme on avoidance alone, and takes it back. The programme becomes
+      something to test by lot.

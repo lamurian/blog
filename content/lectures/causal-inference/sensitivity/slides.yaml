@@ -1,0 +1,179 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: We have an answer. How could it be wrong?
+
+slides:
+  - layout: statement
+    body: |
+      "Before I sign,
+
+      **tell me how this could be wrong**."
+    notes: |
+      The director, pen in hand. The page is this: add a visit
+      about weight to the course for stopping smoking. Nobody asks whether people
+      should stop: stopping is worth far more than some kilos.
+
+  - layout: content
+    heading: What we have
+    body: |
+      - US smokers, 1971 to 1982, **real** records
+      - All stopped against none: **3.4 kg** more
+      - 95% confidence interval **2.4 to 4.5**
+      - The director's line, invented by us: **2 kg**
+    notes: |
+      1,566 smokers weighed twice, 403 had stopped, weighted on nine measured
+      things. The interval is for chance alone. To turn the decision the answer
+      must be wrong by 1.4 kg.
+
+  - layout: content
+    heading: Weigh the empty bowl
+    chunk: height
+    show: [code, output]
+    body: |
+      Stopping cannot change **height in 1971**.
+    notes: |
+      A negative control outcome. Before weighting, quitters were 1.1 cm taller;
+      after, 0.3 cm, from −0.8 to 1.4. Ask: what would pass this test and still
+      mislead us? Anything that has nothing to do with height.
+
+  - layout: content
+    heading: A tonic that does nothing
+    body: |
+      | **Simulated** clinic | Times as often |
+      |---|---|
+      | Tonic, chest infection | 0.72 |
+      | Tonic, broken wrist | 0.71 |
+      | Eye test, chest infection | 0.66 |
+    notes: |
+      100,000 invented people; frailty is not written down. The truth is 1 in all
+      three rows. Wrist: negative control outcome. Eye test: negative control
+      exposure.
+
+  - layout: statement
+    heading: The test has a blind spot
+    body: |
+      A second hidden cause, smoke at home, never touches wrists.
+
+      **Simulated**: corrected by the wrists, 0.82. Truth: 1.
+    notes: |
+      The tonic showed 0.60, the wrists 0.73. A failed negative control says that
+      something is wrong. A passed one says only that this one test found nothing.
+
+  - layout: statement
+    heading: Give the hidden cause a size
+    body: |
+      It must be **more common** among those who stopped, and **add weight**.
+
+      $$\text{bias} = d \times g$$
+    notes: |
+      The example: a health scare that makes someone stop smoking and also give up
+      heavy work. d is how much more common, g the kilograms it adds.
+
+  - layout: content
+    heading: What would bring it to the line?
+    body: |
+      To explain: 3.44 − 2 = **1.44 kg**
+
+      - 20 in 100 more, each **7.2 kg**
+      - or **36 in 100** more, each 4 kg
+    notes: |
+      Let them work out both divisions.
+
+  - layout: figure
+    heading: Compare with what we measured
+    chunk: fig-hidden
+    notes: |
+      Age is the strongest, about 0.5 kg. All nine together moved the answer by
+      0.9 kg, upwards. But the low end of the interval, 2.4, needs only 0.4 kg to
+      reach the line.
+
+  - layout: content
+    heading: It can happen
+    chunk: built
+    show: [output]
+    body: |
+      **Simulated**: truth 1.5 kg, shown 3.1 kg.
+    notes: |
+      Invented smokers with a hidden health scare. The formula takes it away
+      again. That we doubt so large a cause in the real file is judgement.
+
+  - layout: content
+    heading: Some who "stopped" may not have
+    body: |
+      | More than 10 kg | Stopped | Smoking |
+      |---|---|---|
+      | As recorded, in 100 | 24.1 | 9.7 |
+      | Corrected, in 100 | 26.6 | 9.7 |
+    notes: |
+      Assume 5 in 100 of real smokers said they had stopped. Gap 14.4 before,
+      16.9 after. If those who gained claimed it three times as often, 12.8. The
+      direction is not promised when errors differ.
+
+  - layout: statement
+    heading: We do not know the error rate
+    body: |
+      Draw it from a range. Correct. Add chance. **10,000 times.**
+
+      That is **probabilistic bias analysis**.
+    notes: |
+      False claims from 0 to 10 in 100, most often 4; denials 0 to 5. Our choice,
+      not measurements.
+
+  - layout: figure
+    heading: The answers we get
+    chunk: fig-draws
+    notes: |
+      Misreports and chance: 4.0 kg, 2.8 to 5.5. Mild hidden cause: hardly moves.
+      Gloomy one: 3.4, and 9 in 100 draws below 2 kg. These percentages are our
+      assumptions passed through arithmetic.
+
+  - layout: content
+    heading: Ask again, another way
+    body: |
+      | Study | Finds |
+      |---|---|
+      | Our follow-up | 3.4 kg more |
+      | US adults seen once | 6 kg heavier |
+      | Trials of help to stop | 4.7 kg in a year |
+      | Genes | smokers with them lighter |
+    notes: |
+      Triangulation: different faults, same direction. Not the same quantity, so
+      no average. The genes: no clear difference among people who never smoked.
+
+  - layout: content
+    heading: Which question, which design
+    body: |
+      | Situation | Chapters |
+      |---|---|
+      | Reasons measured | 4 to 6 |
+      | People missing | 3 |
+      | A lot, a birthday | 7, 8 |
+      | A new rule | 9, 10 |
+      | Treatment over time | 11, 12 |
+      | Differs between people | 13 |
+    notes: |
+      Always first: chapters 1 and 2, what you ask and what causes what. Then
+      finish as today: test on a known answer, size the doubts, ask another way.
+
+  - layout: content
+    heading: One page
+    body: |
+      - **Question** and **answer**, with its interval
+      - What it **leans on**
+      - How we **tried to break it**
+      - What would **change our mind**
+      - **Decision**, and when to look again
+      - **Limits**
+    notes: |
+      Read the page aloud. Offer the weight visit, record weight, test stopping,
+      look again after a year. US smokers of the 1970s, not our patients. No
+      reason to keep smoking.
+
+  - layout: statement
+    heading: Signed
+    body: |
+      "Now the same page for the medicine."
+
+      The doctor writes beside a prescription **why** it was given.
+    notes: |
+      The sheet with the six lines comes out again. What the doctor sees and
+      nobody records is the doubt that the old file can never test.

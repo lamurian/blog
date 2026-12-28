@@ -245,7 +245,7 @@ slides:
       class I. Somebody who knows the law must place your own product.
 
   - layout: statement
-    heading: For Monday
+    heading: The next screen
     body: |
       Pick a screen that a decision leans on.
 
@@ -254,8 +254,11 @@ slides:
       Then stop the feed on the copy, and look.
 
   - layout: statement
-    heading: Safe enough. For whom?
+    heading: What the box says now
     body: |
-      A patient travels four hours for a visit of four minutes.
+      *Allergies not loaded. Ask the patient.*
+
+      The engineer's name stands against the hazard, with a date.
     notes: |
-      Next: the doctor on the telephone.
+      The risk went from 3 to 2 on a scale of 5. The morning and the patient
+      are invented.

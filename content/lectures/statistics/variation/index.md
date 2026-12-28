@@ -16,40 +16,45 @@ params:
 ---
 
 
-The report on our 303 heart patients went upstairs, and it has come
-back with four words in the margin: "How do you know?" They are in the
-handwriting of **the statistician**, who has an office up there and likes the
-doctor, which does not stop the questions.
-
-The doctor has no time for the margin today. There is a side problem. Two teams
-went out to the same town, and each measured the systolic blood pressure (the
-upper number) of 100 people. One team reports an average of 125 mm Hg. The other
-reports 129. The doctor carries both sheets upstairs. "One town, two answers.
-Who is wrong?"
-
-"Probably neither," says the statistician.
+The clinic's report has come back from upstairs. Somebody has written four words in the margin.
 
 "How do you know?"
 
-The statistician is delighted to be asked.
+You look after the numbers at this heart clinic. The report concerns a folder of
+303 patients examined at the Cleveland Clinic in the 1980s. It gives
+their average cholesterol, and it says that disease is found more often in those
+who get chest pain in an exercise test. The words are in the handwriting of
+**the statistician**, who has an office up there, likes the doctor and asks what
+every answer rests on. The doctor, a senior one who sees the patients, wants the
+report passed and hopes afterwards to start a walking programme on the strength
+of it. It goes no further until the margin is answered, and you carry the
+questions up and down the stairs.
+
+Today the doctor has a side problem. Two teams went out to the same town, and
+each measured the systolic blood pressure (the upper number) of 100 people. One
+team reports an average of 125 mm Hg and the other 129. The doctor takes both
+sheets upstairs. "One town and two answers. Who is wrong?"
+
+"Probably neither," says the statistician, and the doctor, without meaning to,
+asks, "How do you know?" The statistician is delighted.
 
 ## Somebody must have made a mistake
 
-The doctor's first idea is the sensible one. Somebody slipped. So the cuffs are
-checked, both teams are trained again, and out they go once more.
+The doctor's first idea is a sensible one, that somebody slipped. So the cuffs
+are checked, both teams are trained again and out they go once more.
 
-To see what comes of that, we need a town we can visit as often as we like. So we
+To see what comes of that we need a town we can visit as often as we like, so we
 pretend. We take 9,218 real adults in the United States, aged 40 to 79,
 examined from 2005 to 2010 in a national health survey, and we call them **a town
-in which everybody has been measured**. The pretence is ours. These people never
-shared a town, and no real town has this luxury.
+in which everybody has been measured**. These people never shared a town, and no
+real town can be measured like this.
 
 A team is now 100 people picked from the town by lot, each with the same chance.
 The computer picks by lot with random numbers, and a starting number, the
 **seed**, fixes which ones it gets. We did not take whatever came first. We tried
 seed 1, 2, 3 and so on, and kept the first that gives the doctor's two answers.
 
-So these two teams are hand-picked for the story. Further down we count how
+So these two teams are hand-picked for the story, and further down we count how
 unusual such a pair is.
 
 <figure id="fig-teams">
@@ -58,14 +63,13 @@ unusual such a pair is.
 </figure>
 
 Each dot in <a href="#fig-teams" class="quarto-xref">Figure 1</a> is a person. People differ a great deal, and two handfuls
-of 100 do not contain the same people.
+of 100 do not contain the same people. Now we send the teams out again, as the
+doctor did.
 
-Now do what the doctor did and send them again.
-
-This time they report 126 and 127. Closer,
-and still two answers. In our pretend town no cuff or training can be at fault,
-since every team reads the same recorded value for the same person. The
-difference needs no mistake.
+This time they report 126 and 127, which is
+closer and still two answers. In our pretend town no cuff or training can be at
+fault, since every team reads the same recorded value for the same person. Two
+answers can arise with no mistake at all.
 
 {{% lectures/code %}}
 
@@ -125,9 +129,9 @@ c(A = mean(again_a), B = mean(again_b))
 
 {{% /lectures/code %}}
 
-## A town, a team, a truth, an answer
+## Four words for town and team
 
-Before we go on, four words. They sound stiff and save a lot of confusion.
+Statisticians have four words for all this.
 
 {{% lectures/table id="tbl-words" %}}
 <div class="table-scroll">
@@ -144,14 +148,14 @@ Before we go on, four words. They sound stiff and save a lot of confusion.
 Table 1: The four words, in the town.
 {{% /lectures/table %}}
 
-A parameter is fixed and usually unknown. A statistic is known, and changes with
+A parameter is fixed and usually unknown. A statistic is known and changes with
 the sample. The doctor holds two statistics and wants the parameter.
 
-In the pretend town we can do what no doctor can, and average everybody. The
-answer is 127.3 mm Hg. Team A, with 125.2,
-is about 2 too low. Team B, with
-129.3, is about 2 too
-high. Both are off, and both did their job.
+In the pretend town we can average everybody, as no doctor could. The answer is
+127.3 mm Hg, so Team A, with 125.2, is about
+2 too low and Team B, with
+129.3, about 2 too high.
+Both teams did their job.
 
 {{% lectures/deeper %}}
 The same words in symbols
@@ -182,40 +186,38 @@ In the last row the left side needs the town's <span class="lc-nowrap">\(\sigma\
 
 {{% /lectures/deeper %}}
 
-By how much does an honest team usually miss?
-
 ## Send five thousand teams
 
-No health office can send 5,000 teams to one town. A computer can, before the
-coffee is cold. Each team draws 100 people, writes down its average, and lets
-them go again.
+No health office can send 5,000 teams to one town, but a computer can do it in
+moments. Each team draws 100 people, writes down its average and lets them go
+again.
 
 <figure id="fig-many">
 <img src="figures/fig-many-1.svg" alt="Histogram of 5,000 team averages, a bell centred on the town's average of 127.3 mm Hg and reaching from about 121 to 134. Dashed lines marked A and B stand a little to the left and right of the centre, well inside the bell." loading="lazy">
 <figcaption>Figure 2: The answers of 5,000 honest teams of 100. They pile up around the town’s average (solid line). A and B (dashed) are the doctor’s two teams.</figcaption>
 </figure>
 
-Look at the shape in <a href="#fig-many" class="quarto-xref">Figure 2</a>. Single people ran from 73 to
+The answers in <a href="#fig-many" class="quarto-xref">Figure 2</a> form a bell. Single people ran from 73 to
 228 mm Hg. Team averages run only from 121 to
 134. They crowd around the truth, about as many above as below,
 and 95 teams in 100 land within 3.6 mm Hg of it. Teams A and B
 are ordinary members of the crowd.
 
-This pile has a name, the **sampling distribution**: all the answers a statistic
-can give, and how often it gives each. The differences from team to team are
-**sampling variation**. This picture is the central idea of the whole course.
-You hold one sample, and therefore one dot from such a pile. Nearly everything
-that follows is a way of saying how wide the pile is when you cannot see it.[^1]
+This pile is called the **sampling distribution**, which means all the answers a
+statistic can give and how often it gives each. The differences from team to
+team are **sampling variation**. You hold one sample, which is one dot from such
+a pile, and much of the course is about how wide the pile is when you cannot see
+it.[^1]
 
-How wide is it here? The standard deviation of the 5,000 answers is
-1.9 mm Hg. The spread of a statistic from sample to sample has
-its own name, the **standard error**, met in
+Here the standard deviation of the 5,000 answers is 1.9 mm Hg.
+The spread of a statistic from sample to sample has its own name, the
+**standard error**, also met in
 [What Counts as Unusual?](/lectures/biostatistics/data/). People differ from one
 another by a standard deviation of 19 mm Hg. Averages of 100
 people differ by about a tenth of that.[^2]
 
-Now back to the doctor's gap. Send teams out two at a time, 10,000 pairs, and
-note how far apart each pair lands.
+Now the doctor's gap can be judged. We send teams out two at a time, 10,000
+pairs, and note how far apart each pair lands.
 
 {{% lectures/keynumber %}}
 14 in 100
@@ -226,17 +228,10 @@ pairs of honest teams disagree by at least as much as the doctor's two, who are
 
 {{% /lectures/keynumber %}}
 
-That is about one pair in 7. Unremarkable. A gap this size
-is no evidence of a mistake. Nor does it prove that there is none, as we will see.
-
-{{% lectures/takeaway %}}
-
-Two honest samples give two answers. The gap comes with sampling and needs no
-culprit.
-
-{{% /lectures/takeaway %}}
-
-Other numbers that a team might report have piles of their own.
+That is about one pair in 7, so a gap this size is no
+evidence of a mistake. It is no proof that nobody made one either, as the waiting
+room below will show. Other numbers that a team might report, such as its highest
+reading, have piles of their own.
 
 {{% lectures/deeper %}}
 Other statistics, other shapes
@@ -317,9 +312,6 @@ c(exact = exp(lchoose(K, 100) - lchoose(N, 100)),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The doctor has a practical thought. "Then send more people."
-
 {{% lectures/code %}}
 
 ``` r
@@ -369,7 +361,8 @@ Other statistics, other shapes
 
 ## Four times the people, half the scatter
 
-It works. Send 5,000 teams of 25, then of 100, then of 400.
+"Then send more people," says the doctor. That works. We send 5,000 teams of 25,
+then of 100, then of 400.
 
 <figure id="fig-sizes">
 <img src="figures/fig-sizes-1.svg" alt="Three histograms of team averages, one above the other, all centred on 127.3 mm Hg. With 25 people the answers spread from about 115 to 143, with 100 about half as widely, and with 400 half as widely again." loading="lazy">
@@ -378,11 +371,12 @@ It works. Send 5,000 teams of 25, then of 100, then of 400.
 
 The spread in <a href="#fig-sizes" class="quarto-xref">Figure 4</a> is 3.9 mm Hg with 25 people,
 1.9 with 100 and 0.94 with 400. Each step is
-four times the people for about half the scatter, which shrinks with the square
-root of the number of people. Precision is sold at a steep price.
+four times the people for about half the scatter, because the scatter shrinks
+with the square root of the number of people. To halve it again would take four
+times as many once more.
 
-We saw this by going 5,000 times. A real team goes once. Can it still tell how
-wide the pile is? Roughly, yes, from its own people alone.
+We saw this by going 5,000 times, while a real team goes once. It can still tell
+roughly how wide the pile is, from its own people alone.
 
 {{% lectures/walkthrough id="1" %}}
 How far do answers scatter, judged from team A alone?
@@ -494,9 +488,6 @@ data.frame(
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"Good," says the doctor. "With enough people, then, we cannot miss."
-
 {{% lectures/code %}}
 
 ``` r
@@ -536,15 +527,16 @@ Why the square root?
 
 ## More people do not cure a crooked team
 
-We can. Suppose a third team finds knocking on doors tiresome and sets up in a
-doctor's waiting room. To act this out, we pretend that the waiting room holds
+With enough people we cannot miss, the doctor concludes, and a third team shows
+otherwise. Suppose it finds knocking on doors tiresome and sets up in a doctor's
+waiting room. To act this out, we pretend that the waiting room holds
 the townspeople under treatment for high blood pressure, and no one else.
 
 Even if this team measures all 3,389 of them, it reports
 132.8 mm Hg, against 127.3 for the town.
-No scatter is left, and it is 5.5 off.
-(This is no sign that the medicines fail. People are prescribed them because
-their pressure was high.)
+No scatter is left, and it is 5.5 off. This
+is no sign that the medicines fail, since people are prescribed them because
+their pressure was high.
 
 Picture a shooting target. The centre is the truth, and each shot is one team.
 Left or right is how far its systolic average missed, up or down how far its
@@ -560,29 +552,27 @@ middle have a large **variance** (the standard error, squared). Shots whose
 middle sits away from the centre have **bias**. More people shrink the first and
 leave the second where it was.
 
-So which would you rather have: 25 people drawn from the whole town, or 400 from
-the waiting room?
+Suppose the doctor may have either 25 people drawn from the whole town or 400
+from the waiting room.
 
-The 25 miss by 3.1 mm Hg on average, the 400 by
-5.5. Set them side by side, pair after pair, and the
-small honest team lands closer 84 times
-in 100. Sixteen times the people do not buy back what the choice of people lost.
+The 25 miss by 3.1 mm Hg on average and the 400 by
+5.5. Set side by side, pair after pair, the small honest
+team lands closer 84 times in 100,
+although it has a sixteenth of the people.
 
-It has happened at national scale. In May 2021, a US online survey of COVID-19
+The same thing has happened at national scale. In May 2021, a US online survey of COVID-19
 vaccination with about 250,000 answers a week put the share of adults with a
 first dose 17 percentage points above the official figure.[^3] Its narrow
 margin of error sat around the wrong number.
 
 {{% lectures/takeaway %}}
 
-More people shrink the scatter. They do nothing to the lean.
+Two honest teams of 100 were 4.0 mm Hg apart, and
+14 pairs in 100 differ at least as much. A team in the
+waiting room stays 5.5 mm Hg too high
+however many people it measures.
 
 {{% /lectures/takeaway %}}
-
-[Asking a Fair Question](/lectures/biostatistics/hypothesis/) calls this noise
-against a crooked ruler. [Thirty Villages](/lectures/comm-epid/survey/) lets
-chance choose in a whole district.
-
 {{% lectures/deeper %}}
 The cuff wobbles too: two kinds of variation
 <!--slot-->
@@ -603,7 +593,10 @@ everybody is another matter. It moves every answer up by 5, with any number of
 people. That is bias. So checking the cuffs was not a silly idea: two teams with
 two differently set cuffs would disagree for a real reason.
 [The Ruler That Wobbles](/lectures/statistics/error/) goes further, into what
-noise does to a comparison.
+noise does to a comparison. A course on biostatistics calls bias and scatter
+[a crooked ruler and noise](/lectures/biostatistics/hypothesis/), and
+[Thirty Villages](/lectures/community-epidemiology/survey/) lets chance choose
+across a whole district.
 
 {{% lectures/code %}}
 
@@ -622,9 +615,6 @@ c(centre = mean(noisy), spread = sd(noisy),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-All this needed a town where we knew the truth. The doctor does not have one.
-
 {{% lectures/code %}}
 
 ``` r
@@ -702,8 +692,9 @@ The cuff wobbles too: two kinds of variation
 
 ## One team, and no town
 
-In real life there is one team, once, and no line marking the truth. It can give
-its average together with how far such averages tend to stray.
+All that needed a town where we knew the truth. In real life there is one team,
+once, and no line marking the truth. The team can still give its average together
+with how far such averages tend to stray.
 
 {{% lectures/walkthrough id="2" %}}
 What may team A report?
@@ -753,15 +744,15 @@ cbind(low = both[, 1] - 1.96 * both[, 2],
 Team B's range runs from 125.3 to
 133.2, and shares much of team A's.
 
-What is the 95% worth? We gave the same recipe to each of our 5,000 teams, and
-about 95 in 100 of their ranges contain the town's
-average. The promise is about the recipe over many teams. Whether one particular
-range is among the lucky ones, its team cannot know. Nor does the recipe see
-bias: a waiting room gets a neat, narrow range in the wrong place.
+The 95% is a promise about the recipe over many teams. We gave it to each of our
+5,000 teams, and about 95 in 100 of their ranges contain
+the town's average. Whether one particular range is among them, its team cannot
+know. The recipe is also blind to bias, so a waiting room gets a neat, narrow
+range in the wrong place.
 
-The range is only the end of a longer job. Wild and Pfannkuch, who studied how
-statisticians think, describe a cycle of enquiry from problem to conclusion,
-with variation at the heart of the thinking.[^4] In five words:
+Wild and Pfannkuch, who studied how statisticians think, put such a range at the
+end of a cycle of enquiry, with variation at the heart of the thinking.[^4]
+The cycle fits in five words.
 
 {{% lectures/table id="tbl-cycle" %}}
 <div class="table-scroll">
@@ -796,25 +787,20 @@ mean(caught)
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## One line of the report
 
-> Neither team need be wrong. Each met 100 different people, and teams drawn by
-> lot scatter around the town's average by about 1.9 mm Hg. Do
-> not argue over which number is right. Report each with its range, and check how
-> the people were chosen.
+As for the two sheets, neither team need be wrong. Each should report its range
+and say how its people were chosen.
 
-As for the margin, the report on our patients is one team with no town. Their
-average cholesterol was 246 mg/dL, with a standard error
-of 3. Plausible values run from
+One line of the report can be answered in the same way today. All
+303 rows of the folder, in which one patient appears twice, give an
+average cholesterol of 246 mg/dL, with a standard error of
+3. Plausible values run from
 240 to
 252 (a 95%
-confidence interval), for patients **like these**. They were sent for a heart examination, so they are a
-waiting room, and no arithmetic turns them into a town.
-
-The statistician nods. We know how far honest answers scatter, and that the
-scatter comes from chance. So far the computer has played chance for us. How do
-you do sums with it? That starts with
-[two children who fell ill on the same day](/lectures/statistics/probability/).
+confidence interval) for patients **like these**. They were sent to one clinic
+for a heart examination, so they are a waiting room, and no arithmetic turns them
+into a town.
 
 [^1]: Kass, R. E., Caffo, B. S., Davidian, M., Meng, X.-L., Yu, B., & Reid,
     N. (2016). Ten simple rules for effective statistical practice. *PLOS

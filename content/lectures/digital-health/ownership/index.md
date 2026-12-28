@@ -17,26 +17,25 @@ params:
 ---
 
 
-We have settled [who decides](/lectures/digital-health/governance/). Now the
-director arrives with good news. "The software is free."
+The province now wants one record program in every place of care, and the
+director arrives with good news about it. "The software is free."
 
-The engineer asks to see the rest of the sheet. The doctor asks what the patient
-gets for it.
-
-So what does free software cost? Our province is invented, and so is its budget:
-we made up every price, in US dollars of 2023. The list of its 120 places of care
-is simulated. None of it describes a real country.
+The budget lands on your desk at the heart clinic, to be checked before anybody
+says yes. It covers all 120 places of care in
+[our invented province](/lectures/digital-health/landscape/). The engineer asks to see the rest of the sheet, and the doctor asks what the
+patient gets for it. The list of places is simulated and we made up every price,
+in US dollars of 2023, so none of it describes a real country.
 
 ## Free, like a puppy
 
 A friend offers you a free puppy. Then come food, a lead, the animal doctor and
 a new left shoe, and they keep coming for about as long as the dog does.
 
-Our free software is a puppy. Its **licence**, the permission to use it, costs
-nothing. Somebody must still set it up and move the old records into it. Every
-place needs tablets, a network, backup power and lessons. All 120 will share one
-**platform**, the computers and services that every program uses, and a team has
-to keep that running.
+Our free software behaves like the puppy. Its **licence**, the permission to use
+it, costs nothing, but somebody must still set it up and move the old records
+into it. Every place needs tablets, a network, backup power and lessons. All 120
+will use it on the **platform**, the computers and services that all the
+province's programs share, and a team has to keep that running.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -52,9 +51,6 @@ to keep that running.
 <!--slot-->
 The invented price list of the free software.
 {{% /lectures/table %}}
-
-Before adding it all up, we try a small piece by hand.
-
 {{% lectures/walkthrough id="1" %}}
 What do five places cost over three years?
 <!--slot-->
@@ -113,7 +109,7 @@ five
 {{% /lectures/walkthrough %}}
 
 The start felt like the big cheque, yet it is smaller than a single year of
-running. Now for the whole province, and for longer.
+running.
 
 {{% lectures/code %}}
 
@@ -149,8 +145,9 @@ years, with all 120 places in from the first of them.
 </figure>
 
 In <a href="#fig-years" class="quarto-xref">Figure 1</a> the short first bar is the start, US\$ 1,056,000. Each year
-adds US\$ 608,200: US\$ 4.1 million spent by the
-end of year five, and US\$ 7.1 million by the end of year ten.
+adds US\$ 608,200, so that US\$ 4.1 million is
+spent by the end of year five and US\$ 7.1 million by the end of
+year ten.
 
 {{% lectures/keynumber %}}
 85%
@@ -163,7 +160,7 @@ free software.
 
 The sum takes every dollar at face value. It adds nothing for prices that rise,
 and it does not **discount**, which means counting later money for less.
-[What Does It Cost?](/lectures/health-econ/costs/) explains both.
+[What Does It Cost?](/lectures/health-economics/costs/) explains both.
 
 {{% lectures/deeper %}}
 If prices rise, or later money counts for less
@@ -188,7 +185,8 @@ Both rates are our choice, to show the direction and rough size.
 {{% /lectures/table %}}
 
 Discounting takes 0.9 million off, and rising prices
-put 1.6 million on. The lesson stays where it was.
+put 1.6 million on. Either way most of the bill falls due
+after the start.
 
 {{% lectures/code %}}
 
@@ -210,8 +208,8 @@ finding out whether the thing helps, or for hours away from patients. A study of
 26 primary care practices in north Texas, published in 2011, did count hours. It
 estimated that putting in an electronic record cost an average five-doctor
 practice US\$ 162,000, with US\$ 85,500 of upkeep in the first year. Staff needed
-134 hours per doctor to get ready to use it.[^1] Those are American prices,
-and no guide to ours.
+134 hours per doctor to get ready to use it.[^1] Those American prices
+are no guide to ours.
 
 The World Health Organization's guide to planning digital health says that full
 costs are often underestimated, because budgets attend to the first trial or
@@ -276,16 +274,20 @@ US\$ 608,200 as year one. If no budget has a line for it, the internet
 bill goes unpaid, a tablet breaks and stays broken, and the paper book comes
 back out of the drawer.
 
-Of the 40 programs in the province's envelope, invented
-like the rest, 17 have money that ends in
-2024 or earlier, as [Who Decides?](/lectures/digital-health/governance/) found.
+Of the 40 programs on the list in the envelope,
+17 have money that ends in 2024 or
+earlier.
 
 {{% lectures/takeaway %}}
 
-Before accepting a start, write down who pays each year after it, and from which
-budget. A donor can help to answer that, if asked early.
+In this invented budget the start costs US\$ 1.1 million and the ten
+years of running after it US\$ 6.1 million, so somebody has
+to be named for those years before the start is accepted.
 
 {{% /lectures/takeaway %}}
+
+The donor can help to find that name, if asked early.
+
 {{% lectures/code %}}
 
 ``` r
@@ -299,8 +301,8 @@ sum(apps$until <= 2024, na.rm = TRUE)
 
 ## Small change, for each visit
 
-Millions mean little at a desk, so we share the bill out. Per place it is US\$ 59,483 over ten years. Per visit
-it needs one more number.
+Millions mean little at a desk. Per place the bill is US\$ 59,483
+over ten years, and per visit it needs one more number.
 
 {{% lectures/walkthrough id="2" %}}
 What does the system add to one visit?
@@ -343,9 +345,9 @@ c(a_day = per_day, ten_years = all_visits,
 
 Whether so little is money well spent depends on what
 patients get in return, as in
-[Is It Worth It?](/lectures/health-econ/comparison/). Whether the money can be
+[Is It Worth It?](/lectures/health-economics/comparison/). Whether the money can be
 found in each year is another question, called **budget impact**, in
-[Worth It, but Can We Pay?](/lectures/health-econ/budget/).
+[Worth It, but Can We Pay?](/lectures/health-economics/budget/).
 
 The average also hides the small places. A place's own costs are the same on our
 sheet whether it sees ten patients a day or six hundred.
@@ -395,8 +397,8 @@ by_kind
 
 ## Which guess matters
 
-Every price here is our guess. A real planner guesses too, with more care. So we
-change one thing at a time and see how far the total moves.
+Every price here is our guess, and a real planner's would be guesses too, made
+with more care. So we change one thing at a time and see how far the total moves.
 
 <figure id="fig-guesses">
 <img src="figures/fig-guesses-1.svg" alt="Dot plot of the total in million US dollars. As planned 7.1. Equipping places a quarter dearer 7.3. A licence of 500 dollars 7.7. Places' yearly costs a quarter higher 7.7. Shared yearly costs a quarter higher 8.1. Only 60 places 5.5. Five years instead of ten 4.1." loading="lazy">
@@ -465,8 +467,8 @@ ggplot(change, aes(total, guess)) +
 
 "Why not write our own?" says the director, who has a nephew.
 
-Compare the three broad ways by two questions that a price does not answer: who
-does the work, and who can leave?
+We compare three broad ways by who does the work and how hard it is to leave,
+which a price does not show.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -482,21 +484,20 @@ does the work, and who can leave?
 Three ways, and the trap in each.
 {{% /lectures/table %}}
 
-The third way is **open source**: the **source code**, the text that programmers
-write, is public, and a licence lets anybody use and change it. The free software
+The third way is **open source**, in which the **source code**, the text that
+programmers write, is public and a licence lets anybody use and change it. The free software
 movement puts it as free in the sense of free speech, not of free
-beer.[^3] A program can cost nothing to license, as ours does, and still have
-to be fed.
+beer.[^3] Ours costs nothing to license and still has to be fed.
 
-Sharing can help: twenty provinces need not invent one program twenty times. Ask
+Sharing can save twenty provinces from inventing one program twenty times. Ask
 whether there is a live community that mends faults, and who
-here can make the changes we need. Volunteers do not take night calls because we
-would like them to.
+here can make the changes we need. A community of volunteers has not promised to
+answer our calls at night.
 
-Some shared tools are recognised as **digital public goods**: roughly, open
+Some shared tools are recognised as **digital public goods**. These are, roughly, open
 software, standards, data, content or artificial intelligence systems that
 respect privacy and law, do no harm and serve the United Nations' goals for development.[^4] The label describes a
-product. It says nothing about your bill.
+product and says nothing about your bill.
 
 {{% lectures/deeper %}}
 What a digital public good has to show
@@ -578,8 +579,7 @@ supplier who can do this sum knows how far its charges may rise before we go.
 
 ## Write it down before you sign
 
-We are not lawyers, and this is a list to take to one. Each line is cheaper to
-settle before signing than after.
+We are not lawyers, so take this list to one before signing.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -603,10 +603,10 @@ A standard form means one that another system can read, such as
 Interoperability Resources). Ask to see it done with
 a sample before signing. Code held by a third party, to be handed over if the
 supplier fails, is called **escrow**. It helps only if somebody can then build
-and run it. What to say about service is in
+and run it. Service is the subject of
 [Ninety-Nine Per Cent](/lectures/digital-health/reliability/).
 
-Read slowly, too, any clause about who is to blame. In 2009 Koppel and Kreda
+Read any clause about blame slowly. In 2009 Koppel and Kreda
 wrote in an American medical journal about **hold harmless** clauses, which spare
 a supplier the liability when a failure of its system harms a
 patient.[^6] A task force of the American Medical Informatics Association
@@ -616,24 +616,24 @@ that neither side should be excused from its own faults, and that users must sta
 free to report hazards.[^7] Both speak of the United States some years ago.
 The law where you work may differ.
 
-## What we can tell the director
+## This year's money
 
 "So it is not free," says the director.
 
-Only the licence is. In our invented province the start costs
+Only the licence is free. In our invented province the start costs
 US\$ 1.1 million and ten years cost about
 US\$ 7.1 million, some 25 cents a
-visit. We cannot say from this whether it is worth it. We can say what to ask on
-Monday. Who pays year five? Could we get our
-records out this afternoon? Who mends it, and what do they charge?
+visit. These figures cannot tell us whether the program is worth it. They do tell
+us to ask who pays in year five, whether we could get our records out this
+afternoon, and who mends the program and what they charge.
 
 The director turns to this year's budget and counts for a while. "We can pay for
 five places."
 
-We have 120. Five places alone would cost US\$ 4.0
-million over ten years, more than half of the whole, because five must carry the
-same team as 120. Still, five is where many begin. Next,
-[The Pilot That Never Grew Up](/lectures/digital-health/scale/).
+Five places would need the same shared team as 120, and that team is most of what
+they would cost. Over ten years the five come to
+US\$ 4.0 million, more than half of the bill for
+the whole province.
 
 [^1]: Fleming NS, Culler SD, McCorkle R, Becker ER, Ballard DJ (2011). The
     financial and nonfinancial costs of implementing electronic health records

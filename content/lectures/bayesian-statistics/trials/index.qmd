@@ -1,0 +1,863 @@
+---
+title: "May We Stop Now?"
+description: >-
+  Six months into a trial the treatment seems to work. Weighing the result
+  against a doubt says how far to believe it, and thousands of invented
+  trials show what stopping early costs.
+date: 2022-11-19
+weight: 100
+tags: ["study-design", "uncertainty", "r"]
+math: true
+aliases:
+  - /lectures/bayes/trials/
+  - /lectures/bayes/trials/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  sub("^-", "\u2212",
+      formatC(x, format = "f", digits = d, big.mark = ","))
+}
+pc <- function(x, d = 0) num(100 * x, d) # as "so many in 100"
+two <- function(x) num(x, 2)
+# a chance near the top is never written as 100
+high <- function(p) {
+  if (p > 0.995) "more than 99" else pc(p)
+}
+```
+
+```{r}
+#| chunk: load
+trial <- read.csv("../../data/trial.csv") # a SIMULATED trial
+# a first heart attack or death within so many months of joining
+seen <- function(months) {
+  hit <- trial$event == 1 & trial$event_month <= months
+  table(arm = trial$arm, event = factor(hit, c(TRUE, FALSE)))
+}
+six <- seen(6)
+six
+arms <- table(trial$arm)
+hoped <- log(0.6)  # odds ratio the planners hoped for
+bar <- 0.975       # success: the chance of help passes this
+band <- 0.9        # no practical difference: band to 1 / band
+tail <- 0.025      # each colleague's belief beyond the other's middle
+modest <- 0.75     # a true odds ratio close to our trial's
+strict <- 0.992    # a stricter bar for five looks
+keen_low <- 0.05   # give up: the enthusiast's chance of enough
+plain_low <- 0.10  # give up: the trial's own chance of enough
+```
+
+The doctor hands you a page asking the director to pay for the exercise
+programme, since at this [heart clinic](/lectures/bayesian-statistics/updating/)
+every number crosses your desk. After six
+months of a trial, it says, the odds ratio is `r two(six[1, 1] * six[2, 2] / (six[1, 2] * six[2, 1]))`
+and the chance that the programme helps is
+`r pc(pnorm(0, log(six[1, 1] * six[2, 2] / (six[1, 2] * six[2, 1])), sqrt(sum(1 / six))))`
+in 100.
+
+The page rests on our practice trial, a rehearsal of the real one. No real person was ever randomised. A lottery on the computer gave `r arms[["programme"]]` of our
+`r nrow(trial)` patients an exercise programme and `r arms[["usual"]]` usual
+care, and it counts a first heart attack or death.[^data] The patients come from
+the folder of 303 records of people examined at the Cleveland Clinic in the
+1980s, one of whom is in it twice. All join on one day.
+
+After six months there are `r six["programme", 1]` events in the programme and
+`r six["usual", 1]` with usual care. "It is working," says the doctor. "Why go
+on tossing coins?" If it is, waiting keeps the programme from half of the patients. If it is not,
+stopping now teaches the clinic something false. Before the page goes upstairs
+we need to know what stopping does to conclusions and errors.
+
+## Seven against seventeen
+
+We need this result as one number with a doubt. The **odds** of an
+event are those who had it divided by those who did not. The **odds ratio**
+divides the odds with the programme by the odds with usual care. At 1 there is
+no difference, and below 1 the programme does better.
+
+Its **logarithm**, the "ln" key of a calculator, puts no difference at 0. On
+that scale the doubt is close to a bell, which needs only a middle and a width.
+
+::: {.walkthrough title="What did the trial see in six months?"}
+```{r}
+#| chunk: result
+result <- function(tab) { # programme against usual care
+  a <- tab["programme", 1]; b <- tab["programme", 2]
+  e <- tab["usual", 1];     f <- tab["usual", 2]
+  c(lor = log(a * f / (b * e)), var = 1/a + 1/b + 1/e + 1/f)
+}
+early <- result(six)
+round(c(early, odds_ratio = exp(early[["lor"]])), 3)
+```
+
+1. With the programme `r six[1, 1]` had an event and `r six[1, 2]` did not. With
+   usual care, `r six[2, 1]` and `r six[2, 2]`.
+
+2. Divide one pair of odds by the other.
+
+   (`r six[1, 1]` / `r six[1, 2]`) / (`r six[2, 1]` / `r six[2, 2]`) = `r num(exp(early[["lor"]]), 3)`
+
+3. Take the logarithm.
+
+   ln `r num(exp(early[["lor"]]), 3)` = `r two(early[["lor"]])`
+
+4. Its **variance**, the doubt squared, is one over each of the four counts,
+   added up.
+
+   1/`r six[1, 1]` + 1/`r six[1, 2]` + 1/`r six[2, 1]` + 1/`r six[2, 2]` = `r num(early[["var"]], 3)`
+
+::: {.result}
+The trial alone says `r two(early[["lor"]])` on the log scale, with a variance
+of `r num(early[["var"]], 3)`.
+:::
+:::
+
+The doctor's page takes this as it stands, as a **flat prior** does by holding
+every log odds ratio equally believable beforehand. Its best guess is an odds ratio of `r two(exp(early[["lor"]]))`, and the chance that the
+programme helps at all, meaning an odds ratio below 1, is
+`r pc(pnorm(0, early[["lor"]], sqrt(early[["var"]])))` in 100.
+
+The statistician, who wants beliefs written down before the data, asks one
+question. "A week ago, would you have believed that exercise cuts the odds to a
+tenth?" The flat prior did, as readily as it believed a small gain.
+
+## Put the doubt on the scales
+
+The repair is to write down what we believed before, the **prior**, and weigh it
+like any other evidence.
+[Where Beliefs Come From](/lectures/bayesian-statistics/priors/) built two kinds for this: a
+**sceptical prior**, centred on no difference, and an **enthusiastic** one,
+centred on the hoped-for gain.
+
+Say the planners hoped for an odds ratio of `r exp(hoped)`. The director, our
+sceptic, starts at 1 and gives only
+`r 100 * tail` chances in 100 to a gain that large or larger. The doctor starts
+at `r exp(hoped)` and gives only `r 100 * tail` in 100 to no gain or worse. Both
+are equally sure.
+
+```{r}
+#| chunk: priors
+s0 <- hoped / qnorm(tail)   # so much belief lies beyond
+priors <- list(sceptic = c(m = 0, var = s0^2),
+               enthusiast = c(m = hoped, var = s0^2))
+# a weighted average: each side weighs 1 / its variance
+combine <- function(prior, data) {
+  w <- 1 / c(prior[["var"]], data[["var"]])
+  m <- c(prior[["m"]], data[["lor"]])
+  c(m = sum(w * m) / sum(w), var = 1 / sum(w))
+}
+# chance that the odds ratio is below 'ratio'
+below <- function(post, ratio = 1) {
+  pnorm(log(ratio), post[["m"]], sqrt(post[["var"]]))
+}
+sceptic <- combine(priors$sceptic, early)
+keen <- combine(priors$enthusiast, early)
+round(rbind(sceptic, enthusiast = keen), 3)
+w0 <- 1 / s0^2
+w1 <- 1 / early[["var"]]
+```
+
+```{r}
+#| include: false
+or_of <- function(p) exp(p[["m"]])
+ci <- function(p) {
+  exp(p[["m"]] + c(-1.96, 1.96) * sqrt(p[["var"]]))
+}
+events_worth <- 4 / s0^2
+events_six <- sum(six[, 1])
+```
+
+::: {.walkthrough title="What does the sceptic believe after six months?"}
+1. The sceptic's middle is 0 (an odds ratio of 1). The standard deviation is
+   `r two(s0)`, so the variance is `r num(s0^2, 3)`.
+
+2. The weight of a side is one over its variance.
+
+   sceptic: 1 / `r num(s0^2, 3)` = `r num(w0, 1)`
+
+   trial: 1 / `r num(early[["var"]], 3)` = `r num(w1, 1)`
+
+3. Take the weighted average of 0 and `r two(early[["lor"]])`.
+
+   `r num(w1, 1)` × (`r two(early[["lor"]])`) / `r num(w0 + w1, 1)` = `r two(sceptic[["m"]])`
+
+4. The new variance is one over the total weight.
+
+   1 / `r num(w0 + w1, 1)` = `r num(sceptic[["var"]], 3)`
+
+5. Undo the logarithm with the "exp" key.
+
+   exp(`r two(sceptic[["m"]])`) = `r two(or_of(sceptic))`
+
+::: {.result}
+The sceptic now believes in an odds ratio of `r two(or_of(sceptic))`, with a 95%
+credible interval from `r two(ci(sceptic)[1])` to `r two(ci(sceptic)[2])`. The
+chance that the programme helps is `r pc(below(sceptic))` in 100.
+:::
+
+::: {.formula}
+$$\text{mean after} = \frac{w_0 m_0 + w_1 d}{w_0 + w_1}$$
+
+\(m_0\) is the prior's middle, \(d\) the log odds ratio of the trial, and each
+\(w\) is one over a variance.
+:::
+:::
+
+The sceptic's prior weighs as much as a trial with about `r num(events_worth)`
+events. Ours has `r events_six`, so the answer stays nearer to the sceptic
+(@fig-scales).
+
+```{r}
+#| label: fig-scales
+#| fig-cap: "After six months of the simulated trial: the sceptic's belief before (dashed), what the trial alone says (dotted), and the belief after (solid)."
+#| fig-alt: "Three bell curves over the odds ratio on a log scale from 0.15 to 2. A dashed bell is centred at 1. A wider dotted bell is centred near 0.4. The solid bell lies between them, near 0.8, much closer to the dashed one, and is the tallest."
+#| fig-height: 3.4
+library(ggplot2)
+x <- seq(log(0.12), log(2.2), length.out = 400)
+kinds <- c("Sceptic before", "Trial alone", "Sceptic after")
+bell <- function(m, var) dnorm(x, m, sqrt(var))
+curves <- data.frame(
+  x = x,
+  height = c(bell(0, s0^2),
+             bell(early[["lor"]], early[["var"]]),
+             bell(sceptic[["m"]], sceptic[["var"]])),
+  kind = factor(rep(kinds, each = length(x)), kinds))
+ticks <- c(0.2, 0.4, 0.6, 1, 1.5, 2)
+ggplot(curves, aes(x, height, linetype = kind, colour = kind)) +
+  geom_line(linewidth = 1) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  scale_colour_manual(values =
+    c("#8a4b00", "#161c26", "#0f7981")) +
+  scale_x_continuous(breaks = log(ticks), labels = ticks) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Odds ratio", y = "Belief",
+       linetype = NULL, colour = NULL)
+```
+
+The doctor's prior gives an odds ratio of
+`r two(or_of(keen))` and a chance of `r high(below(keen))` in 100 that the
+programme helps.
+
+::: {.deeper title="The bell, the weight in events, and a check"}
+With counts \(a, b\) (event, no event) under the programme and \(c, d\) under
+usual care, the estimate and its approximate variance are
+
+$$\hat{\theta} = \ln \frac{ad}{bc}$$
+
+$$v = \frac{1}{a} + \frac{1}{b} + \frac{1}{c} + \frac{1}{d}$$
+
+Treating \(\hat{\theta}\) as normal around the true log odds ratio \(\theta\)
+with known variance \(v\), a normal prior \(N(m_0, s_0^2)\) gives a normal
+posterior, by the rule of
+[Curves That Stay in the Family](/lectures/bayesian-statistics/families/). Spiegelhalter,
+Freedman and Parmar set out how priors serve the design, monitoring and
+analysis of trials.[^spiegel]
+
+**Weight in events.** With equal arms and few events, \(v\) is about \(4/m\)
+for \(m\) events in all. So a prior with standard deviation \(s_0\) weighs like
+\(4 / s_0^2\) events. Here \(s_0 = \ln 0.6 / {-1.96}\), and that is
+`r num(events_worth)`.
+
+**Is the bell good enough with `r events_six` events?** Under a flat prior there
+is a second route: give each arm's risk a flat beta curve, draw both risks many
+times, and count.
+
+```{r}
+#| chunk: exact
+set.seed(1)
+draw <- function(row) {
+  rbeta(1e6, six[row, 1] + 1, six[row, 2] + 1)
+}
+p1 <- draw("programme"); p0 <- draw("usual")
+exact <- mean(p1 < p0)
+c(two_risks = exact,
+  bell = pnorm(0, early[["lor"]], sqrt(early[["var"]])))
+```
+
+They give `r pc(exact, 1)` and
+`r pc(pnorm(0, early[["lor"]], sqrt(early[["var"]])), 1)` in 100. With counts
+near zero the bell gets poor. Then draw the risks, or fit a logistic model as in
+[Yes, No, How Many](/lectures/bayesian-statistics/outcomes/).
+
+A prior on the log odds ratio says nothing about the risk under usual care.
+Here that risk is left to the data.
+
+**The truth of our trial.** The code that made it lowers the yearly rate of a
+first heart attack to 0.70 of its value, and leaves other deaths alone. Running
+its rules on many copies of the patients gives the odds ratio of either event.
+
+```{r}
+#| chunk: truth
+heart <- unique(read.csv("../../data/heart.csv"))
+age <- rep(heart$age, 2000)
+ill <- rep(as.integer(heart$target == 0), 2000) # repaired label
+risk_of <- function(ratio) { # share with an event by the end
+  rate <- ratio * 0.075 *
+    exp(0.035 * (age - 54) + 0.4 * (ill - 0.46))
+  attack <- rexp(length(age), rate)
+  death <- rexp(length(age), 0.016 * exp(0.08 * (age - 54)))
+  mean(pmin(attack, death) <= runif(length(age), 2.4, 3)) # years
+}
+set.seed(8)
+p <- c(programme = risk_of(0.70), usual = risk_of(1))
+truth <- unname(p[1] / (1 - p[1]) / (p[2] / (1 - p[2])))
+truth
+```
+
+It is `r two(truth)`.
+:::
+
+## Convince the one who doubts
+
+The statistician's advice is that a stop for success should convince the sceptic,
+and giving up should convince the enthusiast.
+
+Two real radiotherapy trials were watched this way. Neither stopped early,
+though a rule based on p-values would probably have stopped one.[^parmar]
+
+The statistician writes down a bar, which is a chance of help above
+`r 100 * bar` in 100. Then we look every six months (@fig-looks).
+
+```{r}
+#| chunk: looks
+months <- c(6, 12, 18, 24, Inf)  # the last look: the end
+when <- c("6", "12", "18", "24", "End")
+data_at <- lapply(months, function(m) result(seen(m)))
+flat <- function(d) c(m = d[["lor"]], var = d[["var"]])
+after <- list(
+  "Trial alone" = lapply(data_at, flat),
+  "Sceptic" = lapply(data_at, combine, prior = priors$sceptic),
+  "Enthusiast" = lapply(data_at, combine,
+                        prior = priors$enthusiast))
+chance <- sapply(after, function(a) 100 * sapply(a, below))
+rownames(chance) <- when
+round(chance, 1)
+end <- data_at[[5]]
+end_n <- seen(Inf)
+```
+
+```{r}
+#| label: fig-looks
+#| fig-cap: "Simulated trial. The chance that the programme helps at five looks, with the bar at 97.5 as a thin line."
+#| fig-alt: !expr sprintf("Three lines over five looks from 6 months to the end. The enthusiast stays near the top, above the bar at 97.5. The trial alone starts just above the bar at %.0f and then falls to between %.0f and %.0f. The sceptic stays between %.0f and %.0f, always below the bar.", chance[1, 1], min(chance[-1, 1]), max(chance[-1, 1]), min(chance[, 2]), max(chance[, 2]))
+#| fig-height: 3.6
+long <- data.frame(
+  look = factor(rep(when, 3), when),
+  chance = as.vector(chance),
+  who = factor(rep(colnames(chance), each = 5), colnames(chance)))
+ggplot(long, aes(look, chance, group = who, colour = who,
+                 linetype = who, shape = who)) +
+  geom_hline(yintercept = 100 * bar, linewidth = 0.4) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_colour_manual(values =
+    c("#161c26", "#0f7981", "#8a4b00")) +
+  scale_linetype_manual(values =
+    c("dotted", "solid", "dashed")) +
+  coord_cartesian(ylim = c(70, 100)) +
+  labs(x = "Months followed", y = "Chance it helps, in 100",
+       colour = NULL, linetype = NULL, shape = NULL)
+```
+
+With a flat prior the trial would have stopped at six months and reported an
+odds ratio of `r two(exp(early[["lor"]]))`. By the end it says
+`r two(exp(end[["lor"]]))`, from `r end_n["programme", 1]` events against
+`r end_n["usual", 1]`. We made the trial and know the truth, about `r two(truth)`. The six months were
+luck. On your first morning five patients had
+seemed to show that four in five are ill
+([One Patient at a Time](/lectures/bayesian-statistics/updating/)), and the
+doctor has made the same move again.
+
+The sceptic never reaches the bar and ends at `r pc(chance[5, 2] / 100)` in
+100. The trial is too small to persuade a doubter.
+
+"Helps by how much?" asks the director, who will not pay for a year of classes
+to get a tiny gain.
+
+## Help at all, or help enough
+
+```{r}
+#| chunk: isis
+isis <- read.csv("../../data/isis2.csv") # a real trial
+asp <- aggregate(cbind(deaths, patients) ~ aspirin, isis, sum)
+asp <- asp[2:1, ] # aspirin first
+tab <- cbind(asp$deaths, asp$patients - asp$deaths)
+# same layout as the trial: aspirin first, dummy tablets second
+dimnames(tab) <- list(c("programme", "usual"), c("hit", "not"))
+real <- result(tab)
+real_post <- combine(priors$sceptic, real)
+aspirin <- c(alone = real[["lor"]], sceptic = real_post[["m"]])
+round(exp(aspirin), 3)
+ci(real_post)
+```
+
+The clinic treats a band of odds ratios as no difference. Ours runs from `r band` to `r two(1 / band)`, a
+**region of practical equivalence**. With `r pc(0.28)` events in 100 under usual
+care, `r band` means about `r num(100 * (0.28 - plogis(qlogis(0.28) + log(band))))`
+fewer in 100. A real trial fixes it before the first patient, and ours came late.
+
+The chance that the programme helps **enough** is the belief below the band. At
+the end the sceptic has `r pc(below(after$Sceptic[[5]], band))` in 100 there,
+`r pc(below(after$Sceptic[[5]], 1 / band) - below(after$Sceptic[[5]], band))`
+inside the band and `r pc(1 - below(after$Sceptic[[5]], 1 / band))` on the side
+of harm.
+
+A simple rule reads the 95% interval against the band.[^rope] Wholly below it,
+the gain matters, wholly inside, the treatments are as good as equal, and
+otherwise it is undecided.
+
+Now a **real** trial. ISIS-2 reported in
+1988 on `r num(sum(isis$patients))` patients with a suspected heart attack.
+Within five weeks, `r num(asp$deaths[1])` of `r num(asp$patients[1])` given
+aspirin had died of heart or vessel disease, against
+`r num(asp$deaths[2])` of `r num(asp$patients[2])` given dummy tablets.[^isis]
+
+```{r}
+#| label: fig-band
+#| fig-cap: "95% intervals against the band of no practical difference (grey). Our simulated trial is above the gap and the real trial of aspirin below it."
+#| fig-alt: !expr sprintf("Five horizontal intervals on a log odds ratio scale with a grey band from 0.9 to 1.11. The four from the simulated trial, at six months and at the end, for sceptic and enthusiast, are wide, and the sceptic's cross the band. The aspirin interval, from %.2f to %.2f, is narrow and lies wholly left of the band.", ci(real_post)[1], ci(real_post)[2])
+#| fig-height: 3.6
+rows <- list(
+  "6 months, sceptic" = sceptic,
+  "6 months, enthusiast" = keen,
+  "End, sceptic" = after$Sceptic[[5]],
+  "End, enthusiast" = after$Enthusiast[[5]],
+  "Aspirin, sceptic" = real_post)
+bars <- data.frame(
+  what = factor(names(rows), rev(names(rows))),
+  m = sapply(rows, function(p) p[["m"]]),
+  half = 1.96 * sqrt(sapply(rows, function(p) p[["var"]])),
+  set = c(rep("Simulated trial", 4), "Real trial"))
+bars$set <- factor(bars$set, c("Simulated trial", "Real trial"))
+ticks <- c(0.3, 0.5, 0.7, 1, 1.4)
+ggplot(bars, aes(m, what, colour = set)) +
+  annotate("rect", xmin = log(0.9), xmax = -log(0.9),
+           ymin = -Inf, ymax = Inf, fill = "#dadbdb") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_segment(aes(x = m - half, xend = m + half, yend = what),
+               linewidth = 1) +
+  geom_point(size = 3) +
+  facet_grid(set ~ ., scales = "free_y", space = "free_y") +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  scale_x_continuous(breaks = log(ticks), labels = ticks) +
+  labs(x = "Odds ratio", y = NULL) +
+  theme(strip.text = element_blank())
+```
+
+Even the director is convinced, at
+`r two(exp(real_post[["m"]]))` (`r two(ci(real_post)[1])` to
+`r two(ci(real_post)[2])`), close to the `r two(exp(real[["lor"]]))` from the
+trial alone (@fig-band). Imagined events hardly count beside `r num(sum(asp$deaths))` real deaths. A
+trial from 1988 is no advice on who should take aspirin today.
+
+## Does looking cost anything?
+
+```{r}
+#| chunk: simulate
+risk <- 0.28    # an event under usual care
+block <- 20     # patients added to each arm at a time
+steps <- 20     # so up to 400 patients an arm
+trials <- 1e5
+# one row a trial, one column each time patients are added
+simulate <- function(or, seed) {
+  set.seed(seed)
+  odds <- or * risk / (1 - risk)
+  events <- function(p) {
+    m <- matrix(rbinom(trials * steps, block, p), trials)
+    for (k in 2:steps) m[, k] <- m[, k - 1] + m[, k]
+    m
+  }
+  a <- events(odds / (1 + odds)); e <- events(risk)
+  n <- matrix(block * 1:steps, trials, steps, byrow = TRUE)
+  b <- n - a; f <- n - e
+  h <- 0.5 * (a == 0 | b == 0 | e == 0 | f == 0) # empty cells
+  list(lor = log((a + h) * (f + h) / ((b + h) * (e + h))),
+       var = 1/(a+h) + 1/(b+h) + 1/(e+h) + 1/(f+h))
+}
+# chance of help in every trial at every look; var0 = Inf is flat
+helps <- function(s, var0 = Inf) {
+  w <- 1 / var0 + 1 / s$var
+  pnorm(-(s$lor / s$var) / sqrt(w))
+}
+# which look stops each trial, with so many equal looks
+run <- function(s, var0 = Inf, looks = 5, bar = 0.975,
+                give = NULL) {
+  cols <- seq(steps / looks, steps, steps / looks)
+  win <- helps(s, var0)[, cols, drop = FALSE] > bar
+  out <- win
+  if (!is.null(give)) out <- win | give[, cols]
+  stop <- ifelse(rowSums(out) > 0,
+                 max.col(out, ties.method = "first"), looks)
+  at <- cbind(seq_along(stop), stop)
+  list(win = win[at], stop = stop, col = cols[stop],
+       patients = 2 * block * cols[stop])
+}
+null <- simulate(1, seed = 2)
+how_many <- c(1, 2, 5, 10, 20)
+alarms <- sapply(c(Flat = Inf, Sceptic = s0^2), function(v)
+  sapply(how_many, function(k) mean(run(null, v, k)$win)))
+rownames(alarms) <- how_many
+round(100 * alarms, 1)
+noise <- 1.96 * sqrt(alarms * (1 - alarms) / trials)
+```
+
+"I looked at six months," says the doctor. "Does that spoil it?"
+
+Both of the statistician's answers are right. The first is that the sceptic's `r pc(below(sceptic))` in 100 comes from the
+prior and the patients, with no place for our plans to look.
+
+The second is that a rule that may stop at any look gets many tries to be
+fooled. We **simulate** `r num(trials)` trials of a
+programme that does nothing, with up to `r 2 * block * steps` patients each, `r pc(0.28)` events
+in 100 in both groups, and every outcome known at once. Each stops as soon as
+the chance of help passes `r 100 * bar` in 100.
+
+```{r}
+#| label: fig-alarms
+#| fig-cap: !expr sprintf("Useless programmes declared a success, in 100 simulated trials. Each point is uncertain by at most %.1f.", 100 * max(noise))
+#| fig-alt: !expr sprintf("Two rising lines over 1 to 20 looks. With a flat prior the false alarms climb from %.1f to %.0f in 100. With the sceptical prior they stay low, from %.1f to %.1f.", 100 * alarms[1, 1], 100 * alarms[5, 1], 100 * alarms[1, 2], 100 * alarms[5, 2])
+#| fig-height: 3.4
+points <- data.frame(
+  looks = rep(how_many, 2), rate = 100 * as.vector(alarms),
+  noise = 100 * as.vector(noise),
+  prior = rep(c("Flat prior", "Sceptical prior"), each = 5))
+ggplot(points, aes(looks, rate, colour = prior,
+                   linetype = prior, shape = prior)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = rate - noise, ymax = rate + noise),
+                width = 0.6, linetype = "solid") +
+  scale_colour_manual(values = c("#161c26", "#0f7981")) +
+  scale_linetype_manual(values = c("dotted", "solid")) +
+  scale_x_continuous(breaks = how_many) +
+  ylim(0, 13) +
+  labs(x = "Number of looks", y = "False alarms in 100",
+       colour = NULL, linetype = NULL, shape = NULL)
+```
+
+::: {.keynumber value="`r num(100 * alarms['20', 'Flat'])` in 100"}
+simulated trials of a useless programme claim success when the flat prior is
+asked 20 times. Asked once, it is `r num(100 * alarms['1', 'Flat'], 1)`.
+:::
+
+The sceptical prior raises fewer false alarms, yet they rise too (@fig-alarms).
+
+To test the first answer, we draw each trial's true effect from the sceptic's
+belief, stop by the same rule and count how many stopped programmes truly help.
+
+```{r}
+#| chunk: meaning
+set.seed(3)
+truths <- exp(rnorm(trials, 0, s0)) # drawn from the sceptic
+world <- simulate(truths, seed = 4)
+kept <- function(var0, looks = 20) {
+  r <- run(world, var0, looks)
+  claimed <- helps(world, var0)[cbind(1:trials, r$col)]
+  c(stopped = mean(r$win), claimed = mean(claimed[r$win]),
+    true = mean(truths[r$win] < 1))
+}
+meant <- rbind("Sceptical" = kept(s0^2), "Flat" = kept(Inf))
+round(100 * meant, 1)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(rownames(meant), pc(meant[, "claimed"]),
+             pc(meant[, "true"])),
+  row.names = FALSE,
+  col.names = c("Prior used", "Chance claimed", "Truly helped"),
+  align = "lrr",
+  caption = paste(
+    "Simulated trials stopped for success, with 20 looks: the",
+    "chance claimed and the share that helped, in 100."))
+```
+
+::: {.takeaway}
+The sceptic's claims of `r pc(meant["Sceptical", "claimed"])` in 100 came true
+`r pc(meant["Sceptical", "true"])` times in 100 with 20 looks, while the same
+rule's false alarms rose from `r num(100 * alarms["1", "Sceptic"], 1)` to
+`r num(100 * alarms["20", "Sceptic"], 1)` in 100.
+:::
+
+So a posterior keeps its meaning however often you look, provided you mean the
+prior, which the flat one does not. Regulators ask about the false alarms,
+also for Bayesian trials.[^ryan] 
+
+::: {.deeper title="Why the plan is not in the posterior"}
+The posterior is proportional to likelihood times prior. Suppose the trial stops
+by a rule that looks only at data already seen. The chance of the whole record,
+including the decision to stop, is then the chance of the data times a factor
+that does not contain \(\theta\). It cancels when the curve is scaled.
+
+Now let \(q\) be the posterior probability that \(\theta < 0\) at the stop. If
+effects and data really are drawn from prior and model, then for every stopping
+rule of this kind
+
+$$E(q \mid \text{stop}) = P(\theta < 0 \mid \text{stop})$$
+
+The average claim equals the share that is true, as in the simulation. The
+false alarm rate asks something else: the chance of stopping **given**
+\(\theta = 0\), one value, over all the data that might have come. That does
+depend on every look.
+
+The argument needs the prior to describe the world, and the model too. A flat
+prior on a log odds ratio describes no world: it says that almost all treatments
+have enormous effects. It also needs the rule to use only what has been seen.
+:::
+
+## The winner looks too good
+
+Take programmes with a true odds ratio of `r modest`, close to ours. Look five
+times, with a flat prior, and keep the trials that stop for success.
+
+```{r}
+#| chunk: winners
+middling <- simulate(modest, seed = 5)
+r <- run(middling)
+at <- cbind(1:trials, r$col)
+raw <- middling$lor[at]
+shrunk <- (middling$lor / middling$var)[at] /
+  (1 / s0^2 + 1 / middling$var[at])
+by_look <- function(x) {
+  exp(tapply(x[r$win], r$stop[r$win], mean))
+}
+said <- rbind(flat = by_look(raw), sceptic = by_look(shrunk))
+round(said, 2)
+share_first <- mean(r$win & r$stop == 1) / mean(r$win)
+# the same, when the programme is as good as hoped
+strong <- simulate(0.6, seed = 6)
+r6 <- run(strong)
+i6 <- cbind(1:trials, r6$col)
+s6 <- (strong$lor / strong$var)[i6] /
+  (1 / s0^2 + 1 / strong$var[i6])
+early6 <- r6$win & r6$stop < 5
+hoped_said <- exp(c(flat = mean(strong$lor[i6][early6]),
+                    sceptic = mean(s6[early6])))
+round(hoped_said, 2)
+```
+
+```{r}
+#| label: fig-early
+#| fig-cap: !expr sprintf("The average odds ratio reported by simulated trials that stopped for success at each look. The truth is %.2f. Lower means a bigger claimed effect.", modest)
+#| fig-alt: !expr sprintf("Two lines over the five looks. Reported with a flat prior, the odds ratio climbs from %.2f at the first look to %.2f at the fifth, staying below the true %.2f. Reported with the sceptical prior it stays close to %.2f at every look.", said[1, 1], said[1, 5], modest, modest)
+#| fig-height: 3.4
+wins <- data.frame(
+  look = rep(1:5, 2), or = c(said["flat", ], said["sceptic", ]),
+  prior = rep(c("Flat prior", "Sceptical prior"), each = 5))
+ggplot(wins, aes(look, or, colour = prior, linetype = prior,
+                 shape = prior)) +
+  geom_hline(yintercept = modest, linewidth = 0.4) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  annotate("text", x = 5, y = 0.84, hjust = 1,
+           label = paste("Truth,", modest)) +
+  scale_colour_manual(values = c("#161c26", "#0f7981")) +
+  scale_linetype_manual(values = c("dotted", "solid")) +
+  ylim(0.3, 0.9) +
+  labs(x = "Look at which the trial stopped",
+       y = "Reported odds ratio",
+       colour = NULL, linetype = NULL, shape = NULL)
+```
+
+Trials that stop at the first look report `r two(said["flat", 1])` on average,
+much as our six months did (@fig-early). With few patients, only a lucky, large
+difference clears the bar.
+
+The sceptical prior pulls an early winner back towards 1, and lands near the
+truth partly by our choice of truth. When the true odds ratio is `r exp(hoped)`, early winners read about
+`r two(hoped_said[["flat"]])` with a flat prior and
+`r two(hoped_said[["sceptic"]])` with the sceptical one, which now pulls too far.
+
+Real trials stopped early for benefit reported larger effects than unstopped
+trials of the same questions, most of all with few events.[^bassler]
+
+## Write the rule before the first patient
+
+A rule chosen after a peek can be bent, so it is fixed first and tried on
+invented trials. Its false alarms, chance of finding a real effect and patients
+used are its **operating characteristics**.
+
+The clinic plans a larger trial: up to `r 2 * block * steps` patients, a look
+after every `r 2 * block * steps / 5`, and
+the same hope of an odds ratio of `r exp(hoped)`.
+
+```{r}
+#| chunk: designs
+plans <- list(
+  "One look, flat prior" = list(Inf, 1, 0.975),
+  "Five looks, flat prior" = list(Inf, 5, 0.975),
+  "Five looks, sceptic" = list(s0^2, 5, 0.975),
+  "Five looks, stricter bar" = list(Inf, 5, strict))
+oc <- t(sapply(plans, function(p) {
+  none <- run(null, p[[1]], p[[2]], p[[3]])
+  works <- run(strong, p[[1]], p[[2]], p[[3]])
+  c(alarm = mean(none$win), found = mean(works$win),
+    size = mean(works$patients))
+}))
+round(cbind(100 * oc[, 1:2], size = oc[, 3]), 1)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(rownames(oc), num(100 * oc[, "alarm"], 1),
+             pc(oc[, "found"]), num(oc[, "size"])),
+  row.names = FALSE,
+  col.names = c("Rule", "False alarms", "Found", "Patients"),
+  align = "lrrr",
+  caption = paste(
+    "Four designs, simulated. False alarms in 100 when the",
+    "programme does nothing. Found in 100, and average patients,",
+    "when its odds ratio is 0.6."))
+```
+
+Five looks at the same bar find the most and save many patients, at
+`r num(100 * oc[2, "alarm"])` false alarms in 100. The sceptic and a stricter
+bar of `r 100 * strict` cut the false alarms and find less. The clinic takes the
+sceptic, whose yes should persuade a doubter, though the stricter bar would use
+fewer patients.
+
+
+
+```{r}
+#| chunk: give-up
+# TRUE when the chance of helping enough has fallen below 'lim'
+low <- function(s, var0, m0, lim) {
+  w <- 1 / var0 + 1 / s$var
+  m <- (m0 / var0 + s$lor / s$var) / w
+  pnorm(log(0.9), m, sqrt(1 / w)) < lim
+}
+stopping <- function(s, ...) {
+  r <- run(s, s0^2, 5, give = low(s, ...))
+  c(alarm_or_found = mean(r$win),
+    gave_up = mean(!r$win & r$col < steps),
+    patients = mean(r$patients))
+}
+keen_none <- stopping(null, s0^2, hoped, keen_low)
+plain_none <- stopping(null, Inf, 0, plain_low)
+plain_works <- stopping(strong, Inf, 0, plain_low)
+rbind(keen_none, plain_none, plain_works)
+```
+
+A trial should also be able to give up. Our first idea was to do so when the enthusiast's chance of helping enough
+falls below `r 100 * keen_low` in 100. In simulated useless trials that almost never happened:
+`r num(100 * keen_none[["gave_up"]], 1)` in 100. A plainer rule asks the trial alone, and gives up below `r 100 * plain_low` in 100.
+It ends `r pc(plain_none[["gave_up"]])` useless trials in 100 early, and still
+finds a working programme in `r pc(plain_works[["alarm_or_found"]])` in 100.
+
+The looking is done by people who treat nobody in the trial, usually a **data monitoring committee**. Harm to
+patients can stop a trial on weaker evidence than benefit.
+
+::: {.deeper title="For the protocol and the report"}
+**Say before the first patient:** the outcome and the model; each prior and why;
+the band; the dates or numbers of the looks; the bars for success and for giving
+up; who sees the results; and the operating characteristics, for more than one
+true effect.
+
+**The simulation's own doubt.** A rate \(p\) from \(B\) simulated trials has a
+standard error of \(\sqrt{p(1-p)/B}\). With 100,000 trials it is below
+`r num(100 * sqrt(0.25 / trials), 2)` in 100. Its larger doubts are the guesses
+it rests on: the risk under usual care, patients who arrive in equal numbers,
+outcomes known at once. Vary them.
+
+**The sceptic as a bar.** A sceptical prior acts like a higher bar, highest at
+the first looks. Write \(z\) for the estimated gain, \(-\hat{\theta}\), over its
+standard error, and \(v\) for the variance. The sceptic's chance passes `r bar` when
+
+$$z > `r two(qnorm(bar))` \sqrt{1 + v / s_0^2}$$
+
+```{r}
+#| chunk: as-bar
+arm_n <- block * steps / 5 * 1:5 # patients an arm at each look
+p1 <- plogis(qlogis(risk) + hoped)
+v <- (1 / (p1 * (1 - p1)) + 1 / (risk * (1 - risk))) / arm_n
+sceptic_bar <- qnorm(bar) * sqrt(1 + v / s0^2)
+round(sceptic_bar, 2)
+```
+
+In the planned trial, with the hoped-for effect, that is about
+`r two(sceptic_bar[1])` at the first look and `r two(sceptic_bar[5])` at the
+last, against `r two(qnorm(bar))` for a flat prior.
+
+**A check.** With one look the flat-prior rule should raise 2.5 false alarms
+in 100, and the simulation gives `r num(100 * alarms["1", "Flat"], 1)`.
+
+**One more truth.** Designs are often judged at the hoped-for effect. At a
+smaller one they do much worse.
+
+```{r}
+#| chunk: smaller
+chosen <- function(s) {
+  run(s, s0^2, 5, give = low(s, Inf, 0, plain_low))
+}
+small_found <- mean(chosen(middling)$win)
+full <- list(none = chosen(null), works = chosen(strong))
+c(found_at_modest = small_found,
+  sapply(full, function(r) mean(r$patients)))
+chosen_alarm <- mean(full$none$win)
+```
+
+With a true odds ratio of `r modest` the chosen design succeeds in
+`r pc(small_found)` trials in 100.
+
+**After an early stop** report the posterior under the planned prior and under
+others, say at which look and by which rule it stopped, and follow the patients
+on.
+
+**A sentence for a report**, for a stop at the third look: "The trial stopped at the third of five planned
+looks, when the posterior probability of an odds ratio below 1, under the
+pre-specified sceptical prior (normal on the log odds ratio, mean 0, standard
+deviation `r two(s0)`), exceeded 0.975. In simulations this rule declared
+success for a useless treatment in `r num(100 * chosen_alarm, 1)` of 100
+trials."
+:::
+
+## The page is torn up
+
+We may not stop yet. The sceptic is not convinced, and a rule that
+stops there raises more false alarms and reports winners that are too good. The
+doctor reads the page once more and tears it in two.
+
+The next trial's rule is written before any patient joins. It sets five looks.
+Success needs the sceptic's chance of
+help to pass `r 100 * bar` in 100, and the trial is given up when its own chance
+of helping enough falls below `r 100 * plain_low` in 100. All of this was rehearsed on an invented trial, and none of it says whether
+exercise works.
+
+[^data]: The trial is simulated, by us; only the patients' age, sex and
+    diagnosis are real: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano,
+    R. (1989). *Heart Disease* [dataset]. <https://doi.org/10.24432/C52P4X>,
+    CC BY 4.0.
+
+[^spiegel]: Spiegelhalter, D. J., Freedman, L. S., & Parmar, M. K. B. (1994).
+    Bayesian approaches to randomized trials. *Journal of the Royal Statistical
+    Society. Series A*, 157(3), 357. <https://doi.org/10.2307/2983527>
+
+[^parmar]: Parmar, M. K. B., Griffiths, G. O., Spiegelhalter, D. J., Souhami,
+    R. L., Altman, D. G., & van der Scheuren, E. (2001). Monitoring of large
+    randomised clinical trials: a new approach with Bayesian methods. *The
+    Lancet*, 358(9279), 375-381.
+    <https://doi.org/10.1016/S0140-6736(01)05558-1>
+
+[^rope]: Kruschke, J. K. (2018). Rejecting or accepting parameter values in
+    Bayesian estimation. *Advances in Methods and Practices in Psychological
+    Science*, 1(2), 270-280. <https://doi.org/10.1177/2515245918771304>
+
+[^isis]: ISIS-2 Collaborative Group (1988). Randomised trial of intravenous
+    streptokinase, oral aspirin, both, or neither among 17,187 cases of
+    suspected acute myocardial infarction: ISIS-2. *The Lancet*, 332(8607),
+    349-360. <https://doi.org/10.1016/S0140-6736(88)92833-4>
+
+[^ryan]: Ryan, E. G., Brock, K., Gates, S., & Slade, D. (2020). Do we need to
+    adjust for interim analyses in a Bayesian adaptive trial design? *BMC
+    Medical Research Methodology*, 20, 150.
+    <https://doi.org/10.1186/s12874-020-01042-7>
+
+[^bassler]: Bassler, D., Briel, M., Montori, V. M., and others (2010). Stopping
+    randomized trials early for benefit and estimation of treatment effects.
+    *JAMA*, 303(12), 1180-1187. <https://doi.org/10.1001/jama.2010.310>

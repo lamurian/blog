@@ -21,25 +21,35 @@ params:
 ---
 
 
-The doctor still has your note in hand. "This woman with 564. Is that *unusual*,
-or do we just see such a patient now and then?"
+It is the afternoon of your first day at the heart clinic, where you look after
+the numbers. At noon the doctor presented the folder to the rest of the clinic
+and is now back at your desk.
 
-The 564 is her cholesterol, a fatty substance in the blood, counted in
-milligrams per tenth of a litre (mg/dL). "Unusual" is a claim about chance. To
-judge it we need to know what chance does when nothing special is going on.
+"Somebody asked about the woman of 67 with a cholesterol of 564, the highest in
+the folder," the doctor says. "Could it be a typing error? Is she unusual, or
+does such a patient just turn up now and then?"
+
+The folder holds 303 patients who were examined at the Cleveland Clinic in the
+1980s, in a copy that has passed through many hands
+([Meet the Patients](/lectures/biostatistics/intro/) has the rest). Cholesterol
+is a fatty substance in the blood, counted in milligrams per tenth of a litre
+(mg/dL).
+
+The folder cannot say whether one of its numbers was mistyped. It can say how
+surprised to be by a 564, once we know what chance does when nothing special is
+going on.
 
 ## One of a kind is not enough
 
-The quick answer: only one patient in 303 has
-564, so it is rare. But measure height to the millimetre, and
-nearly everybody has a height that nobody shares. Of the 152
-different values in our folder, 62 belong to exactly one
-patient. Being the only one is nothing special.
+Half of the patients are below 240, and only one in
+303 has 564, so the quick answer is that she is rare.
+But being the only patient with a value is ordinary. Of the 152
+different values in the folder, 62 belong to one patient alone.
 
-The better question is how often chance produces a value *at least this high*.
-She is the highest, and somebody has to be.
-For more we need a **model**: a description of how often each value turns up by
-chance alone. Which model fits depends on the kind of value.
+A better question is how often chance produces a value *at least this high*, in a
+folder where some patient has to be the highest. To answer it we need a
+**model**, a description of how often each value turns up by chance alone, and
+which model fits depends on the kind of value.
 
 {{% lectures/code %}}
 
@@ -59,18 +69,17 @@ sum(counts == 1)
 
 {{% /lectures/code %}}
 
-## What kind of number is this
+## Some numbers are only names
 
-The file stores even words as numbers. Take the chest pain each patient
-described. *Angina* is the pain of a heart that gets too little blood. The folder
-writes 0 for no symptoms, 1 for atypical angina (only partly like it), 2 for
-pain that is not angina and 3 for typical angina.
+The file stores even words as numbers. Take the chest pain that each patient
+described. *Angina* is the pain of a heart that gets too little blood, and the
+folder writes 0 for no symptoms, 1 for atypical angina (only partly like it), 2
+for pain that is not angina and 3 for typical angina.
 
 A computer will happily average these codes to 0.97, which
-means nothing. They are names, like the numbers on football shirts: swap them
-round and the average changes while the patients stay the same. Counting each name
-does make sense, and finds 143 patients without symptoms. So
-the kind of value decides which arithmetic makes sense.
+means nothing. They are names, like the numbers on football shirts. Swap them
+round and the average changes while the patients stay the same. Counting does
+make sense, and finds 143 patients without symptoms.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -88,8 +97,8 @@ The kind of value decides what you may do with it.
 {{% /lectures/table %}}
 
 The heart tracing records the heart's electrical activity. Cholesterol is a
-measurement: it is written in whole mg/dL, but nothing in the blood jumps from
-240 to 241.
+measurement, and a model for a measurement is the harder one to build, so we
+start with a yes or no.
 
 {{% lectures/deeper %}}
 Scales, and two traps in the folder
@@ -158,8 +167,8 @@ Scales, and two traps in the folder
 
 ## Chance is counting patients
 
-Put every patient's record in a hat and draw one, each equally likely. The
-**probability** of an event is then the share of records in which it happens.
+Put every patient's record in a hat and draw one, each equally likely.
+The **probability** of an event is then the share of records in which it happens.
 
 One event the doctor cares about is chest pain during the exercise test, in which
 the patient exercises while the heart is watched. In the folder,
@@ -167,13 +176,13 @@ the patient exercises while the heart is watched. In the folder,
 is 0.327, about one in three.
 
 Now suppose somebody whispers which kind of chest pain the drawn patient had
-described at the start. Does the chance stay put?
+described at the start.
 
 {{% lectures/walkthrough id="1" %}}
-Does the kind of chest pain change the chance of pain on exercise?
+Does the kind of chest pain change the chance of pain in exercise?
 <!--slot-->
 
-1.  Take everybody. Count those with pain on exercise, and divide by all records.
+1.  Take everybody. Count those with pain in exercise, and divide by all records.
 
     99 / 303 =
     33%
@@ -226,24 +235,25 @@ mean(heart$exang[heart$cp != 0])
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is a **conditional probability**: the chance of one thing, given that we
-know another. When knowing the other leaves the chance where it was, the two are
+The chance of one thing, given that we know another, is a **conditional
+probability**. When knowing the other leaves the chance where it was, the two are
 **independent**. These two clearly are not.
 
 ## Small samples are wild
 
-Three heads in four tosses of a coin surprises nobody. Three thousand in four
-thousand would. Shares of patients behave the same way. Draw records from the hat one at a time, put each back, and after every draw work
-out the share with pain on exercise so far.
+Three heads in four tosses of a coin surprise nobody, and three thousand in four
+thousand would. Shares of patients behave in the same way. Draw records from the
+hat one at a time, put each back, and after every draw work out the share with
+pain in exercise so far.
 
 <figure id="fig-running">
 <img src="figures/fig-running-1.svg" alt="A line that swings widely between 0 and 100 percent over the first few dozen draws, then settles closer and closer to a dashed horizontal line near 33 percent as thousands of patients are drawn." loading="lazy">
-<figcaption>Figure 1: The share with chest pain on exercise swings widely at first and then settles near the share in the folder (dashed line). Along the bottom, each mark is ten times the one before.</figcaption>
+<figcaption>Figure 1: The share with chest pain in exercise swings widely at first and then settles near the share in the folder (dashed line). Along the bottom, each mark is ten times the one before.</figcaption>
 </figure>
 
 In <a href="#fig-running" class="quarto-xref">Figure 1</a> the share is 75% after four patients,
 30% after ten and 32% after three
-thousand, close to the folder's own. It calms down slowly: to make the typical
+thousand, close to the folder's own. It settles slowly, and making the typical
 error ten times smaller takes a hundred times as many patients.
 
 {{% lectures/deeper %}}
@@ -253,7 +263,7 @@ The rules of probability, written out
 **Both at once.** When two events are independent, the probability that both
 happen is the product <span class="lc-nowrap">\(P(A)\,P(B)\).</span> In general it is <span class="lc-nowrap">\(P(A)\,P(B \mid A)\).</span>
 Fasting blood sugar above 120 mg/dL is a good candidate for being independent of
-pain on exercise:
+pain in exercise:
 
 The share with both is 0.053, and the product of the two
 shares is 0.049: close. Real data rarely match
@@ -331,36 +341,32 @@ The rules of probability, written out
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Of ten patients, how many
+## The next ten patients
 
-"Of the next ten patients, how many will have pain on exercise?" Nobody knows.
-But we can list every answer, from none to ten, with its chance. A number decided by chance is a **random variable**,
-and that list is its **distribution**.
+Nobody knows how many of the next ten patients will have pain in exercise, but
+we can list every answer, from none to ten, with its chance. A number that chance
+decides is a **random variable**, and the list is its **distribution**.
 
-Picture a weighted coin that lands "pain" one time in three, tossed ten times.
-That takes for granted that every patient has the same chance, here the folder's
-33%, and that one tells us nothing about the next. A list
-built that way is the **binomial** distribution.
+Picture a weighted coin that lands on "pain" one time in three, tossed ten times.
+This takes for granted that every patient has the same chance, the folder's
+33%, and that one patient tells us nothing about the next.
+A list built in this way is the **binomial** distribution.
 
 <figure id="fig-binom">
 <img src="figures/fig-binom-1.svg" alt="Bar chart over 0 to 10 patients. The tallest bar is at 3, about 26 percent, with 2 and 4 next. The bars from 6 to 10 are brown and small, together about 7 percent." loading="lazy">
-<figcaption>Figure 2: The chance of each possible number of patients with chest pain on exercise among ten. Six or more (brown) is uncommon but far from impossible.</figcaption>
+<figcaption>Figure 2: The chance of each possible number of patients with chest pain in exercise among ten. Six or more (brown) is uncommon but far from impossible.</figcaption>
 </figure>
 
-The most likely answer in <a href="#fig-binom" class="quarto-xref">Figure 2</a> is three, yet one to five would be
-unremarkable. Six or more happens about
-7 times in 100 with nothing going on at
-all. If the doctor sees six on a Tuesday and announces an epidemic, you have a
-number to offer.
+The most likely answer in <a href="#fig-binom" class="quarto-xref">Figure 2</a> is three, and anything from one to five
+would be unremarkable. If the doctor sees six on a Tuesday and announces an
+epidemic, you have a number to offer.
 
 {{% lectures/takeaway %}}
 
-Before you call something unusual, ask how often chance does it on its own.
+With nothing going on at all, six or more of ten patients have the pain about
+7 times in 100.
 
 {{% /lectures/takeaway %}}
-
-Cholesterol is not a count, though, and needs another kind of model.
-
 {{% lectures/code %}}
 
 ``` r
@@ -390,19 +396,20 @@ sum(dbinom(6:10, size = 10, prob = p))
 
 ## A curve for measurements
 
-Between 240 and 241 there is room for endless values, so the chance of hitting
-one exactly is as good as nothing. We ask about stretches instead.
+A measurement cannot be listed in this way. Between 240 and 241 there is room
+for endless values, so the chance of hitting one exactly is as good as nothing.
+We ask about stretches of values instead.
 
-Picture the histogram of cholesterol from
-[Meet the Patients](/lectures/biostatistics/intro/) with ever more patients and
-ever narrower bars, until the tops trace a smooth line. The share of patients
-between two values is then the area under the line between them. The height of
-such a line is called [**density**](/lectures/statistics/distributions/).
+Picture a [histogram](/lectures/biostatistics/intro/) of cholesterol, a bar for
+each narrow band, as tall as the number of patients in it. With ever more
+patients and ever narrower bars, the tops trace a smooth line. The share of
+patients between two values is then the area under the line between them, and the
+height of the line is called [**density**](/lectures/statistics/distributions/).
 
-The most used line is the bell-shaped **normal** curve. Its mean, the average,
+The line used most is the bell-shaped **normal** curve. Its mean, the average,
 says where it stands, and its standard deviation, roughly the typical distance
-from the mean, how wide it is. Every normal curve holds the same shares within
-one, two and three standard deviations of the mean. Do our patients oblige?
+from the mean, says how wide it is. Every normal curve holds the same shares
+within one, two and three standard deviations of its mean.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -418,8 +425,8 @@ one, two and three standard deviations of the mean. Do our patients oblige?
 Mean 246 mg/dL, one standard deviation 52 mg/dL.
 {{% /lectures/table %}}
 
-Close, but not the same. More patients huddle near the mean than the bell allows,
-and more stray beyond three standard deviations. So look.
+Our patients come close. Still, more of them huddle near the mean than the bell
+allows, and more stray beyond three standard deviations, where she stands.
 
 {{% lectures/code %}}
 
@@ -439,28 +446,40 @@ pnorm(1:3) - pnorm(-(1:3))
 
 {{% /lectures/code %}}
 
-## Does cholesterol follow it
+## Two curves against the folder
 
-Lay over the histogram a bell with our patients' mean and standard deviation, and
-a rival: a lopsided bell, stretched out to the right. It is **log-normal**: the
-*logarithm* of cholesterol follows a normal curve. A logarithm squeezes large
-numbers together, which pulls a long tail in.
+Over the histogram we lay a bell with our patients' mean and standard deviation,
+and a rival, a lopsided bell stretched out to the right. The rival is
+**log-normal**, which means that the *logarithm* of cholesterol follows a normal
+curve. A logarithm squeezes large numbers together, and that pulls a long tail
+in.
 
 <figure id="fig-curve">
 <img src="figures/fig-curve-1.svg" alt="Histogram of cholesterol with two bell-shaped curves. The dashed curve peaks a little left of and above the solid one and follows the bars better. Far to the right, past 400, both curves are almost flat, and one small bar stands at 564." loading="lazy">
 <figcaption>Figure 3: Cholesterol of 303 patients, with a normal curve (solid) and a log-normal curve (dashed) matched to them.</figcaption>
 </figure>
 
-Look at the far right of <a href="#fig-curve" class="quarto-xref">Figure 3</a>. Above 400 mg/dL the folder has
+Above 400 mg/dL, at the far right of <a href="#fig-curve" class="quarto-xref">Figure 3</a>, the folder has
 4 patients. The normal curve expects
-0.5, not even one, and
-the log-normal about
-2.
+0.5 and the log-normal
+about 2, so the
+normal curve has too little room for the patients far out.
 
-A histogram is a poor judge of tails, the thin far ends. So line the patients up from lowest to
-highest, like children for a class photograph, and ask each curve what value each
-place in the line should have. Plot that against what our patient there really has. If the
-curve is right, the dots fall on the straight line. This is a **Q-Q plot**.
+Closer checks of the fit, which take the patients one by one, say the same. They
+reject the normal curve and do not reject the log-normal, which is no proof that
+it is right.
+
+{{% lectures/deeper %}}
+Testing the fit where it matters
+<!--slot-->
+
+### A Q-Q plot: every patient against the curve
+
+A histogram is a poor judge of tails, the thin far ends. So line the patients up
+from lowest to highest, like children for a class photograph, and ask each curve
+what value each place in the line should have. Plot that against the value our
+patient there really has. If the curve is right, the dots fall on the straight
+line. This is a **Q-Q plot**.
 
 <figure id="fig-qq">
 <img src="figures/fig-qq-1.svg" alt="Two panels of dots with a diagonal line, one for the normal curve and one for the log-normal. Against the normal curve the dots at the upper right bend above the line, one far above. Against the log-normal the dots follow the line much more closely, with small departures at both ends and the highest dot still above." loading="lazy">
@@ -468,15 +487,8 @@ curve is right, the dots fall on the straight line. This is a **Q-Q plot**.
 </figure>
 
 Against the normal curve the upper end of <a href="#fig-qq" class="quarto-xref">Figure 4</a> bends away. Against the
-log-normal the dots follow much better, though the ends wander a little and one
-familiar patient stays well above.
-
-Formal tests, in the box below, mostly agree. The normal curve does not fit. The
-log-normal is not ruled out, which is no proof that it is right.
-
-{{% lectures/deeper %}}
-Testing the fit where it matters
-<!--slot-->
+log-normal the dots follow much better, though the ends wander a little and the
+woman at 564 stays well above.
 
 ### Shapiro-Wilk: the whole line
 
@@ -535,6 +547,24 @@ curves that are good enough for any practical purpose. With twenty they can let
 through curves that are badly wrong. Always look at the plot beside the p-value.
 
 {{% lectures/code %}}
+
+``` r
+place <- ppoints(nrow(heart)) # where each patient stands, 0 to 1
+kinds <- c("normal", "log-normal")
+both <- rbind(
+  data.frame(curve = kinds[1], says = qnorm(place, m, s),
+             has = sort(heart$chol)),
+  data.frame(curve = kinds[2], says = qlnorm(place, mlog, slog),
+             has = sort(heart$chol)))
+both$curve <- factor(both$curve, levels = kinds)
+ggplot(both, aes(says, has)) +
+  geom_abline(linewidth = 0.5) +
+  geom_point() +
+  facet_wrap(~curve) +
+  scale_x_continuous(breaks = c(200, 400)) +
+  labs(x = "What the curve says (mg/dL)",
+       y = "Our patients (mg/dL)")
+```
 
 ``` r
 shapiro.test(heart$chol)$p.value
@@ -613,33 +643,14 @@ ggplot(heart, aes(chol)) +
        colour = NULL, linetype = NULL)
 ```
 
-``` r
-place <- ppoints(nrow(heart)) # where each patient stands, 0 to 1
-kinds <- c("normal", "log-normal")
-both <- rbind(
-  data.frame(curve = kinds[1], says = qnorm(place, m, s),
-             has = sort(heart$chol)),
-  data.frame(curve = kinds[2], says = qlnorm(place, mlog, slog),
-             has = sort(heart$chol)))
-both$curve <- factor(both$curve, levels = kinds)
-ggplot(both, aes(says, has)) +
-  geom_abline(linewidth = 0.5) +
-  geom_point() +
-  facet_wrap(~curve) +
-  scale_x_continuous(breaks = c(200, 400)) +
-  labs(x = "What the curve says (mg/dL)",
-       y = "Our patients (mg/dL)")
-```
-
 {{% lectures/then %}}
 Testing the fit where it matters
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How surprised should we be
+## How rare she is
 
-How likely is a patient with 564 or more? First measure how far
-out she is, using the standard deviation as our ruler.
+First we measure how far out she is, with the standard deviation as the ruler.
 
 {{% lectures/walkthrough id="2" %}}
 How far from the crowd is a cholesterol of 564?
@@ -691,16 +702,17 @@ tail <- c(
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Each curve turns that distance into a chance: the normal curve one patient in
-2.3 billion, the log-normal one in
+Each curve turns that distance into a chance. Under the normal curve one patient
+in 2.3 billion is that high, and under the
+log-normal one in
 65,000.
-The answers differ about
-35,000
-times, and the normal curve, which failed our checks, is the one to distrust.
+The answers differ by a factor of about
+35,000,
+and the normal curve, which failed our checks, is the one to distrust.
 
-And we did not pick her at random. We picked her *because* she is the highest,
-a bit like marvelling that the tallest person in a crowd is tall. The fair
-question is how often a crowd of this size holds anyone so high.
+But we picked her *because* she is the highest, and it is no marvel that the
+tallest person in a crowd is tall. The fair question is how often a crowd of this
+size holds anybody so high.
 
 {{% lectures/keynumber %}}
 1 in 220
@@ -711,13 +723,12 @@ folders of 303 patients like these would hold somebody at
 
 {{% /lectures/keynumber %}}
 
-With the normal curve it is one folder in
-7.5 million, almost never. So she is unusual, but it is the kind of unusual that happens.
+Under the normal curve it would be one folder in
+7.5 million, almost never.
 
-The answer rests on the curve being right where we have hardly any patients. A
-curve fitted to the middle of the crowd is guessing out there. It also says
-nothing about *why*. A value like hers
-deserves a second measurement before it deserves a theory.
+Both answers rest on a curve being right where we have hardly any patients. A
+curve fitted to the crowd in the middle is guessing out there, and it says
+nothing about *why* her value is so high.
 
 {{% lectures/code %}}
 
@@ -732,10 +743,10 @@ deserves a second measurement before it deserves a theory.
 
 ## Averages behave
 
-Single patients are unruly. In an average of thirty, though, even her
-564 is only one share, and the others mostly pull it back. To see
-what that does, draw 1, 5 or 30 patients at random, putting each back, average
-their cholesterol, and repeat ten thousand times.
+A single patient can land almost anywhere, as she shows. In an average of
+thirty, though, even her 564 is only one share, and the others
+mostly pull it back. To see what that does, draw 1, 5 or 30 patients at random,
+putting each back, average their cholesterol, and repeat ten thousand times.
 
 <figure id="fig-clt">
 <img src="figures/fig-clt-1.svg" alt="Three histograms stacked. Single patients are widely spread with a long right tail. Averages of five are narrower and still slightly skewed. Averages of thirty form a narrow symmetric bell near 246." loading="lazy">
@@ -744,8 +755,8 @@ their cholesterol, and repeat ten thousand times.
 
 The lopsided shape and the lonely 564, clear at the top of
 <a href="#fig-clt" class="quarto-xref">Figure 5</a>, have all but vanished at the bottom. This is the **central limit
-theorem**: the average of enough patients, drawn independently from the same
-group, follows nearly a bell, even when single values do not, as long as their
+theorem**. The average of enough patients, drawn independently from the same
+group, follows nearly a bell even when single values do not, as long as their
 extremes are not too wild. Its width can be worked out in advance.
 
 {{% lectures/walkthrough id="3" %}}
@@ -798,11 +809,9 @@ s / sqrt(30)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-We cannot say what the next patient's cholesterol will be, but we can say quite
-well where the average of thirty more patients like these will land.
-
-Chance has more shapes than we needed today, for waits, arrivals and squared
-gaps. Later chapters meet some of them again.
+A list for counts and a curve for measurements were all that this afternoon
+needed. Other questions, such as how long the wait for the next patient will be,
+have models of their own.
 
 {{% lectures/deeper %}}
 Other shapes of chance, and all of them in one table
@@ -1012,16 +1021,20 @@ Other shapes of chance, and all of them in one table
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Rare, and of the kind that happens
 
-> She is far above the rest and very rare under the curve that fits better. Just
-> how rare, our patients cannot pin down. Measure her again. Averages over groups
-> are another matter, and those we can predict.
+"She is rare," you tell the doctor. "If the better of our two curves is right,
+about one folder like ours in
+220 holds somebody that
+high. How rare exactly, our patients cannot pin down. But it is the kind of rare
+that does happen in a folder of 303, so the 564 need
+not be a typing error."
 
-The doctor seems satisfied, which is suspicious, and has the next thing ready.
-"So here is what I think. High cholesterol is why these people get chest pain
-when they exercise."
+"Then we measure her again," the doctor says. That cannot be done. The woman was
+examined about forty years ago, at another clinic. But the records that the Cleveland doctors published still exist, and one day her row can
+be looked up there to see whether the 564 was copied correctly.
 
-Averages are predictable even when patients are not. That gives us a way to test
-a claim about groups. Can we show it? First we have to turn it into
-[a fair question](/lectures/biostatistics/hypothesis/).
+"There is a second half," you say, and this one the doctor writes down. "A single
+patient cannot be predicted, and the average of a group can. Draw thirty patients
+like these, and their average lands between 228 and
+265 mg/dL about 95 times in 100."

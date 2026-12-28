@@ -22,19 +22,21 @@ params:
 ---
 
 
-The doctor is back, holding a coffee and a theory.
+The doctor comes in with a coffee and a theory.
 
 "It is the cholesterol," the doctor says. "High cholesterol is why these people
-get chest pain when they exercise. Look in the folder and show me."
+get chest pain when they exercise. Look in the folder and show me. That would be
+our paper."
 
-Our folder records that pain, yes or no, for each of the 303
-patients. Doctors call chest pain from a heart that gets too little blood
-*angina*. Cholesterol is there too, the fatty substance in the blood, in
-milligrams per tenth of a litre (mg/dL). This looks like a five-minute job.
+[The folder](/lectures/biostatistics/intro/) holds 303 patients
+examined at the Cleveland Clinic in the 1980s, and it records that pain, yes
+or no, for each of them. Doctors call chest pain from a heart that gets too
+little blood *angina*. Cholesterol is there too, the fatty substance in the
+blood, in milligrams per tenth of a litre (mg/dL).
 
 ## Compare and announce
 
-The obvious move: split patients by the pain and compare their
+The obvious move is to split the patients by the pain and compare their
 cholesterol.
 
 {{% lectures/table %}}
@@ -47,10 +49,10 @@ cholesterol.
 
 </div>
 <!--slot-->
-Average in mg/dL: a little higher with the pain.
+Average in mg/dL, a little higher with the pain.
 {{% /lectures/table %}}
 
-Or turn it round, and count 240 or more as high.
+Or we turn it round and count 240 or more as high.
 
 Then 37% of those with high
 cholesterol have the pain, against
@@ -62,8 +64,7 @@ and it is not even lunch.
 <figcaption>Figure 1: Each dot is a patient, and the upright line is the average of the group. The two groups lie almost on top of each other.</figcaption>
 </figure>
 
-What does that little step in <a href="#fig-naive" class="quarto-xref">Figure 1</a> prove? That cholesterol causes the
-pain? That other patients would show it too? We cannot say what it is worth.
+The step in <a href="#fig-naive" class="quarto-xref">Figure 1</a> is small, though, and we cannot yet say what it is worth.
 
 {{% lectures/code %}}
 
@@ -104,35 +105,35 @@ ggplot(heart, aes(chol, 0, colour = pain)) +
 
 {{% /lectures/code %}}
 
-## What did we actually compare?
+## What was compared
 
-Each patient is a **case**, one row of the folder. What we record about each,
-and what can differ, is a **variable**: a number, such as
-cholesterol, or a yes or no, such as the pain. The kind decides which tools we
-may use later.
+Each patient is a **case**, one row of the folder. What we record about each
+case, and what can differ between cases, is a **variable**. It may be a number,
+such as cholesterol, or a yes or no, such as the pain, and the kind decides which
+tools we may use.
 
 The doctor's sentence makes cholesterol the presumed cause (the **independent
 variable**) and the pain the presumed effect (the **dependent variable**).
-Stress *presumed*. A photograph of two people on the floor does not say who
-pushed whom. Somebody with long-standing chest pain may have been put on a diet,
-which would change their cholesterol. The roles come from the doctor, not from
-the data.
+Stress the word *presumed*. A photograph of two people on the floor does not
+say who pushed whom. Somebody with long-standing chest pain may have been put on
+a diet, which would change their cholesterol. The roles come from the doctor, and
+the data cannot confirm them.
 
 ## Strangers, or the same patient twice
 
 To learn whether training made you faster, you could race a neighbour, or race
 yourself from last month.
 
-We raced the neighbour: one set of people against another. That comparison is
+We raced the neighbour, one set of people against another. That comparison is
 **between-subject**, and age, sex and habits come along with it.
-**Within-subject** means measuring the same patient twice, so each is their own
-yardstick. It costs a second visit, and time itself can change things. Our
+**Within-subject** means measuring the same patient twice, so that each is their
+own yardstick. It costs a second visit, and time itself can change things. Our
 folder has one visit per patient.
 
 ## A third party in the room
 
 Among schoolchildren, those with bigger shoes read better. Shoes do not teach
-reading: age does both.
+reading. Age gives both.
 
 If something is linked to cholesterol *and* to the pain, it can manufacture a
 difference between our groups, or hide one. Such a variable is a
@@ -143,7 +144,7 @@ difference between our groups, or hide one. Such a variable is a
 <figcaption>Figure 2: A confounder is linked to both ends. The dashed arrow is the doctor’s claim, still unproven.</figcaption>
 </figure>
 
-The folder has a candidate: sex.
+The folder has a candidate, which is sex.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -158,14 +159,14 @@ The folder has a candidate: sex.
 Sex is linked to both.
 {{% /lectures/table %}}
 
-The remedy is to compare like with like: women with women, men with men. Within
-one group, sex cannot explain anything. This is called **stratifying**.
+The remedy is to compare like with like, women with women and men with men.
+Within one group, sex cannot explain anything. This is called **stratifying**.
 
 {{% lectures/walkthrough id="1" %}}
 What is the gap among women, and among men?
 <!--slot-->
 
-1.  Everybody: the average with the pain, minus the average without.
+1.  For everybody, take the average without the pain from the average with it.
 
     251.2 − 243.8 = 7.4
 
@@ -207,10 +208,10 @@ c(everyone = gap(heart),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-How can both parts beat the whole? Men make up
+Both parts can beat the whole because of who is in them. Men make up
 78% of the patients with the pain and
 64% of those without. Men tend to have
-lower cholesterol, so they drag down the average of the pain group. Sex was
+lower cholesterol, so they pull the average of the pain group down. Sex was
 hiding part of the difference.
 
 Age does the opposite. Cholesterol rises with age here, and the pain is more
@@ -218,10 +219,10 @@ common from 50 on.
 
 Compare within age groups, then average the gaps by group size, and the gap
 shrinks from 7.4 to
-5.5: part of the first step was age in
+5.5, so part of the first step was age in
 disguise. For the two sexes, the same kind of average gives
-11.0. None of
-these gaps is precise. And smoking, weight and medicines were never recorded.
+11.0. None of these gaps is precise, and smoking,
+weight and medicines were never recorded.
 
 {{% lectures/deeper %}}
 The age groups one by one, and what is not a confounder
@@ -271,11 +272,6 @@ knitr::kable(
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-{{% lectures/takeaway %}}
-
-Before believing a difference, ask what else differs between the two groups.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -332,12 +328,12 @@ The age groups one by one, and what is not a confounder
 A club admits people who can sing or dance well. Inside it, the poor singers
 are mostly good dancers, because they had to be good at something to get in.
 
-Our folder has a door too: every patient in it was **referred**, already sent
-for a heart examination. When the way in is related to what we study, we have
-**selection bias**. To see it, let us invent the town around the clinic. It is
-**simulated**: cholesterol and exercise pain have nothing to do with each other
-there. People are sent to us mostly for pain, sometimes for high cholesterol,
-and now and then for neither.
+Our folder has a door too. Every patient in it was **referred**,
+already sent for a heart examination. When the way in is related to what we
+study, we have **selection bias**. To watch it at work we make up a town around a
+clinic, in which cholesterol and exercise pain have nothing to do with each
+other. People are sent to the clinic mostly for pain, sometimes for high
+cholesterol, and now and then for neither.
 
 {{% lectures/walkthrough id="2" %}}
 Who ends up inside the clinic of an invented town?
@@ -358,9 +354,9 @@ Who ends up inside the clinic of an invented town?
 
 4.  Of those who arrived, count the share.
 
-    high: 36 of 108
+    36 of 108 (high)
 
-    normal: 84 of 140
+    84 of 140 (normal)
 
 {{% lectures/result %}}
 
@@ -402,9 +398,9 @@ seen_pain / (seen_pain + seen_without)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Nothing protects anybody. A person with normal cholesterol needed another reason
-to come, and pain was usually it. The computer, playing these rules with 100,000
-people, finds much the same.
+Normal cholesterol protects nobody in this town. A person who has it needed
+another reason to come, and pain was usually it. The computer, playing
+these rules with 100,000 people, finds much the same.
 
 So a link seen in referred patients may be weaker, stronger, reversed or missing
 in people at large. The cure is **random sampling**, where chance picks who is
@@ -412,21 +408,22 @@ studied. A clinic cannot do that, but it can say whom its results describe.
 
 ## The clinic can bend the numbers too
 
-Once patients are in, how we treat and record them can tilt the result, which
-is called **bias**. The doctor asks, "You do get a tight chest on the stairs,
-don't you?" A polite, worried patient agrees. That is **information bias**;
-memory does it too.
+Once patients are in, the way we treat and record them can tilt the result,
+which is called **bias**. The doctor asks, "You do get a tight chest on the
+stairs, don't you?" A polite, worried patient agrees. That is **information
+bias**, and memory does it too.
 
-- **Detection:** a high cholesterol earns a longer treadmill test, so more pain
+- **Detection.** A high cholesterol earns a longer treadmill test, so more pain
   is found there.
-- **Performance:** the staff fuss over dieters. Was it the diet or the fuss?
-- **Attrition:** if the patients getting worse leave, any diet looks good. What
-  matters is *why* they left, not only how many.
-- **Reporting:** we try several comparisons, or cut-offs for "high", and show the
-  one that "worked".
+- **Performance.** The staff fuss over dieters, and nobody can tell the diet from
+  the fuss.
+- **Attrition.** If the patients who get worse leave, any diet looks good. *Why*
+  they left matters more than how many.
+- **Reporting.** We try several comparisons, or several cut-offs for "high", and
+  show the one that "worked".
 
-Two habits help: **blinding**, which hides who is in which group, and writing
-down the question and analysis *before* looking.
+Two habits help. **Blinding** hides who is in which group, and the question and
+the analysis are written down *before* anybody looks.
 
 ## Noise averages out, a crooked ruler does not
 
@@ -436,9 +433,9 @@ kilos. Weighing more often helps only with the first.
 The wobble is **random error**. The head start is **systematic error**, the same
 push every time, and confounding and bias are of that kind.
 
-Let us treat the folder as the truth and draw pretend studies from it by chance.
-Then we break the machine: blood from patients with pain goes to an analyser
-that reads 10 mg/dL too high.
+We treat the folder as the truth and draw pretend studies from it by chance.
+Then we break the machine, so that blood from patients with pain goes to an
+analyser that reads 10 mg/dL too high.
 
 <figure id="fig-errors">
 <img src="figures/fig-errors-1.svg" alt="Two panels of dots. With 100 patients a study, both clouds are wide, from about 20 below zero to more than 40. With 1,600 they are narrow. The cloud of the sound machine is centred on the dashed line at about 7, and the cloud of the broken machine about 10 to the right of it." loading="lazy">
@@ -447,14 +444,9 @@ that reads 10 mg/dL too high.
 
 A study of 100 patients typically strays 11 mg/dL,
 one of 1,600 only 3. The broken machine stays about
-10 off at every size: a very
-precise wrong answer.
+10 off at every size. More patients shrink the noise and leave the fault where it
+was.
 
-{{% lectures/takeaway %}}
-
-More patients shrink the noise, never the fault.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The pretend studies in numbers
 <!--slot-->
@@ -528,17 +520,17 @@ ggplot(studies, aes(gap, machine, colour = machine)) +
 
 ## Five ways to answer the doctor
 
-So calibrate the machine. But what would deserve belief? A plan for
-who is measured, and when, is a **study design**.
+What deserves belief depends on the plan for who is measured, and when, which is
+a **study design**.
 
 <figure id="fig-designs">
 <img src="figures/fig-designs-1.svg" alt="Four rows along a line from past through today to later. Cross-sectional is a single dot at today. Case-control is an arrow from today back to the past. Cohort is an arrow from today to later. Randomised trial is an arrow from today to later that starts with a diamond, where chance decides." loading="lazy">
-<figcaption>Figure 4: Which way each design looks in time. Not shown: a systematic review, which collects the studies of others.</figcaption>
+<figcaption>Figure 4: Which way each design looks in time. A systematic review, which collects the studies of others, is not shown.</figcaption>
 </figure>
 
 From top to bottom in <a href="#fig-designs" class="quarto-xref">Figure 4</a>, each is a stronger reply on the question of
-cause. Our folder is **cross-sectional**, a snapshot: it shows what goes
-together, not what came first. A **case-control** study starts from people with
+cause. Our folder is **cross-sectional**, a snapshot that shows what goes
+together and cannot show what came first. A **case-control** study starts from people with
 and without the pain and looks back. A **cohort** follows people from their
 cholesterol onwards. Neither escapes confounding.
 
@@ -546,7 +538,7 @@ A **randomised controlled trial** adds what the others lack. We cannot give
 people high cholesterol, but chance can decide who gets it lowered. **Random
 assignment** balances confounders on average, unrecorded ones included. It
 answers a slightly different question, whether lowering cholesterol helps, and
-it is costly. The order is a rule of thumb: a careless trial can be worth less
+it is costly. The order is a rule of thumb, since a careless trial can be worth less trial can be worth less
 than a careful cohort.
 
 {{% lectures/deeper %}}
@@ -622,9 +614,10 @@ ggplot(ways) +
 
 "It may rain tomorrow, or it may not" is never wrong, and so tells you nothing.
 "Cholesterol has something to do with it" is the same. We need a
-**hypothesis**: a statement that data could contradict. About all patients like
-ours, we state two. The **null hypothesis**: average cholesterol is the same
-with and without the pain. The **alternative**: it differs, either way.
+**hypothesis**, a statement that data could contradict. About all patients like
+ours, we state two. The **null hypothesis** says that average cholesterol is the
+same with and without the pain. The **alternative** says that it differs, either
+way.
 
 {{% lectures/deeper %}}
 Theory, symbols and one-sided claims
@@ -648,9 +641,9 @@ two-sided it is.
 
 {{% /lectures/deeper %}}
 
-Is our gap of 7 mg/dL big? We cannot tell until we know what
-gaps luck throws up on its own. If the null hypothesis is true, the tags "pain"
-and "no pain" mean nothing, and we may deal them out again. Try it on four
+Whether our gap of 7 mg/dL is big depends on the gaps that
+luck throws up on its own. If the null hypothesis is true, the tags "pain" and
+"no pain" mean nothing, and we may deal them out again. We try it on four
 patients.
 
 {{% lectures/walkthrough id="3" %}}
@@ -658,12 +651,13 @@ How often can luck alone make a gap this large?
 <!--slot-->
 
 1.  Two patients without the pain have 233 and 250,
-    two with it 354 and 211. Their gap:
+    two with it 354 and 211. Take one average from the
+    other.
 
     282.5 − 241.5 = 41
 
-2.  With no link, the two "pain" tags could sit on any two of the four:
-    6 ways.
+2.  With no link, the two "pain" tags could sit on any two of the four, which can
+    be done in 6 ways.
 
 3.  Work out the gap for each way.
 
@@ -675,8 +669,9 @@ How often can luck alone make a gap this large?
 
 {{% lectures/result %}}
 
-Luck does this every time. A gap of 41 looks big, yet four patients
-are far too few to tell.
+6 of the 6 ways give a gap at least
+this large. A gap of 41 looks big, and four patients are far too few
+to tell.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -724,19 +719,19 @@ with no link at all between pain and cholesterol.
 
 {{% /lectures/keynumber %}}
 
-This is the **p-value**: the chance of a gap at least this large, *if the null
+This is the **p-value**, the chance of a gap at least this large *if the null
 hypothesis is true*. It is **not** the chance that the null hypothesis is true.
 
 A gap that luck makes this easily is no reason to drop that hypothesis. We
-**fail to reject** it, which is not the same as showing it is true. A **95%
+**fail to reject** it, and that does not show it to be true. A **95%
 confidence interval** gives the true differences that fit our data reasonably
 well.
 
 Ours runs from about 5 mg/dL *lower* with the pain to
-20 mg/dL higher. No difference fits, and so does a
-difference of 15. Had we **rejected** the null hypothesis, we still could not
-have said that cholesterol causes anything: confounders, selection and the
-snapshot would remain.
+20 mg/dL higher. Zero lies inside it, and so does a
+difference of 15 mg/dL. Even if
+we had **rejected** the null hypothesis, we could not have said that cholesterol
+causes anything, because confounders, selection and the snapshot would remain.
 
 {{% lectures/deeper %}}
 What the shuffle and the interval assume
@@ -744,8 +739,7 @@ What the shuffle and the interval assume
 
 The shuffle assumes that patients are independent of each other, one row each,
 and that under the null hypothesis the two groups have the same distribution of
-cholesterol, so that any patient could carry either tag. One patient of this
-folder is entered twice, which is too little to matter here.
+cholesterol, so that any patient could carry either tag.
 
 The 95% describes the method: over many studies, about 95 in 100 intervals built
 this way contain the true difference. The method here is Welch's, which comes in
@@ -777,7 +771,7 @@ c(welch$conf.int)
 
 {{% /lectures/code %}}
 
-## What we can tell the doctor
+## What is left of the theory
 
 > In these 303 referred patients, those with exercise pain had an
 > average cholesterol 7 mg/dL higher (95% interval from
@@ -785,15 +779,10 @@ c(welch$conf.int)
 > is weak evidence of any difference, and it cannot show that cholesterol causes
 > the pain.
 
-The doctor frowns. "So I am wrong?"
+The doctor frowns. "So I am wrong."
 
-No. We have not shown that. We have a snapshot of selected people, a gap that
-moves with age and sex, and too much uncertainty to tell. But before blaming
-anything, we now know what to check: what we compared, what else differs, who
-never got in, what could tilt the result, which design shows what came first,
-and which result would prove the claim wrong.
+We have not shown that either. We have a snapshot of selected people, a gap that
+moves with age and sex, and too much uncertainty to tell.
 
-The doctor taps the table. "Then design me a study. How many patients?"
-
-We have a fair question and a design. How sure must we be, and how many patients
-do we need? That is [How Sure, How Many?](/lectures/biostatistics/power/)
+"No paper in that," says the doctor, and taps the table. "Then we do it
+properly, with our own patients, from next year. Design me a study."

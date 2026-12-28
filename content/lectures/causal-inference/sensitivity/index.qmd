@@ -1,0 +1,815 @@
+---
+title: "What Would Change Our Mind?"
+description: >-
+  The director signs tomorrow and asks how our answer could be wrong. We test
+  the comparison on questions with known answers, give hidden causes and
+  misreports a size, ask other kinds of study, and put it all on one page.
+date: 2022-07-30
+weight: 140
+tags: ["causal-inference", "confounding", "study-design", "r"]
+math: true
+aliases:
+  - /lectures/causal/sensitivity/
+  - /lectures/causal/sensitivity/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  s <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  paste0(ifelse(x < 0 & round(x, d) != 0, "\u2212", ""), s)
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+teal <- "#0f7981"
+brown <- "#8a4b00"
+line <- 2 # kg: the director's line, invented for our story
+```
+
+The director has a pen out over the page on the desk and has not yet signed.
+"Before I do," says the director, "tell me how this could be wrong."
+
+Ever since the director of this heart clinic
+[first asked about a medicine](/lectures/causal-inference/question/), every
+number that you bring has had to say what it rests on. The page would add a visit about
+weight to the clinic's course for stopping smoking. The director will pay for it
+if stopping adds `r line` kg or more to a person's weight on average. That line
+is the director's own and comes from no study.
+
+Our evidence on smokers is real and old. A national health survey examined US
+smokers aged 25 to 74 between 1971 and 1975, and again in 1982. Nobody drew lots
+for who stopped.
+
+```{r}
+#| chunk: read
+nhefs <- read.csv("../../data/nhefs.csv") # real people
+smokers <- nhefs[!is.na(nhefs$gain), ]    # weighed both times
+model_quit <- quit ~ sex + race + age + I(age^2) +
+  factor(education) + cigarettes + I(cigarettes^2) +
+  years + I(years^2) + exercise + active +
+  weight_71 + I(weight_71^2)
+chance <- fitted(glm(model_quit, binomial, smokers))
+q <- smokers$quit # 1 stopped by 1982, 0 did not
+w <- ifelse(q == 1, 1 / chance, 1 / (1 - chance))
+# weighted mean of those who stopped, minus that of the others
+gap <- function(y, weight = w) {
+  weighted.mean(y[q == 1], weight[q == 1]) -
+    weighted.mean(y[q == 0], weight[q == 0])
+}
+# its standard error, taking the weights as given
+gap_se <- function(y, weight = w) {
+  part <- function(k) {
+    v <- weight[q == k]
+    z <- y[q == k]
+    sum((v * (z - weighted.mean(z, v)))^2) / sum(v)^2
+  }
+  sqrt(part(1) + part(0))
+}
+kg <- gap(smokers$gain)
+se_kg <- gap_se(smokers$gain)
+ci <- kg + c(-1.96, 1.96) * se_kg
+round(c(effect = kg, low = ci[1], high = ci[2]), 2)
+```
+
+```{r}
+#| include: false
+n <- nrow(smokers)
+n_quit <- sum(q)
+```
+
+Of `r num(n)` smokers weighed both times, `r n_quit` had stopped. We weight both
+groups to be [alike in nine measured things](/lectures/statistics/causal/). Had all of them
+stopped rather than none, we estimate that they would have gained
+`r num(kg, 1)` kg more (95% confidence interval `r num(ci[1], 1)` to
+`r num(ci[2], 1)`). [Machines](/lectures/causal-inference/robust/) said much the same.
+
+That interval allows only for the play of chance. The director's
+decision would change if our answer were too high by more than
+`r num(kg - line, 1)` kg.
+
+## Weigh the empty bowl
+
+A cook sets the kitchen scales to zero with an empty bowl on them. If they then
+read 200 grams, every recipe that day is in doubt.
+
+We can try our comparison the same way. Stopping smoking after 1971 cannot change how tall somebody was in 1971, and we
+did not weight on height. A gap in height between the weighted groups, beyond
+chance, would mean that something besides stopping tells them apart.
+
+```{r}
+#| chunk: height
+tall_crude <- gap(smokers$height, rep(1, nrow(smokers)))
+tall <- gap(smokers$height)
+tall_ci <- tall + c(-1.96, 1.96) * gap_se(smokers$height)
+round(c(as_they_come = tall_crude, weighted = tall,
+        low = tall_ci[1], high = tall_ci[2]), 2)
+```
+
+A result that the treatment cannot have touched is a **negative control
+outcome**.[^lipsitch] Before weighting, those who stopped were
+`r num(tall_crude, 1)` cm taller. After weighting the gap is `r num(tall, 1)` cm
+(95% confidence interval `r num(tall_ci[1], 1)` to `r num(tall_ci[2], 1)`). The
+empty bowl reads close to zero.
+
+That is only a little reassurance, since a bad knee after 1971 has nothing to do
+with height and would pass the test.
+
+## A tonic that does nothing
+
+```{r}
+#| chunk: world
+tonic_world <- function(smoke = FALSE, n = 100000) {
+  frail <- rbinom(n, 1, 0.3)
+  # someone smokes at home; only in the second world
+  home <- rbinom(n, 1, 0.3) * smoke
+  tonic <- rbinom(n, 1, 0.5 - 0.3 * frail - 0.25 * home +
+                    0.075 * smoke)
+  eyes <- rbinom(n, 1, 0.7 - 0.4 * frail) # an eye test
+  chest <- rbinom(n, 1, 0.06 * (1 + 2 * frail) * (1 + home))
+  wrist <- rbinom(n, 1, 0.02 * (1 + 2 * frail)) # a broken one
+  data.frame(tonic, eyes, chest, wrist)
+}
+# how many times as often with it as without
+times <- function(y, a) mean(y[a == 1]) / mean(y[a == 0])
+set.seed(1)
+one <- tonic_world()
+seen <- c(tonic = times(one$chest, one$tonic),
+          wrist = times(one$wrist, one$tonic),
+          eyes = times(one$chest, one$eyes))
+round(seen, 2)
+set.seed(1)
+two <- tonic_world(smoke = TRUE)
+second <- c(tonic = times(two$chest, two$tonic),
+            wrist = times(two$wrist, two$tonic))
+second["corrected"] <- second[["tonic"]] / second[["wrist"]]
+round(second, 2)
+```
+
+To see what such tests can catch we need a place where we know the truth, so we
+let a computer make up a clinic of `r num(nrow(one))` older people and a winter
+tonic that does nothing. Frail people buy it less often and catch more chest
+infections, and nobody writes down who is frail.
+
+```{r}
+#| label: tbl-tonic
+#| tbl-cap: "Simulated clinic. The truth in all three rows is 1, since neither the tonic nor the eye test does anything."
+#| echo: false
+knitr::kable(data.frame(
+  c("Tonic against none", "Tonic against none",
+    "Eye test against none"),
+  c("Chest infection (our question)", "Broken wrist",
+    "Chest infection"),
+  num(seen, 2)), align = "llr",
+  col.names = c("Compared", "Looked at", "Times as often"))
+```
+
+The first row of @tbl-tonic looks like good news for the tonic. The other two
+spoil it, since no tonic keeps a wrist whole and no eye test stops a cough. The
+eye test is a **negative control exposure**, which cannot affect the outcome and
+which frail people skip just as they skip the tonic.
+
+Now add a second hidden cause. In homes where somebody smokes, fewer buy the
+tonic and more catch chest infections, while wrists break as before. The tonic
+now seems to do even better, at `r num(second[["tonic"]], 2)`, and the wrists
+still say `r num(second[["wrist"]], 2)`. Dividing one by the other, which would
+have put the first clinic right, gives `r num(second[["corrected"]], 2)` when the
+truth is 1. A failed negative control says that something is wrong, and a passed
+one says only that this test found nothing.
+
+::: {.deeper title="What a negative control must share, and correcting with one"}
+Write \(A\) for the treatment, \(Y\) for the outcome, \(L\) for what was
+measured and \(U\) for what was not. A negative control **outcome** \(N\) is one
+that \(A\) cannot affect, and that depends on the same \(L\) and \(U\) as \(Y\)
+as nearly as possible. A negative control **exposure** \(B\) cannot affect
+\(Y\), and depends on the same \(L\) and \(U\) as \(A\). A test on a
+variable that shares nothing with \(U\) passes and means nothing.
+
+In the invented clinic, frailty triples both the risk of a chest infection and
+that of a broken wrist. That is why one ratio can correct the other in
+the first world:
+
+$$RR_{\text{corrected}} = \frac{RR_{AY}}{RR_{AN}}$$
+
+```{r}
+#| chunk: calibrate
+seen[["tonic"]] / seen[["wrist"]]
+```
+
+Here it gives `r num(seen[["tonic"]] / seen[["wrist"]], 2)`. This assumes that \(U\) acts alike on both, on the scale
+used, which real data cannot show. Treat such a correction as a second opinion.
+
+In a real study, choose the controls and say what you expect of them before
+looking. Give their estimates with intervals, as for height. A wide interval
+around no difference is a test that could hardly have failed.
+
+Such a test can also fail.
+[Twins on Paper](/lectures/causal-inference/matching/) left pay in 1975, from
+before the job programme, out of the matching, and the trainees had earned 1,245
+dollars less that year than their supposed doubles. In short, each trainee takes the survey
+person with the nearest estimated chance of being a trainee, with pay in 1975
+left out of the model.
+
+```{r}
+#| chunk: hidden_pay
+jobs <- read.csv("../../data/jobs.csv")
+d <- jobs[!(jobs$source == "trial" & jobs$training == 0), ]
+d$no_pay_74 <- as.numeric(d$pay_74 == 0)
+score <- qlogis(fitted(glm(training ~ age + school + black +
+  hispanic + married + no_degree + pay_74 + no_pay_74,
+  binomial, d)))
+trainee <- which(d$training == 1)
+other <- which(d$training == 0)
+double_pay <- sapply(trainee, function(i) {
+  far <- abs(score[other] - score[i])
+  mean(d$pay_75[other[far <= min(far) + 1e-12]])
+})
+mean(d$pay_75[trainee] - double_pay)
+```
+:::
+
+## Give the hidden cause a size
+
+Nobody can prove that there is no hidden cause. The statistician from upstairs asks how big one would need to be. Suppose some smokers had a
+health scare, stopped smoking and also gave up heavy work. A doctor might have
+seen it in a worried face, but the survey wrote down no such thing. It raises
+our answer if it is more common among those who stopped and also adds weight.
+
+::: {.walkthrough title="What hidden cause would bring `r num(kg, 1)` kg down to the line?"}
+```{r}
+#| chunk: need
+short <- kg - line    # kg that must be explained away
+share <- 0.20         # more common among those who stopped
+worth <- 4            # or: kg that it adds
+c(to_explain = short, kg_needed = short / share,
+  share_needed = short / worth)
+```
+
+1. The hidden cause must account for all that lies above the line.
+
+   `r num(kg, 2)` − `r line` = `r num(short, 2)` kg
+
+2. Say the scare is more common by `r in100(share)` in 100 among those who
+   stopped. What it adds must then be large.
+
+   `r num(short, 2)` / `r num(share, 2)` = `r num(short / share, 1)` kg
+
+3. Or say that it adds `r worth` kg. Then it must be far more common among them.
+
+   `r num(short, 2)` / `r worth` = `r num(short / worth, 2)`
+
+::: {.result}
+It takes `r in100(share)` in 100 more with `r num(short / share, 1)` kg each, or
+`r in100(short / worth)` in 100 more with `r worth` kg each.
+:::
+
+::: {.formula}
+$$\text{bias} = d \times g$$
+
+\(d\) is how much more common the cause is, as a share, and \(g\) what it adds
+in kilograms.
+:::
+:::
+
+```{r}
+#| chunk: bench
+cuts <- with(smokers, cbind(
+  "50 or older" = age >= 50,
+  "Under 15 a day" = cigarettes < 15,
+  "Smoked 30 years" = years >= 30,
+  "80 kg or more" = weight_71 >= 80,
+  Man = sex == "male", White = race == "white",
+  "Most schooling" = education == 5,
+  Inactive = active == "inactive",
+  "Little exercise" = exercise == "little"))
+# for each: imbalance between the groups, and kg that go with it
+marks <- data.frame(what = colnames(cuts), t(sapply(
+  seq_len(ncol(cuts)), function(j) {
+    u <- cuts[, j]
+    c(d = mean(u[q == 1]) - mean(u[q == 0]),
+      g = coef(lm(smokers$gain ~ q + u))[["uTRUE"]])
+  })))
+marks$product <- marks$d * marks$g
+print(format(marks, digits = 2), row.names = FALSE)
+crude <- mean(smokers$gain[q == 1]) - mean(smokers$gain[q == 0])
+c(as_they_come = crude, weighted = kg)
+```
+
+```{r}
+#| label: fig-hidden
+#| fig-cap: "A hidden cause on the lower curve would bring our answer down to the director's line, and on the upper curve to nothing. Each dot is something that we did measure, whichever way it pushes."
+#| fig-alt: !expr 'sprintf("Two falling curves over how much more common a cause is in one group, up to 50 in 100, and the kilograms of weight change that go with it. The lower curve is where %.1f kg is explained, the upper where %.1f kg is. All measured things lie well below both: the furthest out are being 50 or older, with %.0f in 100 and %.1f kg, and smoking under 15 a day.", short, kg, 100 * marks$d[1], abs(marks$g[1]))'
+library(ggplot2)
+share_axis <- seq(0.04, 0.5, by = 0.005)
+curves <- data.frame(
+  d = rep(share_axis, 2),
+  g = c(short / share_axis, kg / share_axis),
+  to = rep(c("To the line", "To nothing"),
+           each = length(share_axis)))
+shown <- marks[1:3, ]
+ggplot(curves[curves$g <= 12, ], aes(100 * d, g)) +
+  geom_line(aes(linetype = to, colour = to), linewidth = 1) +
+  geom_point(data = marks, aes(100 * abs(d), abs(g)), size = 2.6) +
+  annotate("text", x = c(13.8, 15.6, 10.2), y = c(4.3, 0.8, 2.3),
+           hjust = 0, label = shown$what) +
+  scale_colour_manual(values = c("To the line" = teal,
+                                 "To nothing" = brown)) +
+  scale_x_continuous(limits = c(0, 50)) +
+  scale_y_continuous(limits = c(0, 12),
+                     breaks = c(0, 3, 6, 9, 12)) +
+  labs(x = "More common in one group (in 100)",
+       y = "Weight change with it (kg)",
+       colour = NULL, linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+No dot in @fig-hidden, each a thing that the survey did record, comes near. Age, the strongest, is worth about
+`r num(abs(marks$product[1]), 1)` kg by the same product, and all nine together
+moved the answer up by `r num(kg - crude, 1)` kg. An unmeasured cause would have
+to account for `r num(short, 1)` kg. To bring the low end of the interval,
+`r num(ci[1], 1)` kg, to the line, `r num(ci[1] - line, 1)` kg would do, about
+the size of age.
+
+```{r}
+#| chunk: built
+set.seed(2)
+m <- 100000 # invented smokers
+adds <- 1.5 # kg: what stopping truly adds to them
+heft <- 7   # kg: what the hidden health scare adds
+scare <- rbinom(m, 1, 0.3)
+stop_it <- rbinom(m, 1, 0.2 + 0.2 * scare)
+change <- rnorm(m, adds * stop_it + heft * scare, 8)
+naive <- mean(change[stop_it == 1]) - mean(change[stop_it == 0])
+d_scare <- mean(scare[stop_it == 1]) - mean(scare[stop_it == 0])
+round(c(seen = naive, d = d_scare,
+        corrected = naive - d_scare * heft), 2)
+```
+
+```{r}
+#| chunk: evalue
+big <- smokers$gain > 10
+risk <- c(stopped = weighted.mean(big[q == 1], w[q == 1]),
+          smoking = weighted.mean(big[q == 0], w[q == 0]))
+rr <- risk[["stopped"]] / risk[["smoking"]]
+round(c(ratio = rr, evalue = rr + sqrt(rr * (rr - 1))), 1)
+```
+
+Such a thing can happen. To show it, we let a computer make up smokers for whom
+stopping adds `r num(adds, 1)` kg, below the line, and hid a health scare from
+the comparison, which then showed `r num(naive, 1)` kg. That we doubt so large
+a cause in the real survey is our own judgement.
+
+::: {.deeper title="The formula, its conditions and a fair yardstick"}
+The question can also be put for a yes or no, such as gaining more than 10 kg.
+After weighting, those who stopped ran `r num(rr, 1)` times the risk of that. The
+**E-value** from [If They Had Not Quit](/lectures/statistics/causal/) says that
+to explain it all away, a hidden cause tied equally to stopping and to the gain
+would need ties of at least `r num(rr + sqrt(rr * (rr - 1)), 1)` times.
+
+Let \(U\) be a hidden yes or no that, among people alike in what was measured,
+adds \(g\) kg whether or not they stop. If it is found in a share \(p_1\) of
+those who stopped and \(p_0\) of the others, then
+
+$$\text{seen} = \text{effect} + g \, (p_1 - p_0)$$
+
+This is the simplest of the bias formulas of VanderWeele and Arah, who give
+others for ratios and for causes that act differently in the two
+groups.[^arah] Both \(d\) and \(g\) are meant *given the measured things*. A cause
+that mostly repeats what age already says has little left to add.
+
+In the simulation above, \(d\) is `r num(d_scare, 2)` and \(g\) is `r heft`, and the
+formula gives back the `r num(adds, 1)` kg that we built in.
+
+The dots are a rough yardstick. Each takes one thing alone, cut in two, without
+allowing for the others. Another is to leave one measured thing out of the
+weighting and see how far the answer moves.
+
+```{r}
+#| chunk: leave
+parts <- list(sex = "sex", race = "race", age = c("age",
+  "I(age^2)"), education = "factor(education)",
+  cigarettes = c("cigarettes", "I(cigarettes^2)"),
+  years = c("years", "I(years^2)"), exercise = "exercise",
+  active = "active",
+  weight = c("weight_71", "I(weight_71^2)"))
+without <- sapply(parts, function(out) {
+  f <- reformulate(setdiff(unlist(parts), out), "quit")
+  p <- fitted(glm(f, binomial, smokers))
+  gap(smokers$gain, ifelse(q == 1, 1 / p, 1 / (1 - p)))
+})
+round(without, 2)
+```
+
+Leaving out one at a time gives `r num(min(without), 1)` to
+`r num(max(without), 1)` kg. Things that travel together cover for each other, so
+this can make each look weak. Cinelli and Hazlett show why such informal
+yardsticks can mislead, and give a formal one for regression.[^cinelli]
+:::
+
+## Some who stopped may not have
+
+The survey's "stopped" is only what people said. A review that set self-reports
+of smoking against chemical tests found them accurate in most studies, though
+not in all.[^patrick] For a sum by hand we again take a yes or no, who gained
+more than 10 kg.
+
+::: {.walkthrough title="What if some who still smoked said they had stopped?"}
+```{r}
+#| chunk: table
+big <- smokers$gain > 10
+cells <- table(stopped = q, over_10kg = big)
+cells
+lied <- 0.05 # share of those still smoking who said "stopped"
+# give the false "stopped" back to the smokers
+repair <- function(big_group, lied) {
+  smoking <- cells["0", big_group] / (1 - lied)
+  c(stopped = sum(cells[, big_group]) - smoking,
+    smoking = smoking)
+}
+risks <- function(yes, no) 100 * yes / (yes + no)
+said <- risks(cells[, "TRUE"], cells[, "FALSE"])
+fixed <- risks(repair("TRUE", lied), repair("FALSE", lied))
+# differential: those who gained claim it three times as often
+often <- 3 * lied
+uneven <- risks(repair("TRUE", often), repair("FALSE", lied))
+rbind(said = said[2:1], fixed = fixed, uneven = uneven)
+```
+
+```{r}
+#| include: false
+a1 <- cells["1", "TRUE"]
+a0 <- cells["0", "TRUE"]
+b1 <- cells["1", "FALSE"]
+b0 <- cells["0", "FALSE"]
+back_a <- repair("TRUE", lied)
+back_b <- repair("FALSE", lied)
+d_said <- said[["1"]] - said[["0"]]
+d_fixed <- fixed[["stopped"]] - fixed[["smoking"]]
+d_uneven <- uneven[["stopped"]] - uneven[["smoking"]]
+```
+
+1. As recorded, `r a1` of `r a1 + b1` who stopped gained that much, and `r a0` of
+   `r num(a0 + b0)` who did not.
+
+   `r num(said[["1"]], 1)` − `r num(said[["0"]], 1)` =
+   `r num(d_said, 1)` in 100
+
+2. Say that `r in100(lied)` in 100 of the real smokers said "stopped". The
+   recorded smokers are the rest, so divide to find them all, first among those
+   who gained and then among those who did not.
+
+   `r a0` / `r 1 - lied` = `r num(back_a[["smoking"]], 1)`
+
+   `r num(b0)` / `r 1 - lied` = `r num(back_b[["smoking"]], 1)`
+
+3. The rest of each row had truly stopped: `r num(back_a[["stopped"]], 1)` who
+   gained and `r num(back_b[["stopped"]], 1)` who did not. Work out both risks
+   again.
+
+   `r num(fixed[["stopped"]], 1)` − `r num(fixed[["smoking"]], 1)` =
+   `r num(d_fixed, 1)` in 100
+
+::: {.result}
+The gap grows from `r num(d_said, 1)` to `r num(d_fixed, 1)` in 100. The error
+had hidden part of it.
+:::
+
+::: {.formula}
+$$S = \frac{S_{\text{said}}}{1 - f}$$
+
+\(S\) is the true number still smoking, \(S_{\text{said}}\) the recorded number
+and \(f\) the share of them who said that they had stopped.
+:::
+:::
+
+That holds when people misreport alike, whatever happened to their weight. If
+instead those who gained much claimed it three times as often,
+`r in100(often)` in 100, the gap would shrink to `r num(d_uneven, 1)`. When
+errors [differ between groups](/lectures/community-epidemiology/measurement/), no direction
+can be promised.
+
+```{r}
+#| chunk: pba
+# a draw between low and high, most often near "mode"
+triangle <- function(n, low, mode, high) {
+  u <- runif(n)
+  left <- (mode - low) / (high - low)
+  ifelse(u < left,
+         low + sqrt(u * (high - low) * (mode - low)),
+         high - sqrt((1 - u) * (high - low) * (high - mode)))
+}
+set.seed(14)
+runs <- 10000
+p <- mean(q)                              # recorded as stopped
+# our ranges: a choice, not a measurement
+lies <- c(low = 0, mode = 0.04, high = 0.10) # smoked, "stopped"
+denies <- 0.05                               # stopped, "smoking"
+mild_d <- c(-0.1, 0.2)                       # hidden cause
+mild_g <- 8                                  # kg, at most
+gloom_d <- 0.3
+gloom_g <- 10
+lie <- triangle(runs, lies[1], lies[2], lies[3])
+deny <- runif(runs, 0, denies)
+true_p <- (p - lie) / (1 - deny - lie)    # who truly stopped
+right1 <- (1 - deny) * true_p / p         # "stopped" is true
+right0 <- (1 - lie) * (1 - true_p) / (1 - p) # "smoking" is true
+dilution <- right1 + right0 - 1
+misread <- rnorm(runs, kg, se_kg) / dilution
+mild <- misread - runif(runs, mild_d[1], mild_d[2]) *
+  runif(runs, 0, mild_g)
+gloomy <- misread - runif(runs, 0, gloom_d) *
+  runif(runs, 0, gloom_g)
+draws <- list(misread, mild, gloomy)
+summary_of <- function(x) {
+  c(quantile(x, c(0.5, 0.025, 0.975)), below = mean(x < line))
+}
+pba <- sapply(draws, summary_of)
+colnames(pba) <- c("misread", "mild", "gloomy")
+round(pba, 3)
+```
+
+Nobody knows the true error rate, so we let it be uncertain. We draw a rate
+from a believable range, correct the answer in kilograms, add the
+play of chance, and do it `r num(runs)` times. This is **probabilistic bias
+analysis**.[^lash] Then we add a hidden cause, once mild and once gloomy.
+
+```{r}
+#| label: fig-draws
+#| fig-cap: !expr sprintf("%s corrected answers under each of three sets of assumptions. The dashed line is the director's.", num(runs))
+#| fig-alt: !expr 'sprintf("Three histograms of corrected weight gain in kilograms, one above the other. With misreporting and chance they centre on %.1f kg and almost none lies below the line at %.0f. With a mild hidden cause added they centre on %.1f. With a gloomy one they centre on %.1f and spread lower, with %.0f in 100 below the line.", pba[1, 1], line, pba[1, 2], pba[1, 3], 100 * pba["below", 3])'
+#| fig-height: 4.6
+panel <- c("Misreports and chance", "... and a mild hidden cause",
+           "... or a gloomy one")
+all_draws <- data.frame(
+  kg = unlist(draws),
+  set = factor(rep(panel, each = runs), panel))
+ggplot(all_draws, aes(kg)) +
+  geom_histogram(binwidth = 0.2, boundary = 2, fill = teal) +
+  geom_vline(xintercept = line, linetype = "dashed") +
+  facet_wrap(~set, ncol = 1) +
+  labs(x = "Extra weight gain with stopping (kg)", y = NULL) +
+  theme(axis.text.y = element_blank(),
+        panel.grid.major.y = element_blank())
+```
+
+Allow for misreports and the typical answer in @fig-draws rises to
+`r num(pba[1, "misread"], 1)` kg, with 95 in 100 of the draws between
+`r num(pba[2, "misread"], 1)` and `r num(pba[3, "misread"], 1)`. A mild hidden
+cause, pushing either way, hardly moves it. The gloomy one assumes that a hidden
+cause has only ever inflated our answer, by as much as
+`r num(gloom_d * gloom_g)` kg.
+
+::: {.keynumber value="`r in100(pba['below', 'gloomy'])` in 100"}
+of the draws fall below the director's `r line` kg under our gloomiest
+assumptions.
+:::
+
+This share is our assumptions passed through arithmetic and measures no real
+risk of being wrong, so the ranges belong beside it.
+
+::: {.deeper title="The bias analysis: model, choices and a check"}
+For a yes or no treatment recorded with errors that do not depend on the
+outcome, the recorded difference in means is the true one, shrunk:
+
+$$\Delta_{\text{seen}} = (P_1 + P_0 - 1) \, \Delta_{\text{true}}$$
+
+\(P_1\) is the chance that a recorded "stopped" is true, \(P_0\) that a recorded
+"smoking" is true. Both follow from the two error rates and the share recorded as
+stopped. A draw in which the error rates cannot produce that share would have to
+be thrown away: with a quarter recorded as stopped, a false claim rate above a
+quarter is impossible. We apply the factor to the weighted difference, which is
+an approximation.
+
+The ranges are our choice, not measurements of this survey. False claims run
+from `r in100(lies[["low"]])` to `r in100(lies[["high"]])` in 100, most often
+`r in100(lies[["mode"]])`, and denials from 0 to `r in100(denies)`. Mild hidden
+cause: \(d\) from `r num(mild_d[1], 1)` to `r num(mild_d[2], 1)` and \(g\) from
+0 to `r mild_g` kg. Gloomy: \(d\) from 0 to `r num(gloom_d, 1)` and \(g\) from 0
+to `r gloom_g` kg.
+
+A check where the truth is known: we let stopping add a set number of kilograms
+in invented people, and then let some smokers claim to have stopped.
+
+```{r}
+#| chunk: check
+set.seed(3)
+truly <- 2 # kg
+truth <- rbinom(100000, 1, 0.22)
+gain <- rnorm(100000, truly * truth, 8)
+liars <- 0.05
+claim <- ifelse(truth == 1, 1, rbinom(100000, 1, liars))
+said_gap <- mean(gain[claim == 1]) - mean(gain[claim == 0])
+ppv <- mean(truth[claim == 1])
+npv <- mean(1 - truth[claim == 0])
+round(c(seen = said_gap, corrected = said_gap /
+          (ppv + npv - 1)), 2)
+```
+
+The truth was `r truly` kg and `r in100(liars)` in 100 smokers lied. The
+comparison shows `r num(said_gap, 1)` kg, and the correction returns
+`r num(said_gap / (ppv + npv - 1), 1)`.
+
+Lash and colleagues advise on when such an analysis is worth doing, which errors
+to model, how to choose the ranges and how to present them. We would report
+the ranges, their source, the result with and without the play of chance, and which
+assumption moves it most. For falling below the line, that is the hidden cause. For a finished analysis,
+redraw the people and refit the weights too.
+:::
+
+## Ask again, another way
+
+Witnesses who stood in different places are unlikely to err in the same way, so
+the health officer looks for studies with other faults. This is
+**triangulation**.[^lawlor] One uses the health records, on US adults examined
+from 2005 to 2010 and followed for deaths to 2019, of which we need only the
+examination.
+
+```{r}
+#| chunk: cohort
+cohort <- read.csv("../../data/cohort.csv") # real people
+cohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &
+                   !is.na(cohort$treated), ]
+cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
+# dead within 9 years of the examination
+cohort$dead <- cohort$died == 1 & cohort$months <= 108
+ever <- cohort[cohort$smoking %in% c("former", "current") &
+                 !is.na(cohort$bmi), ]
+ever$former <- as.numeric(ever$smoking == "former")
+fit <- lm(bmi ~ former + age + I(age^2) + sex, ever)
+# body mass index points into kg, at the smokers' mean height
+per_point <- (mean(smokers$height) / 100)^2
+heavier <- per_point * c(coef(fit)["former"],
+                         confint(fit)["former", ])
+round(heavier, 1)
+nrow(ever)
+# published: trials of help to stop (Aubin and others, 2012)
+trials <- c(kg = 4.67, low = 3.96, high = 5.38)
+# published: genes (Freathy and others, 2011), BMI per variant
+current_smokers <- c(0.33, 0.18, 0.48)
+never_smokers <- c(0.05, -0.05, 0.18)
+```
+
+```{r}
+#| label: tbl-ways
+#| tbl-cap: "Four ways in, each with its own weak spot."
+#| echo: false
+knitr::kable(data.frame(
+  c("Our follow-up, 1971 to 1982", "US adults seen once",
+    "Trials of help to stop", "Genes for heavier smoking"),
+  c(paste(num(kg, 1), "kg more"),
+    paste("former smokers", num(heavier[1]), "kg heavier"),
+    paste(num(trials[["kg"]], 1), "kg in a year"),
+    "smokers with them lighter"),
+  c("no lot, own word", "one moment in time",
+    "no smokers to compare", "not the act of stopping")),
+  col.names = c("Study", "Finds", "Weak spot"))
+```
+
+The second row of @tbl-ways compares former with current smokers of the same age
+and sex, so illness that makes people stop could hide weight. The third follows
+people who stayed off cigarettes for a year, as a test confirmed, with no group
+who carried on.[^aubin]
+
+The fourth uses a [lottery at conception](/lectures/causal-inference/instruments/). A
+common gene variant makes smokers smoke more. Among current smokers, each copy
+went with a body mass index (weight for height) lower by
+`r num(current_smokers[1], 2)` units (95% confidence interval
+`r num(current_smokers[2], 2)` to `r num(current_smokers[3], 2)`). Among people
+who never smoked there was no clear difference, a negative control built into the
+design.[^freathy]
+
+All four point the same way, and the three given in kilograms lie above the
+line. They measure different things, so we do not average them. We know of no
+single fault that would produce all four.
+
+::: {.deeper title="What the other studies can and cannot carry"}
+The comparison in the second row is a straight-line model for body mass index
+with age, age squared and sex, on `r num(nrow(ever))` current and former
+smokers, without the survey's weights. It describes these people and is no
+effect of stopping. Nobody was followed, and death removes some from view. Its interval, `r num(heavier[2], 1)` to
+`r num(heavier[3], 1)` kg, allows for chance alone. It was turned into kilograms
+with the mean height of the 1971 smokers.
+
+The figure for trials is for people who quit without treatment:
+`r num(trials[["kg"]], 1)` kg at 12 months (95% confidence interval
+`r num(trials[["low"]], 1)` to `r num(trials[["high"]], 1)`). The trials
+themselves drew lots for help to stop, and this pooled figure is a before and
+after in those who succeeded.
+
+For never smokers the gene study gives a difference of
+`r num(never_smokers[1], 2)` units (95%
+confidence interval `r num(never_smokers[2], 2)` to
+`r num(never_smokers[3], 2)`). The variant changes how much a smoker smokes, so
+the study bears on smoking and weight, not on how much someone gains after
+stopping.
+
+Lawlor, Tilling and Davey Smith ask that the expected direction of each study's
+bias be stated where possible, and value agreement most when the biases would push
+opposite ways. Studies of different length and timing need not agree in
+size.
+:::
+
+## Which question, which design
+
+Before writing, the statistician asks what kind of question this was. After
+[the question](/lectures/causal-inference/question/) and
+[a drawing of causes](/lectures/causal-inference/diagrams/), the design depends
+on how people came to be treated (@tbl-map). Our smokers are in the first row,
+and the director's medicine, given visit by visit, is in the fifth.
+
+| Your situation | Where to look |
+|:--|:--|
+| You measured why people were treated | [Twins on Paper](/lectures/causal-inference/matching/), [Nobody to Compare With](/lectures/causal-inference/overlap/), [A Machine for the Boring Part](/lectures/causal-inference/robust/) |
+| People are missing from the file | [The Missing Rows](/lectures/causal-inference/selection/) |
+| A draw or a birthday decided | [Offered Is Not Taken](/lectures/causal-inference/instruments/), [The Sixty-Fifth Birthday](/lectures/causal-inference/threshold/) |
+| A rule changed in one place | [The State That Asked Again](/lectures/causal-inference/differences/), [The California That Never Was](/lectures/causal-inference/synthetic/) |
+| Treatment changes as the patient does | [The Trial We Could Not Run](/lectures/causal-inference/target-trial/), [The Doctor Reacts](/lectures/causal-inference/time-varying/) |
+| The average may not fit your patient | [Better for Whom?](/lectures/causal-inference/heterogeneity/) |
+
+: A map of the course. {#tbl-map}
+
+## One page
+
+```{r}
+#| include: false
+p_seen <- fitted(glm(update(model_quit,
+  !is.na(gain) ~ quit + .), binomial, nhefs))
+p_all <- fitted(glm(model_quit, binomial, nhefs))
+w_all <- ifelse(nhefs$quit == 1, 1 / p_all, 1 / (1 - p_all))
+w_all <- (w_all / p_seen)[!is.na(nhefs$gain)]
+filled <- gap(smokers$gain, w_all)
+lost <- sum(is.na(nhefs$gain))
+```
+
+> **Question.** How much more would these smokers have gained, over about ten
+> years, had all stopped rather than none?
+>
+> **Answer.** About `r num(kg, 1)` kg (95% confidence interval
+> `r num(ci[1], 1)` to `r num(ci[2], 1)`). Our line is `r line` kg.
+>
+> **It leans on** nine measured things being enough, on people's own word, and on
+> who was weighed again. Counting the `r lost` who were not, the figure is
+> `r num(filled, 1)` kg.
+>
+> **We tried to break it.** Height passed. Misreports unrelated to weight would
+> raise the figure. Age, the strongest cause we measured, is worth
+> `r num(abs(marks$product[1]), 1)` kg, and a hidden one would need
+> `r num(short, 1)`. If we assume a large one that only ever inflates the figure,
+> `r in100(pba['below', 'gloomy'])` in 100 corrected answers fall below the line.
+> Other kinds of study point the same way.
+>
+> **What would change our mind.** A hidden cause worth `r num(short, 1)` kg, or a
+> better study of people like ours finding less than the line.
+>
+> **Decision.** Offer the weight visit. Record weight, check stopping by a test,
+> and look again after a year.
+>
+> **Limits.** These were US smokers of the 1970s, and our patients are others.
+> Stopping does far more good than these kilos do harm, so nothing here is a
+> reason to keep smoking.
+
+The director says "I can sign that," and does. Then out of the drawer comes the
+sheet with the six lines, and under them what the clinic's file gave. "Now the same page for the medicine," says the director.
+
+The doctor has gone back to the consulting room. There the doctor finishes a
+prescription and, before handing it over, writes beside it why it was given.
+What the doctor sees in a patient and nobody records is the doubt that our old
+file can never test, and from today some of it is written down.
+
+[^lipsitch]: Lipsitch, M., Tchetgen Tchetgen, E., & Cohen, T. (2010). Negative
+    controls: a tool for detecting confounding and bias in observational
+    studies. *Epidemiology*, 21(3), 383-388.
+    <https://doi.org/10.1097/EDE.0b013e3181d61eeb>
+
+[^arah]: VanderWeele, T. J., & Arah, O. A. (2011). Bias formulas for
+    sensitivity analysis of unmeasured confounding for general outcomes,
+    treatments, and confounders. *Epidemiology*, 22(1), 42-52.
+    <https://doi.org/10.1097/EDE.0b013e3181f74493>
+
+[^cinelli]: Cinelli, C., & Hazlett, C. (2020). Making sense of sensitivity:
+    extending omitted variable bias. *Journal of the Royal Statistical Society
+    Series B*, 82(1), 39-67. <https://doi.org/10.1111/rssb.12348>
+
+[^patrick]: Patrick, D. L., Cheadle, A., Thompson, D. C., Diehr, P., Koepsell,
+    T., & Kinne, S. (1994). The validity of self-reported smoking: a review and
+    meta-analysis. *American Journal of Public Health*, 84(7), 1086-1093.
+    <https://doi.org/10.2105/AJPH.84.7.1086>
+
+[^lash]: Lash, T. L., Fox, M. P., MacLehose, R. F., Maldonado, G., McCandless,
+    L. C., & Greenland, S. (2014). Good practices for quantitative bias
+    analysis. *International Journal of Epidemiology*, 43(6), 1969-1985.
+    <https://doi.org/10.1093/ije/dyu149>
+
+[^lawlor]: Lawlor, D. A., Tilling, K., & Davey Smith, G. (2016). Triangulation
+    in aetiological epidemiology. *International Journal of Epidemiology*,
+    45(6), 1866-1886. <https://doi.org/10.1093/ije/dyw314>
+
+[^aubin]: Aubin, H. J., Farley, A., Lycett, D., Lahmek, P., & Aveyard, P.
+    (2012). Weight gain in smokers after quitting cigarettes: meta-analysis.
+    *BMJ*, 345, e4439. <https://doi.org/10.1136/bmj.e4439>
+
+[^freathy]: Freathy, R. M., and others (2011). Genetic variation at
+    CHRNA5-CHRNA3-CHRNB4 interacts with smoking status to influence body mass
+    index. *International Journal of Epidemiology*, 40(6), 1617-1628.
+    <https://doi.org/10.1093/ije/dyr077>

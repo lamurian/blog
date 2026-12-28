@@ -1,0 +1,134 @@
+{
+  "chunks": {
+    "crowd": {
+      "code": "e <- fitted(glm(model_quit, binomial, smokers))\ncrowds <- list(everybody = 1, quitters = e, either = e * (1 - e))\nround(sapply(crowds, function(h) {\n  h <- rep(h, length.out = nrow(smokers))\n  c(age = weighted.mean(smokers$age, h),\n    cigarettes = weighted.mean(smokers$cigarettes, h))\n}), 1)\nrange(e)",
+      "output": "           everybody quitters either\nage             43.7     46.2   45.2\ncigarettes      20.5     18.6   19.5\n[1] 0.05100076 0.77688870"
+    },
+    "crude": {
+      "code": "clinic <- read.csv(\"../../data/clinic.csv\") # simulated\nevents <- tapply(clinic$event, clinic$medicine, sum)\nvisits <- table(clinic$medicine)\nrate <- 1000 * events / as.vector(visits)\nevents\nvisits\nround(rate, 1)",
+      "output": "  0   1 \n152 108 \n\n    0     1 \n14812 11278 \n   0    1 \n10.3  9.6 "
+    },
+    "fig-riddle": {
+      "alt": "Heart attacks or strokes per 1,000 visits, in two rows. Records: 9.6 with the medicine and 10.3 without, with wide overlapping intervals. Two worlds: 7.8 if all take it and 15.7 if none does, far apart.",
+      "caption": "Simulated patients. In the records, visits with and without the medicine fare alike. In the two worlds, taking it halves the rate. Lines on the records are 95% confidence intervals.",
+      "code": "per_visit <- function(run) 1000 * mean(run$event)\nworld <- c(per_visit(all_take), per_visit(none_take))\npanel <- c(\"The records\", \"The two worlds\")\npanel <- factor(panel, panel)\nwho <- c(\"With the\\nmedicine\", \"Without it\")\nwho <- factor(who, rev(who))\nboth <- data.frame(panel = rep(panel, each = 2),\n  who = factor(rep(rev(levels(who)), 2), levels(who)),\n  y = c(rate[[\"1\"]], rate[[\"0\"]], world),\n  k = c(events[[\"1\"]], events[[\"0\"]], NA, NA))\nboth$low <- both$y * exp(-1.96 / sqrt(both$k))\nboth$high <- both$y * exp(1.96 / sqrt(both$k))\nggplot(both, aes(y, who, colour = who, shape = who)) +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,\n                orientation = \"y\", na.rm = TRUE) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = sprintf(\"%.1f\", y)), vjust = -0.8) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0, 18)) +\n  scale_y_discrete(expand = expansion(add = c(0.6, 0.9))) +\n  labs(x = \"Events per 1,000 visits\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-riddle-1.svg",
+      "output": ""
+    },
+    "fig-time": {
+      "alt": "Two rising lines from month 0 to month 36. When nobody takes the medicine the count reaches 173 per 1,000, when all take it 89. The lines start together and draw apart.",
+      "caption": "Simulated patients, two worlds: people with a heart attack or stroke so far, in every 1,000. The gap widens month by month.",
+      "code": "so_far <- function(run) {\n  c(0, 1000 * cumsum(tapply(run$event, run$visit, sum)) / n_sim)\n}\nmonths <- seq(0, 36, 3)\ncurve <- data.frame(month = rep(months, 2),\n  y = c(so_far(none_take), so_far(all_take)),\n  who = rep(c(\"Nobody takes it\", \"All take it\"), each = 13))\nends <- curve[curve$month == 36, ]\nggplot(curve, aes(month, y, colour = who)) +\n  geom_line(aes(linetype = who), linewidth = 0.9) +\n  geom_point(aes(shape = who), size = 2.5) +\n  geom_text(data = ends, aes(label = who), hjust = 1,\n            nudge_y = c(14, 18)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  scale_y_continuous(limits = c(0, 200)) +\n  labs(x = \"Months from the first visit\",\n       y = \"Events per 1,000 people\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-time-1.svg",
+      "output": ""
+    },
+    "fig-worlds": {
+      "alt": "Two panels of dots, each dot a person. Top, the question: two full blocks of the same 30 people, all taking the medicine on the left, none on the right. Bottom, the records: on the left only those who took it, mostly from the upper rows, on the right only the others. Each block has empty places where the other block has a person.",
+      "caption": "A drawing of ideas, not data. The causal question shows everybody under both choices. Records show each person under one, so each group is a crowd with holes in it.",
+      "code": "library(ggplot2)\ncrowd <- expand.grid(x = 1:5, y = 1:6) # 30 drawn people\nset.seed(4) # who took it: more in the upper rows, no lot\ntook <- seq_len(30) %in% sample(30, 13, prob = crowd$y^2)\npanel <- c(\"The question: one crowd, twice\",\n           \"The records: one crowd, split\")\n# one block of the drawing: who is shown, and as what\nblock <- function(k, side, shown, medicine) {\n  data.frame(panel = panel[k], x = crowd$x + 6.5 * side,\n    y = crowd$y, is = ifelse(shown, medicine, \"hole\"))\n}\ndots <- rbind(\n  block(1, 0, TRUE, \"with\"), block(1, 1, TRUE, \"without\"),\n  block(2, 0, took, \"with\"), block(2, 1, !took, \"without\"))\ndots$panel <- factor(dots$panel, panel)\nheads <- data.frame(panel = factor(rep(panel, each = 2), panel),\n  x = c(3, 9.5), y = 7.2,\n  says = c(\"All take it\", \"None takes it\",\n           \"Those who did\", \"Those who did not\"))\nggplot(dots, aes(x, y)) +\n  geom_point(aes(shape = is, colour = is), size = 3) +\n  geom_text(data = heads, aes(label = says)) +\n  scale_shape_manual(values = c(with = 17, without = 16,\n                                hole = 1)) +\n  scale_colour_manual(values = c(with = \"#8a4b00\",\n    without = \"#0f7981\", hole = \"#b4b7ba\")) +\n  facet_wrap(~panel, ncol = 1) +\n  coord_cartesian(ylim = c(0.6, 7.5)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(), legend.position = \"none\",\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-worlds-1.svg",
+      "output": ""
+    },
+    "isis": {
+      "code": "isis <- read.csv(\"../../data/isis2.csv\") # a real trial\narm <- aggregate(cbind(deaths, patients) ~ aspirin, isis, sum)\np <- arm$deaths / arm$patients # dummy first, then aspirin\narm\ndifference <- p[1] - p[2]\nratio_isis <- p[2] / p[1]\nc(100 * p, fewer_per_100 = 100 * difference,\n  ratio = ratio_isis, treat_for_one = 1 / difference)",
+      "output": "  aspirin deaths patients\n1       0   1016     8600\n2       1    804     8587\n                            fewer_per_100         ratio treat_for_one \n   11.8139535     9.3629906     2.4509629     0.7925366    40.8002908 "
+    },
+    "kinds": {
+      "code": "# the risk per 1,000 for each kind of person, in one world\nby_kind <- function(run) {\n  had <- tapply(run$event, run$patient, sum)\n  first <- run[run$visit == 0, ]\n  kind <- ifelse(first$smoker | first$diabetes,\n                 \"either\", \"neither\")\n  c(1000 * tapply(had, kind, mean),\n    share = mean(kind == \"either\"))\n}\nkinds <- rbind(none = by_kind(none_take),\n               all = by_kind(all_take))\nround(kinds, 2)",
+      "output": "     either neither share\nnone 245.49  124.05   0.4\nall  130.37   61.25   0.4"
+    },
+    "luck": {
+      "code": "had <- function(run) tapply(run$event, run$patient, sum)\ntwo <- table(with = had(all_take), without = had(none_take))\nround(1000 * two / n_sim, 1)",
+      "output": "    without\nwith     0     1\n   0 827.2  83.8\n   1   0.0  89.0"
+    },
+    "model": {
+      "code": "fit <- glm(cbind(deaths, patients - deaths) ~ aspirin,\n           binomial(\"log\"), arm)\nround(exp(c(coef(fit)[[2]], confint.default(fit)[2, ])), 3)\nodds <- p / (1 - p)\nc(odds_ratio = odds[2] / odds[1])\n# aspirin without and with the other drug\nround(with(isis, tapply(100 * deaths / patients,\n  list(clot_drug = streptokinase, aspirin = aspirin), sum)), 1)",
+      "output": "        2.5 % 97.5 % \n 0.793  0.726  0.865 \nodds_ratio \n 0.7711052 \n         aspirin\nclot_drug    0    1\n        0 13.2 10.7\n        1 10.4  8.0"
+    },
+    "predict": {
+      "code": "age_group <- cut(clinic$age, c(0, 54, 64, Inf),\n  labels = c(\"under 55\", \"55 to 64\", \"65 and over\"))\nby_age <- 1000 * tapply(clinic$event, age_group, mean)\nround(by_age, 1)",
+      "output": "   under 55    55 to 64 65 and over \n        5.8         8.3        15.7 "
+    },
+    "redraw": {
+      "code": "per <- rowsum(with(clinic, cbind(\n  e1 = event * medicine, v1 = medicine,\n  e0 = event * (1 - medicine), v0 = 1 - medicine)),\n  clinic$patient)\nset.seed(1)\nagain <- replicate(2000, {\n  s <- colSums(per[sample(nrow(per), replace = TRUE), ])\n  (s[[\"e1\"]] / s[[\"v1\"]]) / (s[[\"e0\"]] / s[[\"v0\"]])\n})\nround(quantile(again, c(0.025, 0.975)), 2)",
+      "output": " 2.5% 97.5% \n 0.72  1.20 "
+    },
+    "whom": {
+      "code": "nhefs <- read.csv(\"../../data/nhefs.csv\")\nsmokers <- nhefs[!is.na(nhefs$gain), ]\nmodel_quit <- quit ~ sex + race + age + I(age^2) +\n  factor(education) + cigarettes + I(cigarettes^2) +\n  years + I(years^2) + exercise + active +\n  weight_71 + I(weight_71^2)\n# the weighted gap in gain, for three crowds\nwhose <- function(d) {\n  e <- fitted(glm(model_quit, binomial, d))\n  q <- d$quit\n  gap <- function(w) {\n    weighted.mean(d$gain[q == 1], w[q == 1]) -\n      weighted.mean(d$gain[q == 0], w[q == 0])\n  }\n  c(everybody = gap(ifelse(q == 1, 1 / e, 1 / (1 - e))),\n    quitters = gap(ifelse(q == 1, 1, e / (1 - e))),\n    either = gap(ifelse(q == 1, 1 - e, e)))\n}\nestimate <- whose(smokers)\nset.seed(1)\nredrawn <- replicate(2000, whose(\n  smokers[sample(nrow(smokers), replace = TRUE), ]))\nlimits <- apply(redrawn, 1, quantile, c(0.025, 0.975))\nround(rbind(estimate, limits), 2)",
+      "output": "         everybody quitters either\nestimate      3.44     3.34   3.46\n2.5%          2.50     2.39   2.56\n97.5%         4.41     4.33   4.40"
+    },
+    "worlds": {
+      "code": "source(\"../../data/clinic.R\") # the program behind the file\nn_sim <- 5e5\n# the same seed twice: the same people in both worlds\nset.seed(2022)\nall_take <- follow(n_sim, function(visit) 1, leaving = FALSE)\nset.seed(2022)\nnone_take <- follow(n_sim, function(visit) 0, leaving = FALSE)\nrisk <- 1000 * c(all = sum(all_take$event),\n                 none = sum(none_take$event)) / n_sim\nround(risk, 1)",
+      "output": "  all  none \n 89.0 172.8 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/question/figures/fig-riddle-1.svg": "2c8ebe1c73547a18c23f8a4a1f132c962a1ca96bf87bdd0e0ec5df52d6198f77",
+    "content/lectures/causal-inference/question/figures/fig-time-1.svg": "cc8d484272b8f3436ad1de53be4344e0543c4b60341d77d25760abb1d13858ac",
+    "content/lectures/causal-inference/question/figures/fig-worlds-1.svg": "ed8bf6751c83ff9604d767e2c533bd22f2bb55dab26c915be06d3ac4aca5897f",
+    "content/lectures/causal-inference/question/index.md": "1e41a4f2b395b75299afb2061a951dec9be8ac93990a35805c664ac111293eee",
+    "content/lectures/causal-inference/question/index.qmd": "4845f9185b8b1ed3bb5bc24e2b464509e3085b33398955c7fac266803ba56c84",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

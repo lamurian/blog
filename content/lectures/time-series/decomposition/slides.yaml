@@ -169,9 +169,9 @@ slides:
       years cannot settle whether that change is lasting.
 
   - layout: statement
-    heading: What is left over still wanders
+    heading: Mostly winter
     body: |
-      Is it going anywhere, or only walking?
+      About 16,500 more deaths a week. Trend 300, usual season 9,900, this winter 6,300.
     notes: |
-      The rest of the deaths has an autocorrelation of 0.78 from week to week.
-      Next chapter: The Drunkard's Walk.
+      Deaths did rise over six years, by about 4,400 a week by SSA. What is left
+      over still wanders, with an autocorrelation of 0.78 from week to week.

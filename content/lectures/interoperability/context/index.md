@@ -16,24 +16,29 @@ params:
 ---
 
 
-The telephone again. A record we sent has arrived in another town, and its
-codes kept their meaning. This time it belongs to a woman invented for this
-chapter, not one of the patients in our folder.
+The telephone rings, and it is the doctor on duty in the other town. A record we
+sent under the signed sheet has arrived, and every code in it kept its meaning.
 
-On her list of problems stands a heart attack. The doctor there prepares for a
-heart patient and reaches for the machine that traces the heartbeat. She watches
-with interest. "That was my mother," she says.
+Our heart clinic keeps a folder on [303 patients examined at the Cleveland
+Clinic in the 1980s](/lectures/interoperability/information/), but this record
+does not come from it. It belongs to a woman invented for this chapter.
 
-"But the code is right," says the records officer. So
-how can the code be right and the record still wrong?
+Her list of problems holds a heart attack, and the line of our map for that code
+says equal. The doctor there reaches for the machine that traces the heartbeat.
+The woman, who has been reading the screen over the doctor's shoulder, reads her
+record back to us. "Heart attack," she says. "That was my mother."
+
+"But the code is right," says the records officer, who keeps the clinic's
+files. No program complained on the way, and no standard was broken. The doctor,
+who signed the sheet, wants to know how a right code can make a wrong record.
 
 ## One code, five sentences
 
 A code is a short label from an agreed list. Ours comes from **SNOMED CT**
 (Systematized Nomenclature of Medicine Clinical Terms), a very large list of
-clinical ideas with a number for each, which we met in
-[A Heart by Any Other Name](/lectures/interoperability/terminology/). Heart
-attack has one. Now look at five things somebody might write.
+clinical ideas with a number for each ([A Heart by Any Other
+Name](/lectures/interoperability/terminology/)). Heart attack has one. Here are
+five things somebody might write.
 
 {{% lectures/table id="tbl-five" %}}
 
@@ -58,8 +63,8 @@ same code, `22298006`.
 
 The code says what was talked about. The sentence also says **who** had it,
 **whether** it happened, **how sure** anybody is, **when**, and **who said so**.
-These surroundings are the **context**. Lose them and the fear of a disease
-looks like the disease.
+These surroundings are the **context**. If they are lost on the way, a woman who
+fears a heart attack arrives as a woman who has had one.
 
 {{% lectures/code %}}
 
@@ -97,19 +102,18 @@ five
 
 {{% /lectures/code %}}
 
-## Search for the words and count
+## What a search brings back
 
 "Find me everybody who has had a heart attack," says the doctor. The records
-officer takes the obvious road: bring up every record with the code for heart
-attack, or the words "heart attack".
+officer does what most people would do and brings up every record that has the
+code for heart attack or the words "heart attack".
 
-To test that, we wrote 40 short notes. **They are invented**, one
-imaginary patient each, and for each we know whether it tells of a heart attack
-that the patient has really had.
+To score a search we have to know the truth about every record, so we wrote
+40 short notes of our own, one for each imaginary patient. For each
+we know whether it tells of a heart attack that the patient has really had.
 
 A note can be found and belong there, be **falsely found**, or be **missed**
-although it belongs. (The share of true cases that get found is called
-sensitivity, as in [Nobody Told Me](/lectures/comm-epid/measurement/).)
+although it belongs.
 
 {{% lectures/walkthrough id="1" %}}
 How good is a search for the code or the words?
@@ -117,15 +121,15 @@ How good is a search for the code or the words?
 
 1.  The search brings up 32 of the 40 notes.
 
-2.  We read each one. Those that belong:
+2.  We read each one and count those that belong.
 
     13 of 32
 
-3.  The rest were brought up falsely:
+3.  The rest were brought up falsely.
 
     32 - 13 = 19
 
-4.  16 notes tell of one the patient has had. Left behind:
+4.  16 notes tell of one the patient has had. Some were left behind.
 
     16 - 13 = 3
 
@@ -144,7 +148,7 @@ the top bar and no other.
 
 <figure id="fig-finds">
 <img src="figures/fig-finds-1.svg" alt="Notes by what they really say, the found part coloured. The patient's own: 13 of 16 found. A relative's: 7 of 8 found. Ruled out: 7 of 7 found. Not yet known: 3 of 4 found. Only feared: 2 of 2 found. Something else: 0 of 3 found." loading="lazy">
-<figcaption>Figure 1: Invented notes. Coloured: brought up by the search. Only the top bar should be coloured.</figcaption>
+<figcaption>Figure 1: Invented notes, coloured where the search brought them up. Only the top bar should be coloured.</figcaption>
 </figure>
 
 Every note that says there was **no** heart attack is on the list of people who
@@ -160,14 +164,17 @@ is known to have had.
 {{% /lectures/keynumber %}}
 
 We made these notes up, so the proportion says nothing about any real clinic.
-A review of 97 studies that picked groups of patients out of real records noted
-that most of those reading ordinary text did not say how they handled "no" or
-"perhaps".[^1] Programs that read free text, language models among them,
-face the same questions.
 
 {{% lectures/deeper %}}
 Can a few rules read the word no?
 <!--slot-->
+
+The share of true cases that get found is called sensitivity, as in
+[Nobody Told Me](/lectures/community-epidemiology/measurement/). A review of 97
+studies that picked groups of patients out of real records noted that most of
+those reading ordinary text did not say how they handled "no" or
+"perhaps".[^1] Programs that read free text, language models among them,
+face the same questions.
 
 The first repair is a longer word list: add "infarct" and "MI". The second is to
 drop every note that contains a word of denial.
@@ -334,16 +341,16 @@ Can a few rules read the word no?
 
 ## Give each question its own box
 
-A good paper form has a box for each thing it needs. Whose? Yes, no or not yet
-known? Since when? According to whom?
+A good paper form has a box for each thing it needs to know, such as whose
+illness it was, whether it happened, since when and according to whom.
 
-A record can too. A **terminology** such as SNOMED CT supplies the
-words: what is being talked about. An **information model** supplies the boxes.
-Boxes with no agreed words hold six spellings of one disease, and words with no
-boxes are what we just searched.
+A record can have boxes too. A **terminology** such as SNOMED CT supplies the
+words for what is being talked about, and an **information model** supplies the
+boxes. Boxes with no agreed words hold six spellings of one disease, and words
+with no boxes are what we just searched.
 
-Now we search again, asking for three things at once: the code says heart
-attack, the "who" box says the patient, and the "how sure" box says yes.
+Now we search again and ask for three things at once. The code has to say heart
+attack, the "who" box the patient and the "how sure" box yes.
 
 {{% lectures/table id="tbl-search" %}}
 
@@ -359,20 +366,19 @@ attack, the "who" box says the patient, and the "how sure" box says yes.
 </div>
 
 <!--slot-->
-Table 2: Invented notes: four ways to look for patients who have had a heart attack.
+Table 2: Four ways to look for patients who have had a heart attack, on the invented notes.
 {{% /lectures/table %}}
 
 The last line of <a href="#tbl-search" class="quarto-xref">Table 2</a> is perfect, and that is no discovery. We filled in
 the boxes ourselves, with the truth. In a clinic somebody busy fills them, and
 some will be wrong or empty. An empty box must not be read as "yes, the
 patient", a trap we know from
-[Optional Means Missing](/lectures/interoperability/profiles/). Boxes make
-nobody right. They give the truth a place to be written.
+[Optional Means Missing](/lectures/interoperability/profiles/). A box does not
+make anybody right, but it gives whoever knows the truth somewhere to write it.
 
 Real standards have such boxes. In **FHIR** (Fast Healthcare Interoperability
-Resources, a standard of the organisation Health Level Seven, or HL7), a
-diagnosis is a record called a Condition. In release 4, of 2019, its box for
-how sure we are offers
+Resources, from the organisation Health Level Seven, or HL7), a diagnosis record
+is called a Condition. In release 4 (2019) its box for how sure offers
 unconfirmed, provisional (a first opinion), differential (one of several
 rivals), confirmed, refuted (ruled out) and entered in error.[^2] The
 specification marks this box as one that changes the meaning of the whole. A
@@ -380,8 +386,9 @@ program that skips it turns "ruled out" into "has it".
 
 {{% lectures/takeaway %}}
 
-A code says what. Who, whether, how sure, when and according to whom need places
-of their own.
+On the invented notes a search for the code or the words brought up
+19 notes falsely and missed 3. Truthful
+boxes for who and how sure found all 16 and nobody else.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -406,16 +413,15 @@ searches
 
 {{% /lectures/code %}}
 
-## Two right ways are one too many
+## Two right ways to record her mother
 
-Back to the woman and her mother. There are two proper ways to record her story.
-
-One puts the context **inside the code**. SNOMED CT has a single concept meaning
+There are two proper ways to record the woman's story. One puts the context
+**inside the code**. SNOMED CT has a single concept meaning
 "family history of heart attack", and the World Health Organization's ICD-10
 (International Classification of Diseases, tenth revision) has a code, `Z82.4`,
 for a family history of heart and circulation disease. The other way puts it
-**in the structure**: FHIR has a separate piece, FamilyMemberHistory, for the
-health of relatives. Here are both, cut down to the parts that matter.
+**in the structure**, since FHIR has a separate piece, FamilyMemberHistory, for
+the health of relatives.
 
     Condition
       subject: this woman
@@ -435,9 +441,9 @@ Each is allowed. FHIR says that a diagnosis code may carry "history of"
 something, and that what the code already says must then be understood from the
 code. Trouble starts when one building uses both. A search that looks in
 one place misses what is in the other. A patient recorded in both may be counted
-twice, or the two may disagree. And the woman on the telephone had a third way,
-the wrong one: the plain code on her own list, with "mother" left behind in
-somebody's head.
+twice, or the two may disagree. The woman on the telephone had a third, wrong
+way, with the plain code on her own list and "mother" left behind in somebody's
+head.
 
 Neither way has won. A code that carries its
 context is one field that any system can search. Boxes can say more, and are
@@ -461,15 +467,16 @@ ways <- list(
 ## Draw a blood pressure once
 
 "And our own patient," says the doctor, "the one from the first telephone call.
-Is his blood pressure complete?" The folder says
-145. Its [source](https://doi.org/10.24432/C52P4X) calls this resting
-blood pressure, in millimetres of mercury, on admission to hospital.
+Is his blood pressure complete?" The call was made
+up, but his row is real, and it says 145. Its
+[source](https://doi.org/10.24432/C52P4X) calls this resting blood pressure, in
+millimetres of mercury, on admission to hospital.
 
-Which boxes does a blood pressure need? Instead of each hospital inventing its
-own, people who know about blood pressure can draw them **once**, for everybody
-to use. Such a drawing is
+Instead of each hospital inventing its own boxes for a blood pressure, people who
+know about it can draw them **once**, for everybody to use. Such a drawing is
 called an **archetype**, and **openEHR** is a set of open specifications for
-electronic health records built around them.[^3]
+electronic health records built around them.[^3] Before drawing a form of
+our own, we would look for a published one.
 
 The openEHR archetype for blood pressure has room for the value, for the state
 of the person (position, exertion, and things that might disturb, such as pain
@@ -482,17 +489,13 @@ selection of those boxes.
 </figure>
 
 The folder fills 2 of the 9. Even
-"systolic", the higher of the two numbers in a blood pressure, is our reading:
-the description does not say which was kept. An archetype can ask about the arm
+"systolic", the higher of the two numbers in a blood pressure, is our reading,
+because the description does not say which was kept. An archetype can ask about the arm
 and the cuff, and cannot find out after the patient has gone home.
 
-The openEHR overview makes our point about sentences. It treats "family history of", "risk of", "fear of" and
-"no" as different kinds of statement, so that a search for something observed
-does not bring up something feared. In one study, a data set on
-children's cancer with 260 items became 48 archetypes, which its authors judged
-feasible and useful.[^4] A review of 14 studies on keeping the meaning of records across
-systems advised against promoting a single approach, and suggested that more
-than one kind of model may be needed.[^5]
+The openEHR overview makes our point about sentences. It treats "family history
+of", "risk of", "fear of" and "no" as different kinds of statement, so that a
+search for something observed does not bring up something feared.
 
 {{% lectures/deeper %}}
 Three layers, and how they relate to FHIR
@@ -510,6 +513,12 @@ The narrowing is familiar from
 made a FHIR resource stricter for two partners. The starting points differ. An
 archetype is written to be general, with many variations in one, while a FHIR
 resource keeps a simple core and leaves further needs to extensions.
+
+In one study, a data set on children's cancer with 260 items became 48
+archetypes, which its authors judged feasible and useful.[^4] A review of 14
+studies on keeping the meaning of records across systems advised against
+promoting a single approach, and suggested that more than one kind of model may
+be needed.[^5]
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -572,7 +581,7 @@ ggplot(drawing) +
 
 ## A score has a direction
 
-Questionnaire numbers need context too. The **PHQ-9** (Patient Health
+The **PHQ-9** (Patient Health
 Questionnaire) asks nine questions about depression over the last two weeks.
 **LOINC** (Logical Observation Identifiers Names and Codes), a list of codes for
 measurements and questions, has a code for the form (`44249-1`), one for each
@@ -588,10 +597,11 @@ adding, so that a high total always means more stress. The file does not say
 whether this has been done.
 
 We clean it as in
-[You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/), leaving out ages
-outside 18 to 60 and answers given without reading. Then we compare the
-stress total with the depression total by their **correlation**: 0 means no
-straight-line link, 1 means rising in perfect step.
+[You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/),
+leaving out ages outside 18 to 60 and answers given without reading. Then we
+compare the stress total with the depression total by their **correlation**,
+which is 0 when there is no straight-line link and 1 when the two rise in perfect
+step.
 
 {{% lectures/walkthrough id="2" %}}
 What happens if we turn the cheerful questions round?
@@ -602,11 +612,11 @@ What happens if we turn the cheerful questions round?
 
     0.65
 
-2.  Now follow the usual rule. Answers run from 1 to 5:
+2.  Now follow the usual rule. Answers run from 1 to 5.
 
     6 - answer, so 5 becomes 1
 
-3.  Add again and compare once more:
+3.  Add again and compare once more.
 
     −0.01
 
@@ -618,15 +628,11 @@ had been turned already, and we turned them back.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Stress and low mood parting ways entirely would be news.
-[The constructs chapter](/lectures/stats-in-psych/constructs/) tests this
-harder. What the file lacked was one line saying "already reversed".
+[The constructs chapter](/lectures/psychological-statistics/constructs/) tests
+this harder. What the file lacked was one line saying "already reversed". So with
+each score we keep the form, its version, the answers and whether any were turned
+round.
 
-{{% lectures/takeaway %}}
-
-Which way a score points is context. Store it with the score.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -659,25 +665,22 @@ round(r, 2)
 
 {{% /lectures/code %}}
 
-## What to ask for on Monday
+## What else went out under the signature
 
-1.  Open one record and look for who, whether, how sure, when and according to
-    whom. A code search will not see what sits only in a sentence.
-2.  Write one page on how your place records family history, "ruled out" and
-    "suspected".
-3.  Before trusting a search, read some of what it found, and of what it left.
-4.  Before drawing your own form, look for a published one.
-5.  With each score, keep the form, its version, the answers, and whether any
-    were turned round.
+The record was wrong because the code named the disease and nothing carried the
+rest of the sentence. Invented notes cannot say how often that happens in your
+clinic, but your own records can.
 
-So why was the record wrong when the code was right? The code named the disease,
-and nothing carried the rest of the sentence. Invented notes cannot say how
-often that happens where you work. Your own records can.
+The records officer writes one page to go with the sheet. A relative's illness is
+recorded in a piece of its own, with "mother" in its place, and never as a plain
+code on the patient's own list. The page says the same kind of thing for "ruled
+out" and "suspected". It also asks whoever trusts a search to read some of what it
+found and some of what it left.
 
-We know what was said: her mother's, not hers. But the other hospital finds
-"her" by a name, and may hold two records under it, or two women.
-Are we sure about whom? That is the question of
-[Is This the Same Person?](/lectures/interoperability/identity/)
+The doctor reads the page and asks for the copies of every record that has gone to
+the other town since the signature. Then the doctor opens the first one and looks
+in each line for who, whether, how sure, when and according to whom, including
+what sits only in a sentence where a code search will not see it.
 
 [^1]: Shivade C, Raghavan P, Fosler-Lussier E, et al. (2014). A review of
     approaches to identifying patient phenotype cohorts using electronic health

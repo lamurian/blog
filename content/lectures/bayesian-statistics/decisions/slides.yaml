@@ -1,0 +1,196 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: When is it right to act without being sure?
+
+slides:
+  - layout: statement
+    body: |
+      "Even the sceptic said 82 in 100."
+
+      "And what does a **wrong yes** cost me?"
+    notes: |
+      The doctor and the director, after the practice trial (simulated). The
+      director is the sceptic and would pay for the programme. Both yes and
+      waiting can be wrong.
+
+  - layout: content
+    heading: Start with one patient
+    body: |
+      A woman with **atypical angina**
+
+      - in our folder: **2 of 18** such women had heart disease
+      - send her for an examination, or home?
+    notes: |
+      Real patients, Cleveland, 1980s. All of them had already been chosen for
+      examination, so this cannot say whom to send. An exercise in arithmetic,
+      no rule for any patient.
+
+  - layout: content
+    heading: What each mistake costs
+    body: |
+      | Points lost | She is ill | She is not |
+      |---|---|---|
+      | Send her | 0 | 1 |
+      | Send her home | 9 | 0 |
+
+      The points are **invented**.
+    notes: |
+      A loss table. Being likely or not is only half of the question. The other
+      half is what a mistake costs.
+
+  - layout: content
+    heading: The expected loss
+    chunk: hand
+    show: [code, output]
+    body: |
+      - Send: 0.85
+      - Home: 1.35
+      - **Send**, though she is probably not ill
+    notes: |
+      Chance of disease: 3 in 20, one imagined patient of each kind added. Each
+      loss times its chance, added up.
+
+  - layout: statement
+    body: |
+      Send from a chance of **10 in 100** upwards.
+
+      1 / (1 + 9)
+    notes: |
+      The threshold comes from the two losses alone. If a miss costs only 4, it is
+      20 in 100, and she goes home. The people who bear the mistakes should have a
+      say.
+
+  - layout: figure
+    heading: The doubt crosses the line
+    chunk: fig-line
+    notes: |
+      The share could be anything from 3 to 33 in 100, a 95% credible interval.
+      The two lines cross at 10.
+
+  - layout: content
+    heading: Draw, and average
+    chunk: draws
+    show: [output]
+    body: |
+      - The averages do not move
+      - In 29 draws of 100, home was better
+      - Still **send**
+    notes: |
+      100,000 shares drawn from the belief. For straight-line losses only the
+      average of the belief matters for today's act.
+
+  - layout: statement
+    body: |
+      Yes or no: the **average** says what to do today.
+
+      The **spread** says whether to learn more.
+    notes: |
+      Karl Claxton argued this for health care in 1999.
+
+  - layout: content
+    heading: One belief, three best guesses
+    body: |
+      Beds for the next 20 such women
+
+      | Which costs more | Beds |
+      |---|---|
+      | An empty bed, 4 to 1 | 1 |
+      | Both the same | 3 |
+      | A patient without a bed, 4 to 1 | 5 |
+    notes: |
+      The belief expects 3 ill among 20. The loss picks the number: mean, median
+      or another point of the curve.
+
+  - layout: content
+    heading: Should we offer the programme?
+    body: |
+      A **simulated** trial: heart attack or death in 32 of 151 with the
+      programme, 42 of 151 with usual care
+
+      - an event avoided: **100 points**
+      - a place in the programme: **4 points**
+    notes: |
+      Both prices are invented. Offer the programme if on average it prevents more
+      than 4 events in every 100 patients.
+
+  - layout: figure
+    heading: Two beliefs, one price
+    chunk: fig-two
+    notes: |
+      Simulated trial. Sceptic: 3.2 events prevented in 100, so no. Enthusiast:
+      7.7, so yes. The sceptic's 82 in 100 was the chance of any gain at all. At a
+      price of 2 both say yes, at 10 both say no.
+
+  - layout: content
+    heading: Five worlds
+    chunk: worlds
+    show: [output]
+    body: |
+      What would **perfect knowledge** be worth?
+
+      - decide now: refuse, gain 0
+      - told first: offer only where it pays
+      - worth about **0.9 points** a patient
+    notes: |
+      The sceptic, a price of 4. With all the draws it is 1.0: the expected value
+      of perfect information. For 5,000 patients, about 5,100 points.
+
+  - layout: content
+    heading: A trial is no oracle
+    steps: true
+    body: |
+      - Draw a world from today's belief
+      - Run a trial of a chosen size in it
+      - Update, and decide
+      - Repeat, and average the gain
+    notes: |
+      The expected value of sample information. Then set it against what the
+      trial costs: 500 points and 1 point a patient, invented.
+
+  - layout: figure
+    heading: How large a trial?
+    chunk: fig-trial
+    notes: |
+      Simulation. For the sceptic, value less cost peaks at about 500 patients a
+      group, some 2,300 points. For the enthusiast no size pays.
+
+  - layout: content
+    heading: The whole way
+    body: |
+      1. Say what you will do with the answer
+      2. Write a model, choose priors, try them
+      3. Fit and check; let the model fake the data
+      4. Compare
+      5. Decide, with the losses written down
+      6. Report
+    notes: |
+      A failed check sends you back. For the report: Kruschke's Bayesian Analysis
+      Reporting Guidelines.
+
+  - layout: content
+    heading: When not to bother
+    body: |
+      - Every belief leads to the same act
+      - Even an oracle is worth less than the work
+      - Much data, mild priors: a simpler way agrees
+    notes: |
+      The value of perfect information is a ceiling on what any study is worth.
+
+  - layout: content
+    heading: The page for Monday
+    steps: true
+    body: |
+      - Write down the losses with those who bear them
+      - Say what we believe, and how surely
+      - Take the act that loses least on average
+      - The director pays for a trial of about 500 a group
+    notes: |
+      The page also says what was counted and what was assumed. The chapter's
+      page has a list from problems to chapters.
+
+  - layout: statement
+    body: |
+      "How do you **know**?"
+    notes: |
+      The statistician wrote these words on the first morning. Now the doctor
+      writes them on the page for Monday, and the statistician pulls up a
+      chair.

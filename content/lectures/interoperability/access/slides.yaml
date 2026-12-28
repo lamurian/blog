@@ -30,11 +30,9 @@ slides:
       patient. Nobody in this log exists.
 
   - layout: statement
-    heading: The safest record
+    heading: A better lock
     body: |
-      Is one that nobody can open.
-
-      At three in the morning, with a patient on the table.
+      At three in the morning, with a patient on the table, the list of medicines is behind it.
     notes: |
       The first idea is always a better lock. Who is behind the lock when somebody
       cannot speak and the list of medicines is needed?
@@ -51,7 +49,7 @@ slides:
       night came from outside the care team, with a typed reason.
 
   - layout: content
-    heading: Two ways to hand out keys
+    heading: By job or by patient
     body: |
       **By job**: what are you?
 
@@ -155,7 +153,7 @@ slides:
       clinic do?
 
   - layout: statement
-    heading: Not the master key
+    heading: A pass for a program
     body: |
       A hotel card opens **one room** until **Sunday**.
     notes: |
@@ -207,21 +205,22 @@ slides:
       create.
 
   - layout: content
-    heading: What to ask for on Monday
+    heading: What we do about the sheet
     steps: true
     body: |
-      - Own accounts, and a quick way to sign in
-      - The least the work needs, with an emergency door
-      - Somebody who reads the log, and asks first
+      - Ask the nurse before anybody accuses
+      - End the shared login, with a quick way to sign in
+      - One person reads the log, and asks first
+      - Keep the emergency door, and give only what the work needs
       - Patients can ask who looked
-      - Programs get passes, never passwords
+      - Programs get passes, not passwords
     notes: |
       A log does not record a look over a shoulder or a word at lunch.
 
   - layout: statement
-    heading: '"Read, yes."'
+    heading: Why not just lock it?
     body: |
-      "Pages of results at three in the morning. Which line matters?"
+      "At three in the morning the list of medicines would be behind my lock."
     notes: |
-      Can the computer read along and help? Next chapter: The Alarm That Cried
-      Wolf.
+      The records officer's answer to the doctor. Leave the door, and name
+      somebody to read what comes through it.

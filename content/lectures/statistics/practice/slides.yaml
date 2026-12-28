@@ -6,7 +6,7 @@ slides:
     body: |
       "Who decides which tool?"
 
-      The file of **9,218 US adults** goes to ten colleagues.
+      A file of **9,218 US adults** goes to ten colleagues.
 
       "Does high blood pressure shorten life?"
     notes: |
@@ -70,9 +70,9 @@ slides:
       - Which other analyses, all of them shown
       - What we will **not** claim
     notes: |
-      A statistical analysis plan, dated. Ours was written after a peek: the main
-      answer is already printed in the community epidemiology course. So this
-      analysis is exploratory, and the report says so.
+      A statistical analysis plan, dated. Ours was written after a peek, because
+      we had already seen the main answer. So this analysis is exploratory, and
+      the report says so.
 
   - layout: content
     heading: Look at the data, not the answer
@@ -167,6 +167,18 @@ slides:
       what a report needs.
 
   - layout: content
+    heading: Which chapter for which trouble
+    body: |
+      - Blanks: **What the Blanks Know**
+      - Another quick look: **Looking Too Often**
+      - "What if", without a trial: **If They Had Not Quit**
+
+      The rest are listed in a folded box in the chapter.
+    notes: |
+      Ask each person to name the trouble they met last, and find its chapter.
+      Beyond the course: the STRATOS initiative on studies that watch people.
+
+  - layout: content
     heading: How do you know?
     chunk: margin
     show: [output]
@@ -187,15 +199,3 @@ slides:
       **"Come up for coffee."**
     notes: |
       Pause here.
-
-  - layout: content
-    heading: Which chapter for which trouble
-    body: |
-      - Blanks: **What the Blanks Know**
-      - Another quick look: **Looking Too Often**
-      - "What if", without a trial: **If They Had Not Quit**
-
-      The rest, and the other six courses, at the end of the chapter.
-    notes: |
-      Ask each person to name the trouble they met last, and find its chapter.
-      Beyond the course: the STRATOS initiative on studies that watch people.

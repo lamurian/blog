@@ -1,9 +1,9 @@
 ---
 title: Is This the Same Person?
 description: >-
-  Two printouts carry one name and two birthdays. We try the identity number,
-  then exact names and dates, then points for every clue that agrees, and ask
-  who is still missed. All on simulated registers.
+  Three printouts carry one name and three birthdays. We try the identity
+  number, then exact names and dates, then points for every clue that agrees,
+  and ask who is still missed. All on simulated registers.
 date: 2023-07-29T00:00:00.000Z
 weight: 150
 tags:
@@ -16,14 +16,15 @@ params:
 ---
 
 
-The records officer puts three printouts on the doctor's desk. All say Yohanes
-Saputra, all say male. One comes from the clinic and two from the health
-centre, and neither of those two has the clinic's birthday.
+Three printouts lie on the doctor's desk, all for a man called Yohanes Saputra.
+One comes from the clinic and two from the health centre, and neither of those
+two has the clinic's birthday.
 
-"Same man," says the doctor, pointing at the two from village
-71.
+"Nobody merges these," says the doctor, "until somebody tells me why they are one
+man."
 
-"Born on two different days," says the records officer. "Show me."
+"Or why they are not," says the records officer, and points at the two from
+village 71, which give different birthdays.
 
 {{% lectures/table id="tbl-pair" %}}
 
@@ -41,14 +42,13 @@ centre, and neither of those two has the clinic's birthday.
 Table 1: One name, three printouts. Simulated registers.
 {{% /lectures/table %}}
 
-A **register** is the list of people that a place keeps for itself. Ours are
-**simulated**: people, names and identity numbers are invented. That buys us
-one thing no real file has. The script noted who each record truly belongs to.
-We cover that column while we work, and peek to mark our answers.
-
-[The last chapter](/lectures/interoperability/context/) found a heart attack
-that belonged to somebody's mother. Today a whole record may belong to
-somebody else. How do you know that two records belong to one person?
+At our heart clinic the folder of [303
+patients](/lectures/interoperability/information/) has no names in it, so we
+practise on the registers of the district. A
+**register** is the list of people that a place keeps for itself, and these are
+simulated, with invented people, names and identity numbers. The script that made
+them noted who each record truly belongs to, which no real file does. We cover
+that column while we work and look at it to mark our answers.
 
 {{% lectures/code %}}
 
@@ -73,18 +73,18 @@ saputra[, c("register", "name", "born", "village")]
 The clinic and the health centre have 254 people in common. A
 computer can lay every clinic record beside every centre record, which gives
 150,639 pairs. In 254 of them the two records are one
-person: call those the **true pairs**. All the others are two strangers.
+person, and we call those the **true pairs**. All the others are two strangers.
 
-The first idea needs no thought. Link two records when their identity numbers
-are equal.
+The first rule anybody thinks of is to link two records when their identity
+numbers are equal.
 
 This finds 160 of the true pairs. In
 83 of the others at least one record has no number. In
-11 the two numbers differ: 7 times two digits
-changed places under somebody's fingers, and 4 times the
-number is another one altogether.
+11 the two numbers differ. In 7 of these two digits
+changed places under somebody's fingers, and in 4 the number is
+another one altogether.
 
-Missing people is not the worst of it. The rule also joins
+The rule also joins
 3 pairs of strangers. It declares, for one, that a
 man called Ahmad Prasetyo and a woman called Aminah are
 one person,
@@ -123,7 +123,7 @@ c(typed[as_number != typed][1], as_number[as_number != typed][1])
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So the number is not enough. What else does a person carry?
+The number alone is not enough, so we look at what else a person carries.
 
 {{% lectures/code %}}
 
@@ -205,10 +205,10 @@ no
 strangers. It beats the number, and still misses
 59.
 
-In 33 of those pairs the names differ: letters changed places,
-Susanto into Ssuanto, or the spelling changed, Yusuf into Jusuf. In
-28 the birth dates differ: 6 have day and month
-turned round, and 22 give another year.
+In 33 of those pairs the names differ, because letters changed
+places (Susanto into Ssuanto) or the spelling changed (Yusuf into Jusuf). In
+28 the birth dates differ, with day and month turned round in
+6 and another year in 22.
 2 pairs have both faults. And
 16% of our records carry one name only, such
 as Susanto, which a form with two boxes does not know what to do with.
@@ -273,9 +273,8 @@ A detective rarely has one clue that settles the case. Brown shoes mean
 little, because half the town wears them. A limp and a green hat mean far
 more.
 
-So take each clue about a pair of records and ask two questions. Among true
-pairs, how often does it agree? Among strangers, how often does it agree by
-chance?
+So for each clue about a pair of records we count two things, how often it agrees
+among true pairs and how often it agrees by chance among strangers.
 
 Sex agrees in practically every true pair, and also in every second pair of
 strangers. It is a poor clue. The village agrees in
@@ -292,7 +291,7 @@ This is **probabilistic record linkage**, set out by Fellegi and Sunter in
 1969[^1] and described for large health files by Jaro.[^2] We take the
 shares from the covered column. A real project has to estimate them.
 
-Take a pair that both rules missed: Susnato at the clinic, Susanto at the
+One pair that both rules missed is Susnato at the clinic and Susanto at the
 health centre, both male, born 1 January 1959, village 24. Only the clinic has
 a number.
 
@@ -315,8 +314,8 @@ Are Susnato and Susanto one person?
 
     3.7 points
 
-3.  The year agrees: 91% of true pairs, 1.8%
-    of strangers.
+3.  The year agrees, as it does in 91% of true pairs and
+    1.8% of strangers.
 
     5.7 points
 
@@ -332,7 +331,7 @@ Are Susnato and Susanto one person?
 
 With 22.1 points, what we see is over
 4 million times more common among true pairs
-than among strangers. The covered column says: one person.
+than among strangers. The covered column says they are one person.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -373,11 +372,11 @@ Millions sound like proof, but they are not yet a probability. Strangers
 outnumber true pairs about 592 to 1 here, so a
 pair needs a little over 9 points
 to be even an even bet. The sum also supposes that every clue is a separate
-witness. Hold that thought until the twins arrive.
+witness, and between twins it is not.
 
-Notice that 1 January earned only 3.7 points, where a day found
-on one health centre record would have earned
-8.6. Names behave alike: a shared
+1 January earned only 3.7 points, where a day found on one
+health centre record would have earned
+8.6. Names behave alike, since a shared
 rare thing tells more than a shared common one.
 
 {{% lectures/table id="tbl-worth" %}}
@@ -426,9 +425,6 @@ and month, that agree we replaced \(u\) by the share of health centre records
 that carry the very value in question.
 
 {{% /lectures/deeper %}}
-
-The shares themselves can be had without peeking.
-
 {{% lectures/deeper %}}
 Finding the shares without knowing the truth
 <!--slot-->
@@ -490,9 +486,6 @@ round(p * sum(n))               # true pairs it believes in
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Now every pair has a score. Where does yes begin?
-
 {{% lectures/code %}}
 
 ``` r
@@ -604,25 +597,22 @@ One line cannot do the job, so we draw two. Above 28 points there is no
 stranger, and 180 true pairs are linked without
 anybody looking. Below 8 we link nothing, at the price of
 8 true pairs. What lies between goes to a
-person. The theory of 1969 already had these three answers: link, no link and
-possible link.
+person. The theory of 1969 already had a third answer, possible link.
 
-{{% lectures/keynumber %}}
-79
-<!--slot-->
+{{% lectures/takeaway %}}
 
-pairs out of 150,639 need a person:
-66 true pairs and
-13 pairs of strangers.
+Points linked 180 true pairs with no stranger among
+them. Of 150,639 pairs, 79 need a person,
+and 13 of those are two strangers.
 
-{{% /lectures/keynumber %}}
+{{% /lectures/takeaway %}}
 
 Yohanes Saputra of village 71 is in that pile, with
-17.5 points: enough for a second look, not enough for the
-computer to say yes. The third printout, from village
+17.5 points, which is enough for a second look and too few for
+the computer to say yes. The third printout, from village
 90, scores below zero
-against the clinic's: another man. If the person looking judges every pair rightly, which is
-generous, we find 246 of the 254 and
+against the clinic's, so it is another man. If the person looking judges every
+pair rightly, which is generous, we find 246 of the 254 and
 join no strangers. The strangers in the pile are the hard part, because all
 13 pairs of them are twins.
 
@@ -648,7 +638,7 @@ keys. The numbers differ, but that costs only
 3.9 points, since one person too can turn up with
 two numbers. The sisters score 22.1, as much as Susnato and
 Susanto, who are one person. No line through the points separates the two
-cases. The witnesses were not separate: twins share birthday, village and
+cases. The witnesses were not separate, since twins share birthday, village and
 family name for one reason. Somebody has to ask them.
 
 Where the lines go depends on which mistake you can afford. In care, a false
@@ -656,14 +646,6 @@ match puts another person's allergy into a record, and a missed match hides
 the patient's own. In counting, a false match turns two people into one, and a
 missed match counts one person twice. We placed our lines knowing the truth. A real team reads samples
 of pairs near them and moves them until it can live with what it sees.[^3]
-
-{{% lectures/takeaway %}}
-
-A score ranks the pairs. People decide what counts as yes.
-
-{{% /lectures/takeaway %}}
-
-So 8 pairs are lost. Lost at random?
 
 {{% lectures/code %}}
 
@@ -753,7 +735,8 @@ sum(a$born[s] == b$born[s] & a$village[s] == b$village[s] &
 
 ## Who gets missed
 
-A second simulated file sorts the district's households into five equal groups
+The 8 true pairs that fall below the lower line are
+not spread evenly. The district file sorts the households into five equal groups
 from poorest to richest. <a href="#fig-wealth" class="quarto-xref">Figure 2</a> shows the true pairs that each method
 misses, group by group.
 
@@ -770,9 +753,9 @@ poor lack papers more often, so this proves nothing about any real place. It
 shows what to look for. Harron and others warn that deprived groups can link
 less well, and then results lean towards everybody else.
 
-So ask for more than one percentage. The GUILD guidance lists, among other
-things, how many records were and were not linked, how the two sorts differ,
-what method was used, and how the error rates were estimated.[^4]
+So one percentage is not enough to report. The GUILD guidance lists, among other things, how many records were and were not linked,
+how the two sorts differ, what method was used and how the error rates were
+estimated.[^4]
 
 {{% lectures/code %}}
 
@@ -826,15 +809,15 @@ ggplot(lost, aes(share, group)) +
 
 {{% /lectures/code %}}
 
-## On Monday
+## At the desk
 
-A hospital keeps its answers in a **master patient index**: one list that
-says, for each person, under which record number each department knows them.
+A hospital keeps its answers in a **master patient index**, a list that says, for
+each person, under which record number each department knows them.
 
 FHIR (Fast Healthcare Interoperability Resources) is a standard for passing
 [health records around](/lectures/interoperability/resources/). Its release R4
-(2019) describes such an index and how to ask it: send what you know about a
-patient, and get back candidates, each with a score from 0 to 1 and a grade of
+(2019) describes such an index and how to ask it. You send what you know about a
+patient and get back candidates, each with a score from 0 to 1 and a grade of
 certain, probable, possible or certainly not.[^5] That is two lines and a
 pile, written into a standard.
 
@@ -852,18 +835,13 @@ The cheapest linkage happens earlier, at the desk:
 - Note in both records that a person is a twin.
 - Report an error to the place that holds the record, or it will be back.
 
-A larger remedy is much argued over: one national identity number in
-every health record. Present and typed right, it spares much of this work. It
+A larger and much argued remedy is one national identity number in every health
+record. Present and typed right, it spares much of this work. It
 also ties a diagnosis to everything else that the number opens.
 
 Our own counts say only how well the method suits the script that made the
 faults. In a real register, both kinds of error have to be estimated from
 pairs that people check.
-
-The records officer telephones the man in village 71, then
-files the three
-printouts, two together and one apart. One person, one record. Is what it says
-any good? That is [Good Enough for What?](/lectures/interoperability/quality/).
 
 {{% lectures/deeper %}}
 Fewer comparisons, one partner each
@@ -919,6 +897,12 @@ c(true = sum(keep & truth), strangers = sum(keep & !truth))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+
+The records officer telephones the man in village 71, who
+says that the two printouts from his village are both his and the third is not.
+Only then does the doctor let them be filed, two together and one apart. The pile
+still holds 78 other pairs that need a person,
+and the records officer takes the top one.
 
 [^1]: Fellegi IP, Sunter AB (1969). A theory for record linkage. *Journal of
     the American Statistical Association*.

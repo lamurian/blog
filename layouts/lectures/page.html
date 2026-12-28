@@ -1,14 +1,17 @@
-{{- /* A chapter: its place in the course, a link to its slides, the body, tags and its neighbours. */ -}}
+{{- /* A chapter: its place in the course, a link to its slides, its data, the body, tags and its
+     neighbours. */ -}}
 {{ define "main" }}
 <div class="lectures">
   {{- /* A page directly under /lectures/ belongs to no course. */ -}}
   {{- $course := false }}
   {{- if not .Parent.Parent.IsHome }}{{ $course = .Parent }}{{ end }}
   {{- $name := "" }}
+  {{- $data := slice }}
   {{- with $course }}
     {{- $rows := (partialCached "lectures/chapters.html" . .Path).rows }}
     {{- range $rows }}
       {{- if eq .page.RelPermalink $.RelPermalink }}
+        {{- $data = .data }}
         {{- $name = printf `<p class="chapter-place">Chapter %d of %d · <a href="%s">%s</a></p>` .n (len $rows) $course.RelPermalink (htmlEscape (partial "lectures/title.html" $course)) }}
       {{- end }}
     {{- end }}
@@ -30,6 +33,17 @@
     {{- $name = printf `%s<p class="meta chapter-meta">%s</p>` $name (delimit . `<span aria-hidden="true">·</span>`) }}
   {{- end }}
   {{- partial "section.html" (dict "label" "NAME" "id" "name" "level" 0 "content" (safeHTML $name)) }}
+  {{- /* Where the numbers come from, and whether they are real: the story does not have to stop to
+       say it. The list comes from the course's params.parts and data/lectures/datasets.yaml. */ -}}
+  {{- with $data }}
+    {{- $items := "" }}
+    {{- range . }}
+      {{- $kind := cond (eq .kind "mixed") "part real" .kind }}
+      {{- $own := cond .own ` <span class="chapter-data__own">(this chapter only)</span>` "" }}
+      {{- $items = printf `%s<li><span class="chapter-data__kind chapter-data__kind--%s">%s</span> <span>%s%s</span></li>` $items .kind $kind (.name | markdownify) $own }}
+    {{- end }}
+    {{- partial "section.html" (dict "label" "DATA" "id" "data" "content" (printf `<ul class="chapter-data">%s</ul>` $items | safeHTML)) }}
+  {{- end }}
   {{- /* The description repeats the opening of the body, so it shows only without one. */ -}}
   {{- $body := "" }}
   {{- if .Content }}

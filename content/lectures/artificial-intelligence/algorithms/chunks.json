@@ -29,7 +29,7 @@
     },
     "fig-k": {
       "alt": "Line chart. The dashed line for memorised patients starts at zero mistakes for one neighbour, rises quickly and levels off near 22 percent. The solid line for hidden patients starts near 27 percent, stays fairly flat between 22 and 26 percent and is lowest, marked by a dot, at 29 neighbours. The faint single deals wiggle widely around it.",
-      "caption": "Mistakes by number of neighbours. Solid: hidden patients, averaged over twenty deals (faint). Dashed: memorised patients.",
+      "caption": "Mistakes by number of neighbours. The solid line is for hidden patients, averaged over twenty deals (faint), and the dashed line for memorised ones.",
       "code": "library(ggplot2)\nseen <- sapply(ks, function(k) {\n  mean(knn(z, z, train$disease, k = k) != train$disease)\n})\ncurve <- data.frame(\n  k = ks, error = c(rowMeans(errors), seen),\n  on = rep(c(\"hidden patients\", \"memorised patients\"),\n           each = length(ks)))\nggplot(curve, aes(k, error)) +\n  geom_line(aes(y = c(errors), group = rep(1:20, each = 31)),\n            data.frame(k = rep(ks, 20)), colour = \"grey80\") +\n  geom_line(aes(colour = on, linetype = on), linewidth = 1) +\n  annotate(\"point\", x = best_k, y = min(rowMeans(errors)),\n           size = 3.5, colour = \"#0f7981\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(v) paste0(100 * v, \"%\")) +\n  labs(x = \"Number of neighbours asked\", y = \"Diagnosed wrongly\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-k-1.svg",
       "output": ""
@@ -143,8 +143,8 @@
     "content/lectures/artificial-intelligence/algorithms/figures/fig-paths-1.svg": "e22af7da63c5b2e8ad40992ae9e72b75ea568f961c850765d38bd2ef5a508819",
     "content/lectures/artificial-intelligence/algorithms/figures/fig-pca-1.svg": "afbcaddd938924102e4c98e789c96afd2c3f9b84a79d9cdf3b8298859d6e3767",
     "content/lectures/artificial-intelligence/algorithms/figures/fig-tree-1.svg": "37a5bf65a20a93b47a5da1a8681874d171833b3a376634bb00bf0d0bc63399df",
-    "content/lectures/artificial-intelligence/algorithms/index.md": "7d5b5019ff3cbce5c4865f95af166fe3893cb953a0210570454ecf977d24fe9a",
-    "content/lectures/artificial-intelligence/algorithms/index.qmd": "b59a3e3eb4c7fa8ef384fa08785b9f803dbd9ffe098d89cf48f20c0f02941dc6",
+    "content/lectures/artificial-intelligence/algorithms/index.md": "3b122adf78e40a1932cb7b05b570797629db8b8eb74125dfb9b1fdc4926b5b6f",
+    "content/lectures/artificial-intelligence/algorithms/index.qmd": "97d9e62b0e6712159cc30d79e19f67bac5e09560d5b704c31e3e3b0e250027b4",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

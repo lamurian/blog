@@ -1,0 +1,231 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: If we asked again, would we get the same number?
+
+slides:
+  - layout: statement
+    body: |
+      First **8**, a week later **12**.
+
+      Worse, or a loose ruler?
+    notes: |
+      A patient of a SIMULATED trial: nobody answered these questions. The points
+      are on the PHQ-9, 0 to 27, a screening score for symptoms of depression.
+      Let the room vote before going on.
+
+  - layout: content
+    heading: Three ways to ask again
+    body: |
+      A bathroom scale stepped on twice should show one weight.
+
+      | Ask again | We call it |
+      |:--|:--|
+      | tomorrow | test-retest |
+      | with other questions | internal consistency |
+      | another person | agreement of raters |
+    notes: |
+      One question runs through the chapter: would we get the same number? Then we
+      turn the answer into points for one patient, and end on validity.
+
+  - layout: content
+    heading: One week, nothing done
+    chunk: two
+    show: [code, output]
+    body: |
+      **Simulated** patients. 73 of 302 moved by 4 points or more.
+    notes: |
+      phq_screen is one week before week 0, both before any treatment. The average
+      hardly moved, 12.2 then 12.0, yet single patients did.
+
+  - layout: content
+    heading: Correlation does not notice a shift
+    chunk: shift
+    show: [code, output]
+    body: |
+      Add 3 points to every second score: still **0.70**.
+    notes: |
+      A correlation asks whether the order is kept, not whether the number is. A
+      scale that always adds 3 kg correlates perfectly with a correct one.
+
+  - layout: figure
+    heading: Difference against mean
+    chunk: fig-agree
+    body: |
+      **Simulated** patients. The triangle is patient 187.
+    notes: |
+      Left: scattered around zero, about as wide at low and high scores. Most
+      patients differ by less than 6 points. Right: the cloud moved up by 3.
+
+  - layout: content
+    heading: A number that notices
+    chunk: icc-hand
+    show: [output]
+    body: |
+      **ICC**: how much of all the variation is between patients?
+
+      **Simulated**, shifted: consistency 0.70, absolute agreement **0.56**.
+    notes: |
+      Built from three mean squares: patients, occasions, the rest. Absolute
+      agreement counts a shift between occasions as error, consistency forgives it.
+
+  - layout: content
+    heading: Which line to read
+    chunk: icc-psych
+    show: [output]
+    body: |
+      **Simulated**, second score shifted. Single, absolute agreement: **ICC2**.
+    notes: |
+      Shrout and Fleiss (1979), Koo and Li (2016). For the pair as recorded, the
+      same line says 0.70, 95% CI 0.64 to 0.76: moderate, only just reaching
+      good.
+
+  - layout: content
+    heading: Do the questions pull together?
+    chunk: alpha-hand
+    show: [output]
+    body: |
+      **Students**, not our patients.
+
+      Nine variances add to 3.0. The variance of the sum is **12.6**.
+
+      Alpha: 0.86, 0.89, 0.86, 0.85.
+    notes: |
+      Students of a medical university in China, online, 2021; 3,188 after
+      cleaning. If questions were unrelated, the variance of the sum would equal
+      the variances added up. The excess is what alpha is built from. The four are
+      PHQ-9, GAD-7, ISI and stress.
+
+  - layout: content
+    heading: One question that does not belong
+    chunk: item12
+    show: [code, output]
+    body: |
+      Stress question 12: **-0.08** with the other 13. Alpha is still 0.85.
+    notes: |
+      Students' answers. The question asks about thinking of things that had to be
+      done. We keep it in the score, as published, and we know about it.
+
+  - layout: content
+    heading: Two traits, one high alpha
+    chunk: two-traits
+    show: [code, output]
+    notes: |
+      Invented people. Two traits with nothing to do with each other, ten questions
+      each. Alpha of all twenty is 0.81. A high alpha does not show that the
+      questions measure one thing (Sijtsma, 2009).
+
+  - layout: figure
+    heading: Longer scales, higher alpha
+    chunk: fig-length
+    body: |
+      23 questions of students: alpha 0.93.
+    notes: |
+      PHQ-9, GAD-7 and ISI in one heap. Its average correlation, 0.38, is lower
+      than the 0.40 of the PHQ-9 alone, and its alpha is higher.
+
+  - layout: content
+    heading: Omega, one weight each
+    chunk: omega
+    show: [output]
+    body: |
+      **Students**. Loadings 0.41 to 0.77. Omega **0.86**, alpha 0.86.
+    notes: |
+      Students. A one-factor model lets each question follow the hidden quantity
+      more or less closely. Here alpha and omega agree. McNeish (2018), Flora
+      (2020). How to test whether a model fits comes with confirmatory analysis.
+
+  - layout: content
+    heading: Somebody else asks
+    chunk: cohen
+    show: [code, output]
+    body: |
+      30 psychiatric patients, 1971. **Kappa**: the share won of the room above
+      chance.
+    notes: |
+      30 patients, labels of 1971, from Fleiss. The raters differ between
+      patients, so two columns are only an illustration: the 15 pairs of columns
+      give kappa from 0.08 to 0.86.
+
+  - layout: content
+    heading: Fleiss' kappa for many raters
+    chunk: fleiss
+    show: [code]
+    body: |
+      Pairs that agree **0.56**, by chance 0.22, kappa **0.43** (0.32 to 0.53).
+    notes: |
+      Made for raters who may differ from patient to patient (Fleiss, 1971). The
+      interval is a bootstrap over the 30 patients, so it is rough.
+
+  - layout: content
+    heading: From reliability to points
+    chunk: sem
+    show: [output]
+    body: |
+      $$\text{SEM} = SD \sqrt{1 - \text{reliability}}$$
+
+      Believe a change from **6** points (retest, **simulated** trial) or 5
+      (alpha, students).
+    notes: |
+      The retest is the simulated trial, alpha the students. A change holds two
+      wobbles, hence the square root of 2 (Jacobson and Truax, 1991). For change
+      over time prefer the retest. Patient 187 moved 4: cannot tell.
+
+  - layout: figure
+    heading: Patient by patient
+    chunk: fig-change
+    body: |
+      **Simulated** trial. Recovered: 36 of 86 against 17 of 74.
+    notes: |
+      Recovered: reliably better, from 10 or more to below 10. The counts are of
+      patients who started at 10 or more and stayed, counselling then calls. Most
+      patients are inside the band. 70 left before week 12.
+
+  - layout: content
+    heading: A loose ruler hides things
+    chunk: loosen
+    show: [code, output]
+    body: |
+      Students. Noise added on purpose: 0.65 shrinks to 0.34.
+    notes: |
+      Low reliability weakens every relation we look for. Correcting for it gives
+      0.76, if the reliabilities are right. The chapter on structural equation
+      models builds this into the model.
+
+  - layout: content
+    heading: Steady is not the same as right
+    chunk: valid
+    show: [output]
+    body: |
+      **Students**. PHQ-9 with anxiety 0.76, insomnia 0.64, stress 0.65, age -0.02, seconds
+      a question 0.26.
+    notes: |
+      Students. Age is perfectly repeatable and no measure of depression. The
+      answering time was not expected: those who scored 0 answered faster. Anxiety
+      corrected for reliability is 0.87: one thing or two?
+
+  - layout: content
+    heading: The sentence for a paper
+    body: |
+      > In a simulated trial (*n* = 302), one-week test-retest reliability of the
+      > PHQ-9 was ICC = 0.70 (two-way, absolute agreement, single measure; 95% CI
+      > 0.64 to 0.76), with a standard error of measurement of 2.1 points.
+    notes: |
+      Say which reliability, in which form and in which people. Add the change you
+      counted as reliable, here 6 points or more.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "Alpha is 0.86, so the scale is valid."
+
+      Or: "so it measures **one thing**".
+    notes: |
+      Our two unrelated traits reached 0.81. Alpha speaks of consistency at one
+      sitting, in these people.
+
+  - layout: statement
+    heading: So is this patient worse?
+    body: |
+      The two sheets cannot tell. **Somebody should ask.**
+    notes: |
+      A move of 4 points is inside what the score does by itself; in the retest of
+      the practice trial it takes 6. Ask the patient how the week went.

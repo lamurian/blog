@@ -1,0 +1,203 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Who falls ill, where, and at what time of year?"
+
+slides:
+  - layout: statement
+    body: |
+      The health officer drops a thick printout on your desk.
+
+      **Dengue**, ten years, the whole country.
+
+      "Tell me what it usually does, so that I know when to be ready."
+    notes: |
+      Dengue is a viral illness that mosquitoes pass from person to person.
+      The data are real reports from 33 provinces of Indonesia, 2015 to 2024
+      (OpenDengue 1.4, CC BY 4.0). They describe provinces, not our district.
+
+  - layout: split
+    heading: A table nobody can read
+    chunk: open
+    show: [code, output]
+    body: |
+      3,960 lines. One total: 1.27 million.
+
+      True, and it answers nothing.
+    notes: |
+      Stress the word "reported". Somebody fell ill, went for care, was
+      recognised as dengue, was written down, and the report travelled up.
+      Many infections never get that far, and the share differs by place.
+
+  - layout: statement
+    heading: Three questions
+    body: |
+      **Who** falls ill, **where**, and **when**?
+
+      Person, place, time: descriptive epidemiology.
+    notes: |
+      It does not say why. It says where to look. We start with time.
+
+  - layout: figure
+    heading: Dengue comes in waves
+    chunk: fig-time
+    notes: |
+      The most reported cases in a calendar year: 2024, about 257,000.
+      The fewest: 2018, about 66,000.
+      The grey bands are February 2016 and September 2020: no figure for any
+      province. A hole, not a zero, and no line drawn across it.
+
+  - layout: content
+    heading: A hole is not a zero
+    chunk: february
+    show: [code, output]
+    body: |
+      Nine Februaries, not ten.
+    notes: |
+      The mean of the Februaries we have is about 14,900. Counting the hole
+      as zero and dividing by ten gives about 13,400: too low.
+
+  - layout: statement
+    heading: Some holes do not announce themselves
+    body: |
+      West Nusa Tenggara, September to December 2016:
+
+      **72, 0, 0, 0**
+    notes: |
+      Seven provinces reported exactly zero in December 2016. These may well
+      be reports that never arrived. We cannot tell, so we keep them and
+      the total for the end of 2016 is probably too low.
+
+  - layout: figure
+    heading: Stack the years, July to June
+    chunk: fig-season
+    notes: |
+      A dengue year starts in July so that a wave is not cut in half.
+      In 7 of the 9 complete dengue years the busiest month was January,
+      February or March. 2020-21 stayed low and peaked in May; 2022-23 was
+      already high in July. The thick line is the median of the nine.
+
+  - layout: statement
+    heading: When
+    body: |
+      **2.7** times as many reported cases in an average January as in an
+      average October.
+    notes: |
+      Much of Indonesia is wet at the turn of the year, and mosquitoes breed
+      in standing water. It fits, but this table holds no rainfall.
+      National records of severe dengue list peaks in 1973, 1988, 1998, 2009
+      and 2016 (Harapan and others, 2019): high years return at uneven gaps.
+
+  - layout: content
+    heading: The biggest is not the worst
+    chunk: java-bali
+    show: [code, output]
+    body: |
+      $$\text{rate} = \frac{\text{cases}}{\text{people} \times \text{years}}$$
+
+      Times 100,000.
+    notes: |
+      West Java: 258,035 cases, 48.4 million people, 54 per 100,000 a year.
+      Bali: 84,069 cases, 4.4 million, 192. We have 118 months, 9.83 years.
+      West Java has 3.1 times the cases; Bali has 3.6 times the rate.
+
+  - layout: content
+    heading: Two lists, one name in common
+    body: |
+      | Most cases | Highest rate |
+      |---|---|
+      | West Java | **Bali** |
+      | East Java | East Kalimantan |
+      | Central Java | North Sulawesi |
+      | **Bali** | Central Kalimantan |
+      | Jakarta | Riau Islands |
+    notes: |
+      Counts plan beds and staff. Rates show where a person runs the most risk
+      of being a reported case. The officer needs both.
+
+  - layout: figure
+    heading: A map made of squares
+    chunk: fig-map
+    notes: |
+      Our own drawing, one square a province, not to scale. Rates per 100,000
+      a year, population of 2016. A pale square may mean little dengue, or
+      fewer of the ill reaching a clinic, a test or a report.
+
+  - layout: statement
+    heading: Who?
+    body: |
+      The dengue table has **no ages and no sexes**.
+
+      No arithmetic can bring out what was never written down.
+    notes: |
+      Say so in the report. To see what "who" looks like we switch to another
+      list, about another illness.
+
+  - layout: content
+    heading: A list with one line a case
+    chunk: who
+    show: [output]
+    body: |
+      **Simulated** district, watery diarrhoea, 2022 to 2024.
+
+      Cases per 1,000 people a year.
+    notes: |
+      Nobody on this list is real. 5,387 cases from eight puskesmas. Children
+      under 5 are 44% of cases, but we do not know how many under-fives live
+      there, so that is a share, not a risk. Under 18: 130 per 1,000 a year;
+      adults about 32. Adult women and men: 32.0 and 32.4. These are visits:
+      parents may bring a child for what an adult sits out at home.
+
+  - layout: statement
+    heading: Rank the villages
+    body: |
+      December 2024, **simulated** district: 6.4 cases per 1,000 people.
+
+      One village: **27.8**. Sixteen villages: **0**.
+    notes: |
+      Ask where they would send the team. Then ask how many people live in the
+      top village, and how many cases it had.
+
+  - layout: content
+    heading: Five cases
+    chunk: village
+    show: [output]
+    body: |
+      In a village of 180 people, **one case is 5.6 per 1,000**.
+    notes: |
+      At the district's rate this village would expect about one case. It had
+      five. In the largest village, of 613 people, one case is 1.6 per 1,000.
+      In 25 of 36 months the top village was one of the 48 smaller ones.
+
+  - layout: figure
+    heading: The funnel plot (simulated district)
+    chunk: fig-funnel
+    notes: |
+      Each dot a village: size across, rate upward. Inner curves: about 95 in
+      100 if every village had the same risk. Outer: about 998 in 1,000.
+      One month: 2 outside the inner curves, luck expects one or two.
+      36 months: 24 outside, luck expects about 4.
+
+  - layout: content
+    heading: What three years show
+    steps: true
+    body: |
+      - Real differences appear
+      - All 14 villages below the curves are **more than 8 km** from their
+        health centre
+      - Out there: 48 cases per 1,000 a year; nearer: 67
+      - Less ill, or less likely to come? The list cannot say
+    notes: |
+      The village that topped December ranks 19th of 96 over three years.
+      The dengue provinces, with millions of people, nearly all fall outside
+      such curves: overdispersion.
+
+  - layout: statement
+    heading: For the health officer
+    body: |
+      Reported dengue is highest early in the year. West Java has the most
+      cases, Bali the highest rate.
+
+      Simulated district: children come most; far villages show less.
+    notes: |
+      And: the dengue table cannot say who, and no team goes on one month's
+      ranking. A sudden jump still deserves a visit. Whether far villages are
+      ill less or only come less, we cannot tell.

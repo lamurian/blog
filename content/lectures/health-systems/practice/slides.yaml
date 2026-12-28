@@ -1,0 +1,215 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What did we decide, and how would we know we were wrong?
+
+slides:
+  - layout: statement
+    body: |
+      Eight hands go up.
+
+      **One stays on the table.**
+
+      *An invented council, a simulated district.*
+    notes: |
+      Say it first: the council and everybody in the room are invented, the
+      district's adults are made by computer, and the prices and the budget of
+      US$ 60,000 a year are invented. The motion: visits to homes, poorest
+      villages first, for a year, with rules for changing to less salt.
+
+  - layout: content
+    heading: The course on one sheet, 1
+    body: |
+      - **Problem:** 9 in 100 under control
+      - **Actors:** visits, 12 for, 2 against
+      - **Options:** four, money for one
+      - **Weighing:** three people, three winners
+
+      *Simulated district, invented actors.*
+    notes: |
+      9 in 100 of the adults with high blood pressure. 20 actors, the rest
+      neither for nor against. Each step is a chapter: the page links them.
+
+  - layout: content
+    heading: The course on one sheet, 2
+    body: |
+      - **Model:** visits 59, salt 38, tablets 4 deaths put off
+      - **Futures:** worst regret 17 for visits, 48 for salt
+      - **Door:** 0 to 85 of 100 owed visits arrive
+      - **Advice:** two pages, four reasons to change
+
+      *Simulated.*
+    notes: |
+      Deaths put off in 20 years, of about 4,770. Regret: what we lose if the
+      future turns out so that another choice was better. Door: one rule in 72
+      simulated health centres.
+
+  - layout: statement
+    heading: The director votes no
+    body: |
+      "Read it for price."
+    notes: |
+      The director disputes no line of the sheet. Give the whole argument before
+      any answer.
+
+  - layout: content
+    heading: For each dollar
+    body: |
+      | Option | US$ a year | Deaths put off | US$ for each |
+      |---|--:|--:|--:|
+      | Visits | 58,954 | 59 | 999 |
+      | Less salt | 20,399 | 38 | 537 |
+
+      *Simulated, invented prices.*
+    notes: |
+      Salt puts off nearly twice as many deaths for each dollar, and leaves
+      39,601 dollars a year unspent. Deaths are over 20 years, costs are for one
+      year.
+
+  - layout: content
+    heading: And the price is short
+    body: |
+      - **3,170** to be visited were never told
+      - Somebody measures in every house, up to **16,809** adults
+      - We charged **nothing** for it
+      - Salt needs no search, and reaches all 96 villages
+
+      *Simulated.*
+    notes: |
+      Visits skip 14 richer villages. Salt also asks no nurse from the far
+      centres, which have too few.
+
+  - layout: figure
+    heading: When finding has a price
+    chunk: fig-price
+    body: |
+      Simulated, invented prices.
+    notes: |
+      If food makers cut little, salt puts off 11 deaths; if twice what we
+      assumed, 76. Regret for the two is equal when visits put off halfway, 43.5.
+      At about 5 dollars more a person visits fall below that. Nobody knows the
+      number.
+
+  - layout: content
+    heading: What can be said back
+    body: |
+      - No food maker has promised a gram
+      - Poorest fifth: 25 of 100 years with visits, 22 with salt
+      - Least to regret at worst, **at the counted price**
+      - Start in waves
+
+      *Simulated.*
+    notes: |
+      This is a modest answer. The director: find out in three villages before
+      promising 82. The waves are half an answer, since a promise to a village is
+      hard to take back.
+
+  - layout: statement
+    heading: Eight to one
+    body: |
+      "Write down that I voted against, **and why**."
+    notes: |
+      The council now knows what it will do. The vote cannot say who was right.
+
+  - layout: content
+    heading: Four triggers, after a year
+    body: |
+      | Watch | Act if |
+      |---|---|
+      | Cost to find and visit one person | over US$ 19 |
+      | Share reached | under half |
+      | Fall in pressure against waiting villages | under about 3 mm Hg |
+      | Fall in salt eaten | over about 1.6 g |
+
+      *Simulated district, invented prices.*
+    notes: |
+      First: stop widening and plan for salt. Second and third: look again.
+      Fourth, if the food makers agree to a cut: move the money to salt. Scotland
+      wrote an end date into its alcohol price law in the same spirit.
+
+  - layout: statement
+    heading: What a year will never show
+    body: |
+      About **5** deaths put off in year one.
+
+      Luck alone: deaths that year run from **150 to 205**.
+
+      *Simulated.*
+    notes: |
+      40 runs without any policy. Deaths up does not mean visits failed. Deaths
+      down does not mean they work.
+
+  - layout: figure
+    heading: The pretend first year
+    chunk: fig-year
+    body: |
+      Simulated, invented scatter.
+    notes: |
+      20 people in each of 10 villages a side, measured twice. Above, every
+      orange year is a false alarm, about 10 in 100. Below, every blue-green year
+      is a miss, about 29 in 100. Cost and reach are far less at the mercy of
+      luck.
+
+  - layout: statement
+    heading: Before you start
+    body: |
+      Write down what would change your mind, and **how often luck alone would
+      say it**.
+    notes: |
+      With 20 villages a side there are fewer mistakes. A true fall of 3.2, near
+      the line, still fires it about 4 years in 10.
+
+  - layout: content
+    heading: Twelve questions, 1 to 6
+    body: |
+      1. What is wrong, for whom?
+      2. Is carrying on as now listed, and do weights change the winner?
+      3. Are there the people?
+      4. Is the money there, every year?
+      5. Who can say no?
+      6. Where are people lost?
+    notes: |
+      The first four are the least to ask. Each has its chapter, linked on the
+      page.
+
+  - layout: content
+    heading: Twelve questions, 7 to 12
+    body: |
+      7. What do those who do the work say?
+      8. Who gains, pays, is left out?
+      9. Which numbers are made up, what is missing?
+      10. What would change the answer?
+      11. What happens at the last door?
+      12. What will we watch?
+    notes: |
+      The list is ours. Guides give routes of their own: eight steps in Bardach
+      and Patashnik, a framework from the United States Centers for Disease
+      Control and Prevention.
+
+  - layout: content
+    heading: What we never opened
+    body: |
+      - Law
+      - The politics of global health
+      - General equilibrium: the knock-on effects
+      - Participatory methods, in depth
+    notes: |
+      Nobody from the villages gave a weight, and no village head has a seat at
+      the table.
+
+  - layout: statement
+    body: |
+      What do we owe to people we will never meet?
+    notes: |
+      A council cannot answer by counting hands. It can do the sum in the open,
+      name who is left out, keep the reason for the no, and set a date to look
+      again.
+
+  - layout: statement
+    heading: On top of the old plan
+    body: |
+      The decision, the reason against it, and a date a year on.
+
+      **The council does not know who was right.**
+    notes: |
+      The records officer lays the page on the plan that was still in its wrapper
+      when we found it. Visits for a year, by nurses and volunteers whose time is
+      not yet all found, watched at the door.

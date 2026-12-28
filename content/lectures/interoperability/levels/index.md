@@ -15,53 +15,53 @@ params:
 ---
 
 
-[Last time](/lectures/interoperability/records/) we found one patient's story
-lying in several places. One of
-our 303 heart patients has fallen ill in another town, so the records officer,
-who looks after the clinic's files, sends our folder to the hospital there. It
-opens at the first click.
+Our folder opens at the first click in the other town, and soon afterwards the
+doctor on duty there is on the telephone.
 
-Then the telephone rings. It is the doctor on duty over there.
+At our heart clinic, where you are the newcomer, one of the patients in the folder
+[has fallen ill over there](/lectures/interoperability/information/). Our doctor
+has sent all 303 lines of the folder. Only the patient's own line was needed,
+but the doctor wanted it there at once and the folder is one file. These lines carry no names. A clinic with living patients
+should send only what is needed about the one person.
 
-"I am looking at your man of 63," they say. "His chest pain is not
-angina. His tracing at rest is normal. He has heart disease. And one of your
+"I am looking at the patient you sent," says the doctor on duty.
+"His chest pain is not angina. His tracing at rest is normal. He has heart disease. And one of your
 numbers is not in my book."
 
-Our doctor has the same line of the folder open. "He had typical angina," the
-doctor says. "His tracing suggests a thickened heart wall. And we found no
-disease."
+Our doctor has the same line open. "He had typical angina," the doctor says. "His
+tracing suggests a thickened heart wall. And he had no disease."
 
 *Angina* is the pain of a heart that gets too little blood, typical when it has
 all the usual marks and atypical when it has only some. The tracing is a
-recording of the heart's electricity. The patient is real, one of those examined
-at the Cleveland Clinic in the 1980s, names removed. His illness in another town,
-and the telephone call, are our story.
+recording of the heart's electricity. Nobody really
+telephoned, but the line they are arguing over is a real one.
 
 ## Sending it again does not help
 
-The obvious suspect is the wire. The records officer compares what left with
-what arrived: the same lines, the same characters. They send it again, and the
-other town reads the same wrong things, only later in the day.
+The first suspect is the wire. The records
+officer, who has charge of the clinic's files, compares what left with what
+arrived and finds the same lines with the same characters. They send it again, and
+the other town reads the same wrong things.
 
 So the wire did its job. Much of our folder is written in **codes**, small
 numbers that stand for words. A **code book** says which number stands for what,
 and [our sheet does not carry one](/lectures/interoperability/information/). The
-other doctor has a code book too. Is it the same as ours?
+doctor on duty has a code book too, and it may not match ours.
 
 ## The same patients, written twice
 
-In our story that hospital codes its records as the original study did. Our own
-file is a widely shared copy of the study's data. The original is public too,
-with its code book,[^1] so we can lay the two side by side.
+In our story that hospital codes its records as the original study did. Our folder
+is a widely shared copy of the study's data. The original is public too, with its
+code book,[^1] so we can lay the two side by side.
 
 First we need to know which line is which person, and neither file has names. So
-we pair lines that agree on six things: age, sex, blood pressure, cholesterol,
-highest heart rate in an exercise test, and one measure from the tracing in that
-test.
+we pair lines that agree on six things, which are age, sex, blood pressure,
+cholesterol, highest heart rate in an exercise test and one measure from the
+tracing in that test.
 
 Every one of our 303 lines finds a partner.[^2] One man's line
 appears twice in our copy, so they stand for 302 people.
-Here is the man from the telephone as each file writes him, fourteen facts with
+Here is the patient on the telephone as each file writes him, fourteen facts with
 commas between, seven to a row.
 
     ours    63,1,3,145,233,1,0
@@ -70,19 +70,19 @@ commas between, seven to a row.
     ours    150,0,2.3,0,0,1,1
     theirs  150,0,2.3,3,0,6,0
 
-The first two facts match, and so do the fourth and fifth, his blood pressure
-and cholesterol. The third, the kind of chest pain, does not. Nor do several
-further along, the last of which is the diagnosis.
+The first two facts match, as do the fourth and fifth, his blood pressure and
+cholesterol. The third, the kind of chest pain, differs, and so do several
+further along, down to the last, which is the diagnosis.
 
-Is he an exception? We can count how often the two files write the same thing,
-leaving out the six facts used for pairing, which agree by design.
+To find out whether he is an exception, we count how often the two files write the
+same thing, leaving out the six facts used for pairing, which agree by design.
 
 <figure id="fig-agree">
 <img src="figures/fig-agree-1.svg" alt="Six horizontal bars. High blood sugar and chest pain on exercise are written the same in 303 of 303 lines. Kind of chest pain, resting tracing, exercise tracing and diagnosis are written the same in 0 of 303." loading="lazy">
 <figcaption>Figure 1: Two facts that took no part in the pairing agree for every line. Four coded facts agree for none.</figcaption>
 </figure>
 
-The two full bars in <a href="#fig-agree" class="quarto-xref">Figure 1</a> say that we paired the right people. The four
+The two full bars in <a href="#fig-agree" class="quarto-xref">Figure 1</a> say that we paired the right people, and the four
 empty ones say that something systematic happened.
 
 {{% lectures/deeper %}}
@@ -100,8 +100,8 @@ replaced the other. Counting lines would never show it, since both files have
 303.
 
 A fifth coded fact, the result of another heart test, also has other numbers in
-the two files: they agree in 0 lines. It is tangled up with blanks, and a later chapter
-takes it up.
+the two files, which agree in 0 lines. It is tangled up with
+[blank values](/lectures/interoperability/mapping/), and we leave it aside here.
 
 {{% lectures/code %}}
 
@@ -212,19 +212,18 @@ How the pairing was made, and the line that appears twice
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Four chest pains, none where they left it
+## Another code book
 
-"Every chest pain is wrong," says the doctor, after a long afternoon on the
-telephone. To see how, follow each patient from the number in our file to the
-number in theirs.
+"Every chest pain is wrong," says the doctor. To see how, follow each patient
+from the number in our folder to the number in theirs.
 
 <figure id="fig-cross">
 <img src="figures/fig-cross-1.svg" alt="Four lines join the codes of our file, on the left, to those of the original, on the right. No chest pain goes from 0 to 4, 143 patients. Atypical angina from 1 to 2, 50. Pain that is not angina from 2 to 3, 87. Typical angina from 3 to 1, 23. No line is flat." loading="lazy">
 <figcaption>Figure 2: The same patients, the same kind of pain, two numbers. A flat line would mean that both files write the same number.</figcaption>
 </figure>
 
-In <a href="#fig-cross" class="quarto-xref">Figure 2</a> our 0 is their 4, our 1 their 2, our 2 their 3, and our 3 their
-1, without one exception. A typing mistake hits a line here and there. This is a
+In <a href="#fig-cross" class="quarto-xref">Figure 2</a> our 0 is their 4, our 1 their 2, our 2 their 3 and our 3 their 1,
+without one exception. A typing mistake hits a line here and there, so this is a
 second code book, followed faithfully.
 
 The other doctor reads our numbers with that book. So his typical angina becomes
@@ -256,9 +255,10 @@ heart's main pumping chamber has grown thicker. "Downwards" is how one stretch o
 the tracing ran as he exercised.
 
 The last row is the worst. In our copy a 1 means *no* disease, and in the
-original anything above 0 means disease. The statistics course
-[caught this reversed diagnosis](/lectures/biostatistics/independence/) in all
-303 rows. Read as written, the sick and the well change places.
+original anything above 0 means disease. Our copy writes the diagnosis backwards
+in all 303 lines, as the
+[statistics course found](/lectures/biostatistics/independence/). Read as written,
+the sick and the well change places.
 
 {{% lectures/code %}}
 
@@ -341,8 +341,7 @@ read_with(their_book, heart[him, ])
 ## No program complained
 
 In both files the codes are tidy small whole numbers, and our software read both
-without one warning. It is like a courier who delivers a letter perfectly and
-cannot read a word of it.
+without one warning.
 
 {{% lectures/keynumber %}}
 0 of 303
@@ -354,7 +353,7 @@ Both files open without an error.
 {{% /lectures/keynumber %}}
 
 Perhaps the other hospital only needs a program that checks every number against
-the list in its code book. We can work out how far that gets.
+the list in its code book, and we can work out how far that gets.
 
 {{% lectures/walkthrough id="1" %}}
 How many patients would a check of the allowed numbers stop?
@@ -404,16 +403,16 @@ sum(rowSums(unknown) == 0)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Such a check is worth having. Here it would have stopped his 0, and passed his
-chest pain and resting tracing, both wrong. It catches the impossible. It cannot
-catch a possible number with the wrong meaning.
+Such a check is worth having. Here it would have stopped the 0 on his exercise
+tracing and passed his chest pain and resting tracing, both wrong. It catches the
+impossible, and a possible number with the wrong meaning gets through.
 
 ## Four questions for any file that travels
 
-What we are after is called **interoperability**: two systems can exchange
-information *and use what they exchanged*.[^3] A letter from abroad has to
-reach you, open, make sense, and be something you may act on. Ask the same of our
-file.
+What we are after is [interoperability](/lectures/interoperability/information/),
+which means that two systems can exchange information *and use what they
+exchanged*.[^3] A letter from abroad has to reach you, open, make sense and be
+something you may act on, and we can ask the same of our file.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -437,10 +436,10 @@ missing and one man twice, however that happened.
 **Structural** is about the layout, which fact stands where. The original file is
 published without a first line of column names. Software that expects one takes
 the first patient for the names and reports 302
-patients without a murmur. Agree on the layout and write it down.
+patients without any warning. Agree on the layout and write it down.
 
-**Semantic**, "to do with meaning", is where we fell. A shared code book would
-have caught it.
+**Semantic**, "to do with meaning", is where our file failed. A shared code book
+would have caught it.
 
 **Organisational** is about people and rules. Our file does not say who changed
 the codes, or whom to ask when something looks odd. These research records may be
@@ -451,7 +450,9 @@ before the first file.
 
 {{% lectures/takeaway %}}
 
-A file that arrived is not yet a record that was understood.
+Our folder arrived and opened, yet in 0 of 303 lines did the two files write the
+same number for the kind of chest pain. A file can pass the first two questions
+and fail the third.
 
 {{% /lectures/takeaway %}}
 
@@ -479,8 +480,8 @@ nrow(read.csv(text = bare)) # read as if it had one
 First, there are many right ways to do it. Numbering chest pain from 0 or from 1
 is equally sensible.
 
-Second, meaning has no natural owner. Copy the file, and the code book stays
-behind on another page or in somebody's head.
+Second, nobody in particular owns the meaning. When the file is copied, the code
+book stays behind on another page or in somebody's head.
 
 Third, the bill and the benefit go to different places. Writing things down
 properly is work for the sender, and the receiver gains. Hospitals and suppliers
@@ -517,15 +518,16 @@ In full, those short names are Health Level Seven, Fast Healthcare
 Interoperability Resources, Digital Imaging and Communications in Medicine,
 Systematized Nomenclature of Medicine Clinical Terms, Logical Observation
 Identifiers Names and Codes, International Classification of Diseases, and
-Integrating the Healthcare Enterprise.[^6] You may now forget them. What
-matters is that both ends use the same one, in a version they both know.
+Integrating the Healthcare Enterprise.[^6] You do not need to remember the
+long names, but both ends need to use the same standard, in a version they both
+know.
 
 {{% lectures/deeper %}}
 Versions and years
 <!--slot-->
 
-A standard without a version is half a promise. These are the ones this course
-leans on, as checked in December 2026.
+A standard is only useful if both ends say which version they mean. These are the
+ones this course leans on, as checked in December 2026.
 
 - FHIR, the newer HL7 standard for sharing records in pieces: release R4
   (version 4.0.1, 2019) is what most use, and R5 came out in March 2023.
@@ -539,10 +541,10 @@ leans on, as checked in December 2026.
 
 {{% /lectures/deeper %}}
 
-## What to do on Monday
+## Before the next file goes out
 
-No standard is needed to begin. **Send the code book with the file**, and say
-which version it is. **Send words beside the codes**, so that a wrong reading has
+None of this needs a standard. **Send the code book with the file**, and say which
+version it is. **Send words beside the codes**, so that a wrong reading has
 something to bump into. Here he is again, written that way.
 
     chest pain   3 = typical angina
@@ -551,9 +553,9 @@ something to bump into. Here he is again, written that way.
     disease      1 = no
     code book    our copy, sent along
 
-And **let the receiver read back a patient you both know**: they say what they
-see, you say what you meant. Which patient? One patient tries only the codes that
-they happen to have.
+And **let the receiver read back a patient you both know**, which means that they
+say what they see and you say what you meant. One patient tries only the codes
+that they happen to have.
 
 {{% lectures/walkthrough id="2" %}}
 How many patients must be read back to try every code?
@@ -618,15 +620,12 @@ min(table(heart$restecg))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Add the name of somebody who answers when a code looks strange. One pair of
-files cannot say how often such things go wrong between real hospitals. It does
-say that "they received it" answers only the first of four questions.
+Add the name of somebody who answers when a code looks strange. One pair of files
+cannot say how often such things go wrong between real hospitals, but it shows
+that "they received it" answers only the first of four questions.
 
-"Fine," says the doctor. "We agree a code book with that hospital. And with the
-next one, and the one after?" The records officer is already drawing lines
-between boxes on the back of an envelope, and the envelope is filling up. We need
-more than a wire. But where should the wires go? That is
-[Where Should the Records Live?](/lectures/interoperability/exchange/)
+So our doctor sends the code book and the words after the numbers, and asks the
+doctor on duty to read the patient back to us.
 
 {{% lectures/code %}}
 

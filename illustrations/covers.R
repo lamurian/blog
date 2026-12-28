@@ -166,7 +166,7 @@ half <- rows * pitch / 2
 room <- as.matrix(dist(crumbs))
 diag(room) <- Inf
 one <- which.max(apply(room, 1, min) * (far > 0.8 & crumbs$x < right - halo))
-draw("dataviz",
+draw("data-visualization",
   annotate("rect", xmin = left, xmax = x0, ymin = centre - half,
            ymax = centre + half, fill = mid),
   dots(crumbs[-one, ], mid),
@@ -211,7 +211,7 @@ onto <- function(qaly, cost) data.frame(
   x = to(qaly, qalys, c(left, right - dot)),
   y = to(cost, costs, c(bottom, top - dot)))
 zero <- onto(0, 0)
-draw("health-econ",
+draw("health-economics",
   rule(left, zero$y, right),
   rule(zero$x, bottom, yend = top),
   dots(onto(cloud[, "qaly"], cloud[, "cost"]), mid),
@@ -234,7 +234,7 @@ scores <- function(week, phq) data.frame(
 path <- function(d, g) transform(scores(d$week, d$phq), g = g)
 counselling <- average[average$arm == "counselling", ]
 calls <- average[average$arm == "calls", ]
-draw("stats-in-psych",
+draw("psychological-statistics",
   rule(left, bottom - 4, right),
   strokes(path(few, few$patient), pale, thin),
   strokes(path(calls, 1), dark, thick),
@@ -261,7 +261,7 @@ one <- drawn[inner[drawn]][1]
 square$colour <- pale
 square$colour[drawn] <- grey
 square$colour[one] <- accent
-draw("comm-epid",
+draw("community-epidemiology",
   geom_tile(aes(x, y), square, fill = square$colour, colour = NA,
             width = cell - 5, height = cell - 5))
 
@@ -319,7 +319,7 @@ marks <- function(f) {
              y = rep(height_of(f$surv[at]), each = 2) + c(-8, 8),
              g = rep(at, each = 2))
 }
-draw("survival",
+draw("survival-analysis",
   rule(left, bottom - 4, yend = top),
   rule(left, bottom - 4, right),
   strokes(marks(untreated), muted, thin),
@@ -328,7 +328,7 @@ draw("survival",
   strokes(steps(treated), accent, thick * 1.4))
 
 # Causal inference ---------------------------------------------------------
-# A causal diagram: the SIMULATED walking group of causal/diagrams, without the
+# A causal diagram: the SIMULATED walking group of causal-inference/diagrams, without the
 # home cuff and what leads to it. The final one is picked out: the extra visit,
 # to which both the walking and the blood pressure lead, and nothing follows.
 node <- 36 # diameter
@@ -360,7 +360,7 @@ arrows <- function(from, onto, colour, gap = node / 2 + 5) {
     linejoin = "mitre",
     arrow = arrow(angle = 26, length = unit(11, "pt"), type = "closed"))
 }
-draw("causal",
+draw("causal-inference",
   arrows(things[leads$from, ], things[leads$to, ], muted),
   dots(things[rownames(things) != "visit", ], muted, node),
   dots(things["visit", ], accent, node))
@@ -379,7 +379,7 @@ peak <- max(unlist(belief))
 hill <- function(i) data.frame(
   x = to(share, c(0, 1), c(left, right)),
   y = to(belief[[i]], c(0, peak), c(bottom + 3, top)))
-draw("bayes",
+draw("bayesian-statistics",
   strokes(hill(1), pale, thick),
   strokes(hill(2), grey, thick),
   strokes(hill(3), muted, thick),
@@ -550,7 +550,7 @@ stream <- function(f) {
   geom_polygon(aes(x, y), data.frame(x = c(x, rev(x)), y = c(y, rev(y - f$high))),
                fill = if (f$to == "health") accent else grey)
 }
-draw("health-system",
+draw("health-systems",
   lapply(seq_len(nrow(flows)), function(i) stream(flows[i, ])),
   geom_rect(aes(xmin = x, xmax = x + bar, ymin = y - high, ymax = y), money,
             fill = ifelse(rownames(money) == "health", accent, muted)))

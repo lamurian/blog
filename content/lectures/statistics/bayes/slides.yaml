@@ -6,7 +6,7 @@ slides:
     body: |
       A health centre: **16 of 19** patients with blood pressure under control.
 
-      "Send everybody there," says the doctor.
+      "I would send everybody there," says the doctor.
     notes: |
       A real trial in 32 health centres in Kumasi, Ghana (Ogedegbe and others,
       2018). All centres together: 323 of 638, about half. Under control means
@@ -182,23 +182,12 @@ slides:
       fitted prior as known, so the range is a little too narrow.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Nobody is moved yet
     body: |
       Probably a good centre. Probably less good than it looks.
 
-      Do not move anybody yet. Look, and count the next patients.
+      The doctor will arrange a visit and count the next patients.
     notes: |
       Nothing here says why. Chance decided which centres got nurses trained to
       treat, and centre 23 is one of 16 that did. Nobody was assigned by chance
       to this one centre.
-
-  - layout: statement
-    heading: Next
-    body: |
-      More tools than questions.
-
-      Which one, and who decides?
-    notes: |
-      The course Bayesian Statistics goes on to Stan and to comparing models.
-      Bayes Rules! is a free next step. The last chapter: Ten Analysts, Ten
-      Answers.

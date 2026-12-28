@@ -20,21 +20,21 @@ params:
 ---
 
 
-[Seventy Per Cent Sure](/lectures/time-series/scoring/) ended on the doctor's
-complaint. Our forecasts know only their own past, and everybody says that rain
-comes before dengue. Now the health officer walks in. "It rained for weeks. Get
-the beds ready."
+"It rained for weeks," says the district health officer, coming over to the desk
+where the [hospital's form](/lectures/time-series/order/) lies. "Get the beds
+ready."
 
 The mosquitoes that carry dengue breed in standing water, so the idea is a
-natural one. The doctor wants a number: how many more beds, and when? **Does
-the rain, or El Niño, tell us about dengue before it comes, and by how much
-does that help a forecast?**
+natural one. The doctor has another use for it. Beside December 2025 the form
+still says about 5,000 to 18,000 reported cases, and perhaps rain could narrow
+that. So we ask **whether rain, or El Niño, tells us about dengue before it
+comes, and by how much it helps a forecast**.
 
-The dengue figures are the real reports from Indonesia that we have met before,
-by month from 2015 to 2024, all provinces added up. February 2016 and September
-2020 are blank.[^1] The weather comes from a computer weather model that is
-fed with observations. It is not from rain gauges, and it looks at one point in
-each province, its largest city. We average the provinces, counting each by the
+For the disease we have the officer's sheet, ten years of reported dengue cases
+by month for all of Indonesia, 2015 to 2024, with February 2016 and September
+2020 blank.[^1] The weather comes from a computer weather model that is fed with
+observations. No rain gauge went into it, and it looks at one point in each
+province, its largest city. We average the provinces, counting each by the
 number of its people.[^2]
 
 {{% lectures/code %}}
@@ -82,22 +82,16 @@ cases peak in January and are lowest in September and October.
 <figcaption>Figure 1: The average of each calendar month, 2015 to 2024.</figcaption>
 </figure>
 
-So a first attempt looks like a triumph. Set each month's cases against the rain
+So a first attempt looks like a success. Set each month's cases against the rain
 of the month before, all months together, and the correlation is 0.44.
 [Correlation](/lectures/biostatistics/cor/) runs from −1 to 1, and 0 means no
 straight-line link.
 
-It proves little. A calendar on the wall would "predict" dengue too. The
+It proves little, since a calendar on the wall would "predict" dengue too. The
 season is a **common cause**, or at least a common timetable, of rain, of
 mosquitoes and of much else. To learn what rain adds, we have to take the
-season out.[^3]
+season out, which means comparing March with March and May with May.[^3]
 
-{{% lectures/takeaway %}}
-
-Two things with a season will agree with each other. Compare March with March,
-and May with May.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -138,9 +132,9 @@ ggplot(season, aes(month, value, fill = panel)) +
 
 ## Was a wet March followed by a bad May?
 
-The course asks whether the rain of March tells us about the fever of May. The
-fair comparison is with other years. Was this March wetter than a usual March?
-Was the May that followed worse than a usual May?
+Take the rain of March and the fever of May. The fair
+comparison is with other years, so we ask whether this March was wetter than a
+usual March and whether the May that followed was worse than a usual May.
 
 {{% lectures/walkthrough id="1" %}}
 What followed the wettest Marches?
@@ -148,8 +142,8 @@ What followed the wettest Marches?
 
 1.  Average the ten Marches and the ten Mays.
 
-    March rain: 9.0 mm a day. May cases:
-    12,575.
+    March averages 9.0 mm of rain a day, and May
+    12,575 cases.
 
 2.  The wettest March was in 2021, with 11.4.
     See how its May compares.
@@ -220,7 +214,7 @@ months later it even goes with fewer cases (−0.22 to
 strongest 0.64 three months later and 0.57 four
 months later.
 
-Those last bars look impressive. How impressive should they be?
+Those last bars look impressive, and we should not trust them yet.
 
 {{% lectures/code %}}
 
@@ -276,7 +270,7 @@ ggplot(shown, aes(months, r)) +
 
 {{% /lectures/code %}}
 
-## A warm year is not twelve witnesses
+## Twelve months are few witnesses
 
 A rumour heard from twelve neighbours who all had it from one is still one
 report. Monthly series are like that. A warm month is usually followed by a warm
@@ -284,8 +278,8 @@ month, and a bad month of dengue by a bad month.
 
 We can see the damage where we know the answer. A computer makes two
 **simulated** series of 120 months that have nothing to do with each other.
-Each has a strong [echo](/lectures/time-series/arima/): a month keeps nine
-tenths of the month before. Then we fit a line between them in the ordinary
+Each has a strong [echo](/lectures/time-series/arima/), in which a month keeps
+nine tenths of the month before. Then we fit a line between them in the ordinary
 way, which treats every month as a fresh witness.
 
 {{% lectures/keynumber %}}
@@ -298,7 +292,7 @@ the ordinary line. The test promises 5%.
 {{% /lectures/keynumber %}}
 
 This is the [nonsense correlation](/lectures/time-series/stationarity/) again,
-and no wandering is needed. Memory is enough.
+and no wandering is needed, since memory is enough.
 
 {{% lectures/walkthrough id="2" %}}
 What are our ten years worth?
@@ -495,7 +489,7 @@ high. The file does not say why.
 
 Now we try rain, warmth and El Niño, one at a time, from the same month to six
 months before. <a href="#fig-effects" class="quarto-xref">Figure 3</a> shows what each is worth, the ordinary way and with
-memory. To compare them, each is measured by a typical swing from usual:
+memory. Each is measured by a typical swing from usual, which is
 1.7 mm of rain a day,
 0.44 °C of warmth,
 0.90 °C of El Niño.
@@ -653,10 +647,9 @@ round(test$p.value, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-And the officer's "weeks of rain"? Average the rain of a month and the two
-before it, and a small signal appears: 14% more cases for a
-typical swing of 1.4 mm a day (7% to
-22%). We found it only after trying several stretches of
+The officer spoke of weeks of rain. If we average the rain of a month and the two
+before it, a small signal appears, 14% more cases for a typical
+swing of 1.4 mm a day (7% to 22%). We found it only after trying several stretches of
 months. The rain of three to eight months before points the other way
 (−18%). Take the three-month rain as a hint to test on new
 data.
@@ -876,11 +869,12 @@ three ways out. Guess it as the usual rain for that month, use only weather
 that has already happened, or cheat and use the true future, to see what
 knowing it would be worth.
 
-We put this to the test of
+"Has any of this been tried on months it had not seen?" asks the doctor. Not
+yet, so we use the test of
 [Seventy Per Cent Sure](/lectures/time-series/scoring/). Its best forecaster was
 ARIMA, which knows only past cases. We hand it the weather, again as a
 regression with memory. Each forecast is marked with the same **weighted
-interval score**: a miss in cases that also charges for wide ranges. Lower is
+interval score**, which is a miss in cases with a charge for width. Lower is
 better. The months are the same, from 2020 to 2024, forecast one month and three
 months ahead. For rain we take the three-month average. As a second set we take warmth three
 months before and El Niño four months before.
@@ -902,7 +896,7 @@ Table 1: Weighted interval score in cases, by months ahead. Lower is better.
 {{% /lectures/table %}}
 
 With past cases only, ARIMA scores 1,052 one month ahead,
-just as in the last chapter. Warmth and El Niño do best, at
+as before. Warmth and El Niño do best, at
 964. Three months ahead the gap is wider:
 1,822 against 2,275, about
 20% lower. All the
@@ -1011,16 +1005,17 @@ round(by_year)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Is the gain real? Five years are few. Drawing the months again in blocks of a year, the
-gain from warmth and El Niño three months ahead could be anything from a loss of
+Five years are few, and the gain may not be real. Drawing the months again in
+blocks of a year, the gain from warmth and El Niño three months ahead could be anything from a loss of
 175 to a gain of 1,039 (a rough
-95% interval). One month ahead the interval spans zero too.
-The gain may be nothing. And we picked the lags after looking at all ten years, the test years
-included, which flatters them.
+95% interval). One month ahead the interval spans zero too. We also picked the
+lags after looking at all ten years, the test years included, which flatters them.
 
 {{% lectures/takeaway %}}
 
-Five years of testing may be too few to show that a link helps a forecast.
+Warmth and El Niño lowered the score three months ahead from
+2,275 to 1,822, and five years are
+too few to show that the gain is real.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -1153,7 +1148,7 @@ The forecast test, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What the officer can be told
+## Before anybody moves a bed
 
 "So rain means nothing?" asks the officer. That is too strong. A single wet
 month told us nothing clear in national figures. Three wet months together may add a little. Warmer months and
@@ -1162,22 +1157,21 @@ forecaster, by an amount that luck could still explain.
 
 None of this shows a cause. El Niño moves warmth and rain together. Immunity in
 the population, mosquito control and the way cases are reported are not in our
-file. [What If We Did?](/lectures/causal/question/) is about what it takes
+file. [What If We Did?](/lectures/causal-inference/question/) is about what it takes
 to say "because".
 
 A national sum also blends places that differ. A study of Indonesia's provinces
 found that climate and dengue hang together so differently from one to another
 that one national way of predicting will not do.[^6] And climate does not
-always help: for dengue in Mexico, adding it to seasonal models of the past
+always help. For dengue in Mexico, adding it to seasonal models of the past
 counts did not significantly improve the forecasts.[^7]
 
-For the beds: next month, the latest counts do most of the work. A few months
-out, watch warm months and El Niño, give a range, and say that the evidence
-rests on a few years. Do not order beds on rain alone.
+The doctor's December gets no narrower. These tests reach three months ahead,
+and December 2025 is twelve months past the sheet.
 
-"Fine," says the officer. "That works for a whole country. One of our health
-centres had seven patients in all of last week." Can the same tools count that few?
-That is [Small Numbers Every Week](/lectures/time-series/counts/).
+As for the beds, next month's figure rests mostly on the latest counts. A few
+months out, watch warm months and El Niño, give a range, and say that the
+evidence rests on a few years. Do not order beds on rain alone.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

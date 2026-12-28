@@ -63,8 +63,11 @@ installed (`quarto/fonts.conf`); without it their text widths differ.
 **Courses.** A course's `_index.md` holds what its pages and cards show: in
 `params`, a `subtitle`, a `coverNote` under the picture if it shows simulated or outside
 data, and `parts`, which groups the chapters in reading order and gives each the
-`question` it answers. A new chapter must be added to `parts`, or the build
-stops.
+`question` it answers and the `data` it uses. A new chapter must be added to
+`parts`, or the build stops. `data` lists keys of `data/lectures/datasets.yaml`,
+which names each data set and says whether it is real, simulated or invented; the
+chapter page shows them under its title. What a chapter makes up itself is
+written beside it as `simulated` or `invented`.
 
 ```yaml
 params:
@@ -72,7 +75,7 @@ params:
   parts:
     - title: Getting to know the patients
       chapters:
-        - { dir: intro, question: What does a typical patient look like? }
+        - { dir: intro, question: What does a typical patient look like?, data: [heart] }
 ```
 
 The covers, `assets/illustrations/<course>.svg`, are drawn, most from the data, by
@@ -165,8 +168,8 @@ and checks.
 - References for the course on digital health: [docs/digital-health-references.md](docs/digital-health-references.md)
 - References for the course on health systems: [docs/health-system-references.md](docs/health-system-references.md)
 - References for the time series course: [docs/time-series-references.md](docs/time-series-references.md)
-- References for the survival analysis course: [docs/survival-references.md](docs/survival-references.md)
-- References for the causal inference course: [docs/causal-references.md](docs/causal-references.md)
-- References for the Bayesian statistics course: [docs/bayes-references.md](docs/bayes-references.md)
+- References for the survival analysis course: [docs/survival-analysis-references.md](docs/survival-analysis-references.md)
+- References for the causal inference course: [docs/causal-inference-references.md](docs/causal-inference-references.md)
+- References for the Bayesian statistics course: [docs/bayesian-statistics-references.md](docs/bayesian-statistics-references.md)
 - Specification: [docs/spec.md](docs/spec.md)
 - Plan: [docs/plan.md](docs/plan.md)

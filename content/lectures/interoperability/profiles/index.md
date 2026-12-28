@@ -17,25 +17,29 @@ params:
 ---
 
 
-A doctor in another town asks our computer about the patient who
-travelled, the first of 303 in our folder of heart patients.
-[Ask Politely](/lectures/interoperability/requests/) taught us how. The answer
-arrives at once. It says that this is a patient. It says nothing else.
+The doctor on duty in the other town asks our computer about the patient who
+travelled. The answer is back at once and says only that this is a patient.
 
-The records officer runs it through a checker, a program that holds a record
-against the rules of a standard. No errors.
+The folder at our heart clinic holds 303 patients examined at the
+Cleveland Clinic in the 1980s, their names removed. He is the first of them, and he [fell ill over
+there](/lectures/interoperability/information/). His row is real,
+and we supplied the illness and the call.
 
-"Our first flawless record," says our own doctor. "Can they treat it?"
+The records officer, who answers for the clinic's files, runs the answer through a checker, a program that holds a record against
+the rules of a standard. It finds no errors.
+
+Our doctor writes "flawless" across the top of the checker's sheet. "Our first
+one," says the doctor. "Now, can they treat him with it?"
 
 ## A perfectly good nothing
 
-The standard in question is **FHIR** (Fast Healthcare Interoperability
-Resources), in its release R4 of 2019. It cuts a record into small labelled
-pieces called **resources**: one for the person, one for each measurement, one
-for each illness. [Small Pieces That Point at Each
-Other](/lectures/interoperability/resources/) takes them apart.
+The standard the checker holds it against is **FHIR** (Fast Healthcare
+Interoperability Resources), in its release R4 of 2019. It cuts a record into
+[small labelled pieces](/lectures/interoperability/resources/) called
+**resources**, such as one for the person and one for each measurement or
+illness.
 
-How little may a piece hold? Here is a whole measurement, written in JSON, a
+A piece may hold very little. Here is a whole measurement, written in JSON, a
 plain text form of names and values.
 
     {
@@ -50,23 +54,22 @@ An "observation" is FHIR's word for a measurement or a finding. This one is
 final, and it is a cholesterol. There is no number, no unit, no day and no
 patient. We have its name, and the news that nobody intends to change it.
 
-The base rules allow it. A measurement must say two things: its **status**
-(a first draft, final, corrected and so on) and its **code** (what was
-measured). The rest may be left out. The piece for a person is more relaxed
-still: no box in it is compulsory. For a few vital signs, such as heart rate,
-FHIR does ask for more, a time among other things. For a cholesterol it does
-not.
+The base rules allow it. A measurement must carry a **status** (a first draft,
+final, corrected and so on) and a **code** (what was measured), and the rest may
+be left out. The piece for a person is more relaxed
+still, with no compulsory box at all. FHIR asks for more, such as a time, only
+for a few vital signs like heart rate.
 
-This looks like carelessness. It was a decision. One standard has to serve an
-ambulance, a maternity ward and a study of a million people, and whatever it
-makes compulsory is compulsory for all of them. Think of a form that a ministry
+This may look careless, but the authors did it on purpose. One standard has to
+serve an ambulance, a maternity ward and a study of a million people, and
+whatever it makes compulsory is compulsory for all of them. Think of a form that a ministry
 prints for every school in the country. The day the box "swimming certificate"
 becomes compulsory, the school in the mountains, which has no pool, can enrol
 nobody.
 
-The specification says much the same: records are used far from where they were
-made, where even basic facts may be missing.[^1] So the base standard cannot
-say whether a record is enough. It does not know who is reading.
+The specification says much the same, that records travel to places where even
+basic facts may be missing.[^1] So the base standard cannot say whether a
+record is enough for its reader.
 
 {{% lectures/code %}}
 
@@ -81,25 +84,25 @@ smallest <- list(resourceType = "Observation", status = "final",
 ## Our checker passes everybody
 
 We can try this on the whole folder.[^2] Each of the 303 rows
-becomes a few resources: a piece for the person with the sex, one each for
-cholesterol, blood pressure and highest heart rate, and one for the diagnosis,
-a narrowed heart artery, where there is one. This copy of the data writes the
+becomes a few resources. There is a piece for the person with the sex, one each
+for cholesterol, blood pressure and highest heart rate, and one for the diagnosis of a narrowed
+heart artery if the patient has it. This copy of the data writes the
 diagnosis backwards, so we turn it round first. Each measurement carries its
 code from **LOINC**, a public list of codes for tests and
 measurements.[^3]
 
-Our checker is small. It holds a few of the base rules, far from all of them:
-nothing may be an empty shell, a measurement needs a status and a code, a
-diagnosis must say whose it is. We give it all 1,350 pieces, and
+Our checker is small and holds only a few of the base rules. Under them nothing
+may be an empty shell, a measurement needs a status and a code, and a diagnosis
+must say whose it is. We give it all 1,350 pieces, and
 303 patients of 303 pass.
 
-Here we could go home. Before we do, an unkind test. We take the same records
-and throw away everything that is not compulsory: every sex, every number,
-every unit, and every line saying whose measurement it was.
+We could stop there. Instead we try an unkind test, take the same records and
+throw away everything that is not compulsory. Out go every sex, every
+number, every unit and every line saying whose measurement it was.
 
 Again 303 pass. The checker has not lied. We asked whether
 anything forbidden was written, and a full folder and an empty one give the
-same answer. It was the wrong question.
+same answer. We had asked the wrong question.
 
 {{% lectures/deeper %}}
 What our few rules leave out
@@ -210,15 +213,15 @@ n_hollow
 
 ## A narrower promise
 
-Two hospitals need a second, stricter list on top of the first: what we
-promise each other. Such a list is called a **profile**. It is one school
-taking the ministry's form and writing beside some boxes "you must fill this in
-here". A profile may not allow what the form forbids. Its rules can only
-narrow.
+Our clinic and the hospital in the other town need a second, stricter list on
+top of the first, holding what the two promise each other. Such a list is called
+a **profile**. It is one school taking the ministry's form and writing beside
+some boxes "you must fill this in here". A profile may not allow what the form
+forbids, so its rules can only narrow.
 
 We invent one for a patient who turns up in another town. It asks for the sex
 and the birth date, and for each measurement a value, a unit written the agreed
-way, a day, and one of our three codes. Six promises.
+way, a day, and one of our three codes. That makes six promises.
 
 <figure id="fig-promises">
 <img src="figures/fig-promises-1.svg" alt="Horizontal bars for six promises. Sex, a value, a unit and an agreed code are kept by 303 patients. Birth date and a day for each measurement are kept by none." loading="lazy">
@@ -236,7 +239,7 @@ In a profile, each line names a box and says how often it may appear.
 What does the line "Patient.birthDate 1..1" promise?
 <!--slot-->
 
-1.  The words name the box: the birth date inside the piece for a person.
+1.  The words name the box, which is the birth date of a person.
 
     Patient.birthDate
 
@@ -244,8 +247,8 @@ What does the line "Patient.birthDate 1..1" promise?
 
     fewest 1, most 1
 
-3.  Compare with the base standard, which says 0..1: never more than one, and
-    it may be left out.
+3.  Compare with the base standard, which says 0..1. That allows at most one and
+    lets the box be left out.
 
     0..1 narrowed to 1..1
 
@@ -277,8 +280,9 @@ with_birth_date
 This pair of numbers is the **cardinality** of a box. "0..\*" means any number
 of times, and "0..0" means do not send it.
 
-A profile also says which list of codes a box takes, and how binding the list
-is: its [binding strength](https://hl7.org/fhir/R4/terminologies.html).
+A profile also says which list of codes a box takes, and how binding that list
+is, which is called its
+[binding strength](https://hl7.org/fhir/R4/terminologies.html).
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -295,22 +299,21 @@ is: its [binding strength](https://hl7.org/fhir/R4/terminologies.html).
 The four strengths, from strict to hardly a rule at all.
 {{% /lectures/table %}}
 
-In the base standard, the list for what was measured is as loose as it gets:
+In the base standard the list for what was measured has the loosest strength,
 example. That is why "Cholesterol" with no code at all was lawful. Our profile
 makes its list required.
 
 A profile can also mark a box **must support**, perhaps the most misread words
 in the trade. They sound like "must be filled in". They mean that software must
-be able to do something sensible with the box, and the profile has to say what:
-store it, show it, pass it on. A birth date can be optional and must support:
-nobody is forced to have one, and a screen told to show it may not leave it
-out.
+be able to do something sensible with the box, and the profile has to say what,
+for instance store it, show it or pass it on. So a birth date can be optional
+and still must support. Nobody is forced to have one, and a screen that is told
+to show it may not leave it out.
 
 Where the form has no box for something, each piece has a spare slot, and a
-profile may say what goes in it: an **extension**, with a public web address
-that says what it means. Profiles,
-code lists and examples for one purpose are bound into one book, an
-**implementation guide**.
+profile may say what goes in it. Such an addition is an **extension**, and it
+carries a public web address that says what it means. Profiles, code lists and
+examples for one purpose are bound into one book, an **implementation guide**.
 
 {{% lectures/deeper %}}
 What a profile may not do
@@ -390,13 +393,14 @@ What does the line "Patient.birthDate 1..1" promise?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Unknown, unknown, unknown
+## Filling the box with unknown
 
-The doctor has a fix. "The checker wants a birth date. Give it one."
+Our doctor has a fix. "The checker wants a birth date. Give it one."
 
-The records officer does not invent birthdays. But FHIR lets a box say why it
-is empty, a **data absent reason**. Here is the piece for our patient after the
-repair, with the long web address of the extension cut to its last part.
+The records officer will not invent a birthday. But FHIR lets a box say why it
+is empty, which it calls a **data absent reason**. Here is the piece for our
+patient after the repair, with the long web address of the extension cut to its
+last part.
 
     {
      "resourceType": "Patient",
@@ -427,28 +431,30 @@ none did. Not one fact was added.
 <figcaption>Figure 2: The patient who travelled, before and after. The verdict changes; what we know about him does not.</figcaption>
 </figure>
 
-<a href="#fig-turn" class="quarto-xref">Figure 2</a> is the uncomfortable part. Of the 8 things our
+<a href="#fig-turn" class="quarto-xref">Figure 2</a> shows what the repair did for him. Of the 8 things our
 profile asks about him, the sheet answered 4 before the repair and
-answers 4 after it. A profile that demands everything receives
-everything, in the sense that something is written in each box.
+answers 4 after it. Every box now has something written in it, which
+is all that the profile could ask for.
 
-The word does add a little. A reader now knows the gap was not lost on the way.
-It is still not a birthday. A record is **valid** when it keeps the rules.
-Whether it is **useful** depends on what the person reading it has to decide.
+The word does add a little, because a reader now knows that the gap was not lost
+on the way. It gives nobody a birthday. A record is **valid** when it keeps the
+rules. Whether it is **useful** depends on what the person reading it has to
+decide.
 
-So there are two camps. One makes an important box compulsory and
-insists on a reason when it is empty, so that silence is never ambiguous. The
-other leaves it optional, marks it must support and lets it be missing, on the
-ground that compulsory boxes breed filler.
+People disagree about the cure. Some make an important box compulsory and insist
+on a reason when it is empty, so that silence is never ambiguous. Others leave
+it optional, mark it must support and let it be missing, on the ground that
+compulsory boxes breed filler.
 
 {{% lectures/takeaway %}}
 
-A checker can say that nothing forbidden was written. Whether enough was
-written is a question about the reader, and somebody has to ask it.
+All 303 patients pass our profile once 1,212 boxes say
+unknown, and not one fact was added to get them through. A pass shows that the
+form was kept, and only the reader can tell whether it holds enough.
 
 {{% /lectures/takeaway %}}
 
-The reasons for an empty box are more exact than our one word.
+FHIR can also be more exact than our one word about why a box is empty.
 
 {{% lectures/deeper %}}
 Which kind of nothing?
@@ -565,18 +571,17 @@ Which kind of nothing?
 
 ## What a stranger needs at night
 
-What should a profile demand? Start where others have already argued. The
-**International Patient Summary** is a short summary meant for unplanned care,
-above all abroad, where the doctor has never met you. HL7, the body that
-publishes FHIR, has written an implementation guide for it.[^4] A paper on
-the standard behind it calls its set of data "minimal and
-non-exhaustive":[^5] a floor, on which others may build.
+Others have already argued about what a profile should demand. The **International Patient Summary** is a short summary meant for
+unplanned care, above all abroad, where the doctor has never met you. HL7, the
+body that publishes FHIR, has written an implementation guide for it.[^4] A
+paper on the standard behind it calls its set of data "minimal and
+non-exhaustive",[^5] meaning a floor on which others may build.
 
 In version 1.1 of the guide (2022), and still in 2.0.1 (2026), a summary must
-give the patient's name and birth date and three parts: problems, allergies and
+give the patient's name and birth date, together with problems, allergies and
 medicines. Test results, vaccinations, operations and devices are recommended.
-Vital signs, such as blood pressure, are optional. How much of this could our
-folder fill?
+Vital signs, such as blood pressure, are optional. The doctor on duty in the
+other town is the kind of reader it has in mind.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -625,6 +630,10 @@ them codes for the village and neighbourhood where a patient lives. It also
 says that what is compulsory is settled by the guide for each kind of
 use.[^6]
 
+{{% lectures/deeper %}}
+What developers asked about
+<!--slot-->
+
 A study published later, in 2025, read six weeks of a public chat group of the
 platform's developers, from December 2022. Of 107 messages about
 trouble, 61 concerned the server, 37
@@ -632,22 +641,21 @@ turning their own data into standard codes, and 9 choosing
 the right profile.[^7] It counts what one group asked about, not what
 was wrong in any record.
 
-Whether you write a profile or adopt one, there are things to do on Monday.
-Beside each compulsory box, write who will read it and what they will do with
-it. Start from a guide that exists, the national one first, and narrow it. Test
-it on real records from your partner's system, not on examples written to pass,
-with the official validator. Then report two numbers together: how many records
-pass, and how many boxes say "unknown".
+{{% /lectures/deeper %}}
 
-Our own trial has limits: the data are a research sheet, the profile is ours,
-and the checker knows a handful of rules. The doctor is content all the same.
-The boxes are settled. The doctor starts a form for our patient, reaches the box
-marked "diagnosis", and stops.
+## Two numbers on one line
 
-"Which code?"
+"So what do we do before the next one goes?" the doctor asks.
 
-The places are filled. With which words? Next:
-[The Drawer Called Other](/lectures/interoperability/classification/).
+We start from a guide that exists, the national one first, and narrow it. Beside
+each compulsory box we write who will read it and why. We test with the official
+validator on real records from the other side, and we report passes together with
+boxes that say "unknown". Our own trial is small, on a research sheet, with our
+own profile and a handful of rules.
+
+The doctor takes back the sheet with "flawless" written across it, crosses the
+word out and writes underneath, "303 pass.
+1,212 boxes say unknown."
 
 [^1]: HL7 International (2019). *FHIR Release 4 (version 4.0.1):
     Conformance Rules*. <https://hl7.org/fhir/R4/conformance-rules.html>

@@ -8,7 +8,7 @@ slides:
 
       United States, 2020.
     notes: |
-      The last chapter asked about a blow that nobody planned. A certificate
+      The doctor says it, and the health officer wants one line. A certificate
       records why one person died. Its underlying cause is the disease or injury
       that started the chain of events. For 2020 the weekly reports name
       COVID-19 as underlying cause 358,331 times. Every count is made of people.
@@ -183,21 +183,14 @@ slides:
       had died already: harvesting, from the heat chapter.
 
   - layout: statement
-    heading: What the officer can be told
+    heading: One line for the officer
     body: |
-      In 2020 about **481,000** more people died than the trend led us to expect.
+      In 2020 about **481,000** more people died than the trend of earlier years
+      led us to expect.
 
       Other baselines give up to 601,000. Certificates name COVID-19 358,000
       times.
     notes: |
-      Name the baseline, give an interval, show another baseline. Excess deaths
-      do not point to any one person.
-
-  - layout: statement
-    heading: '"And the level itself?"'
-    body: |
-      Every baseline assumed a level that we never see.
-
-      Can we follow it as it drifts?
-    notes: |
-      The next chapter: The Level Nobody Sees.
+      The doctor asks for the words about the trend to stay in when the line goes
+      upstairs. Name the baseline, give an interval, show another baseline.
+      Excess deaths do not point to any one person.

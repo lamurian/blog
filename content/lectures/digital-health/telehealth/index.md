@@ -16,18 +16,20 @@ params:
 ---
 
 
-The [small update](/lectures/digital-health/safety/) is behind us, and the
-machine is safe enough. A man has come to the capital from a village 60
-kilometres away. He left at seven. He waited. With the doctor he spent four
-minutes, learned that his test result was fine, and set off for home.
+A patient has come to the capital from a village 60 kilometres away. The patient
+left at seven, waited, spent four minutes with the doctor, heard that the test
+result was fine and set off for home.
+
+The four minutes were the doctor's, at the heart clinic where you look after the
+numbers. It stands in the capital of
+[an invented province](/lectures/digital-health/landscape/) of ten districts,
+whose places of care lie near to it and very far from it.
 
 "Four hours on the road," says the engineer, "for something a telephone could
 have carried."
 
-"And if he had looked grey?" says the doctor. "A telephone does not tell me
-that."
-
-Each of them is right about somebody. So which visits can happen from home?
+"And if the patient had looked grey?" says the doctor. "A telephone does not tell
+me that."
 
 ## Which visits need hands
 
@@ -88,25 +90,23 @@ table(place)
 {{% /lectures/walkthrough %}}
 
 This is one invented doctor sorting one invented list, and it is no rule for any
-clinic. It sorts by what has to travel. It says nothing about how ill somebody
-is, and a person who books for a letter may have something else to say.
+clinic. It sorts by what has to travel and says nothing about how ill somebody
+is. A person who books for a letter may have something else to say. A clinic that
+wants its own answer can sort ten real visits with the people who do them.
 
 The ten also show the three common kinds of telehealth. In a **live** contact
 both are there at the same moment, by telephone or video. In **store and
 forward**, something is sent and read later, such as a photograph of the rash.
 In **remote monitoring**, readings come in from home over weeks, such as the
-sugar readings, and somebody has to be watching. Older words for all this are in
-[the chapter on the forty programs](/lectures/digital-health/landscape/).
-
-So some visits can move. What does the province gain if they do?
+sugar readings, and somebody has to be watching.
 
 ## What the road costs
 
-Our province is invented, and its list of 120 places of care is simulated. The
-list gives each place's distance to the capital. To turn kilometres into hours we
-invent a speed too: 30 kilometres an hour from door to door, waiting for the bus
-included. The man from the village then has 60 km each way, which is 4 hours in
-all. <a href="#fig-road" class="quarto-xref">Figure 1</a> shows the same sum for every place.
+The province's list of places gives each one's distance to the capital. To turn
+kilometres into hours we also have to invent a speed, and we take 30 kilometres
+an hour from door to door, waiting for the bus included. The patient from the
+village then has 60 km each way, which is 4 hours in all. <a href="#fig-road" class="quarto-xref">Figure 1</a> shows the
+same sum for every place.
 
 <figure id="fig-road">
 <img src="figures/fig-road-1.svg" alt="Dots for 120 simulated places, in ten rows, one row for each district. District 1 has round trips of under an hour. The trips grow with the district number, and in district 10 most take more than eight hours. A dashed line marks four hours." loading="lazy">
@@ -115,9 +115,9 @@ all. <a href="#fig-road" class="quarto-xref">Figure 1</a> shows the same sum fo
 
 For half of the places the round trip takes 3.7
 hours or more, and the longest takes nearly 11. In
-district 1 a call saves a stroll. In district 10 it saves a day.
+district 1 a call saves a short walk, and in district 10 it saves a whole day.
 
-Now add up the province. We suppose that 2 of every 100 visits at these places
+To add up the province, we suppose that 2 of every 100 visits at these places
 send somebody on to the capital, that 3 in 10 of those journeys could be a call,
 and that 2 calls in 10 end in a journey all the same. All three shares are
 invented. That makes about 56 calls a day, and it spares
@@ -140,8 +140,8 @@ out what the call costs the patient, in phone credit and in finding a signal.
 
 {{% /lectures/deeper %}}
 
-The patients gain. The engineer would like to stop here. The doctor asks who
-makes the calls.
+The patients gain, and the engineer would like to stop here. The doctor asks who
+is going to make the calls.
 
 {{% lectures/code %}}
 
@@ -249,16 +249,9 @@ minutes(c(0.2, 0.4, 0.6))
 {{% /lectures/walkthrough %}}
 
 With 6 in 10 coming in, the doctor loses 20 minutes
-on these ten. The other 4 still stay at home, and if each lives where our man
-does, they are spared 16 hours on the road. The loss and the gain land on
+on these ten. The other 4 still stay at home, and if each lives where the patient
+from the village does, they are spared 16 hours on the road. The loss and the gain land on
 different people.
-
-{{% lectures/takeaway %}}
-
-A call saves the doctor time only if enough calls end there. The patients may
-go on saving journeys after the doctor has stopped saving time.
-
-{{% /lectures/takeaway %}}
 
 The sum so far assumes that the same people call as used to come. But a call is
 easy. Somebody who would never have spent a day on a bus may well telephone. In
@@ -279,18 +272,36 @@ callers arrive for every 10 old visits. Without them it was
 
 {{% /lectures/keynumber %}}
 
-Somebody has thought about this properly. Chris Salisbury and colleagues built
-such a model for British general practice and filled it with figures from
-published studies.[^1] A call took 5 minutes and a visit 9, and 52 calls
+Chris Salisbury and colleagues built such a model for British general practice
+and filled it with figures from published studies.[^1] A call took 5 minutes and a visit 9, and 52 calls
 in 100 needed no further consultation. Calling first then gave the doctors 3%
 *more* work than the usual way. It could give less if at least 55 calls in 100
 ended there and the telephone brought no new demand. Video came out at 31%
 more.
 
+{{% lectures/deeper %}}
+Salisbury's minutes in our sum
+<!--slot-->
+
+With a call of 5 minutes and a visit of 9, our line gives a level share of
+
+$$1 - \frac{5}{9} = 0.44$$
+
+So 44% of calls may end in a visit, and 56%
+must end on the telephone. The paper says at least 55%. The small difference is
+no surprise, since theirs is a fuller model: in the usual way of working that it
+compares with, 14% of consultations are already by telephone. It was built for
+the United Kingdom, with studies from richer countries published from 2000 to
+2019.
+
+{{% /lectures/deeper %}}
+
 On that last condition they found little solid evidence. Their advice was to
 justify telephone and video by what patients gain, and to stop promising that
 doctors will save time. New callers may be people who needed care and could not
-get it. That is work worth doing, and it still has to be somebody's work.
+get it. That is work worth doing, and somebody still has to do it. A clinic that
+starts calling can count how many calls end in a visit anyway, and how many of
+the callers are new.
 
 {{% lectures/deeper %}}
 New callers in the sum, and what the sum leaves out
@@ -301,7 +312,7 @@ each, and the level share becomes
 
 $$p^* = \frac{1}{1 + e} - \frac{c}{v}$$
 
-The longer the call, the lower the share that can be afforded.
+The longer the call, the lower the share that can be afforded (<a href="#fig-length" class="quarto-xref">Figure 3</a>).
 
 <figure id="fig-length">
 <img src="figures/fig-length-1.svg" alt="Two falling straight lines against the length of a call from 2 to 10 minutes. Without new callers the level share falls from 80 per cent to zero. With two new callers in ten it lies lower, and reaches zero before the call is nine minutes long." loading="lazy">
@@ -332,28 +343,6 @@ ggplot(subset(length_of_call, share >= 0),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Their figures can be tried in our one line.
-
-{{% lectures/deeper %}}
-Salisbury's minutes in our sum
-<!--slot-->
-
-With a call of 5 minutes and a visit of 9, our line gives a level share of
-
-$$1 - \frac{5}{9} = 0.44$$
-
-So 44% of calls may end in a visit, and 56%
-must end on the telephone. The paper says at least 55%. The small difference is
-no surprise, since theirs is a fuller model: in the usual way of working that it
-compares with, 14% of consultations are already by telephone. It was built for
-the United Kingdom, with studies from richer countries published from 2000 to
-2019.
-
-{{% /lectures/deeper %}}
-
-Time is one thing to count. Health is another.
-
 {{% lectures/code %}}
 
 ``` r
@@ -392,7 +381,7 @@ A **Cochrane review** gathers the trials on one question by a fixed method, and
 says how far the result can be trusted. The one on telemedicine, by Flodgren and
 colleagues, found 93 randomised trials with 22,047 people, searched up to June
 2013.[^2] It studied video and home monitoring, and left out care by
-telephone alone. So it cannot tell us about our man's call.
+telephone alone. So it cannot tell us about the call offered to our patient.
 
 Most trials were about diseases of the heart and vessels (36) or diabetes (21).
 
@@ -413,8 +402,8 @@ hospital trust.[^3] Where clinical, technical and practical
 conditions were met, it appeared safe and some patients and staff liked it. It
 seemed to work better when the two already knew and trusted each other. Yet by
 the end, the clinicians taking part held only between 2% and 22% of their
-consultations at a distance. This was close observation and no trial, so it says
-more about how than about how much.
+consultations at a distance. This was close observation without a trial, so it
+says more about how video was used than about how large its effect is.
 
 {{% lectures/deeper %}}
 Reading the review's numbers
@@ -433,11 +422,10 @@ true effect might differ from the one they found.
 
 {{% /lectures/deeper %}}
 
-An average from trials says little about the one call that went wrong.
-
 ## What the telephone missed
 
-Rebecca Payne and colleagues went looking for those calls in British general
+An average from trials says little about the single call that goes wrong.
+Rebecca Payne and colleagues went looking for such calls in British general
 practice.[^4] They studied 95 safety incidents involving remote contact,
 from complaints, claims for compensation and reports, and spent two years
 following 12 practices. Deaths and serious harm were extremely rare, and they
@@ -479,32 +467,37 @@ Four things to settle before the call ends.
 Payne and colleagues recommend much the same, and add that the advice should be
 noted in the record, and sent by text or e-mail where that helps.
 
+The other half of the net is at the clinic. It is a **call-back list** with a name
+and a time against every line, a rule for what to do when nobody answers, and
+somebody who reads it before going home.
+
+Before the first call, ask whether the patient can talk, since home has thin
+walls and borrowed telephones. Mind your own end too. Find out who may treat by
+telephone and who pays for it, because rules differ by country. The World Health
+Organization recommends that telemedicine add to face to face care without
+replacing it, and be used where safety, privacy and responsibility can be
+watched.[^5] People with no signal or no telephone cannot use it at all, and
+[Who Is Left Outside?](/lectures/digital-health/divide/) is about them.
+
+## Next time, a call
+
 {{% lectures/takeaway %}}
 
-Every call ends with what to do if it gets worse, and with who rings whom.
+Calling first saves this invented doctor time only while fewer than
+40% of calls end in a visit, or
+23% once new callers join. The patients can go on saving
+journeys after the doctor has stopped saving time.
 
 {{% /lectures/takeaway %}}
 
-The other half of the net is at the clinic: a **call-back list** with a name
-against every line, a time, what to do after no answer, and somebody who reads it
-before going home.
+Before the patient from the village leaves, the doctor offers a telephone call
+for the next result. The patient thinks of the four hours and asks when. "Friday,
+between two and four," says the doctor. "If nobody has rung by five, ring this
+number. If you feel worse before then, do not wait for me." The patient puts the
+number in a pocket and agrees to the call.
 
-Three more things before the first call. Ask whether the patient can talk, since
-home has thin walls and borrowed telephones. Mind your own end too. Find out who
-may treat by telephone and who pays for it, because rules differ by country. The
-World Health Organization recommends that telemedicine add to face to face care
-and not replace it, and be used where safety, privacy and responsibility can be
-watched.[^5] Who is left out altogether, with no signal or no telephone, is the
-question of [a later chapter](/lectures/digital-health/divide/).
-
-On Monday, then: take ten real visits and sort them with the people who do them.
-If you start calling, count how many calls end in a visit anyway. Count the new
-callers too.
-
-The man from the village agrees to a call next time. Then he has a question of
-his own. "You were typing while we talked. Can I see what you wrote?" He can
-hear the doctor from home. Whether he can read the record is the next chapter,
-[My Own Folder](/lectures/digital-health/portal/).
+The engineer was right about this journey, and the doctor about the patient who
+looks grey.
 
 [^1]: Salisbury C, Murphy M, Duncan P (2020). The impact of digital-first
     consultations on workload in general practice: modeling study. *Journal of

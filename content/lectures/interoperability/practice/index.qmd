@@ -3,7 +3,7 @@ title: "The Folder Travels"
 description: >-
   The other hospital asks again what 233 means, and this time we send the
   answer in the record itself. One record goes from end to end, then goes
-  again with one step missing at a time. The last chapter of the course.
+  again with one step missing at a time.
 date: 2023-12-02
 weight: 240
 tags: ["interoperability", "fhir", "health-informatics", "r"]
@@ -56,26 +56,27 @@ him <- heart[1, ]
 him[c("age", "chol", "trestbps", "cp", "disease")]
 ```
 
-At the end of a long week the telephone rings. It is the hospital in the other
-town, about the patient who travelled, the man of `r him$age`.
+The telephone rings at our
+[heart clinic](/lectures/interoperability/information/). It is the doctor on duty
+in the other town, about the patient who travelled. "Our
+note says two hundred and thirty-three," says the voice. "Two hundred and
+thirty-three **what?**"
 
-"Our note says two hundred and thirty-three," says the doctor on duty. "Two
-hundred and thirty-three **what?**"
+We have been asked that before. "So send it," says our own doctor. "Properly."
+This time the answer has to travel inside the record.
 
-It is the question of
-[the first day](/lectures/interoperability/information/). This time we are
-ready. "So send it," says our own doctor. "Properly."
+As before, the telephone call is ours and the row is real. It is the first of the `r nrow(heart)`
+patients examined at the Cleveland Clinic in the 1980s, whose records were
+published for research without their names.[^data] So that there is somebody to
+ask for, we give him a name, Budi Contoh (*contoh* is Indonesian for "example"),
+an identity number, a birth date and the day of a visit,
+`r day_words("2023-03-24")`. **All four are invented.** In our story the record
+goes out under our clinic's name, and the invented day stands for an examination
+that took place in Cleveland.
 
-What does it take to send one record properly?
-
-The call is our invention. The row is real: the first of `r nrow(heart)`
-patients examined at the Cleveland Clinic in the 1980s, published without
-names.[^data] So that there is somebody to ask for, we give him a name, Budi
-Contoh (*contoh* is Indonesian for "example"), an identity number, a birth date
-and the day of a visit, `r day_words("2023-03-24")`. **All four are invented.**
-
-The doctor's first idea is to type the units into his line and send that. The
-records officer has seen how that ends: a line of numbers
+The director, who pays for the work, asks why we do not type the units into his
+line and send that. The records officer, who looks after the clinic's files, has
+seen how that ends. A line of numbers
 [gets read with another code book](/lectures/interoperability/levels/), and
 nothing in it says that it is his.
 
@@ -354,8 +355,8 @@ The first four steps of @fig-steps come before any packing. The other hospital
 asks by name, birth date and number, to treat him. Our invented register holds
 two men called Budi Contoh, so all three must agree. He has said, in our story,
 that records may go out for his treatment until the end of the year. And we
-choose only what answers: cholesterol, blood pressure, chest pain, and whether
-the examination found a narrowed heart artery.
+choose only what answers the question, which is cholesterol, blood pressure,
+chest pain, and whether the examination found a narrowed heart artery.
 
 Then we pack. Each measurement gets a unit and a code from **LOINC** (Logical
 Observation Identifiers Names and Codes). His typical angina, the textbook pain
@@ -368,8 +369,8 @@ pieces go into one envelope, which we check before it leaves.
 One choice needs care. No narrowed artery was found in him. The tempting move is
 to send the code for coronary arteriosclerosis, hardening of the heart's
 arteries, marked "ruled out".
-[Our map](/lectures/interoperability/mapping/) calls that code only *related*:
-the study counted a vessel narrowed by more than half, so a man with milder
+[Our map](/lectures/interoperability/mapping/) calls that code only *related*,
+because the study counted a vessel narrowed by more than half, so a man with milder
 hardening was also a "no". We send what was looked for, in words, with a plain
 yes or no.
 
@@ -423,7 +424,7 @@ squeeze(shown, width = 34)
 
 Last, we send the envelope, wait until the other end says that
 [it has arrived](/lectures/interoperability/messages/), and write one line in
-the log: what left, for whom, why and when.
+the log saying what left, for whom, why and when.
 
 ::: {.deeper title="What our envelope still lacks"}
 We pushed the record to them. They could as well have
@@ -475,15 +476,15 @@ Set beside our own row, all `r sum(same)` lines of @tbl-there agree. We wrote
 both ends, so that shows only that nothing was lost
 between them. A partner's software, with habits of its own, is the real test.
 
-Read what is absent, too: medicines, allergies, anything after that visit, all
-of which a stranger
-[might need at night](/lectures/interoperability/profiles/). And "no" is what an
-examination found on one day, in a study of the 1980s. It says nothing about his
-heart now.
+Read what is absent, too. There are no medicines, no allergies and nothing after
+that visit, all of which a stranger
+[might need at night](/lectures/interoperability/profiles/). The "no" is what an
+examination found on one day in the 1980s, whatever date our story writes on it,
+and says nothing about his heart now.
 
 ## Leave one step out
 
-The director, who pays for the steps, asks whether we need all of them. So we
+The director asks whether we need all of them. So we
 leave out one at a time, send anyway, and see what the other side gets.
 
 ```{r}
@@ -528,7 +529,7 @@ knitr::kable(
 ```
 
 All `r length(left_out)` envelopes of @tbl-broken were delivered and opened
-without complaint. The fifth is a trap of our own: our copy of the data writes
+without complaint. The fifth is a trap of our own. Our copy of the data writes
 the diagnosis backwards, and without the
 [repair](/lectures/biostatistics/independence/) a man in whom no narrowing was
 found arrives with one.
@@ -537,27 +538,28 @@ found arrives with one.
 broken sendings pass our check without a murmur.
 :::
 
-The check saw a missing unit and a missing code. It cannot see that the record
+Our check saw the missing unit and the missing code. It cannot see that the record
 is another man's, though the birth date on it would give that away, if somebody
-there reads it. Nor that a yes should be a no, or that nobody agreed. Those
-links are held by habits: a clean register of people, data checked against their
-source, a log that somebody reads.
+there reads it, or that a yes should be a no, or that nobody agreed. Those links
+are held by habits such as a clean register of people, data checked against their
+source and a log that somebody reads.
 
 ::: {.takeaway}
-A check finds what is missing. A wrong fact, neatly filled in, walks straight
-past it.
+Of `r length(stopped)` sendings with one step left out, our check passed
+`r sum(!stopped)`. It finds what is missing, and a wrong fact, neatly filled in,
+walks straight past it.
 :::
 
-Sensible people disagree about a record that fails the check. One side would
-hold it back, since a bare number can mislead more than silence. The other says
-that the man is ill tonight: send it, and label every gap. We would send what we
-are sure of, say what is missing, and pick up the telephone.
+A record that fails the check could be held back, since a bare number can mislead
+more than silence. The records officer used to think so. "He is ill tonight," the
+records officer says now. "Send what we are sure of, label every gap, and pick up
+the telephone."
 
 ## Who keeps it running
 
 Our steps ran in a blink, for one man. Next year a code is retired, a server is
-replaced and the records officer goes on leave. Three questions need an answer
-before that.
+replaced and the records officer goes on leave, so three questions need an answer
+before then.
 
 - **Who pays?** The sender does the work and
   [the receiver gains](/lectures/interoperability/levels/), so the sender needs
@@ -568,15 +570,15 @@ before that.
   March 2023, while most systems used Release 4.
 
 Answers of this kind are called **governance**. A country can give some at
-once. In Indonesia, a circular of the Ministry of Health of 4 May 2023 asks
-every health facility to have, by 31 December 2023, electronic records that can
-exchange with the national platform, SATUSEHAT, using FHIR. It names the code
-lists: SNOMED CT, LOINC, the national dictionary of medicines and devices (KFA),
-and ICD-10 and ICD-9-CM, from the International Classification of
+once. Indonesia's Ministry of Health, by a circular of 4 May 2023, asks every
+health facility to have, by 31 December 2023, electronic records that can
+exchange with the national platform, SATUSEHAT, using FHIR. The code lists it
+names are SNOMED CT, LOINC, the national dictionary of medicines and devices
+(KFA), and ICD-10 and ICD-9-CM, from the International Classification of
 Diseases.[^circular] Behind it stands a regulation, Permenkes 24/2022, which we
 have not read.
 
-A circular can name a standard. It cannot map a clinic's own chest pain. A
+A circular can name a standard, but it cannot map a clinic's own chest pain. A
 study published later, in 2025, went through a chat group of the platform's
 developers, from December 2022 to January 2023. Of `r sum(chats)`
 messages about trouble, `r chats[["server"]]` concerned the server,
@@ -584,15 +586,12 @@ messages about trouble, `r chats[["server"]]` concerned the server,
 `r chats[["profile"]]` choosing a
 [profile](/lectures/interoperability/profiles/).[^heryawan]
 
-And what is it all for, beyond one telephone call? One answer is a **learning
-health system**: records made in care are used, with trust and safeguards, to
-find things out, which then come back to care.[^learning] The author of this
+A larger use goes beyond one telephone call. In a **learning health system**, records made in care are used, with trust and
+safeguards, to find things out, which then come back to care.[^learning] The author of this
 course builds a project in this field, [Konsulin](/work/konsulin/), so weigh any
 fondness for FHIR accordingly.
 
 ## Six mistakes and eight questions
-
-Much of what goes wrong is cheap to prevent.
 
 | The mistake | Instead |
 |:---|:---|
@@ -605,7 +604,7 @@ Much of what goes wrong is cheap to prevent.
 
 : Six mistakes this course has met, and what to do instead.
 
-On Monday, ask these about any record that leaves your building.
+Before a record leaves your building, ask these.
 
 1. Who asks, why, and may we answer?
 2. How do we know it is the same person?
@@ -618,98 +617,63 @@ On Monday, ask these about any record that leaves your building.
 
 ## What we left out
 
-Genomics, the study of a person's genes. Imaging, beyond a paragraph.
-Telemedicine, care at a distance, which has a chapter in
-[the next course](/lectures/digital-health/telehealth/). Language models that turn free text into
-codes. Security engineering: encryption, keys, networks. For further reading,
-there are two thick textbooks.[^books]
+We have left out genomics, the study of a person's genes, and said little about
+imaging. Language models that turn free text into codes are missing, and so is
+the engineering of security, with its encryption and keys. Care at a distance has
+[a chapter elsewhere](/lectures/digital-health/telehealth/), and two thick
+textbooks go further.[^books]
 
 ## Which chapter for which trouble
 
 ### Why records do not travel
 
-- A bare number:
-  [What the Folder Does Not Say](/lectures/interoperability/information/)
-- One patient, many places:
-  [One Patient, Five Folders](/lectures/interoperability/records/)
-- Sent, opened, misread:
-  [Connected Is Not Understood](/lectures/interoperability/levels/)
-- Too many wires:
-  [Where Should the Records Live?](/lectures/interoperability/exchange/)
+- [What the Folder Does Not Say](/lectures/interoperability/information/) (a bare number)
+- [One Patient, Five Folders](/lectures/interoperability/records/) (one patient, many places)
+- [Connected Is Not Understood](/lectures/interoperability/levels/) (sent, opened, misread)
+- [Where Should the Records Live?](/lectures/interoperability/exchange/) (too many wires)
 
 ### The shape of a record
 
-- Dates and blanks:
-  [A Place for Everything](/lectures/interoperability/structure/)
-- News between machines:
-  [A Message at Three in the Morning](/lectures/interoperability/messages/)
-- Sending a part:
-  [Small Pieces That Point at Each Other](/lectures/interoperability/resources/)
-- Asking for a part:
-  [Ask Politely](/lectures/interoperability/requests/)
-- Valid but empty:
-  [Optional Means Missing](/lectures/interoperability/profiles/)
+- [A Place for Everything](/lectures/interoperability/structure/) (dates and blanks)
+- [A Message at Three in the Morning](/lectures/interoperability/messages/) (news between machines)
+- [Small Pieces That Point at Each Other](/lectures/interoperability/resources/) (sending a part)
+- [Ask Politely](/lectures/interoperability/requests/) (asking for a part)
+- [Optional Means Missing](/lectures/interoperability/profiles/) (valid but empty)
 
 ### The meaning of a record
 
-- Counting diseases:
-  [The Drawer Called Other](/lectures/interoperability/classification/)
-- Many words, one disease:
-  [A Heart by Any Other Name](/lectures/interoperability/terminology/)
-- Laboratory results:
-  [Two Hundred of What?](/lectures/interoperability/laboratory/)
-- One code list into another:
-  [Lost in Translation](/lectures/interoperability/mapping/)
-- Ruled out, or her mother's:
-  [Not Her, Her Mother](/lectures/interoperability/context/)
+- [The Drawer Called Other](/lectures/interoperability/classification/) (counting diseases)
+- [A Heart by Any Other Name](/lectures/interoperability/terminology/) (many words, one disease)
+- [Two Hundred of What?](/lectures/interoperability/laboratory/) (laboratory results)
+- [Lost in Translation](/lectures/interoperability/mapping/) (one code list into another)
+- [Not Her, Her Mother](/lectures/interoperability/context/) (ruled out, or her mother's)
 
 ### Many places, one question
 
-- Two records, one person:
-  [Is This the Same Person?](/lectures/interoperability/identity/)
-- Data fit for a question:
-  [Good Enough for What?](/lectures/interoperability/quality/)
-- Patients who may not leave:
-  [Four Hospitals, One Question](/lectures/interoperability/common-model/)
-- Reports typed by hand:
-  [Typed Again Every Monday](/lectures/interoperability/aggregate/)
-- Which file was it:
-  [A File Nobody Can Find](/lectures/interoperability/metadata/)
+- [Is This the Same Person?](/lectures/interoperability/identity/) (two records, one person)
+- [Good Enough for What?](/lectures/interoperability/quality/) (data fit for a question)
+- [Four Hospitals, One Question](/lectures/interoperability/common-model/) (patients who may not leave)
+- [Typed Again Every Monday](/lectures/interoperability/aggregate/) (reports typed by hand)
+- [A File Nobody Can Find](/lectures/interoperability/metadata/) (which file was it)
 
 ### Trust, use and practice
 
-- Names removed, still known:
-  [Nobody's Name Is in It](/lectures/interoperability/privacy/)
-- Who opened the record:
-  [Who Looked?](/lectures/interoperability/access/)
-- Warnings nobody reads:
-  [The Alarm That Cried Wolf](/lectures/interoperability/decision-support/)
-- A system nobody uses:
-  [The System Nobody Used](/lectures/interoperability/adoption/)
+- [Nobody's Name Is in It](/lectures/interoperability/privacy/) (names removed, still known)
+- [Who Looked?](/lectures/interoperability/access/) (who opened the record)
+- [The Alarm That Cried Wolf](/lectures/interoperability/decision-support/) (warnings nobody reads)
+- [The System Nobody Used](/lectures/interoperability/adoption/) (a system nobody uses)
 
-## The folder again
+## Read back
 
-The voice on the telephone reads it back. "Cholesterol `r him$chol` milligrams
-per decilitre. Typical angina. No narrowed vessel when you looked. Any
-medicines?"
+The doctor on duty there reads it back. "Cholesterol `r him$chol` milligrams per
+decilitre. Typical angina. No narrowed vessel when you looked. Any medicines?"
 
 Our folder never held any, and we say so.
 
 The folder is still on the doctor's desk, with its `r nrow(heart)` patients. We
-have sent a few facts about one. The others wait until somebody rings about them.
-
-The other courses asked what its numbers say, and how we know. This one asked
-whether they still say it somewhere else.
-
+have sent a few facts about one of them, and the others wait until somebody rings.
 The doctor picks up the folder, hesitates, and hands it to the records officer,
 who writes a date on the cover.
-
-Then the telephone rings once more. This time it is the ministry. "Good. Now do it
-for a whole province, every day."
-
-That is the end of this course. What must stand behind the screen, so that the
-record is there at all, is the business of the next one:
-[Digital Health Systems and Infrastructure](/lectures/digital-health/).
 
 [^data]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     [Dataset]. UCI Machine Learning Repository.

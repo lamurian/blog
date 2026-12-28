@@ -179,21 +179,12 @@ slides:
       Smaller is better.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What goes into the report
     body: |
       Six of ten fit **6 in 10** best, and about 3 to 8.5 in 10 nearly as well.
 
       All 302: **33%** (28 to 38%).
     notes: |
-      The range for 302 is a 95% confidence interval, for patients like these,
-      sent to one clinic decades ago.
-
-  - layout: statement
-    heading: Next
-    body: |
-      Somebody wrote the formula.
-
-      What if nobody can?
-    notes: |
-      The doctor asks how sure we are of a median. The next chapter: One Sample,
-      a Thousand Times.
+      The doctor writes the figure from all 302 into the report, with its 95%
+      confidence interval. It speaks for patients like these, sent to one clinic
+      decades ago.

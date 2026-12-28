@@ -83,10 +83,10 @@
 <text x='399.47' y='233.72' text-anchor='middle' style='font-size: 13.00px;fill: #484D54; font-family: "Inter";' textLength='16.66px' lengthAdjust='spacingAndGlyphs'>9+</text>
 <text x='235.95' y='250.20' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='166.41px' lengthAdjust='spacingAndGlyphs'>Others one child infected</text>
 <text transform='translate(16.17,135.29) rotate(-90.00)' text-anchor='middle' style='font-size: 14.00px;fill: #161C26; font-family: "Inter";' textLength='55.33px' lengthAdjust='spacingAndGlyphs'>Children</text>
-<circle cx='113.12' cy='22.31' r='3.87' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
-<text x='129.45' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='100.36px' lengthAdjust='spacingAndGlyphs'>Poisson expects</text>
-<rect x='258.61' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
-<text x='283.40' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='84.75px' lengthAdjust='spacingAndGlyphs'>Children seen</text>
+<rect x='104.66' y='13.85' width='16.92' height='16.92' style='stroke-width: 1.36; stroke: #FFFFFF; stroke-linecap: butt; stroke-linejoin: miter; fill: #0F7981;' />
+<text x='129.45' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='84.75px' lengthAdjust='spacingAndGlyphs'>Children seen</text>
+<circle cx='251.46' cy='22.31' r='3.87' style='stroke-width: 0.90; stroke: none; fill: #8A4B00;' />
+<text x='267.79' y='27.04' style='font-size: 13.00px;fill: #161C26; font-family: "Inter";' textLength='100.36px' lengthAdjust='spacingAndGlyphs'>Poisson expects</text>
 </g>
 </g>
 </svg>

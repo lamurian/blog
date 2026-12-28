@@ -29,21 +29,25 @@ signed <- function(x) {
 }
 ```
 
-It is your first morning at the heart clinic. Before you find the coffee
-machine, a senior doctor puts a folder on your desk. It holds the records of
-`r folder_size` patients who came in with a suspected heart problem.
+It is your first morning at the heart clinic, where you have been hired to look
+after the numbers. Before you find the coffee machine, a senior doctor puts a
+folder on your desk.
 
-"Have a look," the doctor says. "I am presenting these patients at noon. Tell me
-what a typical one looks like."
+"`r folder_size` patients," the doctor says. "They are not ours. They were
+examined at the Cleveland Clinic in the 1980s, every one of them sent there with a
+suspected heart problem, and the records were published for research.[^source]
+This is a copy of a copy. We start keeping records of our own next year. Until
+then this folder is what we have, and I think there is a paper in it."
 
-It sounds like a small favour. It will take us this whole chapter, and the
-patients in this folder will stay with us for the rest of the course.
+The paper can wait. At noon the doctor is presenting the folder to the rest of the
+clinic and wants one thing from you before then, which is what a typical patient
+looks like.
 
 ## Reading the folder does not help
 
 The obvious way to get to know the patients is to read about them. The folder is
-one big table: a row for each patient, a column for each thing the clinic wrote
-down.
+one large table, with a row for each patient and a column for each thing that was
+written down about them.
 
 ```{r}
 #| chunk: open
@@ -70,23 +74,21 @@ Cholesterol is a fatty substance in the blood, counted here in milligrams per
 tenth of a litre (mg/dL). You can
 [download the whole file](/lectures/data/heart.csv).
 
-These are real people. Their records were collected at the Cleveland Clinic in
-the 1980s and published for research.[^source] The folder has been copied many
-times since, and copies have a habit of going wrong. Remember that. It will
-matter in a later chapter.
+These are real people, and the rows are all that anybody here will ever know of
+them.
 
 Now read the rows again. The first patient is a `r heart$age[1]`-year-old man,
 the second a `r heart$age[2]`-year-old man, the third a `r heart$age[3]`-year-old
 woman. By the sixth you will have forgotten the first, and there are
-`r nrow(heart) - 6` to go. Reading gives us individuals. The doctor asked for
-something that no single row contains.
+`r nrow(heart) - 6` to go. Reading gives us one person at a time, and the doctor
+asked for something that no single row contains.
 
-So we need to replace many numbers with a few, and lose as little as possible on
-the way. Doing that is called **descriptive statistics**.
+So we have to replace many numbers with a few, and lose as little as we can on
+the way. That work is called **descriptive statistics**.
 
 ## Counting is already an answer
 
-Start with the simplest thing we can do to a pile of records: count it.
+The simplest thing to do with a pile of records is to count it.
 
 ```{r}
 #| chunk: count
@@ -96,34 +98,32 @@ sum(heart$sex == 1)
 
 There are `r nrow(heart)` patients, and `r sum(heart$sex == 1)` of them are men.
 
-On its own, "`r sum(heart$sex == 1)` men" says little: nearly everybody in a
-folder of 210, almost nobody in a folder of ten thousand. A count needs its total
-beside it. Divide the one by the other and you have a
-**proportion**, the share of the whole. Here it is
-`r round(100 * mean(heart$sex == 1))` men in every 100 patients, about two in
-three.
+By itself "`r sum(heart$sex == 1)` men" says little. It would be nearly everybody
+in a folder of 210 and almost nobody in a folder of ten thousand, so a count needs
+its total beside it. Divide the one by the other and you have a **proportion**,
+the share of the whole. Here it is `r round(100 * mean(heart$sex == 1))` men in
+every 100 patients, about two in three.
 
-Now a question with some medicine in it. By a common rule of thumb,
-a cholesterol of 240 mg/dL or more counts as high. How many of our patients are
-that high?
+The same sum answers a question with some medicine in it. By a common rule of
+thumb, a cholesterol of 240 mg/dL or more counts as high.
 
 ```{r}
 #| chunk: proportion
 mean(heart$chol >= 240)
 ```
 
-`r sum(heart$chol >= 240)` of them, or `r round(100 * mean(heart$chol >= 240))`%:
-roughly every second patient.
+`r sum(heart$chol >= 240)` of our patients are that high, or
+`r round(100 * mean(heart$chol >= 240))`%, which is roughly every second one.
 
-Now we have something to say at noon: *two in three are men, and half have high
-cholesterol.* But "high" squeezes a 241 and a 400 into the same word. The doctor
-will ask how high.
+You now have something for noon. Two in three are men, and half have high
+cholesterol. But "high" puts a 241 and a 400 under one word, and the doctor will
+want to know how high.
 
 ## The average lies
 
-One number for everybody's cholesterol: surely that is the average. Picture five
-patients pooling their cholesterol and sharing it out in equal parts, as friends
-split a bill. Take the first five in the folder, few enough to check by hand.
+One number for everybody's cholesterol ought to be the average. Picture five
+patients who pool their cholesterol and share it out in equal parts, as friends
+split a bill. We take the first five in the folder, few enough to check by hand.
 
 ::: {.walkthrough title="What is the average cholesterol of the first five patients?"}
 ```{r}
@@ -155,12 +155,13 @@ up".
 :::
 :::
 
-We asked for a typical patient and got a number that describes none of them. The
-culprit is the fifth patient, with `r five[5]`. This equal share is called the
-**mean**, and one very large value lifts it for everyone.
+We asked for a typical patient and got a number that describes none of the five.
+The fifth patient, with `r five[5]`, is the reason. This equal share is called the
+**mean**, and one very large value lifts it for everybody.
 
-Does this still happen with the whole folder? Draw all the patients at once, in a
-**histogram**: each bar counts the patients in one narrow band of cholesterol.
+The whole folder shows the same thing more gently. A **histogram** draws all the
+patients at once, and each of its bars counts the patients in one narrow band of
+cholesterol.
 
 ```{r}
 #| label: fig-centre
@@ -181,25 +182,25 @@ ggplot(heart, aes(chol)) +
   labs(x = "Cholesterol (mg/dL)", y = "Patients")
 ```
 
-It does, more gently. Most patients in @fig-centre stand together, but a thin
-tail reaches to the right, all the way to one woman of
-`r heart$age[which.max(heart$chol)]` with a cholesterol of `r max(heart$chol)`.
-That tail has no partner on the left, and the mean leans towards it, so that more
-than half of the patients are below the mean.
+Most patients in @fig-centre stand together, but a thin tail reaches to the
+right, all the way to one woman of `r heart$age[which.max(heart$chol)]` with a
+cholesterol of `r max(heart$chol)`. The mean leans towards that tail, so that more than half of the patients are below the mean.
 
-The mean is not wrong. It tells the truth about the *total*: it is everybody's
-equal share. It misleads us when we take it for the patient in the middle.
+The mean is the right number for a question about the total. It misleads when
+we take it for the patient in the middle.
 
 ::: {.takeaway}
-The mean tells you about the total, not about the patient in the middle.
+The mean is everybody's equal share, and more than half of our patients are below
+it.
 :::
 
 ## Ask the one in the middle
 
-If we want the patient in the middle, we can go and find them. Line the five
-patients up from lowest to highest, like children for a class photograph,
-and point at the third: `r paste(sort(five)[1:2], collapse = ", ")`,
-**`r median(five)`**, `r paste(sort(five)[4:5], collapse = ", ")`.
+If we want the patient in the middle, we can go and find that patient. Line the
+five up from lowest to highest, as children are lined up for a class photograph,
+and point at the third. In order, their values are
+`r paste(sort(five)[1:2], collapse = ", ")`, **`r median(five)`**,
+`r paste(sort(five)[4:5], collapse = ", ")`.
 
 ```{r}
 #| chunk: median
@@ -207,15 +208,12 @@ sort(five)
 median(five)
 ```
 
-This is the **median**, the value in the middle once everybody is in line. Now
-suppose the highest of the five had `r num(10 * max(five))` instead of
+This is the **median**, the value in the middle once everybody stands in line.
+Suppose the highest of the five had `r num(10 * max(five))` instead of
 `r max(five)`. The mean would jump to
-`r num(mean(replace(five, which.max(five), 10 * max(five))))`. The median would
-stay at `r median(five)`, because it cares about the order and not the distance.
-
-With an even number of patients nobody stands exactly in the middle, so we go
-halfway between the two closest to it. The whole folder has an odd number, so no
-halving is needed.
+`r num(mean(replace(five, which.max(five), 10 * max(five))))`, and the median
+would stay at `r median(five)`, because it looks at the order and ignores the
+distance.
 
 ```{r}
 #| chunk: centre
@@ -228,9 +226,9 @@ mg/dL is the median cholesterol of all `r nrow(heart)` patients. About half of
 them are below it and about half above.
 :::
 
-The mean is `r round(mean(heart$chol))`. When both sides of the data mirror each
-other, mean and median agree. When they part, the mean has usually gone towards
-the longer tail: a clue you get for free.
+The mean is `r round(mean(heart$chol))`. When the two sides of the data mirror
+each other, mean and median agree. Where they part, the mean has usually moved
+towards the longer tail.
 
 ::: {.deeper title="The median with an odd and an even number"}
 Sort the values first and number them from the lowest. The brackets in
@@ -255,15 +253,15 @@ median(six)
 ```
 :::
 
-So the typical patient has a cholesterol of about `r median(heart$chol)`. It is a
-quarter to twelve. Are we done?
+So the typical patient has a cholesterol of about `r median(heart$chol)`, and it
+is a quarter to twelve.
 
 ## Two groups, one average
 
-Before you close the folder, try one more thing. The clinic noted what kind of
-chest pain each patient described. *Angina* is the pain of a heart that gets too
-little blood. **Atypical angina** is only partly like it, and **non-anginal
-pain** does not sound as if it comes from the heart. Compare these two groups.
+There is time for one more look. The records also say what kind of chest pain
+each patient described. *Angina* is the pain of a heart that gets too little
+blood. **Atypical angina** is only partly like it, and **non-anginal pain** does
+not sound as if it came from the heart. We compare these two groups.
 
 ```{r}
 #| chunk: groups
@@ -271,10 +269,10 @@ pain <- subset(heart, cp %in% c(1, 2))
 aggregate(chol ~ cp, data = pain, FUN = mean)
 ```
 
-The first group has `r sum(pain$cp == 1)` patients and a mean cholesterol of
+The first has `r sum(pain$cp == 1)` patients and a mean cholesterol of
 `r round(mean(pain$chol[pain$cp == 1]))` mg/dL. The second has
 `r sum(pain$cp == 2)` and a mean of `r round(mean(pain$chol[pain$cp == 2]))`. By
-everything we have learnt so far, these are the same patients. Now look at them.
+everything this morning has taught us, they are the same kind of patient.
 
 ```{r}
 #| label: fig-groups
@@ -299,18 +297,15 @@ together, from `r min(pain$chol[pain$cp == 1])` to
 `r max(pain$chol[pain$cp == 1])`. The second wanders further out on both sides,
 from `r min(pain$chol[pain$cp == 2])` to `r max(pain$chol[pain$cp == 2])`. Tell
 the doctor "about `r median(heart$chol)`" for both, and you would be right on
-average and wrong about a good number of people. What differs is the **spread**:
-how far the patients lie from one another.
-
-::: {.takeaway}
-A centre without a spread is half an answer.
-:::
+average and wrong about a good many people. The two groups differ in their
+**spread**, which is how far the patients lie from one another.
 
 ## The distances that cancel out
 
-Can spread be a number too? Stand at the mean and measure how far each patient is
-from you, and on which side. That is the patient's **deviation**: the value minus
-the mean, below zero for a patient under it, above zero for one over it.
+Spread can be a number too. Stand at the mean and measure how far each patient
+is from you, and on which side. That is the patient's **deviation**, the value
+minus the mean. It is below zero for a patient under the mean and above zero for
+one over it.
 
 ```{r}
 #| chunk: deviation
@@ -343,8 +338,7 @@ ggplot(gap, aes(chol, patient, colour = side)) +
   labs(x = "Cholesterol (mg/dL)", y = NULL)
 ```
 
-We want one number for all five, so we take the mean, as before. Watch what
-happens.
+We want one number for all five, so we take the mean of the deviations.
 
 ::: {.walkthrough title="How far are the five patients from their mean, on average?"}
 ```{r}
@@ -390,14 +384,14 @@ $$\text{MAD} = \frac{1}{n} \sum_{i=1}^{n} |x_i - \bar{x}|$$
 :::
 
 The zero in step two is no accident. The mean is the balance point of the data,
-like the pivot of a seesaw, so the distances below it always cancel the distances
-above it. More patients will not save us.
+like the pivot of a seesaw, so the distances below it always cancel those above
+it, with five patients or with five thousand.
 
 ## Square them, then go back
 
-There is a second way to lose the minus signs: square each distance, which means
-multiplying it by itself. A square is never negative, so nothing cancels. Most
-of statistics went this way, because squares are far easier for the mathematics
+A second way to lose the minus signs is to square each distance, which means
+multiplying it by itself. A square is never negative, so nothing cancels. Most of
+statistics went this way, because squares are far easier for the mathematics
 that comes later.
 
 ::: {.walkthrough title="What is the standard deviation of the five patients?"}
@@ -417,7 +411,8 @@ sd(five)
    `r num(sum((five - mean(five))^2), 1)`
 
 3. Share the total among `r length(five) - 1`, one fewer than the number of
-   patients. A box further down says why.
+   patients. Shared among all five, it would guess too low for patients at
+   large.
 
    `r num(sum((five - mean(five))^2), 1)` / `r length(five) - 1` =
    `r num(var(five), 1)`
@@ -443,9 +438,9 @@ $$s = \sqrt{s^2}$$
 :::
 
 The number from step three is the **variance**. It counts in squared units, and
-nobody has a feeling for those. Its square root is the **standard deviation**,
-back in mg/dL: a kind of typical distance from the mean. The larger it is, the
-more the patients differ. Now compare the two chest-pain groups properly.
+nobody has a feeling for those. Its square root, the **standard deviation**, is
+back in mg/dL and works as a typical distance from the mean. The larger it is,
+the more the patients differ.
 
 ```{r}
 #| chunk: spread
@@ -466,10 +461,10 @@ knitr::kable(
 )
 ```
 
-Nearly the same mean, but a standard deviation of
-`r round(sd(pain$chol[pain$cp == 1]))` against
-`r round(sd(pain$chol[pain$cp == 2]))`. What your eye saw in @fig-groups now has
-a number.
+The means are nearly the same, and the standard deviations are
+`r round(sd(pain$chol[pain$cp == 1]))` and
+`r round(sd(pain$chol[pain$cp == 2]))`. What the eye saw in @fig-groups now has a
+number.
 
 ::: {.deeper title="Why divide by one less?"}
 We squared five distances and then shared them among four. The reason starts with
@@ -528,24 +523,24 @@ matters a lot; with `r nrow(heart)` you would hardly notice. Strictly, it mends
 the variance: its square root, the standard deviation, still runs a touch low.
 :::
 
-The standard deviation is measured from the mean, so it inherits the mean's
+The standard deviation is measured from the mean, and so it shares the mean's
 weakness for extreme values.
 
 ## Cut the line into equal parts
 
-If we trust the median more, we can describe the spread in the same spirit. The
-median cuts the line of patients in half. Cut it into four equal parts instead,
-and the three cut points are the **quartiles**.
+The median has a spread of its own kind. The median cuts the line of patients in
+half. Cut the line into four equal parts instead, and the three cut points are
+the **quartiles**.
 
 ```{r}
 #| chunk: quartiles
 quantile(heart$chol)
 ```
 
-About a quarter of the patients are below `r quantile(heart$chol, 0.25)`, and
-about a quarter are above `r quantile(heart$chol, 0.75)`. The middle half lives
-between those two. The width of that stretch,
-`r quantile(heart$chol, 0.75) - quantile(heart$chol, 0.25)` mg/dL, is called the
+About a quarter of the patients are below `r quantile(heart$chol, 0.25)` and
+about a quarter above `r quantile(heart$chol, 0.75)`, so the middle half lives
+between those two values. The width of that stretch,
+`r quantile(heart$chol, 0.75) - quantile(heart$chol, 0.25)` mg/dL, is the
 **interquartile range**. A **box plot** is a drawing of these numbers.
 
 ```{r}
@@ -565,7 +560,7 @@ ggplot(heart, aes(chol)) +
 ```
 
 The woman at `r max(heart$chol)` stands alone on the far right. Had her value
-been 1,000, the box would not have moved, and the plot would still not hide her.
+been 1,000, the box would not have moved, and the plot would still show her.
 
 ::: {.deeper title="Quantiles, and where the lines of a box plot stop"}
 Any cut that leaves a chosen share of the values below it is a **quantile**. The
@@ -595,14 +590,13 @@ deviation listens to the few patients far out, and the quartiles do not.
 
 ## Five minutes to noon
 
-Which numbers do we hand over? A centre always travels with its own kind of
-spread:
+Which numbers go to the doctor? A centre travels with its own kind of spread.
 
-- when the data are roughly balanced, the mean and standard deviation;
-- when there is a long tail or a few extreme values, the median with the first
-  and third quartile.
+- Where the data are roughly balanced, the mean goes with the standard deviation.
+- Where there is a long tail or a few extreme values, the median goes with the
+  first and third quartile.
 
-Our cholesterol has a tail, so we take the second.
+Our cholesterol has a tail, so the note uses the second pair.
 
 ::: {.deeper title="For a report, and the symbols in one place"}
 Call the number of patients \(n\) and the size of the group we care about \(g\).
@@ -638,7 +632,7 @@ letters. You will meet these throughout the course.
 | Correlation coefficient | \(r\) | \(\rho\) |
 :::
 
-This is the note that goes back to the doctor:
+The note for the doctor has four sentences.
 
 > We have `r nrow(heart)` patients, about two thirds of them men. Their median
 > cholesterol is `r median(heart$chol)` mg/dL, and the middle half lies between
@@ -646,18 +640,18 @@ This is the note that goes back to the doctor:
 > Half of them are at or above the usual limit. One patient, at `r max(heart$chol)`,
 > deserves a second look.
 
-Four short sentences for `r nrow(heart)` lives. A great deal is missing, but
-nothing in it is misleading, and that was the job. Remember only whom it
-describes: people sent to one clinic with a suspected heart problem, decades ago.
-They are not people in the street.
+Four sentences for `r nrow(heart)` lives leave a great deal out. Nothing in them
+misleads, and that was the job. The note describes people who were sent to one
+clinic with a suspected heart problem, decades ago, and it says nothing about
+people in the street.
 
 The doctor reads it, nods, and stops at the last line. "This one with
-`r max(heart$chol)`. Is that *unusual*, or do we just see such a patient now and
-then?"
+`r max(heart$chol)`. Is she *unusual*, or does such a patient simply turn up now
+and then?"
 
-We can say she is far from the centre. We cannot yet say how surprised to be. For
-that we need to know what chance alone can do, and that is the next chapter,
-[What Counts as Unusual?](/lectures/biostatistics/data/)
+You can say that she is far from the centre. How surprised anybody should be is a
+question about chance, and nobody has put that question to the folder yet. The
+doctor looks at the clock, folds the note and takes it to the meeting.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

@@ -67,7 +67,7 @@ slides:
       programme group, analyse as planned. Do it thousands of times.
 
   - layout: content
-    heading: Ten rehearsals
+    heading: Ten invented runs
     chunk: ten
     show: [code]
     body: |
@@ -77,7 +77,7 @@ slides:
       had a p-value above 0.05. Simulated, from our patients.
 
   - layout: content
-    heading: Ten thousand rehearsals
+    heading: Ten thousand runs
     chunk: rehearse
     show: [code]
     body: |
@@ -167,11 +167,9 @@ slides:
       centres with a correlation of 0.02 or 0.10. Send the code with it.
 
   - layout: statement
-    heading: Next
+    heading: The sheet, read twice
     body: |
-      "Then we go bigger."
-
-      "Is there a cleverer way?"
+      **24 centres.** The clinic knows nowhere near that many walking groups.
     notes: |
-      The next chapter: Two Questions, One Trial. Two drugs, one hospital, money
-      for one trial.
+      The doctor keeps the sheet and starts listing and counting the walking
+      groups that the clinic does know.

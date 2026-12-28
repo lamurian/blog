@@ -22,15 +22,17 @@ params:
 ---
 
 
-We left the last chapter with [a fair question and a
-design](/lectures/biostatistics/hypothesis/), and two things still open. How
-sure must we be, and how many patients do we need?
+The doctor has asked for a study of the clinic's own patients, who will be
+recorded from next year, and wants the plan on one page.
+[The folder](/lectures/biostatistics/intro/) of 303 patients from the Cleveland
+Clinic cannot be that study, but we can practise on it. Two things are missing. How sure must we be before we claim anything, and how many
+patients does that take?
 
-The doctor answers with a question. "Think of a court. We take the accused to be
-innocent until the evidence is too strong for that. What can go wrong?"
+"Think of a court," says the doctor. "The accused is taken to be innocent until
+the evidence is too strong for that. In what ways can the court be wrong?"
 
-In statistics, "innocent" is the
-claim that nothing is going on: the **null hypothesis**.
+In statistics the claim that nothing is going on plays the part of "innocent". It
+is called the **null hypothesis**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -45,14 +47,15 @@ claim that nothing is going on: the **null hypothesis**.
 Two ways for a court, or a study, to be wrong.
 {{% /lectures/table %}}
 
-A court says "not guilty", which is not "innocent". Likewise, we may fail to
-reject the null hypothesis, but we never prove it.
+A court says "not guilty" and stops short of "innocent". Likewise we may
+fail to reject the null hypothesis, and we never prove it.
 
-A court that convicts nobody never jails an innocent, but frees every culprit.
+A court that convicts nobody never jails an innocent person and frees every
+culprit.
 
 {{% lectures/takeaway %}}
 
-Fewer false alarms cost more misses. Only better evidence lowers both.
+Fewer false alarms cost more misses, and only better evidence lowers both.
 
 {{% /lectures/takeaway %}}
 
@@ -60,15 +63,16 @@ In a clinic, better evidence mostly means more patients.
 
 ## Six men out of ten
 
-"I have the impression that we see more men than women here," says the doctor.
-"Is that so?" You are in a hurry, so you draw ten records at random.
+"Your note said that two thirds of the folder are men," says the doctor. "Suppose
+you had not counted them all. Draw ten records at random and tell me what you
+would have concluded."
 
-"You are right," you say. "I found 6 men in ten. That is
-60%."
+You find 6 men in ten and say that
+men seem to be in the majority.
 
-The doctor is not impressed. "If men and women came in equal numbers, could ten
-records still show six men?" Six heads in ten
-tosses of a fair coin would amaze nobody.
+"If men and women came in equal numbers, could ten records still show six men?"
+asks the doctor. They could. Six heads in ten tosses of a fair coin would amaze
+nobody.
 
 {{% lectures/code %}}
 
@@ -89,15 +93,16 @@ sum(ten)
 
 {{% /lectures/code %}}
 
-## How surprising is six?
+## What a fair coin would do
 
-Assume nothing is going on: each record is a coin toss, man or woman with equal
-chances. We take it that no record depends on the others, which is nearly true of
-ten drawn at random from 303.
+Assume that nothing is going on, so that each record is a coin toss with equal
+chances for a man and a woman. We also take it that no record depends on the
+others, which is nearly true of ten drawn at random from 303.
 
-Exactly six men turns up about one time in five (21%).
-But with many patients *every* exact count is rare. So we ask how often chance
-lands at least as far from five as we did: six or more, or four or fewer.
+Exactly six men turn up about one time in five (21%).
+With many patients, though, *every* exact count is rare. So we ask how often
+chance lands at least as far from five as we did, which means six or more, or
+four or fewer.
 
 {{% lectures/walkthrough id="1" %}}
 How surprising are six men in ten?
@@ -161,7 +166,7 @@ sum(dbinom(at_least_as_far, 10, 0.5))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That share, 0.75, is a **p-value**: the chance of data at least this extreme *if the null
+That share, 0.75, is a **p-value**, the chance of data at least this extreme *if the null
 hypothesis is true* (<a href="#fig-ten" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-ten">
@@ -169,11 +174,10 @@ hypothesis is true* (<a href="#fig-ten" class="quarto-xref">Figure 1</a>).
 <figcaption>Figure 1: Equal numbers assumed: the filled bars, at least as far from 5 as our 6, hold most of the chance.</figcaption>
 </figure>
 
-Plausible values for the share of
-men run from 26% to
-88% (a 95% confidence interval). We cannot
-reject the null hypothesis. Nor have we shown the shares equal, since four men in
-five would also fit.
+The ten records leave any share of men from 26%
+to 88% plausible (a 95% confidence interval). We
+cannot reject the null hypothesis. Nor have we shown the shares equal, since four
+men in five would also fit.
 
 {{% lectures/code %}}
 
@@ -207,8 +211,8 @@ ggplot(world, aes(men, prob, fill = extreme)) +
 
 ## The same share, a different surprise
 
-"And if you had read a hundred records," asks the doctor, "and found sixty men?"
-A supposed result, not from the folder.
+"And if you had read a hundred records and found sixty men?" asks the doctor.
+Nobody drew those hundred, and the sixty is only supposed.
 
 <figure id="fig-hundred">
 <img src="figures/fig-hundred-1.svg" alt="Bar chart of the chance of each number of men among 100 patients, a narrow bell centred at 50. Only the small tails at 40 and below and at 60 and above are filled, and the bar at 60 is marked as ours." loading="lazy">
@@ -220,11 +224,10 @@ The p-value falls from 0.75 to
 far better than a share of ten, so the same 60% now sits out in the tail
 (<a href="#fig-hundred" class="quarto-xref">Figure 2</a>).
 
-And the whole folder? It holds 207 men among 303
-patients (68%), and the p-value is below one in a billion.
-The doctor's impression was sound. Ten records were too few: a guilty party walked free.
-
-Where does surprise begin?
+The whole folder holds 207 men among 303 patients
+(68%), and its p-value is below one in a billion. The
+majority of men was there all along, and with ten records it walked free, which
+the table calls a miss.
 
 {{% lectures/code %}}
 
@@ -299,7 +302,7 @@ It is tempting to read the p-value of
 0.057 as the chance that men and women come in
 equal numbers. **It is not the chance that the null hypothesis is true.** We
 computed it by *assuming* the hypothesis. The chance of this evidence if the
-accused is innocent is one thing; the chance that the accused is innocent, given
+accused is innocent is one thing. The chance that the accused is innocent, given
 the evidence, is another.
 
 Invented numbers show the gap. Say researchers test 1,000 claims at the 0.05
@@ -326,7 +329,7 @@ How many of the "significant" results are false alarms?
 {{% lectures/result %}}
 
 36% of the "significant" results are
-false alarms, not 5%.
+false alarms, many more than 5 in 100.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -343,7 +346,7 @@ false_alarms / (false_alarms + found)
 {{% /lectures/walkthrough %}}
 
 The answer depends on how many of the claims were true to begin with, and no
-p-value knows that. Nor does a p-value say how large an effect is.
+p-value knows that.
 
 ## Two ways to be wrong, on one picture
 
@@ -360,10 +363,10 @@ of the top one are false alarms. In the bottom one, the part between the lines i
 a miss. The chance of finding an
 effect that is really there is the [**power**](/lectures/statistics/power/) of a study.
 
-Here it is 51 in 100. A real and sizeable effect, and we
-would find it about one time in two: a coin toss with a budget. With our ten
-records, only 12%. To shrink both
-mistakes, the curves must overlap less.
+Here it is 51 in 100. The effect is real and sizeable,
+and thirty records would find it about one time in two. Our ten records had a
+power of only 12%. Both mistakes shrink
+only when the two curves overlap less.
 
 {{% lectures/deeper %}}
 The Greek letters, and where the numbers come from
@@ -393,9 +396,6 @@ counting, with no bell curve, gives a power of
 49% for 30 records.
 
 {{% /lectures/deeper %}}
-
-So what would pull the two curves apart?
-
 {{% lectures/code %}}
 
 ``` r
@@ -450,8 +450,8 @@ c(upper_limit = limit[2], beta = beta, power = 1 - beta)
 
 Think of catching a friend's voice in a noisy room. It helps if the friend speaks
 louder, the room is quieter, you guess on a fainter sound, or you listen longer.
-A study has the same four dials: the size of the effect, the noise, the line, and
-the number of patients.
+A study has the same four dials, which are the size of the effect, the noise, the
+line and the number of patients.
 
 Take the highest heart rate in two groups of 50. Say the true difference is 10
 beats a minute, and the **standard deviation**, a patient's typical distance from
@@ -483,8 +483,7 @@ control.
 </figure>
 
 In <a href="#fig-power" class="quarto-xref">Figure 4</a>, halving the difference from 10 beats to 5 costs about four times
-the patients. At 200 a group, a difference of 5 is found only
-58% of the time.
+the patients.
 
 The difference divided by the standard deviation is the **effect size**. Plan for
 one from published studies or a pilot, or best of all for the smallest difference
@@ -539,11 +538,12 @@ ggplot(grid, aes(n, power)) +
 
 {{% /lectures/code %}}
 
-## Rehearse the study before running it
+## Try the study before running it
 
-"Try it on something real," says the doctor. "Next year I want to know whether
-exercise brings on chest pain more often in our men than in our women." The
-folder records that pain, so it can serve as a trial run, a **pilot**.
+"Now the page," says the doctor. "Next year I want to know whether exercise
+brings on chest pain more often in our men than in our women." The folder records
+that pain for its own patients, so it can serve as a **pilot**, a small first
+run.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -560,19 +560,18 @@ The pilot: men report it more often.
 
 Men are ahead by 4 to
 25 percentage points (a 95% confidence interval).
-If there were no difference at all, a gap this large would turn up in about
-1 study in 100 (p = 0.014). The
-test takes for granted independent patients, and enough with and without pain in
-each group: the rarest, women with pain, number
-22. One record appears twice, too little to
-matter. A difference is not proof of a cause.
+If there were no difference at all, a gap this large would come up in about
+14 studies in 1,000 (p = 0.014). The
+test takes for granted independent patients, and enough of them with and without
+pain in each group. The rarest kind, women with pain, number
+22.
 
 Now pretend that 23% and
-37% are the truth, and rehearse the new study on the
-computer thousands of times.
+37% are the truth, and let the computer run the
+new study thousands of times.
 
-With 100 patients of each sex, the rehearsal finds the difference
-58% of the time, and misses it about four times in ten.
+With 100 patients of each sex, these runs find the difference
+58% of the time and miss it about four times in ten.
 
 {{% lectures/code %}}
 
@@ -616,7 +615,7 @@ mean(rehearsal)
 
 ## How many patients, then?
 
-By custom we ask for 80% power, another habit, and sometimes 90%. The computer
+By custom we ask for 80% power, sometimes 90%. The computer
 can run the sum backwards, from power to group size.
 
 {{% lectures/keynumber %}}
@@ -627,7 +626,7 @@ patients of *each sex* are needed to find a gap of 14 points 80 times in 100.
 
 {{% /lectures/keynumber %}}
 
-The rehearsal agrees. But a surer study, or a smaller gap, costs more.
+The computer's runs agree. A surer study, or a smaller gap, costs more.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -643,10 +642,8 @@ The rehearsal agrees. But a surer study, or a smaller gap, costs more.
 Patients needed, of each sex.
 {{% /lectures/table %}}
 
-The pilot's range easily allows a true gap of 10 points. And plan for losses: if
-one record in ten may be unusable, recruit
-187 of each, not 168. Change the
-design or the test, and the calculation must be redone.
+The pilot's interval easily allows a true gap of 10 points. And if one record in ten may be unusable, recruit
+187 of each sex.
 
 {{% lectures/deeper %}}
 Sample size formulas
@@ -793,9 +790,6 @@ c(pairs = n, power = mean(chi > qchisq(0.95, 1)))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-One tempting sum comes too late, and tells us nothing.
-
 {{% lectures/code %}}
 
 ``` r
@@ -819,8 +813,7 @@ Sample size formulas
 ## The power you cannot find afterwards
 
 Imagine a finished study with a result that is not significant. Somebody asks,
-"What was our power?" and feeds the *observed* difference into the formula. For a
-simple two-sided test, this is what comes out.
+"What was our power?" and feeds the *observed* difference into the formula.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -837,17 +830,11 @@ simple two-sided test, this is what comes out.
 Computed afterwards from the result.
 {{% /lectures/table %}}
 
-This "observed power" is the p-value written in another way: at exactly 0.05 it
-is always about 50%, and a larger p-value always gives less. "Not significant, and
-the power was low" says one thing twice.[^1]
-
-{{% lectures/takeaway %}}
-
-Compute power before the study. Afterwards, report the confidence interval.
-
-{{% /lectures/takeaway %}}
-
-Number is only half of a plan. Who the patients are matters too.
+This "observed power" is the p-value written in another way. At exactly 0.05 it
+is always about 50%, and a larger p-value always gives less, so "not significant,
+and the power was low" says one thing twice.[^1] Power belongs to the plan.
+Once a study is finished, its confidence interval says what the data leave
+open.
 
 {{% lectures/code %}}
 
@@ -866,14 +853,14 @@ data.frame(p_value = p, observed_power = round(power_after, 2))
 
 {{% /lectures/code %}}
 
-## Which patients?
+## Who gets into the study
 
-All the arithmetic above assumes that chance picked the patients. Pretend the
-folder is the whole population, where 33% have chest pain
-in exercise. The easiest sample is the top of the pile.
+All this arithmetic assumes that chance picked the patients. Pretend that the folder is the whole population, in which
+33% have chest pain in exercise. The easiest sample is
+the top of the pile.
 
-Only 16% of the first 100 have it. Bad luck? Draw
-10,000 samples of 100 at random and see where luck can take us.
+Only 16% of the first 100 have the pain. To see
+whether bad luck could do that, we draw 10,000 samples of 100 at random.
 
 <figure id="fig-sampling">
 <img src="figures/fig-sampling-1.svg" alt="Histogram of the shares in 10,000 samples, a bell centred near 33 percent and spreading from about 18 to 49 percent. A solid line marks all 303 patients at 33 percent. A dashed line marks the first 100 records at 16 percent, to the left of every bar." loading="lazy">
@@ -881,11 +868,12 @@ Only 16% of the first 100 have it. Bad luck? Draw
 </figure>
 
 The lowest of the 10,000 is 18% (<a href="#fig-sampling" class="quarto-xref">Figure 5</a>). Whatever put
-the folder in this order, it was not chance. It is like tasting soup from the top
-of an unstirred pot: a bigger ladle does not help, stirring does.
+the folder in this order, it was not chance. Taking the top of the pile is like
+tasting soup from an unstirred pot, where a bigger ladle is no help and stirring
+is.
 
 A **probability sample** lets chance choose, with known odds for everybody. It can
-still miss, but it leans to neither side, and we can calculate how far it
+still miss, but it leans to neither side, and we can work out how far it
 typically misses.
 
 {{% lectures/deeper %}}
@@ -943,9 +931,9 @@ sapply(list(simple = simple, systematic = systematic,
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-And our folder? Patients who turned up at one hospital and had these tests: a
-**convenience sample**, whoever was at hand. Whether its lessons hold for your
-patients is a matter for judgement that no formula settles.
+The folder itself is a **convenience sample**, the patients who happened to be
+sent to one hospital and had these tests. Whether its lessons hold for the
+clinic's own patients is a matter of judgement that no formula settles.
 
 {{% lectures/code %}}
 
@@ -983,18 +971,15 @@ Ways to draw a sample
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Enough planning
+## One page
 
-You hand the doctor one page: the question, a false alarm risk of 5%, power of
-80%, a gap of 14 points, 168 men and 168 women,
-chosen by chance.
+The page for the doctor has the question, a false alarm risk of 5%, a power of
+80%, a gap of 14 points, and 168 men and 168
+women, to be chosen by lot.
 
-"Good," says the doctor. "Enough planning. We have 303 patients
-already. The folder has a column called `target`: the diagnosis. Do the sick and
-the healthy differ?"
-
-That is the next chapter, [The Label That
-Lied](/lectures/biostatistics/independence/).
+"336," says the doctor. "That is more than this whole
+folder." The page goes into the top drawer of the doctor's desk until the clinic
+has patients of its own.
 
 [^1]: Hoenig, J. M., & Heisey, D. M. (2001). The abuse of power: the pervasive
     fallacy of power calculations for data analysis. *The American

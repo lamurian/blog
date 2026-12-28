@@ -16,26 +16,26 @@ params:
 ---
 
 
-We spent a whole telephone call on what one number needs before anybody else can
-use it ([the last chapter](/lectures/interoperability/information/)).
+The doctor on duty in the other town wants to know what else has happened to one
+of our patients, what he takes and who has seen him since. "It will all be in the
+folder," says the doctor at our clinic, and opens it with some pride.
 
-"Good," says the voice on the telephone. "Now send me the rest of his story.
-What does he take? What has happened since you saw him?"
-
-"We have his folder," says the doctor, and opens it with some pride.
+You are still new here. The folder holds
+[303 patients examined at the Cleveland Clinic in the 1980s](/lectures/interoperability/information/),
+whose records were published for research without their names. The patient on the
+telephone is its first row, coded male, with a cholesterol of 233 mg/dL. We
+invented the telephone call, but not that row.
 
 ## Our folder holds one visit
 
 Our heart patients live in one table: 303 lines, one for each, with
-14 things written on each.[^1] His is the first line, a man of
-63, and it records one visit: age, sex, the kind of chest pain,
-blood pressure, cholesterol and some heart tests.
+14 things written on each.[^1] His line records one visit, with
+his age of 63 at the time, his sex, the kind of chest pain, blood
+pressure, cholesterol and some heart tests. It has no list of medicines, no
+earlier visit, no later one and not even a date.
 
-It has no list of medicines, no earlier visit, no later one, not even a date. As
-a story, it is one page torn from the middle.
-
-Then a new colleague comes up from the basement. The records officer takes a
-sheet of paper and draws five folders.
+The records officer, whose job is the clinic's files, takes a sheet of paper
+and draws five folders.
 
 <figure id="fig-five">
 <img src="figures/fig-five-1.svg" alt="A drawing of five folders stacked one under another. Clinic: tests of the heart. Health centre: ordinary visits and vaccines. Laboratory: results of blood tests. Pharmacy, drawn with a dashed line: medicines handed over. His own telephone, also dashed: steps, pulse, photos of papers." loading="lazy">
@@ -46,8 +46,9 @@ Each place in <a href="#fig-five" class="quarto-xref">Figure 1</a> writes down 
 A pharmacy knows what was carried home, though not what was swallowed. A
 telephone may hold a photograph of a prescription, slightly crooked.
 
-So "his record is in our folder" is wrong. It is in pieces. But a drawing is
-cheap. Do people really spread like this?
+So the folder does not hold it all. Part of his record is there, and the rest may
+lie in pieces elsewhere. A drawing only shows what could happen, and we would
+like to see how far people really are spread about.
 
 {{% lectures/code %}}
 
@@ -98,17 +99,17 @@ ggplot(five) +
 
 {{% /lectures/code %}}
 
-## Nobody knows everybody
+## Three lists from a district
 
-We cannot open his five folders. To see the pattern, we borrow three lists from a
-district that does not exist. The data are **simulated**, with names put together
-by lot. Each list, or **register**, is what one place keeps about the people it
-has seen: the clinic, the health centre and the laboratory. We made none for the
-pharmacy or for anybody's telephone.
+We cannot open his five folders. To see the pattern, we turn to the district, a
+place that we made up, whose names a program put together by lot. A
+**register** is what one place keeps about the people it has seen. We have one
+for the district's clinic, one for its health centre and one for its laboratory,
+and none for the pharmacy or for anybody's telephone.
 
 The clinic has 337 records, the health centre
-447, the laboratory 322. Adding them up does
-not count people.
+447 and the laboratory 322. Adding these up
+does not count people, since one person can be on more than one list.
 
 {{% lectures/walkthrough id="1" %}}
 How many places know each person?
@@ -138,19 +139,19 @@ The 1,106 records belong to 573 people.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Step two cheats. The simulation gives every record a **true person number**,
-which says that two lines are the same human being. Real registers have no such
-column. Finding out who is who has a chapter of its own,
-[Is This the Same Person?](/lectures/interoperability/identity/) Here we take the
-answer for free.
+Step two uses something that no real clinic has. The simulation gives every
+record a **true person number**, which says that two lines belong to one human
+being. Real registers have no such column, and
+[finding out who is who](/lectures/interoperability/identity/) is a job of its
+own. Here the answer comes free.
 
 <figure id="fig-places">
 <img src="figures/fig-places-1.svg" alt="A chart with one row for each combination of clinic, health centre and laboratory. In all three: 133 people. In two: 121 in clinic and centre, 106 in centre and laboratory, 40 in clinic and laboratory. In one only: 87 in the centre, 43 in the clinic, 43 in the laboratory." loading="lazy">
 <figcaption>Figure 2: Simulated registers of 573 people. A filled dot means the person is in that list, a ring that they are not. Grouped by the number of places: three, two, one.</figcaption>
 </figure>
 
-<a href="#fig-places" class="quarto-xref">Figure 2</a> shows who is where. The health centre has the longest list, and it
-has still never heard of 126 of these people.
+<a href="#fig-places" class="quarto-xref">Figure 2</a> shows who is where. The health centre has the longest list, and
+126 of these people are still not on it.
 
 {{% lectures/keynumber %}}
 23%
@@ -161,21 +162,20 @@ others, at least one of the three places has nothing at all.
 
 {{% /lectures/keynumber %}}
 
-Those people in all three have a catch of their own. Being in three lists does
-not mean that any one place can see what the other two wrote.
+Even for them, being on three lists does not mean that any one place can see what
+the other two wrote.
+
+The lists also cannot show who never came. The simulation that made them drew
+600 of the district's adults, and
+27 of those are in none of the three. A real
+district would have to count its people some other way to know that.
 
 {{% lectures/takeaway %}}
 
-No place knows everybody, and no place holds everything.
+No place in the district knows everybody or holds everything. Only
+133 of the 573 people in the registers are on all three lists.
 
 {{% /lectures/takeaway %}}
-
-The lists also cannot show who never came. The simulation started with
-600 adults, and
-27 of them are in none of the three. A real
-district would have to count its people some other way to know that. And the
-people who are in all three: do the three at least agree?
-
 {{% lectures/code %}}
 
 ``` r
@@ -249,11 +249,11 @@ sum(!drawn %in% registers$person)
 
 {{% /lectures/code %}}
 
-## Three folders, three versions
+## Copies that disagree
 
-We cannot see our patient's copies, so we take somebody else: a woman in the
-simulated lists. She is the only person in all three places whose village and
-birth date both disagree. Here is what each place wrote.
+We cannot see our patient's copies, so we take a woman from the district's
+registers. Of all the people on all three lists, she is the only one whose
+village and birth date both disagree. Here is what each place wrote.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -270,18 +270,19 @@ A simulated woman, not our patient, as three places wrote her down. Villages her
 {{% /lectures/table %}}
 
 A birth date cannot change, so at least one of those years is wrong. A village
-can. She may have moved and told only the place she visited next. Then two lists
-are old, and the odd one out is the newest. It may also be a slip at a desk.
-Counting votes will not tell, and nothing here says when each village was
-written.
+can change. She may have moved and told only the place she visited next, in which
+case two lists are old and the odd one out is the newest. It may also be a slip at
+a desk. Counting votes will not settle it, and nothing here says when each village
+was written down.
 
 Of the 400 people in two or three places,
 31 have villages that differ and
 64 have birth dates that differ.
 
 A fact written down twice goes out of date in a particular way. **Copies grow
-old.** Each stays as it was typed while the world moves on. To see how fast,
-suppose that everybody moved house once and told just one of their places.
+old**, each staying as it was typed while the world moves on. To see how fast this
+can happen, suppose that everybody moved house once and told only one of their
+places.
 
 {{% lectures/walkthrough id="2" %}}
 Everybody moves once and tells one place. How many records are out of date?
@@ -311,8 +312,8 @@ old village.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-In that story every clerk typed correctly. The fault is that a fact lives in
-several places and a change arrives at one.
+Every clerk in that story typed correctly. The fault is that one fact lives in
+several places and a change reaches only one of them.
 
 {{% lectures/code %}}
 
@@ -360,15 +361,15 @@ sum(places - 1)      # copies that nobody told
 
 ## Decide who may change what
 
-A family with one paper calendar has few quarrels about dates. With a calendar in
-every pocket, somebody has to say which one counts. For records, that is the
-**source of truth**: the place whose version wins, and where a correction is made
+A family with one paper calendar has few quarrels about dates, but with a calendar
+in every pocket somebody has to say which one counts. For records that is the
+**source of truth**, the place whose version wins and where a correction is made
 first.
 
 One source for everything would mean one office that knows where the patient
-lives, the latest cholesterol and this morning's tablets. The better practice is to decide
-**fact by fact**, and write down who may change it and who must be told. Here is
-one possible answer.
+lives, the latest cholesterol and this morning's tablets. It is better to decide
+**fact by fact**, and to write down who may change each one and who must be told.
+Here is one possible answer.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -383,29 +384,20 @@ one possible answer.
 
 </div>
 <!--slot-->
-One proposal, not a standard. A clinic may decide otherwise, but it should decide.
+One proposal among many. A clinic may decide otherwise, but it should decide.
 {{% /lectures/table %}}
 
-The last two rows are two facts. A box handed over is not a tablet swallowed.
-
-{{% lectures/takeaway %}}
-
-For each fact, decide where it is changed and who is told.
-
-{{% /lectures/takeaway %}}
-
-You can start on Monday with one fact, say the village. Ask three colleagues
-where they would correct it and who would then find out. Three different answers
-are worth writing down. And "Is this still your village?" costs a few seconds at
-the desk.
-
-Keeping copies in step is harder when the places hold different kinds of record.
+The last two rows are separate facts, because a box handed over is not yet a
+tablet swallowed. You can start with a single fact, say the village. Ask three
+colleagues where they would correct it and who would then find out, and if you
+get three answers, write them down. At the desk, "Is this still your village?"
+costs a few seconds.
 
 ## Five kinds of record
 
-A diary, a class register and a shop receipt may all mention you on the same day.
-They differ in who writes, for whom, and what they leave out. So do health
-records.
+A diary, a class register and a shop receipt may all mention you on the same day,
+and they differ in who writes them, for whom, and what they leave out. Health
+records do too.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -440,7 +432,7 @@ little else. (Our "registers" are humbler: plain lists of who has been seen.)
 
 **Claims** are what a provider sends to an insurer or a public fund to be paid.
 They can follow visits, procedures and costs across many places, but carry less
-of the clinical story: a second diagnosis may simply not be coded.
+of the clinical story, so that a second diagnosis may simply not be coded.
 
 {{% lectures/deeper %}}
 Why two of these names are used as one
@@ -460,8 +452,8 @@ therefore say what the system must do, and not trust the name.
 
 {{% /lectures/deeper %}}
 
-A registry and a bill may describe one heart attack differently, without either
-lying.
+So a registry and a bill may describe one heart attack differently, and neither
+of them is false.
 
 {{% lectures/deeper %}}
 What a registry is, in full
@@ -484,23 +476,24 @@ they were collected.
 A record is a by-product of work. Somebody was treating, billing or counting, and
 wrote what that job needed.
 
-Take one line from a visit: the date, "chest pain", a blood pressure. The doctor
-reads a person who may or may not be safe to send home. The payer reads a visit
+Take one line from a visit, holding the date, the words "chest pain" and a blood
+pressure. The doctor reads a person who may or may not be safe to send home. The payer reads a visit
 that may or may not be paid for. The health officer reads one more case in a
 district and a week. The researcher reads one row among thousands, and wonders
 how the pressure was measured.
 
 Using data to care for the person, by those who collected it while doing so, is
-**primary use**. Everything else is **secondary use**: research, quality checks,
-public health, business. A panel of the American Medical Informatics Association
-put payment there too.[^5] A record that is good enough for its first reader
-may be useless to the fourth
-([Good Enough for What?](/lectures/interoperability/quality/)). Who may read it
-at all is another question ([Who Looked?](/lectures/interoperability/access/)).
+**primary use**. Everything else is **secondary use**, which takes in research,
+quality checks, public health and business. A panel of the American Medical
+Informatics Association put payment there too.[^5] A record that is
+[good enough](/lectures/interoperability/quality/) for its first reader may be
+useless to the fourth, and
+[who may read it at all](/lectures/interoperability/access/) has to be decided as
+well.
 
-The records officer would also like a word for paper. It never needs charging. It
-opens in a power cut. It shows who wrote in a hurry. A doubt fits in the margin,
-with an arrow. What paper cannot do is be in two places at once.
+The records officer would also like a word for paper. It never needs charging,
+opens in a power cut and shows who wrote in a hurry, and a doubt fits in the
+margin with an arrow. But paper cannot be in two places at once.
 
 {{% lectures/deeper %}}
 Paper that stayed
@@ -518,19 +511,16 @@ what the screen is bad at.
 
 ## We send ours
 
-Where does his record live? Wherever somebody wrote something down about him: in
-pieces, with copies that age, and with no place that knows it has them all.
+So the patient's record lives wherever somebody wrote something down about him.
+It is in pieces whose copies age, and no place knows that it has them all. That
+matters on the telephone. "There is no allergy in our folder" does not mean that
+he has none, and the honest next step is to ask.
 
-So be careful on the telephone. "There is no allergy in our folder" does not mean
-that he has none. Read a missing entry as "not written here", and ask.
+We cannot send five folders. We send ours, with a note on top that says what it
+is. "One visit at one clinic. No list of medicines. Where you find nothing, read
+'not written here' and do not read 'none'."
 
-We cannot send five folders. We send ours, with a note that says what it is: one
-visit, one clinic, no list of medicines. It arrives. It opens at once.
-
-"There," says the doctor. The records officer is still looking at the telephone.
-A file that opens has crossed the distance. Whether anybody at the other end
-understands it is the next chapter,
-[Connected Is Not Understood](/lectures/interoperability/levels/).
+"That makes us sound as if we know very little," says the doctor, and sends it.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

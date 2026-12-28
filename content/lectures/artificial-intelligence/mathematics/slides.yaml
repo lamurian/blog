@@ -4,12 +4,12 @@ subtitle: A new patient, and a machine that has only numbers
 slides:
   - layout: statement
     body: |
-      A heart clinic, a folder of **303 patients**, and a new one at the door.
+      A heart clinic, a folder of **303 records**, and one patient on the desk.
 
       "Find me the patient in our folder who is most like this one."
     notes: |
-      The last chapter drew two or three columns at a time. This one compares
-      patients on all of them. Ask: how would you pick, by eye? Could you say why?
+      Charts showed two or three columns at a time. Now we compare patients on
+      five. Ask: how would you pick, by eye? Could you say why?
 
   - layout: content
     heading: A patient is a row of numbers
@@ -72,7 +72,7 @@ slides:
     chunk: fig-neighbour
     notes: |
       Cross: the newcomer. A: nearest in raw numbers, inside the dashed circle.
-      B: nearest after standardising, on the ellipse. Over all 303 patients, the
+      B: nearest after standardising, on the ellipse. Over all 303 records, the
       two rulers give nearest() a different answer for 152.
 
   - layout: content
@@ -173,8 +173,7 @@ slides:
     body: |
       With the pain, **76 of 99** have disease: \(P(A \mid B) = P(A \text{ and } B) / P(B)\)
     notes: |
-      The diagnosis column was coded backwards; the first course found it, and one
-      line repairs it. Before the test: 138 of 303, 46%. After: 77%.
+      The diagnosis column is stored backwards, and one line repairs it. Before the test: 138 of 303, 46%. After: 77%.
 
   - layout: content
     heading: Turn the test around
@@ -203,11 +202,12 @@ slides:
       healthy have the pain.
 
   - layout: statement
-    heading: It could start right away
+    heading: Two stories for one patient
     body: |
-      The machine can **measure**, **improve** and **update a belief**.
+      Patient **99**, no heart disease. Patient **281**, heart disease.
 
-      "Can it learn who is sick?"
+      **We chose** what "like" means.
     notes: |
-      But how would we know that it had learnt anything? Next: Before the Machine
-      Starts.
+      Age and cholesterol name 99, all five columns name 281. The machine can
+      measure, improve and update a belief. The columns and what counts as a miss
+      came from us.

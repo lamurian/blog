@@ -8,8 +8,8 @@ slides:
     notes: |
       The Systematized Nomenclature of Medicine Clinical Terms, a very large
       list of medical ideas with numbers. The records officer tries it first on
-      their own desk: there and back. The patients are real, from Cleveland in
-      the 1980s; the request and the trial are our story.
+      their own desk, there and back. The patients are real, from Cleveland in
+      the 1980s. The call and the trial are our story.
 
   - layout: content
     heading: There, and not quite back
@@ -40,7 +40,7 @@ slides:
       typical angina would be told that it is not angina.
 
   - layout: content
-    heading: Find the map, do not guess it
+    heading: Reading the map off two files
     chunk: pairs
     show: [code, output]
     notes: |
@@ -124,7 +124,7 @@ slides:
       If yes, chest pain returns on 216 lines instead of 73.
 
   - layout: content
-    heading: Add, do not replace
+    heading: Our code stays beside theirs
     chunk: kept
     show: [output]
     body: |
@@ -134,7 +134,7 @@ slides:
       written. Then nobody has to translate backwards.
 
   - layout: content
-    heading: Unmapped is not absent
+    heading: Lines that fall off
     chunk: fell
     show: [code, output]
     notes: |
@@ -183,7 +183,7 @@ slides:
       three are right. A count without its list means little.
 
   - layout: content
-    heading: Monday
+    heading: The sheet
     steps: true
     body: |
       - Test both code books
@@ -197,7 +197,7 @@ slides:
   - layout: statement
     heading: The codes fit
     body: |
-      Then why is the record wrong?
+      The doctor signs the sheet.
     notes: |
-      A record says "heart attack" about a woman we invented. The code is real,
-      the map says equal, and she never had one. Next: Not Her, Her Mother.
+      Versions, date and owner are on it. No line falls off any more. One folder
+      cannot say how often real maps lose things.

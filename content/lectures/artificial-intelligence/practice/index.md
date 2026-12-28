@@ -1,9 +1,9 @@
 ---
 title: Who Answers for It?
 description: >-
-  The model is good, and on Monday it could be switched on. Before that we ask
-  whom it fails, whose records it holds, and who will notice when it goes wrong
-  without a word. The folder goes back on the shelf with an answer.
+  Our own model could be switched on next Monday. Before that we ask whom it
+  fails, whose records it holds, and who will notice when it goes wrong without
+  a word.
 date: 2022-04-23T00:00:00.000Z
 weight: 80
 tags:
@@ -17,25 +17,29 @@ params:
 ---
 
 
-"Suppose we switch it on next Monday," says the doctor. "And then it misses somebody.
-Who answers for it?"
+The page on your desk is blank except for one word at the top, *Monday*.
 
-It is a quiet afternoon. The model is our own, a
-[logistic regression](/lectures/biostatistics/glm/) that turns seven measurements into a
-chance of heart disease, a **risk**. Its alarm starts at 50%, and it did about as
-well as anything else we tried. The salesperson's
-brochure has gone to the paper bin, and nothing stands between us and Monday but this
-question.
+"The salesperson never sent those numbers," says the doctor. "So use our own
+model. Switch it on next Monday. And when it misses somebody, who answers for
+it?"
+
+Our model is a
+[logistic regression](/lectures/biostatistics/glm/) that turns seven measurements
+into a chance of heart disease, a **risk**. It learnt from
+[the folder](/lectures/artificial-intelligence/introduction/), 303 records from
+the Cleveland Clinic of the 1980s that hold 302 patients. Its alarm starts at
+50%, and it did about as well as anything else we tried. The doctor who would act
+on it sees every new patient at your heart clinic.
 
 ## Good on average
 
-*Whom* does it miss? A bus line can be on time for most riders and still leave one village
-waiting at the stop.
+The first thing to find out is *whom* it misses. A bus line can be on time for
+most riders and still leave one village waiting at the stop.
 
-The [90 patients we locked in a drawer](/lectures/artificial-intelligence/workflow/) for a
-final test held too few ill women to say anything. So we use the whole folder, with **cross-validation**: deal the
-patients into ten groups, and let each be judged by a model that learnt from the other
-nine.
+The [90 patients in the drawer](/lectures/artificial-intelligence/evaluation/),
+now opened, included too few ill women to say anything. So we use the whole folder,
+with **cross-validation**. We deal the patients into ten groups and let each be
+judged by a model that learnt from the other nine.
 
 Judged this way, it is right for 76 patients in 100. Now
 count only the ill.
@@ -82,13 +86,15 @@ run from 29% to 71% (a 95% confidence interval, the long line in
 
 {{% lectures/takeaway %}}
 
-An average describes the group that is largest.
+Judged on patients it had not seen, the model found
+74% of the ill men and
+50% of the ill women.
 
 {{% /lectures/takeaway %}}
 
-So choose the groups that matter before you look, and report each. We can check sex and age, but not
-income, language or skin colour, which nobody wrote down. A gap you have not measured is not a gap
-you do not have. Why, then, does it miss more of the women?
+So the groups that matter should be chosen before looking, and each one reported.
+We can check sex and age, but not income, language or skin colour, which nobody
+wrote down. A gap that nobody has measured may still be there.
 
 {{% lectures/code %}}
 
@@ -146,20 +152,20 @@ ggplot(groups, aes(share, who)) +
 ## How it got that way
 
 Nobody told the machine to neglect women. It learnt that from the pile of
-records. Among our women
-25% are ill, among our men
+records. Among the women in the folder
+25% are ill and among the men
 55%, so a woman starts with a low risk and needs strong
-signs to be believed. And the pile is not the world. Somebody chose whom to send to a
-heart clinic. If women were sent later, or for other complaints, the machine would repeat that
+signs to be believed. The pile is also not everybody with heart trouble, because
+somebody chose whom to send for examination. If women were sent later, or for other complaints, the machine would repeat that
 decision with the calm of a calculator.
 
 The answers a model learns from can carry a habit too. A widely used American program
 chose patients for extra care by predicting who would *cost* most. Less was being spent on
 Black patients who were just as ill, so many were passed over.[^1] And hiding
-sex from a model does not cure this: other measurements can
-give it away, and you can no longer check.
+sex from a model does not cure this, because other measurements can
+give it away and you can no longer check.
 
-Could we lower the bar for women? The **threshold** is the risk that sets off the alarm.
+We could lower the bar for women. The **threshold** is the risk that sets off the alarm.
 At 30% for them, the model finds 19 of the
 24 ill women instead of 12, for
 12 false alarms instead of 5. That
@@ -167,7 +173,7 @@ may well be right. But now a woman at a risk of 35% is called in, and a man at 3
 
 It has been proved that, when a disease is commoner in one group, an imperfect model
 cannot be fair in every sense at once.[^2] Someone must choose which kind of
-fairness matters, and that is not a calculation.
+fairness matters.
 
 {{% lectures/deeper %}}
 How the groups were judged, other thresholds, and fairness
@@ -236,9 +242,6 @@ round(100 * two$conf.int)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-But why did it miss one particular woman?
-
 {{% lectures/code %}}
 
 ``` r
@@ -276,8 +279,10 @@ The model that would run on Monday, fitted on the whole folder, gives her
 rate went high, her heart tracing (ECG) showed no dip and she had no pain on exercise
 (<a href="#fig-why" class="quarto-xref">Figure 2</a>). Nearly everything about her said healthy, and she was ill.
 
-The explanation is perfectly correct. It explains the *model*. It says nothing about her
-heart, and a low risk is not a clean bill of health.
+The explanation is correct as an account of the *model*. About her heart it says
+nothing, and a low risk is no clean bill of health.
+[The card](/lectures/artificial-intelligence/introduction/) would have missed her
+too, since without pain on exercise a woman can never reach two ticks.
 
 {{% lectures/deeper %}}
 Adding up the pulls, and models where you cannot
@@ -367,10 +372,10 @@ Adding up the pulls, and models where you cannot
 
 ## Taking off the name is not enough
 
-To use or check the model elsewhere, we would share the folder. It holds no names, so
-surely it is anonymous? Think of the guessing game in which each answer
+Checking a model elsewhere means sharing records. Ours hold no names, which
+might seem enough. Think of the guessing game in which each answer
 knocks faces off the board until one is left. Suppose someone knows a few facts about a
-neighbour. How many of our patients are the only one who fits?
+neighbour. We can count how many patients in the folder are the only one who fits.
 
 With age and sex alone, 5 patients in 100 are the only one who
 fits.
@@ -381,12 +386,12 @@ cholesterol.
 100%
 <!--slot-->
 
-of our patients are the only one with their age, sex, blood pressure and cholesterol.
+of the patients in the folder are the only one with their age, sex, blood pressure and cholesterol.
 
 {{% /lectures/keynumber %}}
 
-What makes data useful also points to a person. So data travel under rules: patients
-should know what their records are used for, the law often requires that they agree or can
+The details that make data useful can also point to a person, so data travel
+under rules. Patients should know what their records are used for, the law often requires that they agree or can
 object, and one shares as little as will do, with named people, for a stated purpose.
 Sometimes the data stay at home and the model travels from hospital to hospital
 (**federated learning**). Even then, a trained model may give away something about its
@@ -410,9 +415,9 @@ with(heart, c(
 
 {{% /lectures/code %}}
 
-## So who answers?
+## Who can be held to account
 
-Not the machine. It cannot be sorry, and it cannot be struck off.
+The machine cannot. It cannot be sorry, and it cannot be struck off.
 
 Rules differ between countries and keep changing, so look yours up. Usually a program that helps to diagnose or treat counts as a medical device, which must be shown to be safe
 before it is sold. The European Union's AI Act of 2024 calls many of these high-risk, and
@@ -425,24 +430,22 @@ times, and they will wave the twentieth through (**automation bias**). "A human 
 is no protection against either. Oversight needs time, the reasons behind the number, and
 a department head who does not frown at "I disagreed".
 
-So write down, before Monday, who chose the threshold, who acts on an alarm, who may switch
-the thing off and whom the patient can ask. Our answer to the doctor: "You do, for the
-patient. We do, for the model." That works only if both of us know it.
-
 ## It takes more than a programmer
 
-Nobody in this story could have done it alone. The costliest mistakes sit between two chairs. The programmer does not know that our
-diagnosis was written backwards, the doctor does not know that it matters, and each
-supposes the other has checked. A model learns a backwards answer just as happily, and
-[scores just as well](/lectures/artificial-intelligence/evaluation/). So begin together,
-with the question and not with the model, and agree on words early.
+The costliest mistakes sit between two chairs. Suppose the programmer does not
+know that the diagnosis is stored backwards, the doctor does not know that this
+matters, and each supposes the other has checked. A model learns a backwards
+answer just as happily, and
+[scores just as well](/lectures/artificial-intelligence/evaluation/). So we begin
+together, with the question before any model, and agree on words early.
 
 {{% lectures/deeper %}}
 Who knows what
 <!--slot-->
 
-Each of them catches something the others miss. And agreeing on words matters: "sensitivity" and "recall" are
-the same thing, and "significant" is not the same thing to everyone.
+Each of them catches something the others miss. Words need agreeing on, since
+"sensitivity" and "recall" are the same thing and "significant" means different
+things to different people.
 
 <div class="table-scroll">
 
@@ -458,7 +461,7 @@ the same thing, and "significant" is not the same thing to everyone.
 </div>
 {{% /lectures/deeper %}}
 
-## Read it as if a stranger had sent it
+## Ten questions for any model
 
 A warning system for sepsis, a dangerous
 reaction of the body to infection, was running in hundreds of American hospitals when a
@@ -481,41 +484,43 @@ So before you use a model, or believe a paper about one, ask:
 9.  **Rival.** Is it better than a simple rule, or than what you do now?
 10. **Benefit.** Has anyone shown that patients fare better with it?
 
-The last is the hardest and the rarest. A better score is not yet a better outcome, and
-only a trial can show the step from one to the other. Authors have checklists too:
-TRIPOD+AI for prediction models, CONSORT-AI for trials.[^5] Suppose ours passes. Are
-we done?
+The last is the hardest and the rarest. A better score does not show that
+patients do better, and only a trial can. Authors have checklists too, such as
+TRIPOD+AI for prediction models and CONSORT-AI for trials.[^5]
+
+For our model, the simple rule is the card, as first written with its limit at 55.
+It is right for 76
+patients in 100 as well, and misses
+31 of the ill
+where the model misses
+42. The two were not
+checked the same way, so we cannot claim that ours is better.
 
 ## Monday, and the Mondays after
 
-We **simulate** our first forty weeks, each with fifty patients drawn from our folder. In
+We **simulate** forty weeks after a switch-on, each with fifty patients drawn
+from the folder. In
 week 26 the laboratory starts to report cholesterol in another unit, mmol/L, and nobody
 tells us. A cholesterol of 236 arrives as 6. A nurse would
-raise an eyebrow. The machine has none, and lowers the risk.
+notice. The machine simply lowers the risk.
 
 <figure id="fig-drift">
 <img src="figures/fig-drift-1.svg" alt="Dots for forty weeks. Up to week 25 they scatter around 42%, between dashed lines at 21% and 63%, except that week 25 itself lies just above the upper one. After a vertical line where the unit changes, they drop to around 25%, and 4 of them fall below the lower dashed line." loading="lazy">
-<figcaption>Figure 3: Simulated: alarms drop once the unit changes (upright line). Dashed lines mark what the first twenty weeks lead us to expect.</figcaption>
+<figcaption>Figure 3: Simulated weeks. Alarms drop once the unit changes (upright line). Dashed lines mark what the first twenty weeks lead us to expect.</figcaption>
 </figure>
 
 Alarms fall from 43 patients in 100 to
-25, on average. No error, no message: the machine goes on giving
-neat answers, and the ill keep coming.
+25, on average, with no error and no message, while the
+ill keep coming.
 
 In <a href="#fig-drift" class="quarto-xref">Figure 3</a> the drop is plain, because somebody drew the chart. Single weeks say less.
 Only 4 of the 15 bad weeks fall below the lower dashed line, and
 the first week to cross a line was week
 25, when nothing was wrong. Yet all 15 lie
-at or below the old average. Watch the pattern, not one week.
-
-{{% lectures/takeaway %}}
-
-A model can go wrong without saying a word.
-
-{{% /lectures/takeaway %}}
+at or below the old average, so watch the pattern over many weeks.
 
 Units, devices, patients and treatments change. This is
-**drift**, and every model has it coming. So keep watching what goes in, what comes out
+**drift**, and every model meets it sooner or later. So keep watching what goes in, what comes out
 and, once the diagnosis is known, how often it was right. Retraining makes a new model,
 which starts again at the top of the list.
 
@@ -569,34 +574,33 @@ ggplot(data.frame(week = 1:40, alarms), aes(week, alarms)) +
 
 ## What is new, and what is not
 
-The next brochure will offer more: models trained on text and pictures at once and put to
-many tasks, assistants that write the discharge letter, programs that act in several
-steps. Some will be very good. The questions do not change. What did it learn from? Does it
-work here, for all of our patients? Who will notice when it is wrong? A model that can do
-a thousand tasks must be asked a thousand times.
+Later brochures will offer more, such as models that take text and pictures
+together, assistants that write discharge letters and programs that act in
+several steps. Each must still be asked what it learnt from, whether it works
+here for all patients and who will notice when it is wrong, once for every task
+it does.
 
-## The folder, once more
+## The page, filled in
 
 "So," says the doctor. "Could a machine do all this?"
 
 It can take over a great deal. It can
 [find the patient most like this one](/lectures/artificial-intelligence/mathematics/),
-fit a model, try a thousand thresholds, and read a picture before you find your coffee.
-It does not tire, and it applies the same rule at four in the morning as at ten.
+fit a model, try a thousand thresholds and read a picture before you find your
+coffee. What it cannot do is decide what the rule is for.
+Someone has to choose the question, know where the numbers came from, say how much
+worse a missed case is than a false alarm and decide what to tell the patient. And
+someone has to answer for it.
 
-What it cannot do is decide what the rule is for. Someone has to choose the question, know
-where the numbers came from, and notice when they cannot be true. Someone has to say how
-much worse a missed case is than a false alarm, whether the patient in the chair resembles
-those in the folder, and what to tell them. And someone has to answer for it. That
-is the doctor's share, and now partly yours.
+So you fill in the page. The two of you chose the alarm at 50%, and either of you
+may switch the model off. The doctor acts on an alarm and is the person a patient
+can ask. "You do, for the patient," you tell the doctor. "We do, for the model."
+That works only if both of you know it.
 
-"Not this Monday, then," says the doctor. Not this Monday. First we need more women in the
-folder.
-
-On [your first morning](/lectures/biostatistics/intro/) the doctor asked what a typical
-patient looks like. Since then you have described these patients, compared them, caught a fault in their
-records and taught a machine to guess about them. All the chapters are on the
-[lectures page](/lectures/).
+"And it decides nothing this Monday," says the doctor. It finds
+74% of the ill men and
+50% of the ill women, and the clinic's own records,
+which start next year, will have to hold more women.
 
 The folder is still on your desk, and the next patient is not in it.[^6]
 

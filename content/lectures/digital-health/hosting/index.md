@@ -17,18 +17,17 @@ params:
 ---
 
 
-In the province's health office a box hums under a desk, between the wastepaper
-basket and the kettle. The engineer shines a torch on it. On this box runs the
-**platform**, the computers and services that all the health programs share. The
-[list of clinics](/lectures/digital-health/registries/) we have just put right
-lives in there too.
+The director has a quotation for a bigger computer and is ready to sign it. The
+machine it would replace hums under a desk in the province's health office,
+between the wastepaper basket and the kettle. The engineer shines a torch on it
+and asks what happens when somebody boils water.
 
-"Is it big enough?" says the director, who is ready to sign for a bigger one.
-The engineer wants to know what happens when somebody boils water. So where
-should the machines stand, and how big should they be?
-
-A computer whose job is to answer other computers is called a **server**. When a
-nurse opens a record, the screen asks, and a server answers.
+You have come across from the heart clinic, where you look after the numbers,
+because [the ministry's daily records](/lectures/digital-health/landscape/) would all
+arrive in this box. It runs the **platform**, the computers and services that all
+the programs in this invented province share. A computer whose job is to answer other computers
+is called a **server**. When a nurse opens a record, the screen asks and a server
+answers.
 
 ## A week has a shape
 
@@ -106,7 +105,7 @@ whole year climbs: the average hour went from 633 requests in
 January to 1,325 in December, 2.1 times as many.
 
 The fullest hour of the year, 10 o'clock on
-4 December, had 15,179 requests: a
+4 December, had 15,179 requests. It was a
 Monday with reports due, late in a year of growth.
 
 {{% lectures/code %}}
@@ -137,13 +136,10 @@ ggplot(days, aes(date, requests / 1000,
 
 {{% /lectures/code %}}
 
-## The average is no size for anything
+## Sizing for the busiest hour
 
-Nobody builds a village hall for an average evening, when it holds the choir and
-two chairs. It is built for the wedding.
-
-The director's first idea sounds thrifty: buy a machine that can do the average
-hour, 1,004 requests.
+The director's first idea sounds thrifty, which is to buy a machine that can do
+the average hour of 1,004 requests.
 
 Such a machine is too small in 30% of all hours. Those are the
 hours when people work, and they carry 87% of all requests. At least
@@ -156,13 +152,8 @@ we must serve, the **peak**. Then we add room on top. An hourly count hides busi
 minutes: the fullest hour works out at 4.2 requests a
 second, and some seconds will have far more.
 
-{{% lectures/takeaway %}}
-
-Size for the fullest hour you must serve, not for the average one.
-
-{{% /lectures/takeaway %}}
-
-Before paying for a bigger box, look at the peak itself. On days without reports
+A platform has to be sized for the fullest hour that it must serve. Before paying
+for a bigger box, though, look at that hour itself. On days without reports
 due, the fullest hour had 7,847 requests, against
 15,179. Letting districts send their reports on different days might lower
 the peak for the price of a meeting.
@@ -200,8 +191,8 @@ max(traffic$requests[!due])    # fullest hour of the other days
 
 ## The price of being ready
 
-A machine that can manage 4 December can manage any other hour of 2023. What
-does it do the rest of the time?
+A machine that can manage 4 December can manage any other hour of 2023, and for
+most of them it has far more room than it needs.
 
 {{% lectures/walkthrough id="1" %}}
 How much of a machine bought for the peak is used?
@@ -255,9 +246,10 @@ this simulated year.
 <figcaption>Figure 3: All the hours of 2023, simulated, from fullest to emptiest. The white space under the top line is capacity paid for and not used.</figcaption>
 </figure>
 
-<a href="#fig-sorted" class="quarto-xref">Figure 3</a> is mostly air. It is easy to misread this as waste. An ambulance
-also stands still for much of the day. The idle share is what readiness costs
-when we own the whole machine. Could we have the big one only when we need it?
+<a href="#fig-sorted" class="quarto-xref">Figure 3</a> is mostly air, and it is easy to take that for waste. An ambulance
+also stands still for much of the day. When we own the whole machine, the idle
+share is what we pay to be ready. Renting might let us have the big machine only
+in the hours that need it.
 
 {{% lectures/deeper %}}
 Renting machines by the hour
@@ -340,9 +332,9 @@ Renting machines by the hour
 
 ## Next December is a guess
 
-The director wants to buy once. How full will the fullest hour be next
-December? We cannot know. We can say what follows if growth goes on, and there
-are two plain ways for it to go on.
+The director wants to buy once, so the machine must still be big enough next
+December. We cannot know how full that hour will be. We can say what follows if
+growth goes on, and there are two plain ways for it to go on.
 
 {{% lectures/walkthrough id="2" %}}
 If growth goes on, what is next year's fullest hour?
@@ -367,7 +359,7 @@ If growth goes on, what is next year's fullest hour?
 
 {{% lectures/result %}}
 
-A guess: somewhere around 23,000 to
+Our guess is somewhere around 23,000 to
 32,000 requests in the fullest hour.
 
 {{% /lectures/result %}}
@@ -389,9 +381,6 @@ planner does not get to look. Methods for series over time do better than two
 averages, and they also need more than one year.
 
 {{% /lectures/deeper %}}
-
-There are other ways to have a computer than buying one.
-
 {{% lectures/code %}}
 
 ``` r
@@ -414,30 +403,22 @@ max(traffic$requests) * c(last / first,
 
 {{% /lectures/code %}}
 
-## Whose computer is it?
+## Somebody else's computer
 
 A **data centre** is a building, or a large room, made for keeping many servers
-running: power with something to take over when it fails, cooling, locked doors,
-good network lines and somebody on duty. Our office has a kettle.
+running. It has power with something to take over when the mains fail, cooling,
+locked doors, good network lines and somebody on duty. Our office has a kettle.
 
-The **cloud** sounds like weather. The United States standards institute NIST
-defines cloud computing as "a model for enabling ubiquitous, convenient,
-on-demand network access to a shared pool of configurable computing resources
-(e.g., networks, servers, storage, applications, and services) that can be
-rapidly provisioned and released with minimal management effort or service
-provider interaction".[^1]
-
-In plain words: computers are kept in bulk by somebody, you take what you need
-over the network, you can have more or less at short notice, and the use is
-metered, often for money. That ability to grow and shrink is what
+The other choice is the **cloud**. Somebody keeps computers in bulk. You take what you need over the network, more
+or less of it at short notice, and the use is metered, often for money. That ability to grow and shrink is what
 could give us a big machine on 4 December and a small one on Sunday, if our
 programs are built to use it.
 
-People say that the cloud is just somebody else's computer. True, and somebody
-else may keep it better than we do. A review of cloud computing in health care
+People say that the cloud is just somebody else's computer. That is true, and
+somebody else may keep it better than we do. A review of cloud computing in health care
 notes that large providers can spend more on security than many customers
-can.[^2] Guidance from NIST allows that their backups may be better than
-ours.[^3] A provider may also change its terms, perform unevenly or refuse
+can.[^1] Guidance from NIST allows that their backups may be better than
+ours.[^2] A provider may also change its terms, perform unevenly or refuse
 to let us inspect it.
 
 {{% lectures/table %}}
@@ -478,8 +459,15 @@ the security and privacy of what it has handed over. So before signing, write
 down who does each task, and who is telephoned at three in the morning.
 
 {{% lectures/deeper %}}
-NIST's words for the kinds of cloud
+NIST's words for the cloud
 <!--slot-->
+
+The United States standards institute NIST
+defines cloud computing as "a model for enabling ubiquitous, convenient,
+on-demand network access to a shared pool of configurable computing resources
+(e.g., networks, servers, storage, applications, and services) that can be
+rapidly provisioned and released with minimal management effort or service
+provider interaction".[^3]
 
 The same document names three services. With **software as a service** you
 use the provider's program. With **platform as a service** you put your own
@@ -520,7 +508,8 @@ ggplot(grid, aes(home, task, fill = who)) +
 
 ## Where may the records lie?
 
-The records officer has been waiting for this. Rented machines stand in some
+The records officer has a pencilled list of questions ready, because rented
+machines stand in some
 country, their copies perhaps in another, and each place has its law. The review
 warns that data in the cloud can be in more than one legal location at once, and
 that a provider may move them without telling its user.
@@ -539,33 +528,26 @@ The fourth is easy to postpone. A provider can close a service: the review
 mentions a large company that was ending its service for people's own health
 records, and gave users a year to download their data. Being unable to move
 without great pain is called
-**lock-in**, and it returns in
-[Who Pays for Year Five?](/lectures/digital-health/ownership/)
+**lock-in**, and it has
+[a price](/lectures/digital-health/ownership/).
 
 ## A copy that has come back
 
-Suppose the box under the desk meets the kettle. What do we still have?
-
-A second machine that keeps in step with the first is a **spare**. It takes over
+Suppose the box under the desk meets the kettle. A second machine that keeps in step with the first is a **spare**. It takes over
 when the first one breaks. It also copies a wrong deletion, faithfully, in the
 same second. Last week's copy, on a disk beside the box, survives the deletion
 and then shares the fire, the flood or the thief.
 
 A **backup** is a copy of the data from an earlier moment, kept apart from the
 original, that has been brought back at least once. Bringing it back is called
-**restoring**. Until somebody has done it, we have a file with a hopeful name.
+**restoring**. Until somebody has done it, we have only a file with a hopeful
+name.
 
-{{% lectures/takeaway %}}
-
-A copy earns the name of backup when the data have been restored from it.
-
-{{% /lectures/takeaway %}}
-
-A cloud provider may copy our data to several places. Ask whether any copy
-is from last week, and who can restore it. How long we can be without the
-data, and how much we can lose, are questions for
-[the next chapter](/lectures/digital-health/reliability/). People who destroy
-copies on purpose come [after that](/lectures/digital-health/security/).
+The engineer asks when anybody last brought back the copy of this platform.
+Nobody in the office can say. A cloud provider may copy our data to several
+places, but we would still have to ask whether any copy is from last week and who
+can restore it. A contract should also say
+[how long we can be without the data and how much we can lose](/lectures/digital-health/reliability/).
 
 {{% lectures/deeper %}}
 Power and carbon
@@ -583,37 +565,43 @@ longer buy.
 
 {{% /lectures/deeper %}}
 
-## So, where?
+## No order yet
 
-Not beside the kettle. Past that, sensible people differ. The engineer leans
-towards renting, because somebody there is awake at night. The records officer
-wants the records where our own law reaches them. To say which is cheaper takes
-real prices over several years.
+Nobody wants the machine to stay beside the kettle. Past that, sensible people
+differ. The engineer leans towards renting, because somebody there is awake at
+night. The records officer wants the records where our own law reaches them. To
+say which is cheaper takes real prices over several years.
 
 Our answer for the province is a place with backed-up power and a person on duty,
 rented or owned according to what the law allows, what we can pay every year and
 who can do the work. That could well be a cloud, but we would not choose one
 before the five questions have answers.
 
-On Monday, ask three things. What was the busiest hour last year, and how full
-was the machine then? Who is telephoned when it stops at night? When did somebody
-last restore a backup?
+{{% lectures/takeaway %}}
 
-So the platform has a home, or soon will. How often it is at home is the
-question of
-[Ninety-Nine Per Cent](/lectures/digital-health/reliability/).
+A machine that only just managed the fullest hour of our simulated year,
+15,179 requests, would use 7% of what it could
+do. We place no order until the five questions about law and exit have answers,
+and whatever home we choose needs backed-up power and a person on duty.
 
-[^1]: Mell P, Grance T (2011). *The NIST Definition of Cloud Computing*.
-    National Institute of Standards and Technology, Special Publication 800-145.
-    <https://doi.org/10.6028/NIST.SP.800-145>
+{{% /lectures/takeaway %}}
 
-[^2]: Kuo AMH (2011). Opportunities and challenges of cloud computing to
+The director puts the cap back on the pen. Three things can be found out this
+week without spending anything: how full the machine was in its busiest hour last
+year, who is telephoned when it stops at night, and when somebody last restored a
+backup.
+
+[^1]: Kuo AMH (2011). Opportunities and challenges of cloud computing to
     improve health care services. *Journal of Medical Internet Research*.
     <https://doi.org/10.2196/jmir.1867>
 
-[^3]: Jansen W, Grance T (2011). *Guidelines on Security and Privacy in
+[^2]: Jansen W, Grance T (2011). *Guidelines on Security and Privacy in
     Public Cloud Computing*. National Institute of Standards and Technology,
     Special Publication 800-144. <https://doi.org/10.6028/NIST.SP.800-144>
+
+[^3]: Mell P, Grance T (2011). *The NIST Definition of Cloud Computing*.
+    National Institute of Standards and Technology, Special Publication 800-145.
+    <https://doi.org/10.6028/NIST.SP.800-145>
 
 [^4]: Masanet E, Shehabi A, Lei N, Smith S, Koomey J (2020).
     Recalibrating global data center energy-use estimates. *Science*.

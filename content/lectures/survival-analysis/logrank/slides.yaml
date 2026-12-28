@@ -1,0 +1,197 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Do two survival curves differ?
+
+slides:
+  - layout: statement
+    body: |
+      Treatment labels dealt again by lot. Keep the best day, and luck finds a
+      difference **35 times in 100**.
+    notes: |
+      The statistician's shuffle of a lung cancer trial. Let the room say what
+      "differ" should mean before showing anything.
+
+  - layout: figure
+    heading: Apart, then crossed
+    chunk: fig-veteran
+    notes: |
+      137 men in a lung cancer trial of the US Veterans' Administration,
+      treatment given by chance. At day 90, 55 against 38 in 100 are alive; at day
+      180, 21 against 23; at day 360, 7 against 11.
+
+  - layout: content
+    heading: Pick the widest gap?
+    body: |
+      Treatment labels dealt again by lot, 2,000 times. Any gap is luck.
+
+      - One day, named beforehand: luck passes in **4 of 100**
+      - Best of every tenth day: **35 of 100**
+    notes: |
+      "Passes" means past the usual 5% mark. We need one question about the whole of
+      both curves, settled before looking.
+
+  - layout: figure
+    heading: A pair that does not cross
+    chunk: fig-colon
+    notes: |
+      A trial of colon cancer, reported in 1990 and 1995. After surgery, chance
+      decided: only watched, or levamisole and fluorouracil. At five years 63
+      against 53 in 100 alive.
+
+  - layout: statement
+    heading: A name from a hat
+    body: |
+      If the drugs do nothing, the chance that a death is a treated patient's is
+      their **share of the room**.
+    notes: |
+      The room is the risk set: everybody still watched on the day of a death. Half
+      treated, one death: expect half a death among the treated.
+
+  - layout: split
+    heading: Three days by hand
+    chunk: few
+    show: [output]
+    body: |
+      **e1**: expected deaths among the treated.
+
+      Observed 1 + 0 + 2 = **3**
+
+      Expected 0.49 + 0.99 + 1.54 = **3.02**
+    notes: |
+      Columns: day, people in the room, treated in the room, deaths, deaths among
+      the treated, expected. Day 23: 304 of 619 treated. Three days show no trend.
+
+  - layout: content
+    heading: All 276 days with a death
+    body: |
+      | Deaths | Observed | Expected |
+      |---|---:|---:|
+      | Two drugs | 123 | 149.9 |
+      | Watched only | 168 | 141.1 |
+    notes: |
+      Both columns add to the same total: every death lands in one group. People who
+      drop out of view sit in the room until last seen, which assumes they then fare
+      like those of their group who stay.
+
+  - layout: content
+    heading: More than luck?
+    steps: true
+    body: |
+      - Difference: 123 − 149.9 = **−26.9**
+      - Usual size of a luck difference: **8.5**
+      - 26.9 / 8.5 = **3.16**
+      - Squared: **10.0**
+    notes: |
+      The log-rank test. If both groups faced the same danger at every moment, a
+      difference this large would turn up in about 2 trials in 1,000 (p = 0.002).
+
+  - layout: statement
+    heading: A test is not a size
+    body: |
+      **11 in 100** more alive at five years with the drugs.
+
+      Hazard ratio **0.69**.
+    notes: |
+      95% confidence intervals: 3 to 19 in 100; 0.55 to 0.87. The p-value mixes the
+      size of the difference with the number of deaths. These are patients of that
+      trial, not a promise to a patient today.
+
+  - layout: content
+    heading: The test that sees nothing
+    body: |
+      Lung cancer, test treatment: **64** deaths, **63.5** expected.
+
+      p = **0.93**, hazard ratio **1.02**
+
+      (0.71 to 1.45)
+    notes: |
+      The same test on the crossing curves. Ask: are the two treatments therefore
+      the same?
+
+  - layout: figure
+    heading: The running score
+    chunk: fig-running
+    notes: |
+      Observed minus expected deaths on the newer treatment, added up over time.
+      Colon goes one way. Lung climbs to 8 too many by day 112, then comes back.
+
+  - layout: content
+    heading: Early and late cancel
+    body: |
+      | Test treatment | Died | Expected |
+      |---|---:|---:|
+      | First 120 days | 48 | 40.8 |
+      | After | 16 | 22.7 |
+    notes: |
+      The cut was chosen after seeing the picture, so it describes and tests
+      nothing. After day 120 the two groups are survivors who have lost different
+      people.
+
+  - layout: statement
+    heading: Not significant is not "the same"
+    body: |
+      A test that adds with signs is **weak when dangers cross**.
+    notes: |
+      And the test counts each death once: a wide gap far to the right, resting on
+      a handful of patients, weighs little. Only 10 of 128 deaths come after day
+      360.
+
+  - layout: content
+    heading: Give some days more say
+    body: |
+      | Days that count more | Colon p | Lung p |
+      |---|---:|---:|
+      | All alike | 0.002 | 0.93 |
+      | Early | 0.004 | 0.35 |
+      | Late | 0.001 | 0.37 |
+    notes: |
+      In the lungs the early version leans to the standard treatment and the late
+      one to the test treatment. Luck alone would often do as much as either. The
+      early gap may be real; 137 men cannot settle it.
+
+  - layout: content
+    heading: Choose before looking
+    body: |
+      **Simulated** patients, 100 per arm; the treatment helps, then harms.
+
+      | Test | Finds it, of 100 |
+      |---|---:|
+      | All days alike | 7 |
+      | Late days more | 66 |
+    notes: |
+      All invented, 2,000 trials. With no difference at all, the ordinary test rang
+      in 4 of 100. Running three tests and taking the best rang in 11 of 100 with
+      no difference.
+
+  - layout: content
+    heading: Compare like with like
+    body: |
+      **Stratified**: count inside each kind of patient, then add.
+
+      - Lung, by cell type: 64 deaths, 59.8 expected (p = 0.40)
+      - Colon, by cancerous nodes: chi-squared 10.0 becomes 10.1
+    notes: |
+      The standard group had more small-cell cancers, the type that did badly.
+      Chance balances on average, not in every trial.
+
+  - layout: content
+    heading: Three treatments
+    body: |
+      All three alike? **p = 0.003**
+
+      - Levamisole alone against watching: 0.81
+      - Both drugs against watching: 0.002
+      - Both against levamisole alone: 0.004
+    notes: |
+      The overall test says they are not all alike, not which. Three pairs are
+      three chances for luck.
+
+  - layout: statement
+    heading: Two verdicts
+    body: |
+      Colon: the curves differ, and **chance made the groups**.
+
+      Lung: the treatments **cannot be called the same**.
+    notes: |
+      Colon: a difference built in the first four years, so the drugs are the likely
+      reason. A comparison from records, where somebody chooses who is treated,
+      would not allow that. Lung: an early gap we cannot prove.

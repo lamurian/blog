@@ -1,0 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What exactly are we asking when we ask why?
+
+slides:
+  - layout: statement
+    body: |
+      "Heart attacks come after visits with the medicine about as often.
+
+      So why do we pay for it?"
+    notes: |
+      The director, who holds the budget. The records are simulated: 2,500
+      patients with high blood pressure, seen every three months for up to
+      three years. Say at once that they are made up, and say nothing about any
+      real medicine.
+
+  - layout: content
+    heading: The sum the director did
+    chunk: crude
+    show: [code]
+    body: |
+      **Simulated** patients. Events per 1,000 visits: **9.6** with the
+      medicine, **10.3** without.
+    notes: |
+      152 events in 14,812 visits without the medicine, and 108 in 11,278 with
+      it. Events are heart attacks and strokes. Ask: would you stop paying?
+
+  - layout: content
+    heading: Three questions that sound alike
+    steps: true
+    body: |
+      - **Describe:** what followed the visits with the medicine?
+      - **Predict:** after which visits is an event likely?
+      - **What if:** what would happen if we gave it, or did not?
+    notes: |
+      A barometer predicts rain. Pushing its needle keeps nobody dry. The same
+      file and often the same arithmetic serve all three, which is why one is
+      passed off as another. The director asks the third.
+
+  - layout: content
+    heading: Predicting needs no cause
+    chunk: predict
+    show: [code, output]
+    body: |
+      **Simulated** patients. Events per 1,000 visits, by age.
+    notes: |
+      About 6 under 55 and 16 from 65 on. Useful for deciding whom to watch.
+      Nobody can be made younger.
+
+  - layout: figure
+    heading: A world against a world
+    chunk: fig-worlds
+    body: |
+      The same people, twice.
+    notes: |
+      A drawing of ideas. Top: what a causal question compares. Bottom: what
+      records hold, two groups that together make one crowd, each with holes.
+      The run that did not happen is the counterfactual. The two things that
+      could happen to a person are the potential outcomes.
+
+  - layout: content
+    heading: Our invented clinic can run twice
+    chunk: worlds
+    show: [code]
+    body: |
+      Per 1,000 **simulated** people in three years: **89** if all take the
+      medicine, **173** if none does.
+    notes: |
+      The program that made the file makes the same people twice, half a million
+      of them. No real study can do this.
+
+  - layout: statement
+    heading: The causal effect
+    body: |
+      **84 fewer** heart attacks or strokes per 1,000 people in three years.
+
+      In the simulated clinic only.
+    notes: |
+      The medicine about halves the risk. An average: it does not say which 84
+      people were spared. With the totals alone, anywhere from 84 to 173 might
+      be spared and 0 to 89 harmed.
+
+  - layout: figure
+    heading: Records and worlds disagree
+    chunk: fig-riddle
+    body: |
+      **Simulated** patients.
+    notes: |
+      Records: 9.6 against 10.3, ratio 0.93 (95% confidence interval 0.73 to
+      1.19). Worlds: ratio 0.49. Chance is a poor excuse. Do not solve the
+      riddle: it waits for the chapter The Doctor Reacts.
+
+  - layout: statement
+    heading: A different question
+    body: |
+      The records say what **followed** the visits with and without.
+
+      The director needs what **would happen** if we gave it, or did not.
+    notes: |
+      The sum is correct. It answers something else. Nobody tossed a coin for
+      who got the medicine at which visit. With real records there is no second
+      row to warn you.
+
+  - layout: statement
+    heading: When may a group stand in for a world?
+    body: |
+      When a **lot** decides who joins it.
+
+      The groups are then **exchangeable**.
+    notes: |
+      Had the groups swapped treatments, we would expect the same results the
+      other way round. This is what a randomised trial buys.
+
+  - layout: content
+    heading: A complete question, and a real trial
+    body: |
+      | ISIS-2, 1980s | |
+      |:--|:--|
+      | Who | 17,187 with a suspected heart attack |
+      | Action | aspirin daily for a month |
+      | Against | dummy tablets |
+      | Outcome | vascular death |
+      | By when | five weeks |
+    notes: |
+      17,187 patients with a suspected heart attack. A second lot, for a drug
+      that dissolves clots, is added up here. Who, which action against which,
+      what outcome, by when.
+
+  - layout: content
+    heading: Fewer by how much?
+    body: |
+      | Measure | Aspirin |
+      |:--|--:|
+      | Risk difference | 2.45 fewer in 100 |
+      | Risk ratio | 0.79 |
+      | Number needed to treat | 41 |
+    notes: |
+      11.81 against 9.36 in 100. 95% confidence intervals: difference 1.5 to 3.4
+      in 100, ratio 0.73 to 0.87. The trial says nothing about who should take
+      aspirin on an ordinary day.
+
+  - layout: content
+    heading: Whose average?
+    body: |
+      | **Simulated**, per 1,000 | Neither | Smoker or diabetic |
+      |:--|--:|--:|
+      | Nobody takes it | 124 | 245 |
+      | All take it | 61 | 130 |
+      | Fewer | **63** | **115** |
+    notes: |
+      Ratios 0.49 and 0.53, so about the same. 40 in 100 smoke or have
+      diabetes. Everybody: 0.60 times 63 plus 0.40 times 115 gives 84.
+
+  - layout: content
+    heading: Three crowds
+    body: |
+      | US smokers who stopped or not | Extra kg |
+      |:--|--:|
+      | Everybody | 3.4 |
+      | Those who stopped | 3.3 |
+      | Those who could go either way | 3.5 |
+    notes: |
+      Real records, weight gain, estimated by weighting. Holds only if the nine
+      measured things account for who stopped. The three are close here and need
+      not be. Stopping smoking is worth far more than some kilos.
+
+  - layout: figure
+    heading: By when?
+    chunk: fig-time
+    body: |
+      **Simulated.** Spared per 1,000: 3 after three months, 28 after a year,
+      84 after three.
+    notes: |
+      The ratio moves too: 0.79, 0.55, 0.52. In this invented world the medicine
+      needs until the next visit to do most of its work.
+
+  - layout: content
+    heading: An action somebody could carry out
+    body: |
+      | Not yet an action | An action |
+      |:--|:--|
+      | lose weight | see a dietitian monthly for a year |
+      | lower blood pressure | start this tablet and keep taking it |
+      | smoke less | halve the daily cigarettes from Monday |
+    notes: |
+      Diet, surgery, illness and smoking all lower the scales and lead to
+      different worlds. What we saw must match the action we ask about:
+      consistency.
+
+  - layout: statement
+    heading: One person's treatment, another's health
+    body: |
+      A child's risk of measles depends on who **else** is vaccinated.
+
+      This is **interference**.
+    notes: |
+      Then the question must say what the others get. We assume none for the
+      blood pressure medicine.
+
+  - layout: content
+    heading: The question, written down
+    body: |
+      | The part | The director's question |
+      |:--|:--|
+      | Who | high blood pressure, untreated |
+      | Action | start at the first visit, keep it |
+      | Against | never start it |
+      | Outcome | heart attack or stroke |
+      | By when | three years |
+      | Measure | fewer per 1,000 |
+    notes: |
+      In the simulated clinic the answer is 84. Subtracting in the records does
+      not give it.
+
+  - layout: statement
+    heading: The budget line stays blank
+    body: |
+      The program's answer is **84 fewer** in 1,000.
+
+      The director asks for that figure **from the file**.
+    notes: |
+      The director keeps the sheet with the six lines. Subtracting in the file
+      gives 9.6 against 10.3 per 1,000 visits, which answers something else.

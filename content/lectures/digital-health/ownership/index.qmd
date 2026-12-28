@@ -23,26 +23,25 @@ million <- function(x) sprintf("%.1f", x / 1e6)
 percent <- function(x) paste0(round(100 * x), "%")
 ```
 
-We have settled [who decides](/lectures/digital-health/governance/). Now the
-director arrives with good news. "The software is free."
+The province now wants one record program in every place of care, and the
+director arrives with good news about it. "The software is free."
 
-The engineer asks to see the rest of the sheet. The doctor asks what the patient
-gets for it.
-
-So what does free software cost? Our province is invented, and so is its budget:
-we made up every price, in US dollars of 2023. The list of its 120 places of care
-is simulated. None of it describes a real country.
+The budget lands on your desk at the heart clinic, to be checked before anybody
+says yes. It covers all 120 places of care in
+[our invented province](/lectures/digital-health/landscape/). The engineer asks to see the rest of the sheet, and the doctor asks what the
+patient gets for it. The list of places is simulated and we made up every price,
+in US dollars of 2023, so none of it describes a real country.
 
 ## Free, like a puppy
 
 A friend offers you a free puppy. Then come food, a lead, the animal doctor and
 a new left shoe, and they keep coming for about as long as the dog does.
 
-Our free software is a puppy. Its **licence**, the permission to use it, costs
-nothing. Somebody must still set it up and move the old records into it. Every
-place needs tablets, a network, backup power and lessons. All 120 will share one
-**platform**, the computers and services that every program uses, and a team has
-to keep that running.
+Our free software behaves like the puppy. Its **licence**, the permission to use
+it, costs nothing, but somebody must still set it up and move the old records
+into it. Every place needs tablets, a network, backup power and lessons. All 120
+will use it on the **platform**, the computers and services that all the
+province's programs share, and a team has to keep that running.
 
 ```{r}
 #| chunk: sheet
@@ -74,8 +73,6 @@ knitr::kable(
   caption = "The invented price list of the free software."
 )
 ```
-
-Before adding it all up, we try a small piece by hand.
 
 ::: {.walkthrough title="What do five places cost over three years?"}
 ```{r}
@@ -124,7 +121,7 @@ $$T = S + n \times Y$$
 :::
 
 The start felt like the big cheque, yet it is smaller than a single year of
-running. Now for the whole province, and for longer.
+running.
 
 ## Ten years on one sheet
 
@@ -172,8 +169,9 @@ ggplot(spent, aes(year, money / 1e6, fill = kind)) +
 ```
 
 In @fig-years the short first bar is the start, US$ `r usd(once)`. Each year
-adds US$ `r usd(yearly)`: US$ `r million(once + 5 * yearly)` million spent by the
-end of year five, and US$ `r million(total)` million by the end of year ten.
+adds US$ `r usd(yearly)`, so that US$ `r million(once + 5 * yearly)` million is
+spent by the end of year five and US$ `r million(total)` million by the end of
+year ten.
 
 ::: {.keynumber value="`r percent(after)`"}
 of the ten-year bill falls due after the start, in this invented budget for the
@@ -182,7 +180,7 @@ free software.
 
 The sum takes every dollar at face value. It adds nothing for prices that rise,
 and it does not **discount**, which means counting later money for less.
-[What Does It Cost?](/lectures/health-econ/costs/) explains both.
+[What Does It Cost?](/lectures/health-economics/costs/) explains both.
 
 ::: {.deeper title="If prices rise, or later money counts for less"}
 Two common changes pull in opposite directions. We try each on the yearly
@@ -206,7 +204,8 @@ round(c(plain = total, discounted = discounted, rising = rising))
 : Both rates are our choice, to show the direction and rough size.
 
 Discounting takes `r million(total - discounted)` million off, and rising prices
-put `r million(rising - total)` million on. The lesson stays where it was.
+put `r million(rising - total)` million on. Either way most of the bill falls due
+after the start.
 :::
 
 Our sheet also leaves things out. It has no line for travel, for
@@ -214,8 +213,8 @@ finding out whether the thing helps, or for hours away from patients. A study of
 26 primary care practices in north Texas, published in 2011, did count hours. It
 estimated that putting in an electronic record cost an average five-doctor
 practice US$ 162,000, with US$ 85,500 of upkeep in the first year. Staff needed
-134 hours per doctor to get ready to use it.[^fleming] Those are American prices,
-and no guide to ours.
+134 hours per doctor to get ready to use it.[^fleming] Those American prices
+are no guide to ours.
 
 The World Health Organization's guide to planning digital health says that full
 costs are often underestimated, because budgets attend to the first trial or
@@ -239,21 +238,24 @@ apps <- read.csv("../files/apps.csv")
 sum(apps$until <= 2024, na.rm = TRUE)
 ```
 
-Of the 40 programs in the province's envelope, invented
-like the rest, `r sum(apps$until <= 2024, na.rm = TRUE)` have money that ends in
-2024 or earlier, as [Who Decides?](/lectures/digital-health/governance/) found.
+Of the 40 programs on the list in the envelope,
+`r sum(apps$until <= 2024, na.rm = TRUE)` have money that ends in 2024 or
+earlier.
 
 ::: {.takeaway}
-Before accepting a start, write down who pays each year after it, and from which
-budget. A donor can help to answer that, if asked early.
+In this invented budget the start costs US$ `r million(once)` million and the ten
+years of running after it US$ `r million(total - once)` million, so somebody has
+to be named for those years before the start is accepted.
 :::
+
+The donor can help to find that name, if asked early.
 
 
 
 ## Small change, for each visit
 
-Millions mean little at a desk, so we share the bill out. Per place it is US$ `r usd(total / 120)` over ten years. Per visit
-it needs one more number.
+Millions mean little at a desk. Per place the bill is US$ `r usd(total / 120)`
+over ten years, and per visit it needs one more number.
 
 ::: {.walkthrough title="What does the system add to one visit?"}
 ```{r}
@@ -286,9 +288,9 @@ visits stay as they are and every one of them goes through it.
 
 Whether so little is money well spent depends on what
 patients get in return, as in
-[Is It Worth It?](/lectures/health-econ/comparison/). Whether the money can be
+[Is It Worth It?](/lectures/health-economics/comparison/). Whether the money can be
 found in each year is another question, called **budget impact**, in
-[Worth It, but Can We Pay?](/lectures/health-econ/budget/).
+[Worth It, but Can We Pay?](/lectures/health-economics/budget/).
 
 ```{r}
 #| chunk: sizes
@@ -331,8 +333,8 @@ budget would. Price a place by its size before using a table like this.
 
 ## Which guess matters
 
-Every price here is our guess. A real planner guesses too, with more care. So we
-change one thing at a time and see how far the total moves.
+Every price here is our guess, and a real planner's would be guesses too, made
+with more care. So we change one thing at a time and see how far the total moves.
 
 ```{r}
 #| chunk: guesses
@@ -388,8 +390,8 @@ machines cost the same for 60 places as for 120.
 
 "Why not write our own?" says the director, who has a nephew.
 
-Compare the three broad ways by two questions that a price does not answer: who
-does the work, and who can leave?
+We compare three broad ways by who does the work and how hard it is to leave,
+which a price does not show.
 
 | Way | Who does the work | What makes leaving hard |
 |:--|:--|:--|
@@ -399,21 +401,20 @@ does the work, and who can leave?
 
 : Three ways, and the trap in each.
 
-The third way is **open source**: the **source code**, the text that programmers
-write, is public, and a licence lets anybody use and change it. The free software
+The third way is **open source**, in which the **source code**, the text that
+programmers write, is public and a licence lets anybody use and change it. The free software
 movement puts it as free in the sense of free speech, not of free
-beer.[^fsf] A program can cost nothing to license, as ours does, and still have
-to be fed.
+beer.[^fsf] Ours costs nothing to license and still has to be fed.
 
-Sharing can help: twenty provinces need not invent one program twenty times. Ask
+Sharing can save twenty provinces from inventing one program twenty times. Ask
 whether there is a live community that mends faults, and who
-here can make the changes we need. Volunteers do not take night calls because we
-would like them to.
+here can make the changes we need. A community of volunteers has not promised to
+answer our calls at night.
 
-Some shared tools are recognised as **digital public goods**: roughly, open
+Some shared tools are recognised as **digital public goods**. These are, roughly, open
 software, standards, data, content or artificial intelligence systems that
 respect privacy and law, do no harm and serve the United Nations' goals for development.[^dpg] The label describes a
-product. It says nothing about your bill.
+product and says nothing about your bill.
 
 ::: {.deeper title="What a digital public good has to show"}
 The Digital Public Goods Alliance keeps a standard with nine tests, among them an
@@ -481,8 +482,7 @@ supplier who can do this sum knows how far its charges may rise before we go.
 
 ## Write it down before you sign
 
-We are not lawyers, and this is a list to take to one. Each line is cheaper to
-settle before signing than after.
+We are not lawyers, so take this list to one before signing.
 
 | In the contract | The question it answers |
 |:--|:--|
@@ -500,10 +500,10 @@ A standard form means one that another system can read, such as
 Interoperability Resources). Ask to see it done with
 a sample before signing. Code held by a third party, to be handed over if the
 supplier fails, is called **escrow**. It helps only if somebody can then build
-and run it. What to say about service is in
+and run it. Service is the subject of
 [Ninety-Nine Per Cent](/lectures/digital-health/reliability/).
 
-Read slowly, too, any clause about who is to blame. In 2009 Koppel and Kreda
+Read any clause about blame slowly. In 2009 Koppel and Kreda
 wrote in an American medical journal about **hold harmless** clauses, which spare
 a supplier the liability when a failure of its system harms a
 patient.[^koppel] A task force of the American Medical Informatics Association
@@ -513,24 +513,24 @@ that neither side should be excused from its own faults, and that users must sta
 free to report hazards.[^amia] Both speak of the United States some years ago.
 The law where you work may differ.
 
-## What we can tell the director
+## This year's money
 
 "So it is not free," says the director.
 
-Only the licence is. In our invented province the start costs
+Only the licence is free. In our invented province the start costs
 US$ `r million(once)` million and ten years cost about
 US$ `r million(total)` million, some `r round(100 * total / all_visits)` cents a
-visit. We cannot say from this whether it is worth it. We can say what to ask on
-Monday. Who pays year five? Could we get our
-records out this afternoon? Who mends it, and what do they charge?
+visit. These figures cannot tell us whether the program is worth it. They do tell
+us to ask who pays in year five, whether we could get our records out this
+afternoon, and who mends the program and what they charge.
 
 The director turns to this year's budget and counts for a while. "We can pay for
 five places."
 
-We have 120. Five places alone would cost US$ `r million(bill(5, 10)[["total"]])`
-million over ten years, more than half of the whole, because five must carry the
-same team as 120. Still, five is where many begin. Next,
-[The Pilot That Never Grew Up](/lectures/digital-health/scale/).
+Five places would need the same shared team as 120, and that team is most of what
+they would cost. Over ten years the five come to
+US$ `r million(bill(5, 10)[["total"]])` million, more than half of the bill for
+the whole province.
 
 [^fleming]: Fleming NS, Culler SD, McCorkle R, Becker ER, Ballard DJ (2011). The
     financial and nonfinancial costs of implementing electronic health records

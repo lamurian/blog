@@ -16,22 +16,23 @@ params:
 ---
 
 
-The doctor has had an idea on the stairs. "Our patients have left pieces of
-their story all over the district. Just connect everybody to everybody."
+The doctor has had an idea on the stairs. "Our patients have left pieces of their
+story all over the place. Just connect everybody to everybody."
 
-The records officer says nothing, turns over an envelope and draws three dots.
+Our heart clinic, where you are new, has had
+[a request for a patient's record from a hospital in another town](/lectures/interoperability/information/).
+The records officer, who guards the clinic's files, says nothing, turns over
+an envelope and draws three dots.
 
-The doctor has a point. In our invented district, the clinic, the health centre
-and the laboratory each keep a register of patients. The registers are
-**simulated**, so nobody in them exists. Of the 573 people in
-them, 400 are written down in more than one place
-([One Patient, Five Folders](/lectures/interoperability/records/)).
+The doctor has a point. In the registers of the district's clinic, health centre
+and laboratory, 400 of 573 people are
+[written down in more than one place](/lectures/interoperability/records/).
 
 To bring the pieces together, computers must be able to reach each other, with
 passwords, rules and somebody who answers when it stops. Call that arrangement a
-wire. Sharing patients' records between organisations is called
-**health information exchange**. How can many hospitals do it without a wire
-between every two?
+wire. Sharing patients' records between organisations is
+**health information exchange**, and the difficulty is doing it without a wire
+between every two.
 
 {{% lectures/code %}}
 
@@ -60,7 +61,7 @@ table(held)    # in how many registers each one is
 Three dots, joined two by two, make three lines. "Done," says the doctor, and for
 three places the doctor is right.
 
-Then the pharmacy hears of it. Count wires as you count handshakes: each one
+Then the pharmacy hears of it. Count wires as you count handshakes, where each one
 uses up two people.
 
 {{% lectures/walkthrough id="1" %}}
@@ -170,11 +171,11 @@ ggplot(dot, aes(x, y)) +
 
 ## Every wire is also an interpreter
 
-Suppose each place writes in its own way: one notes a kind of chest pain as "2",
-another writes "atypical". We met this in
-[the last chapter](/lectures/interoperability/levels/). Joined two by two,
-each place needs a translator into every other place's way of writing. A hub that
-translates only collects the same pile of translators in one room.
+Suppose each place writes in its own way, one noting a kind of chest pain as "2"
+and another as "atypical". Our folder and the original study already
+[number chest pain differently](/lectures/interoperability/levels/). Joined two
+by two, each place needs a translator into every other place's way of writing. A
+hub that translates only collects the same pile of translators in one room.
 
 The cure is an **agreed language** that everybody translates into and out of.
 Then each place needs two translators, one out and one in, however many others
@@ -197,15 +198,10 @@ there are.
 Table 1: A hub cuts the wires. An agreed language cuts the translators.
 {{% /lectures/table %}}
 
-<a href="#tbl-work" class="quarto-xref">Table 1</a> has a catch for small groups. Our three places need
+<a href="#tbl-work" class="quarto-xref">Table 1</a> has a catch for small groups, since our three places need
 6 translators either way. An agreed language pays when the group grows,
-which groups tend to do.
-
-{{% lectures/takeaway %}}
-
-A hub saves wires. An agreed language saves translators.
-
-{{% /lectures/takeaway %}}
+which groups tend to do. So a hub saves wires, and an agreed language saves
+translators.
 
 The records officer is now tapping the dot in the middle. "What is *in* there?"
 
@@ -231,15 +227,15 @@ counts
 
 ## Three homes for a record
 
-Does the middle keep the records, or only know where they are? Think of the books
-in a town. They can all be carried into one library. Or each house keeps its own,
-and a card index says who has what. Or everybody walks about with their own.
+The middle can keep the records, or it can only know where they are. The books of
+a town could all be carried into one library, or each house could keep its own
+while a card index says who has what, or everybody could walk about with their
+own.
 
 Records have the same three homes. In **one central store**, every place sends a
-copy of what it writes. In the second design, records stay where they were made,
-and an **index** knows which places hold something about whom. This is called a
-**federated** design. In the third, **the patient carries the record**, on paper, on a card or
-on a telephone.
+copy. In a **federated** design, records stay where they were made and an
+**index** knows which places hold something about whom. Or **the patient carries
+the record**, on paper, on a card or on a telephone.
 
 {{% lectures/table id="tbl-homes" %}}
 <div class="table-scroll">
@@ -257,14 +253,11 @@ on a telephone.
 Table 2: What tends to happen. Careful design can soften any weak cell.
 {{% /lectures/table %}}
 
-The index is not harmless. An entry saying that somebody attends a clinic for one
-particular disease gives a secret away. Who
-may look, and how a patient says no, belong to
-[Who Looked?](/lectures/interoperability/access/)
-
-A record carried by the patient does not end every quarrel, since places must
-still agree to write into it and to rely on it. With no common
-collection anywhere, outbreaks are also harder to notice.
+An index entry saying that somebody attends a clinic for one particular disease
+gives a secret away, so [who may look](/lectures/interoperability/access/)
+matters. A record carried by the patient still needs places that agree to write
+into it and rely on it, and with no common collection anywhere outbreaks are
+harder to notice.
 
 "The store, then," says the doctor. "One thing to keep running instead of many.
 Much more reliable."
@@ -277,8 +270,9 @@ system, whether a place, the store or the index, answers
 95 times in 100, and
 fails on its own, whatever the others do.
 
-Suppose a patient of our district turns up in a hospital in another town. He has
-pieces in three places, as 133 of our invented people do.
+Suppose a patient from the district turns up in a hospital in another town, with
+pieces of their record in three places, as 133 people in the
+registers have.
 
 {{% lectures/walkthrough id="2" %}}
 How often does the whole story arrive?
@@ -313,16 +307,17 @@ c(one_store = one_store, with_index = with_index)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-One point to the doctor. Playing 100,000 invented visits one at a time
-agrees: 95.0 and 81.3
-in 100.
+So far the doctor is right. Playing 100,000 invented visits one at a time
+agrees, with the store delivering the whole story
+95.0 times in 100 and the index
+81.3.
 
 The failures differ, though. When the store is down, nobody gets anything. The
 index is a single thing too, and without it the doctor gets nothing, about
 5 times in 100. But about
 14 times only a part of the story comes. A part that
 looks like the whole is dangerous, because a missing allergy looks like no
-allergy. The screen should say who did not answer.
+allergy, so the screen should say who did not answer.
 
 The store's figure also assumed that every copy had arrived. Suppose each of the
 three has reached the store, when somebody asks, only 95 times in
@@ -443,25 +438,26 @@ What the simulation takes for granted
 
 ## A letter sent, a question asked
 
-Records can travel in two ways. In a **push**, the sender decides: a hospital
-sends the discharge letter to the family doctor. In a **pull**, the receiver
-asks: an emergency doctor has a stranger on the trolley and wants whatever
-exists.
+Records can travel in two ways. In a **push**, the sender decides, as when a
+hospital sends the discharge letter to the family doctor. In a **pull**, the
+receiver asks, as when an emergency doctor has a stranger on the trolley and wants
+whatever exists.
 
-Push needs the sender to know who will need the record. Nobody could have sent
-that patient's history to the other town, since nobody knew he would fall ill
-there. Most districts want both, push for the next step that is known and pull
-for the surprise.
+Push needs the sender to know who will need the record. Nobody could have sent our
+patient's history to the other town, since nobody knew he would fall ill there.
+Most districts want both, push for the next step that is known and pull for the
+surprise.
 
 ## Lists that everybody has to share
 
-"Ask the index for the patient's records." Which patient? Our three simulated registers hold
-1,106 records about 573 people. An index that
-took every record for a person would have nearly twice as many patients as exist.
-Finding who is who has its own chapter,
-[Is This the Same Person?](/lectures/interoperability/identity/)
+An instruction to ask the index for a patient's records assumes that the index
+knows who the patient is. The district's registers hold 1,106
+records about 573 people, and an index that took every record
+for a person would have nearly twice as many patients as exist.
+[Matching records to people](/lectures/interoperability/identity/) is work in
+itself.
 
-Places, staff and words need the same care, so exchange needs agreed lists,
+Places, staff and words need the same, so exchange needs agreed lists,
 called **registries**. OpenHIE (for open health information exchange), a community
 that publishes a blueprint for sharing health data across a country, names them in
 version 5.2 of its architecture specification (2024): registries of patients,
@@ -481,8 +477,8 @@ can serve many repositories.[^2] That is our index.
 </figure>
 
 The specification leaves to the organisations that share how patients are
-identified, how they consent and who gets access. The drawing in <a href="#fig-federated" class="quarto-xref">Figure 3</a>
-takes an afternoon. The agreement takes longer.
+identified, how they consent and who gets access. Drawing <a href="#fig-federated" class="quarto-xref">Figure 3</a> is the
+easy part, and the agreement behind it takes longer.
 
 {{% lectures/deeper %}}
 The numbered steps inside the recipe
@@ -542,14 +538,10 @@ ggplot(box) +
 
 ## Does it help?
 
-Does any of this make patients better? Two free papers help.
-
-Vest and Gamm in 2010 told the history of three waves of attempts in the United
-States from the early 1990s, first with a central database, then with records
-left at the providers, then with mixtures. It is an account, not a count of
-studies. They conclude that competition and distrust between providers hampered
-exchange whatever the design, and that grants could not keep a system alive. From
-the first wave they also draw the need for a clear purpose.[^3]
+Two free papers help. Vest and Gamm's account (2010) of three waves of attempts
+in the United States from the early 1990s concludes that distrust between
+competing providers hampered exchange whatever the design, that grants could not
+keep a system alive and that a clear purpose was needed.[^3]
 
 Menachemi and colleagues in 2018 searched for studies of the effects of exchange
 published from May 2014 to June 2017.[^4] They found
@@ -560,17 +552,15 @@ published from May 2014 to June 2017.[^4] They found
 about cause, by drawing lots or coming close to it. Each of those found at least
 one benefit and none a harm.
 
-Before you take that to the director, three cautions. First, place:
-48 of the 63 results came from the United States, and
-25 from New York State alone. The authors themselves doubt
-how far that carries. Second, what was measured: the review reports a hospital
-trial in which exchange turned up more mismatches in lists of medicines, with no
-change in the number of harms from medicines. Third, the most studied question,
-whether care is used less, for example in repeated scans or returns to hospital,
-found a benefit in only 12 of 25
-results.
+Take three cautions with that. The results came mostly from one place, with
+48 of 63 from the United States and
+25 from New York State alone, and the authors doubt how far
+that carries. A hospital trial that the review reports found more mismatches in
+lists of medicines, with no change in harms from medicines. And the most studied
+question, whether care is used less (fewer repeated scans, say), found a benefit
+in only 12 of 25 results.
 
-So there is fair evidence of some benefit, mostly from one country. The review
+So there is fair evidence of some benefit, mostly from one country, and the review
 did not compare our three homes.
 
 {{% lectures/deeper %}}
@@ -609,15 +599,12 @@ review[["results"]] - review[["benefit"]] - review[["harm"]]
 
 {{% /lectures/code %}}
 
-## What to ask for on Monday
+## A smaller plan
 
-The argument about one store or many is not settled, and no design is best
-everywhere. Ask first who trusts whom. Places with one owner may be content with a
-store. Places that compete may agree only to keep their records at home and share
-an index. No wiring will make them trust each other.
-
-Then begin small, with one use that somebody is already waiting for, such as
-laboratory results reaching the clinic that ordered them. And ask:
+Ask first who trusts whom. Places with one owner may be content with a store,
+while places that compete may agree only to keep their records at home and share
+an index. Then begin small, with one use that somebody is already waiting for,
+such as laboratory results reaching the clinic that ordered them, and ask these.
 
 - Who keeps the middle running, and what happens on the day it stops?
 - Does the screen say which places did not answer?
@@ -626,15 +613,14 @@ laboratory results reaching the clinic that ordered them. And ask:
 
 {{% lectures/takeaway %}}
 
-Choose the design by who trusts whom, and begin with one thing somebody is
-waiting for.
+A hundred places need 4,950 wires two by two and a hundred through
+a hub. No home for records is best everywhere. Choose by who trusts whom, start
+with one thing somebody is waiting for, and show who did not answer.
 
 {{% /lectures/takeaway %}}
 
-So many hospitals need a hub or a shared index, an agreed language and shared
-lists. We have a road. The doctor is already looking for something to send down
-it. What does a parcel look like? That is the next chapter,
-[A Place for Everything](/lectures/interoperability/structure/).
+The doctor looks at the envelope, crosses out most of the wires and keeps one,
+from the laboratory to the clinic that is waiting for its results.
 
 [^1]: OpenHIE (2024). *OpenHIE Architecture Specification*, version 5.2.
     <https://guides.ohie.org/arch-spec>

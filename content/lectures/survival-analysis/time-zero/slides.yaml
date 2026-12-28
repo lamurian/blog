@@ -1,0 +1,207 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Two hospitals, one disease, two survival times
+
+slides:
+  - layout: statement
+    body: |
+      "Our patients live **two years longer** than theirs."
+
+      "From when?"
+    notes: |
+      Let the room answer first. What could make the claim true, and what could make
+      it empty? This course is about "when": survival analysis, the handling of times
+      until something happens.
+
+  - layout: content
+    heading: Two invented hospitals
+    body: |
+      1,000 **simulated** patients with a slow disease of the heart.
+
+      - **Theirs** diagnoses when the patient feels ill
+      - **Ours** also tests people who feel well
+      - The test changes no treatment and no death
+    notes: |
+      Both hospitals and all their patients are invented. That is the point: we know
+      the truth, which is that nobody lives longer in ours.
+
+  - layout: figure
+    heading: Same deaths, earlier diagnosis
+    chunk: fig-five
+    notes: |
+      Five of the simulated patients. Circle: the test could find the disease.
+      Triangle: first symptoms. Cross: death. Ask which length each hospital reports.
+
+  - layout: split
+    heading: One patient, two survival times
+    chunk: one
+    show: [code, output]
+    body: |
+      Found at 53.2, symptoms at 55.3, death at 56.7.
+
+      Ours records **3.5** years, theirs **1.4**.
+    notes: |
+      A simulated patient. The difference, 2.1 years, is how far the test ran ahead.
+      It is the same life.
+
+  - layout: figure
+    heading: All 1,000 simulated patients
+    chunk: fig-curves
+    notes: |
+      Median survival: 6.2 years after diagnosis in ours, 4.2 in theirs. At five
+      years, 64 against 39 in 100 are alive. Not one patient lived a day longer.
+
+  - layout: statement
+    heading: Lead time
+    body: |
+      A longer survival **after diagnosis** can be nothing but an earlier start.
+    notes: |
+      This does not show that testing is useless. A real test may lead to treatment
+      that delays death. Survival from diagnosis cannot separate the two, so it
+      should not be promised to a patient as extra years.
+
+  - layout: content
+    heading: What a survival time is made of
+    steps: true
+    body: |
+      - **Time origin**: what starts the watch
+      - **Event**: what stops it
+      - **Time scale**: what the dial counts
+    notes: |
+      A stopwatch needs all three. Ask for the three in the doctor's claim.
+
+  - layout: split
+    heading: Same people, two clocks
+    chunk: two-clocks
+    show: [code]
+    body: |
+      9,218 US adults, examined 2005 to 2010, followed to 2019.
+
+      From the examination: **85 in 100** alive at ten years.
+
+      From birth: half of those alive at 40 dead by about **83**.
+    notes: |
+      A national health survey with public death records, unweighted, so it speaks
+      for these people only. Ten-year survival 84 to 86, median age 82 to 84 (95%
+      confidence intervals). From the examination there is no median: fewer than half
+      had died. The age clock pieces one life together from people born in
+      different decades.
+
+  - layout: figure
+    heading: Who is in the room?
+    chunk: fig-room
+    notes: |
+      Six people picked by hand. At the moment D dies, five of the six are being
+      watched on one clock and two on the other. Let the room count the coloured
+      lines.
+
+  - layout: statement
+    heading: The risk set
+    body: |
+      Everybody being watched at that moment who could have the event.
+
+      D's, in the whole file: **8,363** on one clock, **2,230** on the other.
+    notes: |
+      Most methods of the course compare the person who has the event with the
+      others in the risk set. Change the clock and you change the company.
+
+  - layout: content
+    heading: Choose the start before comparing
+    body: |
+      | Start | The trap |
+      |---|---|
+      | Birth | People join late |
+      | Diagnosis | The date moves with testing |
+      | Randomisation | Only in a trial |
+      | First visit | People arrive at all stages |
+    notes: |
+      The start must be the same kind of moment for everybody compared, and fixed
+      without knowing what happens later. In the US file 752 people had already been
+      told of coronary heart disease or a heart attack before the examination.
+
+  - layout: content
+    heading: Not everybody reaches the event
+    body: |
+      **7,506** of 9,218 were alive at the end of 2019, after 8.8 to 15 years.
+
+      For them: the time to death is longer than what we saw.
+    notes: |
+      That is right censoring. Ask what the two obvious shortcuts would do: dropping
+      these people, or counting them as dead on the last day.
+
+  - layout: figure
+    heading: Three kinds of censoring
+    chunk: fig-censor
+    notes: |
+      Invented people. Right: not yet. Left: already there when first looked, as
+      heart disease before the examination. Interval: between two check-ups.
+      Kaplan-Meier counts each person for as long as they were watched; it is worked
+      by hand in the statistics course.
+
+  - layout: content
+    heading: Those who leave the room
+    body: |
+      The curve takes for granted that those who leave fare like those who stay.
+
+      To test it we **simulate** again: 2,000 invented patients, half with a severe
+      form.
+    notes: |
+      A school judging its teaching by the pupils who turned up to the exam. Same
+      patients, same deaths; only who stops coming differs.
+
+  - layout: figure
+    heading: When the sick leave
+    chunk: fig-leave
+    notes: |
+      Simulated. Alive at five years: 48 in 100 with everybody watched, 47 when 667
+      leave by lot, 57 when 551 leave and they are mostly the sick (95% confidence
+      interval 54 to 59, which misses the truth). If the well leave: 37.
+
+  - layout: statement
+    heading: Informative censoring
+    body: |
+      The times and deaths on file **cannot show** whether it happened.
+    notes: |
+      Write down why each patient stopped, chase the lost, report how many there
+      were. With the reason on file, repairs exist. Without it, one can only say how
+      far the answer might move: in the simulation, between 37 and 64 in 100.
+
+  - layout: split
+    heading: From dates to a time and a status
+    chunk: dates
+    show: [output]
+    body: |
+      Three invented patients, watching closed on 31 December 2019.
+
+      A plus marks a censored time.
+    notes: |
+      P died. Q was lost and stops on the last day seen. R was alive at closing.
+
+  - layout: content
+    heading: One sentence before any curve
+    steps: true
+    body: |
+      - The **event**
+      - The **origin**
+      - The **scale**
+      - The **competing events**
+      - The **end of watching**
+    notes: |
+      For our US file: death from any cause, in years from the examination; nothing
+      competes; the living are censored at the end of 2019. Let each table write one
+      for a study they know.
+
+  - layout: content
+    heading: The doctor's sentence for the new drug
+    body: |
+      | Part | The doctor writes |
+      |---|---|
+      | Event | Death from any cause |
+      | Scale | Years |
+      | Competing events | None |
+      | End of watching | Two years from now |
+      | Origin, with the drug | The first prescription |
+      | Origin, without it | Blank, "for later" |
+    notes: |
+      The two years from the meeting are crossed out, since nobody can say from when
+      they were counted. The drug has not been started. Ask the room which day they
+      would write in the blank.

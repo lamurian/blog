@@ -1,5 +1,5 @@
 # The deck of this chapter. How to write one: README.md, "Slides".
-subtitle: A morning beside the desk, and five sentences a screen can fail
+subtitle: An afternoon beside the desk, and five sentences a screen can fail
 
 slides:
   - layout: statement
@@ -35,7 +35,7 @@ slides:
       the second, and the third we work out and check with the nurse.
 
   - layout: content
-    heading: Sit beside the desk
+    heading: An afternoon beside the desk
     body: |
       - Ask first; the nurse may stop us
       - Tell the patients why we are there
@@ -66,7 +66,7 @@ slides:
       **2.5** with the patient. *Invented.*
     notes: |
       About 64% of this invented visit is looking and writing again, 22% is the
-      patient. One visit, one morning: go again on a bad day.
+      patient. One visit, one afternoon: go again on a bad day.
 
   - layout: statement
     heading: '"User-friendly"'
@@ -95,7 +95,7 @@ slides:
       about 15 times in 100.
 
   - layout: content
-    heading: Five from one morning
+    heading: Five from one afternoon
     body: |
       | Requirement | Rank |
       |---|---|
@@ -193,7 +193,7 @@ slides:
       no answer. The sentence never said. Test cases find such holes.
 
   - layout: content
-    heading: One morning next week
+    heading: An afternoon of your own
     steps: true
     body: |
       1. Ask the nurse, tell the patients
@@ -206,8 +206,11 @@ slides:
       the screen now, on paper.
 
   - layout: statement
-    heading: We know what to build
+    heading: What the nurse changes
     body: |
-      Who builds it, and who is there when it breaks?
+      To the third sentence: the form must also survive a power cut.
+
+      *Invented.*
     notes: |
-      The next chapter: the engineer goes on holiday.
+      Five ranked sentences, shown to the person who was watched. The nurse's
+      change costs a pencil now and would cost more after building.

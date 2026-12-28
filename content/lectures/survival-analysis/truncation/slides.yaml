@@ -1,0 +1,201 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What to do about what we never saw
+
+slides:
+  - layout: statement
+    body: |
+      "Nobody in our study died **before 40**."
+
+      "Of course not."
+    notes: |
+      Let the room say why. The survey examined people aged 40 to 79, and to be
+      examined you had to be alive. Some people we never meet, and even those we
+      meet have moments nobody sees.
+
+  - layout: content
+    heading: Who died at thirty?
+    body: |
+      Ask around a school reunion at fifty. Nobody there did.
+
+      - **Late entry**: watched from the age of joining
+      - **Left truncated**: those who died earlier are not in the file
+    notes: |
+      The survey: 9,218 US adults examined from 2005 to 2010, public death records
+      to the end of 2019. A few details are altered to protect people, and we do
+      not weight, so the figures speak for these people only.
+
+  - layout: content
+    heading: Three ways of not seeing
+    body: |
+      | Kind | In the file? |
+      |---|---|
+      | Right censored | Yes, no event yet |
+      | Left censored | Yes, event before we looked |
+      | Left truncated | Not if the event came first |
+    notes: |
+      Censoring blurs a person's time. Truncation removes the person.
+
+  - layout: figure
+    heading: Count only those in the room
+    chunk: fig-six
+    notes: |
+      Six people picked by hand. Ask the room how many lines each dashed line
+      crosses, counting only lines that have started. Two, each time.
+
+  - layout: content
+    heading: The same three deaths, counted twice
+    body: |
+      From joining: 2, 2, 2 in the room
+
+      $$\tfrac12 \times \tfrac12 \times \tfrac12 = \tfrac18$$
+
+      Joining forgotten: 5, 3, 2
+
+      $$\tfrac45 \times \tfrac23 \times \tfrac12 = \tfrac{4}{15}$$
+    notes: |
+      The share alive past 79.8: 12.5 in 100 against 26.7. Six people only show the
+      counting.
+
+  - layout: figure
+    heading: All 9,218 people
+    chunk: fig-late
+    notes: |
+      Of those alive at 40, 20 in 100 are dead by 70 (95% confidence interval 19 to
+      22). With joining ages forgotten: 9.
+
+  - layout: statement
+    heading: What forgetting the door costs
+    body: |
+      Half have died by **85.5** instead of **83.1**.
+    notes: |
+      Plausible values for the proper count: 82.4 to 83.7. Somebody examined at 75
+      was put in the room at 45, where they could not have been seen to die.
+
+  - layout: split
+    heading: In R
+    chunk: both-ways
+    show: [code]
+    body: |
+      Three columns: age at joining, age at the end, died or not.
+    notes: |
+      The same form as the start and stop rows of the transplant chapter. In a Cox model
+      for high blood pressure on this clock the hazard ratio is 1.42; with joining
+      ages lost it is 1.11.
+
+  - layout: content
+    heading: What it does not repair
+    body: |
+      - Nothing about those who died before 40
+      - Those who join at 70 are taken to be like those already watched
+      - Age, year of birth and calendar year are tangled
+    notes: |
+      The second point can be partly tested. At the same age, those who joined older
+      died at about the same rate. On simulated people, whose truth we set, counting
+      from the joining age finds the truth again.
+
+  - layout: figure
+    heading: A room with seven people
+    chunk: fig-heart
+    notes: |
+      752 people told of coronary heart disease or a heart attack. At age 40.6 seven
+      are watched; one dies, and the curve drops 14 points, then lies flat until
+      51.1. Alive at 70: 48 in 100 counted from 40, 56 counted from 50. The two
+      answer different questions.
+
+  - layout: content
+    heading: Start where the room is full enough
+    body: |
+      - Say "of those alive at 50"
+      - Print the numbers watched
+      - Choose the age **before** looking
+    notes: |
+      We chose 50 with the curve in front of us. Of this group alive at 50, half had
+      died by 71.8 (69.5 to 74.9); of everyone alive at 50, by 83.4. This describes
+      groups; it measures no effect of the disease.
+
+  - layout: content
+    heading: Between two visits
+    body: |
+      Liver patients, Mayo Clinic, 1974 to 1984. When did fluid collect in the
+      belly?
+
+      - 24 had it at the first visit: **left censored**
+      - 79 of 288 were found with it later: **interval censored**
+    notes: |
+      The milk was fine on Monday and sour on Thursday. Visits were planned at six
+      months, a year and then yearly, with extra ones for those doing worse.
+
+  - layout: figure
+    heading: Somewhere in the stretch
+    chunk: fig-stretches
+    notes: |
+      Six patients picked by hand. The middle stretch over all 79 is 1.0 years, the
+      longest 3.7.
+
+  - layout: content
+    heading: No date needed
+    body: |
+      Chance of a record "between two visits":
+
+      $$S(l) - S(r)$$
+
+      Three records: the fast guess (20 in 100 a year) is about 5 times as
+      probable as the slow one (5 in 100).
+    notes: |
+      S is the share still without fluid. Never seen with it: S at the last visit.
+      The computer takes every record and searches all curves.
+
+  - layout: figure
+    heading: The visit date is not the date
+    chunk: fig-three
+    notes: |
+      Fluid by three years: 20 in 100 with both visits kept, 16 with the visit date,
+      19 with the halfway day. A smooth curve gives 19 (95% confidence interval 15
+      to 24).
+
+  - layout: content
+    heading: Two groups that do not differ
+    body: |
+      **Simulated** patients. Half have the fluid by 2.0 years in both groups.
+
+      | Method | Every 6 months | Every 2 years |
+      |---|---|---|
+      | Visit date | 2.5 | 3.5 |
+      | Halfway day | 2.1 | 2.4 |
+      | Both visits | 2.0 | 2.0 |
+    notes: |
+      2,000 invented patients in each group, seen every six months or every two
+      years. The visit date invents a difference of about a year. The halfway day does
+      little harm when gaps are short and alike.
+
+  - layout: content
+    heading: Soft spots
+    body: |
+      - Sicker patients came more often
+      - 65 died without fluid on record
+      - Fluid can go and come back
+    notes: |
+      The method takes for granted that visit times have nothing to do with the
+      fluid. Death competes, so the curve is no forecast of how many will ever have
+      it.
+
+  - layout: content
+    heading: The rule to write down
+    steps: true
+    body: |
+      - Say **which kind** of unseen it is
+      - Record when each person joined
+      - Claim nothing about earlier times
+      - Keep both visits; invent no date
+    notes: |
+      And watch the size of the room at the young end.
+
+  - layout: statement
+    heading: What the doctor writes down
+    body: |
+      Count people from **when they could be seen**.
+
+      Keep **both visits**.
+    notes: |
+      The adults were examined from 2005 to 2010, the liver patients from 1974 to
+      1984. Neither figure is one to quote to a patient today.

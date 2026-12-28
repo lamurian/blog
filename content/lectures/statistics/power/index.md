@@ -18,26 +18,30 @@ params:
 ---
 
 
-[The bootstrap](/lectures/statistics/bootstrap/) says how sure we are after a
-study. The doctor wants to know that before one, and lays a page on the
-statistician's desk.
+The doctor comes into the statistician's office with a plan for a walking
+programme and a number already worked out at the bottom.
 
 "A walking programme, run by health centres. We measure the highest heart rate
-on an exercise test, with the programme and without. How many patients?"
+on an exercise test, with the programme and without. I make it enough patients."
+
+The [report on your folder of patients](/lectures/statistics/variation/) is
+still being questioned upstairs, and the doctor hopes to start the programme
+once it passes.
 
 A walking group belongs to its centre, so whole centres are drawn by lot, two
 to get the programme for each one that does not. About a fifth of the patients,
 the doctor expects, will not come back for the test.
 
 This trial is **invented**, and nothing here says whether walking helps anybody.
-The patients we borrow to plan it are real: the 303 in our folder.
+The patients we borrow to plan it are real, the 303 in our folder.
 
 ## The calculator has no box for that
 
-The doctor has already tried the sample size calculator of [How Sure, How
-Many?](/lectures/biostatistics/power/). It wants the difference worth finding,
-10 beats a minute; the **standard deviation**, a patient's typical distance from
-the average, about 23 beats in our folder; and the **power**, the chance of
+The number comes from the calculator of
+[How Sure, How Many?](/lectures/biostatistics/power/). It wants the difference
+worth finding, and the doctor typed 10 beats a minute. It wants the **standard
+deviation**, a patient's typical distance from the average, about
+23 beats in our folder, and the **power**, the chance of
 finding that difference if it is there, by custom 80 in 100.
 
 It answers 85 patients in each group. "That makes 170," says
@@ -46,8 +50,8 @@ the doctor. "Nine centres of 19. Done."
 "Which of your groups has 85?" asks the statistician.
 
 The calculator takes for granted two equal groups, that everybody returns, and
-that patients are strangers to one another. The plan breaks all three. Pretend
-that it fits, and we get a number with no hint of how wrong it is. And where did the 10 come from?
+that patients are strangers to one another. The plan breaks all three, and
+nobody has yet said where the 10 came from.
 
 {{% lectures/code %}}
 
@@ -68,18 +72,18 @@ calc$n
 
 {{% /lectures/code %}}
 
-## Ten beats, says who?
+## Where the 10 beats come from
 
 "Let us not guess," says the doctor. "A small trial run first, a **pilot**, with
 10 patients a group. Whatever difference it shows, we plan for that."
 
-We can test this. In our **simulated** world the
+We test this. In our **simulated** world the
 programme adds exactly 10 beats to everybody. Each pilot draws patients at
 random from our folder, adds the 10 to one group, and reports what it sees.
 
 <figure id="fig-pilot">
 <img src="figures/fig-pilot-1.svg" alt="Two histograms. Above, the differences that the pilots report: a wide bell centred on 10 beats, reaching from below minus 10 to above 30. Below, the standard deviations they report: centred near 23 beats and reaching from about 12 to 33." loading="lazy">
-<figcaption>Figure 1: 5,000 simulated pilots with 10 patients a group, drawn from our folder. Lines: the truth we built in (top) and the spread in the folder (bottom).</figcaption>
+<figcaption>Figure 1: 5,000 simulated pilots with 10 patients a group, drawn from our folder. The lines show the truth we built in (top) and the spread in the folder (bottom).</figcaption>
 </figure>
 
 The truth is 10, yet the middle 95 pilots in 100 report anything from
@@ -87,17 +91,16 @@ The truth is 10, yet the middle 95 pilots in 100 report anything from
 17 pilots of 100 the programme
 seems to add nothing, or to lower the heart rate.
 
-The spread behaves better, and still poorly: from 15 to
+The spread behaves better, and still poorly, running from 15 to
 30 beats. Planning for the same 10 beats, one pilot would ask
 for 36 patients a group and another for 140. Our
 whole folder is a much steadier guide.
 
-So the difference to plan for comes from people: what a patient would notice,
-or what would change what the doctor does. British guidance for trials asks for
+So the difference to plan for has to come from what a patient would notice or what would change the
+doctor's practice. British guidance for trials asks for
 a difference that matters to a group such as patients or clinicians, and warns
 that pilots are typically too small to say what difference is realistic.[^1]
-The doctor stays with 10 beats. It is a judgement, and it is written down as
-one.
+The doctor stays with 10 beats, written down as a judgement.
 
 {{% lectures/code %}}
 
@@ -137,26 +140,27 @@ ggplot(shown, aes(value)) +
 
 {{% /lectures/code %}}
 
-## One number is not enough
+## Power is a curve
 
-A test is a rule, fixed before any data: declare a difference if the p-value
-falls below 0.05, that is, if a gap this large would turn up less than 5 times
-in 100 were there no difference at all.
+A test is a rule fixed before any data, which says to declare a difference if
+the p-value falls below 0.05. That means a gap this large would arise less than
+5 times in 100 by chance if there were no difference at all.
 
 Power is the chance that the rule declares a difference. It depends on what is
-true, which nobody knows. So a study has no single power. It has a curve.
+true, which nobody knows, so a study has a curve of powers.
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Three valley-shaped curves of the chance of declaring a difference against the true difference, from minus 20 to plus 20 beats. All three touch 5 in 100 at zero. The curve for 200 a group is narrow and reaches 100 near plus and minus 12. The curve for 85 passes 80 at 10 beats. The curve for 20 is shallow and is still below 80 at 20 beats." loading="lazy">
-<figcaption>Figure 2: Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). Dotted line: 80 in 100.</figcaption>
+<figcaption>Figure 2: Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). The dotted line is at 80 in 100.</figcaption>
 </figure>
 
-At a true difference of zero, all three curves in <a href="#fig-curves" class="quarto-xref">Figure 2</a> sit at 5: the
-false alarms that the rule allows, however many patients there are. A true difference of 10 beats is found
+At a true difference of zero, all three curves in <a href="#fig-curves" class="quarto-xref">Figure 2</a> sit at 5. These are
+the false alarms that the rule allows, however many patients there are. A true
+difference of 10 beats is found
 27 times in 100 with 20 patients a group,
 80 times with 85, and
-99 times with 200. To plan is to pick a curve that
-is high where it matters. That is easy with a formula, and the doctor's plan has none.
+99 times with 200. A formula draws the curve for
+simple plans, and the doctor's is not one.
 
 {{% lectures/deeper %}}
 Is there a better rule? Neyman, Pearson and the curve
@@ -313,18 +317,18 @@ Is there a better rule? Neyman, Pearson and the curve
 
 ## Play the study before you run it
 
-A computer can run the trial first: invent the patients, analyse them
-exactly as we plan to analyse the real ones, note whether the difference was
-found, and repeat thousands of times. The share of runs that find it is the
-power. This is **power by simulation**.[^2] First try it where the
-calculator does work: two groups of 85, nobody lost.
+A computer can run the trial first. It invents the patients, analyses them
+exactly as we plan to analyse the real ones, notes whether the difference was
+found, and repeats this thousands of times. The share of runs that find it is the
+power. This is **power by simulation**.[^2] We try it first where the
+calculator does work, on two groups of 85 with nobody lost.
 
 {{% lectures/walkthrough id="1" %}}
-What do ten rehearsals of the study find?
+What do ten invented runs of the study find?
 <!--slot-->
 
-1.  Run ten invented trials, adding 10 beats to one group of each. The
-    differences they see, in beats:
+1.  Run ten invented trials, adding 10 beats to one group of each. Note the
+    differences they see, in beats.
 
     11.3, 12.0, 14.8, 12.8, 6.3, 11.4, 8.7, 10.8, 9.0, 9.4
 
@@ -338,8 +342,8 @@ What do ten rehearsals of the study find?
 
 {{% lectures/result %}}
 
-The difference is found in 9 rehearsals of 10. Ten are too few to
-tell a power of 70 in 100 from one of 90.
+The difference is found in 9 runs of 10. Ten are too few to tell a
+power of 70 in 100 from one of 90.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -377,29 +381,28 @@ found
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Ten thousand rehearsals say 81 in 100, and the calculator said
-80. Other random numbers would give a slightly different share: with 1,000 runs,
-about 2.5 points either way near 80; with 10,000, less than 1.[^3]
+Ten thousand runs say 81 in 100, and the calculator said 80.
+With 1,000 runs other random numbers would move it by about 2.5 points either
+way, with 10,000 by less than 1.[^3]
 
 Now add what the calculator could not take, one thing at a time.
 
 **Two in the programme for one without.** The same 170 patients, and
-one more so that they split in three: 114 and 57. Power 76.
+one more, split as 114 and 57. Power 76.
 
 **A fifth do not come back.** We assume that who stays away has nothing to do
-with their heart, which is hopeful. [Missing
-values](/lectures/statistics/missing/) are a chapter of their own. Power
+with their heart, which is hopeful ([Missing
+values](/lectures/statistics/missing/) looks at what happens otherwise). Power
 66.
 
 **Health centres.** Patients of one centre share a neighbourhood, a nurse and a
-walking path, so they resemble one another a little. The measure of that is the
-**intracluster correlation**: 0 if centre makes no difference, 1 if its patients
-are copies.
+walking path, so they resemble one another a little, as measured by the
+**intracluster correlation**. It is 0 if the centre makes no difference and 1 if its patients are copies.
 
 Nobody has measured it for our heart rate. For blood pressure in 32 health
 centres of a real trial in Ghana we find 0.049, so we assume
 0.05. The analysis compares one average per centre, as in
-[Randomise the Village](/lectures/comm-epid/trial/).
+[Randomise the Village](/lectures/community-epidemiology/trial/).
 
 <a href="#fig-steps" class="quarto-xref">Figure 3</a> puts it all together.
 
@@ -419,14 +422,9 @@ is the chance that the doctor's plan, with its 6 centres against 3, finds a true
 {{% /lectures/keynumber %}}
 
 Such a study would more likely than not miss what it was built to find, after
-asking its patients for their time.
+asking its patients for their time. Any plan that says how the data will arise
+and how they will be analysed can be tried out like this.
 
-{{% lectures/takeaway %}}
-
-If you can say how the data will arise and how you will analyse them, you can
-find the power: play the study many times and count.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -519,7 +517,7 @@ ggplot(steps, aes(power, step)) +
 
 {{% /lectures/code %}}
 
-## How many, then?
+## How many centres
 
 Add centres, two with the programme for each one without, until
 the difference is found 80 times in 100.
@@ -529,22 +527,28 @@ the difference is found 80 times in 100.
 <figcaption>Figure 4: Power of the doctor’s whole plan, simulated, 5,000 trials a point. A fifth of patients lost, intracluster correlation 0.05, true difference 10 beats.</figcaption>
 </figure>
 
-The curve in <a href="#fig-centres" class="quarto-xref">Figure 4</a> gets past 80 at **24 centres**,
-16 with the programme and 8 without. That is
-456 patients, about
-2.7 times what the calculator said.
+<a href="#fig-centres" class="quarto-xref">Figure 4</a> shows the climb.
 
-Could nine centres simply take more patients? With 50 each the power is
-50 in 100, with 1,000 each still only
-66. Only more centres iron out the differences
-between centres.
+{{% lectures/takeaway %}}
+
+To find 10 beats 80 times in 100, the doctor's plan needs **24
+centres**, 16 with the programme and 8 without. That is
+456 patients, about 2.7
+times what the calculator said.
+
+{{% /lectures/takeaway %}}
+
+Giving the nine centres more patients does not rescue them. With 50 each the
+power is 50 in 100, and with 1,000 each still only
+66, because only more centres iron out the
+differences between centres.
 
 "And if your 0.05 is wrong?" says the statistician. With 0.02 the plan needs
-about 18 centres, with 0.10 about 33. An honest plan gives its
-number and says how far it moves when the guesses do.
+about 18 centres, with 0.10 about 33. So the plan should give its
+number and say how far it moves when the guesses do.
 
 {{% lectures/deeper %}}
-The rehearsal function: checks, a formula, other plans
+The simulation function: checks, a formula, other plans
 <!--slot-->
 
 `power_of()` takes a plan: any function that invents one study, analyses it and
@@ -564,7 +568,7 @@ patients as if the centres did not exist.
 
 Both lines are false alarm rates. The planned analysis raises
 5 in 100, the wrong one
-13. A rehearsal with the wrong analysis would
+13. A simulation with the wrong analysis would
 have reported a high power, falsely.
 
 **A formula to compare with.** A centre with \(m\) patients has an average whose
@@ -581,7 +585,7 @@ it stops at <span class="lc-nowrap">\(\sigma^2 \rho\, (1/k_1 + 1/k_0)\).</span> 
 So here a formula exists after all, close to the simulation. It was written for
 this plan. Change the analysis, let centres differ in size, or let dropout depend
 on the patient, and the simulation needs a changed line where the algebra may
-need a new paper. [Randomise the Village](/lectures/comm-epid/trial/) uses the design effect to turn patients
+need a new paper. [Randomise the Village](/lectures/community-epidemiology/trial/) uses the design effect to turn patients
 into centres, and [Seven Thousand
 Answers](/lectures/statistics/dependence/) goes further into readings that hang
 together.
@@ -652,9 +656,6 @@ by_test
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The doctor finds a cheaper answer.
-
 {{% lectures/code %}}
 
 ``` r
@@ -703,7 +704,7 @@ c(icc_0.02 = k_low, icc_0.10 = k_high)
           18       33 
 
 {{% lectures/then %}}
-The rehearsal function: checks, a formula, other plans
+The simulation function: checks, a formula, other plans
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
@@ -717,11 +718,11 @@ two groups of 20 from our folder.
 
 <figure id="fig-small">
 <img src="figures/fig-small-1.svg" alt="Two histograms of the differences found. Above, all studies: a wide bell centred near 5 beats, reaching from about minus 20 to 30, dark only in its far tails. Below, only the studies with p below 0.05: a large lump above about 11 beats and a very small one below about minus 11, with nothing near the true value of 5." loading="lazy">
-<figcaption>Figure 5: 20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). Dark: studies with p below 0.05.</figcaption>
+<figcaption>Figure 5: 20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). The dark parts are studies with p below 0.05.</figcaption>
 </figure>
 
-Only 10 studies in 100 find anything. Look at what those
-few report (<a href="#fig-small" class="quarto-xref">Figure 5</a>). Whatever their direction, their differences average
+Only 10 studies in 100 find anything. Whatever their direction (<a href="#fig-small" class="quarto-xref">Figure 5</a>), the
+differences that those report average
 17 beats, about 3.5 times the truth. And
 4 in 100 of them say that the programme *lowers*
 the heart rate.
@@ -732,14 +733,8 @@ study this small can hardly be significant and report 5.
 Gelman and Carlin call the two faults the error of magnitude and the error of
 sign, and advise working them out before a study is run.[^4] The same
 overstatement, the winner's curse, appears in [Would It Happen
-Again?](/lectures/stats-in-psych/replication/).
+Again?](/lectures/psychological-statistics/replication/).
 
-{{% lectures/takeaway %}}
-
-When a study that is too small does find something, it finds too much, and
-sometimes the opposite.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -785,8 +780,8 @@ ggplot(rbind(tried, kept), aes(difference)) +
 
 ## When the question is how much
 
-"Suppose," says the statistician, "you want not a yes or a no, but the number:
-how many beats does it add?"
+"Suppose," says the statistician, "you do not want a yes or a no. You want to
+know how many beats it adds."
 
 Then plan for the width of the **confidence interval**, the range of plausible
 values. For two equal groups with nobody lost, an interval that reaches about 5
@@ -808,25 +803,25 @@ c(n_for_5 = n_width, half_width_85 = 1.96 * 23 * sqrt(2 / 85))
 
 {{% /lectures/code %}}
 
-## Who gains more? That costs four times as much
+## Finding who gains more costs four times as much
 
 "And I want to know," says the doctor, "whether it works better in women than in
 men."
 
-That is an **interaction**: a difference between two differences. Take 160
+That is an **interaction**, which is a difference between two differences. Take 160
 patients, and suppose for the sum that half are women.
 
 {{% lectures/walkthrough id="2" %}}
 How much less sure is a difference between differences?
 <!--slot-->
 
-1.  The programme's effect compares two averages of 80 patients. Its
-    **standard error**, how far an estimate typically misses:
+1.  The programme's effect compares two averages of 80 patients. Find its
+    **standard error**, which is how far an estimate typically misses.
 
     23 × √(1/80 + 1/80) = 3.64 beats
 
-2.  The interaction compares four averages of 40: the effect in women minus the
-    effect in men. All four bring their own error.
+2.  The interaction, the effect in women minus the effect in men, compares four
+    averages of 40. All four bring their own error.
 
     23 × √(4/40) = 7.27 beats
 
@@ -968,7 +963,8 @@ c(power_at_10 = power_at(10, 85), assurance = mean(rightly))
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-One plan turns the question round.
+The doctor may one day want to show that a programme without a supervisor does as
+well as one with, which needs a plan of another kind.
 
 {{% lectures/deeper %}}
 Showing that two things are alike, and power after the fact
@@ -992,9 +988,9 @@ equivalence study is about
 $$n = \frac{2 \sigma^2 (1.645 + 1.282)^2}{\Delta^2}$$
 
 The second number is for power 90% on each side, since both tests must succeed.
-With \(\Delta = 5\) beats it is 363 patients a group, which we try:
+With \(\Delta = 5\) beats, we work out the size and try it:
 
-The last number is the false alarm: at a true difference of exactly the margin,
+That is 363 patients a group. The last number is the false alarm: at a true difference of exactly the margin,
 "equivalent" is claimed about 5 times in 100.
 
 **Power after the fact** adds nothing. Computed from the difference that a study
@@ -1040,16 +1036,13 @@ invented trial:
 > 80% power. With a correlation of 0.02 or 0.10, about 18 or 33
 > centres are needed.
 
-The code goes with it, so that anybody can rehearse the rehearsal. Its power
-holds only as far as its guesses do.
+The code goes with it. The
+80% holds only as far as the guesses behind it.
 
-The doctor reads it again. 24 centres. The clinic knows nowhere
-near that many walking groups.
-
-"Then we go bigger," says the doctor, and does not sound sure.
-
-"Bigger is one way," says the statistician. "Is there a cleverer one?" That is
-the subject of [Two Questions, One Trial](/lectures/statistics/design/).
+The doctor reads the sheet twice. The clinic knows nowhere
+near 24 walking groups. The doctor keeps the sheet all the same and
+starts counting the walking groups that the clinic does
+know.
 
 [^1]: Cook, J. A., Julious, S. A., Sones, W., and others (2018). DELTA2
     guidance on choosing the target difference and undertaking and reporting the

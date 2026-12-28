@@ -15,23 +15,26 @@ params:
 ---
 
 
-[Last time](/lectures/interoperability/laboratory/) three lists of laboratory
-tests became one. "Good," says the doctor. "Now the rest. The hospital in the
-other town wants our records in SNOMED CT."
+"They want the rest," says the doctor, holding a message from the other town.
+"In SNOMED CT, and this morning if we can."
+
+Our folder holds 303 patients, seen at the Cleveland Clinic in the 1980s and
+published without their names.[^1] One of them
+fell ill in the other town, as [the first
+chapter](/lectures/interoperability/information/) tells, and the doctor on duty
+there is still looking after him. His line is real.
 
 **SNOMED CT**, the Systematized Nomenclature of Medicine Clinical Terms, is [a
-very large list of medical ideas, each with its own
-number](/lectures/interoperability/terminology/). The records officer, who looks
-after the clinic's files, sends nothing yet. "There and back on my own desk
-first," they say. "If it comes home the same, you may post it." Our 303 heart
-patients are real, from Cleveland in the 1980s, names removed.[^1] The request
-and the trial are our story.
+very large list of medical ideas in which each has its own
+number](/lectures/interoperability/terminology/). The records officer, who minds
+our files, sends nothing yet. "There and back on my own desk
+first," they say. "If it comes home the same, you may post it."
 
 ## There, and not quite back
 
-Our file writes chest pain as a number from 0 to 3, which our code book turns
-into words: no chest pain, atypical angina, pain that is not angina, typical
-angina. *Angina* is the pain of a heart that gets too little blood,
+Our folder writes chest pain as a number from 0 to 3, which our code book turns
+into words. They are no chest pain, atypical angina, pain that is not angina and
+typical angina. *Angina* is the pain of a heart that gets too little blood,
 typical when it has all the usual marks and atypical when it has only some.
 
 The second line of the folder is a man of 37 whose pain is not
@@ -64,8 +67,9 @@ All 303 lines come home unchanged, and the doctor reaches for the stamp.
 only "chest pain" about typical angina. Read backwards, our table announces that
 it is not angina.
 
-We need a table that says which code stands for which, and also how well: a
-**map**, or mapping. First we had better be sure what our own numbers mean.
+We need a table that says which code stands for which, and how well it does so.
+Such a table is a **map**, or mapping. First we had better be sure what our own
+numbers mean.
 
 {{% lectures/code %}}
 
@@ -116,11 +120,11 @@ pain[[home[["29857009"]]]]
 
 {{% /lectures/code %}}
 
-## Find the map, do not guess it
+## Reading the map off two files
 
-[Connected Is Not Understood](/lectures/interoperability/levels/) paired our file,
-line by line, with the original study's, which uses other numbers. With pairs,
-nobody has to guess a map. We can read it off.
+[Connected Is Not Understood](/lectures/interoperability/levels/) paired our
+folder, line by line, with the original, which uses other numbers. With pairs in
+hand nobody has to guess a map, because we can read it off.
 
 {{% lectures/walkthrough id="1" %}}
 Which of their numbers is which of ours?
@@ -174,8 +178,8 @@ crossing
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That was luck: we held two files about the same people. Usually there are only
-two code books, which somebody must read, asking when one is vague.
+We were lucky to hold two files about the same people. Usually there are only two
+code books, which somebody must read, asking when one is vague.
 
 The diagnosis behaves differently. The original writes 0 for no heart disease
 and 1 to 4 for disease. Our copy says yes or no, once [its reversed
@@ -256,7 +260,7 @@ The other coded facts, mapped the same way
 
 ## A column for how well
 
-Back to standard codes. Beside each line of the map goes one word. **Equal**
+Beside each line of the map goes one word. **Equal**
 means that both say the same. **Wider** means that the code we send to covers
 more than we meant, and **narrower** that it covers less. **Related** means that
 they overlap and neither holds the other. **None** means there is nothing to send
@@ -288,8 +292,8 @@ Table 1: Six lines of the map. The word on the right describes the code we send
 
 Take the heart rate in <a href="#tbl-map" class="quarto-xref">Table 1</a>. Ours is the highest reached in an exercise test,
 and the standard code says only "heart rate". "Our code is narrower" and "the
-standard is wider" are one fact in opposite words. So write the rule at the top
-of the column: here the word describes the code we send to.
+standard is wider" are one fact in opposite words. So the top of the column has
+to say which code the word describes, and here it is the one we send to.
 
 "Asymptomatic" means without any symptom, and we only said that the chest did
 not hurt. For pain that is not angina there is a tempting code, "non-cardiac chest
@@ -301,7 +305,7 @@ found.
 records in small pieces](/lectures/interoperability/resources/), calls such a
 table a **ConceptMap**. In its release R4 (2019) "wider" describes the code
 mapped to, as here. R5 (2023) spells it out as "source is narrower than target".
-And a map runs one way: the reverse cannot be taken for granted.[^2]
+A map also runs one way, so the reverse cannot be taken for granted.[^2]
 
 {{% lectures/deeper %}}
 The whole map, and the words FHIR uses
@@ -392,7 +396,7 @@ map[, c("ours", "code", "fit")]
 
 ## How much comes home
 
-Now the whole folder makes the trip, still on the desk. We judge strictly. A
+Now the whole folder makes the trip, still on the records officer's desk. We judge strictly. A
 value comes back as it left only when its line in the map says equal.
 
 <figure id="fig-home">
@@ -403,10 +407,10 @@ value comes back as it left only when its line in the map says equal.
 In <a href="#fig-home" class="quarto-xref">Figure 1</a> blood pressure is full only because we let the words "at rest"
 slip. Chest pain returns for typical and atypical angina alone.
 
-The other three bars are empty. ST depression has no code here. The diagnosis goes out as "coronary
-arteriosclerosis", hardening of the heart's arteries, which is only related to
-what the study meant, a vessel narrowed by more than half. The map has no line at
-all for "no disease". No line comes home with all seven facts intact.
+The other three bars are empty. ST depression has no code here. The diagnosis
+goes out as "coronary arteriosclerosis", hardening of the heart's arteries, which
+is only related to what the study meant, a vessel narrowed by more than half. The
+map has no line at all for "no disease".
 
 {{% lectures/keynumber %}}
 87 of 303
@@ -423,9 +427,9 @@ about chest pain, can only mean our 0, and count
 reader knows what the question was. The strict judge asks who will know in five
 years.
 
-The cure is not a cleverer way back. It is to keep what we had. A FHIR record can
-carry several codes for one value, and the words as written. So send the standard
-code beside your own.
+We can give up translating backwards and keep what we had. A FHIR record can
+carry several codes for one value, and the words as written, so the standard code
+can go beside our own and spare anybody from translating backwards.
 
     chest pain, line 2
     standard  SNOMED CT 29857009
@@ -435,11 +439,10 @@ code beside your own.
               pain, not angina
     book      our copy's code book
 
-Nobody now has to translate backwards.
-
 {{% lectures/takeaway %}}
 
-Put the standard code beside your own, not in its place.
+No line of the 303 came home with all seven facts intact, so our own code and
+words travel beside the standard code.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -502,7 +505,7 @@ beside <- c(
 
 {{% /lectures/code %}}
 
-## Unmapped is not absent
+## Lines that fall off
 
 Our copy also holds values that the code book does not allow. The number of main
 heart vessels seen on X-ray should be 0 to 3, and 5 lines
@@ -604,18 +607,18 @@ c(unlisted, quiet)
 
 ## Two coders, two answers
 
-Surely experts would agree. In a study of 2007, three coding companies were given
+One might expect trained coders to agree. In a study of 2007, three coding companies were given
 319 items from research forms and asked for SNOMED CT codes. All
 three chose the same main concept for 33 items in 100, two of the
 three for 44, and for 23 no two agreed.[^4]
 It is one study, of forms and not patients' notes, on a much older SNOMED CT.
-Still, choosing a code is a judgement.
+Still, choosing a code takes judgement.
 
-So let two people map on their own and a third settle the differences. The US
+So two people should map on their own and a third settle the differences. The US
 National Library of Medicine builds its map from SNOMED CT to the American form
 of [the International Classification of
-Diseases](/lectures/interoperability/classification/) in that way.[^5] Write
-down why each hard line was decided as it was.
+Diseases](/lectures/interoperability/classification/) in that way.[^5] The reason
+for each hard line should be written down.
 
 Maps grow old, because code lists bring out new versions and retire codes. So a
 map carries the versions of both lists, a date, and the name of somebody who
@@ -663,9 +666,10 @@ counts
 
 {{% /lectures/code %}}
 
-## What to do on Monday
+## The sheet the doctor signs
 
-Before the first real sending, the records officer pins up a list.
+Before the first real sending, the records officer writes the rules for it on one
+sheet.
 
 - Read both code books, and test them on records you know.
 - Say how well each line fits, and which way the word points.
@@ -675,14 +679,10 @@ Before the first real sending, the records officer pins up a list.
 - Put versions, a date and an owner on the map.
 - Send a sample there and back first.
 
-One folder cannot say how often real maps lose things.
-
-At last every value has a line and nothing falls off. "The codes fit," says the
-doctor. Then a record arrives about a woman we have invented. It says "heart
-attack". The code is real, the map says equal, and she has never had one.
-
-The codes fit. Then why is the record wrong? That is [Not Her, Her
-Mother](/lectures/interoperability/context/).
+At the foot go the two versions, the date and the owner, which is the records
+officer's own job. One folder cannot say how often real maps lose things, so the
+sheet promises nothing about that. The doctor reads it to the end, notes that no
+line falls off any more, and says, "The codes fit." Then the doctor signs.
 
 [^1]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     &#91;Dataset&#93;. UCI Machine Learning Repository.

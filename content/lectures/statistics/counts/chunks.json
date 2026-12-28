@@ -23,14 +23,14 @@
     "fig-nb": {
       "alt": "The same bar chart with triangles for the negative binomial. The triangle at zero sits on the bar at 126. The other triangles fall off gently and stay close to the bars, out to a small one for 9 or more. No child infected five, though the model expects about 3.",
       "caption": "The same bars. Triangles: a negative binomial with k = 0.25, fitted to the children.",
-      "code": "counts$negbin_n <- 188 * c(dnbinom(0:8, size = k, mu = m),\n  1 - pnbinom(8, size = k, mu = m))\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = negbin_n, shape = \"Negative binomial\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 17, name = NULL) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
+      "code": "counts$negbin_n <- 188 * c(dnbinom(0:8, size = k, mu = m),\n  1 - pnbinom(8, size = k, mu = m))\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = negbin_n, shape = \"Negative binomial\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 17, name = NULL) +\n  guides(fill = guide_legend(order = 1), shape = guide_legend(order = 2)) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
       "figure": "figures/fig-nb-1.svg",
       "output": ""
     },
     "fig-poisson": {
       "alt": "Bar chart of how many others each child infected, from 0 to 8 and 9 or more, with dots for the Poisson. The bar at zero stands at 126, far above its dot near 71. At one and two the dots, near 69 and 34, stand far above the bars. From four on the bars are small but real, and the dots lie on the floor.",
       "caption": "Bars: the children of Hagelloch. Dots: what the Poisson expects from children who are all alike.",
-      "code": "library(ggplot2)\nmade <- factor(c(0:8, \"9+\"), levels = c(0:8, \"9+\"))\nseen <- tabulate(pmin(infected, 9) + 1, nbins = 10)\nm <- mean(infected)\npoisson_n <- 188 * c(dpois(0:8, m), 1 - ppois(8, m))\ncounts <- data.frame(made, seen, poisson_n)\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = poisson_n, shape = \"Poisson expects\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 16, name = NULL) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
+      "code": "library(ggplot2)\nmade <- factor(c(0:8, \"9+\"), levels = c(0:8, \"9+\"))\nseen <- tabulate(pmin(infected, 9) + 1, nbins = 10)\nm <- mean(infected)\npoisson_n <- 188 * c(dpois(0:8, m), 1 - ppois(8, m))\ncounts <- data.frame(made, seen, poisson_n)\nggplot(counts, aes(made, seen)) +\n  geom_col(aes(fill = \"Children seen\"), width = 0.75) +\n  geom_point(aes(y = poisson_n, shape = \"Poisson expects\"),\n             colour = \"#8a4b00\", size = 3.2) +\n  scale_fill_manual(values = \"#0f7981\", name = NULL) +\n  scale_shape_manual(values = 16, name = NULL) +\n  guides(fill = guide_legend(order = 1), shape = guide_legend(order = 2)) +\n  labs(x = \"Others one child infected\", y = \"Children\")",
       "figure": "figures/fig-poisson-1.svg",
       "output": ""
     },
@@ -186,13 +186,13 @@
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/statistics/counts/figures/fig-nb-1.svg": "1338377c9ede1d2b98770994169f5d6719487bf981044df5461731d3c897cefa",
-    "content/lectures/statistics/counts/figures/fig-poisson-1.svg": "7184a08f4e2007a3624397c7485db34b7769146f02d9087098373db34392b41a",
+    "content/lectures/statistics/counts/figures/fig-poisson-1.svg": "35d9fecf00cb55760df999a3bbbc799c49b531a7af8ad4ea677d09d0189eb6e7",
     "content/lectures/statistics/counts/figures/fig-root-1.svg": "a253c3f1007c608693e4db029c7e605e01aec0f04dfb6a0e9ddb099a6943a98b",
     "content/lectures/statistics/counts/figures/fig-variance-1.svg": "e75669192edb82314922b1a7439552751bfa9fe88d16ae26a77716a71a9b1648",
     "content/lectures/statistics/counts/figures/fig-visits-1.svg": "377fdb59696a754e12998bfbdcdc6696a230342f7dfa814006e43efe6a341e85",
     "content/lectures/statistics/counts/figures/fig-zeros-1.svg": "b21d04ed3ede6d36fae868b692c395cd9b89c0990d89b7d4eb0ff0c52e3ee536",
-    "content/lectures/statistics/counts/index.md": "0c30dbdfa19d71b8fc7026e891247210610d2a1d987f2b08092c6d82eba9f804",
-    "content/lectures/statistics/counts/index.qmd": "62389c272a2163aa13d7428a92ad226db19fa27bf307f56c91f1b6269ce68066",
+    "content/lectures/statistics/counts/index.md": "b9889b28d04ccdc1e9dd520545c8ddd0a92e91e5cb39c000027bbfacaa63c014",
+    "content/lectures/statistics/counts/index.qmd": "d53327492406b0764856d9ab7c158faafb9f610b6b842d68cf7215ab858d5e1b",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

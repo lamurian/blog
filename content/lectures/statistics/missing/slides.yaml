@@ -6,10 +6,10 @@ slides:
     body: |
       "Average cholesterol in Switzerland: **zero**."
 
-      "How do you know that anybody measured it?"
+      "How do you know that anybody measured it?" asks the doctor.
     notes: |
-      Our formula went to three other hospitals, and one sent back this. The
-      doctor reads it, the statistician asks. Ask the room what a cholesterol of
+      Our formula went to three other hospitals, and this is from the Swiss file.
+      The doctor asks the question first. Ask the room what a cholesterol of
       0 could mean.
 
   - layout: figure
@@ -117,7 +117,7 @@ slides:
       in readings that nobody took.
 
   - layout: figure
-    heading: Who disappears in Ghana?
+    heading: Who disappears in Ghana
     chunk: fig-who
     body: |
       No 12-month reading: 70 of 389, and 45 of 368.
@@ -138,7 +138,7 @@ slides:
       The trial's planned analysis reported 3.6 (0.5 to 6.1).
 
   - layout: content
-    heading: Guess many times, not once
+    heading: Guess many times
     steps: true
     body: |
       - Make 50 copies of the table
@@ -180,7 +180,7 @@ slides:
       at month 6 than those who stayed.
 
   - layout: figure
-    heading: What if the missing were worse off?
+    heading: If the missing were worse off
     chunk: fig-tipping
     notes: |
       A sensitivity analysis: add mm Hg to every guess, in one group or both.
@@ -207,7 +207,6 @@ slides:
       - Why, as far as anyone knows
       - What was done, and what it assumes
       - What happens if that is wrong
-      - Next: values that are there, and **wrong**
     notes: |
       And the best repair comes earlier: ring the patient who did not come, and
-      if that fails, write down why. Next chapter: The Ruler That Wobbles.
+      if that fails, write down why.

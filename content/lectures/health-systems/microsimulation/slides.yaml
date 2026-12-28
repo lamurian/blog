@@ -1,0 +1,229 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who gains from each option?
+
+slides:
+  - layout: statement
+    body: |
+      "Deaths avoided. One number."
+
+      "**Whose** deaths?"
+    notes: |
+      The adviser and the health officer. Both are right to ask. We answer both
+      with one model. The district does not exist: its people are simulated, its
+      prices and budget invented.
+
+  - layout: content
+    heading: One line for each person
+    body: |
+      A **synthetic population**: 20,399 adults, all simulated.
+
+      - age, village, fifth of households by wealth
+      - blood pressure
+      - told it is high? treated?
+
+      6,699 have high blood pressure.
+    notes: |
+      Nobody has a file that follows everybody for twenty years, so one makes
+      people who resemble the real ones. Pressure is the upper number.
+
+  - layout: content
+    heading: A risk is not a fate
+    body: |
+      1. Usual death rate at this age (real: Indonesia, 2019)
+      2. Times more for higher pressure than others of that age
+      3. Draw a number from 0 to 1,000
+      4. Below the risk: dies. Above: next year
+    steps: true
+    notes: |
+      Nobody is 3 per cent dead. At the end of a year a person is alive or not.
+      10 mm Hg less went with 13% fewer deaths in trials of treatment (Ettehad
+      and others, 2016). We apply that to the gap from others of the same age.
+
+  - layout: content
+    heading: One life, one number
+    body: |
+      | Year 5 | Risk in 1,000 | Drew | |
+      |---|--:|--:|---|
+      | As now | 52.7 | 51.2 | dies |
+      | With visits | 49.1 | 51.2 | lives |
+
+      *Person A, simulated: 67 years, 168 mm Hg.*
+    notes: |
+      Years 1 to 4 were high draws, alive in both worlds. Not a forecast: nobody
+      knows what anybody will draw. One made-up life says nothing alone.
+
+  - layout: figure
+    heading: Six lives, twice
+    chunk: fig-lives
+    body: |
+      Simulated, picked to show what can happen.
+    notes: |
+      A: a death avoided, which means put off beyond the 20 years. B: dies all
+      the same, seven years later: years gained, no death avoided. C to F: no
+      change.
+
+  - layout: statement
+    heading: Microsimulation
+    body: |
+      Made-up people, **one by one**, year by year, with chance, under each
+      policy.
+    notes: |
+      A policy here is one thing: some people's pressure goes down. Visits:
+      poorest villages first until US$ 60,000 a year runs out, 4,211 people.
+
+  - layout: content
+    heading: The same numbers in both worlds
+    body: |
+      Each person draws the same number in both worlds.
+
+      Only the policy differs.
+
+      *Common random numbers.*
+    notes: |
+      Like weighing two parcels on the same scale. With new numbers, two
+      districts with no policy at all would differ too, by luck alone.
+
+  - layout: figure
+    heading: Forty runs
+    chunk: fig-runs
+    body: |
+      Simulated.
+    notes: |
+      Above: visits avoid 36 to 74 deaths. Below: new numbers in the policy
+      world, and in some runs the visits seem to kill people. The scatter is
+      about nine times as wide.
+
+  - layout: content
+    heading: Today, and twenty years later
+    body: |
+      | Option | Get it today | Deaths avoided | Years of life |
+      |---|--:|--:|--:|
+      | Free tablets | 179 | 4 | 59 |
+      | Visits | 4,211 | 59 | 720 |
+      | Less salt | 20,399 | 38 | 394 |
+
+      *Simulated people, invented prices. Means of 40 runs.*
+    notes: |
+      The first column is static: no time passes. The others are dynamic. Visits
+      and salt looked alike as people times mm Hg: 21,897 and 19,719. The options
+      do not cost the same: 58,954, 38,352 and 20,399 US dollars a year.
+
+  - layout: statement
+    heading: One bill is missing
+    body: |
+      **3,170** of those visited were never told.
+
+      The sum charges **nothing** for finding them.
+    notes: |
+      Simulated. To find them somebody measures in every house. Say this whenever
+      visits come out best.
+
+  - layout: content
+    heading: Chance is not doubt
+    body: |
+      Trial: 5.2 mm Hg, 95% confidence interval 3.2 to 7.1.
+
+      | Visits lower by | Deaths avoided |
+      |---|--:|
+      | 3.2 mm Hg | 36 |
+      | 5.2 mm Hg | 59 |
+      | 7.1 mm Hg | 81 |
+
+      *Simulated.*
+    notes: |
+      The spread of the runs is the chance inside the model, with every rule
+      taken as right. More runs do not narrow the doubt about the inputs. Jafar
+      and others, 2020.
+
+  - layout: figure
+    heading: Whose years?
+    chunk: fig-fifths
+    body: |
+      Simulated.
+    notes: |
+      Simulated. The dashed line is an even share. Tablets lean to the better
+      off, who have more often been told. Visits lean to the poorest. Salt is
+      close to even.
+
+  - layout: statement
+    heading: '"Start with the nearest villages"'
+    body: |
+      Deaths avoided: **59**.
+
+      Poorest villages first: **59**.
+
+      *Simulated.*
+    notes: |
+      On one number there is nothing to choose. Ask the room whether that settles
+      it before showing the next slide.
+
+  - layout: figure
+    heading: The average cannot see this
+    chunk: fig-near
+    body: |
+      Simulated.
+    notes: |
+      Simulated. The poorest fifth's part of the years falls from 25 to 15 in
+      100, the richest fifth's rises from 11 to 24. Our sum charges the same for
+      every visit, so starting near saves nothing here.
+
+  - layout: content
+    heading: One average person
+    body: |
+      | Deaths avoided | One average person | One by one |
+      |---|--:|--:|
+      | Visits | 39 | 59 |
+      | Less salt | 35 | 38 |
+
+      *Simulated.*
+    notes: |
+      The average person is 42 with the usual pressure. This is how a small
+      cohort model works. With no policy it expects 2,842 deaths, the people one
+      by one 4,770: deaths crowd among the old.
+
+  - layout: content
+    heading: Check the machine
+    body: |
+      Everybody alike: 20,399 copies of one person.
+
+      Cohort and microsimulation **must agree**.
+
+      *They do, apart by luck.*
+    notes: |
+      Simulated. So the gap on the last slide comes from people differing, not
+      from a fault in the code. A cohort model with many groups would do better.
+
+  - layout: content
+    heading: What is missing
+    body: |
+      - Nobody born, moving, or starting tablets later
+      - Nobody's pressure rises
+      - A two-year trial effect, kept for twenty
+      - No price for finding people
+    notes: |
+      Prices and budget are invented. Some effects are assumed. A death avoided
+      is a death put off beyond the 20 years.
+
+  - layout: content
+    heading: Build one well
+    body: |
+      - Data and code that others can open
+      - The rules on one page: real, assumed, invented
+      - Checks against what you know
+      - Chance **and** inputs **and** structure
+    notes: |
+      Krijkamp and others give a tutorial in R. Rutter and others review models
+      for health outcomes. Checks show the model is built as meant, not that it
+      is right about the world.
+
+  - layout: statement
+    heading: Two numbers and a line
+    body: |
+      For each option: deaths put off, and years of life.
+
+      A line on who gains them.
+
+      The price of finding people is **not counted**.
+    notes: |
+      This is the page for upstairs. In this model everybody lives alone, so
+      nobody can catch anything from anyone.

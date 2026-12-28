@@ -109,7 +109,7 @@ slides:
       The doctor sends them as they are.
 
   - layout: content
-    heading: Three envelopes
+    heading: Three envelopes come back
     body: |
       | Hospital | Used | With disease |
       |:--|--:|--:|
@@ -175,22 +175,20 @@ slides:
       30% becomes 49%, 90% becomes 84%. Then test on the next patients.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: A note in three envelopes
     body: |
-      It travels to Budapest.
+      Budapest may use it.
 
-      Elsewhere, adjust it and check it again first.
+      The others adjust it and test it again first.
     notes: |
       Report every weight and the intercept, the patients, the measurements, the
       missing values. The TRIPOD+AI checklist (Collins and others, BMJ, 2024)
       sets this out.
 
   - layout: statement
-    heading: Next
+    heading: '"What was in the Swiss file?"'
     body: |
-      In Switzerland every cholesterol is **0**.
-
-      What do the blanks know?
+      A cholesterol of **0**, for all 123 patients.
     notes: |
-      We dropped patients with blanks and left cholesterol out. The next chapter
-      takes up both.
+      The doctor asks this before the last envelope goes. We left cholesterol
+      out of the formula for this reason.

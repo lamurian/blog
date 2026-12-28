@@ -46,14 +46,14 @@
     },
     "fig-risks": {
       "alt": "Two histograms of predicted risk, one above the other. Patients without disease pile up at low risk and patients with disease at high risk, but the two overlap widely. Vertical lines at 20% and 50% cut through both.",
-      "caption": "Predicted risk without and with disease. Thresholds: 50% solid, 20% dashed.",
+      "caption": "Predicted risk without and with disease. Thresholds at 50% (solid) and 20% (dashed).",
       "code": "heart$truth <- factor(heart$disease,\n                      labels = c(\"No disease\", \"Disease\"))\nggplot(heart, aes(risk, fill = truth)) +\n  geom_histogram(breaks = seq(0, 1, 0.05), show.legend = FALSE) +\n  geom_vline(xintercept = 0.5) +\n  geom_vline(xintercept = 0.2, linetype = \"dashed\") +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = seq(0, 1, 0.25),\n                     labels = paste0(seq(0, 100, 25), \"%\")) +\n  facet_wrap(~truth, ncol = 1) +\n  labs(x = \"Predicted risk\", y = \"Patients\")",
       "figure": "figures/fig-risks-1.svg",
       "output": ""
     },
     "fig-visits": {
       "alt": "Dots of yearly visits, from 0 to 4, above 1, 2 and 3 weekly sessions. A gently falling curve runs from just under 2 visits to just over 1. The dots scatter widely around it.",
-      "caption": "SIMULATED follow-up of 60 patients. The curve shows the visits expected at the average age.",
+      "caption": "Rehearsal (simulated). The curve shows the visits expected at the average age.",
       "code": "curve_at <- data.frame(sessions = seq(1, 3, 0.1),\n                       age = mean(followup$age))\ncurve_at$visits <- predict(counts, curve_at, type = \"response\")\nset.seed(1)\nggplot(followup, aes(sessions, visits)) +\n  geom_jitter(width = 0.12, height = 0.12, alpha = 0.6) +\n  geom_line(data = curve_at, linewidth = 1) +\n  scale_x_continuous(breaks = 1:3) +\n  labs(x = \"Sessions offered a week\", y = \"Unplanned visits a year\")",
       "figure": "figures/fig-visits-1.svg",
       "output": ""
@@ -123,8 +123,8 @@
     "content/lectures/biostatistics/glm/figures/fig-line-1.svg": "a7e12da766afc571e5828b68b68de87446e4617d82b02c04c57153c074ba3e78",
     "content/lectures/biostatistics/glm/figures/fig-risks-1.svg": "5b2fb3572d37d892164d71571fa11d859ab76b681f2933061c514dddbc84541b",
     "content/lectures/biostatistics/glm/figures/fig-visits-1.svg": "d158915e845bbc061c372b584236c601f7a568c7fd9332271dd81062f7e72241",
-    "content/lectures/biostatistics/glm/index.md": "6f82eb8273fe7cbbdc492d0c85aaebd207b2158e0fe684a13aa0bfd0166a0cb6",
-    "content/lectures/biostatistics/glm/index.qmd": "fc231c71e377b8a3195ba6ff81b0564347a5352575f0821c9f5dabdaae5ad307",
+    "content/lectures/biostatistics/glm/index.md": "f1ced9b997e31593035dc1e89d5d954863a0c1094de5546cdbcd58bab0553306",
+    "content/lectures/biostatistics/glm/index.qmd": "bc510014f5de898a3ca2855d056c5b4f9033ec8732828cb4f72e6027694bf3d6",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

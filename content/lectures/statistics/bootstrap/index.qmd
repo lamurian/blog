@@ -22,11 +22,16 @@ num <- function(x, d = 0) {
 both <- function(x, d = 0) paste(num(x[1], d), "to", num(x[2], d))
 ```
 
-A manager asks the doctor what a typical person spends on health care in a
-year. The doctor has figures for 200 people, sends the middle one upstairs, and
-gets it back with the statistician's handwriting underneath: "How sure are you?"
+A manager has asked the doctor what a typical person spends on health care in a
+year. Your folder of heart patients says nothing about money, so the doctor
+takes figures for 200 other people and sends the middle one upstairs. It comes
+back with a line underneath in the statistician's handwriting, "How sure are
+you?"
 
-The doctor climbs the stairs. "Of a median? There is no formula on my sheet."
+The figure is your business too, since you look after the numbers at the heart
+clinic ([Two Honest Teams](/lectures/statistics/variation/) tells how the
+statistician came to question them). The doctor climbs the stairs. "Of a median?
+There is no formula on my sheet."
 
 ```{r}
 #| chunk: town
@@ -44,13 +49,12 @@ x <- team$spending # our team's 200 values
 c(median = median(x), mean = mean(x), max = max(x))
 ```
 
-The numbers are real. The Medical Expenditure Panel Survey records what was spent
-on the care of people in US households.[^meps] Our file holds
-`r num(length(spend))` of them, for 2022. As in
-[Two Honest Teams](/lectures/statistics/variation/), we **pretend** that they are
-a town in which everybody has been asked, and that our 200 are a team drawn from
-it by lot. The real survey gave each person a weight and picked households in
-clusters. We ignore both, so nothing here is a figure for the United States.
+The Medical Expenditure Panel Survey records what was spent on the care of
+people in US households.[^meps] Our file holds `r num(length(spend))` of them,
+for 2022. As with the town of blood pressures there, we **pretend** that they
+are a town in which everybody has been asked, and that our 200 are a team drawn
+from it by lot. The real survey gave each person a weight and picked households
+in clusters. We ignore both, so nothing here is a figure for the United States.
 
 ```{r}
 #| label: fig-team
@@ -69,16 +73,16 @@ ggplot(data.frame(x), aes(x / 1000)) +
        y = "People")
 ```
 
-The **median** is the middle one: half of our team cost less than
-US$ `r num(median(x))`, half cost more. @fig-team shows why the average,
+The **median** is the middle value. Half of our team cost less than
+US$ `r num(median(x))` and half cost more. @fig-team shows why the average,
 US$ `r num(mean(x))`, is a poor picture of anybody.
 
 ## The recipe is for something else
 
 The doctor's sheet does have one recipe for doubt. Take how much the people
 differ, divide by the square root of their number, and you have the **standard
-error** of an *average*: how far it typically moves from one team to the next.
-The doctor borrows it for the median.
+error** of an *average*, which is how far it typically moves from one team to
+the next. The doctor borrows it for the median.
 
 ```{r}
 #| chunk: recipe
@@ -106,14 +110,13 @@ We send 5,000 teams of 200 and let each report its median. Those medians
 typically stray by US$ `r num(sd(real))`. The borrowed recipe is
 `r num(se_mean / sd(real), 1)` times too wide.
 
-It measured the wrong thing. A few very large bills throw averages about. The
-person in the middle hardly notices them.
+The recipe measured the wrong thing. A few very large bills throw an average
+about, and they hardly move the person in the middle.
 
 ## Let the sample play the town
 
-In real life there is no town to go back to. What do we have that looks like it?
-Our 200 people. They are the best picture of the town that we own, so we let
-them play the town.
+In real life there is no town to go back to. The nearest thing we have is our 200
+people, who are the best picture of the town that we own, so we let them play it.
 
 Write each person's spending on a ticket. Draw one, note it, **put it back**, and
 go on until the new team is as large as the old.
@@ -141,7 +144,7 @@ left <- paste(paste(head(left, -1), collapse = ", "), "and",
               tail(left, 1))
 ```
 
-1. Number ten of our people 1 to 10. Their spending, in US dollars:
+1. Number ten of our people 1 to 10 and write down their spending in US dollars.
 
    `r paste(num(ten), collapse = "; ")`
 
@@ -149,9 +152,10 @@ left <- paste(paste(head(left, -1), collapse = ", "), "and",
 
    `r listed(who)`
 
-3. Count the seats: `r repeats`. People `r left` stayed out.
+3. Count the seats and see that `r repeats`. People `r left` stayed out.
 
-4. The median of this new team, halfway between its fifth and sixth amounts:
+4. Take the median of this new team, halfway between its fifth and sixth
+   amounts.
 
    US$ `r num(median(ten[who]))`
 
@@ -235,9 +239,7 @@ Hesterberg, whose review is cited below, recommends 10,000 for routine use. More
 only the computer's noise. The data stay the same.
 :::
 
-Is this pile any good? We can check.
-
-## It copies the scatter, not the truth
+## The redraws copy the scatter
 
 @fig-piles puts the pile of 5,000 real teams above the pile of 5,000 redraws.
 Below them is a third team, one that we picked because it landed low.
@@ -253,7 +255,7 @@ c(median = median(low), sd_of_redraws = sd(again_low))
 
 ```{r}
 #| label: fig-piles
-#| fig-cap: "Medians from teams of 200. Solid: the town's median. Dashed: the redrawn team's own."
+#| fig-cap: "Medians from teams of 200. The solid line is the town's median and each dashed line the redrawn team's own."
 #| fig-alt: !expr sprintf("Three histograms of medians, one above the other. The first, of real teams, spreads widely around the town's median of %s dollars. The second, redraws of our team, has a similar width and sits a little lower, around %s. The third, redraws of a low team, sits clearly lower, around %s.", num(median(spend)), num(median(x)), num(median(low)))
 #| fig-height: 5
 panels <- c("5,000 real teams", "Our team, redrawn",
@@ -276,17 +278,13 @@ ggplot(piles, aes(value)) +
 
 Look at the widths first. The real medians scatter by US$ `r num(sd(real))`, our
 redraws by US$ `r num(sd(again))`, the low team's by US$ `r num(sd(again_low))`.
-Not exact, but the right size, and no formula was asked.
+They are roughly the right size, and we needed no formula.
 
 Now the centres. The real pile stands on the town's median,
-US$ `r num(median(spend))`. Each redraw pile stands on its own team's: ours on
+US$ `r num(median(spend))`. Each redraw pile stands on its own team's, ours on
 US$ `r num(median(x))`, the low one on US$ `r num(median(low))`. Drawing five
-million times instead of 5,000 would not add one person.
-
-::: {.takeaway}
-Redraws show roughly how far an answer like yours scatters. They cannot bring
-it any closer to the truth.
-:::
+million times instead of 5,000 would not add one person. Redrawing shows
+scatter and cannot bring an answer closer to the truth.
 
 ## From a pile to a range
 
@@ -322,10 +320,10 @@ US$ `r num(mid[2])` (a 95% confidence interval).
 :::
 
 This is the **percentile interval**. Our US$ `r num(median(x))` does not sit in
-its middle: the pile leans, and the range leans with it. A **95% confidence
-interval** comes from a recipe that promises to catch the truth 95 times in 100.
-The same trick works on almost any number that we can compute again. @tbl-three
-gives three.
+its middle, because the pile leans and the range leans with it. A **95%
+confidence interval** comes from a recipe that promises to catch the truth 95
+times in 100. The same method works on almost any number that we can compute
+again, and @tbl-three gives three.
 
 ```{r}
 #| chunk: three
@@ -349,7 +347,7 @@ quantile(ratios, c(0.025, 0.975))
 ```{r}
 #| label: tbl-three
 #| echo: false
-#| tbl-cap: "One trick, three questions. Ranges are 95% percentile intervals."
+#| tbl-cap: "One method on three numbers. Ranges are 95% percentile intervals."
 ends <- function(v, d) both(quantile(v, c(0.025, 0.975)), d)
 knitr::kable(data.frame(
   c("Median spending (dollars), our 200",
@@ -360,10 +358,10 @@ knitr::kable(data.frame(
   col.names = c("Number", "Ours", "Range"), align = "lrr")
 ```
 
-The second row is about the doctor's heart patients, with a number from
-[Drawing the Line](/lectures/biostatistics/cor/). The third range
-includes 1, equal spending, so our team cannot tell whether more is spent on
-women or on men. The percentile interval has relatives.
+The second row uses your folder and a number from
+[Drawing the Line](/lectures/biostatistics/cor/). The third range includes 1,
+which would mean equal spending, so our team cannot tell whether more is spent
+on women or on men. @tbl-kinds sets the percentile interval beside its relatives.
 
 | Kind | What it does | Worth knowing |
 |:--|:--|:--|
@@ -382,9 +380,9 @@ the redrawn numbers \(\hat{\theta}^*\) below it.
 for [a correlation](/lectures/biostatistics/cor/),
 [a gap between averages](/lectures/biostatistics/par-meandiff/),
 [a share of wins](/lectures/biostatistics/nonpar-meandiff/),
-[a product of two slopes](/lectures/stats-in-psych/path/),
-[a ranking of households](/lectures/health-econ/equity/) and
-[nights in hospital](/lectures/health-econ/budget/).
+[a product of two slopes](/lectures/psychological-statistics/path/),
+[a ranking of households](/lectures/health-economics/equity/) and
+[nights in hospital](/lectures/health-economics/budget/).
 
 **Basic** assumes that the error \(\hat{\theta} - \theta\) behaves like
 \(\hat{\theta}^* - \hat{\theta}\), and solves for \(\theta\):
@@ -479,10 +477,10 @@ Here it gives `r both(log_t)`, much the same as on the raw scale. That need not
 be so with smaller samples.
 :::
 
-All of them make the same promise of 95 in 100. Nothing so far shows that any of
-them keeps it.
+All of them make the same promise of 95 in 100, and we have not yet seen any of
+them keep it.
 
-## Does 95% keep its word?
+## Counting how often a range is right
 
 Try our own team on the average. The town's average is
 US$ `r num(mean(spend))`, the team's US$ `r num(mean(x))`.
@@ -523,7 +521,7 @@ The **usual recipe** (average plus or minus about two standard errors) says
 `r both(ours["percentile", ])`. The most generous of all five ways stops at
 US$ `r num(max(ours[, "high"]))`. Every one misses.
 
-Bad luck, or a bad recipe? One miss cannot say. We give the recipe to 2,000
+One miss cannot tell bad luck from a bad recipe. We give the recipe to 2,000
 teams of 30, the size of a small study, and count how often it catches the truth,
 its **coverage**.
 
@@ -588,11 +586,11 @@ ggplot(first, aes(y = rank, colour = caught,
 
 ::: {.keynumber value="`r num(cover['percentile', 1])` in 100"}
 95% percentile intervals from teams of 30 contain the town's average spending.
-The usual recipe does no better: `r num(cover['usual', 1])`.
+The usual recipe does no better, with `r num(cover['usual', 1])`.
 :::
 
-@fig-hundred shows how they fail. The misses are nearly all on one side: a team
-reports a low average and, with it, a short range.
+@fig-hundred shows how they fail. The misses are nearly all on one side, where a
+team reports a low average and with it a short range.
 
 ```{r}
 #| chunk: missing
@@ -615,13 +613,13 @@ cost more than US$ `r num(dear)`. A team of 30 has none of them
 only `r num(catch_none)` times in 100, against `r num(catch_some)` for the
 others.
 
-A redraw can repeat what is in the sample and never invent what is not. So
+A redraw can repeat what is in the sample but cannot invent what is not there, so
 **nothing in the sample tells you what is missing from it**. More people help,
 slowly, and some recipes cope better than others.
 
 ```{r}
 #| label: fig-cover
-#| fig-cap: "How often a \"95%\" range catches the town's average. Dashed: the promise."
+#| fig-cap: "How often a \"95%\" range catches the town's average. The dashed line is the promise."
 #| fig-alt: !expr sprintf("A dot chart of five kinds of range at three team sizes. All dots lie left of the dashed line at 95. With 30 people the basic interval is lowest at about %.0f and the bootstrap t highest at about %.0f. With 400 people all lie between about %.0f and %.0f.", cover["basic", 1], cover["boot_t", 1], min(cover[, 3]), max(cover[, 3]))
 #| fig-height: 3.8
 kinds <- c("Usual recipe", "Percentile", "Basic", "BCa",
@@ -644,10 +642,10 @@ ggplot(dots, aes(cover, kind, shape = size, colour = size)) +
 
 With 400 people the percentile interval catches the truth
 `r num(cover['percentile', 3])` times in 100 and the usual recipe
-`r num(cover['usual', 3])`: better, still short. The bootstrap t comes nearest,
-`r num(cover['boot_t', 1])` in 100 with 30 people, and pays for it: its ranges
-are typically `r num(long['boot_t'] / long['percentile'], 1)` times as long.
-Each count is itself uncertain by about a point.
+`r num(cover['usual', 3])`, which is better and still short. The bootstrap t
+comes nearest, with `r num(cover['boot_t', 1])` in 100 from 30 people, at the
+price of ranges typically `r num(long['boot_t'] / long['percentile'], 1)` times
+as long. Each count is itself uncertain by about a point.
 
 Percentile intervals are known to be too narrow in small samples.[^hesterberg]
 For the clinic, a few dozen patients are a shaky base for a range around any
@@ -667,11 +665,11 @@ c(enrolled = nrow(ghana), both_readings = nrow(done))
 ```
 
 In Kumasi, Ghana, chance gave 32 health centres one of two kinds of care for high
-blood pressure: health insurance, or insurance and nurses trained to treat.
+blood pressure, either health insurance or insurance and nurses trained to treat.
 These are `r num(nrow(ghana))` real patients, and we use the
 `r num(nrow(done))` with a systolic (upper) pressure both at the start and after
-12 months.[^ghana] [Randomise the Village](/lectures/comm-epid/trial/) tells the
-story. What should a redraw pick, patients or centres?
+12 months.[^ghana] [Randomise the Village](/lectures/community-epidemiology/trial/) tells the
+story. A redraw could pick patients or it could pick centres, and we try both.
 
 ::: {.walkthrough title="How much more did pressure fall with nurses, and how sure is that?"}
 ```{r}
@@ -711,17 +709,17 @@ q_patient <- quantile(by_patient, c(0.025, 0.975))
 q_centre <- quantile(by_centre, c(0.025, 0.975))
 ```
 
-1. The average change in pressure over the year, without and with nurses,
-   in mm Hg:
+1. Average the change in pressure over the year, without and with nurses, in
+   mm Hg.
 
    `r num(mean(ins), 1)` and `r num(mean(nur), 1)`
 
-2. The difference between the two changes:
+2. Take the difference between the two changes.
 
    `r num(mean(nur), 1)` minus `r num(mean(ins), 1)` = `r num(gap, 1)`
 
-3. Redraw **patients** within each group. The standard error, the spread of the
-   redrawn differences:
+3. Redraw **patients** within each group. The spread of the redrawn differences
+   is the standard error.
 
    `r num(sd(by_patient), 1)` mm Hg
 
@@ -742,7 +740,7 @@ ways of redrawing disagree about whether no difference is still plausible.
 
 ```{r}
 #| label: fig-ghana
-#| fig-cap: "Below zero: a larger fall with nurses. Solid: what the trial saw. Dashed: no difference."
+#| fig-cap: "Values below zero mean a larger fall with nurses. The solid line is what the trial saw and the dashed line is no difference."
 #| fig-alt: !expr sprintf("Two histograms one above the other, both centred near %.1f mm Hg. The pile from redrawn patients is narrower and ends close to zero. The pile from redrawn centres is wider and reaches past zero.", gap)
 #| fig-height: 4.2
 ways <- c("Patients redrawn", "Health centres redrawn")
@@ -758,20 +756,17 @@ ggplot(drawn, aes(gap)) +
   labs(x = "Difference in change (mm Hg)", y = "Redraws")
 ```
 
-Which pile in @fig-ghana is right? Chance chose centres, and patients of one
-centre tend to resemble each other: same staff, same neighbourhood. Redrawing
-patients pretends that each came alone, and claims more than the trial knows. An
+Of the two piles in @fig-ghana, the wider one is the one to report. Chance chose
+centres, and patients of one centre tend to resemble each other because they
+share staff and a neighbourhood. Redrawing patients pretends that each came
+alone, and claims more than the trial knows. An
 interval that reaches zero does not show that the nurses added nothing. Our
 simple comparison just cannot rule that out. The authors' own analysis, which
 also allows for the centres, found a somewhat larger gap, with an interval below
 zero.
 
-::: {.takeaway}
-Redraw what chance drew. If it chose centres, villages or families, redraw those
-whole.
-:::
-
-Regression has redraws of its own.
+So we redraw what chance drew, whole centres, villages or families if that is
+what it chose.
 
 ::: {.deeper title="Redraws with a model: from a formula, rows or residuals, and shuffles"}
 **Parametric bootstrap.** Instead of redrawing our values, fit a distribution by
@@ -847,7 +842,7 @@ come in bunches.
 
 ## What no redraw can reach
 
-The manager has one more: "What is the largest bill we might see?" Our team's
+The manager has one more question, "What is the largest bill we might see?" Our team's
 largest is US$ `r num(max(x))`. The town's is US$ `r num(max(spend))`.
 
 ```{r}
@@ -860,7 +855,8 @@ c(same = mean(tops == max(x)), higher = mean(tops > max(x)))
 In `r num(100 * (1 - (1 - 1/200)^200))` redraws of 100, the largest value is our
 US$ `r num(max(x))` again, and it is never higher. The redraws say nothing about
 what lies above. The same goes for anything that hangs on a few extreme values.
-Very small samples fail too: they have too few values to stand in for anybody.
+Very small samples fail too, because they have too few values to stand in for
+anybody.
 
 ::: {.deeper title="Why the largest value fails, and what we pretended away"}
 A redraw misses our largest value with probability \((1 - 1/n)^n\), so it
@@ -890,27 +886,25 @@ c(unweighted = median(spend), weighted = weighted)
 The weighted median is US$ `r num(weighted)`, against `r num(median(spend))`
 without weights. A proper bootstrap for such a survey redraws the survey's
 clusters within its strata and keeps the weights, and our file does not say who
-belongs to which. [Paying for Bad Luck](/lectures/health-econ/insurance/) works with the
+belongs to which. [Paying for Bad Luck](/lectures/health-economics/insurance/) works with the
 weights.
 :::
 
-So what goes back upstairs?
+## What goes back upstairs
 
-## What we tell the doctor
+The page goes back upstairs. The 200 have stood in for
+their town, so redrawing them shows roughly how far other samples would scatter,
+though not where the truth lies.
 
-> The median of our 200 is US$ `r num(median(x))`. Redrawing them gives
-> plausible values for the town from US$ `r num(mid[1])` to `r num(mid[2])` (a
-> 95% confidence interval). Do not lean on such a range for the average: a few
-> large bills decide it, and we may not have met them.
+::: {.takeaway}
+The median of our 200 is US$ `r num(median(x))`, and plausible values for the
+town run from US$ `r num(mid[1])` to `r num(mid[2])` (a 95% confidence
+interval).
+:::
 
-And how can one sample speak for samples we never drew? By standing in for the
-town. Redraw from it the way it was drawn, watch the answer move, and you know
-roughly how far other samples would have scattered. It cannot tell you where the
-truth is, and it is silent about what it never saw.
-
-The statistician nods. We can now say how sure we are after a study. How sure
-could we be before it starts, when there is no sample to redraw yet? That is
-[Before the First Patient](/lectures/statistics/power/).
+Next to it the doctor warns against leaning on such a range for the average,
+which from 30 people caught the truth only `r num(cover['percentile', 1])` times
+in 100.
 
 [^meps]: Medical Expenditure Panel Survey, 2022 full year file (HC-243), Agency
     for Healthcare Research and Quality, <https://meps.ahrq.gov>.

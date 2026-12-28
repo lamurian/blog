@@ -4,10 +4,12 @@ subtitle: One patient at 564, and what chance can do
 slides:
   - layout: statement
     body: |
-      "This woman with **564**. Is that unusual, or do we just see such a patient now and then?"
+      "Somebody asked whether **564** is a typing error. Is she unusual, or does such a patient just turn up now and then?"
     notes: |
-      The question left over from the last chapter. Ask the room to vote, and to
-      say what "unusual" would mean as a number.
+      The afternoon after the doctor presented the folder: 303 patients examined
+      at the Cleveland Clinic in the 1980s. The woman of 67 has the highest
+      cholesterol in it. Ask the room to vote, and to say what "unusual" would
+      mean as a number.
 
   - layout: split
     heading: One of a kind is not enough
@@ -54,7 +56,7 @@ slides:
     chunk: given
     show: [code, output]
     body: |
-      Overall, 0.327 have pain on exercise. Now the share with code 0 (no symptoms), then with any other code.
+      Overall, 0.327 have pain in exercise. Now the share with code 0 (no symptoms), then with any other code.
     notes: |
       Pick a record at random, each equally likely. Probability is a share.
       Among patients without symptoms (code 0) 0.56, among the rest 0.12.
@@ -186,19 +188,14 @@ slides:
       follow the chi-squared distribution.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Rare, and of the kind that happens
     body: |
-      Very rare under the better curve. How rare, we cannot pin down. **Measure her again.**
+      About one folder like ours in 220 holds somebody that high. How rare exactly, our patients cannot pin down.
 
-      Averages over groups are another matter. Those we can predict.
+      A single patient cannot be predicted. The average of a group can.
     notes: |
-      A value like hers deserves a second measurement before it deserves a theory.
-
-  - layout: statement
-    heading: '"So here is what I think."'
-    body: |
-      "High cholesterol is why these people get chest pain when they exercise."
-
-      Can we show it?
-    notes: |
-      Next chapter: asking a fair question.
+      The 564 need not be a typing error. She was examined about forty years ago
+      at another clinic, so nobody can measure her again. The records that the
+      Cleveland doctors published still exist, and her row can be looked up there
+      to see whether the 564 was copied correctly. The average of thirty patients
+      like these lands between 228 and 265 mg/dL about 95 times in 100.

@@ -1,0 +1,137 @@
+{
+  "chunks": {
+    "count": {
+      "code": "heads <- sapply(a[opts], function(p)\n  c(For = sum(p > 0), Neither = sum(p == 0),\n    Against = sum(p < 0)))\nheads",
+      "output": "        tablets visits salt\nFor          10     12   10\nNeither       8      6    6\nAgainst       2      2    4"
+    },
+    "double": {
+      "code": "double <- sapply(opts, function(x)\n  sum(2^(a$power - 1) * a[[x]]))\ndouble",
+      "output": "tablets  visits    salt \n     56      52      41 "
+    },
+    "far": {
+      "code": "# the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nkm <- places$distance[people$village[people$high]]\nreach <- sapply(c(\"tablets\", \"visits\"), function(o) {\n  helped <- reach_of(o)$helped[people$high]\n  c(near = mean(helped[km <= 2]), far = mean(helped[km > 10]))\n})\nround(100 * reach)",
+      "output": "     tablets visits\nnear       4     39\nfar        1     80"
+    },
+    "fig-map": {
+      "alt": "A map of 20 dots for less salt in food. High on the far left: the noodle makers, strongly against with power 4. Top centre: the governor, with power 5, at neither for nor against. To the right, many actors for it, among them the finance office with power 5 and the ministry of health strongly for with power 4. At the bottom, street food sellers against and people in far villages at neither, both with power 1 and not having heard of the plan.",
+      "caption": "Less salt in food: position against power for all 20 invented actors, one dot each. A hollow dot has not heard of the plan.",
+      "code": "m <- data.frame(actor = a$actor, x = a$salt, y = a$power,\n  knows = factor(a$knows, c(\"yes\", \"no\"),\n                 c(\"Has heard\", \"Has not\")))\n# side by side where several actors share a spot\nk <- ave(seq_along(m$x), m$x, m$y, FUN = seq_along)\nof <- ave(seq_along(m$x), m$x, m$y, FUN = length)\nm$px <- m$x + 0.17 * (k - (of + 1) / 2)\nlabel <- c(\n  \"Noodle and snack makers\" = \"noodle\\nmakers\",\n  \"Governor\" = \"governor\",\n  \"Finance office\" = \"finance\\noffice\",\n  \"Ministry of health\" = \"ministry\\nof health\",\n  \"Street food sellers\" = \"street\\nsellers\",\n  \"People in far villages\" = \"far villages\")\nnamed <- m[match(names(label), m$actor), ]\nnamed$label <- label\n# names go above their dot, three beside it (-1 left, 1 right)\nside <- c(0, -1, 0, 0, -1, 1) # in the order of the names\nnamed$lx <- named$x + 0.22 * side\nnamed$h <- (1 - side) / 2\nnamed$v <- ifelse(side == 0, -0.6, 0.5)\nggplot(m, aes(px, y)) +\n  geom_vline(xintercept = 0, colour = \"#484d54\",\n             linetype = \"dotted\") +\n  geom_point(aes(shape = knows, colour = x < 0), size = 3.5,\n             stroke = 1.2) +\n  geom_text(data = named,\n            aes(lx, y, label = label, hjust = h, vjust = v),\n            lineheight = 0.9) +\n  scale_shape_manual(values = c(16, 1)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_continuous(limits = c(-2.5, 2.5), breaks = -2:2,\n    labels = c(\"-2\\nagainst\", \"-1\", \"0\", \"1\", \"2\\nfor\")) +\n  scale_y_continuous(limits = c(0.8, 6), breaks = 1:5) +\n  labs(x = \"Position on less salt\", y = \"Power\", shape = NULL)",
+      "figure": "figures/fig-map-1.svg",
+      "output": ""
+    },
+    "fig-shake": {
+      "alt": "Three histograms of the power points behind an option. All three spread from about 20 to about 40 around the dashed line at half. A majority survives in 63 of 100 runs for free tablets, 77 for visits and 62 for less salt.",
+      "caption": "How much power stands behind each option when the guesses are shaken, in 10,000 runs. Right of the dashed line is a majority, more than 28 of 56 points. Invented actors.",
+      "code": "title <- sprintf(\"%s: majority in %d of 100\",\n  c(\"Free tablets\", \"Visits\", \"Less salt\"), pct(majority))\nh <- do.call(rbind, lapply(1:3, function(j) {\n  share <- table(behind[, j]) / nrow(behind)\n  data.frame(option = factor(title[j], title),\n             points = as.numeric(names(share)),\n             share = 100 * as.vector(share))\n}))\nggplot(h, aes(points, share, fill = points > half)) +\n  geom_col(width = 0.9, colour = NA) +\n  geom_vline(xintercept = half + 0.5, linetype = \"dashed\") +\n  facet_wrap(~option, ncol = 1) +\n  scale_fill_manual(values = c(\"#9aa0a6\", \"#0f7981\"),\n                    guide = \"none\") +\n  labs(x = \"Power points for the option\", y = \"Runs in 100\")",
+      "figure": "figures/fig-shake-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "show <- c(\"Governor\", \"Finance office\", \"Noodle and snack makers\",\n          \"Tablet supplier\", \"People in far villages\")\nfive <- a[match(show, a$actor), ]\nfive[c(\"actor\", \"interest\", \"power\", opts)]",
+      "output": "                     actor                              interest power tablets\n1                 Governor to be seen to act before the election     5       2\n3           Finance office                    no bill that grows     5      -1\n12 Noodle and snack makers                    recipes left alone     4       0\n11         Tablet supplier                      a large contract     2       2\n16  People in far villages               care that comes to them     1       0\n   visits salt\n1       1    0\n3      -1    1\n12      0   -2\n11      0   -1\n16      2    0"
+    },
+    "four": {
+      "code": "four <- c(\"Ministry of health\", \"University\",\n          \"Patients' group\", \"Noodle and snack makers\")\nfew <- a[match(four, a$actor), c(\"actor\", \"salt\", \"power\")]\nfew$points <- few$salt * few$power\nfew\nsum(few$points)",
+      "output": "                     actor salt power points\n4       Ministry of health    2     4      8\n19              University    2     2      4\n14         Patients' group    1     2      2\n12 Noodle and snack makers   -2     4     -8\n[1] 6"
+    },
+    "load": {
+      "code": "a <- read.csv(\"../files/actors.csv\") # invented\nopts <- c(\"tablets\", \"visits\", \"salt\")\nhalf <- sum(a$power) / 2",
+      "output": ""
+    },
+    "rules": {
+      "code": "other <- sapply(c(small = 1 / 6, large = 1 / 3), function(q) {\n  set.seed(2024)\n  sapply(opts, function(x) {\n    u <- matrix(runif(nrow(a) * 10000), nrow(a))\n    p <- pmax(pmin(a[[x]] + (u > 1 - q) - (u < q), 2), -2)\n    mean(colSums(a$power * (p > 0)) > half)\n  })\n})\nround(100 * other)",
+      "output": "        small large\ntablets    67    59\nvisits     80    67\nsalt       59    44"
+    },
+    "shake": {
+      "code": "shake <- function(x, n = 10000) {\n  step <- ifelse(a$knows == \"yes\", 1 / 6, 1 / 3)\n  u <- matrix(runif(nrow(a) * n), nrow(a)) # a row an actor\n  moved <- a[[x]] + (u > 1 - step) - (u < step)\n  pmax(pmin(moved, 2), -2)\n}\nset.seed(2024)\nruns <- sapply(opts, shake, simplify = FALSE)\nbehind <- sapply(runs, function(p) colSums(a$power * (p > 0)))\ntotal <- sapply(runs, function(p) colSums(a$power * p))\nmajority <- colMeans(behind > half)\nfirst <- sapply(opts, function(x) # alone at the top of the sum\n  mean(total[, x] > apply(total[, opts != x], 1, max)))\nmakers <- a$actor == \"Noodle and snack makers\"\nnever <- all(runs$salt[makers, ] < 0)\nround(100 * majority)\nround(100 * first)",
+      "output": "tablets  visits    salt \n     63      77      62 \ntablets  visits    salt \n     38      50       8 "
+    },
+    "step": {
+      "code": "colder <- a\noffice <- colder$actor == \"Finance office\"\ncolder$visits[office] <- colder$visits[office] - 1\nnew_score <- sum(colder$power * colder$visits)\nnew_score",
+      "output": "[1] 31"
+    },
+    "sums": {
+      "code": "score <- sapply(opts, function(x) sum(a$power * a[[x]]))\nscore",
+      "output": "tablets  visits    salt \n     33      36      23 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-systems/actors/figures/fig-map-1.svg": "6d23c4ff872663389d174991dc51955e318c29bf235b230191088fe093512b89",
+    "content/lectures/health-systems/actors/figures/fig-shake-1.svg": "697cf24a48802b1fedc6c9cef9ddaa5c1aada7b8ca4bc89b7aa3b3df47abe97e",
+    "content/lectures/health-systems/actors/index.md": "cad1dba7efead4e7238b0c87986d1b3924c00fb1ef58d67bb1a357168e4bb8c7",
+    "content/lectures/health-systems/actors/index.qmd": "851388692a5de1a9439869cc76d7563a3b8a41ad6a5223cbdcdc5c38bc3f1dae",
+    "content/lectures/health-systems/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-systems/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-systems/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-systems/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-systems/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-systems/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-systems/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-systems/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-systems/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-systems/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-systems/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

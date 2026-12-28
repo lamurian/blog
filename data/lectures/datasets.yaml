@@ -1,0 +1,293 @@
+# The data sets of the lecture chapters, as the line under a chapter's title names
+# them. A course's _index.md lists the keys each chapter uses, in params.parts.
+# kind is real, simulated (made by a program), invented (made up by hand) or
+# mixed (the name says which part is real). The key is the name of the file
+# without its ending, or of the data set in its R package.
+
+# Shared: content/lectures/data/
+heart:
+  name: 303 heart patients of the Cleveland Clinic, United States, 1980s
+  kind: real
+cleveland:
+  name: the original file of the Cleveland Clinic's 303 heart patients
+  kind: real
+followup:
+  name: a follow-up of 60 of the clinic's patients
+  kind: simulated
+hospitals:
+  name: 617 heart patients of hospitals in Budapest, Zurich, Basel and Long Beach
+  kind: real
+nhefs:
+  name: 1,629 smokers in the United States, examined in the 1970s and again in 1982
+  kind: real
+isis2:
+  name: a trial in 17,187 patients with a suspected heart attack (ISIS-2, 1988)
+  kind: real
+trial:
+  name: a trial of an exercise programme in the clinic's patients
+  kind: simulated
+eq5d:
+  name: what each health problem takes off a year in full health, as valued in Indonesia
+  kind: real
+unit-costs:
+  name: prices of care (Indonesian hospital tariffs are real, the other prices invented)
+  kind: mixed
+model-inputs:
+  name: the inputs of the clinic's model (from the simulated trial, Indonesian tariffs, or assumed)
+  kind: mixed
+lifetable:
+  name: death rates by age in Indonesia, 2019
+  kind: real
+spending:
+  name: health spending of countries, 2010 to 2023
+  kind: real
+meps:
+  name: health spending of people in US households, 2022
+  kind: real
+kenya:
+  name: Kenyan households that sought care, 2013
+  kind: real
+rand-hie:
+  name: the plan averages of the RAND Health Insurance Experiment, United States, 1974 to 1981
+  kind: real
+daly-weights:
+  name: the disability weights of the Global Burden of Disease study, 2013
+  kind: real
+statin-model:
+  name: the inputs of a published Indonesian study of statins
+  kind: real
+therapy:
+  name: a trial of counselling in the clinic's patients
+  kind: simulated
+mind:
+  name: 4,000 students who answered a questionnaire online in 2021
+  kind: real
+nhanes:
+  name: 5,054 adults in the United States, asked about their mood, 2005 to 2023
+  kind: real
+insomnia:
+  name: published trials of therapy for insomnia
+  kind: real
+phq-change:
+  name: published studies of the change in a depression score that patients notice
+  kind: real
+beatblues:
+  name: 100 patients of a trial of a computer program against depression, 2003
+  kind: real
+words:
+  name: 25 people who judged whether 600 strings of letters are words
+  kind: real
+diagnoses:
+  name: 30 patients, each diagnosed by six psychiatrists, 1971
+  kind: real
+villages:
+  name: the 96 villages of the district
+  kind: simulated
+district:
+  name: the 20,399 adults of the district
+  kind: simulated
+children:
+  name: the 1,304 young children of the district
+  kind: simulated
+forms:
+  name: a survey of 30 villages of the district, as it came from the field
+  kind: simulated
+reports:
+  name: three years of weekly reports of diarrhoea from the district's health centres
+  kind: simulated
+cases:
+  name: the 5,387 patients behind the district's weekly reports
+  kind: simulated
+smokefree:
+  name: heart attacks in two cities before and after a smoking ban
+  kind: simulated
+bp:
+  name: 5,533 adults in the United States whose blood pressure was measured, 2017 and 2018
+  kind: real
+cohort:
+  name: 9,670 adults in the United States, examined in 2005 to 2010 and followed to the end of 2019
+  kind: real
+dengue:
+  name: reported dengue in 33 provinces of Indonesia by month, 2015 to 2024
+  kind: real
+deaths:
+  name: people and death rates by age in Indonesia and Japan, 2019
+  kind: real
+population:
+  name: people by age and sex in Indonesia and the United States, 2023
+  kind: real
+ghana:
+  name: a trial in 757 patients with high blood pressure at 32 health centres in Ghana
+  kind: real
+oswego:
+  name: 75 guests of a church supper in Oswego County, New York, 1940
+  kind: real
+measles:
+  name: 188 children with measles in Hagelloch, Germany, 1861
+  kind: real
+climate:
+  name: rain, temperature and El Niño for the provinces of Indonesia, 2014 to 2024 (from a weather model fed with observations)
+  kind: real
+weekly-deaths:
+  name: deaths in the United States by week, 2014 to 2023
+  kind: real
+chicago:
+  name: deaths, temperature and air pollution in Chicago by day, 1987 to 2000
+  kind: real
+tobacco:
+  name: cigarettes sold, their price and their tax in the US states, 1970 to 2019
+  kind: real
+donors:
+  name: people registering as organ donors in 27 US states, 2010 to 2012
+  kind: real
+jobs:
+  name: a trial of job training in the United States in the 1970s, and a survey to compare it with
+  kind: real
+smoking-weight:
+  name: published trials of help to stop smoking, and a published study of a gene that makes smokers smoke more
+  kind: real
+vitamin-a:
+  name: a trial of vitamin A in 450 villages of Aceh, Indonesia
+  kind: real
+clinic:
+  name: 2,500 patients with high blood pressure, seen every three months for three years
+  kind: simulated
+
+# Health informatics and interoperability: interoperability/files/
+registers:
+  name: 1,106 records of 573 adults of the district in three registers
+  kind: simulated
+catalogue:
+  name: the test lists of three laboratories
+  kind: simulated
+results:
+  name: 2,343 laboratory results of one year
+  kind: simulated
+access:
+  name: 3,903 openings of records at the clinic in 90 days
+  kind: simulated
+terms:
+  name: 85 codes of SNOMED CT, LOINC, ICD-10 and UCUM
+  kind: real
+bundle:
+  name: the record of one made-up patient in the standard form (from the Synthea project)
+  kind: simulated
+
+# Digital health: digital-health/files/
+apps:
+  name: the 40 health programs of the province
+  kind: invented
+facilities:
+  name: the 120 places of care of the province
+  kind: simulated
+lists:
+  name: three lists of the province's places of care, kept by the ministry, the insurer and the vaccine programme
+  kind: simulated
+load:
+  name: requests to the province's platform by the hour, 2023
+  kind: simulated
+releases:
+  name: 60 changes to the province's platform, 2023
+  kind: simulated
+outages:
+  name: 44 stops of the province's platform, 2023
+  kind: simulated
+rollout:
+  name: two years of connecting the 120 places, month by month
+  kind: simulated
+costs:
+  name: the prices of running the province's platform
+  kind: invented
+permits:
+  name: 240 requests to a data office
+  kind: simulated
+online:
+  name: use of health services online in 37 European countries, 2020 and 2022
+  kind: real
+connect:
+  name: internet, electricity and mobile telephones by country, 2015 to 2022
+  kind: real
+breaches:
+  name: 5,884 breaches of health records reported in the United States, 2010 to 2023
+  kind: real
+
+# Health systems: health-systems/files/
+options:
+  name: four ways to spend the ministry's money (prices are invented; effects come from published trials or are assumed)
+  kind: mixed
+policy:
+  name: twenty years in the lives of the district's adults under each option, from a model
+  kind: simulated
+staff:
+  name: the nurses of the province's 72 health centres
+  kind: simulated
+tasks:
+  name: five tasks of a nurse and the minutes they take
+  kind: invented
+mornings:
+  name: 1,114 patients on 20 mornings at one health centre
+  kind: simulated
+actors:
+  name: 20 people and groups with a stake in the plan
+  kind: invented
+documents:
+  name: 30 extracts from papers and interviews
+  kind: invented
+systems:
+  name: the health systems of 193 countries in numbers, 2000 to 2023
+  kind: real
+scotland:
+  name: deaths caused by alcohol in Scotland, England and Wales, 2001 to 2021
+  kind: real
+
+# From R packages
+anscombe:
+  name: four small data sets that Anscombe made up in 1973 to show what a line can hide
+  kind: invented
+colon:
+  name: 929 patients of a trial in colon cancer, 1980s
+  kind: real
+veteran:
+  name: 137 men of a lung cancer trial of the US Veterans Administration
+  kind: real
+survexp-us:
+  name: death rates by age in the United States
+  kind: real
+pbc:
+  name: patients with a liver disease in a trial at the Mayo Clinic, 1974 to 1984
+  kind: real
+pbcseq:
+  name: the later visits of patients with a liver disease in a trial at the Mayo Clinic
+  kind: real
+gbsg:
+  name: 686 patients of a German breast cancer trial
+  kind: real
+rotterdam:
+  name: 2,982 patients with breast cancer in Rotterdam
+  kind: real
+jasa:
+  name: 103 patients of the Stanford heart transplant programme, 1967 to 1974
+  kind: real
+mgus2:
+  name: 1,384 people with a blood protein that sometimes turns into cancer, Mayo Clinic
+  kind: real
+cgd:
+  name: 128 patients of a trial of gamma interferon against infections
+  kind: real
+bladder1:
+  name: 118 patients of a trial in bladder cancer
+  kind: real
+seatbelts:
+  name: drivers killed or seriously hurt in Great Britain by month, 1969 to 1984
+  kind: real
+co2:
+  name: carbon dioxide in the air at Mauna Loa by month, 1959 to 1997
+  kind: real
+dat-li2007:
+  name: 22 trials of magnesium after a heart attack, gathered by a review
+  kind: real
+
+# Typed into the chapter that uses them
+eu-prescriptions:
+  name: prescriptions used across borders in the European Union, and a survey of pharmacists in Estonia and Finland, 2021
+  kind: real

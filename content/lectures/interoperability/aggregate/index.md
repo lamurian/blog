@@ -16,29 +16,23 @@ params:
 ---
 
 
-It is Monday 10 April 2023, and a nurse at a health centre is counting. On the
-tally sheet is one stroke for each patient who came last week with watery
-diarrhoea: seven. The nurse walks to a computer and types a 7. The computer in
-the next room already holds a line for each of those patients, typed when they
-came.
+A nurse at a health centre is counting. On the tally sheet is one stroke for each
+patient who came with watery diarrhoea in the week of 3 April 2023, and there are
+seven. The nurse walks to a computer and types a 7. The
+computer in the next room already holds a line for each of those patients, typed
+when they came.
 
-[Four Hospitals, One
-Question](/lectures/interoperability/common-model/) answered a research question
-once. A number like this is wanted every week, for years. So why count by hand
-what the computer already knows?
+Your heart clinic ([where the course begins](/lectures/interoperability/information/))
+has lent you for a while to the health office of the invented district.
+Its health officer answers for the health of everybody there. For 2022 to 2024 the
+office has the number that each of its 8 health centres was to
+send every week, and a list with one line per patient.
 
-We have been lent to the district health office. The district, its
-8 health centres and all its patients are invented. Every
-record and count on this page is **simulated**: produced by a computer, and no
-evidence about any real place. We have 2022 to 2024: the number that each centre
-was to send every week, and a list with one line per patient.
-
-The health officer, who answers for the health of everybody there, asks an easy
-question. "How much watery diarrhoea did we have in those three years?" We add
-up every weekly number that arrived:
-5,011. The records officer counts the lines
-on the patient list: 5,387. Before we choose one, we have to say
-what we meant.
+"How much watery diarrhoea did we have in those three years?" the health officer
+asks. We add up every weekly number that arrived and get
+5,011. The records officer, keeper of
+the clinic's files, has come along, and counts the lines on the patient list. That
+gives 5,387. Before we choose one, we have to say what we meant.
 
 {{% lectures/code %}}
 
@@ -69,9 +63,9 @@ nrow(cases)                      # lines on the patient list
 
 ## A count is a sentence with six gaps
 
-Ask somebody to buy milk and you may get anything. How much, which kind, by
-when? "Cases of diarrhoea" is an order of the same sort. If nobody writes down
-how to fill the gaps, each person fills them their own way.
+Ask somebody to buy milk without saying how much, which kind or by when, and you
+may get anything. "Cases of diarrhoea" is an order of the same sort, because if
+nobody writes down how to fill its gaps, each person fills them their own way.
 
 A count or a share whose gaps are filled in writing is called an **indicator**.
 The writing lets two people get the same number from the same records. Ours has
@@ -80,14 +74,14 @@ six gaps.
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Gap               | Our sentence                   |
-|:------------------|:-------------------------------|
-| Who               | patients of any age            |
-| What              | with watery diarrhoea          |
-| When              | who came from Monday to Sunday |
-| Where             | to one health centre           |
-| From which record | the patient list               |
-| Out of how many   | nothing yet: a plain count     |
+| Gap               | Our sentence                        |
+|:------------------|:------------------------------------|
+| Who               | patients of any age                 |
+| What              | with watery diarrhoea               |
+| When              | who came from Monday to Sunday      |
+| Where             | to one health centre                |
+| From which record | the patient list                    |
+| Out of how many   | nothing yet, so it is a plain count |
 
 </div>
 <!--slot-->
@@ -96,7 +90,7 @@ The rule behind one weekly number in the simulated district.
 
 The "what" needs a rule of its own, a **case definition**, which says who counts
 as ill. Ours is three or more watery stools in 24 hours, as in [Count, Then
-Divide](/lectures/comm-epid/frequency/), and every line of our invented list
+Divide](/lectures/community-epidemiology/frequency/), and every line of our list
 already meets it. A real record system can pick out such lines only if the
 illness was written in a way that a machine can find.
 
@@ -218,11 +212,10 @@ What number should centre 2 send for the week of 3 April?
 
 ## Some Mondays nothing came
 
-Back to the two totals. The list holds
-376 patients more than the
-reports. Perhaps some reports were never sent, perhaps some carried a wrong
-number. A machine can check both, for every centre and week, without getting
-bored.
+The list holds 376 patients
+more than the reports, which the health officer wants explained. Some reports may
+never have been sent, and some may have carried a wrong number. A machine can
+check both for every centre and week.
 
 {{% lectures/walkthrough id="2" %}}
 Where do the missing patients come from?
@@ -272,21 +265,19 @@ c(never_sent = sum(silent),
 {{% /lectures/walkthrough %}}
 
 A blank is no zero, as [The Monday
-Report](/lectures/comm-epid/surveillance/) shows. Centre 7 is the quiet one,
+Report](/lectures/community-epidemiology/surveillance/) shows. Centre 7 is the quiet one,
 with 42 of the unsent reports.
 
 {{% lectures/keynumber %}}
 376
 <!--slot-->
 
-simulated patients are on the list and in no weekly report. All belong to
+patients are on the list and in no weekly report. All belong to
 92 reports that were never sent.
 
 {{% /lectures/keynumber %}}
 
-So the officer gets 5,387, with its sentence: patients who came
-to a health centre and are on the list. It is not all the diarrhoea there was.
-Nor does this show that hand counts are exact, since our simulation never typed
+This does not show that hand counts are exact, since our simulation never typed
 71 for 17. And the list could fill the silence only because the patients' lines
 arrived when the totals did not.
 
@@ -310,8 +301,8 @@ centre may fall silent just when it is busiest.
 
 ## One outbreak, three curves
 
-Each patient has three dates: the day they **fell ill**, the day of the
-**visit**, and the day their line **reached the district's list**. Weeks run
+Each patient has three dates. There is the day they **fell ill**, the day of the
+**visit** and the day their line **reached the district's list**, and weeks run
 from Monday. 26
 in 100 patients fell ill in an earlier week than they came, and
 51 in 100
@@ -331,11 +322,12 @@ patients came, down from 28 the week before, while
 22 lines arrived. An office watching arrivals
 would think the outbreak was still near its height.
 
-No curve is wrong. The day of falling ill helps to find when people caught
-something. The day of the visit says how busy the centre was, and our weekly
-reports count it. The day of arrival says what the office could know, and its
-newest weeks are [never complete](/lectures/comm-epid/surveillance/). The
-sentence has to name one, and a graph has to keep to it.
+All three curves are correct. The day of falling ill helps to find when people
+caught something, and the day of the visit says how busy the centre was, which is
+what our weekly reports count. The day of arrival says what the office could
+know, and its newest weeks are
+[never complete](/lectures/community-epidemiology/surveillance/). An indicator
+has to name one of the three dates, and a graph has to keep to it.
 
 {{% lectures/deeper %}}
 What is a week?
@@ -407,10 +399,11 @@ takes in everybody up to the sixth birthday.
 
 Across the district and all three years, the first rule finds
 2,391 patients and the second 2,463. The 72 extra
-children, all five years old, change 69 of the weekly numbers. Neither
-rule is silly. Adding a centre that uses one to a centre that uses the other is.
-So write "0 to 4 completed years" into the name of the number, and keep each age
-on the list. Ages can be grouped again. A group cannot be taken apart.
+children, all five years old, change 69 of the weekly numbers. Either
+rule makes sense on its own, and adding up centres that follow different ones does
+not. So write "0 to 4 completed years" into the name of the number, and keep each
+age on the list, because ages can be grouped again and a group cannot be taken
+apart.
 
 {{% lectures/code %}}
 
@@ -474,16 +467,16 @@ sum(cases$age == 0) # patients younger than 1
 
 ## Send the number with its address
 
-The district office needs a number that lands in the right place. A bare 7 is a
-letter without an envelope.
+The district office needs each number to land in the right place, and a bare 7
+does not say where it belongs.
 
 Numbers already added up from people are **aggregate data**. **DHIS2** (District
 Health Information Software 2) is free software that, among other things,
 collects such numbers, and several countries use it for national reporting. It
-files each number under
-at least three labels: a **data element** (what was counted), an **organisation
-unit** (where) and a **period** (when).[^1] This is how its version 2.40, of
-May 2023, would take our seven, with short codes that we made up.
+files each number under at least three labels, which are a **data element** (what
+was counted), an **organisation unit** (where) and a **period** (when).[^1]
+This is how its version 2.40, of May 2023, would take our seven, with short codes
+that we made up.
 
     {
       "dataElement": "DIARRHOEA",
@@ -496,8 +489,8 @@ The period reads as week 14 of 2023. A number can also be split, by age for
 example, and DHIS2's documentation advises groups that do not overlap. "Under 5"
 beside "5 and under" would fail at once.
 
-Should a centre send counts, then, or the list? Each has its friends. Counts
-are small and carry no names, but cannot be counted again under a new
+People disagree about whether a centre should send counts or the list. Counts are
+small and carry no names, but they cannot be counted again under a new
 definition. A list can answer next year's question, and each of its lines is a
 person, who may be recognised from village, age and sex even [without a
 name](/lectures/interoperability/privacy/).
@@ -525,7 +518,7 @@ village can all be had from it, as a by-product of looking after the patient.
 </figure>
 
 The chain in <a href="#fig-once" class="quarto-xref">Figure 2</a> still has blind spots. It knows nothing of people who
-[never came](/lectures/comm-epid/population/), or of the patient seen on paper
+[never came](/lectures/community-epidemiology/population/), or of the patient seen on paper
 on a day without power and never typed in. And its rule may miss what a person
 would find. At one health centre in the United States, the computer said that 27
 in 100 of the patients due a vaccine against pneumonia had had it. People
@@ -567,35 +560,39 @@ written. English emergency departments were once given a limit of four hours
 from a patient's arrival to leaving. A study of 83 of them found that about one
 in eight of the patients who were then admitted left in the last 20 minutes
 before the limit.[^3] Times alone cannot tell a patient moved in a hurry
-from a clock read kindly. Ask of any indicator what somebody gains by making it
-look good.
+from a clock read kindly. So it pays to ask of any indicator what somebody gains
+by making it look good.
 
-And the nurse? So far the 7 goes up and is never seen again. Send each centre
-its own curve and its missing weeks, and the people who type can spot a wrong
-number and have a reason to care. That is easier said than done. Authors who had worked on DHIS2 in the Indian state of Odisha, where it
-had run since 2008, reported that it had lasted, and that use of the data was
-still weak beside the work on their quality.[^4] A review of countries of
-the eastern Mediterranean found limited evidence that health data guided
-action.[^5]
+## What goes back to the centres
+
+Before anything goes out, the health officer asks of each number what its
+sentence is, gap by gap, and whether it could be counted from what is already
+typed. The same officer wants a report that never came to show as missing and not
+as zero.
+
+Then the health officer gets 5,387, written as patients of any age who
+came to one of the 8 health centres with watery diarrhoea from
+2022 to 2024 and are on the patient list. It is not all the diarrhoea there was,
+since it says nothing of people who never came.
 
 {{% lectures/takeaway %}}
 
-Write the rule down once, count from the record of care, and send the result
-back to those who made the record.
+The patient list held 5,387 patients where the weekly reports held
+5,011, and the difference was
+92 reports that were never sent.
 
 {{% /lectures/takeaway %}}
 
-On Monday, take one number that your workplace sends. Ask for its sentence, gap
-by gap. Ask whether it could be counted from what is already typed, whether a
-report that never came shows as missing or as zero, and who sees the result
-again.
+Each centre gets its own curve back, with its missing weeks marked, so that the
+people who type can spot a wrong number and have a reason to care. That is easier
+said than done. Authors who had worked on DHIS2 in the Indian state of Odisha,
+where it had run since 2008, reported that it had lasted, and that use of the data
+was still weak beside the work on their quality.[^4] A review of countries
+of the eastern Mediterranean found limited evidence that health data guided
+action.[^5]
 
-So why count by hand what the computer already knows? Arithmetic is no reason.
-Somebody has to write the sentence down, and the two computers have to be
-allowed to talk.
-
-The numbers are out. A year later somebody asks which file they came from: [A
-File Nobody Can Find](/lectures/interoperability/metadata/).
+The nurse's 7 could have come from the list in the next room. Somebody has to
+write the sentence down first, and the two computers have to be allowed to talk.
 
 [^1]: DHIS2 (2023). *About data dimensions*, DHIS core version 2.40
     documentation.

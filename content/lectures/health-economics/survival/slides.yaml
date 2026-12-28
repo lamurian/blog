@@ -1,0 +1,245 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Three years of data, forty-five years of model
+
+slides:
+  - layout: statement
+    body: |
+      The curve from the simulated trial stops at three years, most patients alive.
+
+      The model runs until they are a hundred.
+
+      "Where did the other forty years come from?"
+    notes: |
+      The director asks. The model took from the trial, among other things, a heart
+      attack rate of 0.100 a year, and used it year after year. What can a trial tell us
+      about time, and where does it stop?
+
+  - layout: content
+    heading: Most of them are still there
+    body: |
+      Simulated trial. `0`: follow-up ended first. `1`: it happened.
+      Above: attack or death. Below: death.
+    chunk: read
+    show: [output]
+    notes: |
+      The trial is simulated: age, sex and diagnosis are real, nobody was
+      randomised, and it says nothing about whether exercise works. Attack or
+      death: 32 with the programme, 42 with usual care. Deaths: 15 and 20, of 151
+      in each arm.
+
+  - layout: content
+    heading: Averages that come out too short
+    chunk: naive
+    show: [code, output]
+    notes: |
+      Ask which they would report. The first, 11.1 months, throws away the 109
+      patients with nothing to report. The second, 26.4, treats the end of
+      follow-up as an event. Both are too short. Simulated data.
+
+  - layout: statement
+    heading: Censored
+    body: |
+      We know it had **not happened yet**, and nothing about when it will.
+
+      Half an answer. Use the half we have.
+    notes: |
+      One condition: those who leave our sight must be like those who stay. Here
+      follow-up ends only because the study did. Somebody who stops coming because
+      of feeling worse would break the method.
+
+  - layout: content
+    heading: Count only those you can still see
+    body: |
+      Six patients of usual care, simulated.
+    chunk: hand
+    show: [output]
+    notes: |
+      Picked so that both kinds are there. Do it by hand: six watched, one event,
+      5 of 6. Then five watched, 4 of 5. A censored patient: the curve stays, the
+      number watched drops. Then three watched, one event, 2 of 3.
+
+  - layout: content
+    heading: Multiply what gets through
+    body: |
+      $$\frac{5}{6} \times \frac{4}{5} \times \frac{2}{3} = 0.44$$
+
+      $$S(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)$$
+
+      \(d_i\): events at that time. \(n_i\): **number at risk** just before it.
+    notes: |
+      This is the Kaplan-Meier curve. Counting the censored as safe for good would
+      give 3 of 6, dropping them 0 of 3.
+
+  - layout: figure
+    heading: Everybody, with the numbers underneath
+    chunk: fig-km
+    body: |
+      Simulated trial.
+    notes: |
+      At month 33: 78% with the programme, 72% with usual care, alive and free of
+      attack. The gap is already there at month 6 (95% against 89%). Look at how
+      few are left after month 30. Simulated trial.
+
+  - layout: content
+    heading: One ratio for the whole gap
+    body: |
+      **Hazard**: the rate of the event among those still free of it.
+
+      Cox: hazard with programme = hazard without × one number.
+    chunk: cox
+    show: [output]
+    notes: |
+      Attack or death 0.72, 95% interval 0.45 to 1.14. Death alone 0.74, 0.38 to
+      1.44. The interval contains 1: compatible with 55% lower and with 14% higher.
+      That is not "no effect". Simulated trial.
+
+  - layout: content
+    heading: Why does the model still use 0.72?
+    steps: true
+    body: |
+      - A decision has to be taken either way
+      - 0.72 is the best estimate
+      - 1 would claim a certainty we do not have
+      - So use it **with its spread**
+    notes: |
+      The model draws the ratio from a range around 0.72. In about 9 draws of 100
+      the programme raises the risk of a heart attack.
+
+  - layout: figure
+    heading: Does one ratio fit all three years?
+    chunk: fig-ph
+    body: |
+      Simulated trial.
+    notes: |
+      Proportional hazards would give a constant vertical gap. It is wide early and
+      narrow later. The test gives p = 0.19, with little power on 74 events. Cut at
+      month 6, after looking: 0.39, then 0.93. The script that made the data used
+      one ratio for attacks in every month, so this is luck. Simulated trial.
+
+  - layout: figure
+    heading: The average life is an area
+    chunk: fig-area
+    body: |
+      Simulated trial, usual care: **33.2** of 36 months alive. Then, unknown.
+    notes: |
+      The restricted mean. Alive and free of attack out of 36 months: 31.1 with the
+      programme, 29.1 without, a gain of 2.1 (-0.4 to 4.6). This curve is death in
+      usual care. Simulated trial.
+
+  - layout: content
+    heading: Give the curve a formula
+    body: |
+      | Curve | Its hazard over time |
+      |---|---|
+      | Exponential | stays the same |
+      | Weibull | only rises, or only falls |
+      | Log-normal, log-logistic | can rise and then fall |
+      | Gompertz | rises or falls by a fixed percentage |
+    notes: |
+      Parametric curves go on as far as we ask. From here: death, in usual care,
+      because we can compare it with the population. survreg fits four; the
+      Gompertz needs its likelihood and optim.
+
+  - layout: figure
+    heading: All five fit
+    chunk: fig-within
+    body: |
+      Simulated trial, deaths in usual care.
+    notes: |
+      AIC from 159.5 to 161.3: nothing to choose. Simulated trial.
+
+  - layout: figure
+    heading: Then they part company
+    chunk: fig-long
+    body: |
+      Fitted to the simulated trial.
+    notes: |
+      Years lived from 55 to 100: exponential 17.1, Weibull 22.5, log-logistic 25.7,
+      log-normal 29.2, Gompertz 30.1. The Gompertz has 61% alive at 100. A formula
+      does not know that people are mortal. Simulated trial.
+
+  - layout: figure
+    heading: Older people die faster. No curve knows it
+    chunk: fig-hazard
+    body: |
+      Curves: simulated trial. Grey: the population.
+    notes: |
+      Grey: the population of Indonesia, World Health Organization, 2019. By 80
+      every curve has these heart patients dying more slowly than everybody else.
+      AIC cannot see this: it only looks where the data are. Simulated trial.
+
+  - layout: figure
+    heading: Nobody outlives the life table
+    chunk: fig-floor
+    body: |
+      At every age, the larger hazard: the curve's or the population's. Simulated.
+    notes: |
+      Now 15.4 to 19.4 years, against 22.8 for the population. The spread fell from
+      12.9 years to 4.0. The floor is generous. We take the exponential: lowest AIC,
+      flat death rate in the trial, fewest years. Say what you took and why.
+      Simulated trial.
+
+  - layout: content
+    heading: Most of the gain lies in the empty part
+    body: |
+      Life years the programme adds, simulated trial.
+    chunk: gain
+    show: [output]
+    notes: |
+      If the lower death rate lasts for life: 2.6 years. The trial saw 0.6 of a
+      month. Our model: 0.2 years, attacks only, effect stops with the programme.
+      No data chose between these. This is treatment waning.
+
+  - layout: figure
+    heading: Two curves make three states
+    chunk: fig-states
+    body: |
+      Usual care. Both rest on the simulated trial.
+    notes: |
+      Partitioned survival: without attack under one curve, alive after it between
+      the two, dead above. Almost the same years as the Markov model, different
+      shape. At three years: 13.5% had died in the trial (7.8 to 18.9), the model
+      says 6.7%. Its death rates were assumed and are too kind here. Simulated.
+
+  - layout: statement
+    heading: Curves must not cross
+    body: |
+      Log-normal for attacks, exponential for death: after **15.7 years** they
+      cross.
+
+      At 100, **-18%** of patients are "alive after an attack".
+    notes: |
+      The curves are fitted separately and nothing stops this. Use one family and
+      check. The method also has no link from attacks to deaths. Simulated trial,
+      without the floor.
+
+  - layout: content
+    heading: Where the 0.100 came from
+    body: |
+      Usual care, simulated: events per person-year.
+    chunk: rate
+    show: [output]
+    notes: |
+      All 42 events give 0.126, but counts deaths that the life table already
+      supplies. 30 attacks in 332.7 patient-years give 0.090. The model assumes 10%
+      of attacks kill at once, so scale up: 0.100. Our reconstruction. And a flat
+      rate for 45 years is itself an exponential curve.
+
+  - layout: content
+    heading: What we can say, and what we cannot
+    body: |
+      **Can:** what happened in three years, with its interval.
+
+      **Cannot:** how long they will live, or that the programme lengthens life.
+
+      Beyond month 36: a formula, a floor and a view about waning.
+    notes: |
+      All of it rests on a simulated trial. Each choice can be defended. None was
+      measured.
+
+  - layout: statement
+    heading: Where the forty years came from
+    body: |
+      A **formula**, a **floor** and a view about **how long it works**.
+    notes: |
+      Each can be defended, and none was measured.

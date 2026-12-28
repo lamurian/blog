@@ -1,0 +1,164 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How much should one health centre learn from the others?
+
+slides:
+  - layout: statement
+    body: |
+      "Centre 8. **Four patients.** A year later their upper blood pressure was
+      down by 40 points, and all four were under control."
+
+      "Whatever they do there, copy it."
+    notes: |
+      A real trial in Ghana: 32 health centres, care decided by lot for a whole
+      centre. 16 gave health insurance only, 16 added nurse-led care. Centre 8
+      is one without nurses. The four are the first on its list with a reading
+      a year later, and no other centre's first four did as well.
+
+  - layout: content
+    heading: Two lazy answers
+    chunk: extremes
+    show: [code, output]
+    body: |
+      - **No pooling**: centre 8 speaks only for itself
+      - **Full pooling**: all centres of one kind are alike
+    notes: |
+      40.1 mm Hg against 16.5. The first believes every lucky streak. The second
+      never lets a centre be better than another of its kind.
+
+  - layout: content
+    heading: Borrow as much as the noise asks for
+    steps: true
+    body: |
+      - Patients in one centre differ by about **18.5 mm Hg**
+      - So an average of four is off by about **9**
+      - Centres truly differ by about **3.6**
+      - Own weight: 13 out of 13 + 86
+    notes: |
+      The squares of the two spreads: 13.0 for the centres, 85.6 for luck. The
+      usual of an insurance-only centre is 16.7.
+
+  - layout: statement
+    heading: Centre 8 after borrowing
+    body: |
+      16.7 + 0.13 × (40.1 − 16.7) = **19.8 mm Hg**
+
+      The patients set aside: **18.1**
+    notes: |
+      87 parts in 100 of the gap are put down to luck. Centre 8 had 20 more
+      patients with a reading, whom the sum never saw. One centre proves
+      little; the simulation later tests the rule.
+
+  - layout: content
+    heading: All 32 centres at once
+    chunk: model
+    show: [code]
+    body: |
+      Levels scatter around the usual; patients scatter around their centre.
+    notes: |
+      This is partial pooling, a hierarchical model. The priors: the usual of
+      each kind near 15, the spread between centres unlikely to pass 10 mm Hg.
+
+  - layout: figure
+    heading: The dots move in
+    chunk: fig-shrink
+    notes: |
+      Ring: the centre's own average. Dot: what we believe. Centre 8, with four
+      patients, travels furthest. With all patients, nurses add 2.9 mm Hg
+      (95% credible interval −0.8 to 6.6). No centre had both kinds of care, so
+      no centre has its own effect of nurses.
+
+  - layout: figure
+    heading: "Simulated: each therapist did both"
+    chunk: fig-therapists
+    notes: |
+      A simulated trial: 16 therapists each counselled some patients and
+      phoned others. Now each can have an effect of their own. Alone: −0.49 to
+      0.01 points a week. Pooled: −0.31 to −0.16. Spread of the true effects
+      about 0.08 (0.01 to 0.17); the script used 0.09. No league table.
+
+  - layout: content
+    heading: Is it closer to the truth?
+    body: |
+      1,000 **simulated** districts, where we set the truth
+
+      | Way of answering | Typical miss, mm Hg |
+      |:--|--:|
+      | each centre alone | 6.0 |
+      | all alike | 4.0 |
+      | partial pooling | 3.2 |
+    notes: |
+      32 centres with 4, 8, 20 or 40 patients. True levels scatter around 18
+      with a spread of 4; patients scatter as in Ghana.
+
+  - layout: statement
+    heading: "Simulated: the best centre of four"
+    body: |
+      It showed **32 mm Hg**. Its truth was **20**.
+
+      Partial pooling had said **20**.
+    notes: |
+      Averages over 1,000 simulated districts. This is the winner's miracle.
+
+  - layout: figure
+    heading: "Simulated: not closer for all"
+    chunk: fig-error
+    notes: |
+      Simulated. More than two spreads from the middle (5 centres in 100),
+      borrowing comes closer for only 31 in 100. From four patients nobody can
+      tell which centres those are.
+
+  - layout: content
+    heading: A new centre is a stranger
+    body: |
+      - New, insurance only: 16.6 (8.9 to 24.0)
+      - New, with nurses: 19.5 (12.1 to 27.4)
+      - Centre 29, 26 patients: 23.2 (18.1 to 29.1)
+    notes: |
+      95% credible intervals, mm Hg. A new nurse centre beats a new one without
+      in only about 73 cases of 100. One patient there: from a rise of 20 to a
+      fall of 57.
+
+  - layout: content
+    heading: Who decides how much?
+    body: |
+      Centre 8 after four patients, mm Hg
+
+      | Prior on the spread | 3 others | 31 others |
+      |:--|--:|--:|
+      | under 4 | 17.6 | 18.7 |
+      | under 10 (ours) | 23.5 | 19.9 |
+      | under 40 | 30.9 | 20.2 |
+      | up to 60 | 32.9 | 20.3 |
+    notes: |
+      With many centres the data decide. With few, you do, through your prior.
+      So write it down, say why, and show another. Gelman: beware the
+      inverse-gamma "know-nothing" prior.
+
+  - layout: figure
+    heading: The funnel
+    chunk: fig-funnel
+    notes: |
+      8 centres, 4 patients each. Written the obvious way, Stan has 47 divergent
+      rides out of 4,000 and hardly goes below a spread of 1 mm Hg. When the
+      spread is small all centres crowd near the usual: a narrow neck.
+
+  - layout: content
+    heading: Say the same thing another way
+    body: |
+      $$\theta_j \sim N(\mu, \tau^2)$$
+
+      $$\theta_j = \mu + \tau z_j, \quad z_j \sim N(0, 1)$$
+    notes: |
+      The non-centred form: how many spreads from the usual. Same model, same
+      data, no divergences, and 7 in 100 of the belief lies under 1 mm Hg.
+      brms writes models this way by itself.
+
+  - layout: statement
+    heading: What goes back on the sheet
+    body: |
+      About **20 mm Hg**, where four patients showed 40.
+
+      Copy nothing yet. Count the next patients.
+    notes: |
+      A centre borrows more when it has fewer patients and when centres are
+      more alike.

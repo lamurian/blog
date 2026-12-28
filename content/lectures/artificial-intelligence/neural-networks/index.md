@@ -1,9 +1,9 @@
 ---
 title: Can It Read a Picture?
 description: >-
-  The salesperson returns with a machine that reads X-rays. To judge it we build
-  a neural network small enough to see through, slide a window over a picture,
-  and catch a machine that is right for the wrong reason.
+  A second brochure offers a machine that reads X-rays. To judge it we build a
+  neural network small enough to see through, slide a window over a picture, and
+  catch a machine that is right for the wrong reason.
 date: 2022-04-16T00:00:00.000Z
 weight: 70
 tags:
@@ -16,28 +16,32 @@ params:
 ---
 
 
-The salesperson is back a week later. The new machine does not want measurements. It
-reads chest X-rays, by *deep learning*, and its brochure shows a brain made of light.
+The picture on your screen is a dark, grainy square with a bright round spot.
+Our folder holds no pictures, so every picture in this
+chapter is artificial, drawn by our own code.
 
-"Our model needed seven numbers," says the doctor. "This one needs a photograph. What does
-it do that ours cannot?"
+Beside the keyboard lies the salesperson's second brochure, for a machine that
+reads chest X-rays by *deep learning* and finds signs of pneumonia. "Which
+hospital did it learn from?" asks the doctor, before anybody has praised it.
 
-Our folder holds no pictures. So wherever this chapter needs one, **we draw it
-ourselves: it is artificial and shows no patient**.
+At [the heart clinic](/lectures/artificial-intelligence/introduction/) the
+numbers are your job, and until now they came in columns. Our own models read
+seven measurements for each of 302 patients, taken from 303 records made at the
+Cleveland Clinic in the 1980s.
 
 ## A picture is a table of numbers
 
-Think of painting by numbers, with tiny squares. A digital picture is a grid of
-points, and every point holds one number, from 0 for black to 1 for white. We draw
-one of 28 points by 28: a dark, grainy field with a bright round spot.
+Think of painting by numbers with tiny squares. A digital picture is a grid of
+points, and every point holds one number, from 0 for black to 1 for white. Ours
+is 28 points by 28.
 
 <figure id="fig-corner">
 <img src="figures/fig-corner-1.svg" alt="A grid of five rows and seven columns of grey squares, each with its number. The squares on the left are dark, with numbers from 0.2 to 0.4. Those on the right are light, with numbers from 0.6 to 0.8." loading="lazy">
-<figcaption>Figure 1: Artificial picture, left edge of the spot: low is dark.</figcaption>
+<figcaption>Figure 1: Artificial picture at the left edge of the spot. A low number is dark.</figcaption>
 </figure>
 
-Why not treat these numbers as measurements (<a href="#fig-corner" class="quarto-xref">Figure 1</a>)? Write them out, row after
-row, in one long line, and give it to a
+We could treat these numbers (<a href="#fig-corner" class="quarto-xref">Figure 1</a>) as measurements, write them out row
+after row in one long line, and give the line to a
 [logistic regression](/lectures/biostatistics/glm/). Two things go wrong.
 
 The first is size. A picture of 512 points by 512
@@ -84,11 +88,12 @@ ggplot(corner, aes(col, -row)) +
 
 ## A table does not know its neighbours
 
-The second trouble is worse. Unravel a knitted scarf and you keep all the wool, but no scarf.
-One long row keeps every number, but the model is never told which were neighbours.
+The second trouble is worse. If you unravel a knitted scarf, you keep all the
+wool and lose the scarf. One long row keeps every number, but the model is never
+told which were neighbours.
 
-Make two more pictures from ours. In one, wipe the spot away. In the other, move it
-down and to the left. Which is more like the first?
+We make two more pictures from ours. In one the spot is wiped away, and in the
+other it is moved down and to the left.
 
 <figure id="fig-moved">
 <img src="figures/fig-moved-1.svg" alt="Three grainy dark squares. The first has a bright spot towards the upper right. The second has no spot and is marked 2.2. The third has the same spot towards the lower left and is marked 3.0." loading="lazy">
@@ -96,8 +101,9 @@ down and to the left. Which is more like the first?
 </figure>
 
 A table compares two pictures point by point and adds up the differences into one
-[distance](/lectures/artificial-intelligence/mathematics/): the smaller, the more
-alike. In <a href="#fig-moved" class="quarto-xref">Figure 2</a> it votes for the empty picture. A moved spot is wrong in two
+[distance](/lectures/artificial-intelligence/mathematics/), and a smaller distance
+means more alike. By that measure the empty picture in <a href="#fig-moved" class="quarto-xref">Figure 2</a> is the more
+like ours. A moved spot is wrong in two
 places, where it was and where it is now, and a removed spot in only one.
 
 {{% lectures/code %}}
@@ -138,10 +144,10 @@ ggplot(trio, aes(col, -row, fill = value)) +
 
 ## Look through a small window
 
-Your eye takes in a picture piece by piece. So take a small
-window, 3 points by 3, with nine numbers of its own. Lay it on a corner, multiply each
-point by the number on top of it, add up the nine results and write the sum down. Slide
-one step on, and repeat.
+Your eye takes in a picture piece by piece. So we take a small window, 3 points
+by 3, with nine numbers of its own. We lay it on a corner, multiply each point by
+the number on top of it, add up the nine results and write the sum down. Then we
+slide one step on and repeat.
 
 Our first window has -1 down its left column, 0 in the middle and 1 on the right.
 
@@ -149,7 +155,7 @@ Our first window has -1 down its left column, 0 in the middle and 1 on the right
 What does the window find at the left edge of the spot?
 <!--slot-->
 
-1.  The nine points under the window:
+1.  Read the nine points under the window.
 
     0.3, 0.4, 0.7
 
@@ -174,8 +180,8 @@ What does the window find at the left edge of the spot?
 
 {{% lectures/result %}}
 
-The answer is 1.2, well above zero: here it gets
-brighter to the right. On a patch of plain dark field it gives
+The answer is 1.2, well above zero, so here
+the picture gets brighter to the right. On a patch of plain dark field it gives
 0.
 
 {{% /lectures/result %}}
@@ -226,11 +232,11 @@ takes the average and smooths the grain away.
 The edge window lights up the left side of the spot and darkens the right. This
 sliding is called **convolution**. It suits pictures because the window has only nine
 numbers, its **weights**, however large the picture. And when the spot moves, the
-window's answer moves with it: a machine that can find something in one corner can find
-it everywhere.
+window's answer moves with it. A machine that can find something in one corner can
+therefore find it everywhere.
 
-We chose those nine numbers by hand, as the doctor chose the age of 55 in the
-[first chapter](/lectures/artificial-intelligence/introduction/). Here too, examples
+We chose those nine numbers by hand, as the doctor chose the age of 55 for
+[the card](/lectures/artificial-intelligence/introduction/). Here too, examples
 could settle them, in a machine that learns in several steps.
 
 {{% lectures/code %}}
@@ -287,17 +293,19 @@ squeezing it into a fixed range.
 
 Bend the total into a risk between 0 and 1, and one unit is a
 [logistic regression](/lectures/biostatistics/glm/), to the letter. A **neural
-network** is many units in **layers**: the first looks at the measurements, the next at
-the answers of the first, as a senior doctor listens to the juniors.
+network** is many units in **layers**. The first layer looks at the measurements
+and the next at the answers of the first, as a senior doctor listens to the
+juniors.
 
-Without the bend the layers would be wasted. Change rupiah into dollars, then dollars
-into euros, and you have done nothing that one exchange rate could not do. With the
-bend, a network can say "a high heart rate is a good sign, unless there is pain". The
+Without the bend the layers would be wasted. With it, a network can say "a high heart rate is a good sign, unless there is pain". The
 name comes from nerve cells, and that is about as far as the likeness goes.
 
 {{% lectures/deeper %}}
 A unit and a network in symbols
 <!--slot-->
+
+Why would the layers be wasted without the bend? Change rupiah into dollars, then
+dollars into euros, and you have done nothing that one exchange rate could not do.
 
 A unit with seven inputs \(x_1, \dots, x_7\) computes a score <span class="lc-nowrap">\(z\),</span> then bends it:
 
@@ -319,24 +327,26 @@ and a constant), and 9 to combine them.
 
 ## Build one
 
-We leave alone the 90 test patients
-[locked in the drawer](/lectures/artificial-intelligence/workflow/). Our network puts
+The 90 test patients, whose drawer
+[we opened once](/lectures/artificial-intelligence/evaluation/), are left out, and
+the network learns from the other 212. It puts
 eight units between the seven measurements and the answer, 73 weights in
 all.
 
-It learns by [walking downhill](/lectures/artificial-intelligence/mathematics/#walking-downhill).
-Picture a hillside in fog, where height is how wrong the network is. From random
-weights, it feels which way the ground falls and takes a small step. Blame for a wrong
+It learns by [walking downhill](/lectures/artificial-intelligence/mathematics/#walking-downhill),
+where height is how wrong the network is. From random weights, it feels which way
+the ground falls and takes a small step. Blame for a wrong
 answer is passed back layer by layer, as from a spoiled dish to each cook. This is
 **backpropagation**.
 
-We hide 62 of the training patients, let the network learn from the other
-150, and every 25 steps ask how wrong it is on both groups. The score is
-the **loss**: small for a good guess, large for a confident mistake.
+As a check, 62 of the training patients sit out while the network learns from the
+remaining 150, and every 25 steps we ask how wrong it is on both
+groups. The score is
+the **loss**, which is small for a good guess and large for a confident mistake.
 
 <figure id="fig-learning">
 <img src="figures/fig-learning-1.svg" alt="Two curves against the number of learning steps. For the patients the network saw, the loss falls steadily towards zero. For hidden patients it dips a little at once, is lowest at the dotted line near the left edge, and then climbs to about double." loading="lazy">
-<figcaption>Figure 4: How wrong the network is. Dotted: its best moment on hidden patients.</figcaption>
+<figcaption>Figure 4: How wrong the network is. The dotted line marks its best moment on hidden patients.</figcaption>
 </figure>
 
 On the patients it learns from, the network keeps improving (<a href="#fig-learning" class="quarto-xref">Figure 4</a>). On the
@@ -479,12 +489,13 @@ Passing the blame back, and other ways to stop learning by heart
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Was it worth it?
+## A race against logistic regression
 
-Now a fair race against the plain logistic regression, by
-[cross-validation](/lectures/artificial-intelligence/workflow/): learn from nine tenths
-of the 212 patients, test on the rest, and take turns. The network enters
-twice: after 50 steps, still early, and after 2,000.
+We race it against the plain logistic regression, by
+[cross-validation](/lectures/artificial-intelligence/workflow/). Each model learns
+from nine tenths of the 212 patients and is tested on the rest, and the
+tenths take turns. The network enters twice, after 50 steps, still early, and
+after 2,000.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -503,10 +514,10 @@ Wrong answers per 100 new patients.
 The network that kept studying does clearly worse, and stopping early only draws level.
 All that machinery has bought us nothing.
 
-Our seven columns already mean something: the doctor did the hard
-part by choosing what to measure. A neural network earns its keep when nobody can say
+Our seven columns already mean something, since people did the hard part by deciding what to measure. A neural network earns its keep when nobody can say
 which numbers matter, as with the points of a picture, and when examples are plentiful.
-On small tables, try the simple model first, and often last.
+With a small table the
+simple model comes first, and it is often the one to keep.
 
 {{% lectures/code %}}
 
@@ -543,16 +554,17 @@ round(wrong, 2)
 A **convolutional network** stacks sliding windows in layers, and learns their weights
 by the same walk downhill. The first layer tends to find edges and spots, much like
 ours. The next finds combinations of edges, and a few layers on, a unit may answer to
-something like a rib. **Deep** means no more than this: many layers.
+something like a rib. **Deep** means no more than that there are many layers.
 
-Nobody tells it what an edge is. The price is appetite. In 2016 a network learnt to
+Nobody tells it what an edge is, and it needs a great many examples. In 2016 a network learnt to
 spot diabetic eye disease in photographs of the back of the eye. Shown one eye that
 needed a specialist and one that did not, it ranked the first higher about 99 times in
 100. It had learnt from 128,175 pictures graded by eye doctors.[^1] Few clinics
 have so many, so one borrows the early layers of a network trained on other pictures,
-since edges are edges, and trains only the last ones: **transfer learning**.
+since edges are edges, and trains only the last ones. This is **transfer
+learning**.
 
-A score also does not say what a machine is good for. In a Swedish trial, some 80,000
+In a Swedish trial, some 80,000
 women had their breast X-rays read either by two radiologists, as usual, or with
 software that picked which pictures needed a second reader. That meant 46,345
 readings instead of 83,231, and in this early analysis no fewer cancers were
@@ -561,17 +573,17 @@ twice.
 
 ## Right for the wrong reason
 
-"So this one learnt from thousands of X-rays," says the doctor. "Then it knows what
-pneumonia looks like."
+"Suppose it learnt from thousands of X-rays," says the doctor. "Could it still
+have learnt the wrong thing?"
 
-Perhaps. Here are small **artificial** pictures from a hospital we made up.
-Half are of ill patients and have a faint spot (<a href="#fig-hospital" class="quarto-xref">Figure 5</a>). The very ill are X-rayed in bed, with a
+It could, and we can show how on small **artificial** pictures from a hospital we
+made up. Half are of ill patients and have a faint spot (<a href="#fig-hospital" class="quarto-xref">Figure 5</a>). The very ill are X-rayed in bed, with a
 portable device that prints a bright mark in the corner. So 9 in 10 of the ill have the
 mark, and 1 in 10 of the healthy.
 
 <figure id="fig-hospital">
 <img src="figures/fig-hospital-1.svg" alt="Two grainy grey squares. In the one for an ill patient, a small box surrounds a slightly brighter patch, and a short white bar sits in the top right corner. The one for a healthy patient has the same grain with neither." loading="lazy">
-<figcaption>Figure 5: Two artificial pictures. We boxed the faint spot; the machine gets no box.</figcaption>
+<figcaption>Figure 5: Two artificial pictures. We boxed the faint spot, and the machine gets no box.</figcaption>
 </figure>
 
 We train a single unit, a logistic regression, on all 144 points of 600 such pictures. On new ones from
@@ -585,22 +597,21 @@ healthy equally often.
 of the second hospital's pictures are judged correctly. A coin would get about 50%.
 
 {{% /lectures/keynumber %}}
-
-Where was it looking?
-
 <figure id="fig-shortcut">
 <img src="figures/fig-shortcut-1.svg" alt="A grid of 12 by 12 squares, teal where brightness counts towards ill and brown where it counts towards healthy. The two squares in the top right corner, labelled the mark, are by far the darkest teal. Paler teal is scattered over the middle, with no clear shape." loading="lazy">
-<figcaption>Figure 6: Artificial data: how much each point counts.</figcaption>
+<figcaption>Figure 6: Artificial data. How much each point counts.</figcaption>
 </figure>
 
-Mostly at the mark (<a href="#fig-shortcut" class="quarto-xref">Figure 6</a>). It learnt who gets X-rayed in bed. Such a rule is called a **shortcut**, and
-the machine did nothing wrong by its own lights: the mark really was the best clue in
-its pile.
+The weights show where it was looking, which was mostly at the mark
+(<a href="#fig-shortcut" class="quarto-xref">Figure 6</a>). It learnt who gets X-rayed in bed. Such a rule is called a
+**shortcut**. By its own lights the machine did nothing wrong, since the mark
+really was the best clue in its pile.
 
 {{% lectures/takeaway %}}
 
-A machine learns whatever tells its examples apart, which may not be what you meant to
-teach it.
+Right 89% of the time at its own hospital and
+52% at one where the corner mark meant nothing,
+the machine had learnt whatever told its examples apart.
 
 {{% /lectures/takeaway %}}
 
@@ -610,8 +621,7 @@ hospital systems it came from, almost every time. Pneumonia was far more common 
 of them, so knowing the system was worth a lot. The model that did best on the hospitals it
 learnt from did clearly worse on a third system's pictures.[^3] Something similar
 was found in systems that claimed to see COVID-19 on X-rays.[^4] A test on
-pictures from the same pile will not show this. You have to take the machine somewhere
-else, and look at where it looks.
+pictures from the same pile will not show this.
 
 {{% lectures/deeper %}}
 What the shortcut machine was, and what the mark alone would score
@@ -769,23 +779,18 @@ after("pain")
 
 {{% /lectures/code %}}
 
-## What we ask the salesperson
+## Two more questions
 
 "It is no brain, then," says the doctor.
 
 It is weighted sums, bent and stacked, that walked downhill on a large pile of
-examples. That is remarkable: it can use patterns that no one has put into words. But
-it learns whatever separates the pile, a sick lung or a mark in the corner, and does not
-know the difference. So yes, a machine that reads pictures can be right for the wrong
-reason.
+examples. It can use patterns that no one has put into words, but it learns whatever separates the pile, whether that is a sick
+lung or a mark in the corner, and it cannot tell which. A machine that reads
+pictures can therefore be right for the wrong reason.
 
-Our questions from last time still stand, and there are two new ones. In which *other*
-hospitals was it tested? And where does it look?
-
-The doctor closes the brochure. "Suppose all the answers are good, and we switch it on
-next Monday. And then it misses somebody. Who
-answers for it?" That is the last chapter,
-[Who Answers for It?](/lectures/artificial-intelligence/practice/)[^6]
+The list for the salesperson gets two more questions. In which *other* hospitals
+was it tested? And where does it look? The doctor puts the second brochure on top
+of the first. The salesperson has not yet sent an answer to either.[^6]
 
 [^1]: Gulshan, V., Peng, L., Coram, M., et al. (2016). Development and
     validation of a deep learning algorithm for detection of diabetic retinopathy in
@@ -810,7 +815,7 @@ answers for it?" That is the last chapter,
 [^5]: Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention is all
     you need. <https://arxiv.org/abs/1706.03762>
 
-[^6]: Our patients: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+[^6]: The folder is Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
     <https://doi.org/10.24432/C52P4X>. Licensed under
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All pictures and notes in

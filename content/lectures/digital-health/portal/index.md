@@ -18,21 +18,23 @@ params:
 ---
 
 
-In [the last chapter](/lectures/digital-health/telehealth/) a telephone carried
-the patient's voice to the clinic. Today the patient has come in person. "May I
-see that?" says the patient, and turns the screen round.
+"May I see that?" says the patient, and turns the screen round.
+
+You are at the heart clinic where you look after the numbers, and the doctor has
+just typed a note about the visit. The clinic is in
+[an invented province](/lectures/digital-health/landscape/) whose ministry now wants a
+record from every place of care, every day.
 
 A **patient portal** is a website or an app where patients read parts of their
-own record: results, medicines, appointments, sometimes the notes written after
-a visit. The engineer can put one online. What happens when patients read their
-own record?
+own record, such as results, medicines, appointments and sometimes the notes
+written after a visit. The engineer says the province could put one online. The
+doctor wants to know what happens when patients read their own record.
 
 ## Some countries look, others hardly do
 
-First, who uses the doors that exist? Statistics offices in Europe ask
-samples of people whether, in the last three months, they looked at their health
-record online. These are real answers from 2022, by people aged 16 to 74,
-published by Eurostat, the European Union's statistics office.[^1]
+Statistics offices in Europe ask samples of people whether they looked at their
+health record online in the last three months. These are real answers from 2022,
+collected by Eurostat, the European Union's statistics office.[^1]
 
 <figure id="fig-countries">
 <img src="figures/fig-countries-1.svg" alt="A dot for each of 31 countries and one triangle for the European Union, sorted. Finland is at the top with 79 in 100 and Norway close behind. The Union is at 24. Germany, at 2, and Serbia are at the bottom." loading="lazy">
@@ -52,15 +54,9 @@ their health record online in the previous three months.
 
 {{% /lectures/keynumber %}}
 
-It counts a look in three months. Somebody with no visit had little to look at. Somebody whose clinic puts nothing
-online could not look, however keen.
-
-{{% lectures/takeaway %}}
-
-A count of who looked is not a count of who could. Ask who was offered a way in,
-and who had a reason to use it.
-
-{{% /lectures/takeaway %}}
+Somebody with no visit had little to look at in those three months, and somebody
+whose clinic puts nothing online could not look, however keen. So a low share can mean that few people were offered a way in, or that few
+had a reason to use it.
 
 "Some countries are just more online," says the director. The same survey asked
 who had looked up health information on the internet.
@@ -74,9 +70,7 @@ The Netherlands and Norway had nearly the same share looking up health matters,
 78 and
 76 in 100 (<a href="#fig-information" class="quarto-xref">Figure 2</a>). For the record
 the figures were 39 and 78. These numbers
-do not show what else differs: whether there is a portal, what is in it, how one signs in. Who looks
-also differs by age and schooling, which is for the
-[next chapter](/lectures/digital-health/divide/).
+do not show whether a country has a portal, what is in it or how one signs in.
 
 {{% lectures/deeper %}}
 What the survey can and cannot bear
@@ -212,9 +206,8 @@ What the survey can and cannot bear
 
 ## The doctors feared a flood
 
-Now for something more personal than a result: what the doctor wrote. In the
-United States, 105 primary care doctors at three places volunteered for **OpenNotes**:
-their patients could read online the notes written after a visit. It ran for
+In the United States, 105 primary care doctors at three places volunteered for **OpenNotes**, which let their patients read online the notes written after a
+visit. It ran for
 about a year, and 13,564 patients had a note to read.[^2]
 
 Beforehand, some doctors expected longer visits and frightened patients. Those
@@ -237,14 +230,14 @@ The volunteer doctors before and after, lowest and highest of the three places.
 E-mail from patients did not increase at the two places that could count it, and
 no doctor chose to stop.
 
-And the patients? 87% of them opened at least one note,
+Of the patients, 87% opened at least one note,
 though only 47% at a city hospital whose patients were new to portals. Of those who opened a
 note and answered afterwards, 77% to 87% said it helped them feel more in
 control of their care. Between 1% and 8% said the notes confused, worried or
 offended them, and 26% to 36% had worries about privacy. Some 99% wanted to
 carry on.
 
-In the authors' own small print, the doctors were volunteers and most patients
+By the authors' own account, the doctors were volunteers and most patients
 already used portals. Only 41% answered the survey afterwards, and people who
 answer tend to be pleased. "Feeling in control" is a report, not a measurement.
 Some doctors, 3% to 36%, said they changed what they wrote, and the study did
@@ -305,7 +298,7 @@ Those who called a mistake very serious described wrong diagnoses, wrong
 medicines or allergies, notes about another patient, a left taken for a right.
 Nobody checked these against the record, and the authors say that some may be
 disagreements. Only 22% of those invited answered,
-mostly white and well educated. So this is no error rate for records. It is still 2,043 people who say
+mostly white and well educated. So this is no error rate for records. Still, 2,043 people say
 that they have found something serious in theirs.
 
 ## Who may change a note?
@@ -313,10 +306,10 @@ that they have found something serious in theirs.
 "It says I smoke," says the patient. "I stopped six years ago." The doctor
 scrolls back. "You told me you had one at your cousin's wedding."
 
-Delete the line, and nobody can tell what a decision rested on. Ignore the
-patient, and the next doctor reads the line as fact.
-Some patients in the 2017 survey had reported a mistake and never heard back. A better
-routine fits on a card.
+If the line is deleted, nobody can tell what a decision rested on. If the
+patient is ignored, the next doctor reads the line as fact. Some patients in the
+2017 survey had reported a mistake and never heard back. A better routine fits on
+a card.
 
 - A button, "I think this is wrong", with room to say why.
 - One named person who reads these, and a date by which the patient hears.
@@ -330,8 +323,9 @@ afternoon," says the engineer. "Who empties it?"
 
 ## A result at eleven at night
 
-Friday, eleven o'clock. A telephone lights up: new result, with a warning flag.
-The doctor who ordered the test will not see it until Monday.
+It is Friday, eleven at night, and a telephone lights up with a new result that
+carries a warning flag. The doctor who ordered the test will not see it until
+Monday.
 
 "Hold results until I have seen them," says the doctor. "And when you are on
 holiday?" says the engineer.
@@ -350,7 +344,7 @@ holiday?" says the engineer.
 Three release rules, each with a price.
 {{% /lectures/table %}}
 
-What do patients want? In 2022 four university medical centres in the United
+In 2022 four university medical centres in the United
 States asked people who had opened test results in their portals. Some 96% of
 those answering preferred to see results at once, even before a clinician had
 looked. Still, about one in six of those who took their result to be abnormal
@@ -358,7 +352,7 @@ said they were more worried after seeing it, against one in twenty with a normal
 one.[^4] Only 19% of those asked answered, all of them people who already
 opened results.
 
-So add what software cannot. At the visit, say when the result may appear, what a
+At the visit, say when the result may appear, what a
 flag means, when you will ring and whom to call at night. Write down the few results for which a person rings before the
 screen does. What a clinic may hold back differs by country, so ask. What European law gives
 patients is in [A Prescription Abroad](/lectures/digital-health/borders/).
@@ -377,33 +371,31 @@ explanation worried less. It remains a courteous thing to do.
 
 {{% /lectures/deeper %}}
 
-## A mother, a son, a daughter
+## Logins in the family
 
 In OpenNotes, 20% to 42% of patients said they had shared notes, mostly with
 family. **Proxy access** is a login of your own that opens somebody else's
 record, as far as was agreed.
 
-A mother of a child of three speaks for the child. When her son is fifteen, he
-may want to ask about contraception, drugs or his mood without her reading along.
-What each may see differs by country. Many clinics give a teenager
-an account of their own. A study at three children's hospitals in the United
-States read, by computer, the messages sent from such accounts. It estimated that
-64% to 76% of accounts that had sent any message had been used by a parent or
-guardian.[^5] It could not tell whether the login had been shared, taken or set
-up wrongly.
+A parent speaks for a child of three. At fifteen the child may want to ask about
+contraception, drugs or mood without a parent reading along. What each may see
+differs by country. Many clinics give a teenager a separate account. A study at
+three children's hospitals in the United States read, by computer, the messages
+sent from such accounts. It estimated that 64% to 76% of accounts that had sent
+any message had been used by a parent or guardian.[^5] It could not tell whether
+the login had been shared, taken or set up wrongly.
 
-A daughter who looks after her father is the third case. Without proxy access
-she borrows his password, and the clinic believes it is talking to him. With it,
-he says what she may see and until when. The portal can also show him who has
-looked: [Who Looked?](/lectures/interoperability/access/) says what such a log
-can tell.
+An adult who looks after an elderly parent is another case. Without proxy access
+the carer borrows the parent's password, and the clinic believes it is talking to
+the parent. With it, the parent says what the carer may see and until when. The
+portal can also show who has looked, and
+[Who Looked?](/lectures/interoperability/access/) says what such a log can tell.
 
 ## The cuff sends a number
 
-Traffic runs the other way too. A blood pressure measured at the kitchen table
-travels to the clinic. The engineer calls it connected care.
-The doctor asks who reads it. Take a clinic in our invented province, where all
-the numbers are made up.
+A blood pressure measured at the kitchen table can also travel to the clinic,
+which the engineer calls connected care. The doctor asks who reads it, so we
+count the work for one clinic of the province, with numbers that we make up.
 
 {{% lectures/walkthrough id="2" %}}
 How long does it take to read the pressures of 200 patients?
@@ -413,7 +405,7 @@ How long does it take to read the pressures of 200 patients?
 
     200 × 2 = 400
 
-2.  Half a minute for each, just to look:
+2.  Looking at each takes half a minute.
 
     400 × 0.5 = 200 minutes
 
@@ -468,15 +460,9 @@ was 36%, a difference that could easily be chance. When a pharmacist also
 followed them through the website and worked on a plan with them, it was 56%.
 That group got more attention in general.
 
-{{% lectures/takeaway %}}
-
-Before a device sends its first number, write down who reads it, by when, and
-what happens if nobody does.
-
-{{% /lectures/takeaway %}}
-
-And tell the patient on the screen: nobody reads this at night, and if you feel
-ill, ring this number.
+Before a device sends its first number, somebody writes down who reads it, by
+when, and what happens if nobody does. The patient's screen says that nobody
+reads it at night, and which number to ring if you feel ill.
 
 ## Is anybody better for it?
 
@@ -504,15 +490,23 @@ step.
 
 {{% /lectures/deeper %}}
 
-## Before the door opens
+## A page for the portal
 
 With a portal for each hospital, a patient seen at two gets two passwords and two
-lists of medicines that disagree. One door needs a shared way
-to say [who is who](/lectures/digital-health/architecture/). It also
-gives a thief one door to work on, so it must be
+lists of medicines that disagree. One door needs a shared way to say
+[who is who](/lectures/digital-health/architecture/). It also gives a thief one
+door to work on, so it must be
 [guarded as such](/lectures/digital-health/security/).
 
-On Monday, settle these on one page.
+{{% lectures/takeaway %}}
+
+Of patients who read their notes, about 1 in 5 reported a
+mistake and 1 in 11 one they thought serious, so a portal
+needs somebody who answers.
+
+{{% /lectures/takeaway %}}
+
+The doctor agrees to a portal once these are settled on one page.
 
 - What appears in the portal, and when.
 - Who answers "this is wrong", and by which date.
@@ -520,10 +514,9 @@ On Monday, settle these on one page.
 - Who reads numbers from home, and what patients are told about nights.
 - How somebody with no telephone gets the same record.
 
-The doctor looks again at the countries. "In Finland eight in ten had
-looked. And the other two?" Some had nothing new to read. Some, perhaps, could not get
-in, and no list of portal users will show them. They are the subject of
-[Who Is Left Outside?](/lectures/digital-health/divide/).
+Then the doctor turns back to the screen and the smoking. Beside the old line, with
+today's date, goes the patient's own sentence, "I stopped smoking six years ago."
+The old line stays.
 
 [^1]: Eurostat. Individuals: internet activities (isoc_ci_ac_i),
     accessing personal health records online, 2020 and 2022, fetched December

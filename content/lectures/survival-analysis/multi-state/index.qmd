@@ -1,0 +1,994 @@
+---
+title: "From Well to Ill to Dead"
+description: >-
+  A blood test shows a protein that sometimes turns into cancer, and most
+  people who carry it die of something else. We follow them from box to box,
+  and ask where they are ten and twenty years later.
+date: 2021-11-13
+weight: 110
+tags: ["survival-analysis", "r"]
+math: true
+aliases:
+  - /lectures/survival/multi-state/
+  - /lectures/survival/multi-state/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  sub("-", "\u2212", formatC(x, format = "f", digits = d,
+                             big.mark = ","))
+}
+in100 <- function(x, d = 0) num(100 * x, d)
+ci <- function(x, d = 2) paste(num(x[2], d), "to", num(x[3], d))
+```
+
+```{r}
+#| chunk: read
+library(survival)
+library(ggplot2)
+mg <- mgus2 # one row a person, times in months
+c(people = nrow(mg), cancer = sum(mg$pstat), died = sum(mg$death),
+  died_after_it = sum(mg$pstat == 1 & mg$death == 1))
+summary(mg$age)
+```
+
+```{r}
+#| chunk: rows
+# cancer recorded in the month of death: put it half a month before
+same <- mg$pstat == 1 & mg$ptime == mg$futime
+mg$found <- mg$ptime - 0.5 * same
+ill <- mg[mg$pstat == 1, ]
+# one row for each stay in a box
+rows <- rbind(
+  data.frame(id = mg$id, from = "none", start = 0,
+    stop = ifelse(mg$pstat == 1, mg$found, mg$futime),
+    to = ifelse(mg$pstat == 1, "cancer",
+         ifelse(mg$death == 1, "died", "censor"))),
+  data.frame(id = ill$id, from = "cancer", start = ill$found,
+    stop = ill$futime,
+    to = ifelse(ill$death == 1, "died_after", "censor")))
+rows$to <- factor(rows$to,
+  c("censor", "cancer", "died", "died_after"))
+table(from = rows$from, to = rows$to)
+```
+
+```{r}
+#| chunk: aj
+# (s0) is the first box: alive, no cancer
+aj <- survfit(Surv(start, stop, to) ~ 1, data = rows, id = id)
+boxes <- summary(aj, times = c(10, 20) * 12)
+share <- boxes$pstate
+colnames(share) <- aj$states
+round(100 * share, 1)
+```
+
+```{r}
+#| chunk: first
+# the first thing that happens: cancer, or death without it
+mg$etime <- ifelse(mg$pstat == 1, mg$ptime, mg$futime)
+mg$first <- factor(ifelse(mg$pstat == 1, 1, 2 * mg$death), 0:2,
+                   c("censor", "cancer", "died"))
+either <- survfit(Surv(etime / 12, first) ~ 1, data = mg)
+ever <- summary(either, times = c(10, 20))
+rownames(ever$pstate) <- c("10 years", "20 years")
+round(100 * cbind(had_it = ever$pstate[, 2],
+  low = ever$lower[, 2], high = ever$upper[, 2]), 1)
+round(100 * cbind(died_without = ever$pstate[, 3],
+  low = ever$lower[, 3], high = ever$upper[, 3]), 1)
+```
+
+A blood report lands on your desk at the heart clinic, where you look after
+the numbers and ask [from when](/lectures/survival-analysis/time-zero/) before
+anything else. It shows one unusual protein, made in quantity by a single family
+of plasma cells, the cells that make antibodies. The patient it belongs to
+feels well.
+
+"Will it turn into cancer?" asks the doctor. "I am counting from the day the
+protein was found, before you ask."
+
+The statistician looks at the date of birth. "Something else may come first.
+Count that too."
+
+The finding is called monoclonal gammopathy of undetermined significance, or
+MGUS. Most people with it never get an illness from it, some get a cancer of
+these cells or a related disease, and at the start nobody can say for certain
+who.[^kyle2002] It is
+found in about 3 of every 100 people aged 50 or more.[^kyle2018]
+
+Our own folder cannot answer, so we turn to the records of
+`r format(nrow(mg), big.mark = ",")` people from southeastern Minnesota in whom
+the Mayo Clinic found it between 1960 and 1994. Half of them were
+`r median(mg$age)` or older on that day.
+
+## Draw the boxes first
+
+Somebody can stay well, get the cancer, die after getting it, or die without
+ever having it. Draw the places first, and the ways between them.
+
+```{r}
+#| label: fig-boxes
+#| fig-cap: !expr sprintf("Three places and three ways between them. The numbers count who took each way while watched, out of %s people.", format(nrow(mg), big.mark = ","))
+#| fig-alt: !expr sprintf("Three boxes. Alive without cancer, where all %s people start, has an arrow to Alive with cancer, taken by %d people, and an arrow to Dead, taken by %d. Alive with cancer has an arrow to Dead, taken by %d.", format(nrow(mg), big.mark = ","), sum(mg$pstat), sum(mg$death == 1 & mg$pstat == 0), sum(mg$death == 1 & mg$pstat == 1))
+#| fig-height: 3.3
+where <- data.frame(x = c(0.75, 3.25, 2), y = c(3, 3, 0.9),
+  label = c("Alive,\nno cancer", "Alive with\ncancer", "Dead"))
+ways <- data.frame(x = c(1.4, 0.8, 3.2), y = c(3, 2.55, 2.55),
+  xend = c(2.6, 1.75, 2.25), yend = c(3, 1.2, 1.2))
+counts <- data.frame(x = c(2, 1.27, 2.73), y = c(3, 1.87, 1.87),
+  label = c(sum(mg$pstat), sum(mg$death == 1 & mg$pstat == 0),
+            sum(mg$death == 1 & mg$pstat == 1)))
+ggplot(where, aes(x, y)) +
+  geom_segment(data = ways, aes(xend = xend, yend = yend),
+    arrow = arrow(length = unit(3.5, "mm"), type = "closed"),
+    linewidth = 0.7, colour = "#484d54") +
+  geom_label(aes(label = label), fill = "#cfe6e7",
+    label.padding = unit(0.7, "lines")) +
+  geom_label(data = counts, aes(label = label),
+             label.size = 0) +
+  coord_cartesian(xlim = c(0, 4), ylim = c(0.5, 3.4)) +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+Each box in @fig-boxes is a **state**, and each arrow a **transition**. At every
+moment a person is in exactly one box. Such a drawing, with a rate on each arrow,
+is a **multi-state model**.[^putter]
+
+Two arrows out of one box, with nothing beyond, is called **competing risks**,
+and [Most Are Still Alive](/lectures/statistics/survival/) works it by hand.
+Here one box has a further way out. So we answer the doctor with the share of
+people like these who are in each box ten years later.
+
+## Six people, followed box by box
+
+Many records stop before ten years, so we cannot simply count heads.
+So picture the first box as a jug holding all the water. Each time somebody
+moves, the arrow pours off a fraction of what is left in that box, namely those who
+moved divided by those then in its room, the people watched there. @fig-six
+shows six real people, picked by hand.
+
+```{r}
+#| chunk: six
+# six real people, picked by hand
+pick <- c(56, 627, 923, 715, 749, 532)
+six <- mg[match(pick, mg$id), ]
+six$who <- LETTERS[1:6]
+six[, c("who", "age", "found", "futime", "pstat", "death")]
+six_rows <- rows[rows$id %in% pick, ]
+six_aj <- survfit(Surv(start, stop, to) ~ 1, data = six_rows,
+                  id = id)
+# the water in twelfths, after each move
+moves <- c(29, 44, 48, 60, 84)
+water <- 12 * summary(six_aj, times = moves)$pstate
+colnames(water) <- six_aj$states
+round(cbind(month = moves, water), 2)
+```
+
+```{r}
+#| include: false
+# boxes of the six after move k, for the walkthrough
+jug <- function(k) {
+  w <- round(water[k, ])
+  paste0("no cancer ", w[1], ", cancer ", w[2],
+         ", dead ", w[3] + w[4])
+}
+end6 <- round(water[5, ])
+```
+
+```{r}
+#| label: fig-six
+#| fig-cap: "Six people over ten years (120 months). A cross is a death, an open circle the last time somebody alive was seen."
+#| fig-alt: "Six horizontal lines in months, people A to F. A is without cancer until month 29, then has cancer and dies at month 44. B dies at month 48 and C at month 60, both without cancer. D is last seen alive at month 72. E gets cancer at month 84 and is alive at month 120. F is without cancer and alive at month 120."
+#| fig-height: 3.2
+letters6 <- factor(six$who, rev(six$who))
+until <- pmin(six$futime, 120)
+onset <- ifelse(six$pstat == 1, six$found, until)
+bits <- rbind(
+  data.frame(who = letters6, from = 0, to = onset,
+             box = "No cancer"),
+  data.frame(who = letters6, from = onset, to = until,
+             box = "Cancer")[six$pstat == 1, ])
+ends <- data.frame(who = letters6, at = until,
+  end = ifelse(six$death == 1 & six$futime <= 120, "Died",
+               "Alive"))[six$futime <= 120, ]
+ggplot(bits, aes(y = who)) +
+  geom_segment(aes(x = from, xend = to, yend = who,
+                   colour = box, linewidth = box)) +
+  geom_point(data = ends, aes(at, shape = end), size = 3.5,
+             stroke = 1.5, colour = "#161c26") +
+  geom_vline(xintercept = 120, linetype = "dashed") +
+  scale_colour_manual(values = c("No cancer" = "#0f7981",
+                                 "Cancer" = "#8a4b00")) +
+  scale_linewidth_manual(values = c("No cancer" = 1.2,
+                                    "Cancer" = 3)) +
+  scale_shape_manual(values = c(Alive = 1, Died = 4)) +
+  scale_x_continuous(breaks = seq(0, 120, 24)) +
+  labs(x = "Months since the finding", y = NULL, colour = NULL,
+       linewidth = NULL, shape = NULL)
+```
+
+::: {.walkthrough title="Where are the six after ten years?"}
+Count the water in twelfths, all 12 in the first box.
+
+1. In month `r six$found[1]` A gets the cancer, one of 6 watched. Pour a sixth of
+   the 12 into the cancer box.
+
+   `r jug(1)`
+
+2. In month `r six$futime[1]` A dies, alone in that box, so all its water goes.
+
+   `r jug(2)`
+
+3. In month `r six$futime[2]` B dies, one of 5 in the first box. A fifth of
+   `r round(water[2, 1])` is 2.
+
+   `r jug(3)`
+
+4. In month `r six$futime[3]` C dies, one of 4. A quarter of
+   `r round(water[3, 1])` is 2.
+
+   `r jug(4)`
+
+5. In month `r six$futime[4]` D's record stops. No water moves, but only E and F
+   are watched now.
+
+6. In month `r six$found[5]` E gets the cancer, one of 2. Half of
+   `r round(water[4, 1])` is `r end6[2]`.
+
+   `r jug(5)`
+
+::: {.result}
+At ten years, `r end6[1]`/12 are alive without the cancer, `r end6[2]`/12 alive
+with it and `r end6[3] + end6[4]`/12 dead. In all `r end6[2] + end6[4]`/12 had developed
+it: A's `r end6[4]` and E's `r end6[2]`.
+:::
+
+::: {.formula}
+$$\text{poured} = \text{water} \times \frac{\text{moved}}{\text{watched}}$$
+
+The water is what the box holds just before the move.
+:::
+:::
+
+A record that stops moves no water. Whoever gets the cancer joins the second
+room only then, which is [late
+entry](/lectures/survival-analysis/truncation/). This way of pouring is the **Aalen-Johansen
+estimate**, and with a single arrow it is the
+[Kaplan-Meier curve](/lectures/survival-analysis/curves/).
+
+::: {.deeper title="The rows, the ties, and the estimator in base R"}
+**Rows.** Each stay in a box is one row: when it began, when it ended, and where
+the person went. Somebody who got the cancer has two rows. `survfit` reads them
+as a multi-state problem because the outcome is a factor whose first level means
+"no move", and `id` ties the rows of one person together.
+
+**Ties.** For `r sum(same)` people the cancer is recorded in the same month as
+the death, and nobody can stay zero months in a box. The package's own guide
+notes that some such cancers were found at autopsy.[^vignette] We count them as
+having had it, half a month before death. That choice is ours. Putting it a tenth of a
+month before instead moves no share at ten or twenty years.
+
+```{r}
+#| chunk: ties
+other <- rows
+moved_ties <- mg$id[same]
+a1 <- other$id %in% moved_ties & other$from == "none"
+a2 <- other$id %in% moved_ties & other$from == "cancer"
+other$stop[a1] <- other$stop[a1] + 0.4
+other$start[a2] <- other$start[a2] + 0.4
+tenth <- survfit(Surv(start, stop, to) ~ 1, data = other, id = id)
+max(abs(summary(tenth, times = c(120, 240))$pstate - share))
+```
+
+The same pouring over all the rows, without the package:
+
+```{r}
+#| chunk: by-hand
+moments <- sort(unique(rows$stop[rows$to != "censor"]))
+now <- c(1, 0, 0, 0) # none, cancer, died, died after it
+path <- matrix(0, length(moments), 4)
+for (k in seq_along(moments)) {
+  t <- moments[k]
+  watched <- rows$start < t & rows$stop >= t
+  left <- rows$to[rows$stop == t]
+  none <- sum(watched & rows$from == "none")
+  sick <- sum(watched & rows$from == "cancer")
+  onset <- now[1] * sum(left == "cancer") / none
+  death <- now[1] * sum(left == "died") / none
+  after <- 0
+  if (sick > 0) {
+    after <- now[2] * sum(left == "died_after") / sick
+  }
+  now <- now + c(-onset - death, onset - after, death, after)
+  path[k, ] <- now
+}
+mine <- t(sapply(c(120, 240), function(m) {
+  path[max(which(moments <= m)), ]
+}))
+rbind(by_hand = 100 * mine[1, ], survfit = 100 * share[1, ])
+max(abs(mine - share)) # both times
+```
+
+It gives the same shares as `survfit`, to within rounding in the computer.
+
+With \(p(t)\) the row of shares in the boxes, the estimate is a product of
+matrices over the times \(t_i\) at which somebody moves:
+
+$$p(t) = p(0) \prod_{t_i \le t} \left( I + dA(t_i) \right)$$
+
+Entry \((g, h)\) of \(dA(t_i)\) is the number who move from box \(g\) to box
+\(h\), divided by the number in box \(g\) just before. Each diagonal entry is
+minus the rest of its row, and \(I\) is the identity.
+
+**A truth to recover.** These people are simulated. Watching stops at a
+random time, and we choose the yearly rates ourselves: for the cancer, for death
+without it and for death after it.
+
+```{r}
+#| chunk: known-truth
+# SIMULATED people; a, b, c are the three yearly rates
+set.seed(11)
+n <- 20000
+a <- 0.01; b <- 0.08; c3 <- 0.4
+leave <- rexp(n, a + b)
+ill_sim <- runif(n) < a / (a + b)
+death <- leave + ifelse(ill_sim, rexp(n, c3), 0)
+stop_watch <- runif(n, 5, 30)
+first_at <- pmin(leave, stop_watch)
+what <- factor(ifelse(leave > stop_watch, 0,
+  ifelse(ill_sim, 1, 2)), 0:2, c("censor", "cancer", "died"))
+fit <- survfit(Surv(first_at, what) ~ 1)
+km <- survfit(Surv(first_at, what == "cancer") ~ 1)
+rbind(
+  truth = a / (a + b) * (1 - exp(-(a + b) * c(10, 20))),
+  aalen_johansen = summary(fit, times = c(10, 20))$pstate[, 2],
+  one_minus_km = 1 - summary(km, times = c(10, 20))$surv,
+  no_other_death = 1 - exp(-a * c(10, 20)))
+```
+
+```{r}
+#| include: false
+sim <- rbind(
+  truth = a / (a + b) * (1 - exp(-(a + b) * 20)),
+  aj = summary(fit, times = 20)$pstate[, 2],
+  km = 1 - summary(km, times = 20)$surv,
+  alone = 1 - exp(-a * 20))
+```
+
+With yearly rates of `r a` for the cancer, `r b` for death without it and `r c3`
+after it, the true share who get the cancer within 20 years is
+`r in100(sim[1, 1], 1)` in 100. Aalen-Johansen finds `r in100(sim[2, 1], 1)`.
+One minus Kaplan-Meier says `r in100(sim[3, 1], 1)`, close to the
+`r in100(sim[4, 1], 1)` of a world where nobody dies first.
+:::
+
+## Where the people are after ten years
+
+Now pour with all `r format(nrow(mg), big.mark = ",")`.
+
+```{r}
+#| label: tbl-where
+#| tbl-cap: "Where 100 people are, after the finding. Rounded, so a column may not add to exactly 100."
+#| echo: false
+knitr::kable(
+  data.frame(c("Alive, no cancer", "Alive with cancer",
+               "Died after having it", "Died without it"),
+    num(100 * share[1, c(1, 2, 4, 3)]),
+    num(100 * share[2, c(1, 2, 4, 3)])),
+  col.names = c("Where", "10 years", "20 years"),
+  align = "lrr", row.names = FALSE)
+```
+
+```{r}
+#| label: fig-states
+#| fig-cap: "Every year in between. The bottom two bands together are everybody who has had the cancer."
+#| fig-alt: !expr sprintf("Stacked areas over 20 years. The top band, alive without cancer, shrinks from 100 to %.0f percent. The grey band below, died without cancer, grows to %.0f percent. At the bottom, a thin band alive with cancer stays near 1 percent, and the band died after cancer grows to %.0f percent.", 100 * share[2, 1], 100 * share[2, 3], 100 * share[2, 4])
+#| fig-height: 4.6
+monthly <- summary(aj, times = 0:240)$pstate
+kinds <- c("Alive, no cancer", "Died without it",
+           "Died after it", "Alive with cancer")
+stack <- data.frame(years = rep(0:240 / 12, 4),
+  share = 100 * c(monthly[, c(1, 3, 4, 2)]),
+  box = factor(rep(kinds, each = 241), kinds))
+ggplot(stack, aes(years, share, fill = box)) +
+  geom_area() +
+  scale_fill_manual(values = c("#cfe6e7", "#b9bcbf",
+                               "#d99a4e", "#5c3200")) +
+  scale_x_continuous(expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(x = "Years since the finding", y = "Share (%)",
+       fill = NULL)
+```
+
+::: {.keynumber value="`r in100(ever$pstate[1, 2])` in 100"}
+had developed the cancer ten years after the finding (95% confidence interval
+`r in100(ever$lower[1, 2])` to `r in100(ever$upper[1, 2])`). By then
+`r in100(ever$pstate[1, 3])` in 100 had died without ever having it.
+:::
+
+Of 100 people like these, ten years on,
+`r in100(share[1, 1])` were alive without the cancer,
+`r in100(share[1, 2])` was alive with it, and
+`r in100(share[1, 3] + share[1, 4])` had died. By twenty years
+`r in100(ever$pstate[2, 2])` had developed it
+(`r in100(ever$lower[2, 2])` to `r in100(ever$upper[2, 2])`) and
+`r in100(ever$pstate[2, 3])` had died without it.
+
+The number who get it differs from the number living with it, and a clinic
+planning its treatment places needs the second.
+
+In the first 20 years, a person spent on average
+`r num(summary(aj, rmean = 240)$table[1, "rmean"] / 12, 1)` years alive without
+the cancer and about
+`r num(summary(aj, rmean = 240)$table[2, "rmean"])` months alive with it. The
+remaining `r num(sum(summary(aj, rmean = 240)$table[3:4, "rmean"]) / 12, 1)`
+years came after death. These are
+the areas of the bands, as in [months alive within a
+horizon](/lectures/survival-analysis/non-proportional/). The
+`r num(summary(aj, rmean = 240)$table[2, "rmean"])` months are an average over
+everybody, most of whom never get the cancer.
+
+## One curve says too many
+
+One shortcut tempts. Draw a Kaplan-Meier curve for the cancer alone,
+and treat everybody who dies without it as a record that stopped. @fig-km puts
+one minus that curve beside the pouring.
+
+```{r}
+#| chunk: tempting
+tempting <- survfit(Surv(etime / 12, first == "cancer") ~ 1,
+                    data = mg)
+wrong <- summary(tempting, times = c(10, 20))
+round(100 * cbind(one_minus = 1 - wrong$surv,
+  low = 1 - wrong$upper, high = 1 - wrong$lower,
+  aalen_johansen = ever$pstate[, 2]), 1)
+```
+
+```{r}
+#| label: fig-km
+#| fig-cap: "The share who have had the cancer, two ways. The upper curve answers a question about a world without other deaths."
+#| fig-alt: !expr sprintf("Two rising step curves over 20 years. One minus Kaplan-Meier climbs to %.0f percent at 10 years and %.0f percent at 20. The Aalen-Johansen curve lies below it, at %.0f percent at 10 years and %.0f percent at 20.", 100 * (1 - wrong$surv[1]), 100 * (1 - wrong$surv[2]), 100 * ever$pstate[1, 2], 100 * ever$pstate[2, 2])
+#| fig-height: 3.6
+grid <- seq(0, 20, 1 / 12)
+two <- c("One minus Kaplan-Meier", "Aalen-Johansen")
+lines2 <- data.frame(years = rep(grid, 2),
+  share = 100 * c(
+    1 - summary(tempting, times = grid)$surv,
+    summary(either, times = grid)$pstate[, 2]),
+  how = factor(rep(two, each = length(grid)), two))
+ggplot(lines2, aes(years, share, colour = how)) +
+  geom_step(aes(linetype = how), linewidth = 0.9) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981")) +
+  scale_linetype_manual(values = c("longdash", "solid")) +
+  labs(x = "Years since the finding", y = "Had the cancer (%)",
+       colour = NULL, linetype = NULL)
+```
+
+::: {.walkthrough title="How many of the six get the cancer, by the shortcut?"}
+```{r}
+#| chunk: six-tempting
+six_km <- survfit(Surv(etime, first == "cancer") ~ 1,
+                  data = mg[mg$id %in% pick, ])
+without <- summary(six_km, times = c(29, 84))$surv
+round(c(month_29 = without[1], month_84 = without[2],
+        had_it = 1 - without[2]), 3)
+```
+
+The shortcut tracks only the share of people still without the cancer, and
+treats every death without it as a record that stopped.
+
+1. In month `r six$found[1]` A gets it, one of 6.
+
+   share without: `r round(6 * without[1])`/6
+
+2. From month `r six$futime[1]` to `r six$futime[4]` B and C die, D's record stops.
+   All three are treated alike, as lost from view. Only E and F are left.
+
+3. In month `r six$found[5]` E gets it, one of 2.
+
+   5/6 &times; 1/2 = `r round(12 * without[2])`/12
+
+::: {.result}
+The shortcut says `r round(12 * (1 - without[2]))`/12 had the cancer, or
+`r in100(1 - without[2])` in 100. The pouring said `r end6[2] + end6[4]`/12, or
+`r in100((end6[2] + end6[4]) / 12)`.
+:::
+:::
+
+The shortcut hands the future of B and C, who had died, to E and F, cancers and
+all. In the whole file it says `r in100(1 - wrong$surv[1], 1)` in 100 at ten
+years and `r in100(1 - wrong$surv[2])` at twenty, where the pouring says
+`r in100(ever$pstate[1, 2], 1)` and `r in100(ever$pstate[2, 2])`. The Mayo
+Clinic's later report gives this kind of figure too, and labels it as computed
+"without accounting for death due to competing causes". To say where people
+will be, we have to follow all the arrows at once.
+
+```{r}
+#| chunk: liver
+liver <- pbc[!is.na(pbc$trt), ] # the 312 of the trial
+liver$end <- factor(liver$status, 0:2,
+                    c("censor", "liver", "died"))
+livers <- survfit(Surv(time / 365.25, end) ~ 1, data = liver)
+ten <- summary(livers, times = 10)$pstate[1, ]
+short <- sapply(c(liver = 1, died = 2), function(k) {
+  fit <- survfit(Surv(time / 365.25, status == k) ~ 1,
+                 data = liver)
+  1 - summary(fit, times = 10)$surv
+})
+round(100 * c(alive = ten[1], liver = ten[2], died = ten[3]), 1)
+round(100 * short, 1)
+```
+
+The same applies to the Mayo Clinic's trial of `r nrow(liver)` liver patients
+from 1974 to 1984, where an [earlier
+analysis](/lectures/survival-analysis/cox/) stopped watching a patient at a new
+liver.
+
+Ten years after joining, of 100 patients `r in100(ten[3])` had died with their
+own liver, `r in100(ten[2])` had received a new one and `r in100(ten[1])` were
+alive with their own. The shortcut would say `r in100(short[["died"]])` died and
+`r in100(short[["liver"]])` got a liver.
+
+## Each arrow has its own speed
+
+Each arrow has its own [hazard](/lectures/survival-analysis/hazard/), the rate at which
+those still in its box take it.
+
+```{r}
+#| chunk: rates
+years_in <- tapply(rows$stop - rows$start, rows$from, sum) / 12
+moved <- table(rows$to)[c("cancer", "died", "died_after")]
+spent <- years_in[c("none", "none", "cancer")]
+speed <- t(mapply(function(x, t) {
+  p <- poisson.test(x, t)
+  100 * c(p$estimate, p$conf.int)
+}, as.vector(moved), as.vector(spent)))
+colnames(speed) <- c("rate", "low", "high")
+rownames(speed) <- names(moved)
+round(speed, 1)
+```
+
+```{r}
+#| label: tbl-rates
+#| tbl-cap: "Moves for every 100 people watched for one year in the box where the arrow starts."
+#| echo: false
+knitr::kable(
+  data.frame(c("No cancer to cancer", "No cancer to dead",
+               "Cancer to dead"),
+    num(speed[, 1], c(1)),
+    paste(num(speed[, 2], 1), "to", num(speed[, 3], 1))),
+  col.names = c("Arrow", "Per 100 a year", "95% interval"),
+  align = "lrr", row.names = FALSE)
+```
+
+About `r num(speed[1, 1])` in 100 a year get the cancer, as the Mayo Clinic
+doctors reported. Twenty years at that pace sounds like
+`r num(20 * speed[1, 1])` in 100. The answer was
+`r in100(ever$pstate[2, 2])`, because people leave that box by the other arrow
+more than `r num(floor(speed[2, 1] / speed[1, 1]))` times as fast.
+
+## Older, riskier, and less likely to get it
+
+A [Cox model](/lectures/survival-analysis/cox/) can be fitted to each arrow, with its own
+hazard ratios, each taken to be steady over the years. We take age, sex, and the amount of the protein on the blood test,
+in grams per tenth of a litre.
+
+```{r}
+#| chunk: arrows
+with_traits <- merge(rows,
+  mg[, c("id", "age", "sex", "mspike")], by = "id")
+arrows <- coxph(Surv(start, stop, to) ~ I(age / 10) + sex +
+                mspike, data = with_traits, id = id)
+hr <- summary(arrows)$conf.int[, c(1, 3, 4)]
+round(hr, 2)
+```
+
+```{r}
+#| label: fig-arrows
+#| fig-cap: "Hazard ratios for each arrow, with 95% confidence intervals. A point to the right of the line at 1 means that the arrow is taken faster."
+#| fig-alt: !expr sprintf("Three panels of points with intervals. From no cancer to cancer, the protein, %.1f, far to the right; age, %.1f, just right of 1; men, %.1f, on 1. From no cancer to dead, age %.1f and men %.1f to the right, the protein %.2f near 1. From cancer to dead, age %.1f to the right, men and protein near 1 with wide intervals.", hr[3, 1], hr[1, 1], hr[2, 1], hr[4, 1], hr[5, 1], hr[6, 1], hr[7, 1])
+#| fig-height: 5
+panel <- c("No cancer to cancer", "No cancer to dead",
+           "Cancer to dead")
+traits <- c("10 years older", "Man, not woman",
+            "1 g more protein")
+forest <- data.frame(
+  arrow = factor(rep(panel, each = 3), panel),
+  trait = factor(rep(traits, 3), rev(traits)),
+  ratio = hr[, 1], low = hr[, 2], high = hr[, 3])
+ggplot(forest, aes(ratio, trait)) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_segment(aes(x = low, xend = high, yend = trait),
+               linewidth = 0.9, colour = "#0f7981") +
+  geom_point(size = 3) +
+  facet_wrap(~arrow, ncol = 1) +
+  scale_x_continuous(transform = "log2",
+                     breaks = c(0.75, 1, 1.5, 2, 3)) +
+  labs(x = "Hazard ratio", y = NULL)
+```
+
+In @fig-arrows, one gram more of the protein went with `r num(hr[3, 1], 1)` times
+the hazard of the cancer (`r ci(hr[3, ], 1)`) and no clear difference in that of
+death. Men died sooner, but got the cancer at about the rate of women
+(`r num(hr[2, 1], 2)`, `r ci(hr[2, ])`). Age is the odd one. Ten years more went with a little more hazard of
+the cancer (`r num(hr[1, 1], 2)`, `r ci(hr[1, ])`) and much more of death without
+it (`r num(hr[4, 1], 1)`).
+
+So is an 80-year-old more likely to get it than a 60-year-old? Ask the models
+about two men with `r num(1.2, 1)` g of the protein.
+
+```{r}
+#| chunk: two-ages
+steady <- coxph(Surv(etime, first) ~ age + sex + mspike,
+                data = mg, id = id)
+two <- data.frame(age = c(60, 80), sex = "M", mspike = 1.2)
+later <- summary(survfit(steady, newdata = two),
+                 times = 240)$pstate
+later <- matrix(later, nrow = 2,
+  dimnames = list(c("age 60", "age 80"),
+                  c("none", "had_it", "died_without")))
+round(100 * later, 1)
+b <- coef(steady)[[1]]
+se <- sqrt(vcov(steady)[1, 1])
+old_hr <- exp(20 * (b + c(0, -1.96, 1.96) * se))
+round(old_hr, 2) # 20 years older, hazard of the cancer
+```
+
+```{r}
+#| label: tbl-ages
+#| tbl-cap: "Two men, from the models fitted to each arrow."
+#| echo: false
+knitr::kable(
+  data.frame(c("Hazard of the cancer", "Had it by 20 years, per 100",
+               "Died without it by then, per 100"),
+    c("1", in100(later[1, 2]), in100(later[1, 3])),
+    c(num(old_hr[1], 1), in100(later[2, 2]),
+      in100(later[2, 3]))),
+  col.names = c("Two men", "Aged 60", "Aged 80"),
+  align = "lrr", row.names = FALSE)
+```
+
+At any moment, among those alive without it, the older man is if anything more
+likely to get the cancer. Over twenty years the older one is less likely to,
+because death usually comes first. A hazard says how fast those still in a box
+take an arrow, and the number who ever take it depends on the other arrows too.
+
+::: {.deeper title="Cause-specific hazards against the subdistribution hazard"}
+The ratios above are **cause-specific**: at each time, those who have died leave
+the risk set. Call \(h_1\) the hazard of the cancer and \(h_2\) that of death
+without it. The share who have had the cancer by time \(t\) is
+
+$$F_1(t) = \int_0^t S(u)\, h_1(u)\, du$$
+
+where \(S(u) = \exp\{-\int_0^u (h_1 + h_2)\}\) is the share still in the first
+box. Raise \(h_1\) a little and \(h_2\) a lot, and \(S\) falls so fast that
+\(F_1\) ends lower.
+
+The **subdistribution hazard** of Fine and Gray is tied to \(F_1\)
+itself:[^fine]
+
+$$\lambda_1(t) = -\frac{d}{dt} \ln\{1 - F_1(t)\}$$
+
+Its risk set keeps those who died without the cancer, as people who will now
+never get it. [Most Are Still Alive](/lectures/statistics/survival/) introduces
+it. Here the two kinds of ratio part company for age.
+
+```{r}
+#| chunk: finegray
+weighted <- finegray(Surv(etime, first) ~ ., data = mg,
+                     etype = "cancer")
+sub <- coxph(Surv(fgstart, fgstop, fgstatus) ~ I(age / 10) +
+             sex + mspike, data = weighted, weights = fgwt)
+sub_hr <- summary(sub)$conf.int[, c(1, 3, 4)]
+both <- cbind(cause = hr[1:3, 1], subd = sub_hr[, 1],
+              low = sub_hr[, 2], high = sub_hr[, 3])
+rownames(both) <- c("age", "male", "protein")
+round(both, 2) # low and high belong to subd
+```
+
+Ten years of age multiply the hazard of the cancer by `r num(hr[1, 1], 2)` and its
+subdistribution hazard by `r num(sub_hr[1, 1], 2)` (`r ci(sub_hr[1, ])`). For the
+protein, which hardly touches death, both are `r num(sub_hr[3, 1], 1)`. For men
+the subdistribution ratio is `r num(sub_hr[2, 1], 2)` (`r ci(sub_hr[2, ])`).
+
+A cause-specific ratio is the one to study what drives the disease. A
+subdistribution ratio is about who ends up with it. It is no hazard that any
+living person faces, and it moves when the *other* arrow changes. Report every
+arrow, and the shares.[^latouche]
+
+The file shows the same without any model.
+
+```{r}
+#| chunk: by-age
+mg$group <- cut(mg$age, c(0, 64, 74, Inf),
+                c("under 65", "65 to 74", "75 or older"))
+by_age <- survfit(Surv(etime / 12, first) ~ group, data = mg)
+twenty <- summary(by_age, times = 20, extend = TRUE)
+pace <- 100 * tapply(mg$first == "cancer", mg$group, sum) /
+  tapply(mg$etime / 12, mg$group, sum)
+round(cbind(per_100_a_year = pace,
+  had_it_by_20 = 100 * twenty$pstate[, 2]), 1)
+```
+
+Those 75 or older got the cancer at `r num(pace[[3]], 1)` per 100 a year, those
+under 65 at `r num(pace[[1]], 1)`. Yet within 20 years
+`r in100(twenty$pstate[3, 2])` and `r in100(twenty$pstate[1, 2])` in 100 had developed
+it.
+:::
+
+## Does the box remember?
+
+```{r}
+#| chunk: markov
+ill$onset <- ill$found / 12
+ill$end <- ill$futime / 12
+# is the danger higher in the first half year with the cancer?
+recent <- function(d) {
+  coxph(Surv(onset, end, death) ~ tt(found / 12), data = d,
+        tt = function(x, t, ...) as.numeric(t - x < 0.5))
+}
+new_all <- recent(ill)
+new_seen <- recent(ill[ill$ptime < ill$futime, ])
+early <- rbind(all = summary(new_all)$conf.int[, c(1, 3, 4)],
+  without_ties = summary(new_seen)$conf.int[, c(1, 3, 4)])
+round(early, 2)
+```
+
+Our pouring assumed that everybody in a box is alike for what comes
+next, however they got there and however long they have been in it. Think of a
+board game, where the next throw depends on the square and not on your route to
+it. This is the **Markov** assumption. Here the danger may also change with the
+years since the finding. [A Thousand
+Patients Who Do Not Exist](/lectures/health-economics/model/) builds a whole
+model on such a game.
+
+For the cancer box that is strange. Take two people alive with the
+cancer ten years after the finding. One learnt of it last month, the other eight
+years ago. The rule gives them the same forecast.
+
+In the first six months after the cancer was found, a cut chosen after looking,
+the danger of
+death was `r num(early[1, 1], 1)` times the later danger, among people equally
+long past the first finding (95% confidence interval `r ci(early[1, ], 1)`).
+Part of that comes from the `r sum(same)` whose cancer was recorded only in the
+month they died. Without them it is `r num(early[2, 1], 1)`
+(`r ci(early[2, ], 1)`).
+
+When the danger depends on the time since the move, **restart the clock** and count
+from the day the cancer was found.
+
+```{r}
+#| chunk: since
+ill$since <- (ill$futime - ill$found) / 12
+after <- survfit(Surv(since, death) ~ 1, data = ill)
+after
+two_years <- summary(after, times = 2)
+round(100 * c(alive_at_2 = two_years$surv,
+  low = two_years$lower, high = two_years$upper))
+```
+
+```{r}
+#| label: fig-after
+#| fig-cap: !expr sprintf("All %d people who got the cancer, with the clock restarted on the day it was found. The band is a 95%% confidence interval.", nrow(ill))
+#| fig-alt: !expr sprintf("A falling step curve of the share still alive against years since the cancer was found, with a band. It falls steeply, to half at %.1f years and to %.0f percent at two years, and to about 10 percent at five years.", summary(after)$table[["median"]], 100 * two_years$surv)
+#| fig-height: 3.4
+steps <- data.frame(years = c(0, after$time),
+  alive = 100 * c(1, after$surv),
+  low = 100 * c(1, after$lower),
+  high = 100 * c(1, after$upper))
+ggplot(steps[steps$years <= 8, ], aes(years, alive)) +
+  geom_ribbon(aes(ymin = low, ymax = high), fill = "#8a4b00",
+              alpha = 0.18) +
+  geom_step(colour = "#8a4b00", linewidth = 0.9) +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Years since the cancer was found",
+       y = "Still alive (%)")
+```
+
+Half had died `r num(12 * summary(after)$table[["median"]])` months after
+that day (95% confidence interval
+`r num(12 * summary(after)$table[["0.95LCL"]])` to
+`r num(12 * summary(after)$table[["0.95UCL"]])`), and
+`r in100(two_years$surv)` in 100 were alive after two years.
+
+```{r}
+#| chunk: restart
+entered <- diff(c(0, either$pstate[, 2])) # who entered when
+u <- either$time
+still <- stepfun(after$time, c(1, after$surv))
+restarted <- sapply(c(5, 10, 20), function(t) {
+  sum(entered[u <= t] * still(t - u[u <= t]))
+})
+forward <- summary(aj, times = c(5, 10, 20) * 12)$pstate[, 2]
+clocks <- rbind(forward, restarted)
+colnames(clocks) <- c("5 yr", "10 yr", "20 yr")
+round(100 * clocks, 2)
+```
+
+"Does it matter?" asks the doctor. For the shares, barely. At ten years the share alive with the
+cancer is `r in100(forward[2], 1)` in 100 with the clock running
+on, and `r in100(restarted[2], 1)` with it restarted. For one person who has just
+moved, choose the clock that the danger follows.
+
+::: {.deeper title="Testing the Markov assumption, and restarting the clock"}
+In the arrow from cancer to death, two clocks are possible. **Clock forward**:
+the hazard depends on the time \(t\) since the finding. **Clock reset**: it
+depends on the time \(t - T\) since the cancer, found at \(T\). A Markov model
+allows only the first.
+
+The test is to keep the forward clock, with people joining the box by [late
+entry](/lectures/survival-analysis/truncation/), and add something from the past as a
+covariate. If it matters, the box remembers. The first try, above, was whether
+the cancer is less than half a year old. Another is the month at which it was
+found.
+
+```{r}
+#| chunk: when
+when <- coxph(Surv(onset, end, death) ~ found, data = ill)
+per_year <- exp(12 * c(coef(when), confint(when)))
+round(per_year, 2)
+```
+
+A later arrival in the box, by one year, goes with `r num(per_year[1], 2)` times
+the hazard (`r ci(per_year)`): no clear sign, with `r sum(ill$death)` deaths. The
+first six months do stand out, unless the ties are left out.
+
+**Shares with a restarted clock.** To be alive with the cancer at \(t\), one must
+have entered at some earlier \(u\) and then lasted \(t - u\):
+
+$$P_{\text{ill}}(t) =
+  \sum_{u \le t} \Delta F_1(u)\, S_2(t - u)$$
+
+Here \(P_{\text{ill}}(t)\) is the share alive with the cancer at \(t\),
+\(\Delta F_1(u)\) is the share of the starting group who entered at \(u\),
+and \(S_2\) is the curve of @fig-after.
+
+The shares hardly differ. That is no accident: the Aalen-Johansen shares remain
+right even when the Markov assumption fails, provided that people whose records
+stop are no different from the others.[^datta] What fails is a forecast *from* a
+box. One cure for that is a **landmark**: take only those in the box on a chosen
+day, and pour from there.[^spitoni]
+
+```{r}
+#| chunk: landmark
+there <- ill[ill$onset <= 10 & ill$end > 10, ]
+mark <- summary(survfit(Surv(onset, end, death) ~ 1,
+  data = there, start.time = 10), times = 12)
+all_later <- summary(survfit(Surv(onset, end, death) ~ 1,
+  data = ill, start.time = 10), times = 12)
+round(100 * rbind(
+  landmark = c(mark$surv, mark$lower, mark$upper),
+  markov = c(all_later$surv, all_later$lower, all_later$upper)))
+nrow(there)
+```
+
+For somebody alive with the cancer ten years after the finding, the chance of
+being alive two years on is `r in100(mark$surv)` in 100 from the
+`r nrow(there)` who were in that box then (`r in100(mark$lower)` to
+`r in100(mark$upper)`), and `r in100(all_later$surv)` by the Markov rule, which
+also uses those who arrived later. So few cannot tell the two apart.
+:::
+
+## What to say about a person who feels well
+
+::: {.takeaway}
+Ten years after the protein was found, `r in100(ever$pstate[1, 2])` in 100
+people had developed the cancer and `r in100(ever$pstate[1, 3])` had died without
+ever having it.
+:::
+
+These shares describe people found at one clinic between 1960 and 1994, with the
+care of that time, so they are not figures for somebody told today. They take
+for granted that people whose records stop fared
+like those still watched. A cancer is dated to the day it was found, though it
+[began earlier](/lectures/survival-analysis/truncation/). Nothing here tells one
+person what will happen to them.
+
+So the answer to "will it turn into cancer" is a share in each box, for people
+like these. Of two people with the same protein, the older one is less likely to get it in
+the twenty years that follow.
+
+::: {.deeper title="Checks, intervals for the years, and a sentence for a paper"}
+**Proportional hazards**, arrow by arrow, as in [What the Residuals
+Say](/lectures/survival-analysis/checks/). The models leave out the
+`r sum(is.na(mg$mspike))` people with no protein value.
+
+```{r}
+#| chunk: zph
+cox.zph(arrows)
+```
+
+The test finds one breach: age on the arrow to death without cancer. Its ratio
+of `r num(hr[4, 1], 2)` is an average over the follow-up, and the shares for the
+two men above lean on it.
+
+**Robust intervals.** With `id` given, `coxph` reports robust intervals,
+since one person can give several rows.
+
+**Intervals for the years in a box** come from the
+[bootstrap](/lectures/statistics/bootstrap/): draw people at random with
+replacement, keep all the rows of each, and repeat.
+
+```{r}
+#| chunk: boot
+set.seed(1)
+years <- replicate(200, {
+  draw <- sample(nrow(mg), replace = TRUE)
+  pieces <- split(rows, rows$id)[as.character(mg$id[draw])]
+  again <- do.call(rbind, Map(function(d, new) {
+    d$id <- new
+    d
+  }, pieces, seq_along(draw)))
+  fit <- survfit(Surv(start, stop, to) ~ 1, data = again,
+                 id = id)
+  stay <- summary(fit, rmean = 240)$table[, "rmean"] / 12
+  c(none = stay[[1]], with_it = stay[[2]],
+    dead = stay[[3]] + stay[[4]])
+})
+band <- apply(years, 1, quantile, c(0.025, 0.975))
+round(band, 2)
+```
+
+The 95% intervals for the years within 20 are `r num(band[1, 1], 1)` to
+`r num(band[2, 1], 1)` alive without the cancer, `r num(12 * band[1, 2])` to
+`r num(12 * band[2, 2])` months alive with it, and `r num(band[1, 3], 1)` to
+`r num(band[2, 3], 1)` dead.
+
+**For a paper.** "Progression to a plasma cell malignancy and death were analysed
+with a multi-state model (no malignancy, malignancy, death). State probabilities
+were estimated by Aalen-Johansen; death without malignancy was treated as a
+competing event, not censored. At 10 years the cumulative incidence of
+malignancy was `r in100(ever$pstate[1, 2], 1)`% (95% confidence interval
+`r in100(ever$lower[1, 2], 1)` to `r in100(ever$upper[1, 2], 1)`). Each
+transition had its own Cox model." Give the numbers of each transition, how ties
+were broken, and which clock each arrow used.
+:::
+
+[^kyle2002]: Kyle, R. A., Therneau, T. M., Rajkumar, S. V., Offord, J. R.,
+    Larson, D. R., Plevak, M. F., & Melton, L. J. (2002). A long-term study of
+    prognosis in monoclonal gammopathy of undetermined significance. *New England
+    Journal of Medicine*, 346(8), 564-569.
+    <https://doi.org/10.1056/NEJMoa01133202> The records used here are in the R
+    package `survival` as `mgus2`.
+
+[^kyle2018]: Kyle, R. A., Larson, D. R., Therneau, T. M., Dispenzieri, A., Kumar,
+    S., Cerhan, J. R., & Rajkumar, S. V. (2018). Long-term follow-up of
+    monoclonal gammopathy of undetermined significance. *New England Journal of
+    Medicine*, 378(3), 241-249. <https://doi.org/10.1056/NEJMoa1709974>
+
+[^putter]: Putter, H., Fiocco, M., & Geskus, R. B. (2007). Tutorial in
+    biostatistics: competing risks and multi-state models. *Statistics in
+    Medicine*, 26(11), 2389-2430. <https://doi.org/10.1002/sim.2712>
+
+[^vignette]: Therneau, T., Crowson, C., & Atkinson, E. *Multi-state models and
+    competing risks*, a guide that comes with the R package `survival`.
+    <https://cran.r-project.org/package=survival>
+
+[^fine]: Fine, J. P., & Gray, R. J. (1999). A proportional hazards model for the
+    subdistribution of a competing risk. *Journal of the American Statistical
+    Association*, 94(446), 496-509.
+    <https://doi.org/10.1080/01621459.1999.10474144>
+
+[^latouche]: Latouche, A., Allignol, A., Beyersmann, J., Labopin, M., & Fine,
+    J. P. (2013). A competing risks analysis should report results on all
+    cause-specific hazards and cumulative incidence functions. *Journal of
+    Clinical Epidemiology*, 66(6), 648-653.
+    <https://doi.org/10.1016/j.jclinepi.2012.09.017>
+
+[^datta]: Datta, S., & Satten, G. A. (2001). Validity of the Aalen-Johansen
+    estimators of stage occupation probabilities and Nelson-Aalen estimators of
+    integrated transition hazards for non-Markov models. *Statistics &
+    Probability Letters*, 55(4), 403-411.
+    <https://doi.org/10.1016/S0167-7152(01)00155-9>
+
+[^spitoni]: Putter, H., & Spitoni, C. (2018). Non-parametric estimation of
+    transition probabilities in non-Markov multi-state models: the landmark
+    Aalen-Johansen estimator. *Statistical Methods in Medical Research*, 27(7),
+    2081-2092. <https://doi.org/10.1177/0962280216674497>

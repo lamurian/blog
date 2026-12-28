@@ -17,8 +17,10 @@ params:
 ---
 
 
-On the doctor's office door hangs a sheet: questions about our heart
-patients, each with its test.
+A sheet of paper hangs on the doctor's office door at the heart clinic. It lists
+the questions that the doctor asks about [the folder of 303
+patients](/lectures/statistics/variation/) examined at the Cleveland Clinic in
+the 1980s, and beside each one the test that answers it.
 
 {{% lectures/table id="tbl-sheet" %}}
 <div class="table-scroll">
@@ -37,11 +39,10 @@ patients, each with its test.
 Table 1: The doctor's sheet.
 {{% /lectures/table %}}
 
-The statistician takes a red pen to the right-hand column of <a href="#tbl-sheet" class="quarto-xref">Table 1</a> and
-strikes out every entry but one: the line. "Keep that one. The rest are the
-same thing."
-
-"Prove it," says the doctor.
+The statistician, down from the office upstairs, takes a red pen to
+the right-hand column of <a href="#tbl-sheet" class="quarto-xref">Table 1</a> and strikes out every entry except the line.
+"Keep that one. The rest are the same thing." The doctor, who has used the sheet
+for years, asks for proof.
 
 ## A line through yes and no
 
@@ -50,9 +51,10 @@ as age. Sick or not sick is a yes or a no."
 
 "Then give it numbers," says the statistician. "No is 0. Yes is 1."
 
-Our file holds 303 real patients, examined at the Cleveland Clinic in the
-1980s. One row appears twice, so we keep 302. We compare the highest
-heart rate on an exercise test in the 138 with heart disease and the 164
+The file has 303 rows, and one row appears twice, so we count
+302 different patients. In this copy the diagnosis is stored back to
+front, in all 303 rows, and we use it repaired. We compare the highest heart
+rate on an exercise test in the 138 with heart disease and the 164
 without.
 
 <figure id="fig-line">
@@ -60,13 +62,13 @@ without.
 <figcaption>Figure 1: One dot, one patient. The best straight line runs from the average of one pile to the average of the other.</figcaption>
 </figure>
 
-Lay the best line through the dots of <a href="#fig-line" class="quarto-xref">Figure 1</a>, best as in
-[Drawing the Line](/lectures/biostatistics/cor/): the smallest total of squared
-misses. No number beats a column's average at that, so the line runs from one
-average to the other.
+Lay the best line through the dots of <a href="#fig-line" class="quarto-xref">Figure 1</a>. Best means, as in
+[Drawing the Line](/lectures/biostatistics/cor/), the one with the smallest total
+of squared misses. No number beats a column's average at that, so the line runs
+from one average to the other.
 
-Its **slope**, the rise for one step to the right, is here the step from "no
-disease" to "disease". So the slope *is* the difference of the averages,
+Its **slope**, the rise for one step to the right, is the step from "no disease"
+to "disease", so it *is* the difference of the averages,
 −19.3 beats a minute. A column of 0 and 1 works like a switch, off
 or on. Books call it an **indicator** or **dummy variable**.
 
@@ -127,8 +129,6 @@ to be roughly bell-shaped and both columns to scatter about equally. That is
 Student's t-test. For two groups, stay with Welch's, used in
 [Do the Sick Differ?](/lectures/biostatistics/par-meandiff/), which drops the
 last condition. Here they nearly agree.
-
-"My third row has four groups," says the doctor.
 
 {{% lectures/code %}}
 
@@ -218,7 +218,7 @@ Does the slope have the same t as the t-test?
 
 ## Four kinds of pain, three switches
 
-The file numbers the kinds of chest pain 0 to 3: none, atypical angina, pain
+The doctor cannot see how one line could serve four groups. The file numbers the kinds of chest pain 0 to 3: none, atypical angina, pain
 that sounds as if it is not from the heart (non-anginal), and typical angina.
 One line along those numbers would claim that the four are even steps in a fixed
 order. Their average heart rates go up, down, then stay about level, so no
@@ -245,9 +245,8 @@ Each of the other three gets a switch of its own.
 Table 2: The switches of the first five patients in the file. 1 is on, 0 is off.
 {{% /lectures/table %}}
 
-Such a table, with a row for every patient, is the **design matrix**. A column
-of ones, not shown, stands for the ground floor. The model's answer is the
-ground floor plus whatever is switched on. Least squares chooses all four
+Such a table is the **design matrix**. The model's answer is the ground floor
+plus whatever is switched on. Least squares chooses all four
 numbers at once.
 
 <figure id="fig-steps">
@@ -391,14 +390,15 @@ rbind(by_hand = sqrt(diag(s2 * solve(crossprod(X)))),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The sheet asks one question: do the kinds differ at all? That means, do the
-three switches *together* help?
+What the sheet wants to know is whether the kinds differ at all, which means
+asking whether the three switches *together* help.
 
 {{% lectures/walkthrough id="2" %}}
 Do the three switches together help?
 <!--slot-->
 
-1.  Without switches everybody gets the overall average. Total squared miss:
+1.  Without switches everybody gets the overall average. Add up the squared
+    misses.
 
     157,896
 
@@ -421,8 +421,7 @@ Do the three switches together help?
 {{% lectures/result %}}
 
 F is 17.6. If the four true averages were equal, F would typically be
-near 1, and one at least this large would turn up less than once in a billion
-times.
+near 1, and chance reaches one at least this large less than once in a billion times.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -615,13 +614,11 @@ Other codings, other questions
 ## At the same age, 16 beats
 
 Patients with disease are older, and older hearts reach less. How much of the
-gap is only age? The obvious repair is to compare patients of the same age, year
-by year.
+gap is only age? The obvious repair is to compare patients of the same age, year by year.
 
 But of 41 ages, 36 have fewer than five patients with disease
-or fewer than five without. The model can do better, because a column need not
-be a switch. It may hold a measurement, and then its number is a slope. Give the
-model both, the disease switch and age.
+or fewer than five without. A column need not be a switch, though. It may hold a measurement, and then its
+number is a slope. Give the model both the disease switch and age.
 
 <figure id="fig-parallel">
 <img src="figures/fig-parallel-1.svg" alt="Scatter plot of highest heart rate against age, with two falling parallel lines. The dashed line for patients with disease runs 16 beats below the solid line for patients without." loading="lazy">
@@ -681,25 +678,27 @@ c(older = older, age_part = slope * older,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Most of the gap stays.
+Age takes a small part of the gap, and most of it stays.
 
 {{% lectures/keynumber %}}
 16
 <!--slot-->
 
-beats a minute: how much lower the highest heart rate is with heart disease than
-without, at the same age. Plausible values run from 11 to
+beats a minute is how much lower the highest heart rate is with heart disease
+than without, at the same age. Plausible values run from 11 to
 21 (a 95% confidence interval).
 
 {{% /lectures/keynumber %}}
 
-"At the same age" needs care. The model reads it off its two lines. Nobody was
-made younger, and nothing shows that disease *causes* the gap. Only what has a
-column is held equal. Medicines that slow the heart are not in our
-file. [The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows what can
-hide behind a gap.
-
-"You drew them parallel," says the doctor. "Who told you they were?"
+The doctor, who hopes to start a walking programme, sees an opening. "If disease costs these
+patients 16 beats," says the doctor, "walking might win some of
+them back." The model cannot say that. It reads "at the same age" off its two
+lines, which compare people with disease and other people without it, each
+measured once. Nobody was made younger or set to walk, and nothing shows that
+disease *causes* the gap. Only what has a column is held equal, and medicines that slow the heart have
+none here.
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows
+what can hide behind a gap.
 
 {{% lectures/code %}}
 
@@ -768,8 +767,7 @@ Where did 3 of the 19 beats go?
 
 ## One switch changes another
 
-We told the model to. To see what that can cost, we borrow a larger
-file: the systolic blood pressure (the upper number) of
+"You drew the two lines parallel," says the doctor. "Who told you they were?" We told the model to. To see the cost, we turn to a larger file of the systolic blood pressure (the upper number) in
 5,250 US adults of 18 and
 over, from a national health survey of 2017 and 2018. We use no survey weights,
 so the numbers speak for these people, not for the country.
@@ -814,34 +812,24 @@ Table 3: The six numbers of the model with the extra switches.
 
 A man of 60 or older gets what is on in <a href="#tbl-six" class="quarto-xref">Table 3</a>, 110.8 +
 8.5 + 28.0 − 12.4 =
-134.9. Such switches are an
-**interaction**: the effect of one thing depends on another. Were the true gap
-the same at all ages, two such switches would gain at least this much less than
-once in a billion times.
+134.9. Such switches are an **interaction**, in
+which the effect of one thing depends on another. Were the true gap the same at
+all ages, chance would let two such switches gain this much less than once in a
+billion times.
 
-Now read the row "Man". A hurried report would call men's pressure
-8.5 mm Hg higher. That holds on the ground floor only, ages 18
-to 39.
+A hurried report would read the row "Man" and call men's pressure
+8.5 mm Hg higher. With an interaction in the model, a switch's
+own number speaks for the ground floor only, here ages 18 to 39.
 
-{{% lectures/takeaway %}}
+These data cannot say why the gap turns over, since the ages hold different
+people and many older ones take medicine. Scatter is also unequal, so each
+interval above comes from its own age group.
 
-With an interaction in the model, a switch's own number speaks for the ground
-floor only.
-
-{{% /lectures/takeaway %}}
-
-These data cannot say why the gap turns over. The ages hold different people,
-and many older ones take medicine for their pressure. Nor is the scatter the
-same for everybody, as the model assumes, so each interval above comes from its
-own age group.
-
-Back to the heart, where each group can have its own slope.
-
-If the true lines were parallel, slopes at least this different would turn up in about
+Back to the heart, where each group can have its own slope. If the true lines
+were parallel, slopes at least this different would turn up in about
 1 study in 100 (p = 0.01). The disease switch
 now reads −53.5 beats. That is the gap on the ground
-floor, at age 0, among newborns on a treadmill. At ages our patients have, it is
-about 26 beats at 40 (95% interval 17 to
+floor, at age 0, among newborns on a treadmill. At our patients' ages it is about 26 beats at 40 (95% interval 17 to
 35) and 13 at 60 (8 to
 18). The doctor's 16 is a middle value of a gap
 that seems to narrow with age.
@@ -1021,7 +1009,8 @@ drop1(summed, . ~ ., test = "F")
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-One habit makes such numbers easier to read.
+What the disease switch reads depends on where we count age from, which is ours
+to choose.
 
 {{% lectures/deeper %}}
 Centring, estimated means, and columns that say the same thing
@@ -1130,7 +1119,7 @@ list(parallel = vif(both), raw = vif(crossed),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The doctor turns the sheet over. "Then what was each row?"
+The doctor asks what, then, each row of the sheet had been.
 
 {{% lectures/code %}}
 
@@ -1287,9 +1276,14 @@ Centring, estimated means, and columns that say the same thing
 Table 4: Six rows, one model. For paired data the outcome is each change.
 {{% /lectures/table %}}
 
-Run a row both ways and you get the same t or F, and the same p. The paired row
-we checked on the course's *simulated* follow-up, since our real patients were
-seen once.
+Run a row both ways and you get the same t or F, and the same p. We checked the
+paired row on a *simulated* follow-up, since our patients were seen once.
+
+The rank tests are nearly the same models too, and a few tests stay outside.
+
+{{% lectures/deeper %}}
+Rank tests, and what lies outside the line
+<!--slot-->
 
 The rank tests of
 [When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/) are
@@ -1301,8 +1295,28 @@ through the ranks never differed by more than
 Welch's test and exact tests lie outside. A yes or no, or a count, needs
 **generalized linear models**, a wider family with our line in it.[^4]
 [Predicting Yes or No](/lectures/biostatistics/glm/) has one. Repeated readings
-of one patient need [mixed models](/lectures/stats-in-psych/mixed/).
+of one patient need [mixed models](/lectures/psychological-statistics/mixed/).
 
+{{% lectures/code %}}
+
+``` r
+set.seed(1)
+apart <- replicate(1000, {
+  i <- c(sample(which(heart$disease == 0), 20),
+         sample(which(heart$disease == 1), 20))
+  value <- heart$thalach[i]
+  group <- heart$disease[i]
+  rank_test <- wilcox.test(value ~ group, exact = FALSE)
+  rank_line <- lm(rank(value) ~ group)
+  abs(rank_test$p.value - p_of(rank_line))
+})
+max(apart)
+```
+
+    [1] 0.009734358
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -1345,40 +1359,28 @@ c(test = summary(aov(thalach ~ pain, heart))[[1]][1, 5],
             test        model 
     1.479927e-10 1.479927e-10 
 
-``` r
-set.seed(1)
-apart <- replicate(1000, {
-  i <- c(sample(which(heart$disease == 0), 20),
-         sample(which(heart$disease == 1), 20))
-  value <- heart$thalach[i]
-  group <- heart$disease[i]
-  rank_test <- wilcox.test(value ~ group, exact = FALSE)
-  rank_line <- lm(rank(value) ~ group)
-  abs(rank_test$p.value - p_of(rank_line))
-})
-max(apart)
-```
-
-    [1] 0.009734358
-
+{{% lectures/then %}}
+Rank tests, and what lies outside the line
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## The sheet comes off the door
 
-> They are largely one test. Write the outcome as a sum of columns: a switch
-> gives a difference, several an analysis of variance, a measurement a slope,
-> and products let one effect depend on another. Our patients with heart disease
-> reach a highest heart rate 19 beats lower, or 16 at equal age
-> (11 to 21), a gap that seems to narrow
-> with age.
+{{% lectures/takeaway %}}
 
-One model means one set of promises: independent patients, straight lines where
-we drew them, similar scatter, and a rough bell curve when patients are few.
+The rows on the sheet are one model with different columns. Heart patients with
+disease reach a highest heart rate 19 beats lower than those
+without, or 16 at equal age (11 to
+21), a gap that seems to narrow with age.
 
-The statistician is already pinning up a new plot, one dot for each rich
-country, and one country is dragging the line down. We have one model for
-everything. When does it lie? That is
-[The Country That Bends the Line](/lectures/statistics/diagnostics/).
+{{% /lectures/takeaway %}}
+
+Every row asks for independent patients, straight lines where we drew them,
+similar scatter and, with few patients, a rough bell.
+
+The doctor takes the sheet off the door and asks once more about walking. You say
+that the 16 beats are a gap between patients with and without
+disease, and say nothing about what walking would do for any of them.
 
 [^1]: Schad, D. J., Vasishth, S., Hohenstein, S., & Kliegl, R. (2020). How to
     capitalize on a priori contrasts in linear (mixed) models: A tutorial.

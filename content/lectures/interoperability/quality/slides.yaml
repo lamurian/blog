@@ -6,7 +6,7 @@ slides:
     body: |
       "The data are bad," says the statistician.
 
-      "For what?" says the records officer.
+      "For what?" says the doctor.
     notes: |
       The doctor wants to lay the records of four hospitals side by side. Ask the
       room what "bad" could mean before going on.
@@ -177,10 +177,10 @@ slides:
       decision can be undone.
 
   - layout: statement
-    heading: Good enough for one question
+    heading: What the director gets
     body: |
-      Four hospitals have it too.
+      Disease can be counted in 920 people who had an angiogram.
 
-      They may not send us their patients.
+      Cholesterol in Switzerland cannot be studied.
     notes: |
-      Next: Four Hospitals, One Question.
+      No mark out of 100. No rule here can say that a single value is true.

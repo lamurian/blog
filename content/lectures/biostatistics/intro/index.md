@@ -20,21 +20,25 @@ params:
 ---
 
 
-It is your first morning at the heart clinic. Before you find the coffee
-machine, a senior doctor puts a folder on your desk. It holds the records of
-303 patients who came in with a suspected heart problem.
+It is your first morning at the heart clinic, where you have been hired to look
+after the numbers. Before you find the coffee machine, a senior doctor puts a
+folder on your desk.
 
-"Have a look," the doctor says. "I am presenting these patients at noon. Tell me
-what a typical one looks like."
+"303 patients," the doctor says. "They are not ours. They were
+examined at the Cleveland Clinic in the 1980s, every one of them sent there with a
+suspected heart problem, and the records were published for research.[^1]
+This is a copy of a copy. We start keeping records of our own next year. Until
+then this folder is what we have, and I think there is a paper in it."
 
-It sounds like a small favour. It will take us this whole chapter, and the
-patients in this folder will stay with us for the rest of the course.
+The paper can wait. At noon the doctor is presenting the folder to the rest of the
+clinic and wants one thing from you before then, which is what a typical patient
+looks like.
 
 ## Reading the folder does not help
 
 The obvious way to get to know the patients is to read about them. The folder is
-one big table: a row for each patient, a column for each thing the clinic wrote
-down.
+one large table, with a row for each patient and a column for each thing that was
+written down about them.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -57,19 +61,17 @@ Cholesterol is a fatty substance in the blood, counted here in milligrams per
 tenth of a litre (mg/dL). You can
 [download the whole file](/lectures/data/heart.csv).
 
-These are real people. Their records were collected at the Cleveland Clinic in
-the 1980s and published for research.[^1] The folder has been copied many
-times since, and copies have a habit of going wrong. Remember that. It will
-matter in a later chapter.
+These are real people, and the rows are all that anybody here will ever know of
+them.
 
 Now read the rows again. The first patient is a 63-year-old man,
 the second a 37-year-old man, the third a 41-year-old
 woman. By the sixth you will have forgotten the first, and there are
-297 to go. Reading gives us individuals. The doctor asked for
-something that no single row contains.
+297 to go. Reading gives us one person at a time, and the doctor
+asked for something that no single row contains.
 
-So we need to replace many numbers with a few, and lose as little as possible on
-the way. Doing that is called **descriptive statistics**.
+So we have to replace many numbers with a few, and lose as little as we can on
+the way. That work is called **descriptive statistics**.
 
 {{% lectures/code %}}
 
@@ -90,27 +92,25 @@ head(heart[, c("age", "sex", "trestbps", "chol", "thalach")])
 
 ## Counting is already an answer
 
-Start with the simplest thing we can do to a pile of records: count it.
+The simplest thing to do with a pile of records is to count it.
 
 There are 303 patients, and 207 of them are men.
 
-On its own, "207 men" says little: nearly everybody in a
-folder of 210, almost nobody in a folder of ten thousand. A count needs its total
-beside it. Divide the one by the other and you have a
-**proportion**, the share of the whole. Here it is
-68 men in every 100 patients, about two in
-three.
+By itself "207 men" says little. It would be nearly everybody
+in a folder of 210 and almost nobody in a folder of ten thousand, so a count needs
+its total beside it. Divide the one by the other and you have a **proportion**,
+the share of the whole. Here it is 68 men in
+every 100 patients, about two in three.
 
-Now a question with some medicine in it. By a common rule of thumb,
-a cholesterol of 240 mg/dL or more counts as high. How many of our patients are
-that high?
+The same sum answers a question with some medicine in it. By a common rule of
+thumb, a cholesterol of 240 mg/dL or more counts as high.
 
-155 of them, or 51%:
-roughly every second patient.
+155 of our patients are that high, or
+51%, which is roughly every second one.
 
-Now we have something to say at noon: *two in three are men, and half have high
-cholesterol.* But "high" squeezes a 241 and a 400 into the same word. The doctor
-will ask how high.
+You now have something for noon. Two in three are men, and half have high
+cholesterol. But "high" puts a 241 and a 400 under one word, and the doctor will
+want to know how high.
 
 {{% lectures/code %}}
 
@@ -136,9 +136,9 @@ mean(heart$chol >= 240)
 
 ## The average lies
 
-One number for everybody's cholesterol: surely that is the average. Picture five
-patients pooling their cholesterol and sharing it out in equal parts, as friends
-split a bill. Take the first five in the folder, few enough to check by hand.
+One number for everybody's cholesterol ought to be the average. Picture five
+patients who pool their cholesterol and share it out in equal parts, as friends
+split a bill. We take the first five in the folder, few enough to check by hand.
 
 {{% lectures/walkthrough id="1" %}}
 What is the average cholesterol of the first five patients?
@@ -185,30 +185,30 @@ mean(five)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-We asked for a typical patient and got a number that describes none of them. The
-culprit is the fifth patient, with 354. This equal share is called the
-**mean**, and one very large value lifts it for everyone.
+We asked for a typical patient and got a number that describes none of the five.
+The fifth patient, with 354, is the reason. This equal share is called the
+**mean**, and one very large value lifts it for everybody.
 
-Does this still happen with the whole folder? Draw all the patients at once, in a
-**histogram**: each bar counts the patients in one narrow band of cholesterol.
+The whole folder shows the same thing more gently. A **histogram** draws all the
+patients at once, and each of its bars counts the patients in one narrow band of
+cholesterol.
 
 <figure id="fig-centre">
 <img src="figures/fig-centre-1.svg" alt="Histogram of cholesterol. Most patients lie between 150 and 350 mg/dL, with a long thin tail to the right that ends in a single patient at 564. The mean, 246, stands slightly to the right of the median, 240." loading="lazy">
 <figcaption>Figure 1: All 303 patients. A thin tail reaches to the right, and the mean (solid line) stands a little above the median (dashed line), the value in the middle.</figcaption>
 </figure>
 
-It does, more gently. Most patients in <a href="#fig-centre" class="quarto-xref">Figure 1</a> stand together, but a thin
-tail reaches to the right, all the way to one woman of
-67 with a cholesterol of 564.
-That tail has no partner on the left, and the mean leans towards it, so that more
-than half of the patients are below the mean.
+Most patients in <a href="#fig-centre" class="quarto-xref">Figure 1</a> stand together, but a thin tail reaches to the
+right, all the way to one woman of 67 with a
+cholesterol of 564. The mean leans towards that tail, so that more than half of the patients are below the mean.
 
-The mean is not wrong. It tells the truth about the *total*: it is everybody's
-equal share. It misleads us when we take it for the patient in the middle.
+The mean is the right number for a question about the total. It misleads when
+we take it for the patient in the middle.
 
 {{% lectures/takeaway %}}
 
-The mean tells you about the total, not about the patient in the middle.
+The mean is everybody's equal share, and more than half of our patients are below
+it.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -233,20 +233,18 @@ ggplot(heart, aes(chol)) +
 
 ## Ask the one in the middle
 
-If we want the patient in the middle, we can go and find them. Line the five
-patients up from lowest to highest, like children for a class photograph,
-and point at the third: 204, 233,
-**236**, 250, 354.
+If we want the patient in the middle, we can go and find that patient. Line the
+five up from lowest to highest, as children are lined up for a class photograph,
+and point at the third. In order, their values are
+204, 233, **236**,
+250, 354.
 
-This is the **median**, the value in the middle once everybody is in line. Now
-suppose the highest of the five had 3,540 instead of
+This is the **median**, the value in the middle once everybody stands in line.
+Suppose the highest of the five had 3,540 instead of
 354. The mean would jump to
-893. The median would
-stay at 236, because it cares about the order and not the distance.
-
-With an even number of patients nobody stands exactly in the middle, so we go
-halfway between the two closest to it. The whole folder has an odd number, so no
-halving is needed.
+893, and the median
+would stay at 236, because it looks at the order and ignores the
+distance.
 
 {{% lectures/keynumber %}}
 240
@@ -257,9 +255,9 @@ them are below it and about half above.
 
 {{% /lectures/keynumber %}}
 
-The mean is 246. When both sides of the data mirror each
-other, mean and median agree. When they part, the mean has usually gone towards
-the longer tail: a clue you get for free.
+The mean is 246. When the two sides of the data mirror
+each other, mean and median agree. Where they part, the mean has usually moved
+towards the longer tail.
 
 {{% lectures/deeper %}}
 The median with an odd and an even number
@@ -297,8 +295,8 @@ median(six)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So the typical patient has a cholesterol of about 240. It is a
-quarter to twelve. Are we done?
+So the typical patient has a cholesterol of about 240, and it
+is a quarter to twelve.
 
 {{% lectures/code %}}
 
@@ -333,15 +331,15 @@ The median with an odd and an even number
 
 ## Two groups, one average
 
-Before you close the folder, try one more thing. The clinic noted what kind of
-chest pain each patient described. *Angina* is the pain of a heart that gets too
-little blood. **Atypical angina** is only partly like it, and **non-anginal
-pain** does not sound as if it comes from the heart. Compare these two groups.
+There is time for one more look. The records also say what kind of chest pain
+each patient described. *Angina* is the pain of a heart that gets too little
+blood. **Atypical angina** is only partly like it, and **non-anginal pain** does
+not sound as if it came from the heart. We compare these two groups.
 
-The first group has 50 patients and a mean cholesterol of
+The first has 50 patients and a mean cholesterol of
 245 mg/dL. The second has
 87 and a mean of 243. By
-everything we have learnt so far, these are the same patients. Now look at them.
+everything this morning has taught us, they are the same kind of patient.
 
 <figure id="fig-groups">
 <img src="figures/fig-groups-1.svg" alt="Two rows of dots, one dot for each patient, each with a line at its mean near 244 mg/dL. With atypical angina the dots stay between 157 and 342. With non-anginal pain they stretch from 126 to 417, and one patient stands far off at 564." loading="lazy">
@@ -353,14 +351,9 @@ together, from 157 to
 342. The second wanders further out on both sides,
 from 126 to 564. Tell
 the doctor "about 240" for both, and you would be right on
-average and wrong about a good number of people. What differs is the **spread**:
-how far the patients lie from one another.
+average and wrong about a good many people. The two groups differ in their
+**spread**, which is how far the patients lie from one another.
 
-{{% lectures/takeaway %}}
-
-A centre without a spread is half an answer.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -390,17 +383,17 @@ ggplot(pain, aes(chol, 0)) +
 
 ## The distances that cancel out
 
-Can spread be a number too? Stand at the mean and measure how far each patient is
-from you, and on which side. That is the patient's **deviation**: the value minus
-the mean, below zero for a patient under it, above zero for one over it.
+Spread can be a number too. Stand at the mean and measure how far each patient
+is from you, and on which side. That is the patient's **deviation**, the value
+minus the mean. It is below zero for a patient under the mean and above zero for
+one over it.
 
 <figure id="fig-balance">
 <img src="figures/fig-balance-1.svg" alt="Five horizontal bars start at the mean, 255.4 mg/dL, one for each patient. Four reach to the left, by 22.4, 5.4, 51.4 and 19.4. One reaches to the right, by 98.6, as far as the other four together." loading="lazy">
 <figcaption>Figure 3: Four of the five patients lie below their mean of 255.4 mg/dL and one far above it.</figcaption>
 </figure>
 
-We want one number for all five, so we take the mean, as before. Watch what
-happens.
+We want one number for all five, so we take the mean of the deviations.
 
 {{% lectures/walkthrough id="2" %}}
 How far are the five patients from their mean, on average?
@@ -461,8 +454,8 @@ mean(abs(deviation))
 {{% /lectures/walkthrough %}}
 
 The zero in step two is no accident. The mean is the balance point of the data,
-like the pivot of a seesaw, so the distances below it always cancel the distances
-above it. More patients will not save us.
+like the pivot of a seesaw, so the distances below it always cancel those above
+it, with five patients or with five thousand.
 
 {{% lectures/code %}}
 
@@ -501,9 +494,9 @@ How far are the five patients from their mean, on average?
 
 ## Square them, then go back
 
-There is a second way to lose the minus signs: square each distance, which means
-multiplying it by itself. A square is never negative, so nothing cancels. Most
-of statistics went this way, because squares are far easier for the mathematics
+A second way to lose the minus signs is to square each distance, which means
+multiplying it by itself. A square is never negative, so nothing cancels. Most of
+statistics went this way, because squares are far easier for the mathematics
 that comes later.
 
 {{% lectures/walkthrough id="3" %}}
@@ -519,7 +512,8 @@ What is the standard deviation of the five patients?
     13,271.2
 
 3.  Share the total among 4, one fewer than the number of
-    patients. A box further down says why.
+    patients. Shared among all five, it would guess too low for patients at
+    large.
 
     13,271.2 / 4 =
     3,317.8
@@ -569,9 +563,9 @@ sd(five)
 {{% /lectures/walkthrough %}}
 
 The number from step three is the **variance**. It counts in squared units, and
-nobody has a feeling for those. Its square root is the **standard deviation**,
-back in mg/dL: a kind of typical distance from the mean. The larger it is, the
-more the patients differ. Now compare the two chest-pain groups properly.
+nobody has a feeling for those. Its square root, the **standard deviation**, is
+back in mg/dL and works as a typical distance from the mean. The larger it is,
+the more the patients differ.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -586,10 +580,10 @@ more the patients differ. Now compare the two chest-pain groups properly.
 Cholesterol in mg/dL: the same centre, a different spread.
 {{% /lectures/table %}}
 
-Nearly the same mean, but a standard deviation of
-43 against
-60. What your eye saw in <a href="#fig-groups" class="quarto-xref">Figure 2</a> now has
-a number.
+The means are nearly the same, and the standard deviations are
+43 and
+60. What the eye saw in <a href="#fig-groups" class="quarto-xref">Figure 2</a> now has a
+number.
 
 {{% lectures/deeper %}}
 Why divide by one less?
@@ -660,7 +654,7 @@ mean((heart$chol - mean(heart$chol))^2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The standard deviation is measured from the mean, so it inherits the mean's
+The standard deviation is measured from the mean, and so it shares the mean's
 weakness for extreme values.
 
 {{% lectures/code %}}
@@ -680,14 +674,14 @@ Why divide by one less?
 
 ## Cut the line into equal parts
 
-If we trust the median more, we can describe the spread in the same spirit. The
-median cuts the line of patients in half. Cut it into four equal parts instead,
-and the three cut points are the **quartiles**.
+The median has a spread of its own kind. The median cuts the line of patients in
+half. Cut the line into four equal parts instead, and the three cut points are
+the **quartiles**.
 
-About a quarter of the patients are below 211, and
-about a quarter are above 274.5. The middle half lives
-between those two. The width of that stretch,
-63.5 mg/dL, is called the
+About a quarter of the patients are below 211 and
+about a quarter above 274.5, so the middle half lives
+between those two values. The width of that stretch,
+63.5 mg/dL, is the
 **interquartile range**. A **box plot** is a drawing of these numbers.
 
 <figure id="fig-box">
@@ -696,7 +690,7 @@ between those two. The width of that stretch,
 </figure>
 
 The woman at 564 stands alone on the far right. Had her value
-been 1,000, the box would not have moved, and the plot would still not hide her.
+been 1,000, the box would not have moved, and the plot would still show her.
 
 {{% lectures/deeper %}}
 Quantiles, and where the lines of a box plot stop
@@ -761,14 +755,13 @@ Quantiles, and where the lines of a box plot stop
 
 ## Five minutes to noon
 
-Which numbers do we hand over? A centre always travels with its own kind of
-spread:
+Which numbers go to the doctor? A centre travels with its own kind of spread.
 
-- when the data are roughly balanced, the mean and standard deviation;
-- when there is a long tail or a few extreme values, the median with the first
-  and third quartile.
+- Where the data are roughly balanced, the mean goes with the standard deviation.
+- Where there is a long tail or a few extreme values, the median goes with the
+  first and third quartile.
 
-Our cholesterol has a tail, so we take the second.
+Our cholesterol has a tail, so the note uses the second pair.
 
 {{% lectures/deeper %}}
 For a report, and the symbols in one place
@@ -811,7 +804,7 @@ letters. You will meet these throughout the course.
 </div>
 {{% /lectures/deeper %}}
 
-This is the note that goes back to the doctor:
+The note for the doctor has four sentences.
 
 > We have 303 patients, about two thirds of them men. Their median
 > cholesterol is 240 mg/dL, and the middle half lies between
@@ -819,18 +812,18 @@ This is the note that goes back to the doctor:
 > Half of them are at or above the usual limit. One patient, at 564,
 > deserves a second look.
 
-Four short sentences for 303 lives. A great deal is missing, but
-nothing in it is misleading, and that was the job. Remember only whom it
-describes: people sent to one clinic with a suspected heart problem, decades ago.
-They are not people in the street.
+Four sentences for 303 lives leave a great deal out. Nothing in them
+misleads, and that was the job. The note describes people who were sent to one
+clinic with a suspected heart problem, decades ago, and it says nothing about
+people in the street.
 
 The doctor reads it, nods, and stops at the last line. "This one with
-564. Is that *unusual*, or do we just see such a patient now and
-then?"
+564. Is she *unusual*, or does such a patient simply turn up now
+and then?"
 
-We can say she is far from the centre. We cannot yet say how surprised to be. For
-that we need to know what chance alone can do, and that is the next chapter,
-[What Counts as Unusual?](/lectures/biostatistics/data/)
+You can say that she is far from the centre. How surprised anybody should be is a
+question about chance, and nobody has put that question to the folder yet. The
+doctor looks at the clock, folds the note and takes it to the meeting.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -17,22 +17,23 @@ params:
 ---
 
 
-The [last chapter](/lectures/digital-health/learning/) ended with data that
-people could learn from, and a question: could a machine? The director now lays
-a brochure on the table. "It finds heart disease," says the director. "Right 95
-times in 100."
+A brochure lies on the director's table, open at a picture of a heart. "It finds
+heart disease," says the director. "Right 95 times in 100."
 
-The doctor has been here before: [95 in 100 of
-whom](/lectures/artificial-intelligence/evaluation/)? The engineer has a
-different worry. "Where will it get the cholesterol from?"
+The brochure reaches you because you look after the numbers at a heart clinic.
+The director would like this program on the shared platform of
+[our invented province](/lectures/digital-health/landscape/), where every other program
+could call on it.
 
-Judging a model belongs to the course on machine learning. Our question starts
-where that ends. What must stand around a model before we switch it on?
+The doctor, who has been here before, asks [95 in 100 of
+whom](/lectures/artificial-intelligence/evaluation/). The engineer's worry is
+where the program will get the cholesterol from. "If you want to see one break,"
+says the doctor, "build a small one on my folder."
 
 ## A small box in a long pipe
 
-A kitchen scale standing on a slope still shows a number, with the same
-confidence as ever.
+A kitchen scale standing on a slope still shows a number, just as confidently as
+before.
 
 A **model** is a rule that turns measurements into an answer, such as a risk of
 disease. In a running service it sits in the middle of a pipe (<a href="#fig-around" class="quarto-xref">Figure 1</a>).
@@ -47,9 +48,8 @@ notes each step, and there is a way to work without it.
 
 ## A model to practise on
 
-We need a model we may break. We take the 303 real patients of the heart
-file,[^1] collected at one American hospital in the 1980s. One row appears
-twice, so there are 302.
+The folder holds 303 patients examined at the Cleveland Clinic, an American
+hospital, in the 1980s.[^1] One row appears twice, so there are 302.
 
 We split them as in [the course on machine
 learning](/lectures/artificial-intelligence/evaluation/), and fit a **logistic
@@ -60,8 +60,8 @@ It learnt from 212 patients. The other 90 were set aside
 for testing, and 36 of them are ill. It raises 38
 alarms and misses 8 of the ill.
 
-This is far too little for a clinic: few patients, old records, one hospital. It
-is enough to watch a pipe leak.
+These few hundred old records are far too little for a clinic and enough for
+watching a pipe leak.
 
 {{% lectures/deeper %}}
 The weights, and why one fault is small and another large
@@ -158,7 +158,7 @@ No error message appears.
 
 {{% /lectures/keynumber %}}
 
-The ill who are missed rise from 8 to
+The number of ill patients who are missed rises from 8 to
 19 of 36. A missing answer about pain on exercise
 does something similar. Complaints about too few alarms are rare.
 
@@ -168,8 +168,8 @@ does something similar. Complaints about too few alarms are rare.
 </figure>
 
 The new analyser moves only 2 alarms here (<a href="#fig-changes" class="quarto-xref">Figure 2</a>).
-That is luck: this model gives cholesterol little weight. You cannot know which
-faults matter until you try.
+That is luck, since this model gives cholesterol little weight. You cannot know
+which faults matter until you try.
 
 {{% lectures/deeper %}}
 More ways to break it
@@ -280,7 +280,8 @@ More ways to break it
 
 ## A check at the door
 
-First, a doorkeeper looks at each value before the model does.
+The first defence is a doorkeeper that looks at each value before the model
+does, and refuses what could not be true.
 
 {{% lectures/walkthrough id="1" %}}
 Which of our faults would a range check stop?
@@ -289,17 +290,18 @@ Which of our faults would a range check stop?
 1.  We let in cholesterol from 80 to 700, a top heart rate from 40 to 230, and
     for exercise pain only 0 (no) or 1 (yes).
 
-2.  A cholesterol or a heart rate of zero is outside. Patients stopped, for each
-    of the two:
+2.  A cholesterol or a heart rate of zero is outside. These are the numbers of
+    patients stopped for each of the two.
 
     90 and 90 of 90
 
-3.  A zero for exercise pain means "no pain", a proper answer. Patients stopped:
+3.  A zero for exercise pain means "no pain", which is a proper answer. The check
+    stops this many patients.
 
     0
 
 4.  Read 10% high, the largest cholesterol becomes
-    459, still inside. Patients stopped:
+    459, still inside, and the check stops this many.
 
     0
 
@@ -334,17 +336,10 @@ door
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So the first rule is older than computers: an empty box stays empty. Our model,
+So the first rule is that an empty box stays empty, on paper or on screen. Our model,
 handed a truly empty value, returns no risk at all. The harm came from the step
-that filled it. The screen should then say "no score: exercise pain not
+that filled it. The screen should then say "no score, exercise pain not
 recorded", which a nurse can put right.
-
-{{% lectures/takeaway %}}
-
-A check at the door stops what is impossible. It lets through what is merely
-wrong.
-
-{{% /lectures/takeaway %}}
 
 Whatever the door decides goes into the log, so that somebody can tell months
 later what the model was given and what became of its answer. Here is a line for a real patient of the file, with the cholesterol emptied
@@ -370,8 +365,8 @@ it](/lectures/interoperability/access/).
 ## Here first, and unseen
 
 A model bought from elsewhere learnt from other people, measured on other
-machines. So it gets a **local check**: count its mistakes on your own patients
-before anyone relies on it. [External
+machines. So it gets a **local check**, in which you count its mistakes on your
+own patients before anyone relies on it. [External
 validation](/lectures/statistics/selection/) is the statistician's name for
 testing on patients from elsewhere.
 
@@ -395,10 +390,10 @@ Only then do a few places see it, with named people who are trained and free to
 disagree. A guideline called DECIDE-AI lists what a
 report of such an early, small trial should tell, among it the version, how
 missing data were handled, the errors, and when users disagreed with the model
-and why.[^4] It also makes a good list for a log.
+and why.[^4]
 
-Before the start, write the **stop rule**: what you will see, and what you will
-then do. "We stop if it seems bad" is a wish.
+Before the start, write the **stop rule**, which says what you would have to see
+and what you will then do. "We stop if it seems bad" names neither.
 
 ## Watch what goes in
 
@@ -440,21 +435,24 @@ The alarms barely notice. The cholesterol itself shows the fault almost at once.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-<a href="#fig-watch" class="quarto-xref">Figure 3</a> shows the same. A [changed unit can move the
-alarms](/lectures/artificial-intelligence/practice/), but the inputs tell sooner
-and say where. Count empty fields too, and misses once diagnoses are known.
+A [changed unit can move the alarms](/lectures/artificial-intelligence/practice/),
+but in <a href="#fig-watch" class="quarto-xref">Figure 3</a> the inputs tell sooner and say where. Count empty fields too,
+and misses once diagnoses are known.
 
 {{% lectures/takeaway %}}
 
-Watch what goes into a model, and not only what comes out.
+Of every 100 simulated months with the new analyser, the share of alarms left its
+usual range in 6 and the median cholesterol in
+100.
 
 {{% /lectures/takeaway %}}
 
 The university of the sepsis check also used that model. The same letter reports
 that in April 2020 it had to be switched off: the pandemic had changed the
-patients, and it was raising false alarms. A committee there could say stop.
+patients, and it was raising false alarms. A committee there had the power to
+stop it.
 
-So name who may switch ours off. The screen then says
+So we name who may switch ours off. The screen then says
 "model off", never an old score or a zero. The clinic works the old way, as in any
 [stop of the system](/lectures/digital-health/reliability/). After a bad update,
 [go back](/lectures/digital-health/safety/) a version.
@@ -515,7 +513,7 @@ ggplot(shown(months), aes(month, value)) +
 "Ours can write the discharge letter," says the director, turning the page.
 A **large language model** writes by having learnt which words tend to follow
 which. WHO's guidance of 2024 is about such models, and those that also take
-pictures.[^5] Keep three things.
+pictures.[^5] Three things about them matter for a letter like this.
 
 - **Fluent and wrong.** It may list a medicine the patient never took. The
   guidance says such falsehoods, often called hallucinations, look just like
@@ -529,7 +527,7 @@ pictures.[^5] Keep three things.
 ## What the law says
 
 Our province is invented. The European Union has Regulation (EU)
-2024/1689, the AI Act, given here as amended in July 2026.[^6] An AI system
+2024/1689, the AI Act, given here with its later amendment.[^6] An AI system
 is **high-risk** if it is, or is a safety part of, a product such as a medical
 device that must be assessed by an outside body (Article 6(1)), or if its use is
 on a list, which includes sorting emergency patients (Article 6(2)).
@@ -564,8 +562,7 @@ alongside.
 
 ## One page for the model
 
-What we know about a model should fit on one page, its **passport**. Here is
-ours.
+What we know about our own model fits on one page, its **passport**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -582,20 +579,11 @@ ours.
 
 </div>
 <!--slot-->
-Filled in honestly, a passport shows its weak lines.
+Our passport, with its weak lines left as they are.
 {{% /lectures/table %}}
 
-With such a passport our model stays in the drawer, which cost one page to find
-out.
-
-So around a model stand a check on what comes in, a version, a log, a person who
-can overrule it, a way to work without it, a trial here, somebody watching, and
-somebody who may switch it off.
-
-The director puts the brochure away. We have every piece, from the power socket
-to the passport. The telephone rings, and it is the ministry again: "So,
-on Monday?" The answer is the last chapter,
-[The Plan on One Page](/lectures/digital-health/practice/).
+The director reads the passport and opens a drawer of the director's own desk. "Then our model stays in here," says the director, and puts the
+passport in, with the brochure on top.
 
 [^1]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     &#91;dataset&#93;. UCI Machine Learning Repository.

@@ -32,10 +32,6 @@ num <- function(x, d = 0) {
 }
 ```
 
-The label is repaired, and the doctor has stopped frowning at it. "Now we know who
-is sick," the doctor says. "Do the sick patients reach a lower heart rate in the
-exercise test?"
-
 ```{r}
 #| chunk: open
 heart <- read.csv("../../data/heart.csv")
@@ -46,16 +42,28 @@ heart$group <- factor(heart$disease,
 aggregate(thalach ~ group, data = heart, FUN = mean)
 ```
 
-The highest heart rate each patient reached is a measurement, not a category, so we compare averages. The `r sum(!heart$disease)` patients without heart disease averaged
-`r num(mean(heart$thalach[!heart$disease]))` beats a minute, and the
-`r sum(heart$disease)` with disease
-`r num(mean(heart$thalach[heart$disease]))`. The naive answer is "yes,
-obviously".
+On the morning after the repair the doctor comes in with one sheet of numbers
+and no title. The folder on your desk holds the records of `r nrow(heart)` patients examined at the
+Cleveland Clinic in the 1980s, in a [copy](/lectures/biostatistics/intro/) that has
+passed through many hands. Yesterday its diagnosis column
+[proved reversed](/lectures/biostatistics/independence/) in every row, which cost
+the doctor a finding, and was set right against the original records.
+
+"A new one," the doctor says. "Highest heart rate in the exercise test. The
+`r sum(!heart$disease)` patients without heart disease averaged
+`r num(mean(heart$thalach[!heart$disease]))` beats a minute, the
+`r sum(heart$disease)` with it
+`r num(mean(heart$thalach[heart$disease]))`. A gap of
+`r num(mean(heart$thalach[!heart$disease]) - mean(heart$thalach[heart$disease]))`."
+Then, before you can ask, "Could luck have made it? Could a coin do that?"
+
+Until yesterday that question was yours. Heart rate is a measurement, so this time
+we compare two averages.
 
 ## A coin splits patients too
 
-Yet almost any split of the folder gives two different averages. Split the
-patients by something that cannot matter, a coin toss.
+The doubt is sound. Almost any split of the folder gives two different averages,
+even a split by a coin toss for each patient.
 
 ```{r}
 #| chunk: coin
@@ -65,12 +73,11 @@ coin <- sample(c("heads", "tails"),
 tapply(heart$thalach, coin, mean)
 ```
 
-Heads averaged `r num(mean(heart$thalach[coin == "heads"]), 1)` beats a minute,
-tails `r num(mean(heart$thalach[coin == "tails"]), 1)`. Coins do not change
-hearts. The question is whether our gap is larger than *what a coin would
-manage*.
+Heads averaged `r num(mean(heart$thalach[coin == "heads"]), 1)` beats a minute
+and tails `r num(mean(heart$thalach[coin == "tails"]), 1)`. No coin changes a
+heart, so the question is whether our gap is larger than a coin would manage.
 
-So write each patient's heart rate on a card, shuffle, and deal two piles as
+Now write each patient's heart rate on a card, shuffle, and deal two piles as
 large as our two groups, 5,000 times over.
 
 ```{r}
@@ -100,14 +107,9 @@ ggplot(data.frame(gap = -gaps), aes(gap)) +
   labs(x = "Gap in average heart rate (beats)", y = "Shuffles")
 ```
 
-In @fig-shuffle, a meaningless gap is typically about `r num(sd(gaps), 1)`
-beats, and none is wider than `r num(max(abs(gaps)), 1)`. Ours is
-`r num(real, 1)`.
-
-::: {.takeaway}
-The question is not whether two averages differ, but whether they differ by more
-than luck would make them.
-:::
+In @fig-shuffle, a gap that means nothing is typically about
+`r num(sd(gaps), 1)` beats wide, and none of the 5,000 exceeds
+`r num(max(abs(gaps)), 1)`. Ours is `r num(real, 1)`.
 
 ```{r}
 #| label: fig-groups
@@ -125,26 +127,27 @@ ggplot(heart, aes(thalach, fill = group)) +
   labs(x = "Highest heart rate (beats a minute)", y = "Patients")
 ```
 
-Yet @fig-groups shows plenty of sick patients above healthy ones. The claim is
-about averages, not every person.
+In @fig-groups the groups still overlap, and plenty of sick patients reached a
+higher rate than plenty of the others. The 19 beats separate two averages and say
+little about any one patient.
 
 ## A gap needs a ruler
 
-Is 19 beats a lot? A kitchen scale that jitters by one gram can show a
-difference of 19 grams; one that jitters by 50 cannot. A gap is large or small
-compared with how much it wobbles anyway.
+Shuffling has a shortcut. A kitchen scale that jitters by one gram can show a difference of 19 grams, and
+one that jitters by 50 cannot. So 19 beats are a lot or a little beside how much
+averages wobble anyway.
 
-That wobble is the **standard error**: how far an average moves from one sample
-of patients to the next. It is the standard deviation, the typical distance of a
-patient from the average, divided by the square root of the number of patients
-([What Counts as Unusual?](/lectures/biostatistics/data/)). Every test here is a
-difference divided by its standard error.
+That wobble is the **standard error**, which says how far an average moves from
+one sample of patients to the next. It is the
+[standard deviation](/lectures/biostatistics/data/), the typical distance of a
+patient from the average, divided by the square root of the number of patients.
+Every test here is a difference divided by its standard error.
 
-Start small. "A patient who gives the test a fair go reaches 150," says the
-doctor: a round number, not a law of physiology. Do the sick fall short of it on
-average? Suppose we have time for only ten of them, drawn at random, and that the
-laboratory knows their standard deviation is 23 beats. We assume at first that
-their true average is 150: the **null hypothesis**.
+"A patient who gives the test a fair go reaches 150,"
+says the doctor, "though that is a round number and no law." Say we have time for
+only ten of the sick, drawn at random, and the laboratory knows their standard
+deviation to be 23 beats. We suppose at first that their true average is 150, our
+[**null hypothesis**](/lectures/biostatistics/hypothesis/).
 
 ::: {.walkthrough title="Do ten sick patients fall short of 150?"}
 ```{r}
@@ -170,10 +173,9 @@ c(z = z, p = 2 * pnorm(-abs(z)))
    (`r num(mean(ten), 1)` − 150) / `r num(23 / sqrt(10), 1)` = `r num(z, 2)`
 
 ::: {.result}
-Only a quarter of a standard error below 150. If the true average were 150, a
-result at least this far off, on either side, would turn up about
-`r num(100 * 2 * pnorm(-abs(z)))` times in 100
-(p = `r num(2 * pnorm(-abs(z)), 2)`).
+The ten average only a quarter of a standard error below 150. Were the true
+average 150, about `r num(100 * 2 * pnorm(-abs(z)))` samples in 100 would land at
+least this far from it, on either side (p = `r num(2 * pnorm(-abs(z)), 2)`).
 :::
 
 ::: {.formula}
@@ -186,18 +188,17 @@ standard deviation, and \(\mu_0\) the value in the null hypothesis
 :::
 :::
 
-That share, the **p-value**, is large, so we cannot reject the null
-hypothesis, nor have we shown that the average *is* 150: ten patients are a blunt
-instrument. The test assumes patients who do not influence one another, an average
-that behaves like a bell curve, and a known 23.
+That share, the **p-value**, is large, so we cannot reject the null hypothesis.
+We have not shown that the average is 150 either, since ten patients are a blunt
+instrument. The sum takes for granted that patients do not influence one another,
+that their average behaves like a bell curve, and that the 23 is known.
 
 ## Guessing the spread has a price
 
-In real life nobody hands you the 23. The obvious fix is to use your own sample's standard
-deviation instead. By habit, a result counts as real
-beyond 1.96 standard errors, a line that luck crosses 5 times in 100 on a bell
-curve. Crossing it when nothing is going on is a
-[false alarm](/lectures/biostatistics/power/).
+In real life nobody hands you the 23, and the obvious repair is your own sample's
+standard deviation. By habit, a result counts as real beyond 1.96 standard errors,
+a line that luck crosses 5 times in 100 on a bell curve. Crossing it when nothing
+is going on is a [false alarm](/lectures/biostatistics/power/).
 
 ```{r}
 #| chunk: price
@@ -211,16 +212,15 @@ alarm <- replicate(10000, {
 rowMeans(alarm)
 ```
 
-So let the computer make up 10,000 little studies of five values each, with
-nothing going on. The line at 1.96 raises `r num(100 * rowMeans(alarm)[1])` false alarms in 100,
-not 5. Five values give a rough idea of the spread. Sometimes it comes out far
-too small, and a small number at the bottom of a fraction makes a huge
-result.
+So we let the computer make up 10,000 little studies of five values each, with
+nothing going on. With each study's own standard deviation, the line at 1.96
+raises `r num(100 * rowMeans(alarm)[1])` false alarms in 100 where 5 were
+promised. Five values give only a rough idea of the spread. Sometimes it comes out
+far too small, and a small number at the bottom of a fraction makes a huge result.
 
-So a gap divided by a *guessed* standard error, now called **t**, follows
-**Student's t-distribution**, in which extreme results are more common. Move the
-line out to `r num(qt(0.975, 4), 2)` standard errors, and false alarms drop back
-to about 5 in 100.
+A gap divided by a guessed standard error is called **t**. It follows **Student's t-distribution**, in which extreme results are more
+common. With the line moved out to `r num(qt(0.975, 4), 2)` standard errors, false
+alarms drop back to about 5 in 100.
 
 ```{r}
 #| label: fig-t
@@ -246,10 +246,10 @@ ggplot(curves, aes(x, density, linetype = curve,
 
 The more patients, the closer the curve in @fig-t comes to the bell curve. Judging
 a gap this way is the **t-test**. All `r length(sick)` sick patients average
-`r num(mean(sick), 1)`, with plausible values from
-`r num(t.test(sick, mu = 150)$conf.int[1], 1)` to
-`r num(t.test(sick, mu = 150)$conf.int[2], 1)` (a 95% confidence interval): they
-do fall short of 150.
+`r num(mean(sick), 1)` beats a minute, and their true average plausibly lies
+between `r num(t.test(sick, mu = 150)$conf.int[1], 1)` and
+`r num(t.test(sick, mu = 150)$conf.int[2], 1)` (a 95% confidence interval), so
+they do fall short of 150.
 
 ```{r}
 #| chunk: onesample
@@ -259,7 +259,7 @@ t.test(sick, mu = 150)
 
 ::: {.deeper title="The t-test written out, and the curve behind it"}
 With our ten patients and their own spread, the p-value is
-`r num(t.test(ten, mu = 150)$p.value, 2)`: still no case. With all of them, a
+`r num(t.test(ten, mu = 150)$p.value, 2)`, which is still no case. With all of them, a
 sample this far from 150 would turn up less than once in a million times if the
 true average were 150. The test asks for independent patients and values close to
 a bell curve, which the sick group has.
@@ -285,8 +285,8 @@ $$C = \frac{\Gamma\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\;\Gamma\left(\frac
 
 ## Two averages, two wobbles
 
-Two groups mean two wobbling averages, and the ruler for the gap must combine
-both.
+The doctor's question is about two groups, so two averages wobble, and the ruler
+for the gap must combine both.
 
 ::: {.walkthrough title="How many standard errors wide is the gap?"}
 ```{r}
@@ -301,18 +301,19 @@ c(gap = gap, se = se, ratio = gap / se)
 
    `r num(mean(well), 1)` − `r num(mean(sick), 1)` = `r num(gap, 1)`
 
-2. Find each average's wobble: standard deviation over the square root of the
-   number of patients.
+2. Find the wobble of the average without disease, as before.
 
-   Without: `r num(sd(well), 1)` / √`r length(well)` = `r num(sd(well) / sqrt(length(well)), 2)`
+   `r num(sd(well), 1)` / √`r length(well)` = `r num(sd(well) / sqrt(length(well)), 2)`
 
-   With: `r num(sd(sick), 1)` / √`r length(sick)` = `r num(sd(sick) / sqrt(length(sick)), 2)`
+3. Find the wobble of the average with disease.
 
-3. Combine them: square each, add, take the square root.
+   `r num(sd(sick), 1)` / √`r length(sick)` = `r num(sd(sick) / sqrt(length(sick)), 2)`
+
+4. Combine them. Square each, add, take the square root.
 
    √(`r num(sd(well) / sqrt(length(well)), 2)`² + `r num(sd(sick) / sqrt(length(sick)), 2)`²) = `r num(se, 2)`
 
-4. Divide the gap by this ruler.
+5. Divide the gap by this ruler.
 
    `r num(gap, 1)` / `r num(se, 2)` = `r num(gap / se, 1)`
 
@@ -332,15 +333,14 @@ freedom.
 :::
 :::
 
-An older version, **Student's t-test**, can mislead badly when the two groups are
-spread differently, so we use Welch's.
-
 ## How big is the gap?
 
-With no real difference, a gap this wide would turn up less than once in a
-billion times, so we reject "no difference". The test assumes independent
-patients and averages that behave like bell curves; the box below checks. A tiny
-p-value only says that luck is a poor explanation, not that the gap matters.
+If the two groups truly had the same average, a gap `r num(gap / se)` standard
+errors wide would come up less than once in a billion times, so we reject "no
+difference". A coin could not do that. The test takes for granted independent
+patients and averages that behave like bell curves, and both hold well enough. So
+small a p-value says only that luck is a poor explanation, and whether the gap
+matters depends on its size.
 
 ```{r}
 #| chunk: test
@@ -349,16 +349,15 @@ welch
 ```
 
 ::: {.keynumber value="`r num(-diff(welch$estimate)[[1]])`"}
-beats a minute: how far the average highest heart rate of patients with disease
-lies below that of patients without. Plausible values run from
-`r num(welch$conf.int[1])` to `r num(welch$conf.int[2])` (95% confidence
+fewer beats a minute is what patients with heart disease reached on average,
+against those without. The true gap plausibly lies between
+`r num(welch$conf.int[1])` and `r num(welch$conf.int[2])` (a 95% confidence
 interval).
 :::
 
 Counted against how much patients differ, that is
 `r num((mean(well) - mean(sick)) / sqrt(((length(well) - 1) * var(well) + (length(sick) - 1) * var(sick)) / (length(well) + length(sick) - 2)), 2)`
-standard deviations: **Cohen's d**, large by his rough guide (0.2 small, 0.5
-medium, 0.8 large).
+standard deviations, called **Cohen's d** and large by his rough guide.
 
 ```{r}
 #| chunk: cohen
@@ -379,10 +378,11 @@ boot <- replicate(5000, {
 apply(boot, 1, quantile, c(0.025, 0.975))
 ```
 
-One warning for the doctor. The sick patients are also older,
+"What else differs in the sick ones?" asks the doctor, reaching for no title this
+time. "An older heart is slower." They are older,
 `r num(mean(heart$age[heart$disease]), 1)` years on average against
-`r num(mean(heart$age[!heart$disease]), 1)`, and heart rate falls with age. The
-groups differ, but that does not prove that the disease alone made them differ.
+`r num(mean(heart$age[!heart$disease]), 1)`. The groups differ, and that does not
+prove that the disease alone made them differ.
 
 ::: {.deeper title="Checking the two-group test"}
 **Independent patients.** Our folder holds one patient twice. A serious analysis
@@ -402,7 +402,7 @@ lie on the line.
 
 ```{r}
 #| label: fig-qq
-#| fig-cap: "The sick group follows a bell curve closely; the other does not."
+#| fig-cap: "The sick group follows a bell curve closely, and the other does not."
 #| fig-alt: "Two panels of points against a straight line. The disease group follows its line closely. The group without disease bends away at both ends, with a longer tail of low values than a bell curve has."
 ggplot(heart, aes(sample = thalach, colour = group)) +
   geom_qq(show.legend = FALSE) +
@@ -422,13 +422,15 @@ tapply(heart$thalach, heart$group,
 The Shapiro-Wilk test asks how surprising such a sample would be from a normal
 population. For the disease group there is no sign of trouble
 (p = `r num(shapiro.test(sick)$p.value, 2)`). The group without disease is
-clearly *not* normal (p = `r num(shapiro.test(well)$p.value, 4)`): a few
-healthy patients reach surprisingly low rates, as @fig-qq shows. With
+clearly not normal (p = `r num(shapiro.test(well)$p.value, 4)`), because a few
+of its patients reach surprisingly low rates, as @fig-qq shows. With
 `r length(well)` patients in that group, the central limit theorem makes its
 *average* close to normal all the same, and resampling our own patients, below,
 needs no bell curve.
 
-**Welch or Student.** When spreads are equal, Welch's test loses very little.
+**Welch or Student.** An older recipe, **Student's t-test**, can mislead badly
+when the two groups are spread differently, so we use Welch's. When spreads are
+equal, Welch's test loses very little.
 Student's test pools the two variances into one, \(s_p^2\),
 and uses \(n_1 + n_2 - 2\) degrees of freedom:
 
@@ -454,25 +456,30 @@ rowMeans(alarm)
 Student's raises `r num(100 * rowMeans(alarm)[1])` false alarms in 100, Welch's
 `r num(100 * rowMeans(alarm)[2])`. Put the wide spread in the large group and
 Student errs the other way, far too timid. With two groups of equal size it would
-stay near 5: the harm comes from unequal spreads and unequal sizes together. There
+stay near 5, so the harm comes from unequal spreads and unequal sizes together. There
 is no need to test the variances first and choose afterwards.
 
-**Cohen's d and the bootstrap.** The pooled standard deviation \(s_p\) is the
-yardstick:
+**Cohen's d and the bootstrap.** Cohen's rough guide calls a d of 0.2 small, 0.5
+medium and 0.8 large. The pooled standard deviation \(s_p\) is the yardstick:
 
 $$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
 
-Its confidence interval comes from the **bootstrap**: draw new groups from our
-own patients, with replacement, 5,000 times, and see how much the answers move.
+Its confidence interval comes from the **bootstrap**, which draws new groups
+from our own patients, with replacement, 5,000 times, and sees how much the
+answers move.
 The interval for d runs from `r num(quantile(boot["d", ], 0.025), 2)` to
 `r num(quantile(boot["d", ], 0.975), 2)`. The bootstrap interval for the gap
 itself, `r num(quantile(boot["gap", ], 0.025), 1)` to
 `r num(quantile(boot["gap", ], 0.975), 1)` beats, all but repeats Welch's.
 :::
 
-## The same people, twice
+## Each patient against themselves
 
-"We had a programme," the doctor says. "Did cholesterol go down?"
+The clinic starts an exercise programme next year, and the doctor wants to know
+now how its effect on cholesterol will be judged. We practise on
+[the rehearsal](/lectures/biostatistics/independence/#a-rehearsal), a made-up year
+of such a programme for 60 of our patients, and compare every patient with
+themselves, as you weigh yourself before and after a holiday.
 
 ```{r}
 #| chunk: follow
@@ -481,14 +488,9 @@ change <- follow$chol_6 - follow$chol_0
 c(mean = mean(change), sd = sd(change), fell = sum(change < 0))
 ```
 
-The folder has one visit per patient, so the course adds a **simulated** follow-up
-of 60 patients with high cholesterol. These visits never happened. They are for practice and prove
-nothing about any programme. The trick is to compare every patient with themselves, as you weigh yourself before and after
-a holiday, not against a stranger.
-
 ```{r}
 #| label: fig-paired
-#| fig-cap: "SIMULATED follow-up, one line a patient. Most fall."
+#| fig-cap: "Rehearsal (simulated), one line a patient. Most fall."
 #| fig-alt: "Sixty lines joining each patient's cholesterol at month 0 and month 6. Patients differ widely in level, from about 170 to over 400, but most lines slope gently downwards. The few that rise are dashed."
 before_after <- data.frame(
   patient = rep(follow$patient, 2),
@@ -506,10 +508,10 @@ ggplot(before_after, aes(month, chol, group = patient)) +
        linetype = NULL, colour = NULL)
 ```
 
-Each patient in @fig-paired gives one number, the change. Cholesterol fell by
-`r num(-mean(change), 1)` mg/dL on average. Testing those changes against zero is
-the **paired t-test**. It assumes independent patients and roughly bell-shaped changes. Now do it
-wrong, as if month 0 and month 6 were 120
+Each patient in @fig-paired gives one number, the change. In the rehearsal it is a
+fall of `r num(-mean(change), 1)` mg/dL on average. Testing those changes against
+zero is the **paired t-test**, which takes for granted independent patients and
+roughly bell-shaped changes. Now do it wrong, as if month 0 and month 6 were 120
 different people.
 
 ```{r}
@@ -538,8 +540,8 @@ knitr::kable(
   col.names = c("Comparison", "Fall", "95% interval"),
   align = "lrr",
   caption = paste(
-    "Simulated data, fall in mg/dL. Forgetting who is who widens",
-    "the interval."
+    "Rehearsal (simulated), fall in mg/dL. Forgetting who is who",
+    "widens the interval."
   )
 )
 ```
@@ -547,14 +549,16 @@ knitr::kable(
 A patient who starts high tends to stay high. A two-group test counts such
 differences between people as noise, and pairing subtracts them away.
 
-It does not buy a cause. With no comparison group, such a fall in real patients
-could also come from diet, medicine, time, or from having picked people because
-their cholesterol was high.
+That is how a before and after is read, and the rehearsal can show no more. With
+no comparison group, such a fall in real patients could also come from diet,
+medicine, time, or from having picked people for their high cholesterol, so it
+cannot show that a programme works.
 
 ## Four kinds of chest pain
 
-"And chest pain? Do the four kinds differ?" *Angina* is the pain of a heart that gets too little blood. It can be *typical*, or *atypical* and only partly like that. Other pain is *non-anginal*, not
-from the heart by the sound of it, and some patients report no symptoms at all.
+The doctor wants the four kinds of chest pain compared as well. *Angina*
+is the pain of a heart that gets too little blood, and *atypical* angina is only
+partly like it. *Non-anginal* pain does not sound as if it came from the heart.
 
 ```{r}
 #| chunk: pain
@@ -597,17 +601,16 @@ mean(any_alarm)
 ```
 
 The obvious move is a t-test for every pair, `r choose(4, 2)` in all. But picture
-six smoke alarms in a house, each going off by mistake 5 nights in 100. How often
-does at least one wake you? Shuffle the chest-pain labels, so that nothing *is*
-there.
-At least one of the six then claims a difference about
-`r num(100 * mean(any_alarm))` times in 100, not 5.
+six smoke alarms in a house, each going off by mistake 5 nights in 100. One or
+other will wake you far more often. Shuffle the chest-pain labels, so that no true
+difference is left, and at least one of the six tests still claims one about
+`r num(100 * mean(any_alarm))` times in 100.
 
 ## One question instead of six
 
-So ask one question: are all four true averages the same? If they were, the group
-averages would scatter no more than the differences between patients would
-make them.
+So we ask one question, whether all four true averages are the same. If they
+were, the group averages would scatter no more than the differences between
+patients would make them.
 
 ```{r}
 #| label: fig-pain
@@ -644,9 +647,10 @@ c(between = between, within = within, F = between / within)
 
 **Analysis of variance**, or **ANOVA**, divides the spread *between* the group
 averages by the spread *within* the groups, and calls the result **F**. When
-nothing is going on, F is typically about 1. Ours is `r num(between / within, 1)`. Were all four true averages equal,
-differences this large would turn up less than once in a billion times. So they
-are not all equal.
+nothing is going on, F is typically about 1. Ours is
+`r num(between / within, 1)`. Were all four true averages equal, differences this
+large would come up less than once in a billion times, so we reject that they are
+all equal.
 
 ```{r}
 #| chunk: anova
@@ -663,10 +667,10 @@ shuffled <- replicate(2000, oneway.test(thalach ~ sample(pain),
 max(shuffled)
 ```
 
-ANOVA assumes independent patients, similar spreads in the groups, and
-bell-shaped leftovers after each group's average is taken away. The leftovers are
-a little lopsided, but two methods that need less agree. The differences are
-clear but modest: kind of pain accounts for about
+ANOVA takes for granted independent patients, similar spreads in the groups, and
+bell-shaped leftovers once each group's average is taken away. The leftovers are a
+little lopsided, and two methods that need less agree. The differences are clear
+and modest, since the kind of pain accounts for about
 `r num(100 * anova(fit)[["Sum Sq"]][1] / sum(anova(fit)[["Sum Sq"]]))`% of the
 variation in heart rate.
 
@@ -748,11 +752,11 @@ A [bootstrap](/lectures/statistics/bootstrap/) interval for it runs from `r num(
 `r num(100 * quantile(eta, 0.975))`%.
 :::
 
-## Which ones, then?
+## The group that stands apart
 
-"Not all equal" is a dull thing to report. **Tukey's honestly significant
-difference** compares every pair and keeps the chance of *any* false alarm among
-them at 5 in 100 or a little under. It assumes what ANOVA does.
+"Not all equal" does not say which kinds differ. **Tukey's honestly significant
+difference** compares every pair and keeps the chance of any false alarm among
+them at 5 in 100 or a little under. It takes for granted what ANOVA does.
 
 ```{r}
 #| label: fig-tukey
@@ -772,29 +776,28 @@ ggplot(tukey, aes(diff, pair, xmin = lwr, xmax = upr)) +
 
 In @fig-tukey, patients without symptoms reach a lower average than each other
 group, by about `r num(min(tukey$diff[tukey$diff > 1]))` to
-`r num(max(tukey$diff))` beats. The other three we cannot tell apart.
-Oddly, if you expect disease to hurt, `r sum(heart$disease & heart$cp == 0)`
-of the `r sum(heart$cp == 0)` patients without symptoms have heart disease.
+`r num(max(tukey$diff))` beats. The other three we cannot tell apart, which is
+weaker than showing them to be equal. Oddly, if you expect disease to hurt,
+`r sum(heart$disease & heart$cp == 0)` of the `r sum(heart$cp == 0)` patients
+without symptoms have heart disease.
 
-::: {.takeaway}
-A difference that was not shown is not a difference that was ruled out.
-:::
+## A lead about women and men
 
-## Is the gap the same in women and men?
-
-"And is it the same in women and men?" The gap looks wider in men, but only
-`r sum(heart$sex == 0 & heart$disease)` of the patients are sick women, so take that as a lead to follow and not as
-a finding. The fine print further down shows how one tests it.
+After [the last finding about women](/lectures/biostatistics/independence/), the
+doctor asks with care whether the gap is the same in women and men. It looks wider
+in men, but only `r sum(heart$sex == 0 & heart$disease)` of the patients are sick
+women, so we take that as a lead and announce nothing.
 
 ## Three visits
 
-The simulated follow-up has a month 3 too. Comparing three visits at once is
-the job of **repeated measures ANOVA**. The fine print shows it at work on these
-invented patients.
+The rehearsal has a visit at month 3 too. Comparing three visits of the same
+patients is the job of **repeated measures ANOVA**, which sets each patient's own
+level aside as the paired test does. Like that test, it cannot say what caused a
+change.
 
 ::: {.deeper title="Fine print: three visits, and women and men"}
-**Women and men.** The doctor's question is about **interaction**: does the
-effect of disease depend on sex?
+**Women and men.** The doctor's question is about **interaction**, which asks
+whether the gap between patients with and without disease depends on sex.
 
 ```{r}
 #| label: fig-interaction
@@ -842,15 +845,15 @@ women and `r num(by_sex[2, 1] - by_sex[2, 2], 1)` in men, so it is
 difference run from `r num(-confint(both)[4, 2], 1)` to `r num(-confint(both)[4, 1], 1)`, almost
 down to zero. Were the two gaps truly equal, such a difference would turn up
 about `r num(100 * extra)` times in 100 (p = `r num(extra, 3)`). With only
-`r sum(heart$sex == 0 & heart$disease)` sick women, this is a lead to follow, not
-a finding to announce. The same assumptions as ANOVA apply.
-
-The two-way analysis takes for granted what one-way ANOVA does.
+`r sum(heart$sex == 0 & heart$disease)` sick women, we follow this as a lead and
+announce no finding. The two-way analysis takes for granted what one-way ANOVA
+does.
 
 **The six pairs.** With groups of unequal size, the software uses the
 Tukey-Kramer adjustment of Tukey's method. The three groups with some chest pain
-have intervals wide enough to hold differences that would matter, so this is "not
-shown", not "the same".
+have intervals wide enough to hold differences that would matter, so a
+difference was not shown, and that is weaker than showing that the groups are the
+same.
 
 **The order of the terms.** The four combinations of sex and disease have very
 unequal numbers: `r sum(heart$sex == 0 & !heart$disease)` healthy women,
@@ -897,8 +900,8 @@ normal. A check of their shape finds nothing against the second
 (p = `r num(shapiro.test(change)$p.value, 2)`). The two visits have a correlation
 of `r num(cor(follow$chol_0, follow$chol_6), 2)`, where 1 would be perfect.
 
-**Three visits.** **Repeated measures ANOVA** is the paired test grown up: it
-sets each patient's own level aside before comparing months 0, 3 and 6.
+**Three visits.** Repeated measures ANOVA is the paired test grown up. It sets
+each patient's own level aside before comparing months 0, 3 and 6.
 
 ```{r}
 #| chunk: repeated
@@ -915,7 +918,7 @@ fit_rm <- aov(chol ~ month + Error(patient), data = long)
 summary(fit_rm)
 ```
 
-In the simulated patients, cholesterol averaged
+In the rehearsal, cholesterol averaged
 `r num(mean(follow$chol_0))`, `r num(mean(follow$chol_3))` and
 `r num(mean(follow$chol_6))` mg/dL at months 0, 3 and 6. Equal true averages
 would give such differences less than once in a million times. The test also
@@ -956,30 +959,34 @@ once each patient's own level is set aside. This share has a different bottom
 from the eta squared for chest pain, so do not rank one against the other.
 :::
 
-## What we tell the doctor
+## What the 19 beats carry
 
-> Patients with heart disease reached on average
-> `r num(-diff(welch$estimate)[[1]])` beats a minute less than those without
-> (95% interval `r num(welch$conf.int[1])` to `r num(welch$conf.int[2])`), a
-> large gap, though they were also older. Of the four kinds of chest pain, the
-> patients without symptoms stand apart. The gap may be wider in men; we are not
-> sure. In the *simulated* follow-up, cholesterol fell, which says nothing about
-> any real programme.
+By evening the doctor's question has its answer.
 
-The doctor, pleased, slides another column across the desk. "Good. Now
-do the same with this one." It is how far a line on the heart tracing sinks during
-exercise, called ST depression.
+::: {.takeaway}
+Patients with heart disease reached on average
+`r num(-diff(welch$estimate)[[1]])` beats a minute less than those without (95%
+confidence interval `r num(welch$conf.int[1])` to `r num(welch$conf.int[2])`), a
+large gap. They were also
+`r num(mean(heart$age[heart$disease]) - mean(heart$age[!heart$disease]))` years
+older, so the gap is not yet about the disease alone.
+:::
+
+Among the four kinds of chest pain, the patients without symptoms stand apart, and
+the gap may be wider in men. The rehearsal showed how a before and after is read,
+and nothing about exercise.
+
+The doctor turns to the next column, ST depression, which is how far a line on the
+heart tracing sinks during exercise.
 
 ```{r}
 #| label: fig-oldpeak
-#| fig-cap: !expr 'sprintf("ST depression in all %d patients: a crowd at zero and a long tail.", nrow(heart))'
+#| fig-cap: !expr 'sprintf("ST depression in all %d patients, with a crowd at zero and a long tail.", nrow(heart))'
 #| fig-alt: "A histogram with a tall first bar at and near zero, well over a third of all patients, then falling away in a long tail that reaches beyond 6 mm."
 ggplot(heart, aes(oldpeak)) +
   geom_histogram(binwidth = 0.25, boundary = 0) +
   labs(x = "ST depression (mm)", y = "Patients")
 ```
 
-Every test here leaned on a bell curve, and @fig-oldpeak is not one.
-`r sum(heart$oldpeak == 0)` patients, about a third, sit at exactly zero, and an average
-describes that poorly. What we do then is the subject of
-[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+Every test today leaned on averages and bell curves. In @fig-oldpeak,
+`r sum(heart$oldpeak == 0)` patients, about a third, sit at exactly zero.

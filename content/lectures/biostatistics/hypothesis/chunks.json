@@ -21,7 +21,7 @@
     },
     "fig-designs": {
       "alt": "Four rows along a line from past through today to later. Cross-sectional is a single dot at today. Case-control is an arrow from today back to the past. Cohort is an arrow from today to later. Randomised trial is an arrow from today to later that starts with a diamond, where chance decides.",
-      "caption": "Which way each design looks in time. Not shown: a systematic review, which collects the studies of others.",
+      "caption": "Which way each design looks in time. A systematic review, which collects the studies of others, is not shown.",
       "code": "kinds <- c(\"Randomised\\ntrial\", \"Cohort\", \"Case-control\",\n           \"Cross-\\nsectional\")\nways <- data.frame(y = 1:4, kind = kinds,\n  from = c(0, 0, 0, 0), to = c(1, 1, -1, 0),\n  what = c(\"chance decides\", \"wait for the pain\",\n           \"look back\", \"measure once\"),\n  at = c(0.5, 0.5, -0.5, 0))\ntip <- arrow(length = unit(3, \"mm\"), type = \"closed\")\nggplot(ways) +\n  geom_segment(data = ways[1:3, ],\n               aes(x = from, xend = to, y = y, yend = y),\n               arrow = tip, linewidth = 0.8, colour = \"#0f7981\") +\n  geom_point(aes(from, y), size = 4,\n             shape = c(18, 16, 16, 16)) +\n  geom_text(aes(at, y + 0.38, label = what)) +\n  scale_x_continuous(limits = c(-1.25, 1.25),\n                     breaks = c(-1, 0, 1),\n                     labels = c(\"Past\", \"Today\", \"Later\")) +\n  scale_y_continuous(breaks = 1:4, labels = kinds,\n                     limits = c(0.7, 4.6)) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
       "figure": "figures/fig-designs-1.svg",
       "output": ""
@@ -91,8 +91,8 @@
     "content/lectures/biostatistics/hypothesis/figures/fig-errors-1.svg": "a550bfb2c61c02b8a7805636eed43b5bb9f53a50cb3a49723c41efb23707248e",
     "content/lectures/biostatistics/hypothesis/figures/fig-naive-1.svg": "d303dc54e8bd67a3827db5aa3c38d2fd9a888983cdfba313df5ce6716574756c",
     "content/lectures/biostatistics/hypothesis/figures/fig-shuffle-1.svg": "1f6e4d04bacacc85ad01e488a56c2b98a2e187eb5b09387eb95cb80e1ed130d0",
-    "content/lectures/biostatistics/hypothesis/index.md": "c3f6174f3e97794fe0f4dd910ee530cd564aae45e3343af8deddf8d57e2d5f92",
-    "content/lectures/biostatistics/hypothesis/index.qmd": "eb3e054e3f120539c3ff1689b1adebe601f4d12eb84b4caee407813f8ef65f47",
+    "content/lectures/biostatistics/hypothesis/index.md": "bd130762925c23be17230cd6f9ebc8b7851087011dda004971d4cbd2ead57a2f",
+    "content/lectures/biostatistics/hypothesis/index.qmd": "a8a18b81e53cb923363969159517139bf755b0b5ce9cdfd84dec1e9c0d16c8a3",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

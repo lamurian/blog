@@ -18,7 +18,7 @@
     },
     "fig-finds": {
       "alt": "Notes by what they really say, the found part coloured. The patient's own: 13 of 16 found. A relative's: 7 of 8 found. Ruled out: 7 of 7 found. Not yet known: 3 of 4 found. Only feared: 2 of 2 found. Something else: 0 of 3 found.",
-      "caption": "Invented notes. Coloured: brought up by the search. Only the top bar should be coloured.",
+      "caption": "Invented notes, coloured where the search brought them up. Only the top bar should be coloured.",
       "code": "library(ggplot2)\nggplot(bars, aes(y = says)) +\n  geom_col(aes(x = all), fill = \"white\", colour = \"grey30\",\n           width = 0.62) +\n  geom_col(aes(x = found, fill = right), width = 0.62) +\n  geom_text(aes(x = all + 0.4, label = paste(found, \"of\", all)),\n            hjust = 0) +\n  scale_fill_manual(values = c(`TRUE` = \"#0f7981\",\n                               `FALSE` = \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 21), breaks = 0:3 * 5) +\n  labs(x = \"Notes\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
       "figure": "figures/fig-finds-1.svg",
       "output": ""
@@ -127,8 +127,8 @@
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/interoperability/context/figures/fig-finds-1.svg": "77a6ae794774233a9f795b1a2808217c16530f7748e867bde5e78f1c2f238fbc",
     "content/lectures/interoperability/context/figures/fig-pressure-1.svg": "672149298e573d9fcf009c04a36e2ad466f7d61bf189fb6fcc79a7de2c6bd976",
-    "content/lectures/interoperability/context/index.md": "adc9db27f0c7e8944ee61cd5fd269c25fa4361b997e96719a484994daea50089",
-    "content/lectures/interoperability/context/index.qmd": "654fd3de96317f0cd289b5cd33a391020adb3e5bfa86960114e336309a9fc331",
+    "content/lectures/interoperability/context/index.md": "8aac2877ee12b4f10041c587d4531d9048f0a92c7e1dc538956806cc0368567e",
+    "content/lectures/interoperability/context/index.qmd": "0486ddfdeb14a7d7a38b0aa2bedf5ef4788e6b90dee7d5d44081da96d13cf771",
     "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
     "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
     "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",

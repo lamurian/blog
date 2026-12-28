@@ -39,8 +39,8 @@ slides:
       | A room | Where to find him |
       | A bill | What somebody owes |
     notes: |
-      A number is a key without a tag. Only the first reading is what our file
-      means; the other three are invented.
+      A number on its own fits many meanings. Only the first reading is what our
+      file means; the other three are invented.
 
   - layout: content
     heading: '"His cholesterol" is not enough'
@@ -110,8 +110,8 @@ slides:
       | With the original's | Pain that is not angina |
       | With none | Three of something |
     notes: |
-      Our table is a copy with other marks than the file it was copied from. For
-      this very man the original writes 1. The chapter on levels takes this up.
+      Our folder is a copy with other marks than the original file. For this very
+      patient the original writes 1.
 
   - layout: content
     heading: What the file says for itself
@@ -181,7 +181,7 @@ slides:
       data in a coordinated manner, across boundaries. Four levels come later.
 
   - layout: content
-    heading: On Monday
+    heading: Before you pass a number on
     steps: true
     body: |
       - Say what, unit, whose, when and how
@@ -192,8 +192,10 @@ slides:
       None of this needs a new computer.
 
   - layout: statement
-    heading: Who has the rest of his story?
+    heading: What we send
     body: |
-      Medicines? Other illnesses? Has anyone else seen him since?
+      Serum cholesterol 233 mg/dL, a man then 63, Cleveland, 1980s, day and
+      fasting unknown.
     notes: |
-      The next chapter: One Patient, Five Folders.
+      The other town thanks us and asks for the rest. Our doctor had hoped to
+      give far more than one line.

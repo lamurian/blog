@@ -164,18 +164,10 @@ slides:
       The shape depends on who is in the sample.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What the two curves can say
     body: |
       Keep measurements as numbers. Let them bend. Show the curve with its band.
     notes: |
       The average goes from about 64 mm Hg at 18 to 78 around 50 and 66 at 80, in
-      these adults at one moment.
-
-  - layout: statement
-    heading: Next
-    body: |
-      Pressure is a measurement.
-
-      What about things that we **count**?
-    notes: |
-      One Child, Thirty Others.
+      these adults at one moment. The arms of the BMI curve depend on who is in
+      the sample.

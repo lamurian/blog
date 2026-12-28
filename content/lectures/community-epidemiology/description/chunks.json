@@ -1,0 +1,178 @@
+{
+  "chunks": {
+    "dengue-year": {
+      "code": "by_wave <- tapply(full$cases, full$wave, sum, na.rm = TRUE)\nby_year <- colSums(monthly, na.rm = TRUE)[names(by_wave)]\nmonths <- tapply(!is.na(full$cases), full$wave, sum)\ncbind(by_year, by_wave, months)",
+      "output": "     by_year by_wave months\n2016  172055  153081     11\n2017   68364  101599     12\n2018   65591   55746     12\n2019  138126  138772     12\n2020  105560  119845     12\n2021   73518   51643     11\n2022  143266  118748     12\n2023  114720  124250     12\n2024  256948  230312     12"
+    },
+    "every-month": {
+      "code": "small <- rank(villages$people, ties.method = \"first\") <= 48\ntally <- sapply(split(cases$village, month),\n                tabulate, nbins = 96)\nfirst <- apply(tally / villages$people, 2,\n               function(r) mean(small[r == max(r)]))\nsum(first)                  # months led by a smaller village\nmean(tally[small, ] == 0)   # empty months, smaller villages\nmean(tally[!small, ] == 0)  # empty months, larger villages",
+      "output": "[1] 25\n[1] 0.3454861\n[1] 0.1903935"
+    },
+    "far": {
+      "code": "away <- villages$distance > 8  # km from the health centre\ntapply(k3, away, sum) / tapply(villages$people, away, sum) /\n  3 * 1000\nlow <- k3 < qpois(0.025, e3)\nc(low = sum(low), low_and_far = sum(low & away))",
+      "output": "   FALSE     TRUE \n66.50366 48.38028 \n        low low_and_far \n         14          14 "
+    },
+    "february": {
+      "code": "feb <- monthly[\"2\", ]\nfeb\nmean(feb, na.rm = TRUE)      # the Februaries we have\nsum(feb, na.rm = TRUE) / 10  # the hole taken for a zero",
+      "output": " 2015  2016  2017  2018  2019  2020  2021  2022  2023  2024 \n20164    NA  8668  5061 24017 19693  4472 11849 10862 29411 \n[1] 14910.78\n[1] 13419.7"
+    },
+    "fig-funnel": {
+      "alt": "Two funnel plots, side by side, of cases of watery diarrhoea per 1,000 people a month against the number of people in a village. In December 2024 the dots spread from 0 to 28, widest among the smaller villages, and only two lie outside the inner curves, none outside the outer ones. Over all 36 months the dots lie between 2 and 8, the curves are much narrower, and 24 dots fall outside the inner ones, above and below.",
+      "caption": "Simulated district. In one month the villages scatter widely and luck explains nearly all of it. Over three years the funnel closes and real differences show (triangles lie outside the inner curves).",
+      "code": "# smooth Poisson limit for an expected count e\nlimit <- function(e, p) {\n  uniroot(function(k) pgamma(e, k + 1, lower.tail = FALSE) - p,\n          c(-1, 3 * e + 40))$root\n}\nsize <- seq(150, 620, 5)\npanel <- function(k, months, p0, name) {\n  e <- p0 * villages$people * months\n  dots <- data.frame(\n    n = villages$people, name = name,\n    rate = k / villages$people / months * 1000,\n    out = ifelse(outside(k, e, 0.05), \"outside\", \"inside\"))\n  curve <- function(p, up) {\n    y <- sapply(p0 * size * months, limit, p = p) + up\n    data.frame(n = size, rate = pmax(y, 0) / size / months * 1000,\n               name = name, side = paste(p, up))\n  }\n  level <- data.frame(rate = p0 * 1000, name = name)\n  list(dots = dots, mean = level,\n       inner = rbind(curve(0.025, 0), curve(0.975, 1)),\n       outer = rbind(curve(0.001, 0), curve(0.999, 1)))\n}\none <- panel(dec, 1, sum(dec) / sum(villages$people),\n             \"December 2024\")\nall <- panel(k3, 36, sum(k3) / sum(villages$people) / 36,\n             \"All 36 months\")\nboth <- Map(rbind, one, all)\norder_of <- c(one$mean$name, all$mean$name)\nboth <- lapply(both, function(d) {\n  d$name <- factor(d$name, order_of)\n  d\n})\nggplot(both$dots, aes(n, rate)) +\n  geom_hline(data = both$mean, aes(yintercept = rate)) +\n  geom_line(data = both$inner, aes(group = side),\n            linetype = \"dashed\") +\n  geom_line(data = both$outer, aes(group = side),\n            colour = \"#8b9096\") +\n  geom_point(aes(colour = out, shape = out), size = 2,\n             alpha = 0.8) +\n  scale_colour_manual(values = c(inside = \"#0f7981\",\n                                 outside = \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(inside = 16, outside = 17),\n                     guide = \"none\") +\n  facet_wrap(~name, ncol = 2) +\n  scale_x_continuous(breaks = c(200, 400, 600)) +\n  coord_cartesian(ylim = c(0, 30)) +\n  labs(x = \"People in the village\",\n       y = \"Cases per 1,000 a month\")",
+      "figure": "figures/fig-funnel-1.svg",
+      "output": ""
+    },
+    "fig-map": {
+      "alt": "A map of Indonesia made of 33 squares, one for each province, each with its yearly rate of reported dengue. The darkest are Bali with 192 and East Kalimantan with 141. Most squares lie between 30 and 75. West Java has 54 and Central Java 29. In the far east Maluku has 11 and Papua 16.",
+      "caption": "Reported dengue cases per 100,000 people a year, 2015 to 2024. One square is one province, wherever its size. Population of 2016.",
+      "code": "spots <- unique(dengue[, c(\"province\", \"column\", \"row\")])\nmap <- merge(places, spots)\nmap$band <- cut(map$rate, c(0, 35, 50, 70, 100, Inf),\n                c(\"under 35\", \"35-50\", \"50-70\",\n                  \"70-100\", \"over 100\"))\nshade <- c(\"#e3f1f2\", \"#b5dadd\", \"#7cbcc1\", \"#2f9299\", \"#0a4f55\")\nnames(shade) <- levels(map$band)\nmap$ink <- ifelse(map$rate > 70, \"white\", \"#161c26\")\nisles <- data.frame(\n  column = c(3.2, 2.6, 6.8, 10.7, 13.4, 9),\n  row = c(1, 8, 2, 2, 6.1, 9),\n  name = c(\"Sumatra\", \"Java\", \"Kalimantan\", \"Sulawesi\",\n           \"Maluku,\\nPapua\", \"Bali and east\"))\nggplot(map, aes(column, row)) +\n  geom_tile(aes(fill = band), colour = \"white\", linewidth = 1) +\n  geom_text(aes(label = round(rate), colour = ink)) +\n  geom_text(data = isles, aes(label = name), lineheight = 0.9) +\n  scale_fill_manual(values = shade, name = NULL) +\n  scale_colour_identity() +\n  scale_y_reverse() +\n  coord_fixed(clip = \"off\") +\n  guides(fill = guide_legend(nrow = 2)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        legend.key.size = grid::unit(0.9, \"lines\"))",
+      "figure": "figures/fig-map-1.svg",
+      "output": ""
+    },
+    "fig-season": {
+      "alt": "Nine lines of monthly reported dengue cases, one for each dengue year from 2015-16 to 2023-24, running from July to June. A thick middle line, the median, is lowest around September and October and highest in January. The year 2023-24 climbs far above it, to about 32,000 in March. The year 2017-18 stays low and nearly flat.",
+      "caption": "Each thin line is one dengue year, July to June; the thick one marks the middle value of each month (the median). Heights differ enormously. Gaps are missing months.",
+      "code": "middle <- aggregate(cases ~ turn, full, median)\nggplot(full, aes(turn, cases / 1000, group = wave)) +\n  geom_line(colour = \"#b9bcbf\", linewidth = 0.6) +\n  geom_line(data = middle, aes(group = 1),\n            colour = \"#0f7981\", linewidth = 1.6) +\n  geom_line(data = subset(full, wave == 2024),\n            colour = \"#8a4b00\", linewidth = 1) +\n  geom_line(data = subset(full, wave == 2018),\n            colour = \"#161c26\", linetype = \"dashed\") +\n  annotate(\"text\", x = 9.4, y = 34.5, label = \"2023-24\",\n           colour = \"#8a4b00\", hjust = 0) +\n  annotate(\"text\", x = 8.7, y = 1, label = \"2017-18\", hjust = 0) +\n  annotate(\"text\", x = 10.3, y = 19, label = \"median\",\n           colour = \"#0f7981\", hjust = 0) +\n  scale_x_continuous(breaks = seq(1, 11, 2),\n                     labels = month.abb[c(7, 9, 11, 1, 3, 5)]) +\n  expand_limits(y = 0) +\n  labs(x = NULL, y = \"Cases a month (thousands)\")",
+      "figure": "figures/fig-season-1.svg",
+      "output": ""
+    },
+    "fig-time": {
+      "alt": "Line of reported dengue cases by month from 2015 to 2024, all provinces together. It rises and falls in waves, with high peaks in early 2015, 2016, 2019 and 2024, the highest about 32,000 cases in a month, and low years in 2017, 2018 and 2021. The line is broken at February 2016 and September 2020.",
+      "caption": "Reported dengue in Indonesia comes in waves. The two grey bands are months for which there is no figure.",
+      "code": "library(ggplot2)\ntimeline <- data.frame(\n  date = seq(as.Date(\"2015-01-01\"), by = \"month\",\n             length.out = length(monthly)),\n  cases = as.vector(monthly))\nholes <- timeline$date[is.na(timeline$cases)]\nggplot(timeline, aes(date, cases / 1000)) +\n  annotate(\"rect\", xmin = holes - 25, xmax = holes + 25,\n           ymin = 0, ymax = Inf, fill = \"#b9bcbf\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.7) +\n  scale_x_date(date_breaks = \"2 years\", date_labels = \"%Y\") +\n  expand_limits(y = 0) +\n  labs(x = NULL, y = \"Cases a month (thousands)\")",
+      "figure": "figures/fig-time-1.svg",
+      "output": ""
+    },
+    "interval": {
+      "code": "years_at_risk <- bali$population * years / 1e5\nbali_ci <- poisson.test(bali$cases, years_at_risk)$conf.int\nbali_ci\nraw <- dengue$cases[dengue$province == \"Bali\"]\nrange(raw[raw > 0], na.rm = TRUE)",
+      "output": "[1] 191.0822 193.6854\nattr(,\"conf.level\")\n[1] 0.95\n[1]   39 3414"
+    },
+    "interval-village": {
+      "code": "top_ci <- poisson.test(dec[top], villages$people[top])$conf.int\nround(top_ci * 1000)",
+      "output": "[1]  9 65\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "java-bali": {
+      "code": "wj <- places[places$province == \"West Java\", ]\nbali <- places[places$province == \"Bali\", ]\nrbind(wj, bali)",
+      "output": "    province population  cases      rate\n33 West Java   48437000 258035  54.17521\n17      Bali    4444000  84069 192.38051"
+    },
+    "list": {
+      "code": "cases <- read.csv(\"../../data/cases.csv\")        # simulated\nvillages <- read.csv(\"../../data/villages.csv\")  # simulated\ndistrict <- read.csv(\"../../data/district.csv\")  # simulated\nnrow(cases)\nhead(cases[, c(\"village\", \"age\", \"sex\", \"visit\")], 4)\nmean(cases$age < 5)",
+      "output": "[1] 5387\n  village age    sex      visit\n1       6   2 female 2022-01-03\n2       9   0 female 2022-01-03\n3      19  24   male 2022-01-03\n4      14   2   male 2022-01-03\n[1] 0.4438463"
+    },
+    "monthly": {
+      "code": "# one row a month, one column a year, all provinces added up\nmonthly <- tapply(dengue$cases,\n                  list(dengue$month, dengue$year), sum)\nmonthly[1:3, c(\"2015\", \"2016\", \"2017\")]\ncolSums(monthly, na.rm = TRUE)",
+      "output": "   2015  2016  2017\n1 21267 29672 12675\n2 20164    NA  8668\n3 14884 27005  7870\n  2015   2016   2017   2018   2019   2020   2021   2022   2023   2024 \n129689 172055  68364  65591 138126 105560  73518 143266 114720 256948 "
+    },
+    "open": {
+      "code": "dengue <- read.csv(\"../../data/dengue.csv\")\nnrow(dengue)\nlength(unique(dengue$province))\nsum(dengue$cases, na.rm = TRUE)",
+      "output": "[1] 3960\n[1] 33\n[1] 1267837"
+    },
+    "outside": {
+      "code": "k3 <- tabulate(cases$village, 96)  # all 36 months\ne1 <- whole / 1000 * villages$people\ne3 <- sum(k3) / sum(villages$people) * villages$people\noutside <- function(k, e, p) {\n  k > qpois(1 - p / 2, e) | k < qpois(p / 2, e)\n}\n# how many luck alone would put outside the 95% curves\nby_luck <- function(e) {\n  sum(ppois(qpois(0.975, e), e, lower.tail = FALSE) +\n        ppois(qpois(0.025, e) - 1, e))\n}\nc(sum(outside(dec, e1, 0.05)), by_luck(e1))\nc(sum(outside(k3, e3, 0.05)), by_luck(e3))\nc(sum(outside(dec, e1, 0.002)), sum(outside(k3, e3, 0.002)))\nrank(-k3 / villages$people, ties.method = \"min\")[top]",
+      "output": "[1] 2.000000 1.405592\n[1] 24.000000  4.130153\n[1] 0 7\n[1] 19"
+    },
+    "provinces": {
+      "code": "e <- sum(places$cases) / sum(places$population) *\n  places$population\nsum(outside(places$cases, e, 0.05))\nsum(outside(places$cases, e, 0.002))\nspread <- sum((places$cases - e)^2 / e) / (nrow(places) - 1)\nspread\nlow_rate <- qpois(0.025, e) / (places$population * years) * 1e5\nhigh_rate <- qpois(0.975, e) / (places$population * years) * 1e5",
+      "output": "[1] 32\n[1] 32\n[1] 11095.87"
+    },
+    "provinces-peak": {
+      "code": "usual <- aggregate(cases ~ province + month, dengue, mean)\ntop_month <- sapply(split(usual, usual$province),\n                    function(x) x$month[which.max(x$cases)])\ntable(top_month)",
+      "output": "top_month\n 1  2  4  9 11 \n23  6  2  1  1 "
+    },
+    "rates": {
+      "code": "years <- sum(!is.na(monthly)) / 12  # only months with a figure\nplaces <- aggregate(cases ~ province + population,\n                    dengue, sum)\nplaces$rate <- places$cases / (places$population * years) * 1e5\nyears\nhead(places[order(-places$rate), ], 5)",
+      "output": "[1] 9.833333\n             province population cases      rate\n17               Bali    4444000 84069 192.38051\n18    East Kalimantan    4479000 62264 141.36933\n9      North Sulawesi    2453000 18866  78.21346\n10 Central Kalimantan    2471000 18068  74.35952\n8        Riau Islands    2124000 15501  74.21718"
+    },
+    "season": {
+      "code": "long <- data.frame(year = rep(2015:2024, each = 12),\n                   month = rep(1:12, 10),\n                   cases = as.vector(monthly))\n# a \"dengue year\" runs from July to June\nlong$wave <- long$year + (long$month >= 7)\nlong$turn <- (long$month - 7) %% 12 + 1  # 1 is July\nfull <- subset(long, wave %in% 2016:2024)\ntypical <- rowMeans(monthly, na.rm = TRUE)\nround(typical)\npeak <- sapply(split(full, full$wave),\n               function(x) x$month[which.max(x$cases)])\npeak",
+      "output": "    1     2     3     4     5     6     7     8     9    10    11    12 \n17778 14911 15075 13105 12575 10210  8627  7352  6706  6604  7655  8346 \n2016 2017 2018 2019 2020 2021 2022 2023 2024 \n   1    1    1    1    2    5    1    7    3 "
+    },
+    "sexes": {
+      "code": "adults <- cases$sex[cases$age >= 18]\nby_sex <- table(adults) / table(district$sex) / 3 * 1000\nround(by_sex, 1)",
+      "output": "adults\nfemale   male \n  32.0   32.4 "
+    },
+    "village": {
+      "code": "month <- substr(cases$visit, 1, 7)\ndec <- tabulate(cases$village[month == \"2024-12\"], 96)\nrate <- dec / villages$people * 1000\nwhole <- sum(dec) / sum(villages$people) * 1000\ntop <- which.max(rate)\nsum(dec)\nwhole\nc(people = villages$people[top], cases = dec[top],\n  rate = rate[top])\nsum(dec == 0)",
+      "output": "[1] 186\n[1] 6.381008\n   people     cases      rate \n180.00000   5.00000  27.77778 \n[1] 16"
+    },
+    "who": {
+      "code": "cuts <- c(0, 18, 45, Inf)\ngroup <- c(\"Under 18\", \"18 to 44\", \"45 and over\")\nsick <- table(cut(cases$age, cuts, group, right = FALSE))\nlive <- table(cut(district$age, cuts, group, right = FALSE))\n# children: everybody in the villages who is not an adult\nlive[\"Under 18\"] <- sum(villages$people) - nrow(district)\nper_year <- sick / live / 3 * 1000\nround(cbind(sick, live, per_year))",
+      "output": "            sick  live per_year\nUnder 18    3416  8750      130\n18 to 44    1433 12255       39\n45 and over  538  8144       22"
+    },
+    "zeros": {
+      "code": "dec16 <- subset(dengue, year == 2016 & month == 12)\nsum(dec16$cases == 0)\nwnt <- subset(dengue, province == \"West Nusa Tenggara\" &\n                year == 2016 & month >= 9)\nwnt$cases\n# Bali: November 2019, December 2019, January 2020\nbali_end <- subset(dengue, province == \"Bali\" &\n  ((year == 2019 & month >= 11) |\n     (year == 2020 & month == 1)))$cases\nbali_end",
+      "output": "[1] 7\n[1] 72  0  0  0\n[1]  96   0 800"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/community-epidemiology/description/figures/fig-funnel-1.svg": "de3cee728e903d7616d0cc58d4b5b8b82aaef3d6b307c7d93b48e2eb4d385e08",
+    "content/lectures/community-epidemiology/description/figures/fig-map-1.svg": "3b8e28fee456868b1bd6a260ef83ab84330abf4e8fb39336d44f6c632c37e933",
+    "content/lectures/community-epidemiology/description/figures/fig-season-1.svg": "ab9ec76b62087a58820dc3e348a6741180aecdbebe07272c1e67130c25c48593",
+    "content/lectures/community-epidemiology/description/figures/fig-time-1.svg": "5ed45b57c47755b01d8f6264a5c2fa573f90a0c0aca4597c2ed7283a0c00a74f",
+    "content/lectures/community-epidemiology/description/index.md": "bd8e111cd78380a03e4b75c16dfd562024d297c31fd9b5f13e6837965c10cf0b",
+    "content/lectures/community-epidemiology/description/index.qmd": "e1efeecace3d65104429f2e1e1288298eb0466e86de26fb3a74d68a3aa9f5fd4",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

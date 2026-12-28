@@ -1,0 +1,209 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One sheet, 23 questions, and the answers of students
+
+slides:
+  - layout: statement
+    body: |
+      23 questions on one sheet.
+
+      "**Is this one distress, or several?**"
+    notes: |
+      The doctor sees three totals: PHQ-9, GAD-7, ISI. The psychologist asks
+      whether the answers see three things. Let the room guess a number first.
+
+  - layout: content
+    heading: Whose answers
+    body: |
+      **Students** of a medical university in China, online, 2021. Not our
+      patients.
+
+      | Questionnaire | Asks about | Answers |
+      |:--|:--|:--|
+      | PHQ-9 | symptoms of depression | 0 to 3 |
+      | GAD-7 | anxiety | 0 to 3 |
+      | ISI | insomnia | 0 to 4 |
+    notes: |
+      Data: Su (2023), Zenodo, CC BY 4.0. A random 4,000 of 24,292 students,
+      3,188 after removing impossible ages and careless answers, as in the first
+      chapter.
+
+  - layout: statement
+    heading: One half goes into a drawer
+    body: |
+      **1,594** students to explore.
+
+      **1,594** kept unseen for a later test.
+    notes: |
+      Whatever we find is shaped by these students, chance and all. A test needs
+      students who had no part in shaping it. Split with set.seed(2020).
+
+  - layout: figure
+    heading: Look before you count
+    chunk: fig-heat
+    body: |
+      Students. Darker: two answers move together more.
+    notes: |
+      253 pairs. All positive, which speaks for one distress. Darker blocks,
+      which speaks for several. Ask where the depression block ends.
+
+  - layout: content
+    heading: "\"Three questionnaires, three things\"?"
+    chunk: blocks
+    show: [output]
+    body: |
+      Students, average correlation in and between blocks. Depression with
+      depression: **0.40**. Depression with anxiety: **0.40**.
+    notes: |
+      The sheet shows what its authors set out to ask, not what the answers did.
+      A principal component analysis summarises all variation; a factor model
+      explains only what the questions share.
+
+  - layout: statement
+    heading: A wind behind the trees
+    body: |
+      One hidden thing pulls several answers at once.
+
+      **Loading**: how hard it pulls a question. **Uniqueness**: what is the
+      question's own.
+    notes: |
+      You cannot see the wind, only trees bending together. The own part holds
+      what is special about a question and plain noise.
+
+  - layout: figure
+    heading: How many winds?
+    chunk: fig-scree
+    body: |
+      Students against **random** data of the same size.
+    notes: |
+      Parallel analysis (Horn, 1965): keep factors that beat data with none. The
+      function counts those above 95 in 100 of the random sets; the line shows
+      their average.
+
+  - layout: content
+    heading: The advice is advice
+    body: |
+      | Asked | Answer |
+      |:--|:--|
+      | Factors, 1,594 students | 5 |
+      | "Components" | 2 or 3, by the seed |
+      | Factors, random groups of 300 | 3 or 4 |
+    notes: |
+      The more students, the flatter the random data, and the smaller the
+      leftovers that beat them. A factor can be more than chance and still too
+      small to mean much. Five random groups of 300 from our half.
+
+  - layout: content
+    heading: What do four and five add?
+    body: |
+      Students.
+
+      | Factors | Variation shared | What is new |
+      |:--|:--|:--|
+      | 3 | 49% | low mood, anxiety, insomnia |
+      | 4 | 51% | ISI splits nearly in two |
+      | 5 | 53% | a stub with one question |
+    notes: |
+      The five-factor solution has virtues: the anxiety factor is exactly the
+      GAD-7, and depression holds 8 of 9 questions. We choose three, and say it
+      is a judgement. PHQ-9 questions 6 to 9 move with the number.
+
+  - layout: statement
+    heading: Turn the map
+    body: |
+      **Rotation** turns the map until the streets run with the page. No street
+      moves.
+    notes: |
+      The factors explain exactly as much before and after. Only the loadings
+      move, so that each question leans mainly on one factor.
+
+  - layout: content
+    heading: Let the factors correlate
+    body: |
+      Students. Oblimin, factor correlations **0.61, 0.56, 0.43**.
+
+      | Questions with a second loading of 0.2 or more | |
+      |:--|:--|
+      | Oblimin (may correlate) | 8 |
+      | Varimax (may not) | 22 |
+    notes: |
+      Varimax pretends the correlations are zero, so the shared part leaks into
+      small loadings everywhere. Costello and Osborne (2005) advise oblique
+      rotation: if factors are uncorrelated, it finds that too.
+
+  - layout: figure
+    heading: Read the loadings
+    chunk: fig-loadings
+    body: |
+      Students. Three factors, oblimin.
+    notes: |
+      Insomnia is clean, anxiety takes all of GAD-7, low mood rests on little
+      interest, feeling down and tired. PHQ-9 6 to 9 lean weakly to anxiety.
+      Item 9 asks about being better off dead or self-harm: in a real clinic an
+      answer above 0 is followed up by a person the same day.
+
+  - layout: statement
+    heading: One question changed its address
+    body: |
+      `phq3`, the PHQ-9 question on **sleep**, loads 0.60 on insomnia and 0.28
+      on low mood.
+    notes: |
+      Nobody told the analysis what any question says. It stays with the sleep
+      questions with four and five factors, and with polychoric correlations.
+
+  - layout: content
+    heading: Answers that come in steps
+    chunk: poly
+    show: [output]
+    body: |
+      Students. Polychoric: `phq2` and `phq5` change sides.
+    notes: |
+      Between 43% and 93% answer 0. Factor correlations rise, up to 0.69, between
+      anxiety (MR1) and insomnia (MR2). The border between low mood and anxiety
+      is drawn faintly. Maximum likelihood changes no loading by more than 0.03.
+
+  - layout: content
+    heading: A question for the stress scale
+    body: |
+      Students. 14 items, two factors.
+
+      | Items | Factor |
+      |:--|:--|
+      | 4 to 7, 9, 10, 13 (coping) | one |
+      | 1, 2, 3, 8, 11, 14 (trouble) | the other |
+      | 12 (things to accomplish) | neither, weakly both |
+    notes: |
+      With one factor pss12 loads -0.06. The split follows the wording: it may be
+      only wording, or two things. This sample cannot tell. The scale stays as
+      published.
+
+  - layout: content
+    heading: What a factor is not
+    body: |
+      - Not a disorder, and not a place in the brain
+      - Its **name is ours**
+      - A factor score is an **estimate**: low mood recovers 0.81, the others
+        0.90
+    notes: |
+      The common misreading: "factor analysis proved three disorders". Stochl and
+      others (2022) found more than one factor in the PHQ-9 and still judged its
+      sum score justified.
+
+  - layout: content
+    heading: The sentence for a paper
+    body: |
+      > In a random half (*n* = 1,594 students), EFA of 23 items (minimum
+      > residual, oblimin). Parallel analysis suggested 5 factors; we retained 3
+      > for interpretability, with correlations 0.43 to 0.61.
+    notes: |
+      Name extraction, rotation, the rule for the number and the sample, so that
+      a reader can disagree. Fabrigar and others (1999).
+
+  - layout: statement
+    heading: The catch
+    body: |
+      We found a structure by looking.
+
+      **Anyone can find one by looking.**
+    notes: |
+      The other 1,594 are still in the drawer. What we expect to find in them has
+      to be written down before anybody looks.

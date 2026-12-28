@@ -1,0 +1,158 @@
+{
+  "chunks": {
+    "ages": {
+      "code": "range(raw$age)\noutside <- raw$age < 18 | raw$age > 60\ntable(raw$age[outside])",
+      "output": "[1]  1 99\n\n 1 10 13 17 99 \n 1  1  1 32  1 "
+    },
+    "bands": {
+      "code": "bands <- c(\"minimal\", \"mild\", \"moderate\",\n           \"moderately severe\", \"severe\")\ncut(two$total, c(-1, 4, 9, 14, 19, 27), labels = bands)",
+      "output": "[1] mild mild\nLevels: minimal mild moderate moderately severe severe"
+    },
+    "clean": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56",
+      "output": ""
+    },
+    "counted": {
+      "code": "c(start = nrow(raw),\n  age = sum(outside),\n  same_button = sum(same_button & !outside),\n  too_fast = sum(too_fast & !same_button & !outside),\n  left = nrow(mind))",
+      "output": "      start         age same_button    too_fast        left \n       4000          36         249         527        3188 "
+    },
+    "cuts": {
+      "code": "sapply(c(\"0.5 s\" = 0.5, \"1 s\" = 1, \"2 s\" = 2), function(limit) {\n  keep <- !outside & !same_button &\n    raw$phq_sec >= limit & raw$pss_sec >= limit\n  x <- raw[keep, ]\n  dep <- rowSums(x[paste0(\"phq\", 1:9)])\n  stress <- rowSums(x[items]) - 14\n  c(students = nrow(x), mean_phq = mean(dep),\n    with_stress = cor(stress, dep))\n}) |> round(2)",
+      "output": "              0.5 s     1 s     2 s\nstudents    3531.00 3188.00 2524.00\nmean_phq       3.31    3.44    3.91\nwith_stress    0.60    0.65    0.66"
+    },
+    "fig-items": {
+      "alt": "Fourteen horizontal lines from zero, one for each stress question. Thirteen reach to the right, to between about 0.4 and 0.65. Question 12, things to accomplish, points slightly left of zero.",
+      "caption": "Students after cleaning. How each stress question goes with the other thirteen: only question 12 does not.",
+      "code": "agree <- data.frame(question = factor(1:14, levels = 14:1),\n                    r = sapply(items, rest),\n                    odd = items == \"pss12\")\nggplot(agree, aes(r, question, colour = odd, shape = odd)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = 0, xend = r, yend = question),\n               linewidth = 1) +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 0.04, y = \"12\", hjust = 0,\n           label = \"things to accomplish\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_shape_manual(values = c(16, 17), guide = \"none\") +\n  scale_x_continuous(limits = c(-0.15, 0.7)) +\n  labs(x = \"Correlation with the other 13\",\n       y = \"Stress question\")",
+      "figure": "figures/fig-items-1.svg",
+      "output": ""
+    },
+    "fig-scores": {
+      "alt": "Four histograms. Depression, anxiety and insomnia scores pile up at or near zero and trail off to the right. Stress scores form a rough hill centred near 18.",
+      "caption": "The four sum scores of 3,188 students. Each bar is one point of the score, and each panel has its own axes.",
+      "code": "labels <- c(\"Depression\", \"Anxiety\", \"Insomnia\", \"Stress\")\nscores <- data.frame(\n  scale = factor(rep(labels, each = nrow(mind)), levels = labels),\n  score = c(mind$phq, mind$gad, mind$isi, mind$stress))\nggplot(scores, aes(score)) +\n  geom_histogram(binwidth = 1) +\n  facet_wrap(~scale, scales = \"free\", ncol = 2) +\n  labs(x = \"Sum score\", y = \"Students\")",
+      "figure": "figures/fig-scores-1.svg",
+      "output": ""
+    },
+    "fig-speed": {
+      "alt": "Six points, one for each speed group. Under 1 second the correlation is strongly negative, near -0.8. From 1 to 2 seconds it is close to zero. From 2 seconds on it is positive, between about 0.3 and 0.5. A dashed line marks zero.",
+      "caption": "Students, by seconds for one stress question. Bars show plausible values (95% confidence intervals).",
+      "code": "library(ggplot2)\nspeed$pace <- factor(rownames(speed), levels = rev(rownames(speed)))\nends <- sapply(split(seq_along(pace), pace), function(i)\n  cor.test(negative[i], positive[i])$conf.int)\nspeed$low <- ends[1, ]\nspeed$high <- ends[2, ]\nggplot(speed, aes(two_kinds, pace)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_pointrange(aes(xmin = low, xmax = high), size = 0.8,\n                  colour = \"#0f7981\") +\n  geom_text(aes(x = two_kinds - 0.14 * (abs(two_kinds) < 0.2),\n                label = sprintf(\"%.2f\", two_kinds)),\n            nudge_y = 0.38) +\n  annotate(\"text\", x = -0.42, y = \"5 or more\",\n           label = \"pull apart\") +\n  annotate(\"text\", x = 0.42, y = \"under 1\",\n           label = \"rise together\") +\n  scale_x_continuous(limits = c(-0.95, 0.75)) +\n  scale_y_discrete(expand = expansion(add = c(0.5, 0.7))) +\n  labs(x = \"Negative with positive items\",\n       y = \"Seconds a question\")",
+      "figure": "figures/fig-speed-1.svg",
+      "output": ""
+    },
+    "fig-two": {
+      "alt": "Two panels of nine bars, one for each question. The first student answers 1 to five questions, 2 to two and 0 to two. The second answers 3 to two questions, 2 to one, 1 to one and 0 to the other five.",
+      "caption": "Two students’ answers, from 0 (not at all) to 3 (nearly every day).",
+      "code": "library(ggplot2)\nasked <- c(\"Little interest\", \"Feeling down\", \"Sleep\", \"Tired\",\n           \"Appetite\", \"Feeling a failure\", \"Concentrating\",\n           \"Slow or restless\", \"Better off dead\\nor self-harm\")\nanswers <- data.frame(\n  student = rep(c(\"First student\", \"Second student\"), each = 9),\n  item = factor(rep(asked, 2), levels = rev(asked)),\n  score = c(unlist(two[1, paste0(\"phq\", 1:9)]),\n            unlist(two[2, paste0(\"phq\", 1:9)])))\nggplot(answers, aes(score, item)) +\n  geom_col(orientation = \"y\") +\n  geom_text(aes(label = score), nudge_x = 0.35) +\n  facet_wrap(~student) +\n  scale_x_continuous(limits = c(0, 3.6), breaks = 0:3) +\n  labs(x = \"Answer\", y = NULL) +\n  theme(panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-two-1.svg",
+      "output": ""
+    },
+    "itemcheck": {
+      "code": "rest <- function(i) {\n  cor(mind[[i]], rowSums(mind[setdiff(items, i)]))\n}\nround(sapply(items, rest), 2)",
+      "output": " pss1  pss2  pss3  pss4  pss5  pss6  pss7  pss8  pss9 pss10 pss11 pss12 pss13 \n 0.50  0.59  0.56  0.46  0.59  0.62  0.66  0.38  0.66  0.49  0.42 -0.08  0.58 \npss14 \n 0.56 "
+    },
+    "items": {
+      "code": "raw <- read.csv(\"../../data/mind.csv\")\ntwo <- raw[raw$person %in% c(2, 3809),\n           c(\"person\", paste0(\"phq\", 1:9))]\ntwo$total <- rowSums(two[-1])\ntwo",
+      "output": "     person phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8 phq9 total\n2         2    1    1    1    1    1    0    2    2    0     9\n3809   3809    3    0    0    1    0    3    2    0    0     9"
+    },
+    "pain": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see chapter 5 of Biostatistics\nheart$disease <- heart$target == 0\nwell <- heart[!heart$disease, ]\nc(without_disease = nrow(well),\n  chest_pain = sum(well$cp > 0),\n  typical_angina = sum(well$cp == 3))",
+      "output": "without_disease      chest_pain  typical_angina \n            164             125              16 "
+    },
+    "reverse": {
+      "code": "items <- paste0(\"pss\", 1:14)\nturned <- c(4, 5, 6, 7, 9, 10, 13) # worded positively\nflipped <- raw[items]\nflipped[turned] <- 6 - flipped[turned]\nphq <- rowSums(raw[paste0(\"phq\", 1:9)])\nc(as_stored = cor(rowSums(raw[items]), phq),\n  reversed = cor(rowSums(flipped), phq))",
+      "output": "as_stored  reversed \n0.5042050 0.1376057 "
+    },
+    "row": {
+      "code": "one <- rbind(in_the_file = unlist(raw[raw$person == 27, items]),\n             turned_back = unlist(flipped[raw$person == 27, ]))\ncolnames(one) <- 1:14\none\nraw$pss_sec[raw$person == 27]",
+      "output": "            1 2 3 4 5 6 7 8 9 10 11 12 13 14\nin_the_file 1 1 1 5 5 5 5 1 5  5  1  1  5  1\nturned_back 1 1 1 1 1 1 1 1 1  1  1  1  1  1\n[1] 0.51"
+    },
+    "speed": {
+      "code": "negative <- rowSums(raw[items[-turned]])\npositive <- rowSums(raw[items[turned]])\npace <- cut(raw$pss_sec, c(0, 1, 2, 3, 4, 5, Inf), right = FALSE,\n            labels = c(\"under 1\", \"1 to 2\", \"2 to 3\",\n                       \"3 to 4\", \"4 to 5\", \"5 or more\"))\nspeed <- do.call(rbind, lapply(split(seq_along(pace), pace),\n  function(i) {\n    data.frame(students = length(i),\n               two_kinds = cor(negative[i], positive[i]),\n               negative_phq = cor(negative[i], phq[i]),\n               positive_phq = cor(positive[i], phq[i]))\n  }))\nround(speed, 2)",
+      "output": "          students two_kinds negative_phq positive_phq\nunder 1        597     -0.80         0.66        -0.47\n1 to 2         320     -0.09         0.62         0.23\n2 to 3         722      0.34         0.70         0.45\n3 to 4         870      0.41         0.65         0.49\n4 to 5         729      0.47         0.67         0.53\n5 or more      762      0.43         0.67         0.46"
+    },
+    "summary": {
+      "code": "summary_of <- function(x) {\n  c(mean = mean(x), sd = sd(x), median = median(x),\n    zero = mean(x == 0))\n}\nfour <- c(\"phq\", \"gad\", \"isi\", \"stress\")\nround(sapply(mind[four], summary_of), 2)\nband <- cut(mind$phq, c(-1, 4, 9, 14, 19, 27), labels = bands)\nas.data.frame(table(band))",
+      "output": "        phq  gad  isi stress\nmean   3.44 2.05 2.95  18.41\nsd     3.55 2.87 3.42   8.19\nmedian 3.00 1.00 2.00  18.00\nzero   0.27 0.46 0.30   0.00\n               band Freq\n1           minimal 2164\n2              mild  847\n3          moderate  133\n4 moderately severe   37\n5            severe    7"
+    },
+    "trial": {
+      "code": "therapy <- read.csv(\"../../data/therapy.csv\") # SIMULATED\nlast <- subset(therapy, week == 12 & !is.na(phq))\naggregate(phq ~ arm, data = last, FUN = mean)",
+      "output": "          arm      phq\n1       calls 9.454545\n2 counselling 7.000000"
+    },
+    "trial-gap": {
+      "code": "first <- subset(therapy, week == 0 & patient %in% last$patient)\nstarts <- with(first, tapply(phq, arm, mean))\nends <- with(last, tapply(phq, arm, mean))\n# compare patients who started at the same score\nboth <- merge(last[c(\"patient\", \"arm\", \"phq\")],\n              first[c(\"patient\", \"phq\")],\n              by = \"patient\", suffixes = c(\"_12\", \"_0\"))\nfit <- lm(phq_12 ~ arm + phq_0, data = both)\ngap <- -coef(fit)[[\"armcounselling\"]]\nplausible <- sort(unname(-confint(fit)[\"armcounselling\", ]))\nc(gap = gap, low = plausible[1], high = plausible[2])",
+      "output": "     gap      low     high \n2.752389 1.889879 3.614898 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/constructs/figures/fig-items-1.svg": "c6992edb32b8d5d5eb0163386cc4a08f748fe939282eb0ae901ba29169f0f52a",
+    "content/lectures/psychological-statistics/constructs/figures/fig-scores-1.svg": "9f19e37b93be1e437e4e747ba79247013e974f5b9efadbcf2ad2c6ee1232a7c1",
+    "content/lectures/psychological-statistics/constructs/figures/fig-speed-1.svg": "cc44657ae0e4ac0ab4bfcba50f758234b2a0b2d0ed46bc730cf7740c058e430a",
+    "content/lectures/psychological-statistics/constructs/figures/fig-two-1.svg": "197131d505c8c7d756db03db64e677c891f33e1ebc141ada02e02d7fbf1e32c7",
+    "content/lectures/psychological-statistics/constructs/index.md": "a4750aeef2c7f36284c02469b57db288051a62877eac979c91914043d8bc8847",
+    "content/lectures/psychological-statistics/constructs/index.qmd": "ef1abee9f022e2525aaac70745e87cf6ec3865a0aa57d6352bad11fc94bb0416",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

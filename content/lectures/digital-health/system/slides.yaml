@@ -154,10 +154,10 @@ slides:
       *Simulated.*
     notes: |
       Simulated list. For the one place, the middle layer says program and the
-      bottom layer says nothing to run it on. Somebody should telephone.
+      bottom layer has nothing to run one on. The list cannot say which is wrong.
 
   - layout: content
-    heading: Parts, not products
+    heading: Sort by what a tool looks after
     body: |
       | Part | On paper |
       |---|---|
@@ -202,8 +202,8 @@ slides:
       around the drawing; later chapters take them up.
 
   - layout: statement
-    heading: What is at the very bottom?
+    heading: A second tool
     body: |
-      A health centre at noon. The fan stops.
+      A drawer of blank forms, and a nurse who knows where each one goes.
     notes: |
-      The next chapter: no power, no record.
+      Ask each person to name the second tool for one visit where they work.

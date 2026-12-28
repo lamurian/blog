@@ -21,9 +21,11 @@ num <- function(x, d = 0) {
 }
 ```
 
-"If I stop smoking, will I put on weight?" The doctor hears it often, has found
-some numbers, and carries them upstairs. "Smokers who stopped gained two and a
-half kilos more than smokers who did not. Because they stopped?"
+"If I stop smoking, will I put on weight?" a patient has asked the doctor. The
+doctor has found some numbers and takes them, and you, [upstairs from the heart
+clinic](/lectures/statistics/variation/). "Smokers who stopped gained two and a
+half kilos more than smokers who did not," says the doctor. "Because they
+stopped?"
 
 "You mean, what if the same people had not stopped?" says the statistician.
 
@@ -32,9 +34,9 @@ half kilos more than smokers who did not. Because they stopped?"
 "Not for any one of them. For all of them together, perhaps."
 
 The numbers come from US smokers aged 25 to 74, examined between 1971 and 1975
-and again in 1982, in the follow-up of a national health survey. The example is
-borrowed from Hernán and Robins, whose free book *Causal Inference: What If*
-works through it.[^whatif]
+and again in 1982, in the follow-up of a national health survey. The example
+follows Hernán and Robins, whose free book *Causal Inference: What If* works
+through it.[^whatif]
 
 ```{r}
 #| chunk: open
@@ -61,14 +63,14 @@ lost <- sum(is.na(nhefs$gain))
 
 Of their `r num(nrow(nhefs))` smokers, `r lost` have no weight for 1982, and we
 set them aside for now. Of the other `r num(n)`, `r num(n_quit)` had stopped
-smoking by 1982. This chapter is only a short introduction to asking about
-causes when no lot decided who did what. And to be clear from the start:
-stopping smoking is worth far more than some kilos.
+smoking by 1982. We go only a little way here into asking about causes when no
+lot decided who did what. Stopping smoking, it should be said at once, is worth
+far more than some kilos.
 
 ## One person, two futures
 
-Picture one smoker at the first examination. Two roads lead from there, one
-where they stop and one where they carry on. Each ends in 1982 on the scales.
+Picture one smoker at the first examination, with two roads ahead, to stop or to
+carry on. Each ends in 1982 on the scales.
 What stopping does to this person's weight is the difference between the two.
 
 ```{r}
@@ -92,8 +94,9 @@ Each person in @tbl-futures shows us one road. The two are called **potential
 outcomes**, and the one that did not happen is the **counterfactual**. No test
 and no larger study fills in a question mark.[^rubin]
 
-We can hope for an average: the mean change if all these smokers had stopped,
-minus the mean change if none had. This is the **average causal effect**.
+What we can hope for is an average, the mean change if all these smokers had
+stopped minus the mean change if none had. This is the **average causal
+effect**.
 
 ## Those who stopped were other people
 
@@ -104,8 +107,8 @@ confidence interval `r num(crude_ci[1], 1)` to `r num(crude_ci[2], 1)`). The
 interval allows for the play of chance and knows nothing about who chose to
 stop.
 
-Chance did not choose. At the first examination, when all still smoked, the
-future quitters were older (`r num(mean(smokers$age[q == 1]))` years against
+No lot chose them. At the first examination, when all still smoked, the future
+quitters were older (`r num(mean(smokers$age[q == 1]))` years against
 `r num(mean(smokers$age[q == 0]))`), smoked fewer cigarettes a day
 (`r num(mean(smokers$cigarettes[q == 1]))` against
 `r num(mean(smokers$cigarettes[q == 0]))`) and were a little heavier.
@@ -152,7 +155,7 @@ ggplot(gains, aes(age, y)) +
 So in @fig-age the quitters included many people who would have gained little
 anyway. Something that goes with the habit we study, and also
 with the outcome, is a **confounder**.
-[The Smokers Looked Fine](/lectures/comm-epid/confounding/) shows one hiding a
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows one hiding a
 harm. Here one hides part of a gain. The cure is to compare like with like.
 
 ::: {.walkthrough title="What is the gap when ages are compared like with like?"}
@@ -177,11 +180,12 @@ w_under <- size[[1]] / n
 1. Under 50, those who stopped gained `r num(slice[1, 2], 2)` kg and the others
    `r num(slice[1, 1], 2)`.
 
-   gap: `r num(within[[1]], 2)` kg
+   The gap is `r num(within[[1]], 2)` kg.
 
-2. From 50 on: `r num(slice[2, 2], 2)` against `r num(slice[2, 1], 2)`, a loss.
+2. From 50 on it is `r num(slice[2, 2], 2)` against `r num(slice[2, 1], 2)`, a
+   loss.
 
-   gap: `r num(within[[2]], 2)` kg
+   The gap is `r num(within[[2]], 2)` kg.
 
 3. Of `r num(n)` smokers, `r num(size[[1]])` are under 50. Mix the gaps in the
    shares of the two ages.
@@ -205,7 +209,7 @@ it.
 :::
 
 That mixing by shares is called
-[standardisation](/lectures/comm-epid/standardisation/). But the file also has
+[standardisation](/lectures/community-epidemiology/standardisation/). But the file also has
 sex, race as the survey recorded it, schooling, cigarettes a day, years of
 smoking, exercise, daily activity and weight at the start. Slice by all nine and
 there are more slices than people.
@@ -237,15 +241,15 @@ knitr::kable(
 To read our data as if they came from that trial, three things must hold.
 
 First, among people alike in what we measured, who stopped must be as good as
-drawn by lot: whatever else made one of them stop has nothing to do with how
-their weight would have gone. This is **exchangeability**, the large
+drawn by lot, so that whatever else made one of them stop has nothing to do with
+how their weight would have gone. This is **exchangeability**, the large
 assumption, and the data cannot show it.
 
 Second, everybody must have had some chance of going either way, or we cannot
 learn what the other way would do for people like them. This is **positivity**.
 
 Third, "stopping" must mean one thing. This is **consistency**, and ours is
-shaky: stopping in 1972 and stopping last week both count.
+shaky, since stopping in 1972 and stopping last week both count.
 
 ::: {.deeper title="The same in symbols, and why weighting works"}
 For each person there are two potential outcomes: \(Y^1\), the weight change
@@ -319,13 +323,13 @@ Add a confounder that nobody records, and the same weighting gives
 replaces it.
 :::
 
-Grant the three for now. How do we compare like with like on nine things?
+We grant the three for now.
 
 ## One number for each smoker
 
-Ask one question about all nine together: for a smoker like this, how likely was
-stopping? A [logistic regression](/lectures/biostatistics/glm/) gives a chance
-for every smoker, the **propensity score**. People with the same score who did
+The nine can be boiled down to how likely stopping was for a smoker like this
+one. A [logistic regression](/lectures/biostatistics/glm/) gives that chance for
+every smoker, and it is called the **propensity score**. People with the same score who did
 and did not stop are, on average, alike in all that went into it.[^ps]
 
 ```{r}
@@ -434,8 +438,9 @@ $$w = \frac{1}{1 - e} \quad \text{if not}$$
 
 Do this for all `r num(n)`, and the weights of each group add up to about
 `r num(n)`, the size of everybody. Each group now stands for everybody and, if the model is
-right, looks like everybody. On paper we have built the two worlds. This is
-**inverse probability weighting**. Did it work, at least for what we measured?
+right, looks like everybody. On paper we have built the two worlds, a method
+called **inverse probability weighting**. We can check whether it worked, at
+least for what we measured.
 
 ```{r}
 #| chunk: balance
@@ -678,8 +683,8 @@ The two roads lean on different models and end close together
 (@fig-answer). That is some comfort about the models, and none about what both
 left out.
 
-Why was the simple figure too small? Those who stopped were older and heavier at
-the start, and in these data older and heavier people gained less.
+The simple figure was too small because those who stopped were older and heavier
+at the start, and in these data older and heavier people gained less.
 
 ```{r}
 #| chunk: spread
@@ -687,7 +692,7 @@ cor(smokers[c("age", "weight_71")], smokers$gain)
 range(smokers$gain[q == 1])
 ```
 
-Read `r num(effect, 1)` kg as an average. It says little about one person: among
+Read `r num(effect, 1)` kg as an average. It says little about one person. Among
 those who stopped, the changes ran from a loss of
 `r num(-min(smokers$gain[q == 1]))` kg to a gain of
 `r num(max(smokers$gain[q == 1]))` kg. It is also small beside what stopping
@@ -697,19 +702,15 @@ about 60 some 3.[^doll]
 
 "So stopping causes `r num(effect, 1)` kilos," says the doctor.
 
-"If nothing is missing from our list," says the statistician.
-
-::: {.takeaway}
-Adjusting can make two groups alike in what was measured. About the rest it
-promises nothing.
-:::
+"If nothing is missing from our list," says the statistician. Weighting made our
+two groups alike in what we measured, and it can promise nothing about the rest.
 
 ## What no method repairs
 
 Suppose an illness, which nobody wrote down, led some to give up smoking and
 took weight off them too. Weighting cannot balance what it has never seen. We
-can only ask how strong such a thing would have to be. Take a yes-or-no version of the question: did a person gain
-more than 10 kg?
+can only ask how strong such a thing would have to be. We take a yes-or-no
+version of the question, whether a person gained more than 10 kg.
 
 ```{r}
 #| chunk: evalue
@@ -730,8 +731,8 @@ stopped, and `r num(100 * risk[1])` in 100 had none, a risk ratio of
 `r num(ratio, 1)`. For something hidden to produce all of that, with stopping
 doing nothing, it would have to be tied both to stopping and to a large gain,
 over and above the nine. If the two ties are equally strong, each needs a risk
-ratio of at least `r num(ev, 1)`: say, a trait `r num(ev, 1)` times as common
-among those who stopped, which makes a large gain `r num(ev, 1)` times as
+ratio of at least `r num(ev, 1)`, for example a trait `r num(ev, 1)` times as
+common among those who stopped, which makes a large gain `r num(ev, 1)` times as
 likely.
 
 This number is the **E-value**.[^evalue] Nothing we measured is tied to stopping
@@ -850,8 +851,8 @@ censor
 
 Two holes are of another kind. The `r lost` without a weight in 1982 had been
 heavier at the start, and a weight was missing more often among those who
-stopped. We can weigh for that too: those who were weighed speak for people like them who were not. The answer
-is then `r num(censor, 1)` kg. And smokers who died before 1982 are not in the
+stopped. We can weigh for that too, by letting those who were weighed speak for
+people like them who were not, and the answer is then `r num(censor, 1)` kg. And smokers who died before 1982 are not in the
 file at all, since nobody could ask them whether they had stopped. If stopping
 changes who survives, comparing survivors misleads, and no weighting of ours
 mends it.
@@ -915,28 +916,30 @@ The truth is 3. With both models right, or either one, we get
 wrong, `r num(spoil[4], 2)`.
 :::
 
-## What we tell the doctor
+## Other roads to a cause
 
-> Among these smokers, those who stopped gained `r num(crude, 1)` kg more than
-> those who did not, but they were different people. Had all of them stopped,
-> rather than none, we estimate `r num(effect, 1)` kg more on average by 1982
-> (95% confidence interval `r num(lim_w[1], 1)` to `r num(lim_w[2], 1)`). That
-> holds if what we measured accounts for who stopped, and it speaks of people in
-> the 1970s who lived to be asked. It is no reason to keep smoking.
-
-We left out [mediation](/lectures/stats-in-psych/path/) (by what route an effect
-travels). The course [Causal Inference](/lectures/causal/) takes up
-[instruments](/lectures/causal/instruments/) (nudges towards a treatment that
-touch the outcome in no other way),
-[treatments that change over time](/lectures/causal/time-varying/) and
-[matching](/lectures/causal/matching/).
+We have said nothing about
+[mediation](/lectures/psychological-statistics/path/), which asks by what route
+an effect travels. The course [Causal Inference](/lectures/causal-inference/)
+takes up [instruments](/lectures/causal-inference/instruments/) (nudges towards
+a treatment that touch the outcome in no other way),
+[treatments that change over time](/lectures/causal-inference/time-varying/) and
+[matching](/lectures/causal-inference/matching/), and
 [Hernán and Robins](https://miguelhernan.org/whatifbook) go much further.
 
-The statistician looks once more at the list of nine. "Who chose those?" We did,
-from what we already believed about who stops smoking and what moves weight.
-Nothing in the file could have told us. We leaned on what we already believed.
-May one do that openly, with numbers? That is
-[What We Believed Before](/lectures/statistics/bayes/).
+## What to tell the patient
+
+The doctor goes downstairs with an answer.
+
+::: {.takeaway}
+Among these smokers, those who stopped gained `r num(crude, 1)` kg more than
+those who did not, but they were different people. Had all of them stopped instead of none, we estimate
+`r num(effect, 1)` kg more on average by 1982 (95% confidence interval
+`r num(lim_w[1], 1)` to `r num(lim_w[2], 1)`). That holds if the nine things
+cover who stopped. It speaks of people in the 1970s who lived to be asked, and it
+cannot say what one patient's scales will show. A few kilos on average are no
+reason to keep smoking.
+:::
 
 [^whatif]: Hernán, M. A., & Robins, J. M. (2020). *Causal Inference: What If*.
     Chapman & Hall/CRC. Free at <https://miguelhernan.org/whatifbook>. We read

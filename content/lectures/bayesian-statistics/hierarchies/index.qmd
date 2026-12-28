@@ -1,0 +1,936 @@
+---
+title: "Borrowing, Done Properly"
+description: >-
+  A health centre with four patients shows a miracle. How far we believe it
+  depends on how much it borrows from the other centres, and the data of all
+  the centres help to decide how much that is.
+date: 2022-10-29
+weight: 70
+tags: ["probability-theory", "uncertainty", "mixed-models", "r"]
+math: true
+aliases:
+  - /lectures/bayes/hierarchies/
+  - /lectures/bayes/hierarchies/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them, with a true minus sign.
+num <- function(x, d = 0) {
+  out <- formatC(abs(x), format = "f", digits = d, big.mark = ",")
+  zero <- formatC(0, format = "f", digits = d)
+  paste0(ifelse(x < 0 & out != zero, "\u2212", ""), out)
+}
+pc <- function(x, d = 0) num(100 * x, d) # a share as "so many in 100"
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+teal <- "#0f7981"
+brown <- "#8a4b00"
+```
+
+```{r}
+#| chunk: load
+ghana <- read.csv("../../data/ghana.csv") # a real trial
+ghana$fall <- ghana$sbp_0 - ghana$sbp_12  # mm Hg, over a year
+done <- ghana[!is.na(ghana$fall), ]
+done$nth <- ave(done$person, done$centre, FUN = seq_along)
+four <- done[done$centre == 8 & done$nth <= 4, ]
+four[, c("arm", "sbp_0", "sbp_12", "dbp_12", "fall")]
+```
+
+```{r}
+#| include: false
+firsts <- with(done[done$nth <= 4, ], tapply(fall, centre, mean))
+under <- sum(four$sbp_12 < 140 & four$dbp_12 < 90)
+kinds_count <- table(ghana$arm[!duplicated(ghana$centre)])
+later <- done$fall[done$centre == 8 & done$nth > 4]
+stopifnot(which.max(firsts) == 8, under == 4,
+          all(four$arm == "insurance"), all(kinds_count == 16))
+```
+
+The doctor puts a sheet of paper on your desk at the heart clinic. "Centre 8.
+Four patients. A year later their upper blood pressure was down by
+`r num(mean(four$fall))` points on average, and all four were under control.
+Whatever they do there, copy it."
+
+You [look after the clinic's numbers](/lectures/bayesian-statistics/updating/).
+The clinic's folder holds 303 records of patients examined at the Cleveland
+Clinic in the 1980s, and it has no health centres in it, so it cannot say whether
+centre 8 is special. The points on the sheet are millimetres of mercury (mm Hg),
+and the centre is one of `r length(unique(ghana$centre))` in a real trial in
+Ghana of adults whose high blood pressure was not under control.[^trial] Chance
+decided the care of each centre as a whole. At `r kinds_count[["insurance"]]` centres patients got
+health insurance only, and at the other `r kinds_count[["nurses"]]` also care
+led by nurses. Centre 8 had no nurse-led care.
+
+The four are the first on its list with a reading a year later. We kept its other
+patients back, to check our answer against. No other centre's first four did as well.
+
+"Four patients," says the director. "That is nothing."
+
+"Is it nothing?" asks **the statistician**. "How much do the other centres
+count?"
+
+## All alike, or all apart
+
+A new restaurant has four reviews, all five stars. You neither expect perfection
+nor ignore them.
+
+```{r}
+#| chunk: extremes
+alone <- mean(four$fall)
+# the day on which centre 8 had reported four patients
+day <- done[done$centre != 8 | done$nth <= 4, ]
+alike <- mean(day$fall[day$arm == "insurance"])
+c(alone = alone, all_alike = alike)
+```
+
+There are two lazy answers. The first takes centre 8 at its word and says
+`r one(alone)` mm Hg. Every centre speaks only for itself, which is called **no
+pooling** (to pool is to put together). The second says that centres with the
+same kind of care are really alike, so centre 8 gets the average of all
+patients at insurance-only centres, `r one(alike)` mm Hg. This is **full
+pooling**. The first answer believes every lucky streak and the second never lets
+a centre be better than the rest of its kind, so the sensible one lies between.
+
+## Borrow as much as the noise asks for
+
+Patients of one centre differ a great deal, so an average of four is shaky.
+Centres differ too, in their **true level**: the average fall that a centre
+would show with endless patients. If true levels hardly differ, a striking
+average is mostly luck, and the centre should borrow a lot from the others. If
+they differ widely, its own record deserves belief.
+
+```{r}
+#| chunk: model
+suppressPackageStartupMessages(library(brms))
+fit <- brm(
+  fall ~ 0 + arm + (1 | centre), data = day,
+  prior = c(
+    prior(normal(15, 10), class = b),     # usual of each kind
+    prior(normal(0, 5), class = sd),      # spread between centres
+    prior(normal(0, 20), class = sigma)), # spread of patients
+  chains = 4, iter = 2000, cores = 1, seed = 70,
+  refresh = 0, silent = 2)
+usual <- fixef(fit)["arminsurance", "Estimate"]
+between <- VarCorr(fit)$centre$sd[1, "Estimate"]
+within <- VarCorr(fit)$residual__$sd[1, "Estimate"]
+round(c(usual = usual, between = between, within = within), 1)
+```
+
+::: {.walkthrough title="What should we believe about centre 8 after four patients?"}
+```{r}
+#| chunk: weigh
+u <- round(usual, 1)    # usual at insurance-only centres
+b <- round(between, 1)  # spread of the true levels
+w <- round(within, 1)   # spread of patients in a centre
+noise <- w / sqrt(4)    # how far an average of four is off
+own <- b^2 / (b^2 + noise^2) # weight of the centre's own four
+believed <- u + own * (round(alone, 1) - u)
+c(noise = noise, weight = own, believed = believed)
+```
+
+1. The four falls, in mm Hg, and their average.
+
+   `r paste(one(four$fall), collapse = ", ")`
+
+   average `r one(alone)`
+
+2. A patient is typically `r one(w)` mm Hg away from the centre's level. An average of
+   four is typically off by half of that.
+
+   `r one(w)` / √4 = `r two(noise)`
+
+3. The next section's model says that the usual level of such a centre is
+   `r one(u)`, and that true levels are typically `r one(b)` from it. Compare
+   the squares of the two spreads.
+
+   centres: `r one(b^2)`
+
+   luck: `r one(noise^2)`
+
+4. The weight of the four patients is the centres' part of the total.
+
+   `r one(b^2)` / (`r one(b^2)` + `r one(noise^2)`) = `r two(own)`
+
+5. Move from the usual towards the centre's average by that share.
+
+   `r one(u)` + `r two(own)` × (`r one(alone)` − `r one(u)`) = `r one(believed)`
+
+::: {.result}
+We believe in a fall of `r one(believed)` mm Hg, where the four patients alone
+said `r one(alone)`.
+:::
+
+::: {.formula}
+$$w = \frac{\tau^2}{\tau^2 + \sigma^2 / n}$$
+
+$$\text{estimate} = w \, \bar{y} + (1 - w) \, \mu$$
+
+\(\bar{y}\) is the centre's own average of \(n\) patients, \(\mu\) the usual,
+\(\tau\) the spread between centres and \(\sigma\) the spread of patients.
+:::
+:::
+
+::: {.keynumber value="`r pc(1 - own)`"}
+parts in 100 of the gap between centre 8 and the usual are put down to luck.
+:::
+
+Centre 8 had `r length(later)` more patients with a reading, whom the sum never
+saw. Their pressure fell by `r one(mean(later))` mm Hg on average. One centre
+says little about whether the rule is good.
+
+## Thirty-two centres lend to each other
+
+The usual and the two spreads come from one model for all centres. Each
+centre has a true level of its own, the levels of one kind
+of care scatter around the usual for that kind, and patients scatter around the
+level of their centre.
+
+```{r}
+#| chunk: shrink
+centres <- data.frame(
+  centre = 1:32,
+  arm = as.vector(tapply(day$arm, day$centre, `[`, 1)),
+  n = as.vector(table(day$centre)),
+  own = as.vector(tapply(day$fall, day$centre, mean)))
+draws <- posterior_epred(fit, newdata = centres)
+centres$est <- colMeans(draws)
+centres[c(8, 29, 3), ]
+```
+
+This is **partial pooling** in a **hierarchical** model, so called because
+patients sit inside centres. [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/) calls
+its relative a mixed model. Here the model also carries our doubt about the spread
+between centres.
+
+```{r}
+#| label: fig-shrink
+#| fig-cap: "The real trial. Each centre's own average (ring) is drawn towards the usual for its kind of care (upright line). The dot is what we believe. Centre 8, with four patients, travels furthest."
+#| fig-alt: "Two panels of 16 health centres each, insurance only and insurance with nurses. In each, rings for the centres' own averages spread from about 7 to 28 mm Hg, and the dots they move to stay much closer to the upright line. Centre 8 moves from 40 to 20."
+#| fig-height: 5.6
+library(ggplot2)
+label <- c(insurance = "Insurance only",
+           nurses = "Insurance and nurses")
+centres$kind <- factor(label[centres$arm], levels = label)
+centres$row <- ave(centres$own, centres$arm,
+                   FUN = function(x) rank(x, ties.method = "first"))
+middle <- data.frame(kind = factor(label, levels = label),
+                     usual = fixef(fit)[, "Estimate"])
+eight <- centres[8, ]
+ggplot(centres, aes(y = row)) +
+  geom_vline(data = middle, aes(xintercept = usual),
+             colour = "#484d54") +
+  geom_segment(aes(x = own, xend = est, yend = row),
+               colour = teal) +
+  geom_point(aes(x = own), shape = 1, size = 2.2, colour = teal,
+             stroke = 0.9) +
+  geom_point(aes(x = est), size = 2.2, colour = teal) +
+  geom_segment(data = eight, aes(x = own, xend = est, yend = row),
+               colour = brown, linewidth = 1) +
+  geom_point(data = eight, aes(x = own), shape = 1, size = 3,
+             colour = brown, stroke = 1.2) +
+  geom_point(data = eight, aes(x = est), size = 3,
+             colour = brown) +
+  geom_text(data = eight, aes(x = own, label = "centre 8"),
+            hjust = 1, vjust = 1.8, colour = brown) +
+  facet_wrap(~kind, ncol = 1) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Average fall in upper pressure (mm Hg)",
+       y = "Centres")
+```
+
+In @fig-shrink the dots scatter much less than the rings, and the centre with
+four patients moves most. The full model puts it at `r one(centres$est[8])`, a
+shade above our sum by hand, because it also doubts the two spreads. Three
+examples:
+
+```{r}
+#| echo: false
+pick <- centres[c(8, 29, 3), ]
+kind_mean <- tapply(day$fall, day$arm, mean)
+knitr::kable(
+  data.frame(sprintf("%d (%d)", pick$centre, pick$n),
+             one(pick$own), one(kind_mean[pick$arm]),
+             one(pick$est)),
+  col.names = c("Centre (patients)", "All apart", "All alike",
+                "In between"),
+  align = "lrrr",
+  caption = "Fall in upper pressure in mm Hg, three ways.")
+```
+
+```{r}
+#| chunk: full
+full <- update(fit, newdata = done, recompile = FALSE, chains = 4,
+               iter = 2000, cores = 1, seed = 71, refresh = 0,
+               silent = 2)
+dr <- as_draws_df(full)
+gain <- dr$b_armnurses - dr$b_arminsurance
+c(mean = mean(gain), quantile(gain, c(0.025, 0.975)))
+```
+
+Given every patient with a reading, the model puts centre 8 at
+`r one(mean(posterior_epred(full, newdata = centres[8, ])))` mm Hg. Across
+centres with nurses the upper pressure fell `r one(mean(gain))` mm Hg further, with a 95% credible
+interval from `r one(quantile(gain, 0.025))` to
+`r one(quantile(gain, 0.975))`: given model and priors, it lies there with 95%
+probability. [Better for
+Whom?](/lectures/causal-inference/heterogeneity/) found 2.9 (−1.0 to 6.8) from the same
+centres.
+
+No centre had both kinds of care. So the data cannot say what nurses did for any
+one centre, and each centre has a level of its own but no effect of its own.
+
+## With both at hand, the effect can vary
+
+A simulated trial shows what happens when every group has tried both. In its story
+`r length(unique(read.csv("../../data/therapy.csv")$therapist))` therapists each
+counselled some patients of our clinic and only phoned others, by lot. Patients
+scored their depressive symptoms weekly for twelve weeks from 0 to 27, higher
+being worse (the PHQ-9, a screening score and no diagnosis). Nobody was treated,
+so it says nothing about counselling.
+
+```{r}
+#| chunk: slopes
+therapy <- read.csv("../../data/therapy.csv") # SIMULATED
+scored <- subset(therapy, !is.na(phq))
+own_line <- function(d) {
+  if (nrow(d) < 3) return(NULL)
+  line <- summary(lm(phq ~ week, d))$coefficients
+  data.frame(d[1, c("patient", "therapist", "arm")],
+             slope = line[2, 1], se = line[2, 2])
+}
+patients <- do.call(rbind, lapply(
+  split(scored, scored$patient), own_line))
+nrow(patients)
+```
+
+```{r}
+#| chunk: therapists
+effects <- brm(
+  slope | se(se, sigma = TRUE) ~ arm + (arm | therapist),
+  data = patients,
+  prior = c(prior(normal(0, 0.5), class = Intercept),
+            prior(normal(0, 0.5), class = b),
+            prior(normal(0, 0.2), class = sd),
+            prior(normal(0, 0.5), class = sigma)),
+  chains = 4, iter = 4000, cores = 1, seed = 72, refresh = 0,
+  silent = 2, control = list(adapt_delta = 0.95))
+# each therapist alone: counselled minus phoned, points a week
+s <- median(as_draws_df(effects)$sigma)
+patients$weight <- 1 / (patients$se^2 + s^2)
+apart <- sapply(1:16, function(j) {
+  d <- patients[patients$therapist == j, ]
+  m <- tapply(d$weight * d$slope, d$arm, sum) /
+    tapply(d$weight, d$arm, sum)
+  m[["counselling"]] - m[["calls"]]
+})
+together <- coef(effects)$therapist[, "Estimate",
+                                    "armcounselling"]
+round(rbind(apart = range(apart), together = range(together)), 2)
+```
+
+We draw a straight line through each patient's weekly scores. Its **slope** is
+the change in points a week. A therapist's effect is the slope of the counselled
+patients minus that of the phoned ones, and every therapist has one.
+
+Taken one at a time, the effects run from `r two(min(apart))` to
+`r two(max(apart))` points a week, where below zero favours counselling. After
+partial pooling they run from `r two(min(together))` to
+`r two(max(together))`.
+
+```{r}
+#| label: fig-therapists
+#| fig-cap: "Simulated trial. Each therapist's effect of counselling, taken alone (ring) and after borrowing from the others (dot). Further left is better for counselling."
+#| fig-alt: "Sixteen rows, one for each therapist. The rings spread from about minus 0.49 to 0.01 points a week. The dots they move to lie between minus 0.31 and minus 0.16, around a line at minus 0.23."
+#| fig-height: 4
+ladder <- data.frame(apart, together = as.vector(together),
+                     row = rank(apart, ties.method = "first"))
+ggplot(ladder, aes(y = row)) +
+  geom_vline(xintercept = fixef(effects)["armcounselling", 1],
+             colour = "#484d54") +
+  geom_vline(xintercept = 0, linetype = "dotted") +
+  geom_segment(aes(x = apart, xend = together, yend = row),
+               colour = teal) +
+  geom_point(aes(x = apart), shape = 1, size = 2.2,
+             colour = teal, stroke = 0.9) +
+  geom_point(aes(x = together), size = 2.2, colour = teal) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Counselled minus phoned (points a week)",
+       y = "Therapists")
+```
+
+```{r}
+#| include: false
+true_spread <- 0.09 # the spread of the therapists in therapy.R
+spread <- as_draws_df(effects)$sd_therapist__armcounselling
+```
+
+The model puts the spread of the true effects at about `r two(mean(spread))`
+points a week (95% credible interval `r two(quantile(spread, 0.025))` to
+`r two(quantile(spread, 0.975))`), and the script that invented the trial used
+`r two(true_spread)`. With `r num(nrow(patients) / 16)` patients or so each, a
+ranking would mostly rank luck.
+
+::: {.deeper title="The two models, their checks, and a report"}
+For patient \(i\) at centre \(j\), with kind of care \(k\):
+
+$$y_{ij} \sim N(\theta_j, \sigma^2)$$
+
+$$\theta_j \sim N(\mu_{k}, \tau^2)$$
+
+The priors are \(\mu_k \sim N(15, 10^2)\), and normal curves cut off at zero for
+\(\tau\) (scale 5) and \(\sigma\) (scale 20). For \(\tau\) that says it is
+unlikely to pass 10 mm Hg. `(1 | centre)` in the formula is the second line.
+
+In the therapy model each patient's slope \(s_i\) has a known standard error
+\(e_i\) from that patient's own line, so that somebody who left after three
+weeks counts for less. `se(se, sigma = TRUE)` adds the spread of patients
+around their therapist. `(arm | therapist)` gives each therapist a level and an
+effect of their own, which may be linked. `r num(length(unique(therapy$patient)) - nrow(patients))` patients
+with fewer than three scores have no line and are left out. A mixed model of all
+weekly scores at once, as in
+[Patients Belong to Therapists](/lectures/psychological-statistics/mixed/), wastes less.
+
+```{r}
+#| chunk: checks
+check <- function(fit) {
+  s <- posterior::summarise_draws(fit)
+  nuts <- nuts_params(fit)
+  c(divergences = sum(nuts$Value[nuts$Parameter ==
+                                   "divergent__"]),
+    rhat = max(s$rhat, na.rm = TRUE),
+    ess = min(s$ess_bulk, s$ess_tail, na.rm = TRUE))
+}
+checked <- rbind(four_at_8 = check(fit), all = check(full),
+                 therapists = check(effects))
+round(checked, 3)
+```
+
+R-hat is at most `r num(max(checked[, "rhat"]), 3)`, the smallest effective
+sample size is `r num(min(checked[, "ess"]))` and there are
+`r num(sum(checked[, "divergences"]))` divergences, as
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/#did-the-engine-run)
+asks.
+
+The package `lme4` fits the same model without priors.
+
+```{r}
+#| chunk: lme4
+classic <- lme4::lmer(fall ~ 0 + arm + (1 | centre), data = done)
+round(as.data.frame(lme4::VarCorr(classic))$sdcor, 2)
+close <- subset(day, centre %in% c(1, 2, 9, 10))
+few <- lme4::lmer(fall ~ 1 + (1 | centre), data = close)
+as.data.frame(lme4::VarCorr(few))$sdcor[1]
+```
+
+```{r}
+#| include: false
+classic_sd <- as.data.frame(lme4::VarCorr(classic))$sdcor[1]
+few_sd <- as.data.frame(lme4::VarCorr(few))$sdcor[1]
+full_sd <- dr$sd_centre__Intercept
+stopifnot(few_sd == 0)
+```
+
+On all centres it puts the spread at `r one(classic_sd)` mm Hg, against
+`r one(mean(full_sd))` here, and then weighs as if that number were certain. The
+posterior of `brms`[^burkner] runs from `r one(quantile(full_sd, 0.025))` to
+`r one(quantile(full_sd, 0.975))`. We then picked four centres whose averages
+happen to lie close. There `lme4` reports a spread of exactly zero, and so would
+give all four the same level.
+
+`r nrow(ghana) - nrow(done)` of `r nrow(ghana)` patients have no fall to
+analyse. Leaving them out assumes that they are like the others of their centre
+in what they would have shown. [What the Blanks
+Know](/lectures/statistics/missing/) asks what if not.
+
+**For a report.** "Falls in systolic pressure were modelled with a normal
+hierarchical model, with a random level for each health centre around the mean
+of its trial arm (half-normal prior, scale 5 mm Hg, on the standard deviation
+between centres), using the `r nrow(done)` patients with both readings. The fall was `r one(mean(gain))` mm Hg larger in the nurse-led
+arm (95% credible interval `r one(quantile(gain, 0.025))` to
+`r one(quantile(gain, 0.975))`); the standard deviation between centres was
+`r one(median(full_sd))` mm Hg (posterior median)."
+:::
+
+## Does borrowing come closer to the truth?
+
+A real centre hides its true level, so the computer makes districts of 32 centres with 4, 8, 20 or 40 patients, eight
+of each. We set the true levels, around 18 mm Hg with a spread
+of 4, and patients scatter as in Ghana. We do this 1,000 times.
+
+```{r}
+#| chunk: grid
+# the weighted average, for every possible spread tau,
+# and each spread weighted by how well it explains the centres
+grid_fit <- function(own, se, prior, tau,
+                     kind = rep(1, length(own))) {
+  k <- as.integer(factor(kind))
+  at <- sapply(tau, function(t) {
+    v <- t^2 + se^2 # variance of a centre's average
+    mu <- (rowsum(own / v, k) / rowsum(1 / v, k))[k]
+    fits <- -0.5 * (sum(log(v)) + sum((own - mu)^2 / v) +
+                      sum(log(rowsum(1 / v, k))))
+    w <- t^2 / v
+    c(fits, w * own + (1 - w) * mu)
+  })
+  p <- prior(tau) * exp(at[1, ] - max(at[1, ]))
+  p <- p / sum(p)
+  list(est = as.vector(at[-1, ] %*% p), tau = tau, p = p)
+}
+```
+
+```{r}
+#| chunk: simulate
+size <- rep(c(4, 8, 20, 40), each = 8)
+district <- function() {
+  truth <- rnorm(32, 18, 4)
+  alone <- rnorm(32, truth, 18 / sqrt(size))
+  partial <- grid_fit(alone, 18 / sqrt(size),
+                      prior = function(t) dnorm(t, 0, 5),
+                      tau = seq(0.1, 30, 0.2))$est
+  data.frame(size, truth, alone,
+             alike = weighted.mean(alone, size), partial)
+}
+set.seed(8)
+sims <- do.call(rbind, replicate(1000, district(),
+                                 simplify = FALSE))
+miss <- function(guess) sqrt(mean((guess - sims$truth)^2))
+round(sapply(sims[c("alone", "alike", "partial")], miss), 1)
+```
+
+A typical miss is `r one(miss(sims$alone))` mm Hg for each centre alone,
+`r one(miss(sims$alike))` with all alike and `r one(miss(sims$partial))` with
+partial pooling.
+
+```{r}
+#| chunk: winner
+fours <- split(sims[sims$size == 4, ], rep(1:1000, each = 8))
+best <- do.call(rbind, lapply(fours, function(d) {
+  d[which.max(d$alone), ]
+}))
+round(colMeans(best[c("alone", "truth", "partial")]), 1)
+```
+
+Now do what the doctor did and pick, in each district, the best-looking centre
+of four patients. On average it shows a fall of `r num(mean(best$alone))` mm Hg.
+Its true level is `r num(mean(best$truth))`, and partial pooling had said
+`r num(mean(best$partial))`.
+
+```{r}
+#| label: fig-error
+#| fig-cap: "Simulated districts. Borrowing (solid) gains most for ordinary centres. The further a centre truly is from the middle the less it gains, and large centres far out do better alone (dashed)."
+#| fig-alt: "Two panels of typical error against how far a centre's true level is from the middle. For centres of 4 patients the error of a centre alone is flat near 9 mm Hg, and borrowing rises from 2 to about 7.5. For centres of 40 patients alone is flat near 3, and borrowing rises from 2 to about 3.5, crossing it at about 5 mm Hg."
+#| fig-height: 4.8
+sims$away <- abs(sims$truth - 18)
+sims$band <- cut(sims$away, seq(0, 10, 2), labels = c(1, 3, 5, 7, 9))
+ways <- c(alone = "Each alone", partial = "Borrowing")
+curve <- do.call(rbind, lapply(names(ways), function(way) {
+  d <- sims[sims$size %in% c(4, 40) & !is.na(sims$band), ]
+  d$sq <- (d[[way]] - d$truth)^2
+  out <- aggregate(sq ~ band + size, d, mean)
+  data.frame(away = as.numeric(as.character(out$band)),
+             panel = paste("Centres of", out$size, "patients"),
+             error = sqrt(out$sq), way = ways[[way]])
+}))
+curve$panel <- factor(curve$panel, levels = unique(curve$panel))
+ggplot(curve, aes(away, error, colour = way, linetype = way)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_colour_manual(values = c("Each alone" = brown,
+                                 "Borrowing" = teal)) +
+  scale_linetype_manual(values = c("Each alone" = "dashed",
+                                   "Borrowing" = "solid")) +
+  scale_x_continuous(breaks = seq(1, 9, 2)) +
+  scale_y_continuous(breaks = c(0, 3, 6, 9)) +
+  expand_limits(y = 0) +
+  labs(x = "True level: mm Hg from the middle",
+       y = "Typical miss (mm Hg)", colour = NULL,
+       linetype = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| include: false
+closer <- abs(sims$partial - sims$truth) <
+  abs(sims$alone - sims$truth)
+far <- sims$away > 8 # two spreads from the middle
+```
+
+It is not closer for every centre. Borrowing pulls towards the middle, which helps an ordinary centre
+and hurts an extraordinary one. Of all simulated centres it comes closer for
+`r pc(mean(closer))` in 100. Of the few more than two spreads from the middle,
+`r pc(mean(far))` in 100, it comes closer for only `r pc(mean(closer[far]))` in
+100. Four patients cannot tell you which centres those are, so borrowing is slow
+to credit a truly extraordinary one, and only more patients help.
+
+::: {.deeper title="Which centres gain, exactly"}
+Suppose the spread \(\tau\) were known, so that the weight \(w\) is fixed. Write
+\(e^2 = \sigma^2 / n\) for the noise of a centre's average and \(d\) for the
+distance of its true level from the usual. The average squared miss of the
+centre alone is \(e^2\). With borrowing it is
+
+$$w^2 e^2 + (1 - w)^2 d^2$$
+
+The first part is what is left of the noise, the second the error of pulling a
+centre that really is different. Borrowing wins when
+
+$$d^2 < 2\tau^2 + e^2$$
+
+For a centre of four with \(\tau = 4\) and \(\sigma = 18\) that is up to
+`r one(sqrt(2 * 16 + 81))` mm Hg, and for a centre of forty up to
+`r one(sqrt(2 * 16 + 324 / 40))`. Averaged over centres whose \(d\) comes from
+the same spread, borrowing always wins. This gain from shrinking many averages
+together is the idea behind Stein's estimator.[^efron]
+
+The simulation computes the weighted average for a whole range of spreads and
+weights each by how well it explains the district, as a grid in
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/) does. It takes the
+spread of patients as known, which saves Stan 1,000 runs.
+:::
+
+## A new centre is a stranger
+
+For a new centre without patients, all we know is the usual and the spread between
+centres.
+
+```{r}
+#| chunk: newcentre
+new <- data.frame(centre = c(33, 34), arm = c("insurance", "nurses"))
+set.seed(73)
+level <- posterior_epred(full, newdata = new,
+                         allow_new_levels = TRUE,
+                         sample_new_levels = "gaussian")
+patient <- posterior_predict(full, newdata = new,
+                             allow_new_levels = TRUE,
+                             sample_new_levels = "gaussian")
+old <- posterior_epred(full, newdata = centres[c(29, 8), ])
+range95 <- function(x) quantile(x, c(0.025, 0.975))
+rbind(new = colMeans(level), old = colMeans(old))
+apply(level, 2, range95)
+apply(old, 2, range95)
+apply(patient, 2, range95)
+```
+
+```{r}
+#| echo: false
+row <- function(x) {
+  paste0(one(mean(x)), " (", one(range95(x)[1]), " to ",
+         one(range95(x)[2]), ")")
+}
+knitr::kable(
+  data.frame(
+    c("New, insurance only", "New, with nurses",
+      "Centre 29, with nurses"),
+    c(row(level[, 1]), row(level[, 2]), row(old[, 1]))),
+  col.names = c("Centre", "True level in mm Hg (95% interval)"),
+  caption = paste0(
+    "Two centres without patients, and one with ",
+    sum(done$centre == 29), "."))
+```
+
+The new centres have wider intervals. More patients elsewhere would not narrow
+them much, since we do not know which centre this one will turn out to be. Nurses raise the forecast, yet a new centre with nurses beats a new one
+without, in true level, in only about `r pc(mean(level[, 2] > level[, 1]))`
+cases of 100. For one
+patient there the 95% range runs from a rise of
+`r num(-range95(patient[, 1])[1])` to a fall of
+`r num(range95(patient[, 1])[2])` mm Hg.
+
+## How much to borrow, and who says
+
+The spread between centres settles the argument. It is learnt from the centres,
+starting from a **prior**, what we believe before the data, about how unlike
+health centres can be.
+
+```{r}
+#| chunk: priors
+priors <- list(
+  "under 4 mm Hg" = function(t) dnorm(t, 0, 2),
+  "under 10 (ours)" = function(t) dnorm(t, 0, 5),
+  "under 40" = function(t) dnorm(t, 0, 20),
+  "anything to 60" = function(t) rep(1, length(t)))
+se8 <- sqrt(sum((day$fall - ave(day$fall, day$centre))^2) /
+              (nrow(day) - 32))
+for_eight <- function(others, prior) {
+  d <- centres[c(8, others), ]
+  grid_fit(d$own, se8 / sqrt(d$n), prior,
+           tau = seq(0.05, 60, 0.1), kind = d$arm)$est[1]
+}
+says <- data.frame(
+  three = sapply(priors, for_eight, others = 1:3),
+  all = sapply(priors, for_eight, others = (1:32)[-8]))
+round(says, 1)
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(rownames(says), one(says$three), one(says$all)),
+  col.names = c("Spread we expected", "3 other centres",
+                "31 others"),
+  align = "lrr",
+  caption = paste(
+    "Fall in mm Hg that we believe for centre 8 after four",
+    "patients, under four priors on the spread."))
+```
+
+With 31 other centres the priors barely disagree. With three, they run from `r one(min(says$three))`, nearly full pooling, to
+`r one(max(says$three))`, most of the way to the four patients' own average. Three centres tell us very little
+about how much centres differ. So with many centres the data decide how much to
+borrow, and with few you decide it yourself, through your prior. With few groups,
+write down the prior on the spread, say why, and show what another one gives, as [Where Beliefs Come From](/lectures/bayesian-statistics/priors/)
+advises. Gelman recommends a gentle prior on the spread itself and warns against
+a once popular "know-nothing" choice.[^gelman]
+
+::: {.deeper title="The know-nothing prior that was not"}
+The popular choice was an inverse-gamma distribution with tiny numbers, such as
+0.001 and 0.001, on the variance \(\tau^2\). Gelman shows that when the data
+cannot rule out a spread near zero, the answer depends strongly on the tiny
+number chosen. The same paper suggests a uniform or a half-t prior on \(\tau\) itself,
+the half-t when groups are few. Ours, a half-normal, falls off faster than
+those half-t curves, so it holds more firmly against large spreads.
+
+```{r}
+#| chunk: inverse-gamma
+habit <- function(t) (t^2)^(-1.001) * exp(-0.001 / t^2) * 2 * t
+d <- centres[c(8, 1:3), ]
+grid_habit <- grid_fit(d$own, se8 / sqrt(d$n), habit,
+                       tau = seq(0.05, 60, 0.1))
+spread_below <- sum(grid_habit$p[grid_habit$tau < 0.5])
+round(c(share_below_half = spread_below,
+        centre_8 = grid_habit$est[1]), 2)
+```
+
+With three other centres that prior puts `r pc(spread_below)` in 100 of the posterior on
+a spread under 0.5 mm Hg, where centres are all but identical, and believes
+`r one(grid_habit$est[1])` for centre 8.
+
+The table is computed on a grid of spreads from 0.05 to 60, with the spread of
+patients fixed at `r one(se8)` and a flat prior on the usual. For our own prior
+and all centres it gives `r one(says$all[2])`, and Stan gave
+`r one(centres$est[8])`.
+
+May nurses make centres more alike, or less? The model so far gives both kinds
+one spread. We can let each kind have its own.
+
+```{r}
+#| chunk: two-spreads
+by_kind <- sapply(c("insurance", "nurses"), function(a) {
+  d <- done[done$arm == a, ]
+  own <- tapply(d$fall, d$centre, mean)
+  g <- grid_fit(own, se8 / sqrt(as.vector(table(d$centre))),
+                priors[[2]], tau = seq(0.05, 30, 0.05))
+  g$tau[findInterval(c(0.025, 0.5, 0.975), cumsum(g$p)) + 1]
+})
+by_kind
+```
+
+The spread is about `r one(by_kind[2, "insurance"])` mm Hg at insurance-only
+centres (95% credible interval `r one(by_kind[1, "insurance"])` to
+`r one(by_kind[3, "insurance"])`) and `r one(by_kind[2, "nurses"])` with nurses
+(`r one(by_kind[1, "nurses"])` to `r one(by_kind[3, "nurses"])`). Sixteen
+centres of each kind cannot tell.
+:::
+
+## With few centres the engine can get stuck
+
+Few groups with little data trouble the engine too. Take eight insurance-only
+centres and only the first four patients of each, and write the model in Stan in
+the obvious way, one unknown level for every centre.
+
+```{r}
+#| chunk: program
+program <- "
+data {
+  int<lower=1> J;          // number of centres
+  vector[J] y;             // their own averages
+  vector<lower=0>[J] se;   // how far each may be off
+  int<lower=0, upper=1> centred;
+}
+parameters {
+  real mu;                 // the usual level
+  real<lower=0> tau;       // spread between centres
+  vector[J] z;
+}
+transformed parameters {
+  vector[J] theta;         // true levels of the centres
+  if (centred == 1) theta = z;
+  else theta = mu + tau * z;
+}
+model {
+  mu ~ normal(15, 10);
+  tau ~ normal(0, 5);
+  if (centred == 1) z ~ normal(mu, tau);
+  else z ~ normal(0, 1);
+  y ~ normal(theta, se);
+}
+"
+compiled <- rstan::stan_model(model_code = program)
+first <- done[done$nth <= 4 & done$centre <= 8, ]
+little <- list(J = 8, se = rep(se8 / sqrt(4), 8),
+               y = as.vector(tapply(first$fall, first$centre, mean)))
+```
+
+```{r}
+#| chunk: obvious
+#| warning: true
+obvious <- rstan::sampling(
+  compiled, data = c(little, centred = 1), chains = 4,
+  iter = 2000, cores = 1, seed = 1, refresh = 0)
+rstan::get_num_divergent(obvious)
+```
+
+```{r}
+#| chunk: other-way
+other <- rstan::sampling(
+  compiled, data = c(little, centred = 0), chains = 4,
+  iter = 2000, cores = 1, seed = 75, refresh = 0)
+rstan::get_num_divergent(other)
+```
+
+Stan complains: `r rstan::get_num_divergent(obvious)` of its 4,000 rides ended
+in a **divergence**, a ride on which the skateboard of
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/#did-the-engine-run)
+lost its track. The draws cannot be trusted, and @fig-funnel shows why.
+
+```{r}
+#| label: fig-funnel
+#| fig-cap: "Draws for the level of centre 8 and the spread between centres. Written the obvious way (top), the engine diverges (brown) and leaves the narrow neck at the bottom unexplored. Written the other way (below), it goes all the way down."
+#| fig-alt: "Two scatter plots shaped like funnels, wide at large spreads and narrowing around 14 mm Hg at small spreads. In the top one the dots stop near a spread of 1 mm Hg and brown divergent dots lie along the lower part. In the bottom one the dots reach far below 1 and none are brown."
+#| fig-height: 6
+pairs_of <- function(fit, way) {
+  m <- as.matrix(fit)
+  sp <- rstan::get_sampler_params(fit, inc_warmup = FALSE)
+  data.frame(level = m[, "theta[8]"], tau = m[, "tau"], way,
+             diverged = unlist(lapply(sp, function(s) {
+               s[, "divergent__"] == 1
+             })))
+}
+both <- rbind(pairs_of(obvious, "The obvious way"),
+              pairs_of(other, "The other way"))
+both$way <- factor(both$way, levels = unique(both$way))
+half <- both[seq(1, nrow(both), 2), ] # enough to see the shape
+ggplot(both, aes(level, tau)) +
+  geom_point(data = half, colour = teal, alpha = 0.3, size = 0.8) +
+  geom_point(data = both[both$diverged, ], colour = brown,
+             shape = 4, size = 2.4, stroke = 1) +
+  facet_wrap(~way, ncol = 1) +
+  scale_y_log10(limits = c(0.03, 40),
+                breaks = c(0.1, 1, 10),
+                labels = c("0.1", "1", "10")) +
+  coord_cartesian(xlim = c(-10, 50)) +
+  labs(x = "Level of centre 8 (mm Hg)",
+       y = "Spread between centres (mm Hg)")
+```
+
+A large spread lets a centre's level roam, which makes the wide mouth of this
+**funnel**. A small one crowds every level close to the usual and makes the
+narrow neck, where a step that suits the mouth overshoots.
+
+```{r}
+#| include: false
+tau_obvious <- as.matrix(obvious)[, "tau"]
+tau_other <- as.matrix(other)[, "tau"]
+```
+
+The cure is to describe each centre by how many spreads it lies from the usual,
+as we call a child tall for their age instead of giving centimetres. Model,
+priors and data stay the same, and there are now
+`r rstan::get_num_divergent(other)` divergences. This version finds that
+`r pc(mean(tau_other < 1))` in 100 of our belief lies on spreads under 1 mm Hg,
+where the first one went in only `r num(sum(tau_obvious < 1))` of its 4,000
+draws. It is called the **non-centred** form. `brms` writes its models like that
+by itself, which is why our earlier fits ran quietly.
+
+::: {.deeper title="Two ways to write one model, and why not just smaller steps"}
+The centred form draws each level directly, the non-centred one draws a
+standard distance \(z_j\) and builds the level from it:
+
+$$\theta_j \sim N(\mu, \tau^2)$$
+
+$$\theta_j = \mu + \tau z_j, \quad z_j \sim N(0, 1)$$
+
+Our program holds both, with a switch. Both describe the same belief. Only
+the directions in which the engine moves differ. The second suits groups with
+little data. With much data in every group the first can be the better one,
+though by then there is often little need to borrow.[^betancourt]
+
+A first thing people try is to take smaller steps, with `adapt_delta`. Stan's
+guide calls that a last resort and would rather see the model rewritten.[^stan]
+
+```{r}
+#| chunk: small-steps
+careful <- rstan::sampling(
+  compiled, data = c(little, centred = 1), chains = 4,
+  iter = 2000, cores = 1, seed = 1, refresh = 0,
+  control = list(adapt_delta = 0.99))
+steps <- function(fit) {
+  c(divergences = rstan::get_num_divergent(fit),
+    ess_spread = rstan::summary(fit, pars = "tau")$summary[, "n_eff"],
+    under_1 = mean(as.matrix(fit)[, "tau"] < 1))
+}
+tried <- rbind(obvious = steps(obvious), careful = steps(careful),
+               non_centred = steps(other))
+round(tried, 3)
+```
+
+With smaller steps the divergences fall from
+`r num(tried["obvious", "divergences"])` to
+`r num(tried["careful", "divergences"])`, and the draws reach further down. The
+effective sample size of the spread is still only
+`r num(tried["careful", "ess_spread"])`, against
+`r num(tried["non_centred", "ess_spread"])` for the non-centred form. Another
+seed gives other counts. In most runs the first version hardly goes below 1 mm
+Hg, and in some a chain sticks down there for a while instead.
+:::
+
+## What goes back on the sheet
+
+Under the doctor's "copy it" we write this.
+
+> After four patients, centre 8 is probably a little above the usual for its kind
+> of care. We believe in a fall of about `r num(believed)` mm Hg where those four
+> showed `r num(alone)`. A centre borrows more when it has fewer patients and when
+> centres are more alike, and thirty-two centres settle how much well enough.
+> With only four centres you would have to take my word, or give me yours.
+
+"So it was nothing after all," says the director. It was something.
+
+::: {.takeaway}
+Four patients moved us from the usual `r one(u)` to
+`r one(believed)` mm Hg.
+:::
+
+The doctor strikes out "copy it" and writes, "Copy nothing yet. Count the next
+patients."
+
+[^trial]: Ogedegbe, G., and others (2018). Health insurance coverage with or
+    without a nurse-led task shifting strategy for hypertension control: a
+    pragmatic cluster randomized trial in Ghana. *PLOS Medicine*, 15(5),
+    e1002561. <https://doi.org/10.1371/journal.pmed.1002561>. Data:
+    <https://zenodo.org/records/4949370> (CC0). The authors' own model finds a
+    difference of 3.6 mm Hg (95% confidence interval 0.5 to 6.1). The analyses
+    here are ours.
+
+[^stan]: Stan Development Team. *Runtime warnings and convergence problems*.
+    <https://mc-stan.org/learn-stan/diagnostics-warnings.html>
+
+[^burkner]: Bürkner, P.-C. (2017). brms: An R package for Bayesian multilevel
+    models using Stan. *Journal of Statistical Software*, 80(1).
+    <https://doi.org/10.18637/jss.v080.i01>
+
+[^efron]: Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator
+    and its generalizations. *Journal of the American Statistical Association*,
+    70(350), 311-319. <https://doi.org/10.1080/01621459.1975.10479864>
+
+[^gelman]: Gelman, A. (2006). Prior distributions for variance parameters in
+    hierarchical models. *Bayesian Analysis*, 1(3), 515-534.
+    <https://doi.org/10.1214/06-BA117A>
+
+[^betancourt]: Betancourt, M., & Girolami, M. (2015). Hamiltonian Monte Carlo
+    for hierarchical models. In *Current Trends in Bayesian Methodology with
+    Applications*. CRC Press. <https://doi.org/10.1201/b18502-5>

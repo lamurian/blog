@@ -4,14 +4,15 @@ subtitle: A third at zero, a long tail, and what to do about it
 slides:
   - layout: statement
     body: |
-      "Now do the same with this one."
+      "In an exercise test this stretch of the ECG can sink: **ST depression**. Do
+      the sick patients have more of it?"
 
-      "During exercise this stretch of the ECG can sink: **ST depression**. Do the
-      sick patients have more of it?"
+      "Many of these values will be a flat zero. Does an average mean anything?"
     notes: |
-      Picks up where the last chapter ended. oldpeak is in millimetres. ST
-      depression can mean the heart muscle is short of blood. Ask: which test would
-      you reach for, and why?
+      The folder: 303 patients examined at the Cleveland Clinic in the 1980s, a
+      much-copied file. The doctor explains the measurement and doubts first. It is
+      in millimetres, and ST depression can mean the heart muscle is short of
+      blood. Ask: which test would you reach for, and why?
 
   - layout: figure
     heading: The average describes nobody
@@ -110,29 +111,6 @@ slides:
       Same median, yet one group tends to be larger. It reads as a difference in medians only when the two shapes match and differ
       by a shift. Ours do not.
 
-  - layout: content
-    heading: The same people twice
-    chunk: paired
-    show: [code, output]
-    body: |
-      A **simulated** follow-up of 60 patients. Change in breathlessness (0 to 4),
-      month 0 to 6: how many patients.
-    notes: |
-      Say it clearly: these visits never happened. Ordinal data, and the same person
-      twice, so we work with each patient's change. Negative is less breathless.
-
-  - layout: content
-    heading: Better or worse?
-    chunk: paired-sign
-    show: [code, output]
-    body: |
-      Simulated data: 44 better, 5 worse, 11 unchanged. Output: p-value, then the
-      interval for the share better.
-    notes: |
-      Share improving among those who changed 0.90, 95% interval 0.78 to 0.97.
-      The paired signed-rank test agrees, but treats the size of a change as
-      comparable. No comparison group: nothing shows the programme did it.
-
   - layout: figure
     heading: Four kinds of chest pain
     chunk: fig-pain
@@ -162,11 +140,38 @@ slides:
       That is not proof they are alike. Kind of pain goes with disease (chapter 5).
 
   - layout: content
+    heading: The same people twice
+    chunk: paired
+    show: [code, output]
+    body: |
+      The rehearsal (simulated): 60 patients. Change in breathlessness (0 to 4),
+      month 0 to 6: how many patients.
+    notes: |
+      Next year's exercise programme will ask this question. The rehearsal is a
+      made-up year of such a programme, to practise on. Ordinal data, and the same
+      person twice, so we work with each patient's change. Negative is less
+      breathless.
+
+  - layout: content
+    heading: Better or worse?
+    chunk: paired-sign
+    show: [code, output]
+    body: |
+      The rehearsal (simulated): 44 better, 5 worse, 11 unchanged. Output:
+      p-value, then the interval for the share better.
+    notes: |
+      Share improving among those who changed 0.90, 95% interval 0.78 to 0.97.
+      The paired signed-rank test agrees, but treats the size of a change as
+      comparable. This is about the method. With no comparison group, such a
+      result could not show that a programme did anything.
+
+  - layout: content
     heading: 'Three visits: Friedman'
     chunk: within
     show: [code, output]
     body: |
-      Simulated data. Scores, then ranks within each patient; last, mean ranks.
+      The rehearsal (simulated). Scores, then ranks within each patient; last, mean
+      ranks.
     notes: |
       Kruskal-Wallis would treat 180 scores as 180 people. Here everyone is compared
       only with themselves. Mean ranks 2.47, 2.06 and 1.48.
@@ -175,10 +180,10 @@ slides:
     heading: Breathlessness over six months
     chunk: fig-breath
     body: |
-      Simulated follow-up. Friedman \(Q\) = 42.8, Kendall's \(W\) = 0.36.
+      The rehearsal (simulated). Friedman \(Q\) = 42.8, Kendall's \(W\) = 0.36.
     notes: |
-      Pairwise signed-rank tests with Holm: all three pairs of visits differ. Invented patients,
-      no comparison group.
+      Pairwise signed-rank tests with Holm: all three pairs of visits differ.
+      Made-up patients and no comparison group: this shows the method only.
 
   - layout: content
     heading: The price of ranks
@@ -206,10 +211,13 @@ slides:
       test pick for you.
 
   - layout: statement
-    heading: '"And age?"'
+    heading: More of it, and no diagnosis
     body: |
-      We can tell groups apart. But age is not a group.
+      Pair a patient with disease and one without: the sick one has more ST
+      depression in about **74** pairs of 100.
 
-      How does heart rate change with age?
+      The groups overlap. The number alone is no diagnosis.
     notes: |
-      The next chapter: Drawing the Line.
+      The answer to the doctor's question. A tie counts half. Medians 1.4 and
+      0.2 mm. The test was chosen by the question and the design, before any
+      result was in.

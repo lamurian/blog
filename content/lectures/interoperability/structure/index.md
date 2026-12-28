@@ -15,24 +15,26 @@ params:
 ---
 
 
-A referral form (invented) lands on the records officer's desk. Beside "date of birth" somebody has written
-**03/04/50**.
+One patient's record has to reach another town from the heart clinic where you
+are new. The patient is in our folder of 303 patients examined at the Cleveland
+Clinic in the 1980s, names removed, and has [fallen ill there](/lectures/interoperability/information/).
+Meanwhile a referral form, invented for this chapter, arrives from another
+hospital. Beside "date of birth" somebody has
+written **03/04/50**.
 
 "Third of April, 1950," says the doctor, who is in a hurry.
 
-"Or fourth of March," says the records officer. "Which hospital filled it in?"
-
-The last chapter built a road between hospitals. Now the parcel: how do you
-write a record that a machine at the other end cannot misread?
+"Or fourth of March," says the records officer, who does the clinic's
+filing. "Which hospital filled it in?"
 
 ## Ask the computer, and it answers
 
-The obvious move is to type the date in and let the computer decide. Told that
-the day comes first, it answers: 3 April 2050.
+The records officer tries it on the desk computer first. Told that the day comes
+first, it answers 3 April 2050.
 
-Our patient will be born in the middle of this century, because the software we
-use reads a year from 00 to 68 as 2000 and something. A machine rarely complains
-that a record is unclear. It picks a meaning and carries on.
+So the person on the form will not be born for years, because the software we use
+reads a year from 00 to 68 as 2000 and something. The computer has not said that
+anything was unclear. It picked a meaning and carried on.
 
 {{% lectures/walkthrough id="1" %}}
 How many dates can 03/04/50 be?
@@ -40,9 +42,9 @@ How many dates can 03/04/50 be?
 
 1.  There is no month 50 and no day 50, so 50 is the year.
 
-2.  The year has lost its century: 1950 or 2050.
+2.  The year has lost its century, so it is 1950 or 2050.
 
-3.  Of 03 and 04, one is the day and the other the month: two ways.
+3.  Of 03 and 04, one is the day and the other the month, which makes two ways.
 
     2 centuries × 2 ways = 4
 
@@ -73,8 +75,8 @@ readings
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The cure is old and dull: four digits for the year, then two for the month and
-two for the day, **1950-04-03**. The international standard is **ISO 8601**. A
+The cure is old and dull. A date gets four digits for the year, then two for the
+month and two for the day, as in **1950-04-03**. The international standard is **ISO 8601**. A
 free internet document, RFC 3339 (2002), takes a strict slice of its 1988
 edition, and calls 10/11/1996 unfit for exchange between countries.[^1] Written the new way,
 our date has one reading, provided both sides have agreed to the rule.
@@ -132,9 +134,9 @@ What else the date standard settles
 
 ## Most of the year keeps quiet
 
-Why does the muddle survive? Because most dates can be read only one way, and
-pass without a quarrel: 25/04 can only have the day first. <a href="#fig-year" class="quarto-xref">Figure 1</a> colours every day of a year by what happens when
-day and month change places.
+The muddle survives because most dates can be read only one way and pass
+without a quarrel. In 25/04, for instance, 25 can only be the day. <a href="#fig-year" class="quarto-xref">Figure 1</a>
+colours every day of a year by what happens when day and month change places.
 
 <figure id="fig-year">
 <img src="figures/fig-year-1.svg" alt="A grid of 12 months by up to 31 days. The first twelve days of every month are dark brown, except one teal square in each month where day and month have the same number, forming a diagonal. All days from the 13th on are pale grey." loading="lazy">
@@ -145,17 +147,19 @@ day and month change places.
 <!--slot-->
 
 days of every year can be read as another day, if nobody says which part comes
-first: 36 days in every hundred.
+first. That is 36 days in every hundred.
 
 {{% /lectures/keynumber %}}
 
-Beside such a date, the other days give no sign of which habit wrote them. Do
-not repair them by guessing. Ask the sender.
+Nothing in such a date says which habit wrote it, and guessing is no repair.
+Somebody has to ask the sender.
 
-The date of birth is worth this trouble: it stays put, and an age does not. The
-first of the 303 heart patients in our folder, real people examined in the
-1980s, is recorded as 63, on a day the file does not give. So
-record the birth date, and let the computer work out the age.
+A birth date is worth this trouble because it stays the same, while an age goes
+out of date. Our folder holds only ages. Its first row is the patient who fell
+ill in the other town. His row is real, whatever we have made up around it. He is recorded as
+63, on a day that the file does not
+give, so no program can work out when he was born. Where the birth date is
+known, record it, and let the computer work out the age.
 
 {{% lectures/code %}}
 
@@ -197,8 +201,8 @@ mean(year$kind == "two readings")
 
 ## A place for each kind of thing
 
-A date is one kind of thing. A record needs at least five kinds of place, and
-each goes wrong in its own way when filled like another.
+A record needs at least five kinds of place, and each goes wrong in its own way
+when filled like another.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -216,12 +220,12 @@ each goes wrong in its own way when filled like another.
 Five kinds of place, and what a wrong one does.
 {{% /lectures/table %}}
 
-A **code** is a short sign for one answer from a fixed list; *angina* is pain
-from a heart that gets too little blood. A computer will average codes if asked,
-which is like averaging postcodes.
+A **code** is a short sign for one answer from a fixed list, such as typical
+*angina*, the pain of a heart that gets too little blood. A computer will
+average codes if asked, and the result means as much as an average postcode.
 
-A number also needs its **unit**, as
-[the first chapter](/lectures/interoperability/information/) found. A
+A number also needs its **unit**, the measure that it
+[counts in](/lectures/interoperability/information/). A
 cholesterol of 233 mg/dL (milligrams in a tenth of a litre) is
 6.0 in mmol/L, which many laboratories use. A
 study of 1999 found the unit codes of the time incomplete and
@@ -275,8 +279,8 @@ format(as.numeric(id), scientific = FALSE)
 
 ## Nothing comes in six kinds
 
-Besides our 303 patients, the Heart Disease data hold 617 more, from
-Budapest, Switzerland and Long Beach, California.[^3]
+Some places hold nothing. Besides the Cleveland patients, the Heart Disease data
+hold 617 more, from Budapest, Switzerland and Long Beach, California.[^3]
 
 <figure id="fig-nothing">
 <img src="figures/fig-nothing-1.svg" alt="Two sets of three horizontal bars. Cholesterol: Budapest is mostly values with 23 left empty; Switzerland is all zeros, 123 patients; Long Beach has values, 49 zeros and a few empty. Vessels: nearly every patient in all three hospitals is left empty, 291 of 294 in Budapest." loading="lazy">
@@ -291,7 +295,8 @@ Counted as values, the zeros pull the Long Beach average cholesterol from
 179 mg/dL
 ([more on missing values](/lectures/statistics/missing/)).
 
-A zero and a blank both say "no number here", and not why. The reasons differ:
+A zero and a blank can both mean that there is no number, and neither says why.
+The reasons differ.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -311,18 +316,15 @@ Six kinds of nothing. Only the last two are answers.
 {{% /lectures/table %}}
 
 For the first four, best practice is to leave the value out and write the reason
-beside it. In our three hospitals we can honestly write only what we saw, a zero
-or a blank. The file does not say whether a test was skipped or a result lost.
+beside it. For the three hospitals we can honestly write only what we saw, a
+zero or a blank. The file does not say whether a test was skipped or a result
+lost.
 
-How finely to cut the reasons is something sensible people disagree on: six say
-more than one, and ask more of a nurse with a queue.
-[Standards have their own lists](/lectures/interoperability/profiles/).
+How finely to cut the reasons is open to argument. Six
+reasons say more than one, and they ask more of a nurse with a queue.
+[Standards have their own lists](/lectures/interoperability/profiles/). No list
+should fill an empty place with a number.
 
-{{% lectures/takeaway %}}
-
-Never write a number where there is none. Write why there is none.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -375,8 +377,8 @@ table(clean$hospital, why)
 
 ## One fact, one place
 
-The clinic follows 60 patients for six months, in **simulated** visits that
-never happened.
+To see what else a layout can get wrong, we take 60 of the folder's patients and
+follow them for six months in **simulated** visits, which never happened.
 
 The sheet has one row a patient and a new column each visit, so the month hides
 in the column names. The obvious repair, one row a visit, writes age and sex
@@ -384,7 +386,7 @@ three times. Correct the age in one row, and the file says two things at once.
 
 The better repair is two tables. What is true of the person goes in a **patient
 table**, what is true of a day in a **visit table**. The patient number stands in
-both and ties them together: it is the **key**.
+both and ties them together. It is called the **key**.
 
 <figure id="fig-key">
 <img src="figures/fig-key-1.svg" alt="Two drawn tables. The patient table has one row each for patient 2, aged 37, male, and patient 7, aged 56, female. The visit table has three rows for each, at months 0, 3 and 6, with cholesterol and chest pain; at month 3 chest pain reads not asked. Rows of one patient share a tint in both tables." loading="lazy">
@@ -392,8 +394,8 @@ both and ties them together: it is the **key**.
 </figure>
 
 In <a href="#fig-key" class="quarto-xref">Figure 3</a> the age stands once, and chest pain, not asked at month 3, can say
-so. A paper on tidying data puts the reason plainly: unless
-each fact is in one place only, inconsistencies can occur.[^4]
+so. A paper on tidying data gives the reason. Unless each fact is in one place
+only, inconsistencies can occur.[^4]
 
 {{% lectures/code %}}
 
@@ -462,12 +464,12 @@ ggplot(grid, aes(x, y)) +
 
 {{% /lectures/code %}}
 
-## The same patient as a row and as a tree
+## The patient as a row and as a tree
 
-In a table, the first patient is one row: 63, male,
-145, 233, and the column headings say what each
-is. In another shape, every value carries its own name. Here it is in **JSON**
-(JavaScript Object Notation).[^5]
+In a table, the patient who fell ill is one row, with 63, male,
+145 and 233 side by side, and the column
+headings say what each is. In another shape, every value carries its own name.
+Here he is in **JSON** (JavaScript Object Notation).[^5]
 
     {
       "age_years": 63,
@@ -484,8 +486,8 @@ is. In another shape, every value carries its own name. Here it is in **JSON**
 
 Curly brackets hold pairs of name and value that belong together. Blood pressure
 has a number and a unit (millimetres of mercury).
-This is a **tree**: branches, with values at the tips. JSON has no kind for
-dates, so a date travels as text, written as above.
+The shape is called a **tree**, because it branches and the values sit at the
+tips. JSON has no kind for dates, so a date travels as text, year first.
 
 The same tree in **XML** (Extensible Markup Language) puts each value between an
 opening and a closing tag.[^6] Our own code writes it.
@@ -504,9 +506,10 @@ opening and a closing tag.[^6] Our own code writes it.
     </patient>
 
 A tree keeps one person's things together, lets a part repeat or be left out,
-and can be sent on its own. A table counts easily: both give our 303
-patients an average cholesterol of 246 mg/dL, but the trees
-must be opened one by one. Systems often send trees and count in tables.
+and can be sent on its own. A table is easier to count. Both give our
+303 patients an average cholesterol of 246
+mg/dL, but the trees must be opened one by one. Systems often send trees and
+count in tables.
 
 {{% lectures/deeper %}}
 Nothing, inside a tree
@@ -563,15 +566,15 @@ mean(sapply(trees, function(t) t$cholesterol$value)) # trees
 
 ## Make the file promise
 
-The records officer wants every file checked before it is let in. A **schema**
-is a list of promises a file must keep: which places exist, what may stand in
-each, and whether it may be empty.
+The records officer wants every file checked before it is let in. For that we
+write a **schema**, a list of promises that a file must keep. It says which
+places exist, what may stand in each, and whether it may be empty.
 
 We write promises for the 617 patients from what we know about our
 own folder, where chest pain is a code from 0 to 3. At once
 352 patients break that promise.
 
-Nothing is wrong with them: their files use 1 to 4, with 4 for no chest pain.
+Nothing is wrong with them. Their files use 1 to 4, with 4 for no chest pain.
 Worse, the others passed, although
 [the same digits mean different things](/lectures/interoperability/levels/)
 there. A schema must come from the code book of the file it checks. We start
@@ -584,14 +587,15 @@ about what is healthy.
 Does one patient from Long Beach keep the promises?
 <!--slot-->
 
-1.  Chest pain is coded 3. That is on the list: kept.
+1.  Chest pain is coded 3, which is on the list. One kept.
 
-2.  Blood pressure is 120: filled in, and within 50 to 300. Two kept.
+2.  Blood pressure is 120. It is filled in and within 50 to 300.
+    Two more kept.
 
 3.  Cholesterol is 0. It is filled in, so that promise is kept, but it
-    is below 50: broken.
+    is below 50, so that one is broken.
 
-4.  The vessel count is blank: broken.
+4.  The vessel count is blank, so that promise is broken.
 
 {{% lectures/result %}}
 
@@ -644,21 +648,24 @@ Run all 617 through the same list.
 Six promises and the 617 patients of the three other hospitals.
 {{% /lectures/table %}}
 
-The last row warns in the other direction: insisting on a vessel count turns
+The last row warns in the other direction. Insisting on a vessel count turns
 away almost everybody, although an empty place may be in order. What a schema
 insists on depends on what the file is for.
 
-Now the slip that no schema sees. Suppose a typist swaps the cholesterol of the
+Some mistakes get through every list. Suppose a typist swaps the cholesterol of the
 first two patients, 132 and 243 (our invention).
 
 Both values are possible, every count stays the same, and two people now carry
 each other's result. Catching that takes the source the number came from, for
 instance by
-[typing it twice and checking](/lectures/comm-epid/fieldwork/).
+[typing it twice and checking](/lectures/community-epidemiology/fieldwork/).
 
 {{% lectures/takeaway %}}
 
-A check can say that a value is possible. It cannot say that it is true.
+Six promises run on 617 patients caught blank and impossible places,
+among them 172 cholesterol values outside 50 to 700. Two patients with
+swapped results passed all six, so a check can say that a value is possible and
+never that it is true.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -736,23 +743,22 @@ identical(check(slip), check(other))
 
 {{% /lectures/code %}}
 
-## What we can tell the records officer
+## The form goes back to its sender
 
-No record is safe from being misread, but we can leave a machine fewer choices.
-On Monday you can ask for:
+No clinic can stop every misreading, but it can leave a machine fewer choices.
+We can ask five things of the hospitals that send us forms, and of our own record
+before it leaves.
 
-- dates as year, month, day;
-- one kind of thing in each place, and a unit beside every number;
-- a reason, and no made-up number, where a value is missing;
-- each fact once, with a key to find it;
-- written promises, run on every file, and somebody to read what fails.
+- Dates as year, month and day.
+- One kind of thing in each place, and a unit beside every number.
+- A reason, and no made-up number, where a value is missing.
+- Each fact once, with a key to find it.
+- Written promises, run on every file, and somebody to read what fails.
 
-As for the form, the records officer telephones the hospital that sent it. For a
-date already written, no standard can do that part.
-
-"Fine," says the doctor. "One row has its places. Now our computer has to send
-it to theirs. What do two machines say to each other?" That is
-[A Message at Three in the Morning](/lectures/interoperability/messages/).
+These requests are too late for the form on the desk. Its date has two readings that
+are both possible, 3 April 1950 and 4 March 1950, and a check would let either
+through. Only the people who wrote it know which is true. The records officer
+finds the name of their hospital at the top of the page and telephones them.
 
 [^1]: Klyne, G., & Newman, C. (2002). *Date and Time on the Internet:
     Timestamps* (RFC 3339). <https://www.rfc-editor.org/rfc/rfc3339>

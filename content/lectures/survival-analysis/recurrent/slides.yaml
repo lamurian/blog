@@ -1,0 +1,203 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you count something that happens again and again?
+
+slides:
+  - layout: statement
+    body: |
+      "Number of patients with infection."
+
+      **"Do I write one, or four?"**
+    notes: |
+      The doctor's patient has had four serious infections this year. An infection
+      comes, goes and comes back. Ask the room what they would count.
+
+  - layout: content
+    heading: A trial from 1989
+    body: |
+      **Chronic granulomatous disease**: inherited, with serious infections again
+      and again.
+
+      **128** patients, **83** under 18. Interferon gamma or dummy injections,
+      by lot.
+    notes: |
+      Real people, many of them children. Speak of them with care. Neither
+      patients nor doctors knew who got which. An infection counted if it needed
+      hospital and antibiotics by injection or drip.
+
+  - layout: content
+    heading: Count the first, and stop
+    body: |
+      At least one serious infection:
+
+      dummy **30 of 65**, interferon **14 of 63**
+
+      Hazard ratio **0.33** (0.17 to 0.65)
+    notes: |
+      A Cox model for the time to the first infection, which was the trial's
+      main question. It is a sound answer to that question.
+
+  - layout: content
+    heading: What it leaves out
+    body: |
+      | Infections | Dummy | Interferon |
+      |---|---:|---:|
+      | None | 35 | 49 |
+      | One | 18 | 9 |
+      | Two | 5 | 4 |
+      | Three or more | 7 | 1 |
+    notes: |
+      76 infections, and the analysis of the first keeps 44. A patient with seven
+      and a patient with one look the same.
+
+  - layout: figure
+    heading: Five patients, five lines
+    chunk: fig-five
+    notes: |
+      Dummy group, picked by hand. A has four infections. C stops being watched
+      on day 91 and E on day 198.
+
+  - layout: content
+    heading: Share each infection among those watched
+    steps: true
+    body: |
+      - By day 300: 7 infections, 5 patients, **1.4** each?
+      - Days 6 and 67: five watched, \(2 \times 1/5\)
+      - Later: three watched, \(5 \times 1/3\)
+      - **2.07** infections per patient
+    notes: |
+      The Nelson-Aalen running total, except that nobody leaves the room after an
+      infection. Dividing 7 by 5 treats C and E as free of infection after they
+      were last seen.
+
+  - layout: figure
+    heading: The mean cumulative count
+    chunk: fig-mcf
+    notes: |
+      By day 300: 89 infections per 100 patients on dummy injections, 28 on
+      interferon. 61 fewer, 95% interval 25 to 97. First infections only would
+      say 49 and 23 in 100.
+
+  - layout: split
+    heading: The Andersen-Gill model
+    chunk: ag
+    show: [output]
+    body: |
+      A Cox model in which an infected patient **stays in the room**.
+
+      First the interval with errors by patient, then the one that takes every
+      stretch for a new person.
+    notes: |
+      Rate ratio 0.33. By patient 0.18 to 0.62, as strangers 0.20 to 0.56. The
+      infections of one person resemble each other.
+
+  - layout: statement
+    heading: The rule
+    body: |
+      Count every event, and judge the doubt **patient by patient**.
+    notes: |
+      The ratio is the same as for first infections, and hardly more certain.
+      What we gain is how many infections there are.
+
+  - layout: figure
+    heading: Two clocks
+    chunk: fig-clocks
+    notes: |
+      Total time runs from joining. Gap time restarts after each infection, the
+      restarted clock of the multi-state chapter.
+
+  - layout: content
+    heading: Who is in the room for A's fourth?
+    body: |
+      | Compared with | Patients | On interferon |
+      |---|---:|---:|
+      | Everybody watched | 71 | 37 |
+      | Had three, total time | 3 | 0 |
+      | Had three, gap time | 4 | 0 |
+    notes: |
+      Andersen-Gill, then the comparison by order of Prentice, Williams and
+      Peterson. Like with like leaves a very small room.
+
+  - layout: content
+    heading: Order by order
+    body: |
+      One ratio for all: **0.42** (0.24 to 0.72)
+
+      First infection: **0.33**
+
+      Second: **0.91** (0.32 to 2.62)
+    notes: |
+      Gap time. Do not say that the drug stops working: the interval is very
+      wide, and those in the second round are no longer groups drawn by lot.
+
+  - layout: content
+    heading: Does one infection bring the next?
+    body: |
+      After a first infection, another comes at **2.3** times the rate of a first.
+
+      In **simulated** trials with no such chain at all: **2.4** times.
+    notes: |
+      Invented patients with a fixed personal tendency and nothing else. Some
+      being more prone is enough to produce the number. It does not rule out a
+      chain of cause.
+
+  - layout: figure
+    heading: Four methods, known truth (simulated)
+    chunk: fig-sim
+    notes: |
+      500 simulated trials, true ratio 0.4. Andersen-Gill and frailty 0.39,
+      first infection 0.46, by order 0.47. Interval with errors by patient holds
+      the truth 94 times in 100, as strangers 88.
+
+  - layout: content
+    heading: Frailty
+    body: |
+      Every patient has a tendency of their own.
+
+      One in ten below **0.1** times the average, one in ten above **2.2**.
+
+      Ratio at the same tendency: **0.35** (0.19 to 0.64)
+    notes: |
+      The spread rests on an assumed shape, a gamma distribution.
+
+  - layout: content
+    heading: When death ends the count
+    body: |
+      Bladder tumour trial, recurrences per patient by three years:
+
+      | Group | Dead as unwatched | Death ends it |
+      |---|---:|---:|
+      | Dummy | 2.08 | 1.89 |
+      | Thiotepa | 1.46 | 1.26 |
+    notes: |
+      116 people watched for any time, 28 died. The dead have no more
+      recurrences.
+
+  - layout: figure
+    heading: A drug that only kills (simulated)
+    chunk: fig-death
+    notes: |
+      Simulated, with the same rate of recurrence while alive. By four years,
+      with death as the end: 1.8 with usual care, 1.3 with the harmful drug.
+      As unwatched: 2.0 and 1.9. Show the deaths beside the count.
+
+  - layout: content
+    heading: Choose the question first
+    body: |
+      | Question | Answer it with |
+      |---|---|
+      | Until the first? | Time to first event |
+      | How many? | Mean cumulative count |
+      | Change in rate? | Andersen-Gill |
+      | Next, after so many? | By order, gap time |
+      | Same tendency? | Frailty |
+    notes: |
+      Write the main question down before seeing the data. If people can die,
+      say how the count treats them.
+
+  - layout: statement
+    heading: What goes on the form
+    body: |
+      **4 infections, 1 patient.**
+    notes: |
+      And the question the report answers, named beside the number. The trial's
+      patients were drawn by lot. It says nothing about treatment today.

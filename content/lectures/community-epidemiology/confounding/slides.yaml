@@ -1,0 +1,240 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Is it the cause, or only a bystander?"
+
+slides:
+  - layout: statement
+    body: |
+      Smokers' risk of death is only **half as high again**.
+
+      "Is smoking not so bad?" asks the doctor.
+    notes: |
+      The health officer needs a line about smoking for a talk in the villages.
+      Ask the room: what would you tell the villages?
+
+  - layout: content
+    heading: What the doctor added up
+    body: |
+      **9,214 US adults** aged 40 to 79, followed for nine years
+
+      | | Died, per 100 |
+      |:--|--:|
+      | Current smokers | 18 |
+      | Everybody else | 12 |
+
+      Crude risk ratio **1.47**
+    notes: |
+      These are US adults from a national health survey (examined 2005 to 2010)
+      with death records to the end of 2019. Not our district, whose data are
+      simulated and which has no such records. 9,218 people have blood pressure and treatment
+      recorded; 4 of them have no answer on smoking. "Everybody else" means
+      never and former smokers.
+
+  - layout: statement
+    heading: A bystander
+    body: |
+      In a primary school, children with bigger shoes read better.
+
+      Bigger shoes teach nobody to read.
+    notes: |
+      Ask what stands behind both. Age. Shoe size only stands beside the cause.
+      Then ask what might stand beside smoking.
+
+  - layout: figure
+    heading: Smokers die more at every age
+    chunk: fig-ages
+    notes: |
+      In each age group current smokers died far more often. With all ages
+      together the gap shrinks to 18 against 12, because smoking is commoner
+      among the young (28 in 100 in their forties, 10 in their seventies) and
+      death among the old. Half of current smokers are 52 or younger, half of the
+      others 59 or older.
+
+  - layout: statement
+    heading: Confounding
+    body: |
+      A third thing goes with the habit **and** with the outcome.
+
+      The simple, **crude** ratio credits its work to the habit.
+    notes: |
+      The third thing is the confounder. Here it is age.
+
+  - layout: content
+    heading: Compare like with like
+    body: |
+      Cut into age groups (**strata**). Then add them up:
+
+      $$RR_{MH} = \frac{\sum_i a_i\, n_{0i} / n_i}{\sum_i b_i\, n_{1i} / n_i}$$
+
+      \(a_i\), \(b_i\): smokers and others who died. \(n_{1i}\), \(n_{0i}\):
+      smokers and others.
+    notes: |
+      Mantel and Haenszel, 1959. Each group counts for more when it holds many
+      smokers and many others. n is the whole group.
+
+  - layout: content
+    heading: Four groups, one ratio
+    body: |
+      | Age | Smokers | Others |
+      |:--|--:|--:|
+      | 40 to 49 | 36.7 | 12.0 |
+      | 50 to 59 | 65.6 | 25.4 |
+      | 60 to 69 | 101.0 | 45.7 |
+      | 70 to 79 | 76.6 | 46.9 |
+      | Sum | 279.9 | 130.0 |
+
+      $$279.9 / 130.0 = 2.15$$
+    notes: |
+      Each cell is deaths times the size of the other group, over the whole age
+      group. For the forties: 51 x 1,934 / 2,685 = 36.7 and
+      43 x 751 / 2,685 = 12.0.
+
+  - layout: statement
+    heading: Among people of the same age
+    body: |
+      Risk ratio **2.15** (95% interval 1.93 to 2.41), not 1.47.
+
+      By age group: 3.1, 2.6, 2.2, 1.6.
+    notes: |
+      The interval covers chance only. The four ratios are not alike, so 2.15 is
+      a kind of average. Single years of age give 2.17, so
+      four groups did most of the work.
+
+  - layout: content
+    heading: The same hand pushes the other way
+    body: |
+      | | Smoking | High pressure |
+      |:--|--:|--:|
+      | Older people have it | less | more |
+      | Older people die | more | more |
+      | Crude risk ratio | 1.47 | 2.38 |
+      | Within age groups | 2.15 | 1.43 |
+    notes: |
+      High blood pressure: 140/90 mm Hg or more, or treated. 25 in 100 people in
+      their forties have it, and 73 in 100 in their seventies. Interval of
+      1.43: 1.29 to 1.60. One confounder, two directions.
+
+  - layout: content
+    heading: A link we know to be false
+    body: |
+      Our district is **simulated**. Smoking has no effect there on blood
+      pressure.
+
+      - smokers against others: ratio of prevalences **1.04**
+      - 68 in 100 men smoke, 3 in 100 women
+      - with sex and age: **0.99** (0.94 to 1.04)
+    notes: |
+      The bystander is sex: smokers against others is largely men against women.
+      The model is a Poisson model with a robust error; the code is in the
+      chapter. Adjusting for age alone gives 1.05, a little further from the
+      truth.
+
+  - layout: figure
+    heading: Draw it before you adjust it
+    chunk: fig-diagram
+    notes: |
+      A causal diagram: one arrow from each cause to its effect. Confounder:
+      take it into account. Mediator: blood pressure is part of how weight does
+      harm, so leave it in when asking about weight. Collider: choosing clinic
+      visitors ties knees to hearing. The diagram comes from knowledge, not from
+      the file.
+
+  - layout: content
+    heading: Let a model hold things equal
+    body: |
+      **Cox model**, hazard ratio over the whole follow-up.
+
+      | Question | Taken into account |
+      |:--|:--|
+      | Blood pressure | age, sex, smoking, weight, diabetes, income |
+      | Smoking | age, sex, income |
+    notes: |
+      A hazard ratio is how many times as fast deaths come among those still
+      alive. It is not a risk ratio. Smokers are now compared with people who
+      never smoked. Weight and diabetes may lie on the way from smoking to
+      death, so they stay out of the smoking model.
+
+  - layout: figure
+    heading: Two ratios, opposite ways
+    chunk: fig-turn
+    notes: |
+      Blood pressure: 2.45, 1.40, 1.28 (1.14 to 1.44). Smoking: 2.00, 2.69, 2.31
+      (2.02 to 2.64). Poorer people smoke more and die sooner, so income still
+      mattered after age and sex. The last rows use only people with every
+      answer; on the same people, age and sex give 1.38 and 2.65.
+
+  - layout: figure
+    heading: One number is not always enough
+    chunk: fig-modify
+    notes: |
+      The risk ratio for high blood pressure falls from 3.1 to 1.1 with age. In
+      old age much death is there already, whatever the pressure.
+
+  - layout: content
+    heading: Effect modification
+    body: |
+      | High blood pressure | Forties | Seventies |
+      |:--|--:|--:|
+      | Risk ratio | 3.07 | 1.11 |
+      | Extra deaths in 100 | 4.8 | 3.3 |
+
+      Ratio of ratios **2.8** (1.8 to 4.2). Gap in extra deaths 1.5 (&minus;3.8
+      to +6.8).
+    notes: |
+      A finding to report, not a fault to remove, and it depends on the measure.
+      For smoking the ratio falls with age while the extra deaths grow, from 5 to
+      19 in 100. It does not say that older patients' pressure may be left alone:
+      no treatment was tested.
+
+  - layout: content
+    heading: Cause, or only a bystander?
+    body: |
+      Bradford Hill's viewpoints, 1965. Not a list to tick.
+
+      - which came first?
+      - does more of it do more harm?
+      - does an experiment agree?
+    notes: |
+      There are nine; these are three. Both habit and pressure were recorded
+      before the deaths, but illness can come before both. Former smokers stand
+      at 1.38, between never (1) and current (2.69). Trials of drugs that lower
+      pressure saw fewer strokes and heart attacks. Nobody may be made to smoke
+      for a trial.
+
+  - layout: content
+    heading: Not a clean staircase
+    body: |
+      | Upper pressure | Hazard ratio |
+      |:--|--:|
+      | under 120 | 1 |
+      | 120 to 129 | 0.85 |
+      | 130 to 139 | 0.89 |
+      | 140 to 159 | 1.03 |
+      | 160 or more | 1.31 |
+    notes: |
+      US adults, age and sex taken into account. 120 to 129: 95% interval 0.74
+      to 0.98. 160 or more: 1.10 to 1.56. Illness and treatment both lower
+      readings, which may be why. Pooled studies of a million adults without
+      earlier vascular disease found deaths from those diseases climbing
+      steadily from about 115.
+
+  - layout: content
+    heading: What adjusting cannot do
+    body: |
+      - only what was **measured**
+      - only as **well** as it was measured
+      - nothing here on exercise, food, alcohol, amount smoked
+      - one reading of blood pressure
+    notes: |
+      Some confounding is surely left, and we cannot say which way it pushes. So
+      1.28 and 2.31 are not the effect of pressure or of smoking.
+
+  - layout: statement
+    heading: A line for the talk
+    body: |
+      Within age groups, smoking **2.15**, high blood pressure a smaller **1.43**.
+
+      We are ready to treat both as causes.
+    notes: |
+      The officer crosses out "not so bad". We treat both as causes on this and
+      much more. How large the harm is in our own villages, these
+      numbers cannot say.

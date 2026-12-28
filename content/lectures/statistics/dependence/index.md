@@ -17,20 +17,21 @@ params:
 ---
 
 
-A colleague down the corridor has run an experiment. A string of letters appears
-on a screen, and a person presses a key: word, or no word. The doctor has the
-file and is delighted. "Seven thousand answers. We must be sure."
+The psychologist down the corridor is back with the [reaction
+times](/lectures/statistics/estimation/) from the old laboratory. In that file a
+string of letters appears on a screen, and a person presses a key to say whether
+it is a word. At [the heart clinic](/lectures/statistics/variation/) the doctor
+gets to it before you do. "Seven thousand answers. We must be sure."
 
-"Of how many people?" asks the statistician.
+"Of how many people?" asks the statistician, who has come down from upstairs.
 
 "Twenty-five."
 
-The file is real, and not about our patients.[^1]
-In it 25 people judge up to
+The experiment is real, run by Freeman and colleagues, with nobody from this
+clinic in it.[^1] Its 25 people judged up to
 600 strings each, real words and made-up ones.
-Of 7,358 answers, 7,096 are correct, and we use the
-times of those. [The Ruler That Wobbles](/lectures/statistics/error/) ended with
-two readings of one person. Are a hundred readings of ten people a hundred facts?
+Of 7,358 answers, 7,096 are correct, and we use
+the times of those.
 
 {{% lectures/code %}}
 
@@ -50,20 +51,20 @@ c(answers = nrow(words), correct = nrow(right),
 
 ## Seven thousand answers, far too sure
 
-Start with the typical time to answer. A few very slow answers would drag an
-ordinary average up, so we average the logarithms of the times and turn back
-into seconds (the geometric mean).
+A few very slow answers would drag an ordinary average up, so for the typical
+time we average the logarithms and turn the result back into seconds (the
+geometric mean).
 
-It is 1.02 seconds. The doctor takes the spread of the answers
-and divides by the square root of their number, as in [Two Honest
-Teams](/lectures/statistics/variation/): plausible values run from
+It is 1.02 seconds. The doctor divides the spread of the answers
+by the square root of their number, as
+[Two Honest Teams](/lectures/statistics/variation/) did, and gets
 1.01 to 1.03 seconds (a 95% confidence
-interval). The clinic has never owned anything so precise.
+interval).
 
-The statistician puts the recipe to a test. Draw 12 of the people by lot, write
-"coffee" beside their names, and compare the two groups' answers. Nobody drinks
-anything, so any gap is the work of the lot. Over 2,000 such lotteries an honest
-test should call about 5 in 100 significant (p below 0.05).
+The statistician tests the recipe. We draw 12 people by lot, write "coffee"
+beside their names and compare their answers with everybody else's. Nobody
+drinks anything, so any gap comes from the lot. An honest test should call about
+5 in 100 such lotteries significant (p below 0.05), and we run 2,000.
 
 A test that compares the answers calls 84 in 100.
 
@@ -72,11 +73,9 @@ A test that compares the answers calls 84 in 100.
 <figcaption>Figure 1: Gaps between two groups made by lot, with imaginary coffee. The dashed lines mark as far as the recipe believes chance can reach.</figcaption>
 </figure>
 
-An imaginary cup of coffee "works" most of the time. The recipe was handed
-7,096 answers and believes that it has met
-7,096 people. It has met 25. Ask one person a
-thousand times and you know that person well, and still nothing about the next
-one.
+So an imaginary cup of coffee "works" most of the time. The recipe treats
+7,096 answers as 7,096 people, when there are
+25.
 
 {{% lectures/code %}}
 
@@ -126,22 +125,23 @@ ggplot(data.frame(gap = lottery["gap", ]), aes(gap)) +
 
 ## One person sounds like that person
 
-Give each person a line of their own.
+We can give each person a line of their own.
 
 <figure id="fig-people">
 <img src="figures/fig-people-1.svg" alt="Twenty-five rows of dots, one for each person, sorted by typical answer time, on a scale of seconds. Within a row the dots spread widely, but whole rows are shifted against each other: the typical time runs from 0.72 seconds in the bottom row to 1.65 in the top row." loading="lazy">
-<figcaption>Figure 2: One row a person: 60 of their answers picked by lot, and a mark at their typical time.</figcaption>
+<figcaption>Figure 2: One row a person, with 60 of their answers picked by lot and a mark at their typical time.</figcaption>
 </figure>
 
-The rows in <a href="#fig-people" class="quarto-xref">Figure 2</a> overlap, yet they sit in different places: typical
-times run from 0.72 to 1.65 seconds.
-Two answers from one row tend to be closer than two from different rows.
+The rows in <a href="#fig-people" class="quarto-xref">Figure 2</a> overlap, yet they sit in different places, with typical
+times from 0.72 to 1.65 seconds. Two
+answers from one row tend to be closer than two from different rows.
 
-How much closer is the **intraclass correlation**, called intracluster in
-[Thirty Villages](/lectures/comm-epid/survey/): 0 if two answers of one person
-are no more alike than those of strangers, 1 if they are copies. Here it is
-0.29. About 29 parts in 100 of all the variation (in
-the logarithms) are lasting differences between people.
+How much closer they are is measured by the **intraclass correlation**, which
+[Thirty Villages](/lectures/community-epidemiology/survey/) calls intracluster.
+It is 0 if two answers of one person are no more alike than two from strangers,
+and 1 if they are copies. Here it is 0.29, so about
+29 parts in 100 of all the variation in the logarithms are
+lasting differences between people.
 
 {{% lectures/walkthrough id="1" %}}
 What are 7,096 answers worth?
@@ -151,8 +151,8 @@ What are 7,096 answers worth?
 
     7,096 / 25 = 283.8 each
 
-2.  Each further answer of a person partly repeats the others. What this costs
-    is the **design effect**.
+2.  Each further answer of a person partly repeats the others. The cost of
+    that is called the **design effect**.
 
     1 + 282.8 × 0.289 = 82.7
 
@@ -189,8 +189,8 @@ c(per_person = m, design_effect = deff,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That smaller number is the **effective sample size**: how many independent
-answers would tell us as much as the ones we have.
+That smaller number is the **effective sample size**, the number of independent
+answers that would tell us as much as the ones we have.
 
 {{% lectures/keynumber %}}
 86
@@ -201,24 +201,18 @@ people are worth for the typical time.
 
 {{% /lectures/keynumber %}}
 
-All 284 answers of one person are worth about 3.4 from
-different people, and more asking would never lift that past
-3.5.
-
-Repaired, plausible values for the typical time run from
-0.92 to 1.12 seconds (95% confidence
-interval), about 10 times as wide as
-the doctor's.
+All 284 answers of one person are worth about 3.4
+answers from different people, and asking that person more would never lift the
+figure past 3.5.
 
 {{% lectures/takeaway %}}
 
-One more answer from the same person is worth far less than one from a new
-person.
+Counted by the 25 people, plausible values for the typical time run from
+0.92 to 1.12 seconds (95% confidence
+interval), about 10 times as wide as
+the doctor's range.
 
 {{% /lectures/takeaway %}}
-
-Why, in symbols:
-
 {{% lectures/deeper %}}
 The variance of a mean when answers come in bunches
 <!--slot-->
@@ -313,9 +307,6 @@ c(simulated = sd(means),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The doctor wants to get to the words.
-
 {{% lectures/code %}}
 
 ``` r
@@ -381,19 +372,19 @@ The variance of a mean when answers come in bunches
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## It depends on the question
+## Words against made-up words
 
 "Are real words answered faster than made-up ones?" asks the doctor.
 
 The coffee lottery compared **between** people, so all that makes people differ
-landed in the gap. The lottery's gaps had a
-standard error (their typical size) of 9 per cent,
-where the recipe claimed about 1.
+landed in the gap. Its standard error (the typical size of its gaps) was
+9 per cent, where the recipe claimed about
+1.
 
-Words against made-up words is a comparison **within** each person. A slow person
-is slow at both, and setting one against the other cancels the slowness, as with
-[before and after](/lectures/biostatistics/par-meandiff/) in the same patient.
-We give such a gap as the difference of the logarithms, times 100, which for
+Words against made-up words is a comparison **within** each person. Somebody slow
+is slow at both, and setting one against the other cancels the slowness, as
+[before and after](/lectures/biostatistics/par-meandiff/) does in one patient.
+We give such a gap as the difference of the logarithms times 100, which for
 small gaps reads as a percentage.
 
 <figure id="fig-gaps">
@@ -402,16 +393,16 @@ small gaps reads as a percentage.
 </figure>
 
 In <a href="#fig-gaps" class="quarto-xref">Figure 3</a>, 16 of the 25 people were quicker with
-real words, on average by 5.3, with a standard error of
-2.1. Comparing people with themselves is far sharper than the
-9 between them.
+real words. The average advantage is 5.3 with a standard error
+of 2.1, far sharper than the
+9 between people.
 
-Yet the recipe for separate answers claims 1.0, still too small by
-half. Cancelling a person's speed does not cancel their own way with words. In one
-person real words win by 29, in another they lose by
-10. Chance alone would spread these gaps by about 4;
-they spread by 10. The effect itself differs between people, and
-only more people can average that out.
+The recipe for separate answers still claims 1.0, too small by
+half, because cancelling a person's speed does not cancel their own way with
+words. In one person real words win by 29 and in another they
+lose by 10. Chance within each person would spread these gaps by
+about 4, and they spread by 10. So the effect itself
+differs from person to person, and only more people can average that out.
 
 {{% lectures/code %}}
 
@@ -458,15 +449,13 @@ c(seen = sd(gap), from_noise_alone = noise,
 
 ## One person, one block
 
-Can we get the honest error without a model? Take the leftovers, each answer
-minus what is expected for its kind of word. The usual recipe lets every leftover
-fall either side on its own, so that they largely cancel. Those of one person
-often lean the same way and pile up. So add them up person by person first, and
-see how much the 25 totals differ: each person is one block.
-
-This is a **cluster-robust standard error**, the block being the cluster, and the
-sandwich of [The Country That Bends the
-Line](/lectures/statistics/diagnostics/) with a person as one slice.
+The honest error needs no model. A leftover is an answer minus what is expected
+for its kind of word. The usual recipe lets leftovers cancel freely, but those of
+one person often lean the same way and pile up. So we add them up person by
+person first and see how much the 25 totals differ. This is a
+**cluster-robust standard error**, the sandwich of
+[The Country That Bends the Line](/lectures/statistics/diagnostics/) with each
+person as one block.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -483,8 +472,8 @@ Line](/lectures/statistics/diagnostics/) with a person as one slice.
 Words are quicker by about 5. Only counting every answer as a new person gives a narrow range.
 {{% /lectures/table %}}
 
-To redraw is to use [the bootstrap](/lectures/statistics/bootstrap/), with each
-person's answers kept together.
+The redrawing in the table is [the bootstrap](/lectures/statistics/bootstrap/)
+with each person's answers kept together.
 
 {{% lectures/walkthrough id="2" %}}
 How much quicker are real words?
@@ -519,23 +508,14 @@ advantage on average, one this large either way would turn up in about
 {{% /lectures/walkthrough %}}
 
 This takes for granted that people are independent and no gap is wildly out of
-line. It speaks about these words only; other words would be [a new draw
-too](/lectures/stats-in-psych/glmer/).
+line. It speaks about these words only, since other words would be
+[a new draw too](/lectures/psychological-statistics/glmer/).
 
-A [mixed model](/lectures/stats-in-psych/mixed/) also reaches
-2.1, if it gives each person an own gap; with only an own
-speed it says 0.9. Any file with several rows for a patient
-holds the same trap. Count rows as patients, and a treatment that does nothing can
-look proven.
-
-{{% lectures/takeaway %}}
-
-Count the people, centres or villages that chance picked, and only then what is
-inside them.
-
-{{% /lectures/takeaway %}}
-
-In full:
+A [mixed model](/lectures/psychological-statistics/mixed/) also reaches
+2.1 if it gives each person an own gap, and says
+0.9 with only an own speed. A file with several rows for a
+patient holds the same trap, so count first the people, centres or villages that
+chance picked.
 
 {{% lectures/deeper %}}
 The sandwich with blocks, and three ways to check it
@@ -611,7 +591,8 @@ round(100 * c(person = sqrt(by(right$person)),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Twenty-five blocks passed. The doctor's next study has eight.
+The doctor, meanwhile, has found eight health centres with walking groups for
+the programme.
 
 {{% lectures/code %}}
 
@@ -673,34 +654,34 @@ The sandwich with blocks, and three ways to check it
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## With few blocks, even the honest error is short
+## Eight centres are few blocks
 
-A block error is learnt from the blocks. With few of them it is a rough
-estimate, and on average too small.
-
-To see this we **simulate** trials in health centres. Half the centres get a new
-kind of care, which does nothing. A centre has 14 to 26 patients, and its
-patients are a little alike (intraclass correlation 0.05). How often does a "95%"
-interval hold the truth, which is no difference?
+A block error is learnt from the blocks, so with few of them it is a rough
+estimate, and on average too small. To see how much, we **simulate** trials in
+health centres in which half the centres get a new kind of care that does
+nothing. A centre has 14 to 26 patients, who are a little alike (intraclass
+correlation 0.05). A "95%" interval should then hold the truth, which is no
+difference, 95 times in 100.
 
 <figure id="fig-few">
 <img src="figures/fig-few-1.svg" alt="Three lines over the number of centres, from 6 to 32. A dashed line marks 95. Intervals that count patients as strangers stay near 83 in 100 throughout. Block errors with 1.96 rise from 81 at 6 centres to 93 at 32. Repaired block errors stay between 92 and 94." loading="lazy">
-<figcaption>Figure 4: Simulated trials: block errors fail with few centres unless repaired. Counting patients as strangers fails at every size.</figcaption>
+<figcaption>Figure 4: In simulated trials, block errors fail with few centres unless repaired. Counting patients as strangers fails at every size.</figcaption>
 </figure>
 
 In <a href="#fig-few" class="quarto-xref">Figure 4</a>, counting patients one by one holds the truth about
 83 times in 100. Block errors with the usual 1.96
 manage 84 with 8 centres and
-93 with 32. Two repairs help: stretch the error a
-little, and replace 1.96 by the larger t value for the number of blocks. Then 8
-centres give 92. With very unequal or very few
-blocks, even that can fall short.[^3]
+93 with 32. Two repairs help, stretching the error
+a little and replacing 1.96 by the larger t value for the number of blocks, and
+then 8 centres give 92. With very unequal or very
+few blocks even that can fall short.[^3]
 
-Now [a real trial](/lectures/comm-epid/trial/). In Ghana, chance gave
-32 health centres either health
-insurance, or insurance and nurses trained to treat high blood pressure.[^4] We compare
-systolic (upper) pressure after 12 months between patients who started at the
-same pressure: 641 had both readings.
+In [a real trial](/lectures/community-epidemiology/trial/) in Ghana, chance gave
+32 health centres in Kumasi either health
+insurance, or insurance and nurses trained to treat high blood
+pressure.[^4] We compare systolic (upper) pressure after 12 months between
+patients who started at the same pressure, and 641 had both
+readings.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -713,7 +694,7 @@ same pressure: 641 had both readings.
 
 </div>
 <!--slot-->
-Ghana: change that nurses make to pressure at 12 months, in mm Hg. All three estimates are about -2.2.
+Change that nurses make to pressure at 12 months in Ghana, in mm Hg. All three estimates are about -2.2.
 {{% /lectures/table %}}
 
 Counted as strangers, the patients give a range that only just passes zero.
@@ -805,18 +786,20 @@ round(ways, 2)
 
 {{% /lectures/code %}}
 
-## This person, or people in general?
+## A given person, or people in general
 
-We have met two cures, block errors and a mixed model. For times they agreed.
-For yes-or-no answers they need not, because they answer [different questions](/lectures/stats-in-psych/glmer/).
+Block errors and a mixed model agreed about the times. For yes-or-no answers
+they need not, because they answer
+[different questions](/lectures/psychological-statistics/glmer/).
 
-An **invented** experiment shows why. A word is flashed for a shorter or a longer
-time, and longer is easier. Each person's chance of a correct answer climbs along
-an S-shaped curve, some far to the left of others.
+An **invented** experiment shows why. A word is flashed for a shorter or a
+longer time, and longer is easier. Each person's chance of a correct answer
+climbs along an S-shaped curve, and some people's curves sit far to the left of
+others.
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Nine thin S-shaped curves of the chance of a correct answer against how long the word is shown, shifted sideways against each other. A thick curve through their middle, the average of all people, rises clearly more gently than each thin one. A dashed S-curve marks the middle person." loading="lazy">
-<figcaption>Figure 5: Invented people. The thin curves are equally steep; their average, the thick line, is flatter. Dashed: the middle person.</figcaption>
+<figcaption>Figure 5: Invented people. The thin curves are equally steep and their average, the thick line, is flatter. The dashed curve is the middle person.</figcaption>
 </figure>
 
 The average in <a href="#fig-curves" class="quarto-xref">Figure 5</a> is flatter because at any moment some people are near
@@ -828,8 +811,9 @@ thick one, the **population average**. They model the average, make a working
 guess at how alike one person's answers are, and take block errors, so that the
 guess is allowed to be wrong.[^5]
 
-Our real answers can be read both ways. An **odds ratio** says what real words
-multiply the odds of a correct answer by (right answers for each wrong one).
+Our real answers can be read both ways, through the **odds ratio**. It says what
+real words multiply the odds of a correct answer by (right answers for each
+wrong one).
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -844,17 +828,18 @@ multiply the odds of a correct answer by (right answers for each wrong one).
 Percent correct, for two different questions.
 {{% /lectures/table %}}
 
-Neither ratio is firm. Answer by answer, the average one looks settled
-(p = 0.003). Counted in blocks, if real and made-up words were
-equally easy on average, a gap this large either way would turn up in about
+Neither ratio is firm. Answer by answer, the average one looks settled (p =
+0.003). Counted in blocks, if real and made-up words were equally
+easy on average, chance would still give a gap this large, either way, in about
 13 experiments in 100 (p = 0.13). That does
 not show that they are equally easy.
 
-So which question do you have? To plan for a whole clinic, ask for the average.
-To say what a change does for a given person, ask the mixed model, whose "person"
-rests on assumptions. Which to prefer is argued over.[^6]
+To plan for a whole clinic, ask for the average. To say what a change does for a given person,
+ask the mixed model, whose "person" rests on assumptions. Which to prefer is
+argued over.[^6]
 
-Estimating equations by hand:
+The average can be fitted by hand, in steps that are repeated until the answer
+settles.
 
 {{% lectures/deeper %}}
 Estimating equations in twenty lines
@@ -970,7 +955,8 @@ round(c(odds_ratio = exp(right_or_wrong$b[["real"]]),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-And how much flatter:
+How much flatter the average curve comes out depends on how far apart people
+are.
 
 {{% lectures/deeper %}}
 Why the average curve is flatter
@@ -1109,20 +1095,19 @@ Why the average curve is flatter
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Eight, at the top of the plan
 
-> No. If a hundred readings of ten people hang together as these answers do, they
-> are worth about 28 for an average over people. Comparing each person with themselves gets more out of
-> them, but it is still the people you count. Report how many people and how many
-> readings, and compute the error in blocks of people.
+"And a hundred readings of ten people," asks the doctor, "what do they come to?"
+For an average over people, if they hang together as these answers do, they are
+worth about 28 readings from different people. Blood pressure or a
+questionnaire has a correlation of its own, to be estimated. Comparing each
+person with themselves gets more out of the readings, but a report should still
+give the number of people and take its error in blocks of them.
 
-The 28 belongs to these reaction times. Blood pressure
-or a questionnaire has a correlation of its own, to be estimated.
-
-Readings of one person hang together. So do the months of one country: this
-month's dengue cases say much about next month's. That helps with the next
-question, how many beds to keep free: [Same as Last
-Year?](/lectures/statistics/time/)
+The doctor takes out the plan for the walking programme. Whole centres will be
+drawn by lot, and eight is far fewer than the 24 on
+[the sheet](/lectures/statistics/power/). At the top of the page the doctor
+writes "eight", and after it, "centres".
 
 [^1]: `words.csv`, the lexical decision part of the data set `fhch2010` of
     the R package `afex` (GPL);

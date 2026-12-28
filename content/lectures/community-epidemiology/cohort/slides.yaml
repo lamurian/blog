@@ -1,0 +1,189 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Who dies sooner, and how do we compare lives of different length?"
+
+slides:
+  - layout: statement
+    body: |
+      **Six lines** of different length on a desk.
+
+      Who is still alive?
+    notes: |
+      US adults of 40 to 79, examined in 2005 to 2010, followed to the end of
+      2019 through public death records. Nothing here describes our district.
+      9,218 have a known blood pressure and treatment. High blood pressure: 140/90
+      mm Hg or more, or treatment. A few deaths in the public file are altered to
+      protect people.
+
+  - layout: content
+    heading: A cohort follows people forward
+    body: |
+      - **Prospective:** record first, then wait
+      - **Retrospective:** rebuild the story from old records
+      - Ours: pressure recorded before anybody died, outcomes read afterwards
+    notes: |
+      What matters most is that the pressure was written down before the death.
+
+  - layout: figure
+    heading: Nine years was our choice
+    chunk: fig-lines
+    body: |
+      Six people, picked by hand to show the cases.
+    notes: |
+      Counted at nine years: 19 in 100 against 8 in 100 dead within nine years, risk ratio
+      2.38. The sum ignores what happens after the dashed line (491 of the 1,712
+      deaths) and when a death happened before it.
+
+  - layout: statement
+    heading: Censored
+    body: |
+      Alive when we stopped watching.
+
+      We know they lived **at least** that long. Keep that half answer.
+    notes: |
+      Everybody alive is censored at the end of 2019. Those still alive had been
+      watched for 8.8 to 15 years; the average over everybody is about 11.
+
+  - layout: content
+    heading: Count the years, not only the people
+    body: |
+      | Blood pressure | Deaths | Person-years | Per 1,000 |
+      |---|--:|--:|--:|
+      | High | 1,162 | 46,322 | 25.1 |
+      | Not high | 550 | 52,840 | 10.4 |
+
+      **Rate ratio 2.41** (95% interval 2.18 to 2.67)
+    notes: |
+      One person watched for ten years gives ten person-years. A rate is deaths
+      divided by person-years. But one rate for fifteen years hides when people
+      died, and they all grew older.
+
+  - layout: content
+    heading: Every death is a hurdle
+    chunk: km-six
+    show: [code, output]
+    notes: |
+      The six people. At each death, take the share who get through, out of those
+      still watched: 5/6, then 3/4, then 1/2. Multiply: 0.31. Counting the two who
+      left alive as alive to the end would give 0.50, leaving them out 0.25.
+
+  - layout: figure
+    heading: Who is still alive
+    chunk: fig-km
+    body: |
+      Kaplan-Meier curves. Not adjusted for age.
+    notes: |
+      The curves part early and keep parting. Log-rank test: a gap this large
+      would turn up in fewer than 1 study in 1,000 if pressure had nothing to do
+      with when people died. It assumes censoring unrelated to the risk of death.
+
+  - layout: content
+    heading: The risk ratio depends on when you stop
+    body: |
+      | Dead by year | High | Not high | Ratio |
+      |--:|--:|--:|--:|
+      | 1 | 1.7% | 0.6% | 2.7 |
+      | 5 | 8.8% | 3.6% | 2.5 |
+      | 9 | 18.9% | 7.9% | 2.4 |
+      | 13 | 29.3% | 13.4% | 2.2 |
+    notes: |
+      Wait long enough and everybody dies in both groups, and the risk ratio is 1.
+
+  - layout: statement
+    heading: Read the speedometer
+    body: |
+      **Hazard:** among those still alive, how fast are deaths arriving now?
+
+      **Hazard ratio:** one group's speed divided by the other's.
+    notes: |
+      A risk is the distance covered since the start; a hazard is the reading on
+      the speedometer at one moment.
+
+  - layout: content
+    heading: One year at a time
+    chunk: one-year
+    show: [output]
+    body: |
+      Alive at the start of year 2, then of year 5: who died during it?
+    notes: |
+      High means high blood pressure; share is per 100. Year 2: 1.59 against 0.77,
+      ratio 2.1. Year 5: 2.01 against 0.74, ratio 2.7. Single years jump about.
+      The Cox model compares at every death, among those still watched, and finds
+      the one ratio that fits best.
+
+  - layout: statement
+    heading: Hazard ratio 2.45
+    body: |
+      At any point in those fifteen years, **among those still alive**, people
+      with high pressure were dying about 2.45 times as fast.
+
+      95% interval 2.22 to 2.72. Nothing else considered.
+    notes: |
+      Ask somebody to say it back in their own words. Listen for "among those
+      still alive" and for "speed".
+
+  - layout: content
+    heading: What 2.45 does not mean
+    body: |
+      - **Not** 2.45 times as many dead: after 13 years, 29 in 100 against 13
+      - **Not** a life 2.45 times shorter: of 13 years, 11.3 against 12.3 alive
+      - **Not** a forecast for one person
+      - **Not** what lowering the pressure would do
+    steps: true
+    notes: |
+      The years alive are the areas under the two curves up to year 13.
+
+  - layout: content
+    heading: The same age, the same sex
+    chunk: adjusted
+    show: [code, output]
+    body: |
+      2.45 shrinks to **1.40** (95% interval 1.26 to 1.56). Dead by 13 years,
+      with the same ages and sexes: 23.3 in 100 against 17.7.
+    notes: |
+      The difference in deaths is 5.6 in 100 (95% interval 3.8 to 7.1). In the
+      unadjusted curves it was 29.3 against 13.4.
+      People with high pressure are mostly older. Why adjusting changes the number
+      is the chapter on confounding. 1.40 is still not proof of cause: smoking,
+      weight, diabetes and more differ, pressure was measured on one day, and the
+      high group includes treated people.
+
+  - layout: figure
+    heading: Does one ratio fit all the years?
+    chunk: fig-periods
+    body: |
+      **Proportional hazards:** the ratio holds over follow-up.
+    notes: |
+      For high pressure no steady drift. Crude: 2.34, 2.53, 2.67, 2.28. Same age
+      and sex: 1.41, 1.51, 1.51, 1.23.
+
+  - layout: content
+    heading: Check it, and say what you find
+    body: |
+      - High pressure: no sign of drift (p = 0.68, adjusted)
+      - Age: its ratio does drift (p = 0.002)
+      - Allowing for that: still **1.42** for high pressure
+      - By starting age, the ratio runs from **3.2** (40s) to **1.1** (70s)
+    notes: |
+      A large p-value is not proof of no drift. The last line, with nothing else
+      considered, is not a drift over follow-up: it says one number averages over
+      people who differ. For the 70s the interval, 0.94 to 1.29, includes 1.
+
+  - layout: statement
+    heading: One warning more
+    body: |
+      An average hazard ratio can depend on **how long the study ran**.
+
+      Show the survival curves too.
+    notes: |
+      Hernán, "The hazards of hazard ratios", Epidemiology 2010. Ratios for late
+      stretches also compare survivors only: the frailest have already left.
+
+  - layout: statement
+    heading: What the officer can be told
+    body: |
+      Among those still alive, high pressure went with death **2.45** times as fast,
+      and **1.40** times at the same age and sex.
+    notes: |
+      These are US adults. The numbers show how to count and give no risk for our
+      villages. Neither is the chance that a person dies, and neither says what
+      lowering anybody's pressure would do.

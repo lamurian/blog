@@ -195,12 +195,12 @@ slides:
       others 2024: 30 studies, none assigned nurses to a course by lot.
 
   - layout: statement
-    heading: A job, not a favour
+    heading: The help desk is a job
     body: |
       A title, hours, a step upwards, and pay that keeps the person.
     notes: |
       The help desk is often a nurse who is good with computers, during lunch.
-      It works until the nurse wants lunch.
+      It lasts until the nurse tires of giving up lunch.
 
   - layout: statement
     heading: On Monday
@@ -213,10 +213,9 @@ slides:
       not been taught.
 
   - layout: statement
-    heading: The data come in every night
+    heading: The 15th
     body: |
-      The team is there.
-
-      For what?
+      A log book in **three handwritings**.
     notes: |
-      The next chapter: what changed because of the data?
+      The engineer reads every entry and starts to write down the jobs that are
+      still only in the engineer's own head.

@@ -4,9 +4,9 @@ subtitle: Two lines that move together, made by two coins
 slides:
   - layout: statement
     body: |
-      The doctor has two lines that climb and stumble together.
+      Two lines climb and stumble together.
 
-      "Which of them drives the other?"
+      The doctor asks, "Which of them drives the other?"
     notes: |
       Show the next slide and let the room guess what the lines are before saying
       anything.
@@ -94,6 +94,8 @@ slides:
       with the same month a year earlier, then take month to month changes. In
       September 1996 the level fell by 2.03 ppm but was 1.40 ppm above a year
       before. For series whose swings grow with the level, take logarithms first.
+      What is left is not quite white noise: autocorrelation -0.30 one month
+      apart, -0.42 twelve months apart.
 
   - layout: figure
     heading: A push that fades, a push that stays
@@ -179,15 +181,7 @@ slides:
 
       Look at the steps, and at the gap.
     notes: |
-      Or take out each trend and look at what is left. And a link that survives is
-      still not a cause.
-
-  - layout: statement
-    heading: What is left remembers
-    body: |
-      Carbon dioxide, differenced twice: **−0.30** one month apart, **−0.42**
-      twelve months apart.
-
-      How long, and in what way?
-    notes: |
-      The next chapter: Two Kinds of Memory.
+      Or take out each trend and look at what is left. A link that survives is
+      still not a cause. The doctor withdraws the question about which line
+      drives which. To tell a trend from a walk, ask whether a push fades; short
+      series rarely say.

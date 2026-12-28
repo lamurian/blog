@@ -28,7 +28,7 @@
     },
     "fig-prevalence": {
       "alt": "A curve that starts at zero and rises steeply, then flattens towards 100 percent. At a prevalence of 5 percent the precision is below 20 percent. At the dashed line, a prevalence of 40 percent, it is about 74 percent.",
-      "caption": "If sensitivity and specificity stay as measured, the rarer the disease, the fewer alarms are real. Dashed: our test patients.",
+      "caption": "If sensitivity and specificity stay as measured, the rarer the disease, the fewer alarms are real. The dashed line marks the test patients.",
       "code": "percent <- function(x) paste0(100 * x, \"%\") # axis labels\nggplot(data.frame(prevalence = c(0, 1)), aes(prevalence)) +\n  stat_function(fun = precision_at, linewidth = 1,\n                colour = \"#0f7981\") +\n  geom_vline(xintercept = mean(ill), linetype = \"dashed\") +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Share of people who are ill\",\n       y = \"Alarms that are real\")",
       "figure": "figures/fig-prevalence-1.svg",
       "output": ""
@@ -111,8 +111,8 @@
     "content/lectures/artificial-intelligence/evaluation/figures/fig-prevalence-1.svg": "3bd15abe5f1a274b282fb682f95eb7536be3c5033d3fea5d7dba65f89f7dc767",
     "content/lectures/artificial-intelligence/evaluation/figures/fig-roc-1.svg": "f9e949d1770655bb852b6acb21031291e9a8f5ed9d2528239e45dcb1b2815fdf",
     "content/lectures/artificial-intelligence/evaluation/figures/fig-threshold-1.svg": "0bca47f8cca8cbe7735b3f1f87bc8cbfa918edb694c5de408f327fcaaaadf676",
-    "content/lectures/artificial-intelligence/evaluation/index.md": "8fbcc099a87e35ebf84353afa50379d51855e5787954c751443372dd0ef87817",
-    "content/lectures/artificial-intelligence/evaluation/index.qmd": "740d17168f2a703ef539dab30c10169e08bfe4739ffaa27fa486b374c0ac026f",
+    "content/lectures/artificial-intelligence/evaluation/index.md": "109d84a2aa7d647adbf3e682a1eeacc6e508505df915ecfcfe92dbba94393a45",
+    "content/lectures/artificial-intelligence/evaluation/index.qmd": "0551f7e001bc0235db944d98839eb1302da3b7419dcc6030928d63d141187d7a",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

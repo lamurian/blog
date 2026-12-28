@@ -47,9 +47,11 @@ round(c(average = average, spread = spread, low = bell[1],
         high = bell[2], below_zero = below), 2)
 ```
 
-The Monday number for the last week of 2023 has arrived from health centre 5:
-`r learn[104]` patients with watery diarrhoea. The nurse there is counting
-packets of rehydration salts. "How many next week?"
+We stand at the last week of 2023. In the
+[district health officer's office](/lectures/time-series/order/) you have the
+count from health centre 5, `r learn[104]` patients with watery diarrhoea. The
+nurse at health centre 5 has packets of rehydration salts to order. "How many
+people next week?" the nurse asks.
 
 You average every week of 2022 and 2023, which gives `r one(average)`, measure
 the spread, `r one(spread)`, and draw a bell curve. "Nine weeks in ten," you say, "between `r num(bell[1])` and
@@ -57,19 +59,17 @@ the spread, `r one(spread)`, and draw a bell curve. "Nine weeks in ten," you say
 
 "Minus three patients," says the doctor. "Will they bring some salts back?"
 
-[Rain Before Fever](/lectures/time-series/regression/) dealt with a whole
-country's dengue, thousands of cases a month. **When a week brings three cases,
-or none, what replaces the bell curve and the logarithm?**
+A bell curve or a logarithm copes with thousands of cases, so the problem is
+**what takes their place when a week brings three, or none**.
 
-The district is invented, the one of [The Monday
-Report](/lectures/comm-epid/surveillance/), and every count here is
+Health centre 5 belongs to the invented district, and every count here is
 **simulated**. We learn from 2022 and 2023 and keep 2024 hidden. In
-`r sum(is.na(learn))` of those `r length(learn)` weeks no report came. They are
-blank, which is not zero.
+`r sum(is.na(learn))` of those `r length(learn)` weeks no report came. Those
+weeks are blank, and a blank is not a zero.
 
 ## A bell curve has no floor
 
-A bell curve is symmetrical: it reaches as far below its middle as above it.
+A bell curve is symmetrical, reaching as far below its middle as above it.
 Small counts are lopsided. They stop at zero and trail off upwards, as
 @fig-bell shows. The curve puts `r pct(below)` of its belief below zero.
 
@@ -92,10 +92,10 @@ ggplot(pile, aes(cases, weeks)) +
   labs(x = "Patients in a week", y = "Weeks")
 ```
 
-The usual repair for a long tail is the logarithm, which
+The usual repair for a long tail is a logarithm, which
 [Two Kinds of Memory](/lectures/time-series/arima/) used for dengue. But zero
-has no logarithm, so people add something first, usually 1. Why 1? No reason in
-particular.
+has no logarithm, so people add something first, usually 1, for no particular
+reason.
 
 ::: {.walkthrough title="What is a typical week of these three?"}
 ```{r}
@@ -126,22 +126,21 @@ The same three weeks give `r one(typical(three, 1))` or
 :::
 
 Hyndman and Athanasopoulos say that whole numbers hardly matter once counts
-are at least 100, and do when they are 0, 1 and 2.[^fpp] O'Hara and Kotze tested
+reach 100, and do at 0, 1 and 2.[^fpp] O'Hara and Kotze tested
 logarithms on simulated counts and advise against them.[^ohara]
 
 ## A chance for every whole number
 
 So give up the smooth curve. Picture a row of jars labelled 0, 1, 2, 3 and
 onwards, and a hundred marbles to share among them. A forecast says how many
-marbles go into each jar. There is no jar for minus one patient, or for two and
-a half.
+marbles go into each jar. There is no jar for minus one patient.
 
 The plainest way to fill the jars is the
 [**Poisson distribution**](/lectures/biostatistics/glm/). It is what you get
 when many people each have a small chance of falling ill, separately and at a
 steady rate. It needs one number, the average. And it promises that the
 **variance**, the average squared distance from that average, is the same
-number. Do our weeks keep the promise?
+number. We can check our weeks against that promise.
 
 ::: {.walkthrough title="How much do six weeks scatter?"}
 ```{r}
@@ -166,7 +165,8 @@ c(mean = m, variance = v, k = k_six)
    k = `r num(m)`² / (`r one(v)` − `r num(m)`) = `r one(k_six)`
 
 ::: {.result}
-These weeks vary more than Poisson allows: `r one(v)` against `r num(m)`. Six
+These weeks have a variance of `r one(v)`, more than the `r num(m)` that Poisson
+allows. Six
 weeks could do that by luck, so look at more.
 :::
 
@@ -181,7 +181,7 @@ Over all `r sum(!is.na(learn))` weeks the variance is
 `r one(var(learn, na.rm = TRUE))` against an average of `r one(average)`, partly
 because of the season. Counts that spread more than Poisson allows are
 **overdispersed**. The **negative binomial** distribution of [One Child, Thirty
-Others](/lectures/statistics/counts/) makes room for it with that dial k: the
+Others](/lectures/statistics/counts/) makes room for it with that dial k. The
 smaller k is, the wilder the weeks.
 
 ## A line that multiplies, and knows the season
@@ -191,7 +191,7 @@ As in [One Child, Thirty Others](/lectures/statistics/counts/), we draw a line
 for the logarithm of the *expected* count. We never take the logarithm of a single
 week, so a week with no patient is no trouble. Back from logarithms, each influence
 *multiplies* the expected count. The season is a smooth wave one year long, and
-the counts scatter around it as a negative binomial: **negative binomial
+the counts scatter around it as a negative binomial. This is **negative binomial
 regression**.
 
 ```{r}
@@ -263,7 +263,7 @@ three_years <- yearly(data.frame(count = y, s = wave[, 2],
 round(rbind(with_outbreak, without, three_years), 2)
 ```
 
-A trend was tempting too: growth of `r pct(with_outbreak[1] - 1)` a year (95%
+A trend was tempting too, with growth of `r pct(with_outbreak[1] - 1)` a year (95%
 interval `r pct(with_outbreak[2] - 1)` to `r pct(with_outbreak[3] - 1)`). Yet
 this invented district has none. The growth came from five outbreak weeks in
 early 2023. Without them it is `r pct(without[1] - 1)`, and over all three years
@@ -293,7 +293,6 @@ ggplot(past, aes(week_of)) +
 ```
 
 For the first week of 2024, @fig-chances gives every whole number its chance.
-This replaces the bell.
 
 ```{r}
 #| chunk: chances
@@ -457,7 +456,7 @@ chances spread around that number as before. The week brought `r y[105]`.
 :::
 :::
 
-At centre 5 the share is `r two(mem$a)` (a rough 95% interval:
+At centre 5 the share is `r two(mem$a)` (a rough 95% interval from
 `r two(likely[1])` to `r two(likely[2])`). Before believing that, hide the five
 outbreak weeks and fit again.
 
@@ -469,17 +468,13 @@ of last week's count comes back once the five outbreak weeks are hidden, against
 Plausible values for that smaller share run from `r two(calm_likely[1])` to
 `r two(calm_likely[2])`, and at the other seven centres the share is
 `r two(max(others))` or less. Here we can peek at
-how the counts were made: a seasonal level, luck, and two outbreaks added by
+how the counts were made, from a seasonal level, luck and two outbreaks added by
 hand. Nobody infected anybody. The extra patients at centre 5 arrived over
 several weeks, so high followed high.
 
-::: {.takeaway}
-The "epidemic part" is whatever follows last week's count. The name is no proof
-that anybody infected anybody.
-:::
-
-Real outbreaks are a matter for [the Monday
-report](/lectures/comm-epid/surveillance/) and for somebody who goes and looks.
+So the "epidemic part" is whatever follows last week's count, and its name is no
+proof that anybody infected anybody. Real outbreaks are a matter for [the Monday
+report](/lectures/community-epidemiology/surveillance/) and for somebody who goes and looks.
 
 ::: {.deeper title="Endemic and epidemic, and other ways to let the past in"}
 The model of this section is
@@ -510,10 +505,10 @@ Other choices:
   here, so we wrote the likelihood ourselves.
 :::
 
-## Would it know a memory if it saw one?
+## A test of the method
 
-Perhaps our method cannot find a memory at all. So we make series whose truth
-we choose: 156 weeks with a season and a share that we set. All are
+Perhaps our method cannot find a memory at all, so we make series whose truth
+we choose, of 156 weeks with a season and a share that we set. All are
 **simulated**, `r num(300)` of each kind.
 
 ```{r}
@@ -543,13 +538,13 @@ apply(none, 1, median)
 
 With a true share of 0.4, the middle answer was `r two(median(found))`, and 95
 in 100 answers lay between `r two(quantile(found, 0.025))` and
-`r two(quantile(found, 0.975))`. So the method finds a memory that is there,
-roughly, and leans a little low.
+`r two(quantile(found, 0.975))`. So the method finds a real memory, roughly,
+leaning a little low.
 
 With no memory at all, a model that knows the season answered
 `r two(median(none["knows", ]))` in the middle. A model that ignores it answered
-`r two(median(none["ignores", ]))`: high weeks come in the same months, so last
-week seems to tell something. A season passes for a memory (@fig-truth).
+`r two(median(none["ignores", ]))`. High weeks come in the same months, so last
+week seems to tell something, and a season passes for a memory (@fig-truth).
 
 ```{r}
 #| label: fig-truth
@@ -605,8 +600,8 @@ With that share of `r two(mem$a)`, the echo dies fast. After a week of 22, as in
 of the next four weeks would be `r one(echo[1])`,
 `r one(echo[2])`, `r one(echo[3])` and `r one(echo[4])`.
 
-The runs also answer what matters for the salts: how many patients in the next
-four weeks *together*? In @fig-total the middle run has `r num(median(total))`,
+The runs also give the number that matters for the salts, the patients of the next
+four weeks *together*. In @fig-total the middle run has `r num(median(total))`,
 and 9 runs in 10 have `r num(quantile(total, 0.9))` or fewer.
 
 ```{r}
@@ -631,7 +626,7 @@ the real doubt is somewhat wider.
 
 One centre gives only `r sum(!is.na(y[105:156]))` weeks of 2024, too few to
 tell good forecasters apart. So all eight centres race, each week forecast from
-the weeks before it: `r sum(!is.na(counts[105:156, ]))` forecasts. The score is
+the weeks before it, `r sum(!is.na(counts[105:156, ]))` forecasts in all. The score is
 the weighted interval score of
 [Seventy Per Cent Sure](/lectures/time-series/scoring/), a miss in patients,
 smaller being better. In an invented district we can also enter a forecaster who
@@ -764,7 +759,7 @@ The truth-teller's held `r pct(held[["truth"]])`, Poisson's only
 `r pct(held[["poisson"]])`, and its score is `r two(gaps["poisson", 1])` worse
 (`r two(gaps["poisson", 2])` to `r two(gaps["poisson", 3])`).
 
-Adding last week gained nothing we can see: the gap is
+Adding last week gained nothing we can see. The gap is
 `r two(gaps["last", 1])` (`r two(gaps["last", 2])` to
 `r two(gaps["last", 3])`).
 
@@ -775,9 +770,17 @@ go from `r num(expected[["with_1"]])` to `r num(expected[["with_tenth"]])`, when
 `r num(came)` came. The count model expected `r num(expected[["negbin"]])`,
 not as close as the first, but with no number to choose.
 
-The count model scores `r two(mean(score[, "negbin"]))` and the truth-teller
-`r two(mean(score[, "truth"]))`. What is left is mostly luck: no model will say
-which week brings none and which brings nine.
+"Has that seven in ten come true before?" asks the doctor. On
+2024 the negative binomial's seven-in-ten ranges held
+`r pct(held[["negbin"]])` of the time. Its score of
+`r two(mean(score[, "negbin"]))` is close to the truth-teller's
+`r two(mean(score[, "truth"]))`, and what is left is mostly luck.
+
+::: {.takeaway}
+A negative binomial with a season beats the bell curve by
+`r two(gaps["bell", 1])` patients a forecast, and adding last week's count gained
+nothing we can see.
+:::
 
 ::: {.deeper title="How the race was run, and what a report needs"}
 At each starting week every model is fitted again, to all weeks before. A
@@ -841,7 +844,10 @@ not people ill), the model and its distribution, what was done with blank weeks,
 and the score and coverage on weeks not used for fitting.
 :::
 
-## What to tell the nurse
+## For the nurse at centre 5
+
+Use a negative binomial when weeks scatter more than Poisson allows, give it the
+season, try last week, and ask what made any memory you find.
 
 ```{r}
 #| chunk: say
@@ -851,17 +857,9 @@ c(expect = next_nb, low = range_nb[1], high = range_nb[2],
 ```
 
 "For next week expect about `r num(next_nb)` patients. Seven chances in ten say
-`r range_nb[1]` to `r range_nb[2]`, and nine in ten say `r least` or fewer. If
+`r range_nb[1]` to `r range_nb[2]`, and nine in ten say `r least` or fewer. Ranges like the first held
+`r num(100 * held[["negbin"]])` times in 100 on 2024. If
 far more come, do not wait for the forecast to catch up. Tell the district."
-
-So a chance for every whole number replaces the bell curve, and a model of the
-average replaces the logarithm of each count. Use a negative binomial when weeks
-scatter more than Poisson allows, give it the season, try last week, and ask
-what made any memory you find.
-
-"My patients do not come by the week," says the nurse. Weekly numbers hide
-single days. What does one hot day do? That is
-[The Heat and the Day After](/lectures/time-series/exposure/).
 
 [^fpp]: Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles
     and Practice* (3rd ed.). OTexts. Section 13.2, time series of counts:

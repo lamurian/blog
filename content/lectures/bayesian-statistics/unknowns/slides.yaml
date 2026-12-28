@@ -1,0 +1,216 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A blank, a wobbling cuff and an unfinished record
+
+slides:
+  - layout: statement
+    body: |
+      A man of 56, examined in Switzerland.
+
+      No chest pain, heart disease, and **no cholesterol**.
+
+      "So what was it?"
+    notes: |
+      Collect suggestions. Two more troubles follow, a cuff that gives a new
+      number each time and a study that closes while patients are alive. Each
+      leaves a number that we do not know.
+
+  - layout: content
+    heading: Switzerland has no cholesterol
+    chunk: hospitals
+    show: [output]
+    body: |
+      Heart patients of the 1980s in Budapest, in Long Beach and in Switzerland.
+    notes: |
+      Real data: the Heart Disease collection of the UCI repository, CC BY 4.0.
+      The columns are patients, patients without a cholesterol, and the share
+      with heart disease. A written zero was counted as blank.
+
+  - layout: content
+    heading: Two quick repairs, both poor
+    body: |
+      **Drop the 202 patients with a blank.** Switzerland is gone. Of those
+      dropped, 81 in 100 had heart disease; of the rest, 50.
+
+      **Fill in the average, 247 mg/dL.** All 202 share one value, and all count
+      as high (240 or more).
+    notes: |
+      One repair throws people away. The other invents a number and forgets that
+      it did.
+
+  - layout: statement
+    heading: A blank is a parameter
+    body: |
+      Nobody has seen the slope of a line either.
+
+      Any unknown number that a model holds a belief about is a **parameter**.
+    notes: |
+      Prior before the data, posterior after. A blank gets the same treatment as
+      a slope.
+
+  - layout: content
+    heading: One blank, by hand
+    chunk: lookalikes
+    show: [output]
+    body: |
+      A Swiss man of 56 without chest pain. Look at measured men like this one.
+    notes: |
+      78 look-alikes, 36 of them with 240 or more: a chance of about 46 in 100.
+      Most of them lie between 127 and 408. The answer is a distribution, not a
+      number.
+
+  - layout: content
+    heading: Two lines, fitted at once
+    body: |
+      Cholesterol \(c\), given age, sex, chest pain and hospital \(x\)
+
+      $$c_i \sim \text{Normal}(x_i \gamma, \sigma)$$
+
+      Heart disease, given cholesterol and the same things
+
+      $$\text{logit}\, p_i = x_i \beta + \theta c_i$$
+
+      Every blank \(c_i\) is one more unknown: **202** of them.
+    notes: |
+      Think of turns: given the lines, draw each blank; given the filled table,
+      draw the lines again. The first line is for the logarithm of cholesterol,
+      which leans to the right.
+
+  - layout: figure
+    heading: The same blank, inside the model
+    chunk: fig-one
+    notes: |
+      Above the look-alikes, below the model's draws. The model also knows that
+      this man has heart disease: 60 in 100 for 240 or more. It takes the Swiss
+      for Budapest's kind; Budapest look-alikes are high more often than Long
+      Beach ones (56 against 35 in 100).
+
+  - layout: content
+    heading: Three ways, side by side
+    body: |
+      | The blanks | Patients | High, in 100 | Odds times |
+      |---|---:|---:|---:|
+      | Drop them | 415 | 49 | 1.29 |
+      | Fill the average | 617 | 66 | 1.30 |
+      | Inside the model | 617 | 51 (45 to 55) | 1.29 |
+
+      High: 240 mg/dL or more. Odds times: heart disease at 275 against 225.
+    notes: |
+      The count moves a lot, the odds hardly at all. The interval of the odds in
+      the model is 1.07 to 1.57. Among hospital patients this shows no effect of
+      cholesterol.
+
+  - layout: content
+    heading: A reading that wobbles
+    chunk: wobble
+    show: [output]
+    body: |
+      9,218 US adults. Odds of death within nine years per 10 mm Hg of systolic
+      pressure. **We added noise ourselves**, typically 15 mm Hg.
+    notes: |
+      Real survey data linked to death records, a few details altered to protect
+      people. Recorded readings: 16% higher odds. With our added noise: 11%.
+      Pressure alone, so age rides along: a comparison, no effect.
+
+  - layout: content
+    heading: A cuff that errs by 15 reads 170
+    steps: true
+    body: |
+      - Readings vary by 601 (variance); the cuff's part is \(15^2 = 225\)
+      - The people's share: \((601 - 225)/601 = 0.63\)
+      - From the average 127, go that share of the way: **154**
+      - Doubt left: \(\sqrt{0.63 \times 225} = 12\) mm Hg
+    notes: |
+      With 95% probability between 131 and 177. Part high pressure, part bad
+      luck. The full model also uses whether the person died.
+
+  - layout: figure
+    heading: Modelled noise gives the slope back
+    chunk: fig-slope
+    notes: |
+      As recorded 16%, noise believed 11%, noise modelled 19% (14 to 23). The
+      interval is wider: knowing that a ruler wobbles does not steady it.
+
+  - layout: content
+    heading: Alive at least this long
+    chunk: early
+    show: [output]
+    body: |
+      2,000 adults drawn by lot. **We pretend the study closed after 4 years.**
+      Then 1 means still alive.
+    notes: |
+      1 means alive when we stopped: 1,907. Died: 93. For the living the time of
+      death is unknown, but larger than 4. A blank with a floor: censored.
+
+  - layout: content
+    heading: Alive at eight years?
+    body: |
+      A man of 70, pressure 150, alive at 4 years. A Weibull curve gives, of
+      1,000 such men, 891 alive at 4 years and 779 at 8.
+
+      $$P(T > 8 \mid T > 4) = \frac{779}{891} = 0.87$$
+    notes: |
+      The unknown time of death has a distribution that starts at its floor.
+
+  - layout: figure
+    heading: Did the unseen years come out right?
+    chunk: fig-ahead
+    body: |
+      Band: the model, which saw 4 years. Line: what happened.
+    notes: |
+      Expected deaths between year 4 and 8: 98 (66 to 139). Observed: 133,
+      inside the range, near its top; the middle guess is 26% short. The shape
+      of the curve was taken on trust.
+
+  - layout: content
+    heading: One treatment for three troubles
+    body: |
+      | Trouble | What we know | Where values come from |
+      |---|---|---|
+      | Blank | nothing directly | patients like this one |
+      | Noisy reading | a number near it | reading and crowd |
+      | Censored time | a floor under it | the curve beyond |
+    notes: |
+      Each unknown gets a distribution, and later sums carry its doubt. Even
+      "which kind of patient?" can be drawn this way, in a mixture model.
+
+  - layout: figure
+    heading: When it works and when it fails
+    chunk: fig-trust
+    body: |
+      600 **simulated** patients. Line: truth. Cross: values seen. Dot: model.
+    notes: |
+      Truth 59 in 100. Hidden by lot: model 57. Old hidden more often: values
+      seen 54, model 59. High values hidden more often: model 41 (38 to 44),
+      badly wrong and as sure as before. A real file does not say which of the
+      three it is.
+
+  - layout: figure
+    heading: The Swiss answer was our own
+    chunk: fig-swiss
+    body: |
+      Line: what we told the model. Bars: what it believes after the data.
+    notes: |
+      We told the model the Swiss are like Budapest patients, give or take 8 in
+      100. No Swiss value exists, so it learnt nothing. Had they run 30 mg/dL
+      higher: 77 in 100 Swiss high instead of 59; 30 lower: 40.
+
+  - layout: content
+    heading: What we still take on trust
+    body: |
+      - Blanks do not depend on the hidden value
+      - The Swiss resemble patients measured elsewhere
+      - The cuff's error is known: believe 10, get 14%; believe 20, get 37%
+      - Those no longer watched fare like those watched, and the curve keeps
+        its shape
+    notes: |
+      None of these can be read off the file that is being repaired.
+
+  - layout: statement
+    heading: The answer about the blanks
+    body: |
+      About **51 in 100** of the 617 have high cholesterol (45 to 55),
+
+      if blanks hide neither high nor low values and the Swiss are like
+      patients elsewhere, which nobody can check.
+    notes: |
+      A drawn value is for counting. It never goes into a patient's record.

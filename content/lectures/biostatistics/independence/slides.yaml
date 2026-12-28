@@ -6,10 +6,12 @@ slides:
     body: |
       "`target` is the diagnosis. One means heart disease."
 
-      "Who are the sick ones? Men or women? With chest pain on exercise, or without?"
+      "Three women in four are sick, and fewer than half of the men. With chest
+      pain in exercise they are healthier. That is a paper. Show me it is not luck."
     notes: |
-      Take the doctor at their word, and say so. We have two groups and a yes or no
-      for every patient. It looks like the easiest task of the course.
+      The doctor arrives with a title already written: heart disease is commoner
+      in women. Take the doctor at their word, and say so. We have two groups and
+      a yes or no for every patient. It looks like the easiest task of the course.
 
   - layout: content
     heading: Two proportions, side by side
@@ -124,8 +126,10 @@ slides:
         0.58 against 1.59)
       - And they are younger
     notes: |
-      Each could be explained away alone. All of them point one way. But a result
-      we dislike is not a reason to change data. We need evidence from outside.
+      Each could be explained away alone. All of them point one way. And the file
+      is sorted by this column, 165 ones and then 138 zeros, which is why the top
+      of the pile looked odd when we planned the study. But a result that looks
+      wrong is not a reason to change data. We need evidence from outside.
 
   - layout: content
     heading: Back to the source
@@ -147,6 +151,7 @@ slides:
       1 means *no* heart disease.
     notes: |
       We do not know who turned it round or when. We can show that it happened.
+      The doctor's title goes into the bin.
 
   - layout: content
     heading: One line repairs it
@@ -178,22 +183,23 @@ slides:
       the repeat out changes none of our conclusions.
 
   - layout: split
-    heading: The same people, twice
+    heading: A rehearsal
     chunk: followup
     show: [code, output]
     body: |
-      A **simulated** follow-up: these visits never happened.
+      Next year: an exercise programme. How will we tell whether it works?
 
-      Chest pain in exercise: 20 of 60, then 9.
+      The rehearsal (**simulated**). Chest pain in exercise: 20 of 60, then 9.
     notes: |
-      Say clearly that a script made these numbers up. Ask: can we use the
-      chi-squared test on month 0 against month 6? No: 120 answers are not 120
-      people.
+      The clinic has nobody to follow yet, so a program made up a year of such a
+      programme for 60 of the folder's patients. Say clearly that none of it
+      happened: we practise the method. Ask: can we use the chi-squared test on
+      month 0 against month 6? No: 120 answers are not 120 people.
 
   - layout: content
     heading: "McNemar: look at who switched"
     body: |
-      In the **simulated** follow-up:
+      In the rehearsal (**simulated**):
 
       - 45 gave the same answer twice: no news about change
       - 13 lost their pain, 2 gained it
@@ -212,10 +218,10 @@ slides:
     body: |
       We cannot say. There is **no comparison group**.
 
-      (And these numbers are simulated.)
+      Next year's plan needs patients who do not take part.
     notes: |
       Time, medicines, caution or a better day could all change the answer. The
-      test says the share moved, not why.
+      test says the share moved, not why. The rehearsal is for the method only.
 
   - layout: content
     heading: Which test, when
@@ -230,10 +236,12 @@ slides:
       the columns mean what they claim.
 
   - layout: statement
-    heading: '"Do the sick differ?"'
+    heading: In place of the title
     body: |
-      The label is repaired.
+      Reversed in all 303 rows. Repaired: disease in 77% with chest pain in
+      exercise and 30% without, in 55% of men and 25% of women.
 
-      Now compare something measured, not counted: **heart rate**.
+      Patients sent for investigation. An association, not a cause.
     notes: |
-      The next chapter: highest heart rate in patients with and without disease.
+      Every textbook says as much. The doctor asks for every column to be matched
+      against the original before anybody writes another title.

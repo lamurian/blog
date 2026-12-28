@@ -1,0 +1,223 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Zeros, a long tail, and a model in two parts
+
+slides:
+  - layout: statement
+    body: |
+      "Build the budget on the middle patient."
+
+      It would miss most of the money.
+    notes: |
+      The director thinks the middle patient sounds like the clinic's own. Ask the
+      room which number a budget should use, and what each one describes.
+
+  - layout: content
+    heading: People enough to see the shape
+    steps: true
+    body: |
+      - Medical Expenditure Panel Survey, **real** data, 2022
+      - every payment for care, **US$ of 2022**
+      - 17,181 adults in US households
+      - **weighted** to stand for the country
+    notes: |
+      US prices: take the shapes and the methods home, not the levels. Left out:
+      premiums, medicines bought over the counter, 206 adults without an answer on
+      heart disease or health, 188 people without an age.
+
+  - layout: content
+    heading: One mean that fits nobody
+    chunk: centre
+    show: [output]
+    body: |
+      US$ of 2022: what did an adult spend?
+    notes: |
+      In US$ of 2022: mean 7,694, median 1,799, largest 1,338,276. 15 in 100 spent
+      nothing and 77 in 100 spent less than the mean. So the title exaggerates: most
+      people did spend something.
+
+  - layout: figure
+    heading: A crowd near zero, a long tail
+    chunk: fig-tail
+    notes: |
+      This is what skewed means. The picture stops at US$ 40,000; 4 in 100 adults are
+      beyond it.
+
+  - layout: figure
+    heading: Half the adults, 3% of the money
+    chunk: fig-lorenz
+    notes: |
+      Line people up from lowest to highest and add up their money. The top 5% hold
+      46% of it, the top 1% hold 19%. A curve of this kind is named after Lorenz.
+
+  - layout: content
+    heading: The director buys totals
+    chunk: total
+    show: [code, output]
+    body: |
+      Only the **mean** gives the bill back.
+    notes: |
+      For 1,000 such adults: US$ 7.7 million by the mean, 1.8 million by the median.
+      A median budget covers about 23%. Thompson and Barber 2000 made the point for
+      costs in trials.
+
+  - layout: content
+    heading: A straight line in dollars
+    chunk: linear
+    show: [output]
+    body: |
+      US$ of 2022 per adult. Look at the last line.
+    notes: |
+      Heart disease adds US$ 8,532. But 496 people get a negative bill, the lowest
+      minus 4,678. No clinic pays people back for being healthy.
+
+  - layout: content
+    heading: 172 records move the answer
+    chunk: drop-top
+    show: [code, output]
+    notes: |
+      Without the 1% with the largest bills, the figure for heart disease falls from
+      US$ 8,532 to 5,783. We may not delete them: the money was spent.
+
+  - layout: figure
+    heading: The logarithm gives a handsome bell
+    chunk: fig-log
+    notes: |
+      Only adults who spent something: zero has no logarithm. Dashed: exp of the mean
+      logarithm, US$ 2,446. Solid: the mean, 9,055.
+
+  - layout: content
+    heading: The way back is the hard part
+    body: |
+      `exp(mean of log)` is the **geometric** mean.
+
+      Duan's **smearing**: multiply by the average of *bill divided by
+      back-transformed value*.
+    notes: |
+      With one group and nothing else known, the factor is 3.7 and returns the mean
+      of 9,055 exactly. Duan 1983.
+
+  - layout: content
+    heading: One factor, two kinds of people
+    chunk: smear-groups
+    show: [output]
+    body: |
+      Spenders, US$: **one** smearing factor or one for each group.
+    notes: |
+      Now with age, sex, insurance and health. One factor, 3.3, for everybody says
+      that spenders with heart disease cost US$ 34,491. They cost 20,947. They need
+      a factor of 2.2.
+
+  - layout: figure
+    heading: The spread is not the same
+    chunk: fig-spread
+    notes: |
+      Bills of people with heart disease vary less around their typical value on the
+      log scale. Unequal spread is called heteroscedasticity. Manning 1998.
+
+  - layout: content
+    heading: Model the mean itself
+    body: |
+      $$\log E(y \mid x) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots$$
+
+      A **generalised linear model**: log **link**, **gamma** noise.
+    notes: |
+      The logarithm goes on the mean, not on each bill, so nothing has to be turned
+      back by smearing. Gamma: the standard deviation grows with the mean.
+
+  - layout: content
+    heading: Ratios of means
+    chunk: gamma
+    show: [output]
+    body: |
+      Spenders only: how many **times** as much?
+    notes: |
+      Heart disease 1.70 among spenders, other things alike. Poor against excellent
+      health 4.72. Insurance, about 3 against none, is an association only. Manning
+      and Mullahy 2001: no estimator wins everywhere.
+
+  - layout: content
+    heading: First whether, then how much
+    body: |
+      $$E(y \mid x) = \Pr(y > 0 \mid x) \times E(y \mid y > 0, x)$$
+
+      **Logistic** regression for any spending, **gamma** model for the amount.
+    notes: |
+      The logistic part is built in "Predicting Yes or No" of the biostatistics course.
+      The odds of spending anything are 3.6 times as high with heart disease. But the
+      director wants dollars, not ratios.
+
+  - layout: content
+    heading: The same person, asked twice
+    chunk: multiply
+    show: [output]
+    body: |
+      US$ a year, **everybody** with and then without heart disease.
+    notes: |
+      Everybody is given the diagnosis, then nobody, and we average: US$ 13,339
+      against 7,303 a year, a difference of 6,036. This is the average marginal
+      effect.
+
+  - layout: content
+    heading: How far could chance move it?
+    chunk: boot
+    show: [output]
+    body: |
+      95% interval from 200 **bootstrap** samples.
+    notes: |
+      Bootstrap: 200 new samples of people, both parts fitted again. 95% interval for
+      the difference US$ 4,429 to 7,828; for the ratio 1.49 to 1.93.
+
+  - layout: content
+    heading: Which difference?
+    body: |
+      | Held equal | Extra US$ a year |
+      |---|---|
+      | nothing | 13,513 |
+      | age, sex, insurance | 7,598 |
+      | and self-rated health | 6,036 |
+    notes: |
+      People with heart disease are older, 70 years against 47. Health rating may
+      itself be a result of the disease. None of the three is "the cost of heart
+      disease".
+
+  - layout: content
+    heading: Predict people the model has not seen
+    chunk: cv
+    show: [output]
+    body: |
+      US$, people left out of the fit. Predicted minus spent.
+    notes: |
+      Ten-fold cross-validation, US$. The log model is on average 1,276 too high. The
+      RMSE is about 21,000 for all three; one mean for everybody scores 22,031. No
+      model predicts one person.
+
+  - layout: figure
+    heading: Do the groups come out right?
+    chunk: fig-tenths
+    notes: |
+      100 is a perfect forecast. Straight line, lowest tenth: predicted US$ 236,
+      spent 1,383. Smeared log, highest tenth: predicted 30,918, spent 20,872.
+      Two-part gamma stays close.
+
+  - layout: content
+    heading: What the model does not know
+    steps: true
+    body: |
+      - Without **weights** the mean would be US$ 8,783, not 7,694
+      - The **survey design** is ignored: intervals probably too narrow
+      - A diagnosis is **not** a cause of the whole difference
+      - No nursing homes, US prices
+    notes: |
+      To be told of heart disease you must have seen a doctor, and that costs money.
+      For more on these models: Deb and Norton 2018.
+
+  - layout: statement
+    heading: What the director can budget on
+    body: |
+      We can forecast groups, not single people.
+
+      Nothing shows the diagnosis causes the difference.
+    notes: |
+      Adults with heart disease spent about US$ 6,036 more a year than others alike in
+      age, sex, insurance and self-rated health. That is what goes with a diagnosis,
+      which is no measure of what preventing a case would save.

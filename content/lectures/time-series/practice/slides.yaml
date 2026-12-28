@@ -4,9 +4,9 @@ subtitle: What do we tell the hospital, and when do we refuse?
 slides:
   - layout: statement
     body: |
-      "The hospital wants next year's number by four o'clock."
+      "Four o'clock, one page."
 
-      "One page."
+      "How often has a range like yours held, and on which months?"
     notes: |
       The data are real reports of dengue in Indonesia, by month, 2015 to 2024,
       all provinces added up. February 2016 and September 2020 are blank; where
@@ -190,13 +190,5 @@ slides:
       The forecast needed the order: 71% better a month ahead, 10% a year ahead.
     notes: |
       Shuffle the years, January with January. The order holds information, and
-      it goes out of date.
-
-  - layout: statement
-    heading: Next course
-    body: |
-      How long until something happens to one person?
-
-      First: when does the clock start?
-    notes: |
-      Survival analysis.
+      it goes out of date. The officer files the sheet in date order and writes
+      on it the date of the next page, the end of March 2025.

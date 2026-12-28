@@ -1,0 +1,158 @@
+{
+  "chunks": {
+    "cells": {
+      "code": "# one row a state, one column a quarter; each state counts once\nstate_q <- tapply(donors$points,\n                  list(donors$state, donors$period), mean)\ncalifornia <- state_q[\"California\", ]\nothers <- state_q[rownames(state_q) != \"California\", ]\nbefore <- 1:3\nafter <- 4:6\ncells <- rbind(\n  California = c(mean(california[before]), mean(california[after])),\n  Others = c(mean(others[, before]), mean(others[, after])))\ncolnames(cells) <- c(\"before\", \"after\")\nround(cells, 2)",
+      "output": "           before after\nCalifornia  27.13 26.28\nOthers      44.49 45.89"
+    },
+    "clustered": {
+      "code": "state_error <- function(model, state) {\n  X <- model.matrix(model)\n  pull <- rowsum(X * residuals(model), state) # one row a state\n  bread <- solve(crossprod(X))\n  V <- bread %*% crossprod(pull) %*% bread\n  G <- nrow(pull)\n  n <- nrow(X) # 7 below: levels, not counting the states\n  sqrt(V[\"asked\", \"asked\"] * G / (G - 1) * (n - 1) / (n - 7))\n}\nse_state <- state_error(twfe, donors$state)\ncoef(twfe)[[\"asked\"]] + qt(c(0.025, 0.975), 26) * se_state\n# the same interval for states where nothing changed\nunchanged <- donors[donors$state != \"California\", ]\nexcludes_zero <- sapply(rownames(others), function(s) {\n  unchanged$asked <- as.numeric(unchanged$state == s &\n                                  unchanged$after)\n  fit <- lm(points ~ asked + factor(state) + factor(period),\n            unchanged)\n  abs(coef(fit)[[\"asked\"]]) >\n    qt(0.975, 25) * state_error(fit, unchanged$state)\n})\nsum(excludes_zero)",
+      "output": "[1] -3.5061902 -0.9856046\n[1] 10"
+    },
+    "compare": {
+      "code": "two <- function(new, yardstick, from, to) {\n  rise <- function(g) mean(avg[g, to]) - mean(avg[g, from])\n  c(new = rise(new), yardstick = rise(yardstick),\n    gap = rise(new) - rise(yardstick))\n}\ngood <- two(\"early\", \"late\", 1:2, 3:6)\nbad <- two(\"late\", \"early\", 3:6, 7:12)\nround(rbind(good, bad), 2)\n0.25 * good[[\"gap\"]] + 0.75 * bad[[\"gap\"]]",
+      "output": "      new yardstick   gap\ngood 3.24      0.63  2.62\nbad  4.38      6.03 -1.65\n[1] -0.5805013"
+    },
+    "did": {
+      "code": "change <- cells[, \"after\"] - cells[, \"before\"]\nround(change, 2)\nround(change[[\"California\"]] - change[[\"Others\"]], 2)",
+      "output": "California     Others \n     -0.85       1.39 \n[1] -2.25"
+    },
+    "event": {
+      "code": "relative <- function(one) {\n  gap <- state_q[one, ] -\n    colMeans(state_q[setdiff(untreated, one), ])\n  gap - gap[3] # measured from April to June 2011\n}\nevent <- t(sapply(rownames(state_q), relative))\nround(event[\"California\", ], 2)",
+      "output": "    1     2     3     4     5     6 \n-0.29  0.63  0.00 -2.16 -2.03 -2.22 "
+    },
+    "fake": {
+      "code": "c(january = mean(gap[2:3]) - gap[[1]],\n  april = gap[[3]] - mean(gap[1:2]))",
+      "output": "   january      april \n 0.6090385 -0.1676923 "
+    },
+    "fig-event": {
+      "alt": "Lines for 27 states over six quarters, around zero. Before July 2011 California stays within one point of zero. From then on it lies near minus 2, below most states. A few grey lines go lower or far higher, and one leaves the top of the picture in the last quarter.",
+      "caption": "Each state’s gap to the unchanged states, measured from April to June 2011. California (dark) lies below most grey lines after the change, but not below all. Michigan’s last point is off the top.",
+      "code": "long <- data.frame(state = rep(rownames(event), 6),\n                   quarter = rep(1:6, each = nrow(event)),\n                   points = c(event))\nca <- long[long$state == \"California\", ]\nggplot(long, aes(quarter, points, group = state)) +\n  geom_hline(yintercept = 0, linetype = \"dotted\") +\n  geom_vline(xintercept = 3.5, colour = \"grey50\") +\n  geom_line(colour = \"grey70\") +\n  geom_line(data = ca, colour = brown, linewidth = 1.4) +\n  geom_point(data = ca, colour = brown, size = 2.4) +\n  annotate(\"text\", x = 6, y = -6.6, hjust = 1, colour = brown,\n           label = \"California (dark)\") +\n  scale_x_continuous(breaks = 1:6, labels = quarters) +\n  coord_cartesian(ylim = c(-8, 11)) +\n  labs(x = NULL, y = \"Points, against April 2011\")",
+      "figure": "figures/fig-event-1.svg",
+      "output": ""
+    },
+    "fig-kept": {
+      "alt": "Two lines over six quarters, in sign-ups per 100 people. Before July 2011 California and the dashed line cross and stay close, between about 26.5 and 27.5. From July 2011 California lies near 26 while the dashed line is near 28.5.",
+      "caption": "California kept its distance from the others before July 2011 and fell below it afterwards. The dashed line is the other states’ average, moved down by the usual gap.",
+      "code": "library(ggplot2)\nusual <- mean(california[before] - colMeans(others)[before])\npaths <- data.frame(\n  quarter = rep(1:6, 2),\n  points = c(california, colMeans(others) + usual),\n  line = rep(c(\"California\", \"keeping step\"), each = 6))\nggplot(paths, aes(quarter, points, colour = line,\n                  linetype = line, shape = line)) +\n  geom_vline(xintercept = 3.5, colour = \"grey50\") +\n  geom_line(linewidth = 0.9) + geom_point(size = 2.4) +\n  annotate(\"text\", x = c(1, 1), y = c(29.2, 25.5), hjust = 0,\n           colour = c(teal, brown),\n           label = c(\"others, moved down (dashed)\",\n                     \"California (solid)\")) +\n  scale_colour_manual(values = c(brown, teal), guide = \"none\") +\n  scale_linetype_manual(values = c(\"solid\", \"42\"),\n                        guide = \"none\") +\n  scale_shape_manual(values = c(16, 1), guide = \"none\") +\n  scale_x_continuous(breaks = 1:6, labels = quarters) +\n  coord_cartesian(ylim = c(25.3, 29.5)) +\n  labs(x = NULL, y = \"Sign-ups per 100\")",
+      "figure": "figures/fig-kept-1.svg",
+      "output": ""
+    },
+    "fig-stagger": {
+      "alt": "Two simulated lines over twelve quarters. The early group bends upwards from quarter 3, the late group from quarter 7. Both keep rising, and the early group stays ahead.",
+      "caption": "Simulated data. Average sign-ups in states that start early (solid) and late (dashed). Both climb once they start; the early ones are still climbing when the late ones begin.",
+      "code": "group <- ifelse(sim$start == 3, \"early\", \"late\")\navg <- tapply(sim$points, list(group, sim$quarter), mean)\nwaves <- data.frame(quarter = rep(1:12, each = 2),\n                    group = rep(rownames(avg), 12),\n                    points = c(avg))\nggplot(waves, aes(quarter, points, colour = group,\n                  linetype = group)) +\n  geom_vline(xintercept = c(2.5, 6.5), colour = \"grey50\") +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = c(2.7, 6.7), y = max(avg), hjust = 0,\n           colour = c(brown, teal),\n           label = c(\"early start\", \"late start\")) +\n  scale_colour_manual(values = c(brown, teal), guide = \"none\") +\n  scale_linetype_manual(values = c(\"solid\", \"42\"),\n                        guide = \"none\") +\n  scale_x_continuous(breaks = c(1, 3, 5, 7, 9, 11)) +\n  labs(x = \"Quarter\", y = \"Sign-ups per 100\")",
+      "figure": "figures/fig-stagger-1.svg",
+      "output": ""
+    },
+    "never": {
+      "code": "set.seed(2) # ten more SIMULATED states that never ask\nnever <- expand.grid(quarter = 1:12, state = 21:30)\nnever$start <- Inf\nnever$asked <- never$gain <- 0\nlevel30 <- rnorm(10, 40, 5)\nnever$points <- level30[never$state - 20] + tide[never$quarter] +\n  rnorm(nrow(never), 0, 1)\nall30 <- rbind(sim, never)\ntwo_way30 <- coef(lm(points ~ asked + factor(state) +\n                       factor(quarter), all30))[[\"asked\"]]\na <- tapply(all30$points,\n            list(all30$start, all30$quarter), mean)\nstarts <- as.numeric(rownames(a)) # 3, 7 and never\ncell <- expand.grid(start = c(3, 7), quarter = 1:12)\ncell <- cell[cell$quarter >= cell$start, ]\ncell$found <- mapply(function(g, t) {\n  since <- a[, t] - a[, g - 1]\n  since[starts == g] - mean(since[starts > t])\n}, cell$start, cell$quarter)\nround(c(truth = truth, two_way = two_way30,\n        repair = mean(cell$found)), 2)",
+      "output": "  truth two_way  repair \n   4.75    2.32    4.35 "
+    },
+    "placebo": {
+      "code": "did <- function(one, rest) {\n  gap <- state_q[one, ] - colMeans(state_q[rest, ])\n  mean(gap[after]) - mean(gap[before])\n}\nuntreated <- rownames(others)\nplacebo <- sapply(untreated, function(s) {\n  did(s, setdiff(untreated, s))\n})\nreal <- did(\"California\", untreated)\nround(placebo[abs(placebo) >= abs(real)], 1)\nfar <- sum(abs(placebo) >= abs(real))\nc(real = real, p = (far + 1) / (length(placebo) + 1))",
+      "output": "District of Columbia             Michigan        New Hampshire \n                 6.6                 12.4                 -4.8 \n      South Carolina \n                -2.7 \n      real          p \n-2.2458974  0.1851852 "
+    },
+    "quarters": {
+      "code": "gap <- california - colMeans(others)\nround(gap - gap[3], 2)    # quarter 3 is the reference",
+      "output": "    1     2     3     4     5     6 \n-0.29  0.63  0.00 -2.16 -2.03 -2.22 "
+    },
+    "read": {
+      "code": "donors <- read.csv(\"../../data/donors.csv\")\ndonors$points <- 100 * donors$rate    # sign-ups per 100 people\ndonors$after <- donors$period >= 4    # July 2011 and later\nc(states = length(unique(donors$state)),\n  quarters = max(donors$period))\ndonors[donors$state == \"California\", c(\"quarter\", \"points\")]",
+      "output": "  states quarters \n      27        6 \n   quarter points\n13 2010 Q4  26.66\n14 2011 Q1  27.31\n15 2011 Q2  27.43\n16 2011 Q3  26.36\n17 2011 Q4  26.07\n18 2012 Q1  26.41"
+    },
+    "regression": {
+      "code": "donors$asked <- as.numeric(donors$state == \"California\" &\n                             donors$after)\ntwfe <- lm(points ~ asked + factor(state) + factor(period), donors)\ncoef(twfe)[\"asked\"]",
+      "output": "    asked \n-2.245897 "
+    },
+    "repair": {
+      "code": "# each quarter from 3 to 6: early states against waiting ones\nsince2 <- avg[, 3:6] - avg[, 2]\nfound <- since2[\"early\", ] - since2[\"late\", ]\nround(found, 1)\nround(mean(found), 2)",
+      "output": "  3   4   5   6 \n1.1 1.9 3.3 3.7 \n[1] 2.5"
+    },
+    "scale": {
+      "code": "add <- cells[1, 1] + change[[\"Others\"]]\ntimes <- cells[1, 1] * cells[2, 2] / cells[2, 1]\nseen <- cells[1, 2]\nround(c(points = seen - add, ratio = seen - times,\n        per_cent = 100 * (seen / times - 1)), 2)",
+      "output": "  points    ratio per_cent \n   -2.25    -1.70    -6.08 "
+    },
+    "season": {
+      "code": "season <- mean(gap[5:6]) - mean(gap[1:2])\nseason",
+      "output": "[1] -2.290577"
+    },
+    "simulate": {
+      "code": "set.seed(1) # an imagined country: every number is SIMULATED\nsim <- expand.grid(quarter = 1:12, state = 1:20)\nsim$start <- ifelse(sim$state <= 10, 3, 7) # early or late\nsim$asked <- as.numeric(sim$quarter >= sim$start)\nsim$gain <- sim$asked * (sim$quarter - sim$start + 1) # truth\nlevel <- rnorm(20, 40, 5)\ntide <- cumsum(rnorm(12, 0.3, 0.3))\nsim$points <- level[sim$state] + tide[sim$quarter] + sim$gain +\n  rnorm(nrow(sim), 0, 1)\nusual_fit <- lm(points ~ asked + factor(state) +\n                  factor(quarter), sim)\nc(truth = mean(sim$gain[sim$asked == 1]),\n  two_way = coef(usual_fit)[[\"asked\"]]) |> round(2)",
+      "output": "  truth two_way \n   4.75   -0.58 "
+    },
+    "yardsticks": {
+      "code": "alone <- sapply(untreated,\n  function(s) did(\"California\", setdiff(untreated, s)))\njumpy <- untreated[apply(others, 1,\n  function(y) max(abs(diff(y)))) > 9]\njumpy\ntypical <- median(rowMeans(others[, after]) -\n                    rowMeans(others[, before]))\nyard <- c(\"All 26 states\" = real,\n  \"Without the jumpy 3\" = did(\"California\",\n                              setdiff(untreated, jumpy)),\n  \"The middle state\" =\n    change[[\"California\"]] - typical)\nround(range(alone), 2) # leaving out one state at a time\nround(yard, 2)",
+      "output": "[1] \"District of Columbia\" \"Michigan\"             \"Virginia\"            \n[1] -2.43 -1.77\n      All 26 states Without the jumpy 3    The middle state \n              -2.25               -1.37               -1.60 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/causal-inference/differences/figures/fig-event-1.svg": "5093f4aef064bf7dad8a1fc2f89208447cd39f9209dc3e254864a2841982a1d9",
+    "content/lectures/causal-inference/differences/figures/fig-kept-1.svg": "a3ec04aea48563709bcaf587b3cff42d696b2a74a0f69f3136db54e9412a8633",
+    "content/lectures/causal-inference/differences/figures/fig-stagger-1.svg": "156d169e198a34f1d4974a8aee44b4775b34ecbb00b259cc7647aa8bbadf53a2",
+    "content/lectures/causal-inference/differences/index.md": "800cc0a3d4da1a1141bbf05d05f12fd455c15154ec3093cc401beaadfbc03445",
+    "content/lectures/causal-inference/differences/index.qmd": "09e1d176c1109c87995090a39242c78b73d605255702b3c5ada7c0d1edd911a0",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

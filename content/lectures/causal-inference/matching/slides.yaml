@@ -1,0 +1,246 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Can we find each trainee's double?
+
+slides:
+  - layout: statement
+    body: |
+      "Find each treated one a twin among the others."
+
+      "How will you know they are the **right** ones?"
+    notes: |
+      The doctor wants treated patients set beside twins. In a clinic nobody can
+      mark the work,
+      since nobody sees what a treated patient would have done untreated. So the
+      statistician brings a file from outside medicine where a lot once gave the
+      answer.
+
+  - layout: content
+    heading: A question with a known answer
+    body: |
+      A programme of paid work in the United States, in the 1970s. A lot
+      decided who was offered it.
+
+      | 1978 pay, US dollars | |
+      |:--|--:|
+      | 185 drawn for the programme | 6,349 |
+      | 260 not drawn | 4,555 |
+      | Difference | **1,794** |
+    notes: |
+      The National Supported Work Demonstration, for people who had long had
+      trouble finding work. These 445 are men. 95% confidence interval of the
+      difference: 474 to 3,115.
+
+  - layout: statement
+    heading: Now hide the answer
+    body: |
+      Keep the 185 trainees.
+
+      Replace the 260 with **15,992** people from a national survey.
+    notes: |
+      The Current Population Survey. None of them was in a trial. This is what
+      most studies have: the treated, and a large file of other people.
+      LaLonde made this swap in 1986.
+
+  - layout: content
+    heading: The obvious comparison
+    body: |
+      | Before the programme | Trainees | Survey |
+      |:--|--:|--:|
+      | Age | 26 | 33 |
+      | Married | 19% | 71% |
+      | No school degree | 71% | 30% |
+      | Recorded as Black | 84% | 7% |
+      | Pay in 1975 | 1,532 | 13,651 |
+
+      In 1978 the trainees earned **8,498 less**.
+    notes: |
+      Nobody should read this as what the programme did. The groups were
+      different before anything happened.
+
+  - layout: content
+    heading: Matching
+    steps: true
+    body: |
+      - Take one trainee
+      - Find a survey person who is the same
+      - Let that person's pay stand in
+      - Repeat, and average the differences
+    notes: |
+      The answer is about the trainees, the people who were treated, and nobody
+      else.
+
+  - layout: content
+    heading: One trainee's doubles
+    body: |
+      | Survey people who share | Left |
+      |:--|--:|
+      | nothing yet | 15,992 |
+      | Black, Hispanic | 1,176 |
+      | married, degree | 238 |
+      | age 27, 12 years of school | 5 |
+      | 358 dollars in 1975 | **0** |
+    notes: |
+      One trainee, picked by hand. Five people agree in everything but pay.
+
+  - layout: content
+    heading: The more we ask, the fewer remain
+    body: |
+      | The double shares | Trainees with one | Gap |
+      |:--|--:|--:|
+      | 4 yes-or-no columns | 185 | 3,240 less |
+      | + age | 176 | 4,072 less |
+      | + school years | 132 | 3,119 less |
+      | + paid or not | 73 | 2,353 less |
+      | + the pay itself | 29 | 3,057 more |
+    notes: |
+      The four columns: Black, Hispanic, married, school degree. Then whether
+      1974 and 1975 had pay, then the amounts. Each row is about different
+      people.
+
+  - layout: statement
+    heading: A distance between people
+    body: |
+      The **propensity score**: how likely is a person like this to be a
+      trainee?
+    notes: |
+      The statistics chapter used it for weighting. Here it measures who is
+      near. Two people with the same score may differ in any column. Among all
+      with one score the mix of columns is the same in both groups, if the
+      score is right.
+
+  - layout: figure
+    heading: Where the doubles could be
+    chunk: fig-scores
+    notes: |
+      Half of the survey people have a chance below 0.02 in 100, half of the
+      trainees above 34 in 100. Look at the two counts on the left.
+
+  - layout: content
+    heading: One double, two trainees
+    body: |
+      | | Chance in 100 | 1978 pay |
+      |:--|--:|--:|
+      | Trainee A | 44.14 | 9,971 |
+      | Trainee B | 43.51 | 10,363 |
+      | Survey C | 43.73 | 0 |
+      | Survey D | 45.13 | 0 |
+      | Survey E | 42.21 | 581 |
+    notes: |
+      C is nearest to both. If C serves twice the mean gap is 10,167. If once,
+      B takes E and it is 9,877. Serving twice is matching with replacement. A
+      caliper is a largest distance. Both, and the columns, are choices.
+
+  - layout: content
+    heading: Did we find doubles?
+    body: |
+      Without pay in 1974: **71** in 100 trainees.
+
+      | Comparison group | In 100 | Standardised gap |
+      |:--|--:|--:|
+      | All survey people | 12 | 1.29 |
+      | Doubles, plain score | 45 | 0.57 |
+      | Doubles, zeros marked | 69 | 0.04 |
+    notes: |
+      The gap divided by the spread among the trainees. Under 0.1 is usually
+      called negligible. A score that sees pay only in dollars does not know
+      that zero is special.
+
+  - layout: figure
+    heading: Balance, column by column
+    chunk: fig-balance
+    notes: |
+      The last try brings every gap under 0.1, the largest to 0.099. Squares
+      and products of columns are not all as good. No p-values: throwing pairs
+      away can make a gap pass.
+
+  - layout: content
+    heading: Choose before you look
+    body: |
+      Judge the match by balance, not by the outcome.
+
+      Hide pay in 1975, match on the rest, then look: the trainees had earned
+      **1,245 less** than their doubles.
+    notes: |
+      The year 1975 came before the programme, so good doubles should agree.
+      This check needs no trial. Matching does not repair what it was not told.
+
+  - layout: statement
+    heading: Our recipe
+    body: |
+      **1,713** dollars more than the doubles.
+
+      The trial said 1,794.
+    notes: |
+      Score with zeros marked, nearest neighbour, with replacement, all 185
+      kept. 95% confidence interval 101 to 3,326. The doubles are 152 different
+      people; one counts 10 times.
+
+  - layout: figure
+    heading: Change one thing
+    chunk: fig-changes
+    notes: |
+      Without pay columns 3,384 less. Trimming gives 1,210 or 757. A caliper of
+      0.02 drops one trainee and takes 318 off.
+
+  - layout: figure
+    heading: All 54 recipes
+    chunk: fig-versions
+    notes: |
+      From 3,781 less to 2,737 more. Two recipes have every gap under 0.1:
+      1,185 and 1,713. Allow 0.15 and thirteen run from 985 to 2,737.
+
+  - layout: statement
+    body: |
+      Balance says the groups look alike **in what you listed**.
+
+      It does not say that the answer is right.
+    notes: |
+      Without the trial we could not have picked among the well balanced
+      recipes.
+
+  - layout: content
+    heading: Experts differ
+    body: |
+      - **LaLonde, 1986:** many methods missed the trial
+      - **Dehejia and Wahba, 1999:** propensity scores came much closer
+      - **Smith and Todd, 2005:** very sensitive to columns and people
+    notes: |
+      Smith and Todd also point to pay measured differently in the two groups,
+      and to different places. Dehejia replied. Our recipes are not theirs.
+
+  - layout: content
+    heading: Does the code find a known truth?
+    body: |
+      400 **simulated** studies, true effect 2:
+
+      | | Answer |
+      |:--|--:|
+      | Plain subtraction | 4.24 |
+      | Matching | 2.03 |
+      | Matching, one cause unrecorded | 2.46 |
+    notes: |
+      Invented data. Matching recovers the truth when all causes of both are
+      measured, and nothing in the data says whether they are.
+
+  - layout: content
+    heading: What to report
+    body: |
+      - What was matched on, and how
+      - How many were matched
+      - The balance
+      - How far the answer moves
+      - What was never measured
+    notes: |
+      With a more elaborate score, no serving twice and the common caliper, 31
+      trainees have no double, all without degree and without pay in 1974. Dropping them
+      changes whom the answer is about.
+
+  - layout: statement
+    heading: Write the recipe first
+    body: |
+      Settle the recipe **before** anybody looks at an outcome.
+
+      Then report how many found nobody.
+    notes: |
+      With a fuller score, nobody serving twice and the common caliper, 31
+      trainees find nobody. Dropping them changes whom the answer is about.

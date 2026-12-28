@@ -1,0 +1,158 @@
+{
+  "chunks": {
+    "absent": {
+      "code": "found <- do.call(paste, cleveland[key]) %in%\n  do.call(paste, heart[key])\ncleveland[!found, c(\"age\", \"sex\", \"exang\", \"num\")]\nfull <- tapply(cleveland$num > 0, cleveland$exang, mean)\nround(100 * full)",
+      "output": "    age sex exang num\n185  60   0     0   1\n 0  1 \n31 77 "
+    },
+    "boxes": {
+      "code": "boxes <- data.frame(\n  x = c(0, 0, 0, 1.15, 1.15), y = c(2, 1, 0, 1.5, 0.5),\n  label = c(\n    paste(nrow(rows), \"rows in the file\"),\n    paste0(nrow(heart), \" patients\\nall in the main figure\"),\n    paste0(sum(complete), \" patients\\nwith both results\"),\n    paste0(nrow(rows) - nrow(heart),\n           \" repeated row:\\na man of 38\"),\n    paste0(sum(!complete), \" not recorded:\\nvessels for \",\n           sum(is.na(heart$ca)), \",\\nscan for \",\n           sum(is.na(heart$thal)))))",
+      "output": ""
+    },
+    "by-ca": {
+      "code": "ill <- tapply(heart$disease, heart$ca, sum)\ntotal <- table(heart$ca)\nvessels <- data.frame(ca = 0:4, ill = as.vector(ill),\n                      total = as.vector(total))\nvessels$percent <- 100 * vessels$ill / vessels$total",
+      "output": ""
+    },
+    "caption": {
+      "code": "caption <- paste0(\n  \"Heart disease by chest pain in the exercise test, in \",\n  nrow(heart), \" patients examined for a suspected heart \",\n  \"problem at the Cleveland Clinic in the 1980s (UCI Heart \",\n  \"Disease). Small dots are patients, filled if disease was \",\n  \"found; large points are percentages, the diamond is the gap \",\n  \"between them, and lines are 95% confidence intervals. One \",\n  \"repeated row of \", nrow(rows), \" was removed; nobody is left \",\n  \"out for a missing value. This copy of the data lacks one \",\n  \"patient of the original file, and its reversed diagnosis was \",\n  \"repaired and checked against that file. The comparison was \",\n  \"chosen after looking at the data. Pain and disease going \",\n  \"together in patients does not show that one causes the \",\n  \"other, and these shares are not anybody's risk in the street.\")",
+      "output": ""
+    },
+    "fig-final": {
+      "alt": "Dot chart titled Heart disease was more common with chest pain in exercise, among patients sent for a heart examination. On top, with pain, 77 percent, 76 of 99 patients, most of their small dots filled. Below, without pain, 31 percent, 62 of 203 patients, most of their dots open. The two intervals are far apart. A separate row gives the gap between the two, 46 points, with an interval from about 35 to 57.",
+      "caption": "Heart disease by chest pain in the exercise test, in 302 patients examined for a suspected heart problem at the Cleveland Clinic in the 1980s (UCI Heart Disease). Small dots are patients, filled if disease was found; large points are percentages, the diamond is the gap between them, and lines are 95% confidence intervals. One repeated row of 303 was removed; nobody is left out for a missing value. This copy of the data lacks one patient of the original file, and its reversed diagnosis was repaired and checked against that file. The comparison was chosen after looking at the data. Pain and disease going together in patients does not show that one causes the other, and these shares are not anybody’s risk in the street.",
+      "code": "now()",
+      "figure": "figures/fig-final-1.svg",
+      "output": ""
+    },
+    "fig-flow": {
+      "alt": "Flow chart. 303 rows in the file lead down to 302 patients, after 1 repeated row, a man of 38, is taken off to the side. 302 patients, all in the main figure, lead down to 296 patients with both results, after 6 with a result not recorded, the vessel count for 4 and the scan for 2.",
+      "caption": "Where the patients went, from 303 rows to 296 patients with both results.",
+      "code": "tip <- arrow(length = unit(7, \"pt\"), type = \"closed\")\nggplot(boxes, aes(x, y)) +\n  annotate(\"segment\", x = 0, y = c(1.83, 0.76),\n           yend = c(1.24, 0.24), arrow = tip) +\n  annotate(\"segment\", x = 0, xend = 0.82, y = c(1.5, 0.5),\n           arrow = tip) +\n  geom_label(aes(label = label),\n             label.padding = unit(8, \"pt\")) +\n  scale_x_continuous(limits = c(-0.55, 1.65)) +\n  scale_y_continuous(limits = c(-0.25, 2.2)) +\n  theme(axis.text = element_blank(),\n        axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-flow-1.svg",
+      "output": ""
+    },
+    "fig-four": {
+      "alt": "A line with five points. The share with disease is 26 percent at 0 vessels, then 68, 82 and 85 percent at 1, 2 and 3, and falls to 25 percent at 4. The point at 4 rests on only four patients.",
+      "caption": "A figure with a mistake in it: heart disease by number of vessels, every number taken at face value.",
+      "code": "library(ggplot2)\nggplot(vessels, aes(ca, percent)) +\n  geom_line(colour = \"grey60\") +\n  geom_point(size = 3, colour = \"#0f7981\") +\n  geom_text(aes(label = paste(ill, \"of\", total)),\n            vjust = c(2, -1.1, -1.1, -1.1, 2)) +\n  scale_x_continuous(expand = expansion(add = 0.4)) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Number of major vessels\",\n       y = \"Heart disease (%)\")",
+      "figure": "figures/fig-four-1.svg",
+      "output": ""
+    },
+    "fig-sent": {
+      "alt": "Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point.",
+      "caption": "The figure as we sent it. Age, highest heart rate, kind of chest pain, chest pain in exercise and heart disease in 302 patients.",
+      "code": "ggplot(heart, aes(age, thalach, colour = factor(cp),\n                  shape = factor(exang))) +\n  geom_point(size = 2) +\n  facet_wrap(~disease) +\n  labs(colour = \"cp\", shape = \"exang\")",
+      "figure": "figures/fig-sent-1.svg",
+      "output": ""
+    },
+    "fig-vessels": {
+      "alt": "Dots with horizontal intervals. The share rises from 26 percent with 0 vessels, 45 of 175 patients, to 68, 82 and 85 percent with 1, 2 and 3. Below a dashed line, the 4 patients with no number recorded, 1 of them with disease, have an interval from about 1 to 78 percent.",
+      "caption": "Heart disease by number of vessels, in 302 patients, with 95% intervals. Those with no number are shown apart.",
+      "code": "shown$label <- paste0(shown$vessels, \": \", shown$ill, \" of \",\n                      shown$total)\nshown$label <- factor(shown$label, levels = rev(shown$label))\nggplot(shown, aes(percent, label)) +\n  geom_hline(yintercept = 1.5, linetype = 2, colour = \"grey60\") +\n  geom_pointrange(aes(xmin = low, xmax = high,\n                      shape = vessels == \"not recorded\"),\n                  colour = \"#0f7981\", fill = \"white\",\n                  size = 0.7, show.legend = FALSE) +\n  scale_shape_manual(values = c(16, 21)) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = \"Patients with heart disease (%)\",\n       y = \"Number of major vessels\")",
+      "figure": "figures/fig-vessels-1.svg",
+      "output": ""
+    },
+    "not-recorded": {
+      "code": "heart$vessels <- factor(heart$ca, levels = 0:4,\n  labels = c(\"0\", \"1\", \"2\", \"3\", \"not recorded\"))\nheart$ca[heart$ca == 4] <- NA\nheart$thal[heart$thal == 0] <- NA\ncomplete <- complete.cases(heart[c(\"ca\", \"thal\")])\nc(no_ca = sum(is.na(heart$ca)), no_thal = sum(is.na(heart$thal)),\n  lacking_either = sum(!complete), complete = sum(complete))",
+      "output": "         no_ca        no_thal lacking_either       complete \n             4              2              6            296 "
+    },
+    "proof": {
+      "code": "cleveland <- read.csv(\"../../data/cleveland.csv\")\nkey <- c(\"age\", \"sex\", \"trestbps\", \"chol\", \"thalach\", \"oldpeak\")\nmatched <- merge(heart, cleveland, by = key,\n                 suffixes = c(\"\", \"_uci\"))\ntable(repaired = matched$disease, original = matched$num > 0)",
+      "output": "        original\nrepaired FALSE TRUE\n   FALSE   164    0\n   TRUE      0  138"
+    },
+    "read": {
+      "code": "rows <- read.csv(\"../../data/heart.csv\")\nheart <- unique(rows)\n# the label is reversed, see the biostatistics course\nheart$disease <- heart$target == 0\nc(rows = nrow(rows), patients = nrow(heart))",
+      "output": "    rows patients \n     303      302 "
+    },
+    "same": {
+      "code": "same <- function(picture) {\n  files <- c(tempfile(), tempfile())\n  for (f in files)\n    ggsave(f, picture, device = \"svg\", width = 7, height = 4.6)\n  unname(tools::md5sum(files[1]) == tools::md5sum(files[2]))\n}\nscatter <- function(position) {\n  ggplot(heart, aes(exang, chol)) +\n    geom_point(position = position)\n}\nc(ours = same(now()),\n  no_seed = same(scatter(position_jitter(width = 0.2))),\n  seed = same(scatter(position_jitter(width = 0.2, seed = 1))))",
+      "output": "   ours no_seed    seed \n   TRUE   FALSE    TRUE "
+    },
+    "script": {
+      "code": "now <- function() {\n  heart <- unique(read.csv(\"../../data/heart.csv\"))\n  heart$disease <- heart$target == 0 # the label is reversed\n  ill <- as.vector(tapply(heart$disease, heart$exang, sum))\n  n <- as.vector(table(heart$exang))\n  rows <- paste0(c(\"Without\", \"With\"), \" pain\\n\", ill, \" of \", n)\n  rows <- factor(c(rows, \"Gap between\\nthe two\"),\n                 c(rows, \"Gap between\\nthe two\"))\n\n  groups <- share(ill, n)\n  groups$row <- rows[1:2] # with pain, the higher share, on top\n  groups$panel <- \"shares\"\n  test <- prop.test(rev(ill), rev(n))\n  gap <- data.frame(row = rows[3], panel = \"the gap\",\n                    percent = 100 * diff(ill / n),\n                    low = 100 * test$conf.int[1],\n                    high = 100 * test$conf.int[2])\n\n  dots <- do.call(rbind, lapply(1:2, function(g) {\n    i <- seq_len(n[g]) - 1\n    k <- c(6, 3)[g] # rows of dots: about as wide either way\n    data.frame(x = 100 * (i %/% k + 0.5) / ceiling(n[g] / k),\n               y = g - 0.12 - 0.09 * (i %% k),\n               found = i < ill[g], panel = \"shares\")\n  }))\n  gap$panel <- factor(gap$panel, c(\"shares\", \"the gap\"))\n  groups$panel <- factor(groups$panel, levels(gap$panel))\n  dots$panel <- factor(dots$panel, levels(gap$panel))\n\n  ggplot(groups, aes(percent, row)) +\n    geom_pointrange(aes(xmin = low, xmax = high), size = 0.7,\n      linewidth = 1, colour = \"#0f7981\",\n      position = position_nudge(y = 0.12)) +\n    geom_text(aes(label = paste0(round(percent), \"%\")),\n              vjust = -0.6, fontface = \"bold\",\n              position = position_nudge(y = 0.12)) +\n    geom_point(aes(x, y, shape = found), data = dots,\n               colour = \"#0f7981\", size = 1.3) +\n    geom_pointrange(aes(xmin = low, xmax = high), data = gap,\n      shape = 18, size = 1, linewidth = 1, colour = \"#8a4b00\") +\n    geom_text(aes(label = paste(round(percent), \"points\")),\n              data = gap, vjust = -1, colour = \"#8a4b00\") +\n    scale_shape_manual(values = c(1, 16), guide = \"none\") +\n    scale_x_continuous(limits = c(0, 100)) +\n    scale_y_discrete(expand = expansion(add = c(0.75, 0.6))) +\n    facet_grid(panel ~ ., scales = \"free_y\", space = \"free_y\") +\n    labs(title = paste(\"Heart disease was more common\\n\",\n                       \"with chest pain in exercise\", sep = \"\"),\n         subtitle = \"Among patients sent for a heart examination\",\n         x = \"With heart disease (%), gap in points\", y = NULL) +\n    theme(plot.title.position = \"plot\",\n          strip.text.y = element_blank(),\n          panel.spacing.y = unit(1.5, \"lines\"))\n}",
+      "output": ""
+    },
+    "share": {
+      "code": "share <- function(ill, total) {\n  ci <- mapply(function(x, n) prop.test(x, n)$conf.int,\n               ill, total)\n  data.frame(ill, total, percent = 100 * ill / total,\n             low = 100 * ci[1, ], high = 100 * ci[2, ])\n}\nill <- as.vector(tapply(heart$disease, heart$vessels, sum))\nshown <- share(ill, as.vector(table(heart$vessels)))\nshown$vessels <- levels(heart$vessels)",
+      "output": ""
+    },
+    "twice": {
+      "code": "twice <- duplicated(rows) | duplicated(rows, fromLast = TRUE)\nrows[twice, c(\"age\", \"sex\", \"trestbps\", \"chol\", \"ca\", \"thal\")]",
+      "output": "    age sex trestbps chol ca thal\n164  38   1      138  175  4    2\n165  38   1      138  175  4    2"
+    },
+    "versions": {
+      "code": "R.version.string\npackageVersion(\"ggplot2\")",
+      "output": "[1] \"R version 4.3.3 (2024-02-29)\"\n[1] '4.0.5'"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data-visualization/reporting/figures/fig-final-1.svg": "5ca642a7d666dc63731a89844e0abf73880445f9aa1f860e0fd812b4c2c139bb",
+    "content/lectures/data-visualization/reporting/figures/fig-flow-1.svg": "7a475be1444f4dfa2ec3d92d78f698ed8da9b172eca54b0496ed67cd34a21572",
+    "content/lectures/data-visualization/reporting/figures/fig-four-1.svg": "2b9babc3ce3fad0cdcd96fb40f3596bfbf33eb24236104c39e716701051028aa",
+    "content/lectures/data-visualization/reporting/figures/fig-sent-1.svg": "b7dc375107465446138d11bc0dd00c39eb2df3bd63af42c94e38e9a5ff72f62f",
+    "content/lectures/data-visualization/reporting/figures/fig-vessels-1.svg": "213edd0337bbddef3840a5be9b0bc593b0f2004c34d035013a71ec7a8370a4f1",
+    "content/lectures/data-visualization/reporting/index.md": "07b2a8d4f29c5bfb97d24f5f0bbc5965da4e52168753bf5327b2f1303c44f7d3",
+    "content/lectures/data-visualization/reporting/index.qmd": "493c0bf37799aea8bb31ef86b15bdd24d146d821f0980b98afe85ff001ae4d2f",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

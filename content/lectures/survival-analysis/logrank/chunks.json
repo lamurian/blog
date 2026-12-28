@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "by-four": {
+      "code": "four <- colon_rooms$day <= 4 * 365.25\nc(by_four_years = sum((colon_rooms$d1 - colon_rooms$e1)[four]),\n  in_all = gap)",
+      "output": "by_four_years        in_all \n    -21.74150     -26.88322 "
+    },
+    "chance": {
+      "code": "gap <- O[[\"drugs\"]] - E[[\"drugs\"]]\nV <- sum(colon_rooms$v)\nc(gap = gap, V = V, usual = sqrt(V), z = gap / sqrt(V),\n  chisq = gap^2 / V)\nlogrank <- survdiff(Surv(time, status) ~ drugs, data = trial)\nlogrank",
+      "output": "       gap          V      usual          z      chisq \n-26.883216  72.519722   8.515851  -3.156844   9.965666 \nCall:\nsurvdiff(formula = Surv(time, status) ~ drugs, data = trial)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\ndrugs=FALSE 315      168      141      5.12      9.97\ndrugs=TRUE  304      123      150      4.82      9.97\n\n Chisq= 10  on 1 degrees of freedom, p= 0.002 "
+    },
+    "colon": {
+      "code": "# one row per patient: death (etype 2), two of the three groups\ntrial <- subset(colon, etype == 2 & rx != \"Lev\")\ntrial$drugs <- trial$rx == \"Lev+5FU\"\ncolon_km <- survfit(Surv(time, status) ~ drugs, data = trial)\nfive <- summary(colon_km, times = 5 * 365.25)\ntable(trial$rx, died = trial$status, exclude = \"Lev\")\nround(100 * five$surv)",
+      "output": "         died\n            0   1\n  Obs     147 168\n  Lev+5FU 181 123\n[1] 53 63"
+    },
+    "curve-data": {
+      "code": "# a survival curve as points to draw, starting at 100 percent\nsteps <- function(fit, names, unit = 1) {\n  d <- data.frame(time = fit$time / unit, alive = 100 * fit$surv,\n    group = rep(names, fit$strata))\n  rbind(data.frame(time = 0, alive = 100, group = names), d)\n}\n# how many are still watched at chosen moments\nwatched <- function(fit, names, at, unit = 1) {\n  s <- summary(fit, times = at * unit, extend = TRUE)\n  data.frame(time = s$time / unit, n = s$n.risk,\n    group = rep(names, each = length(at)))\n}",
+      "output": ""
+    },
+    "cut": {
+      "code": "# cut at day 120, chosen after seeing the picture\nlate <- lung_rooms$day > 120\nhalves <- rowsum(lung_rooms[, c(\"d1\", \"e1\")], late)\nhalves",
+      "output": "      d1       e1\nFALSE 48 40.76527\nTRUE  16 22.73453"
+    },
+    "few": {
+      "code": "few <- colon_rooms[match(c(23, 259, 887), colon_rooms$day), ]\nfew[, c(\"day\", \"n\", \"n1\", \"d\", \"d1\", \"e1\")]",
+      "output": "    day   n  n1 d d1        e1\n1    23 619 304 1  1 0.4911147\n26  259 594 293 2  0 0.9865320\n151 887 458 235 3  2 1.5393013"
+    },
+    "fig-colon": {
+      "alt": "Two falling survival curves over eight years. After the first year the curve with both drugs lies above the curve of those only watched. At five years they are at 63 and 53 percent.",
+      "caption": "619 patients after surgery for colon cancer. The curves part and stay apart.",
+      "code": "arms <- c(\"Watched only\", \"Two drugs\")\nticks <- c(0, 2, 4, 6, 8)\nunder <- watched(colon_km, arms, ticks, 365.25)\nunder$y <- ifelse(under$group == \"Two drugs\", -24, -12)\nggplot(steps(colon_km, arms, 365.25),\n       aes(time, alive,\n           colour = factor(group, arms))) +\n  geom_step(aes(linetype = factor(group, arms)),\n            linewidth = 0.9) +\n  geom_text(data = under, aes(time, y, label = n),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"22\", \"solid\")) +\n  scale_x_continuous(breaks = ticks) +\n  scale_y_continuous(breaks = seq(0, 100, 25)) +\n  coord_cartesian(xlim = c(-0.3, 8.3), ylim = c(-28, 100)) +\n  labs(x = \"Years since treatment was drawn\",\n       y = \"Still alive (%)\", colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-colon-1.svg",
+      "output": ""
+    },
+    "fig-running": {
+      "alt": "Two panels. For colon cancer the running score falls steadily to about -27 and stays there. For lung cancer it climbs to about 8 around day 112, then comes back to near zero.",
+      "caption": "Observed minus expected deaths, added up over time. Below zero means fewer deaths than expected on the newer treatment.",
+      "code": "ggplot(path, aes(time, score)) +\n  geom_hline(yintercept = 0, colour = \"grey50\",\n             linetype = \"dashed\") +\n  geom_step(colour = \"#0f7981\", linewidth = 0.9) +\n  facet_wrap(~trial, ncol = 1, scales = \"free_x\") +\n  labs(x = \"Time since treatment was drawn\",\n       y = \"Deaths above expected\")",
+      "figure": "figures/fig-running-1.svg",
+      "output": ""
+    },
+    "fig-veteran": {
+      "alt": "Two falling survival curves over 540 days. For about the first five months the curve of the standard treatment lies above that of the test treatment, by up to 18 points near day 100. Later the test curve lies slightly above. Few patients remain after one year.",
+      "caption": "137 patients with lung cancer. The curves lie apart for months, then change places. The numbers below count those still watched.",
+      "code": "arms <- c(\"Standard\", \"Test\")\nticks <- c(0, 90, 180, 360, 540)\nunder <- watched(lung_km, arms, ticks)\nunder$y <- ifelse(under$group == \"Test\", -24, -12)\nggplot(steps(lung_km, arms), aes(time, alive, colour = group)) +\n  annotate(\"segment\", x = c(90, 180), xend = c(90, 180), y = 0,\n           yend = 100, colour = \"grey60\", linetype = \"dotted\") +\n  geom_step(aes(linetype = group), linewidth = 0.9) +\n  geom_text(data = under, aes(time, y, label = n),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"22\", \"solid\")) +\n  scale_x_continuous(breaks = ticks) +\n  scale_y_continuous(breaks = seq(0, 100, 25)) +\n  coord_cartesian(xlim = c(-20, 560), ylim = c(-28, 100)) +\n  labs(x = \"Days since treatment was drawn\",\n       y = \"Still alive (%)\", colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-veteran-1.svg",
+      "output": ""
+    },
+    "follow-up": {
+      "code": "watch_km <- survfit(Surv(time, 1 - status) ~ drugs, data = trial)\nwatch_km\nwatch <- summary(watch_km)$table[, \"median\"] / 365.25",
+      "output": "Call: survfit(formula = Surv(time, 1 - status) ~ drugs, data = trial)\n\n              n events median 0.95LCL 0.95UCL\ndrugs=FALSE 315    147   2299    2232    2396\ndrugs=TRUE  304    181   2360    2309    2460"
+    },
+    "lung-test": {
+      "code": "lung_rooms <- rooms(lung$time, lung$status == 1, lung$trt == 2)\nlung_O <- sum(lung_rooms$d1)\nlung_E <- sum(lung_rooms$e1)\nc(observed = lung_O, expected = lung_E)\nlung_test <- survdiff(Surv(time, status) ~ trt, data = lung)\nlung_test\nlung_cox <- coxph(Surv(time, status) ~ trt, data = lung)\nlung_hr <- c(exp(coef(lung_cox))[[1]],\n             exp(confint(lung_cox))[1, ])\nround(lung_hr, 2)",
+      "output": "observed expected \n 64.0000  63.4998 \nCall:\nsurvdiff(formula = Surv(time, status) ~ trt, data = lung)\n\n       N Observed Expected (O-E)^2/E (O-E)^2/V\ntrt=1 69       64     64.5   0.00388   0.00823\ntrt=2 68       64     63.5   0.00394   0.00823\n\n Chisq= 0  on 1 degrees of freedom, p= 0.9 \n        2.5 % 97.5 % \n  1.02   0.71   1.45 "
+    },
+    "peek": {
+      "code": "peek <- summary(lung_km, times = c(90, 180, 360))\nalive <- matrix(peek$surv, 3, dimnames = list(\n  day = c(90, 180, 360), arm = c(\"standard\", \"test\")))\nround(100 * alive)",
+      "output": "     arm\nday   standard test\n  90        55   38\n  180       21   23\n  360        7   11"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\nlung <- veteran # trt 1 is the standard treatment, 2 the test\nlung_km <- survfit(Surv(time, status) ~ trt, data = lung)\nlung_km",
+      "output": "Call: survfit(formula = Surv(time, status) ~ trt, data = lung)\n\n       n events median 0.95LCL 0.95UCL\ntrt=1 69     64  103.0      59     132\ntrt=2 68     64   52.5      44      95"
+    },
+    "rho": {
+      "code": "peto <- survdiff(Surv(time, status) ~ trt, data = lung, rho = 1)\nc(ours = z[[\"lung\", \"early\"]]^2, survdiff = peto$chisq)",
+      "output": "     ours  survdiff \n0.8712095 0.8712095 "
+    },
+    "rooms": {
+      "code": "# for each day with a death: who was in the room, who died\nrooms <- function(time, died, g) {\n  t <- sort(unique(time[died]))\n  there <- function(x) {\n    length(x) - findInterval(t, sort(x), left.open = TRUE)\n  }\n  deaths <- function(x) tabulate(match(x, t), length(t))\n  r <- data.frame(day = t, n = there(time), n1 = there(time[g]),\n    d = deaths(time[died]), d1 = deaths(time[died & g]))\n  r$e1 <- r$d * r$n1 / r$n # expected in group g\n  r$v <- r$e1 * (1 - r$n1 / r$n) * (r$n - r$d) / pmax(r$n - 1, 1)\n  r\n}\ncolon_rooms <- rooms(trial$time, trial$status == 1, trial$drugs)\nhead(colon_rooms)",
+      "output": "  day   n  n1 d d1        e1         v\n1  23 619 304 1  1 0.4911147 0.2499211\n2  34 618 303 1  1 0.4902913 0.2499057\n3  45 617 302 1  1 0.4894652 0.2498890\n4  52 616 301 1  1 0.4886364 0.2498709\n5  79 615 300 1  1 0.4878049 0.2498513\n6 113 614 299 1  0 0.4869707 0.2498302"
+    },
+    "running-data": {
+      "code": "score_path <- function(r, unit, label) {\n  data.frame(time = c(0, r$day / unit),\n    score = c(0, cumsum(r$d1 - r$e1)), trial = label)\n}\npanels <- c(\"Colon cancer (years)\", \"Lung cancer (days)\")\npath <- rbind(score_path(colon_rooms, 365.25, panels[1]),\n              score_path(lung_rooms, 1, panels[2]))\ntop <- which.max(cumsum(lung_rooms$d1 - lung_rooms$e1))\npeak <- c(day = lung_rooms$day[top],\n  above = cumsum(lung_rooms$d1 - lung_rooms$e1)[top])\npeak",
+      "output": "       day      above \n112.000000   8.360222 "
+    },
+    "shortcuts": {
+      "code": "ratios <- c(\n  counts = (O[[\"drugs\"]] / E[[\"drugs\"]]) /\n    (O[[\"watched\"]] / E[[\"watched\"]]),\n  one_step = exp(gap / V), cox = hr[1])\nround(ratios, 3)\n# the same ratio with a quarter of the deaths\nquarter <- pchisq(log(hr[1])^2 * V / 4, 1, lower.tail = FALSE)\nquarter",
+      "output": "  counts one_step      cox \n   0.689    0.690    0.689 \n          \n0.1124233 "
+    },
+    "shuffle": {
+      "code": "# the gap between the curves, in standard errors, every ten days\nmoments <- seq(10, 360, 10)\ngaps <- function(arm) {\n  fit <- survfit(Surv(time, status) ~ arm, data = lung)\n  s <- summary(fit, times = moments, extend = TRUE)\n  alive <- matrix(s$surv, length(moments))\n  se <- matrix(s$std.err, length(moments))\n  (alive[, 1] - alive[, 2]) / sqrt(se[, 1]^2 + se[, 2]^2)\n}\nset.seed(30) # the labels are dealt out again by lot\nwidest <- replicate(2000, {\n  z <- gaps(sample(lung$trt))\n  c(day_90 = abs(z[9]) > 1.96, best_day = any(abs(z) > 1.96))\n})\nrowMeans(widest)",
+      "output": "  day_90 best_day \n  0.0410   0.3485 "
+    },
+    "size": {
+      "code": "cox <- coxph(Surv(time, status) ~ drugs, data = trial)\nhr <- c(exp(coef(cox))[[1]], exp(confint(cox))[1, ])\nround(hr, 2)\nmore <- diff(five$surv)\nse <- sqrt(sum(five$std.err^2))\nround(100 * c(more, more - 1.96 * se, more + 1.96 * se), 1)",
+      "output": "        2.5 % 97.5 % \n  0.69   0.55   0.87 \n[1] 10.8  3.1 18.6"
+    },
+    "strata": {
+      "code": "stratified <- function(time, died, g, kind) {\n  r <- do.call(rbind, lapply(split(seq_along(time), kind),\n    function(i) rooms(time[i], died[i], g[i])))\n  c(observed = sum(r$d1), expected = sum(r$e1),\n    chisq = score(r)^2)\n}\nlung_s <- stratified(lung$time, lung$status == 1, lung$trt == 2,\n                     lung$celltype)\ncolon_s <- stratified(trial$time, trial$status == 1,\n                      trial$drugs, trial$node4)\nrbind(lung = lung_s, colon = colon_s)\nsurvdiff(Surv(time, status) ~ trt + strata(celltype), data = lung)\nsurvdiff(Surv(time, status) ~ drugs + strata(node4), data = trial)",
+      "output": "      observed  expected      chisq\nlung        64  59.79245  0.7017433\ncolon      123 150.03833 10.1080306\nCall:\nsurvdiff(formula = Surv(time, status) ~ trt + strata(celltype), \n    data = lung)\n\n       N Observed Expected (O-E)^2/E (O-E)^2/V\ntrt=1 69       64     68.2     0.260     0.702\ntrt=2 68       64     59.8     0.296     0.702\n\n Chisq= 0.7  on 1 degrees of freedom, p= 0.4 \nCall:\nsurvdiff(formula = Surv(time, status) ~ drugs + strata(node4), \n    data = trial)\n\n              N Observed Expected (O-E)^2/E (O-E)^2/V\ndrugs=FALSE 315      168      141      5.19      10.1\ndrugs=TRUE  304      123      150      4.87      10.1\n\n Chisq= 10.1  on 1 degrees of freedom, p= 0.001 "
+    },
+    "three-arms": {
+      "code": "arms3 <- subset(colon, etype == 2)\nall_three <- survdiff(Surv(time, status) ~ rx, data = arms3)\nall_three\npairs <- list(c(\"Obs\", \"Lev\"), c(\"Obs\", \"Lev+5FU\"),\n              c(\"Lev\", \"Lev+5FU\"))\npair_p <- sapply(pairs, function(k) {\n  survdiff(Surv(time, status) ~ rx,\n           data = subset(arms3, rx %in% k))$pvalue\n})\nsignif(pair_p, 2)\nlev <- coxph(Surv(time, status) ~ rx,\n             data = subset(arms3, rx != \"Lev+5FU\"))\nlev_hr <- c(exp(coef(lev))[[1]], exp(confint(lev))[1, ])\nround(lev_hr, 2)",
+      "output": "Call:\nsurvdiff(formula = Surv(time, status) ~ rx, data = arms3)\n\n             N Observed Expected (O-E)^2/E (O-E)^2/V\nrx=Obs     315      168      148      2.58      3.85\nrx=Lev     310      161      146      1.52      2.25\nrx=Lev+5FU 304      123      157      7.55     11.62\n\n Chisq= 11.7  on 2 degrees of freedom, p= 0.003 \n[1] 0.8100 0.0016 0.0042\n        2.5 % 97.5 % \n  0.97   0.78   1.21 "
+    },
+    "total": {
+      "code": "O <- c(watched = sum(colon_rooms$d - colon_rooms$d1),\n       drugs = sum(colon_rooms$d1))\nE <- c(watched = sum(colon_rooms$d - colon_rooms$e1),\n       drugs = sum(colon_rooms$e1))\nrbind(observed = O, expected = E)\nnrow(colon_rooms)",
+      "output": "          watched    drugs\nobserved 168.0000 123.0000\nexpected 141.1168 149.8832\n[1] 276"
+    },
+    "types": {
+      "code": "table(lung$celltype, arm = lung$trt)\nsurvfit(Surv(time, status) ~ celltype, data = lung)",
+      "output": "           arm\n             1  2\n  squamous  15 20\n  smallcell 30 18\n  adeno      9 18\n  large     15 12\nCall: survfit(formula = Surv(time, status) ~ celltype, data = lung)\n\n                    n events median 0.95LCL 0.95UCL\ncelltype=squamous  35     31    118      82     314\ncelltype=smallcell 48     45     51      25      63\ncelltype=adeno     27     26     51      35      92\ncelltype=large     27     26    156     105     231"
+    },
+    "weights": {
+      "code": "before <- function(r) { # share alive just before each day\n  head(c(1, cumprod(1 - r$d / r$n)), -1)\n}\nscore <- function(r, w = 1) { # weighted difference, in spreads\n  sum(w * (r$d1 - r$e1)) / sqrt(sum(w^2 * r$v))\n}\nthree <- function(r) {\n  c(every = score(r), early = score(r, before(r)),\n    late = score(r, 1 - before(r)))\n}\nz <- rbind(colon = three(colon_rooms), lung = three(lung_rooms))\np <- 2 * pnorm(-abs(z))\nround(z, 2)\nsignif(p, 2)",
+      "output": "      every early  late\ncolon -3.16 -2.91 -3.28\nlung   0.09  0.93 -0.90\n       every  early  late\ncolon 0.0016 0.0036 0.001\nlung  0.9300 0.3500 0.370"
+    },
+    "widest-score": {
+      "code": "reach <- function(r) {\n  max(abs(cumsum(r$d1 - r$e1))) / sqrt(sum(r$v))\n}\np_reach <- function(x) {\n  k <- 0:50\n  1 - 4 / pi * sum((-1)^k / (2 * k + 1) *\n    exp(-pi^2 * (2 * k + 1)^2 / (8 * x^2)))\n}\np_sup <- c(colon = p_reach(reach(colon_rooms)),\n           lung = p_reach(reach(lung_rooms)))\nsignif(p_sup, 2)",
+      "output": " colon   lung \n0.0032 0.2600 "
+    },
+    "worlds": {
+      "code": "# SIMULATED patients. h: danger in the new arm, as a multiple of\n# the old arm's, before and after 0.7 years\nworlds <- list(\"No difference\" = c(1, 1),\n  \"Helps all along\" = c(0.6, 0.6), \"Helps early\" = c(0.4, 1),\n  \"Helps late\" = c(1, 0.4), \"Helps, then harms\" = c(0.5, 2))\none_trial <- function(h) {\n  new <- rep(c(TRUE, FALSE), each = 100)\n  time <- rexp(200) # old arm: danger 1 a year\n  u <- time[new]\n  time[new] <- ifelse(u < 0.7 * h[1], u / h[1],\n                      0.7 + (u - 0.7 * h[1]) / h[2])\n  end <- runif(200, 1, 4) # watching stops after 1 to 4 years\n  r <- rooms(pmin(time, end), time <= end, new)\n  rings <- abs(three(r)) > 1.96\n  c(rings, best = any(rings))\n}\nset.seed(30)\nfound <- t(sapply(worlds, function(h) {\n  rowMeans(replicate(2000, one_trial(h)))\n}))\nround(100 * found)",
+      "output": "                  every early late best\nNo difference         4     5    6   11\nHelps all along      90    86   80   93\nHelps early          75    92   17   93\nHelps late           56    20   86   87\nHelps, then harms     7    26   66   83"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival-analysis/logrank/figures/fig-colon-1.svg": "f86df9a88dcbd69c3952afbfa761f093476ffbfe314d80baf688a8f186eb4726",
+    "content/lectures/survival-analysis/logrank/figures/fig-running-1.svg": "76a0a73b9eca755c0d1dd72afbe7faf349e4128ba207d4bed5212ca7e70c52da",
+    "content/lectures/survival-analysis/logrank/figures/fig-veteran-1.svg": "0569021e9c724dee1262c8f90f303045a0a8eb173617d22e7f331be6ad15ea4f",
+    "content/lectures/survival-analysis/logrank/index.md": "4190d692865e0ce49f089a76a5a0e7c62448ae7b41571d4f2f9c844ceb6cabfc",
+    "content/lectures/survival-analysis/logrank/index.qmd": "f151835d75d43bda5c65b8e2f6265c5e7d9b1561ebe180e73c83344f3585ac44",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

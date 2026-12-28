@@ -1,7 +1,7 @@
 ---
 title: Ask the Nurse First
 description: >-
-  An invented morning at a front desk is written down step by step and turned
+  An invented afternoon at a front desk is written down step by step and turned
   into five requirements that a screen can fail. A small calculation shows how
   many people should try a paper sketch, and why five is only a habit.
 date: 2025-06-21T00:00:00.000Z
@@ -17,28 +17,28 @@ params:
 ---
 
 
-There is now a law and a permit for using the records
-([May We Ask Your Data?](/lectures/digital-health/reuse/)). Somebody still has to
-type them in, and the province is to have a new screen for that.
+A drawing of a new screen for the province arrives at the heart clinic in a
+cardboard tube, and the director spreads it over your desk, because you
+[look after the numbers](/lectures/digital-health/landscape/) that such screens
+collect. It has twelve boxes, three colours and round corners, and its author
+has never seen a front desk. "Looks clean," says the doctor. The engineer asks
+what happens when the telephone rings half way through, and the drawing has no
+answer.
 
-The drawing of it arrives in a cardboard tube. It has twelve boxes, three colours
-and round corners, and its author has never seen the front desk. "Looks clean,"
-says the doctor. The engineer asks what happens when the telephone rings half way
-through. The drawing has no view on this.
-
-So, what does the clinic need, and who asked the nurse? We will find out at one
-desk. Like the province, the desk is invented, and so are its nurse, its patients
-and every minute we count there.
+The people who will use it work at places like a health centre with one desk, a
+fan, a drawer and a nurse, and nobody has asked the nurse what is needed. So we
+go and find out at one such desk. The desk is invented, like the province, and so
+are its nurse, its patients and every minute we count there.
 
 ## Asking is only the start
 
-The director has a quick way: call a meeting and ask. The nurse thinks, and says,
-"A faster computer." We could buy one by Friday, and the queue would be there on
-Monday.
+The director has a quick way, which is to call a meeting and ask. In the meeting
+the nurse thinks and says, "A faster computer." We could buy one by Friday, and
+the queue would be there on Monday.
 
-Ask a friend the way to their house and you hear the street and the number. They
-leave out the gate that sticks, because their hand has long since learned it. A
-nurse at a desk has many such gates. So we keep three things apart.
+A friend giving the way to their house leaves out the gate that sticks, because
+their hand has long since learned it. Much of a nurse's work is like that. So we
+keep three things apart.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -51,31 +51,31 @@ nurse at a desk has many such gates. So we keep three things apart.
 
 </div>
 <!--slot-->
-Three invented examples. The wish is real, and it points somewhere else.
+Three invented examples in which the wish and the need differ.
 {{% /lectures/table %}}
 
-The first column comes from a meeting. The second comes only from watching. The
-third we have to work out, and then check with the nurse.
+A meeting gives the first column and only watching gives the second. The third
+we work out and check with the nurse.
 
 Building with the future users in view from start to end has a name,
 **user-centred design**. It is used loosely. Gulliksen and colleagues found no
 agreed definition, and proposed one with 12 principles drawn from theory and from
 many software projects.[^1]
 
-## Sit beside the desk
+## An afternoon beside the desk
 
-Before watching, we ask. The nurse may say no, or stop us at any moment. Patients
-are told why a stranger sits there. We write down no names and nothing about
-anybody's health. We say that we are studying the work, and mean it: these notes
-will not be used to grade the worker.
+Before watching, we ask. The nurse may say no, or stop us at any moment, and the
+patients are told why a stranger is sitting there. We write down no names and
+nothing about anybody's health. We say that we are studying the work and will not
+use the notes to grade the worker, and we mean it.
 
 Then we sit with a sheet of paper and a watch. For each step we note what was
 done, with what, for how long, and whether something cut in. Here is what we
 wrote for one returning patient, a person who has been before.
 
 The notes become a picture of the **workflow**, the path that the work takes. We
-draw it as it is, paper, scraps and telephone included. A drawing of how the work
-ought to go is a different and much tidier document.
+draw it as it happened, with the paper, the scraps and the telephone. A drawing
+of how the work ought to go would be much tidier and would tell us less.
 
 <figure id="fig-morning">
 <img src="figures/fig-morning-1.svg" alt="Twelve numbered boxes joined by a line, in three columns headed with the patient, on paper and on the screen. The line zigzags between the columns. Most boxes are in the paper column. The longest step is finding the card, 3 minutes. Finding the card, searching the list, copying to the card and ticking the tally carry a diamond for an interruption." loading="lazy">
@@ -83,7 +83,7 @@ ought to go is a different and much tidier document.
 </figure>
 
 The line in <a href="#fig-morning" class="quarto-xref">Figure 1</a> goes back and forth like a clerk with one stapler and
-three rooms. The visit takes 11.5 minutes. Where do they go?
+three rooms. The visit takes 11.5 minutes.
 
 {{% lectures/walkthrough id="1" %}}
 Where do the minutes of one invented visit go?
@@ -129,17 +129,23 @@ c(total = total, looking = looking, again = again,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Here the needs show themselves. The blood pressure is written three times. The
-card lives in a cupboard. Of the 12 steps, 4 were
+The blood pressure is written three times and the card lives in a cupboard. Of the 12 steps, 4 were
 interrupted, so whatever we build must survive being left.
 
-One visit is one visit. A person who is watched may work differently, and a quiet
-Tuesday has no month-end. So we go again on a bad day. A review of 127 articles
+This is a single visit on one quiet afternoon. A person who is watched may work
+differently, and the month-end rush was nowhere in sight. So we go again on a bad
+day. Our afternoon is only a beginning.
+
+{{% lectures/deeper %}}
+What one afternoon can miss
+<!--slot-->
+
+A review of 127 articles
 on workflow, in healthcare and elsewhere, found watching and interviews to be the
 methods used most, and studies often lasting weeks or months.[^2] It also
 warns that a flow chart catches the routine and misses much of how care adapts.
-Our one morning is a start.
 
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -206,11 +212,12 @@ Where do the minutes of one invented visit go?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Write it so that it can fail
+## Sentences that a test can fail
 
 "The system shall be user-friendly." Every seller can agree to this, since no
-test can show it to be false. We want a **requirement**: a sentence that says who
-can do what, under which conditions and how well, so that a test can say no.
+test can show it to be false. What we want is a **requirement**, a sentence that
+says who can do what, under which conditions and how well, so that a test can
+say no.
 
 Take the hunt for the card. "The nurse finds a returning patient within 20
 seconds, 9 times in 10." To test it we need a working trial version, invented
@@ -252,8 +259,8 @@ c(average = mean(seconds), within_20 = sum(seconds <= 20))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The two slow tries are the interesting ones. Perhaps two villagers share a name.
-An average would have filed them away, while the queue would not.
+Perhaps the two slow tries were villagers who share a name. An average files
+them away, and the queue does not.
 
 {{% lectures/deeper %}}
 How much do ten tries prove?
@@ -272,7 +279,7 @@ the number of tries into the requirement.
 
 {{% /lectures/deeper %}}
 
-From our invented morning we take five. Each gets a rank. **Must** means we do
+From our invented afternoon we take five. Each gets a rank. **Must** means we do
 not switch on without it. **Should** means important, with a way round for a
 while. **Could** means welcome if cheap. **Not now** is written down too, such as
 messages to patients' telephones, so that the quarrel need not be held again.
@@ -290,16 +297,11 @@ messages to patients' telephones, so that the quarrel need not be held again.
 
 </div>
 <!--slot-->
-Five requirements from one invented morning.
+Five requirements from one invented afternoon.
 {{% /lectures/table %}}
 
 Printing the next date on the patient's slip is a could.
 
-{{% lectures/takeaway %}}
-
-If no test could fail a sentence, it is a wish.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -337,7 +339,7 @@ its background by a contrast of at least 4.5 to 1.[^4] Added later, such
 things can mean a rebuild. What a patient needs from a door like this is in
 [Who Is Left Outside?](/lectures/digital-health/divide/).
 
-## Try it on paper
+## The screen on paper
 
 Before any program, we draw the screens on paper. The nurse "registers a returning
 patient" by tapping with a finger, and one of us plays the computer and swaps the
@@ -345,8 +347,8 @@ sheets. Paper is cheap, and people feel free to scribble on it. The nurse taps
 where the old card's number should be. There is nothing there. We draw it in,
 during lunch.
 
-How many nurses should try it? "Five," says the engineer, who has heard this
-somewhere. Suppose each tester, on their own, stumbles on a certain fault with
+We ask the engineer how many nurses should try it. "Five," says the engineer,
+who has heard this somewhere. Suppose each tester, on their own, stumbles on a certain fault with
 the same chance. Then the chance that at least one of them shows it to us can be
 worked out.
 
@@ -435,11 +437,6 @@ Faulkner tested 60 users and then drew random groups of five from them. Some
 groups found 99% of the problems and others only 55%. With ten users the worst
 group found 80%, with twenty 95%.[^8] An average over studies is no
 promise for yours.
-
-{{% /lectures/deeper %}}
-{{% lectures/deeper %}}
-When faults differ, the average chance flatters
-<!--slot-->
 
 Let half of the faults be met with chance 0.52 and half with chance 0.10. The
 average chance is 0.31, as before. Five testers are expected to show
@@ -576,23 +573,34 @@ data.frame(last, first_try, remind)
 
 {{% /lectures/code %}}
 
-## One morning next week
-
-You can do a small version of all this.
+## An afternoon of your own
 
 1.  Ask the person at the desk, and tell the patients.
-2.  Sit for a morning. Write step, tool, minutes and interruption.
+2.  Sit for an afternoon. Write step, tool, minutes and interruption.
 3.  Draw it as it went, and show the drawing to the person you watched.
 4.  Write five sentences that a test could fail, and rank them.
 5.  Sketch on paper, let a few people try, mend, try again.
 
-What happens after the thing is switched on, with its queue and its notes stuck to
-the screen, is [The System Nobody Used](/lectures/interoperability/adoption/).
-Cheaper to meet those notes now, on paper.
+It is cheaper to meet complaints now than as
+[notes stuck to a screen](/lectures/interoperability/adoption/).
 
-The engineer rolls up the drawing from the tube. It was handsome. We know what to
-build. Who builds it, and who is there when it breaks? Next,
-[The Engineer Goes on Holiday](/lectures/digital-health/team/).
+## What the nurse changes
+
+So what does the clinic need? We take the five sentences back to the desk. The
+nurse reads them between two patients, takes the pencil and adds to the third
+that the half-filled form must also still be there after the power has gone.
+"That happens more than the telephone," the nurse says, and hands the pencil back.
+
+{{% lectures/takeaway %}}
+
+At our invented desk, 64% of one visit went on
+looking things up and writing them again, against 22% on the
+patient. From it came five requirements that a test can fail, and the nurse
+changed one.
+
+{{% /lectures/takeaway %}}
+
+The engineer rolls the drawing back into its tube.
 
 [^1]: Gulliksen J, Göransson B, Boivie I, et al. (2003). Key principles
     for user-centred systems design. *Behaviour & Information Technology*.

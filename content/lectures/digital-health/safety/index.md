@@ -17,33 +17,35 @@ params:
 ---
 
 
-At a quarter past eight on a Tuesday the engineer has good news. An **update**
-went in overnight: a new version of part of a program, put in place of the old
-one. It changed one line, so that a patient's record opens a little faster.
+At a quarter past eight on a Tuesday the engineer has good news. An **update**,
+a new version of part of a program put in place of the old one, went in
+overnight. The engineer changed one line of it, so that a patient's record opens
+a little faster.
 
 It does. At nine the doctor opens one, and under *Allergies* there is a blank
 box. The doctor starts on a prescription. The patient mentions that penicillin
 once put them in hospital.
 
-We invented the morning and the patient.
-Another program keeps the list of allergies, and the new line tells the screen
-not to wait long for it. That morning the list did not arrive in time. A patient
-with no allergies and a patient whose list was missing got the same empty box.
+This is the heart clinic where you look after the numbers, in the invented
+province whose ministry wants
+[a record from every place of care](/lectures/digital-health/landscape/). The province's programs share computers and services,
+which we call the platform. One program keeps the list of allergies, and the new
+line told the screen not to wait long for it. That morning the list did not
+arrive in time, so a patient with no allergies and a patient whose list was
+missing got the same empty box.
 
-[Last time](/lectures/digital-health/security/) we kept strangers out. This
-trouble came in by the front door, with our own key. How can a small update harm
-somebody?
+By ten the old version is back and so is the list. "That change was mine," says
+the engineer. The doctor wants to know how a small update that did what it
+promised could nearly give somebody penicillin.
 
 ## Try it on a copy first
 
-The engineer's first defence is a **copy**: a second set of the programs, with
-made-up patients, where a change can go wrong without hurting anybody. Think of
-a dress rehearsal. How much does it help?
-
-Our invented province runs shared computers and programs, called the platform.
-We have simulated a year of changes to it, 2023: how large each was, whether it
-was urgent, whether it was tried on a copy first, and whether it failed, meaning
-that it stopped the platform.
+The engineer's first answer is that a change should be tried on a **copy**, a
+second set of the programs with made-up patients, where it can go wrong without
+hurting anybody, as in a dress rehearsal. To see how much it helps, we
+let the computer make up a year of changes to the platform, 2023. For each
+change it records how large it was, whether it was urgent, whether it was tried
+on a copy first and whether it failed, meaning that it stopped the platform.
 
 Of the 60 changes, 40 were tried on a copy first, and
 5 of those failed, or 12%. Of the 20 that
@@ -58,21 +60,20 @@ changes that went in untried failed in our simulated year, against
 
 {{% /lectures/keynumber %}}
 
-With so few changes, luck moves such shares a long way. The gap between them
-could plausibly be anything from 5 to
+With so few changes, the gap between the two shares could plausibly be anything from 5 to
 50 percentage points (a 95% confidence interval, taking it
 that one failure tells us nothing about the next change).
 
-The interval is silent about a larger worry. People chose which changes to try,
-so the two piles may differ in other ways too.
+People also chose which changes to try, so the two piles may differ in other
+ways too.
 
 Urgency is one. Only 3 of the 12
 urgent changes were tried, against 37 of the other
 48, and urgent ones failed more often. So the untried pile holds
-more of the hurried work. Size might matter too: large changes failed
-4 times in 11, the rest
-9 times in 49. So we compare like
-with like, as in <a href="#tbl-like" class="quarto-xref">Table 1</a>.
+more of the hurried work. Size might matter too, since large changes failed
+4 times in 11 and the rest
+9 times in 49. <a href="#tbl-like" class="quarto-xref">Table 1</a> therefore
+compares like with like.
 
 {{% lectures/table id="tbl-like" %}}
 
@@ -101,8 +102,6 @@ to 25 points.
 It is no proof. We cannot see who made each change or what it touched,
 and people who stop to try one may take care in other ways. A trial costs some
 hours, and our advice is to spend them, urgent or not.
-
-Our data have one rare feature: we wrote them.
 
 {{% lectures/deeper %}}
 The interval, and the truth behind the sixty changes
@@ -263,17 +262,18 @@ The interval, and the truth behind the sixty changes
 
 ## A way back
 
-Tried changes failed too, 5 of them. So the next question is how
-long a bad change stays.
+Tried changes failed too, 5 of them, so it matters how long a bad
+change stays in place.
 
 Updates caused 13 of the 44 stops in the simulated
 year, counted in [Ninety-Nine Per Cent](/lectures/digital-health/reliability/).
 They cost 1,495 of the 4,422 lost
 minutes, more than any other cause.
 
-Some ended when the old version was put back. This is a **rollback**, like
-keeping the old lock in a drawer and fitting it again when the new one jams. The
-others were mended with the new version in place.
+Some ended when the old version was put back, as the engineer did on Tuesday.
+This is a **rollback**, like keeping the old lock in a drawer and fitting it
+again when the new one jams. The others were mended with the new version in
+place.
 
 <figure id="fig-back">
 <img src="figures/fig-back-1.svg" alt="Two panels of horizontal bars, one bar for each stop. The seven stops ended by taking the update back are mostly under an hour, the longest 110 minutes. The six mended with the update in place run from about 100 to 260 minutes." loading="lazy">
@@ -284,23 +284,17 @@ In the middle case (the median) the 7 changes taken back stopped
 the platform for 34 minutes, the 6 mended
 as they stood for about 210 (<a href="#fig-back" class="quarto-xref">Figure 1</a>). The rollback
 may not deserve all the credit, since the faults that could be taken back may
-have been simpler. Yet at nine in the morning "put the old one back" is a better
-plan than "find the fault".
+have been simpler.
 
 A way back has to be built beforehand. A change to how records are stored may
 not go back without losing what was typed since. Find that out on the copy.
 
-Make changes small and one at a time, so that there is one suspect. Give each to
-a few places first, watch, then to the rest. Google's operations engineers
+Changes should be small and go in one at a time, so that there is one suspect.
+Each goes to a few places first and to the rest after somebody has watched it. Google's operations engineers
 report that roughly 70% of outages come from changes to a running system, and
-answer with steps of this kind: roll out gradually, notice problems quickly,
-roll back safely.[^1]
+answer by rolling changes out gradually, noticing problems quickly and rolling
+back safely.[^1]
 
-{{% lectures/takeaway %}}
-
-Before a change goes in, know how it comes out again.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -357,8 +351,8 @@ ggplot(stops, aes(minutes, rank)) +
 
 ## Some faults stop nothing
 
-Our Tuesday fault would be on neither list. The platform stayed up and no change
-"failed". We have counted only the loud faults.
+The Tuesday fault appears in neither count. The platform stayed up, so a year
+of changes like ours would have scored that update as a success.
 
 For the others there are **incident reports**, the forms people fill in when
 something goes wrong or nearly does. One study sorted 436 events involving
@@ -366,7 +360,7 @@ health information technology, reported to the United States regulator of
 medical devices from 2008 to mid 2010. Of these, 46 were linked to harm to a
 patient, four of them to a death. In one, allergy information typed in by hand
 was overwritten during an automatic update, and a patient was given the wrong
-medicine and had an allergic reaction.[^2] Our blank box has relatives.
+medicine and had an allergic reaction.[^2]
 
 Another study took 850 events from England's national programme for health
 computing, 2005 to 2011. Of these, 22 were linked to harm, including three
@@ -374,11 +368,11 @@ deaths.[^3] A review of 34 studies found actual or possible harm
 reported in 18. Such evidence, its authors found, shows the kinds of problem far
 better than how often they happen.[^4]
 
-Could testing have found our fault? On our copy, the program that keeps the
-allergies is always awake and answers at once. So switch it off on purpose and
-look at the screen. Test what happens when things fail, as well as when they
-work. Even then, as the computer scientist Edsger Dijkstra put it, testing can
-show that faults are there and never that they are absent.[^5]
+Could testing have found our fault? On the copy, the program that keeps the
+allergies is always awake and answers at once. The engineer switches it off on
+purpose and gets the blank box again, which proves the fault. Even so, as the
+computer scientist Edsger Dijkstra put it, testing can show that faults are there
+but can never show that none are left.[^5]
 
 {{% lectures/deeper %}}
 How many trials before a rare fault shows itself?
@@ -414,9 +408,8 @@ round(100 * missed)
 
 ## Write it down before it happens
 
-Before a school trip a good teacher writes down what could go wrong, what will
-be done and who has agreed. For a program the list is a **hazard log**, and a
-**hazard** is a possible source of harm to a patient.
+A list of what could go wrong, what will be done about it and who has agreed is
+a **hazard log**. A **hazard** is a possible source of harm to a patient.
 
 England has a standard for those who put health software to use.[^6] It asks
 for such a log, for a **clinical safety officer** (a registered clinician who
@@ -424,9 +417,10 @@ sees that the process is followed) and for top management to accept the risk
 that remains. It covers updates too.[^7] These are English rules; elsewhere,
 ask.
 
-Its guidance gives an example of two scales. How bad: minor, significant,
-considerable, major or catastrophic. How likely: from very low to very high. A
-table turns each pair into a risk from 1, acceptable, to 5, unacceptable.
+Its guidance gives an example of two scales. One says how bad the harm would be,
+from minor through significant, considerable and major to catastrophic. The other
+says how likely it is, from very low to very high. A table turns each pair into a
+risk from 1, acceptable, to 5, unacceptable.
 
 {{% lectures/walkthrough id="1" %}}
 What goes into the log for the blank box?
@@ -440,7 +434,8 @@ What goes into the log for the blank box?
 3.  **How bad.** One patient could die of it. On this scale that is major.
 
 4.  **How likely, as built.** We judge it medium, meaning possible. Medium and
-    major give 3: "undesirable", to be removed or reduced.
+    major give 3, which the table calls "undesirable", to be removed or
+    reduced.
 
 5.  **What we do.** The screen says "Allergies not loaded. Ask the patient", in a
     form nobody could take for "No known allergies". Before every change we switch
@@ -455,8 +450,7 @@ What goes into the log for the blank box?
 
 {{% lectures/result %}}
 
-The risk goes from 3 to 2 on a scale of 5. Harm is less likely. If
-it happens, it is as bad as before.
+The risk goes from 3 to 2 on a scale of 5.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -498,19 +492,13 @@ claimed "low", and the risk would have stayed at 3.
 <figcaption>Figure 2: The guidance’s example table, with our judgement of the blank box before and after the remedy.</figcaption>
 </figure>
 
-These are judgements written as digits. The guidance says that the chance of a
-software fault cannot be counted, and asks for a reasonably pessimistic
-judgement instead. Their use is to start the argument early. Ask, too, what the
-remedy might break: a message that appears all day gets clicked past, like many
+These are judgements written as digits, meant to start the argument early. The
+guidance says that the chance of a software fault cannot be counted and asks for
+a reasonably pessimistic judgement. Ask, too, what the
+remedy might break, since a message that appears all day gets clicked past, like many
 [alerts](/lectures/interoperability/decision-support/).
 
-{{% lectures/takeaway %}}
-
-A list that failed to load must never look like an empty list.
-
-{{% /lectures/takeaway %}}
-
-A real log has more than one line.
+The same screen can mislead in other ways, and a real log lists each of them.
 
 {{% lectures/deeper %}}
 Three more lines for the same feature
@@ -589,21 +577,22 @@ Three more lines for the same feature
 
 ## Ask how, not who
 
-Suppose the patient had said nothing. Afterwards comes an **incident review**.
-"Who changed the line?" gets one name, and fewer reports next time. "How did
-that line reach every screen without anybody seeing an empty box?" gets work to
-do: a copy whose list always answers, a box that looks the same when it knows
-nothing, a change sent everywhere at once.
+Had the patient said nothing, a wrong prescription would have been followed by
+an **incident review**. We hold one anyway. "Who changed
+the line?" has a quick answer, and asking only that gets fewer reports next
+time. "How did that line reach every screen without anybody seeing an empty box?"
+turns up work to do. The copy's list always answered, the box looked the same
+when it knew nothing, and the change went everywhere at once.
 
-Engineers at Google call such a review **blameless**: it looks for causes and
-accuses no person or team of behaving badly.[^8] Write down what people
+Engineers at Google call such a review **blameless**, meaning that it looks for
+causes and accuses no person or team of behaving badly.[^8] Write down what people
 could see at the time, what will change, who does it and by when. Tell the maker
 of the software.
 
 ## Is the screen a medical device?
 
-The director asks whether our record is now a **medical device**, with the legal
-duties that follow. In the European Union the answer turns on purpose. Under
+The director asks whether our record is now a **medical
+device**, with the legal duties that follow. In the European Union the answer turns on purpose. Under
 Regulation (EU) 2017/745 software can be one, when "intended by the manufacturer
 to be used" for people for "specific medical purposes", such as "diagnosis,
 prevention, monitoring, prediction, prognosis, treatment or alleviation of
@@ -611,32 +600,42 @@ disease".[^9] Guidance from a group of the member states' authorities adds
 that an electronic record which simply replaces the paper file is not one,
 though a module in it, for medicines say, might be.[^10]
 
+{{% lectures/deeper %}}
+Which class of device would it be?
+<!--slot-->
+
 Devices are sorted into classes by risk. Rule 11, in the regulation's Annex
 VIII, puts "software intended to provide information which is used to take
 decisions with diagnosis or therapeutic purposes" in class IIa, or higher where
 a decision could do grave harm. Higher classes get more outside checking.
 
+{{% /lectures/deeper %}}
+
 So a screen that only shows what was typed is likely to be outside, and a
 program that checks each prescription against the allergies is much nearer to
-being inside. Somebody who knows the law must say. Other countries have other
-rules. Write the hazard log either way. Models have
-[a chapter of their own](/lectures/digital-health/models/).
+being inside. Somebody who knows the law must say, other countries have other
+rules, and the hazard log is written either way.
 
-## Monday morning
+## What the box says now
 
-How can a small update harm somebody? It can stop the screens, which everybody
-notices. Or it can change what a screen means while everything seems to work.
-Try the change on a copy, failures included. Send it out in small steps and keep
-a way back. Write the hazards down with names beside them, and after trouble ask
-how.
+By Friday the screen has a new message. When the list fails to arrive, the box
+reads "Allergies not loaded. Ask the patient." The engineer has switched the list
+off on the copy and read the message aloud to the doctor. Next week they will do
+the same for every other screen that a clinical decision leans on.
 
-For Monday: pick one screen that a clinical decision leans on, and ask what it
-shows when whatever feeds it does not answer. Then, on the copy, stop the feed
-and look.
+So a small update can harm somebody by stopping the screens, which everybody
+notices, or by changing what a screen means while everything seems to work.
 
-The machine is safe enough. Now, whom does it reach? A patient
-travels four hours for a visit of four minutes. Next:
-[The Doctor on the Telephone](/lectures/digital-health/telehealth/).
+{{% lectures/takeaway %}}
+
+In the simulated year 8 of 20 untried changes failed
+against 5 of 40 tried on a copy. Our blank box stopped nothing. The message that says the list did not load takes its risk from
+3 to 2 on a scale of 5.
+
+{{% /lectures/takeaway %}}
+
+In the hazard log, against that line, the engineer has written their own name and
+a date.
 
 [^1]: Treynor Sloss B (2016). Introduction. In: Beyer B, Jones C, Petoff J,
     Murphy NR (Eds.), *Site Reliability Engineering*. O'Reilly.

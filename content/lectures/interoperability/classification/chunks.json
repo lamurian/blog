@@ -14,7 +14,7 @@
     },
     "fig-address": {
       "alt": "Four boxes, each set a little further to the right than the one above. Chapter IX, I00 to I99, diseases of the circulatory system. Block I20 to I25, ischaemic heart diseases. Category I20, angina pectoris. Subcategory I20.9, angina pectoris, unspecified.",
-      "caption": "An ICD-10 code is an address: each step is a smaller drawer inside the one before.",
+      "caption": "An ICD-10 code works like an address, each step a smaller drawer inside the one before.",
       "code": "library(ggplot2)\naddress <- data.frame(\n  row = 4:1, left = c(0, 0.6, 1.2, 1.8),\n  label = c(\n    \"Chapter IX: I00 to I99\\nDiseases of the circulatory system\",\n    \"Block: I20 to I25\\nIschaemic heart diseases\",\n    \"Category: I20\\nAngina pectoris\",\n    \"Subcategory: I20.9\\nAngina pectoris, unspecified\"))\nggplot(address) +\n  geom_rect(aes(xmin = left, xmax = 10,\n                ymin = row - 0.44, ymax = row + 0.44),\n            fill = \"#0f7981\", alpha = 0.12, colour = \"#0f7981\") +\n  geom_text(aes(x = left + 0.25, y = row, label = label),\n            hjust = 0, lineheight = 0.95) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-address-1.svg",
       "output": ""
@@ -119,8 +119,8 @@
     "content/lectures/interoperability/classification/figures/fig-address-1.svg": "2a323ca1ea4364953edef9a78e3cd7848bbb905489bae2e8429241dafcd0fb49",
     "content/lectures/interoperability/classification/figures/fig-coders-1.svg": "b98c5fd7893a7d6120ee478a013dddcd904e7dd862248d5580147f65ba1474dd",
     "content/lectures/interoperability/classification/figures/fig-weeks-1.svg": "7b31953f43d3e66bd323831af244d49abf5a29d96ea79ff76c3ac883117a1b70",
-    "content/lectures/interoperability/classification/index.md": "dc3dd331b68b844907b45023ebaedffbddc9ec76a2df4db7b74461e9b6db13fc",
-    "content/lectures/interoperability/classification/index.qmd": "d9cd87ab7575d24d2b16be729dd17061a5e3171b91c8a920e0931750d6bcb1de",
+    "content/lectures/interoperability/classification/index.md": "6e780fa30652b9b23bf96969915bd1fd5e8b2f2b4f6a11693ccf796d28bbbe99",
+    "content/lectures/interoperability/classification/index.qmd": "965f280d3ac786e326a27dd233a775cca7866e2e2506af11d635c2d2c4894f4c",
     "content/lectures/interoperability/files/access.csv": "5634a39cd2ab7c63412b999984fc113f9374faf710434a342c90f32dbd9e7535",
     "content/lectures/interoperability/files/bundle.json": "758430c25d03c623371e9bd459b888a112948d72d7b66ee78f3f9a457b10f2d9",
     "content/lectures/interoperability/files/catalogue.csv": "8b3aaac4ccf9f2fc15228718834597667c51ed2a6108a38da919dc633f13c631",

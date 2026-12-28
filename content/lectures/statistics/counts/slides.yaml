@@ -166,11 +166,12 @@ slides:
       same recipe with a link that does nothing.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: The sentence, rewritten
     body: |
-      On average just under one. But **126 of 188** infected nobody.
+      **126 of 188** recorded as nobody's probable source, one as the source of **30**.
 
-      Does the variance equal the mean? Do the zeros land on the right people?
+      Just under one on average. k about **0.25**.
     notes: |
-      When a few make up most of a count, the average still adds up but
-      describes almost nobody. Next: which columns belong in a model?
+      The sources were worked out long afterwards, and nothing here says that
+      any child was to blame. When a few make up most of a count, the average
+      still adds up but describes almost nobody.

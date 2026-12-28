@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "boot": {
+      "code": "kakwani <- function(d, ladder) {\n  conc(d$paid, d[[ladder]], d$weight) -\n    conc(d[[ladder]], d[[ladder]], d$weight)\n}\nset.seed(2013)\nboot <- replicate(1000, {\n  d <- clean[sample(nrow(clean), replace = TRUE), ]\n  c(index = conc(d$paid, d$spend, d$weight),\n    all_spending = kakwani(d, \"spend\"),\n    except_health = kakwani(d, \"other\"))\n})\nlimits <- apply(boot, 1, quantile, c(0.025, 0.975))\nround(limits, 2)",
+      "output": "      index all_spending except_health\n2.5%   0.51         0.01         -0.21\n97.5%  0.57         0.08         -0.13"
+    },
+    "clean": {
+      "code": "burden <- function(d) {\n  w <- d$weight\n  c(mean_paid = weighted.mean(d$health, w),\n    above_10 = weighted.mean(d$health > 0.10 * d$total, w),\n    above_40 = weighted.mean(d$health >\n                             0.40 * (d$total - d$food), w))\n}\nclean <- subset(kenya, health < 1e6)\nboth <- rbind(as_given = burden(kenya), cleaned = burden(clean))\nround(both, 3)",
+      "output": "         mean_paid above_10 above_40\nas_given 32681.492    0.203    0.071\ncleaned    395.895    0.202    0.069"
+    },
+    "code": {
+      "code": "rate <- spending$rate[spending$code == \"KEN\" &\n                      spending$year == 2013]\nbig <- kenya$health[kenya$health > 1e6] * rate\nformat(round(head(sort(big), 3)), big.mark = \",\")\ncode <- 12 * 99999999\ntable(floor(big / code))\nrange(round(big %% code))",
+      "output": "[1] \"1,200,006,397\" \"1,200,007,043\" \"1,200,012,546\"\n\n 1  2  3 \n16  2  1 \n[1]   6409 130831"
+    },
+    "countries": {
+      "code": "spending <- read.csv(\"../../data/spending.csv\")\ntwo <- subset(spending, code %in% c(\"IDN\", \"KEN\"),\n              c(country, year, oop))\nmiddle <- aggregate(oop ~ year, spending, median)\nmiddle$country <- \"Median country\"\nshares <- rbind(two, middle[c(\"country\", \"year\", \"oop\")])\nidn <- subset(two, country == \"Indonesia\")\nidn[idn$year %in% c(2010, 2013, 2023), c(\"year\", \"oop\")]",
+      "output": "     year     oop\n1062 2010 60.5839\n1065 2013 50.8999\n1075 2023 31.0837"
+    },
+    "curve": {
+      "code": "curve_of <- function(y, ladder, w) {\n  o <- order(ladder)\n  data.frame(households = c(0, cumsum(w[o])) / sum(w),\n             share = c(0, cumsum((w * y)[o])) / sum(w * y))\n}\npaid <- curve_of(clean$paid, clean$spend, clean$weight)\nspent <- curve_of(clean$spend, clean$spend, clean$weight)\npaid$what <- \"Out-of-pocket payments\"\nspent$what <- \"All spending (Lorenz)\"",
+      "output": ""
+    },
+    "fifths": {
+      "code": "clean$spend <- clean$total / clean$adults\nclean$paid <- clean$health / clean$adults\n# place on a ladder: the share of households below\nplace <- function(ladder, w) {\n  o <- order(ladder)\n  r <- numeric(length(w))\n  r[o] <- cumsum(w[o]) - w[o] / 2\n  r / sum(w)\n}\nfifth <- function(ladder) {\n  cut(place(ladder, clean$weight), seq(0, 1, 0.2),\n      labels = c(\"poorest\", \"2nd\", \"3rd\", \"4th\", \"richest\"))\n}\nby_fifth <- sapply(split(clean, fifth(clean$spend)), burden)\nround(by_fifth, 3)",
+      "output": "          poorest     2nd     3rd     4th  richest\nmean_paid  97.570 145.688 213.657 390.170 1132.288\nabove_10    0.247   0.195   0.177   0.204    0.186\nabove_40    0.107   0.054   0.052   0.073    0.058"
+    },
+    "fig-countries": {
+      "alt": "Three lines. Indonesia, solid, falls from about 61% in 2010 to about 31% in 2023. Kenya, dashed, moves between about 23% and 32%. The median country, dotted, stays near 30%.",
+      "caption": "In Indonesia, the part of health spending that patients pay themselves fell by about half from 2010 to 2023. World Bank, World Development Indicators.",
+      "code": "library(ggplot2)\nggplot(shares, aes(year, oop, colour = country,\n                   linetype = country)) +\n  geom_line(linewidth = 1) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\",\n                                 \"grey45\")) +\n  scale_linetype_manual(values = c(\"solid\", \"42\", \"12\")) +\n  scale_y_continuous(limits = c(0, 65)) +\n  scale_x_continuous(breaks = seq(2011, 2023, 3)) +\n  labs(x = NULL, y = \"Paid out of pocket (%)\",\n       colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-countries-1.svg",
+      "output": ""
+    },
+    "fig-curve": {
+      "alt": "Two curves that sag far below the diagonal and run close together. The curve for money paid for care lies slightly below the curve for all spending over most of the range. Four dots on it mark 4, 11, 21, 41% of the money.",
+      "caption": "Most of the money, paid and spent, comes from the better-off. Dots: the running totals worked out above. Kenya, 2013, weighted.",
+      "code": "# every 25th household is enough to draw a smooth line\nthin <- function(k) {\n  k[unique(c(seq(1, nrow(k), 25), nrow(k))), ]\n}\ndots <- data.frame(households = (1:4) / 5,\n                   share = cumsum(money_share)[1:4],\n                   what = \"Out-of-pocket payments\")\npercent <- function(x) paste0(100 * x, \"%\")\nnamed <- c(\"All spending\", \"Paid for care\")\nggplot(rbind(thin(paid), thin(spent)),\n       aes(households, share, colour = what, linetype = what)) +\n  geom_abline(slope = 1, intercept = 0, linewidth = 0.3) +\n  annotate(\"text\", x = 0.47, y = 0.55, angle = 45,\n           label = \"equal shares\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(data = dots, size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                      labels = named) +\n  scale_linetype_manual(values = c(\"42\", \"solid\"),\n                        labels = named) +\n  scale_x_continuous(labels = percent) +\n  scale_y_continuous(labels = percent) +\n  coord_equal() +\n  labs(x = \"Households, poorest first\",\n       y = \"Share of the money\", colour = NULL, linetype = NULL)",
+      "figure": "figures/fig-curve-1.svg",
+      "output": ""
+    },
+    "fig-insured": {
+      "alt": "Two lines over five fifths. The insured, triangles, are above the uninsured, circles, in every fifth. The gap is widest in the poorest fifth, where only 126 households are insured, and narrows towards the richest.",
+      "caption": "In every fifth, insured households were over the line more often: an association, not an effect of insurance. Over the line means more than 10% of all spending. The numbers count households in the file. Kenya, 2013, weighted.",
+      "code": "ggplot(within, aes(fifth, above_10, colour = status,\n                   shape = status, group = status)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  geom_text(aes(label = format(n, big.mark = \",\", trim = TRUE),\n                vjust = ifelse(status == \"insured\", -0.9, 1.9)),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, 0.85)) +\n  labs(x = \"Fifth of households, poorest first\",\n       y = \"Households over the line\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-insured-1.svg",
+      "output": ""
+    },
+    "fig-ladders": {
+      "alt": "Two lines over five fifths. Ranked by all spending, the share stays between about 6% and 8% and rises a little at the top. Ranked by spending except health, it falls steadily from about 18% in the poorest fifth to about 6% in the richest.",
+      "caption": "Rank households by all they spend, and each fifth pays a similar share. Rank them without health spending, and the poorest pay the largest share. Kenya, 2013, weighted.",
+      "code": "ggplot(ladders, aes(fifth, share, colour = ladder,\n                    shape = ladder, group = ladder)) +\n  geom_line(linewidth = 0.8) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n    labels = c(\"all spending\", \"spending except health\")) +\n  scale_shape_discrete(\n    labels = c(\"all spending\", \"spending except health\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Fifth of households, poorest first\",\n       y = \"Paid, as a share\",\n       colour = \"Ranked by\", shape = \"Ranked by\")",
+      "figure": "figures/fig-ladders-1.svg",
+      "output": ""
+    },
+    "fig-threshold": {
+      "alt": "Two falling curves. For payments as a share of all spending, about 39% of households are above 5%, 20% above 10% and almost none above 50%. The curve for spending other than food lies higher everywhere, with about 7% above 40%.",
+      "caption": "Move the line and the count moves with it. Points: the two common lines. Kenya, 2013, cleaned file, weighted.",
+      "code": "marks <- subset(curves,\n  (of == \"all spending\" & abs(line - 0.10) < 0.001) |\n  (of != \"all spending\" & abs(line - 0.40) < 0.001))\nggplot(curves, aes(line, households, colour = of,\n                   linetype = of)) +\n  geom_line(linewidth = 1) +\n  geom_point(data = marks, size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(labels = function(x) paste0(100 * x, \"%\")) +\n  scale_y_continuous(labels = function(x) paste0(100 * x, \"%\"),\n                     limits = c(0, NA)) +\n  labs(x = \"Where the line is drawn\",\n       y = \"Households above it\", colour = \"A share of\",\n       linetype = \"A share of\")",
+      "figure": "figures/fig-threshold-1.svg",
+      "output": ""
+    },
+    "index": {
+      "code": "conc <- function(y, ladder, w) {\n  r <- place(ladder, w)\n  mu <- weighted.mean(y, w)\n  cov_w <- weighted.mean((y - mu) * (r - weighted.mean(r, w)), w)\n  2 * cov_w / mu\n}\narea_index <- function(k) {\n  mid <- (head(k$share, -1) + tail(k$share, -1)) / 2\n  1 - 2 * sum(diff(k$households) * mid)\n}\nc_paid <- conc(clean$paid, clean$spend, clean$weight)\ng_spent <- conc(clean$spend, clean$spend, clean$weight)\nc(formula = c_paid, area = area_index(paid))\nc(spending = g_spent, kakwani = c_paid - g_spent)",
+      "output": " formula     area \n0.541842 0.541842 \n  spending    kakwani \n0.49736161 0.04448042 "
+    },
+    "insured": {
+      "code": "status <- factor(clean$insured, 0:1, c(\"not insured\", \"insured\"))\ngroups <- split(clean, status)\ninsured <- sapply(groups, function(d) c(\n  burden(d),\n  spending = weighted.mean(d$total / d$adults, d$weight),\n  urban = weighted.mean(d$urban, d$weight),\n  chronic = weighted.mean(d$chronic, d$weight)))\nround(insured, 3)",
+      "output": "          not insured  insured\nmean_paid     220.362  961.113\nabove_10        0.168    0.310\nabove_40        0.065    0.081\nspending     1481.559 3553.728\nurban           0.323    0.542\nchronic         0.340    0.326"
+    },
+    "ladder": {
+      "code": "clean$other <- clean$spend - clean$paid\nc_other <- conc(clean$paid, clean$other, clean$weight)\ng_other <- conc(clean$other, clean$other, clean$weight)\nc(paid = c_other, spending = g_other, kakwani = c_other - g_other)\nshare_paid <- function(d, base) {\n  sum(d$weight * d$paid) / sum(d$weight * d[[base]])\n}\nby_all <- split(clean, fifth(clean$spend))\nby_other <- split(clean, fifth(clean$other))\nladders <- data.frame(\n  fifth = factor(rep(colnames(by_fifth), 2), colnames(by_fifth)),\n  ladder = rep(c(\"All spending\", \"Spending except health\"),\n               each = 5),\n  share = c(\n    sapply(by_all, share_paid, \"spend\"),\n    sapply(by_other, share_paid, \"other\")))",
+      "output": "      paid   spending    kakwani \n 0.3256320  0.4989417 -0.1733097 "
+    },
+    "look": {
+      "code": "quantile(kenya$health, c(0, 0.5, 0.99, 1))\nsum(kenya$health > 1e6)\nmax(kenya$health[kenya$health <= 1e6])",
+      "output": "          0%          50%          99%         100% \n       0.000       96.600     4751.875 41801870.400 \n[1] 19\n[1] 104703"
+    },
+    "read": {
+      "code": "kenya <- read.csv(\"../../data/kenya.csv\")\nnrow(kenya)\nhead(kenya[c(\"adults\", \"food\", \"total\", \"health\", \"weight\")], 4)",
+      "output": "[1] 16526\n  adults  food  total health weight\n1   2.97 984.2 1607.7   50.6  164.8\n2   3.20 772.8 1525.4   55.9  151.0\n3   2.17 410.6  499.9   22.6  538.2\n4   2.97 646.1 1167.6   95.2  294.1"
+    },
+    "shares": {
+      "code": "total_of <- function(column) {\n  sapply(split(clean, fifth(clean$spend)),\n         function(d) sum(d$weight * d[[column]]))\n}\nmoney_share <- total_of(\"paid\") / sum(total_of(\"paid\"))\nspend_share <- total_of(\"spend\") / sum(total_of(\"spend\"))\nround(100 * cumsum(money_share))\nround(100 * cumsum(spend_share))",
+      "output": "poorest     2nd     3rd     4th richest \n      4      11      21      41     100 \npoorest     2nd     3rd     4th richest \n      5      13      25      45     100 "
+    },
+    "thresholds": {
+      "code": "lines <- seq(0.05, 0.60, 0.01)\nabove <- function(share) {\n  sapply(lines, function(t)\n    weighted.mean(share > t, clean$weight))\n}\nof_all <- clean$health / clean$total\nof_rest <- clean$health / (clean$total - clean$food)\ncurves <- data.frame(\n  line = rep(lines, 2),\n  households = c(above(of_all), above(of_rest)),\n  of = rep(c(\"all spending\", \"spending other than food\"),\n           each = length(lines)))",
+      "output": ""
+    },
+    "two": {
+      "code": "homes <- data.frame(home = c(\"A\", \"B (the goat)\"),\n                    total = c(8000, 900), food = c(3000, 600),\n                    bill = c(200, 200))\nhomes$of_all <- homes$bill / homes$total\nhomes$of_non_food <- homes$bill / (homes$total - homes$food)\nprint(homes, digits = 2, row.names = FALSE)",
+      "output": "         home total food bill of_all of_non_food\n            A  8000 3000  200  0.025        0.04\n B (the goat)   900  600  200  0.222        0.67"
+    },
+    "within": {
+      "code": "clean$status <- status\nclean$fifth <- fifth(clean$spend)\ncells <- split(clean, clean[c(\"fifth\", \"status\")])\nwithin <- expand.grid(fifth = levels(clean$fifth),\n                      status = levels(status))\nwithin$n <- sapply(cells, nrow)\nwithin$above_10 <- sapply(cells, function(d)\n  burden(d)[[\"above_10\"]])\nwithin$fifth <- factor(within$fifth, levels(clean$fifth))",
+      "output": ""
+    },
+    "zero": {
+      "code": "sum(clean$health == 0)\nzero <- sapply(split(clean, fifth(clean$spend)), function(d)\n  weighted.mean(d$health == 0, d$weight))\nround(100 * zero, 1)",
+      "output": "[1] 250\npoorest     2nd     3rd     4th richest \n    2.0     1.4     1.2     1.0     0.8 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/equity/figures/fig-countries-1.svg": "40b4f9d533e839139c604e6a909297e9af2a0e767a278d487474871cff5aa9eb",
+    "content/lectures/health-economics/equity/figures/fig-curve-1.svg": "83d20e85d46d4bbc8c02d95052d60b1929f9e0ebe20420372ee60c68955feb24",
+    "content/lectures/health-economics/equity/figures/fig-insured-1.svg": "03e526f19ba0fa4bc54352bb4ca27e135772bde0eac7a0f702fb9e362492ec9a",
+    "content/lectures/health-economics/equity/figures/fig-ladders-1.svg": "dc4c1965937a1e3eb88fe5e506b3f7c20648924607cb760105f4cc72c082e278",
+    "content/lectures/health-economics/equity/figures/fig-threshold-1.svg": "09f8e88d1f99846cf3ced60ef027a58e65ad0e42b67e3c92374d3720a79ce468",
+    "content/lectures/health-economics/equity/index.md": "29f9db6a4fc79fc77f7878840d67975524d440059df45bc4170b94032237aca5",
+    "content/lectures/health-economics/equity/index.qmd": "ca313c6b69c5cbf443eb9e51575830db6703c09671cc9ec775f4560c25866628",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

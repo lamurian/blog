@@ -1,0 +1,150 @@
+{
+  "chunks": {
+    "blocks": {
+      "code": "sheet <- factor(rep(c(\"PHQ\", \"GAD\", \"ISI\"), c(9, 7, 7)),\n                c(\"PHQ\", \"GAD\", \"ISI\"))\nup <- upper.tri(R)\nround(tapply(R[up], list(sheet[row(R)[up]], sheet[col(R)[up]]),\n             mean), 2)",
+      "output": "    PHQ  GAD  ISI\nPHQ 0.4 0.40 0.32\nGAD  NA 0.53 0.34\nISI  NA   NA 0.46"
+    },
+    "compare": {
+      "code": "solve_for <- function(k) {\n  fa(x, nfactors = k, rotate = \"oblimin\", fm = \"minres\")\n}\nthree <- solve_for(3)\nfour <- solve_for(4)\nfive <- solve_for(5)\nmembers <- function(f) {\n  apply(unclass(f$loadings), 2, function(l) {\n    paste(names(l)[l >= 0.3], collapse = \" \")\n  })\n}\nmembers(three)\nmembers(four)\nmembers(five)\nsapply(list(three = three, four = four, five = five),\n       function(f) round(mean(f$communality), 3))",
+      "output": "                                                     MR1 \n\"phq6 phq7 phq8 phq9 gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                                     MR2 \n               \"phq3 isi1 isi2 isi3 isi4 isi5 isi6 isi7\" \n                                                     MR3 \n                                   \"phq1 phq2 phq4 phq6\" \n                                                     MR1 \n\"phq6 phq7 phq8 phq9 gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                                     MR2 \n                         \"phq3 isi1 isi2 isi3 isi4 isi7\" \n                                                     MR3 \n                         \"phq1 phq2 phq3 phq4 phq5 phq6\" \n                                                     MR4 \n                                        \"isi5 isi6 isi7\" \n                                      MR1 \n     \"gad1 gad2 gad3 gad4 gad5 gad6 gad7\" \n                                      MR3 \n\"phq1 phq2 phq3 phq4 phq5 phq6 phq7 phq8\" \n                                      MR2 \n          \"phq3 isi1 isi2 isi3 isi4 isi7\" \n                                      MR4 \n                    \"isi4 isi5 isi6 isi7\" \n                                      MR5 \n                                   \"phq8\" \nthree  four  five \n0.489 0.510 0.529 "
+    },
+    "fig-heat": {
+      "alt": "Square grid of 23 by 23 cells in blocks for the depression, anxiety and sleep questions, darker where two answers go together more closely. Every pair is above zero. The darkest block is among the anxiety questions, a second among the sleep questions. The depression block is paler and hard to tell from its links with anxiety.",
+      "caption": "How closely each pair of the 23 questions goes together, in the first half of the students. Darker is closer.",
+      "code": "library(ggplot2)\nR <- cor(x)\ncells <- as.data.frame(as.table(R), responseName = \"r\")\ncells$r[cells$Var1 == cells$Var2] <- NA\nkind <- rep(c(\"Depression\", \"Anxiety\", \"Sleep\"), c(9, 7, 7))\nkind <- factor(kind, unique(kind))\nnumber <- c(1:9, 1:7, 1:7)\ni <- match(cells$Var1, items)\nj <- match(cells$Var2, items)\ncells$across <- kind[i]\ncells$down <- kind[j]\ncells$q1 <- factor(number[i])\ncells$q2 <- factor(number[j], 9:1)\nggplot(cells, aes(q1, q2, fill = r)) +\n  geom_tile(colour = \"white\", linewidth = 0.3) +\n  facet_grid(down ~ across, scales = \"free\", space = \"free\") +\n  scale_fill_gradient(low = \"white\", high = \"#0b5a61\",\n                      limits = c(0, 0.7), breaks = c(0, 0.3, 0.6),\n                      na.value = \"grey80\") +\n  labs(x = \"Question\", y = \"Question\", fill = \"Correlation\") +\n  theme(legend.key.width = unit(1.3, \"cm\"),\n        panel.grid.major = element_blank(),\n        panel.spacing = unit(3, \"pt\"))",
+      "figure": "figures/fig-heat-1.svg",
+      "output": ""
+    },
+    "fig-loadings": {
+      "alt": "Three panels of horizontal lines ending in points, one panel per factor. On low mood, the long lines belong to depression questions 1, 2 and 4. On anxiety, to the seven anxiety questions, with depression questions 6 to 9 shorter. On insomnia, to the seven sleep questions and depression question 3.",
+      "caption": "Loadings of the 23 questions on three factors that may correlate, in the first half of the students. The dashed line marks 0.3.",
+      "code": "moods <- c(\"Low\\nmood\", \"Anxiety\", \"Insomnia\")\nlong <- data.frame(item = factor(question, rev(question)),\n  sheet = sheet,\n  loading = c(L[, \"low_mood\"], L[, \"anxiety\"], L[, \"insomnia\"]),\n  factor = factor(rep(moods, each = 23), moods))\nggplot(long, aes(loading, item, shape = sheet, colour = sheet)) +\n  geom_vline(xintercept = 0.3, linetype = \"dashed\") +\n  geom_segment(aes(xend = 0, yend = item)) +\n  geom_point(size = 2.2) +\n  facet_wrap(~factor) +\n  scale_x_continuous(breaks = c(0, 0.5), labels = c(\"0\", \"0.5\")) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#161c26\")) +\n  guides(colour = \"none\", shape = \"none\") +\n  labs(x = \"Loading\", y = NULL) +\n  theme(panel.spacing = unit(8, \"pt\"))",
+      "figure": "figures/fig-loadings-1.svg",
+      "output": ""
+    },
+    "fig-scree": {
+      "alt": "Two lines across factors 1 to 10. The students' line, solid with circles, falls steeply from above the frame to 1.3 and 0.6, then flattens, and crosses the dashed line of random data, with triangles, between the fifth and the sixth factor.",
+      "caption": "One factor towers, then the line bends. Students against the average of random data of the same size.",
+      "code": "scree <- data.frame(factor = rep(1:10, 2),\n  value = c(parallel$fa.values[1:10], parallel$fa.sim[1:10]),\n  data = rep(c(\"students\", \"random numbers\"), each = 10))\nscree$data <- factor(scree$data, c(\"students\", \"random numbers\"))\nggplot(scree, aes(factor, value, colour = data, shape = data,\n                  linetype = data)) +\n  geom_line() +\n  geom_point(size = 3) +\n  annotate(\"text\", x = 2.3, y = 1.45, hjust = 0,\n    label = sprintf(\"factor 1: %.1f, above the frame\",\n                    parallel$fa.values[1])) +\n  coord_cartesian(ylim = c(-0.1, 1.5)) +\n  scale_x_continuous(breaks = 1:10) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  labs(x = \"Factor\", y = \"Size (eigenvalue)\", colour = NULL,\n       shape = NULL, linetype = NULL)",
+      "figure": "figures/fig-scree-1.svg",
+      "output": ""
+    },
+    "ml": {
+      "code": "ml <- fa(x, nfactors = 3, rotate = \"oblimin\", fm = \"ml\")\nround(max(abs(unclass(ml$loadings) - unclass(three$loadings))), 2)",
+      "output": "[1] 0.03"
+    },
+    "names": {
+      "code": "asks <- c(\"little interest\", \"feeling down\", \"sleep\", \"tired\",\n  \"appetite\", \"feeling a failure\", \"concentration\",\n  \"slow or restless\", \"better off dead, self-harm\",\n  \"nervous\", \"cannot stop worrying\", \"worrying too much\",\n  \"trouble relaxing\", \"restless\", \"irritable\", \"afraid\",\n  \"falling asleep\", \"staying asleep\", \"waking early\",\n  \"dissatisfied\", \"interferes\", \"noticeable\", \"worried\")\nquestion <- paste(rep(c(\"PHQ\", \"GAD\", \"ISI\"), c(9, 7, 7)),\n                  c(1:9, 1:7, 1:7), asks)\nL <- unclass(three$loadings)\ncolnames(L) <- c(\"anxiety\", \"insomnia\", \"low_mood\")",
+      "output": ""
+    },
+    "noise": {
+      "code": "bar <- apply(parallel$values, 2, quantile, 0.95)\npair <- rbind(students = parallel$fa.values[c(1, 5, 6)],\n              to_beat = bar[paste0(\"Fsim\", c(1, 5, 6))])\ncolnames(pair) <- paste(\"factor\", c(1, 5, 6))\nround(pair, 2)",
+      "output": "         factor 1 factor 5 factor 6\nstudents     9.03     0.23     0.07\nto_beat      0.33     0.13     0.12"
+    },
+    "open": {
+      "code": "mind <- read.csv(\"../../data/mind.csv\")\n# seven stress items are stored reversed, see \"You Cannot Weigh Sadness\"\npressed <- mind[paste0(\"pss\", 1:14)]\nturned <- c(4, 5, 6, 7, 9, 10, 13)\npressed[turned] <- 6 - pressed[turned]\nsame_button <- apply(pressed, 1, function(x) length(unique(x)) == 1)\ntoo_fast <- mind$phq_sec < 1 | mind$pss_sec < 1\nmind <- mind[mind$age >= 18 & mind$age <= 60 &\n               !same_button & !too_fast, ]\nmind$phq <- rowSums(mind[paste0(\"phq\", 1:9)])\nmind$gad <- rowSums(mind[paste0(\"gad\", 1:7)])\nmind$isi <- rowSums(mind[paste0(\"isi\", 1:7)])\nmind$stress <- rowSums(mind[paste0(\"pss\", 1:14)]) - 14 # 0 to 56\nset.seed(2020)\nhalf <- sample(nrow(mind), floor(nrow(mind) / 2))\nexplore <- mind[half, ]\nconfirm <- mind[-half, ]\nitems <- c(paste0(\"phq\", 1:9), paste0(\"gad\", 1:7),\n           paste0(\"isi\", 1:7))\nx <- explore[items]\ndim(x)",
+      "output": "[1] 1594   23"
+    },
+    "parallel": {
+      "code": "library(psych)\noptions(mc.cores = 1)   # one core, so that the seed holds\nset.seed(2020)          # for the random data\nparallel <- fa.parallel(x, fm = \"minres\", plot = FALSE)\nround(parallel$fa.values[1:7], 2)\nround(parallel$fa.sim[1:7], 2)",
+      "output": "Parallel analysis suggests that the number of factors =  5  and the number of components =  2 \n[1] 9.03 1.25 0.59 0.29 0.23 0.07 0.03\n[1] 0.27 0.19 0.17 0.15 0.12 0.11 0.08"
+    },
+    "poly": {
+      "code": "poly <- fa(x, nfactors = 3, rotate = \"oblimin\", fm = \"minres\",\n           cor = \"poly\")\nlargest <- function(f) {\n  colnames(L)[max.col(unclass(f$loadings))]\n}\nmoved <- largest(three) != largest(poly)\nP <- unclass(poly$loadings)\ncolnames(P) <- colnames(L)\ndata.frame(plain = largest(three), round(P, 2),\n           row.names = items)[moved, ]\nround(poly$Phi, 2)",
+      "output": "        plain anxiety insomnia low_mood\nphq2 low_mood    0.51     0.03     0.44\nphq5 low_mood    0.33     0.22     0.28\n     MR1  MR2  MR3\nMR1 1.00 0.69 0.55\nMR2 0.69 1.00 0.39\nMR3 0.55 0.39 1.00"
+    },
+    "rotate": {
+      "code": "upright <- fa(x, nfactors = 3, rotate = \"varimax\", fm = \"minres\")\nround(three$Phi, 2)\nboth <- rbind(oblimin = three$loadings[\"gad2\", ],\n              varimax = upright$loadings[\"gad2\", ])\nround(both, 2)\nsecond <- function(f) {\n  apply(abs(unclass(f$loadings)), 1, function(l) sort(l)[2])\n}\nc(oblimin = sum(second(three) >= 0.2),\n  varimax = sum(second(upright) >= 0.2))",
+      "output": "     MR1  MR2  MR3\nMR1 1.00 0.61 0.56\nMR2 0.61 1.00 0.43\nMR3 0.56 0.43 1.00\n         MR1   MR2  MR3\noblimin 0.72 -0.03 0.10\nvarimax 0.66  0.21 0.32\noblimin varimax \n      8      22 "
+    },
+    "scores": {
+      "code": "setNames(round(three$R2.scores, 2), colnames(L))",
+      "output": " anxiety insomnia low_mood \n    0.90     0.90     0.81 "
+    },
+    "smaller": {
+      "code": "set.seed(2020)\nsmall <- sapply(1:5, function(i) {\n  some <- x[sample(nrow(x), 300), ]\n  invisible(capture.output(p <- fa.parallel(some, plot = FALSE)))\n  p$nfact\n})\nsmall",
+      "output": "[1] 4 4 4 3 4"
+    },
+    "stress": {
+      "code": "pss <- explore[paste0(\"pss\", 1:14)]\none <- fa(pss, nfactors = 1)\ntwo <- fa(pss, nfactors = 2, rotate = \"oblimin\")\nround(cbind(one = one$loadings[, 1], unclass(two$loadings)), 2)",
+      "output": "        one   MR1   MR2\npss1   0.60  0.77 -0.04\npss2   0.65  0.78  0.01\npss3   0.62  0.77 -0.01\npss4   0.47 -0.15  0.73\npss5   0.59 -0.07  0.82\npss6   0.63  0.00  0.78\npss7   0.72  0.31  0.53\npss8   0.42  0.50  0.00\npss9   0.72  0.27  0.58\npss10  0.54  0.12  0.52\npss11  0.46  0.55  0.00\npss12 -0.06  0.26 -0.34\npss13  0.65  0.30  0.46\npss14  0.59  0.61  0.09"
+    },
+    "table": {
+      "code": "code <- paste0(rep(c(\"D\", \"A\", \"S\"), c(9, 7, 7)),\n               c(1:9, 1:7, 1:7))\ntab <- data.frame(code,\n  round(L[, c(\"low_mood\", \"anxiety\", \"insomnia\")], 2),\n  own = round(three$uniquenesses, 2))\ntab <- tab[order(c(2, 3, 1)[max.col(L)], -apply(L, 1, max)), ]\nknitr::kable(tab, row.names = FALSE, digits = 2,\n  col.names = c(\"No.\", \"Low mood\", \"Anxiety\", \"Insomnia\",\n                \"Own\"))",
+      "output": ""
+    },
+    "zeros": {
+      "code": "round(range(colMeans(x == 0)), 2)",
+      "output": "[1] 0.43 0.93"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/psychological-statistics/efa/figures/fig-heat-1.svg": "4b895ac043e136d2be7093807a576b9571086655933fa64199451db86085193a",
+    "content/lectures/psychological-statistics/efa/figures/fig-loadings-1.svg": "ca71118e7f7f197dda217744a0498434a513e55c46b843bcf093b185efabcacd",
+    "content/lectures/psychological-statistics/efa/figures/fig-scree-1.svg": "08406c5631ddb3b40aa29e5162c797483c61df6cf18eabb2b4fa5e18d5bbfccb",
+    "content/lectures/psychological-statistics/efa/index.md": "601eb4673efc305f55abb36cc0e2b09a82cfbef6781caef4b6c88890b47e0cdd",
+    "content/lectures/psychological-statistics/efa/index.qmd": "9afff824538633f8d294b56d418c535108702027575be8e060e9f5e59664cf70",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,593 @@
+---
+title: "Show Your Work"
+description: >-
+  The editor wants the data, the code and the missing patients. We count every row
+  of the file, write a caption that stands alone, draw one figure twice to see that
+  a script repeats itself, and hand in the first figure again.
+date: 2022-10-22
+weight: 80
+tags: ["data-visualization", "r", "reproducibility"]
+aliases:
+  - /lectures/dataviz/reporting/
+  - /lectures/dataviz/reporting/slide/
+params:
+  kind: lecture
+---
+
+The editor's second letter starts kindly. "The figures are clear now. Could you
+send us the data and the code, and tell us where the missing patients are? The
+article says 303 in one place and 302 in another." The doctor wants the reply in
+today's post.
+
+The doctor reads the letter and starts again at the top. "Nobody is missing. I counted
+them." After a moment comes another question. "Which number did I count?"
+
+The article is still the doctor's, on heart disease among people examined at the
+Cleveland Clinic in the 1980s. You drew its new figures after the editor
+[could not tell what the first ones said](/lectures/data-visualization/purpose/). Now
+a reader has to be able to check them.
+
+## Rows and patients
+
+The quick repair is to type 302 over every 303. The numbers would agree until
+somebody typed the next one by hand, and we still could not say why there were
+two. So we go back to the file.[^source]
+
+```{r}
+#| chunk: read
+rows <- read.csv("../../data/heart.csv")
+heart <- unique(rows)
+# the label is reversed, see the biostatistics course
+heart$disease <- heart$target == 0
+c(rows = nrow(rows), patients = nrow(heart))
+```
+
+A guest list with one name written twice has more lines than guests. Our file has
+`r nrow(rows)` rows, and one man of 38 fills two of them, the same in every column.
+The original data hold him once.
+
+```{r}
+#| chunk: twice
+twice <- duplicated(rows) | duplicated(rows, fromLast = TRUE)
+rows[twice, c("age", "sex", "trestbps", "chol", "ca", "thal")]
+```
+
+::: {.keynumber value="`r nrow(heart)`"}
+patients stand behind the `r nrow(rows)` rows of the file.
+:::
+
+So the article should say `r nrow(heart)` patients and keep `r nrow(rows)` for
+rows.
+
+## Four vessels that nobody counted
+
+The doctor wants one more figure. For each patient the file counts the major heart
+vessels, 0 to 3, that showed up under fluoroscopy, a kind of moving X-ray. "Do more
+vessels go with more disease?"
+
+```{r}
+#| chunk: by-ca
+ill <- tapply(heart$disease, heart$ca, sum)
+total <- table(heart$ca)
+vessels <- data.frame(ca = 0:4, ill = as.vector(ill),
+                      total = as.vector(total))
+vessels$percent <- 100 * vessels$ill / vessels$total
+```
+
+```{r}
+#| label: fig-four
+#| fig-cap: "A figure with a mistake in it: heart disease by number of vessels, every number taken at face value."
+#| fig-alt: "A line with five points. The share with disease is 26 percent at 0 vessels, then 68, 82 and 85 percent at 1, 2 and 3, and falls to 25 percent at 4. The point at 4 rests on only four patients."
+#| fig-height: 3.6
+library(ggplot2)
+ggplot(vessels, aes(ca, percent)) +
+  geom_line(colour = "grey60") +
+  geom_point(size = 3, colour = "#0f7981") +
+  geom_text(aes(label = paste(ill, "of", total)),
+            vjust = c(2, -1.1, -1.1, -1.1, 2)) +
+  scale_x_continuous(expand = expansion(add = 0.4)) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = "Number of major vessels",
+       y = "Heart disease (%)")
+```
+
+@fig-four tells a fine story: the share with disease climbs from
+`r round(vessels$percent[1])`% to `r round(vessels$percent[4])`%, and then four
+vessels protect you. That would make a paragraph of the article, and it would be
+false. Where no result was recorded, the original file leaves the cell empty, and
+this copy filled it with a 4. It is as if a clerk wrote 99 for an age that nobody
+asked, and a computer took it for a very old patient. A second column, the result
+of a heart scan, hides the same trap, since there a 0 means "not recorded".
+
+```{r}
+#| chunk: not-recorded
+heart$vessels <- factor(heart$ca, levels = 0:4,
+  labels = c("0", "1", "2", "3", "not recorded"))
+heart$ca[heart$ca == 4] <- NA
+heart$thal[heart$thal == 0] <- NA
+complete <- complete.cases(heart[c("ca", "thal")])
+c(no_ca = sum(is.na(heart$ca)), no_thal = sum(is.na(heart$thal)),
+  lacking_either = sum(!complete), complete = sum(complete))
+```
+
+So first we say what is missing: the vessel count for `r sum(is.na(heart$ca))`
+patients and the scan result for `r sum(is.na(heart$thal))`. Nothing in the copy
+says that its 4 is a code, so the article has to.
+
+Now the figure again, with those `r sum(is.na(heart$ca))` set apart rather than
+dropped. The lines are **95% confidence intervals**, which show how far the data leave
+each share open ([more about intervals](/lectures/biostatistics/data/)).
+
+```{r}
+#| chunk: share
+share <- function(ill, total) {
+  ci <- mapply(function(x, n) prop.test(x, n)$conf.int,
+               ill, total)
+  data.frame(ill, total, percent = 100 * ill / total,
+             low = 100 * ci[1, ], high = 100 * ci[2, ])
+}
+ill <- as.vector(tapply(heart$disease, heart$vessels, sum))
+shown <- share(ill, as.vector(table(heart$vessels)))
+shown$vessels <- levels(heart$vessels)
+```
+
+```{r}
+#| label: fig-vessels
+#| fig-cap: !expr sprintf("Heart disease by number of vessels, in %d patients, with 95%% intervals. Those with no number are shown apart.", nrow(heart))
+#| fig-alt: "Dots with horizontal intervals. The share rises from 26 percent with 0 vessels, 45 of 175 patients, to 68, 82 and 85 percent with 1, 2 and 3. Below a dashed line, the 4 patients with no number recorded, 1 of them with disease, have an interval from about 1 to 78 percent."
+#| fig-height: 3.4
+shown$label <- paste0(shown$vessels, ": ", shown$ill, " of ",
+                      shown$total)
+shown$label <- factor(shown$label, levels = rev(shown$label))
+ggplot(shown, aes(percent, label)) +
+  geom_hline(yintercept = 1.5, linetype = 2, colour = "grey60") +
+  geom_pointrange(aes(xmin = low, xmax = high,
+                      shape = vessels == "not recorded"),
+                  colour = "#0f7981", fill = "white",
+                  size = 0.7, show.legend = FALSE) +
+  scale_shape_manual(values = c(16, 21)) +
+  scale_x_continuous(limits = c(0, 100)) +
+  labs(x = "Patients with heart disease (%)",
+       y = "Number of major vessels")
+```
+
+In @fig-vessels the climb remains and the collapse has gone. The interval for the
+patients without a number is so wide that it says almost nothing. We do not know why
+those results are missing. If the reason has to do with being ill, leaving people out can tilt a result,
+so we say how many.
+
+::: {.deeper title="Rows, patients and lines of three kinds"}
+Count rows instead of patients and the vessel count is missing
+`r sum(rows$ca == 4)` times, not `r sum(is.na(heart$ca))`: the man with two rows is
+one of the four.
+
+The intervals in this chapter are the ones that R's `prop.test` gives for a single
+share. They are called Wilson score intervals, here with a small widening called a
+continuity correction. The interval for the gap between two shares, in the last
+figure, comes from the same function. The 95% describes the method: over many
+repeats of a study, about 95 in 100 intervals built this way would hold the true
+value.
+
+A caption has to name its lines, because a line through a dot may be a standard
+deviation, a standard error or a confidence interval, and they differ greatly in
+length. [Which Error Bar?](/lectures/data-visualization/uncertainty/) tells them apart.
+:::
+
+## Draw where the patients went
+
+The editor's question is about movement, meaning how many came in, who left and
+why. A **flow chart** shows that with boxes and arrows, and is rarer than it should
+be. An
+automated screen of 227,998 open-access biology and medical papers found flow charts
+in fewer than 25% of them.[^riedel]
+
+```{r}
+#| chunk: boxes
+boxes <- data.frame(
+  x = c(0, 0, 0, 1.15, 1.15), y = c(2, 1, 0, 1.5, 0.5),
+  label = c(
+    paste(nrow(rows), "rows in the file"),
+    paste0(nrow(heart), " patients\nall in the main figure"),
+    paste0(sum(complete), " patients\nwith both results"),
+    paste0(nrow(rows) - nrow(heart),
+           " repeated row:\na man of 38"),
+    paste0(sum(!complete), " not recorded:\nvessels for ",
+           sum(is.na(heart$ca)), ",\nscan for ",
+           sum(is.na(heart$thal)))))
+```
+
+```{r}
+#| label: fig-flow
+#| fig-cap: !expr sprintf("Where the patients went, from %d rows to %d patients with both results.", nrow(rows), sum(complete))
+#| fig-alt: "Flow chart. 303 rows in the file lead down to 302 patients, after 1 repeated row, a man of 38, is taken off to the side. 302 patients, all in the main figure, lead down to 296 patients with both results, after 6 with a result not recorded, the vessel count for 4 and the scan for 2."
+#| fig-height: 4
+tip <- arrow(length = unit(7, "pt"), type = "closed")
+ggplot(boxes, aes(x, y)) +
+  annotate("segment", x = 0, y = c(1.83, 0.76),
+           yend = c(1.24, 0.24), arrow = tip) +
+  annotate("segment", x = 0, xend = 0.82, y = c(1.5, 0.5),
+           arrow = tip) +
+  geom_label(aes(label = label),
+             label.padding = unit(8, "pt")) +
+  scale_x_continuous(limits = c(-0.55, 1.65)) +
+  scale_y_continuous(limits = c(-0.25, 2.2)) +
+  theme(axis.text = element_blank(),
+        axis.title = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+The second box of @fig-flow matters most. Chest pain in exercise and the diagnosis
+are recorded for all `r nrow(heart)`, so our main figure loses nobody. Only work that
+needs the vessel count and the scan is down to `r sum(complete)`.
+
+::: {.takeaway}
+The file has `r nrow(rows)` rows for `r nrow(heart)` patients. The main figure uses
+all of them, and `r sum(!complete)` lack a vessel count or a scan result.
+:::
+
+## Say how the label was repaired
+
+The editor did not ask about the diagnosis, and so we have to tell. This copy calls
+the sick healthy and the healthy sick. A repair should be declared, and checked as
+you check any copy, against the original. We matched ours with the
+[original file](/lectures/data/cleveland.csv) on six columns.
+
+```{r}
+#| chunk: proof
+cleveland <- read.csv("../../data/cleveland.csv")
+key <- c("age", "sex", "trestbps", "chol", "thalach", "oldpeak")
+matched <- merge(heart, cleveland, by = key,
+                 suffixes = c("", "_uci"))
+table(repaired = matched$disease, original = matched$num > 0)
+```
+
+All `r nrow(matched)` patients are there, and after the repair the diagnosis agrees
+for `r sum(matched$disease == (matched$num > 0))` of them. The original also holds a
+woman of 60 with disease, and no pain in the exercise test, whom our copy lacks
+because the repeated row sits in her place.
+
+::: {.walkthrough title="Would the missing patient change the answer?"}
+```{r}
+#| chunk: absent
+found <- do.call(paste, cleveland[key]) %in%
+  do.call(paste, heart[key])
+cleveland[!found, c("age", "sex", "exang", "num")]
+full <- tapply(cleveland$num > 0, cleveland$exang, mean)
+round(100 * full)
+```
+
+1. Among our patients without pain in exercise, count those with heart disease.
+
+   `r sum(heart$disease[heart$exang == 0])` of `r sum(heart$exang == 0)` = `r sprintf("%.1f", 100 * mean(heart$disease[heart$exang == 0]))`%
+
+2. Add her to them.
+
+   `r sum(cleveland$num[cleveland$exang == 0] > 0)` of `r sum(cleveland$exang == 0)` = `r sprintf("%.1f", 100 * full[["0"]])`%
+
+::: {.result}
+Both round to `r round(100 * full[["0"]])`%, and the `r round(100 * full[["1"]])`%
+with pain does not move. Our answer stands, and we still report her.
+:::
+:::
+
+## A caption that stands alone
+
+Figures travel to slides and meetings without their article. So cut out the figure and
+its caption, and hand them to someone who has nothing else.
+
+A guide to better figures says that captions are not optional, since a caption
+explains how to read the figure, adds what cannot be drawn and thinks ahead to the
+questions that people would ask.[^rougier] That is advice from experience, not a tested finding. "Chest
+pain and heart disease" names a topic and nothing else. A reader wants to know what the
+marks and lines are, who was counted and where, who was left out, and what not to
+conclude. We would rather the caption ran long than leave a reader guessing.
+
+::: {.deeper title="The caption, built one question at a time"}
+| The reader asks | The caption adds |
+|:-------------------|:-----------------------------------------------|
+| What are the marks? | Points are the percentage of patients in whom heart disease was found, with and without chest pain in the exercise test. |
+| What are the lines around them? | Lines are 95% confidence intervals of each percentage. |
+| Who, how many and from where? | `r nrow(heart)` patients examined for a suspected heart problem at the Cleveland Clinic in the 1980s. |
+| Who is left out? | One repeated row of `r nrow(rows)` was removed, and nobody for a missing value. This copy lacks one patient of the original. Its reversed diagnosis was repaired and checked. |
+| What should I not conclude? | These are patients, not people in general, and two things found together need not be cause and effect. |
+
+: Five questions, and what each one adds.
+
+It is long, and most of it is one sentence a question. The details of the check can go
+in the methods; the fact of the repair stays with the picture.
+
+Nor should its numbers be typed by hand. Let the computer fill them in from the data,
+or an article comes to say `r nrow(rows)` on one page and `r nrow(heart)` on another.
+:::
+
+## What we looked at
+
+When we [first cut the figure down](/lectures/data-visualization/purpose/), we said
+that dropping things is not hiding if the text says what else we looked at. This
+is where the article says it.
+
+| We looked at | In the article |
+|:-----------------------------------|:------------------------|
+| Pain in exercise and disease | the main figure |
+| The same, women and men apart | a second figure |
+| Kind of pain, heart rate, cholesterol, ST depression (a dip in the heart tracing) | redrawn |
+| All `r sum(sapply(100:400, function(k) min(sum(heart$chol >= k), sum(heart$chol < k)) >= 30))` cholesterol cut-offs, 280 among them | in a supplement |
+| The rehearsal (simulated) | every patient, labelled |
+| Age with heart rate, blood pressure, vessels, scan | named, missing counted |
+
+: The list that goes into the article.
+
+[The rehearsal](/lectures/data-visualization/change/) stays in the article's last pages, as
+the plan for next year. One more sentence has to go in, the least comfortable. We chose the main comparison after
+looking at the data, so it describes these patients and tests no idea we had
+beforehand. A reader who knows what we tried can judge how
+much to
+[trust the one we picked](/lectures/biostatistics/appraisal/#how-often-did-we-try).
+
+## Show what went badly
+
+Our article has no harms to report. Nobody in the folder was treated, and the
+rehearsal records nothing that went wrong. We will not invent side effects
+in order to draw them. Your next study may have some, and they deserve figures as
+much as the good news does.
+
+::: {.deeper title="If your study did harm, draw it"}
+Harms from trials are often printed as long tables of counts. A consensus study looked
+at 28 kinds of plot for them and recommended 10, with a decision tree that starts from
+what was measured.[^phillips] For instance, it recommends a dot plot to put many
+yes-or-no events side by side. For the time until one event, it recommends a
+[Kaplan-Meier curve](/lectures/statistics/survival/), a stepped line that follows who is still free of the event, with
+the numbers still at risk. We have no data on time to an event, so we draw none.
+
+Know what kind of evidence this is. The group was mostly statisticians from UK trial
+units, with two clinicians and a graphics designer. They voted. No patients took part,
+and the authors say so. It is informed advice about what to try, not an experiment
+showing that readers understand these plots better.
+
+Our own troubles are not flattering either, from the repeated row to the absent
+patient. They deserve the same openness, and all of them go into the article.
+:::
+
+## A script in place of a picture
+
+The editor asked for the code too. A finished picture is like a photograph of a
+cake, which tells nobody how to bake it. The recipe is the **script**, a file of
+instructions that the computer follows from the raw data to the finished figure.
+
+Researchers have written down ten rules for work that others can repeat, from
+experience and without a study.[^sandve] Among them are to record how every result
+was made, to leave data unedited by hand, to note program versions and random seeds
+and to share the scripts. For a figure, that means no value copied into a
+spreadsheet and no label nudged into place in a drawing program.
+
+```{r}
+#| chunk: script
+now <- function() {
+  heart <- unique(read.csv("../../data/heart.csv"))
+  heart$disease <- heart$target == 0 # the label is reversed
+  ill <- as.vector(tapply(heart$disease, heart$exang, sum))
+  n <- as.vector(table(heart$exang))
+  rows <- paste0(c("Without", "With"), " pain\n", ill, " of ", n)
+  rows <- factor(c(rows, "Gap between\nthe two"),
+                 c(rows, "Gap between\nthe two"))
+
+  groups <- share(ill, n)
+  groups$row <- rows[1:2] # with pain, the higher share, on top
+  groups$panel <- "shares"
+  test <- prop.test(rev(ill), rev(n))
+  gap <- data.frame(row = rows[3], panel = "the gap",
+                    percent = 100 * diff(ill / n),
+                    low = 100 * test$conf.int[1],
+                    high = 100 * test$conf.int[2])
+
+  dots <- do.call(rbind, lapply(1:2, function(g) {
+    i <- seq_len(n[g]) - 1
+    k <- c(6, 3)[g] # rows of dots: about as wide either way
+    data.frame(x = 100 * (i %/% k + 0.5) / ceiling(n[g] / k),
+               y = g - 0.12 - 0.09 * (i %% k),
+               found = i < ill[g], panel = "shares")
+  }))
+  gap$panel <- factor(gap$panel, c("shares", "the gap"))
+  groups$panel <- factor(groups$panel, levels(gap$panel))
+  dots$panel <- factor(dots$panel, levels(gap$panel))
+
+  ggplot(groups, aes(percent, row)) +
+    geom_pointrange(aes(xmin = low, xmax = high), size = 0.7,
+      linewidth = 1, colour = "#0f7981",
+      position = position_nudge(y = 0.12)) +
+    geom_text(aes(label = paste0(round(percent), "%")),
+              vjust = -0.6, fontface = "bold",
+              position = position_nudge(y = 0.12)) +
+    geom_point(aes(x, y, shape = found), data = dots,
+               colour = "#0f7981", size = 1.3) +
+    geom_pointrange(aes(xmin = low, xmax = high), data = gap,
+      shape = 18, size = 1, linewidth = 1, colour = "#8a4b00") +
+    geom_text(aes(label = paste(round(percent), "points")),
+              data = gap, vjust = -1, colour = "#8a4b00") +
+    scale_shape_manual(values = c(1, 16), guide = "none") +
+    scale_x_continuous(limits = c(0, 100)) +
+    scale_y_discrete(expand = expansion(add = c(0.75, 0.6))) +
+    facet_grid(panel ~ ., scales = "free_y", space = "free_y") +
+    labs(title = paste("Heart disease was more common\n",
+                       "with chest pain in exercise", sep = ""),
+         subtitle = "Among patients sent for a heart examination",
+         x = "With heart disease (%), gap in points", y = NULL) +
+    theme(plot.title.position = "plot",
+          strip.text.y = element_blank(),
+          panel.spacing.y = unit(1.5, "lines"))
+}
+```
+
+We did not assume that our script gives the same picture twice. We had it draw
+twice and compared the files. We did the same with a plot that scatters its dots at random,
+to stop patients from hiding behind each other.
+
+```{r}
+#| chunk: same
+same <- function(picture) {
+  files <- c(tempfile(), tempfile())
+  for (f in files)
+    ggsave(f, picture, device = "svg", width = 7, height = 4.6)
+  unname(tools::md5sum(files[1]) == tools::md5sum(files[2]))
+}
+scatter <- function(position) {
+  ggplot(heart, aes(exang, chol)) +
+    geom_point(position = position)
+}
+c(ours = same(now()),
+  no_seed = same(scatter(position_jitter(width = 0.2))),
+  seed = same(scatter(position_jitter(width = 0.2, seed = 1))))
+```
+
+Our figure, whose dots are placed by rule, gave the same file both times. The
+scattered one did not, until it was given a **seed**, a starting number that makes the
+random draws repeat. This shows only that a script repeats itself on one computer,
+and says nothing about whether the figure is right. It does rule out a picture that
+even its author cannot make again.
+
+::: {.deeper title="Fingerprints, versions and more than a picture"}
+To compare two files, the code takes the **fingerprint** of each, a short code that
+changes if any byte of the file changes. Two files with the same fingerprint are
+taken to be the same.
+
+A script can give another picture when the programs under it change, and another
+computer with other fonts may draw it a hair differently. So note what you built it
+with.
+
+```{r}
+#| chunk: versions
+R.version.string
+packageVersion("ggplot2")
+```
+
+This chapter was built with `r R.version.string` and ggplot2
+`r as.character(packageVersion("ggplot2"))`.
+
+Readers can also be given more than a picture. One group built a free web tool for
+interactive line graphs in small studies, where readers can look at individual
+patterns of change.[^weissgerber] The paper offers the tool and argues for it, and
+does not test whether readers understand more.
+:::
+
+## Before you attach the data
+
+We can attach ours: these records were published for research under the CC BY 4.0
+licence, which lets anyone share and adapt them with credit. Most clinic data are not
+like that. Before you share patient data, find out what the patients agreed to, what
+your ethics committee approved and what the law where you work allows.
+
+Taking the names off may not be enough. "The woman of 60 on the third floor" names
+nobody, and may still point to one person. Six ordinary facts, such as age, sex and
+cholesterol, were enough to find every one of our patients in the original file. That
+was useful for us, and it is also a warning.
+
+## One page for the wall
+
+The doctor wants both sides of the slip on one page, with what we have learnt since.
+
+| Chapter | Before a figure leaves your desk |
+|:--|:--|
+| [What Is This Figure For?](/lectures/data-visualization/purpose/) | A reader, one question, one sentence. |
+| [What the Eye Does First](/lectures/data-visualization/perception/) | Common scale, sorted, labelled directly. |
+| [Nobody Lives in the Bar](/lectures/data-visualization/distribution/) | Show the patients, not only their mean. |
+| [Which Error Bar?](/lectures/data-visualization/uncertainty/) | Name the interval. Draw the difference. |
+| [The Average Went Down](/lectures/data-visualization/change/) | Pairs as pairs. Without a comparison, a change shows no effect. |
+| [True Numbers, False Picture](/lectures/data-visualization/distortion/) | Justify cut-offs and axes. Say how many you tried. |
+| [A Figure for the Patient](/lectures/data-visualization/audience/) | Readable without colour, or by ear. Says whom it is about. |
+| [Show Your Work](/lectures/data-visualization/reporting/) | Caption stands alone. Who is left out. A script. |
+
+## The first figure and the last
+
+This is what we sent the first time, still speaking in the short codes of the file.
+
+```{r}
+#| label: fig-sent
+#| fig-cap: !expr sprintf("The figure as we sent it. Age, highest heart rate, kind of chest pain, chest pain in exercise and heart disease in %d patients.", nrow(heart))
+#| fig-alt: "Two panels of overlapping dots, for patients without and with heart disease. Position shows age and highest heart rate, four colours show the kind of chest pain, and circles or triangles show chest pain in exercise. Heart rate falls with age, one colour is more frequent among patients with disease, and so are the triangles; nothing says which of these is the point."
+#| fig-height: 4.6
+ggplot(heart, aes(age, thalach, colour = factor(cp),
+                  shape = factor(exang))) +
+  geom_point(size = 2) +
+  facet_wrap(~disease) +
+  labs(colour = "cp", shape = "exang")
+```
+
+And this is what goes now.
+
+```{r}
+#| chunk: caption
+caption <- paste0(
+  "Heart disease by chest pain in the exercise test, in ",
+  nrow(heart), " patients examined for a suspected heart ",
+  "problem at the Cleveland Clinic in the 1980s (UCI Heart ",
+  "Disease). Small dots are patients, filled if disease was ",
+  "found; large points are percentages, the diamond is the gap ",
+  "between them, and lines are 95% confidence intervals. One ",
+  "repeated row of ", nrow(rows), " was removed; nobody is left ",
+  "out for a missing value. This copy of the data lacks one ",
+  "patient of the original file, and its reversed diagnosis was ",
+  "repaired and checked against that file. The comparison was ",
+  "chosen after looking at the data. Pain and disease going ",
+  "together in patients does not show that one causes the ",
+  "other, and these shares are not anybody's risk in the street.")
+```
+
+```{r}
+#| label: fig-final
+#| fig-cap: !expr caption
+#| fig-alt: "Dot chart titled Heart disease was more common with chest pain in exercise, among patients sent for a heart examination. On top, with pain, 77 percent, 76 of 99 patients, most of their small dots filled. Below, without pain, 31 percent, 62 of 203 patients, most of their dots open. The two intervals are far apart. A separate row gives the gap between the two, 46 points, with an interval from about 35 to 57."
+#| fig-height: 4.6
+now()
+```
+
+The message of @fig-final is the one we started with,
+`r round(100 * mean(heart$disease[heart$exang == 1]))`% against
+`r round(100 * mean(heart$disease[heart$exang == 0]))`%. Every patient is now a
+dot, filled or open, so it reads without colour. The gap has its own row,
+`r round(100 * diff(tapply(heart$disease, heart$exang, mean)))` points with an
+interval from about
+`r round(100 * prop.test(rev(tapply(heart$disease, heart$exang, sum)), rev(table(heart$exang)))$conf.int[1])`
+to
+`r round(100 * prop.test(rev(tapply(heart$disease, heart$exang, sum)), rev(table(heart$exang)))$conf.int[2])`,
+and the subtitle says who these people were.
+
+## In time for the post
+
+You write the reply.
+
+> Dear editor. The data and the code are attached. The file has `r nrow(rows)` rows and
+> `r nrow(heart)` patients, because one is listed twice. For `r sum(!complete)` of them
+> we lack the vessel count or the scan result, which the main figure does not use. One
+> patient of the original is not in our copy. The diagnosis column was reversed, and we
+> repaired and checked it. All figures are redrawn, and a supplement shows the
+> cholesterol cut-offs.
+
+The doctor reads it, changes nothing, which is new, and signs. What the editor will
+say, we do not know.
+
+When you get back from the post, the doctor has printed our first figure, with its
+overlapping dots and its short codes, and is pinning it to the wall beside the slip.
+
+[^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
+    *Heart Disease* [Dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use the
+    Cleveland records in the widely shared `heart.csv` version.
+[^riedel]: Riedel, N., Schulz, R., Kazezian, V., & Weissgerber, T. (2022). Replacing
+    bar graphs of continuous data with more informative graphics: are we making
+    progress? *Clinical Science*, 136(15), 1139–1156.
+    <https://doi.org/10.1042/cs20220287>. The papers came from 23 fields and were
+    published from 2010 to 2020.
+[^rougier]: Rougier, N. P., Droettboom, M., & Bourne, P. E. (2014). Ten simple rules
+    for better figures. *PLOS Computational Biology*, 10(9), e1003833.
+    <https://doi.org/10.1371/journal.pcbi.1003833>. Rule 4.
+[^phillips]: Phillips, R., Cro, S., Wheeler, G., et al. (2022). Visualising harms in
+    publications of randomised controlled trials: consensus and recommendations. *BMJ*,
+    377, e068983. <https://doi.org/10.1136/bmj-2021-068983>
+[^sandve]: Sandve, G. K., Nekrutenko, A., Taylor, J., & Hovig, E. (2013). Ten simple
+    rules for reproducible computational research. *PLOS Computational Biology*, 9(10),
+    e1003285. <https://doi.org/10.1371/journal.pcbi.1003285>
+[^weissgerber]: Weissgerber, T. L., Garovic, V. D., Savic, M., Winham, S. J., & Milic,
+    N. M. (2016). From static to interactive: transforming data visualization to
+    improve transparency. *PLOS Biology*, 14(6), e1002484.
+    <https://doi.org/10.1371/journal.pbio.1002484>

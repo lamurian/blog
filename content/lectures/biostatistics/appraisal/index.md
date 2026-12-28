@@ -25,40 +25,38 @@ params:
 ---
 
 
-The doctor drops a few printed pages on your desk. "We are going to publish.
-Read it first, and read it as if a stranger had sent it to you."
+The doctor puts two printed pages on your desk. "The draft. Read it as if a
+stranger had sent it to you."
 
-The pages carry a headline: **Chest pain in exercise means far higher odds of
-heart disease, and our exercise programme lowers cholesterol.** Under it are two
-large effects, each with a very small p-value, a measure of surprise.
+The first page has a headline. **Chest pain in exercise means far higher odds of
+heart disease.** Under it stand a large effect and a very small p-value, a
+measure of surprise. It rests on [the folder](/lectures/biostatistics/intro/),
+the 303 rows of patients examined at the Cleveland Clinic in the 1980s.
 
-The first claim comes from our folder's 303 rows. The second comes from a
-**simulated** follow-up of 60 of those patients: those six months never happened.
+The second page is a plan. From next year, patients with high cholesterol join
+the exercise programme and are measured again after six months, and a
+fall will show that the programme works. In
+[the rehearsal](/lectures/biostatistics/independence/#a-rehearsal), the made-up
+year of such a programme for 60 of the folder's patients, there is such a fall.
 
 ## The quick read says yes
 
-A reviewer in a hurry only checks the sums, like adding up a restaurant bill
-without asking who ordered what. Ours add up, once the diagnosis
-column, stored back to front, is repaired as in
+A reviewer in a hurry checks only the sums, like adding up a restaurant bill
+without asking who ordered what. Ours add up, once the diagnosis column is
+repaired as in
 [The Label That Lied](/lectures/biostatistics/independence/).
 
 The **odds** of a disease are the number of patients with it for each one
 without. With chest pain in exercise, the odds of disease are
-7.6 times as high as without it: the **odds ratio**. In the
-simulated follow-up, cholesterol fell by 21 mg/dL. Small
-p-values, big effects, accept.
+7.6 times as high as without it, which is the **odds ratio**. In
+the rehearsal, cholesterol is 21 mg/dL lower after six months.
+Both come with small p-values, and the reviewer in a hurry accepts.
 
 That review would be worthless, because nobody doubted the arithmetic. A small
-p-value says that data like these would
-be surprising if there were no difference. It is *not* the chance that the
-finding is a fluke.
+p-value says that data like these would be surprising if there were no
+difference. It is *not* the chance that the finding is a fluke, and it does not
+say who was studied, what was measured or what else could explain the result.
 
-{{% lectures/takeaway %}}
-
-A small p-value does not say who was studied, what was measured, or what else
-could explain the result.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -96,19 +94,16 @@ t.test(followup$chol_0, followup$chol_6, paired = TRUE)$p.value
 
 ## Who are these people?
 
-Chest pain in exercise goes with disease, but among whom? These patients were already being
-examined at one hospital, the Cleveland Clinic, in the 1980s, because somebody
-suspected a problem.[^1] So 46% of them have the
-disease.
+The pain goes with disease among patients who were already being examined at
+one hospital because somebody suspected a problem.[^1] So
+46% of them have the disease.
 
 In the street that share would surely be far lower, and then the same pain means
 something else, much as a cough means one thing on a chest ward and another on a
-bus. In our folder, a patient with exercise pain has the disease
+bus. In our folder, a patient with the pain has the disease
 77 times in 100. In a crowd where
-only 5 in 100 are ill, a share we invent, it would be about
-17 times in 100. Even that supposes that the pain is
-as common among the ill, and among the well, out there as here. It may not be, if
-doctors sent people for examination partly *because* of this pain.
+only 5 in 100 are ill, a share made up for the sum, it would be about
+17 times in 100.
 
 {{% lectures/deeper %}}
 The sum for the invented crowd
@@ -125,6 +120,10 @@ crowd of 10,000 people, of whom 500 are ill.
   1,324 people.
 - So 275 of the 1,599 with the pain are
   ill: 17%.
+
+The sum supposes that the pain is as common among the ill, and among the well,
+out there as in the folder. It may not be, if doctors sent people for examination
+partly *because* of this pain.
 
 This is **Bayes' theorem**. Write \(s\) for the share who are ill, \(a\) for
 the sensitivity and \(b\) for the specificity:
@@ -154,17 +153,17 @@ c(here = given_pain(mean(heart$disease)),
 ## Was it recorded right?
 
 A column heading is only something that somebody typed.
-[The Label That Lied](/lectures/biostatistics/independence/) found one that is
-wrong, and a reviewer repeats the check, matching patients with the original file
-on six measurements. In all 303 matched rows, a 1 in the folder's
+[The Label That Lied](/lectures/biostatistics/independence/) found one that was
+wrong, and a stranger would repeat the check, matching patients with the original
+file on six measurements. In all 303 matched rows, a 1 in the folder's
 diagnosis column means *no* disease.
 
 Had we trusted the column, we would have published an odds ratio of
 0.13. Below 1 means lower odds, so the pain would seem to
 *protect* against heart disease, with the same tiny p-value. This copy is widely
-shared, and nothing would have warned us.
+shared, and nothing in it would have warned us.
 
-The copy has smaller faults too: hidden blanks, one patient twice and one
+The copy has smaller faults too, namely hidden blanks, one patient twice and one
 missing. From here on we count 302 people.
 
 {{% lectures/code %}}
@@ -236,21 +235,20 @@ nrow(patients)
 
 ## Nobody planned the size
 
-A study is a fishing net, and its size sets the mesh: small fish mostly slip
+A study is a fishing net, and its size sets the mesh. Small fish mostly slip
 through, and an empty haul does not mean an empty pond. A good study chooses its
-mesh beforehand. We just took the 302 patients we had, which is
-allowed if we say so.
+mesh beforehand. We took the 302 patients we had, which is allowed
+if we say so.
 
 It is tempting to write that cholesterol, which the doctor first blamed for the
-pain, "does not differ" between the ill and the well. But what could our net catch? With at least
+pain, "does not differ" between the ill and the well. With at least
 138 patients in each group, we had an 80% chance of
 detecting a true difference of about 18 mg/dL. That chance is the
 study's **power** ([How Sure, How Many?](/lectures/biostatistics/power/)).
 
-Plausible values for our difference in average cholesterol run from
-3 mg/dL lower in the ill to 20 higher (a 95%
-confidence interval). We did not find "no difference". We cannot tell: none, or
-15, would both fit.
+The 95% confidence interval for the difference in average cholesterol runs from
+3 mg/dL lower in the ill to 20 higher. That is
+not a finding of "no difference", since none and 15 both fit.
 
 {{% lectures/code %}}
 
@@ -282,11 +280,10 @@ t.test(ill, well)$conf.int
 ## How often did we try?
 
 The draft reports one comparison, out of 13 columns we could have compared with
-disease. A p-value below 0.05 is usually called "significant". Testing at that line is
-like rolling a 20-sided die for each column: even with nothing going on, one time
-in 20 it comes up "significant".
-So we make up 20 columns of random numbers,
-test each against disease, and do the whole thing 2,000 times.
+disease. A p-value below 0.05 is usually called "significant". Testing at that
+line is like rolling a 20-sided die for each column, which comes up "significant"
+one time in 20 even with nothing going on. So we make up 20 columns of random
+numbers, test each against disease, and do the whole thing 2,000 times.
 
 {{% lectures/keynumber %}}
 64%
@@ -296,13 +293,14 @@ of those rounds had at least one column of pure noise that was "significant".
 
 {{% /lectures/keynumber %}}
 
-Try enough things and you will have something to publish. Of the 13 real
-columns, 11 pass that line. The
-[**Bonferroni** correction](/lectures/statistics/multiplicity/) is stricter: it divides 0.05 by the number of tests,
-and 9 still pass, chest pain in
-exercise among them. The lesson is to name the main comparison and the correction
-*before* looking. We did not, so this study is **exploratory**: its findings are
-leads to test.
+Try enough things and something will be fit to publish. Of the 13 real columns,
+11 pass that line. The
+[**Bonferroni** correction](/lectures/statistics/multiplicity/) is stricter and
+divides 0.05 by the number of tests, and
+9 still pass, chest pain in exercise
+among them. The main comparison and the correction should have been named
+*before* anybody looked. They were not, so this study is **exploratory**, and its
+findings are leads to test.
 
 {{% lectures/code %}}
 
@@ -350,7 +348,7 @@ c(below_0.05 = sum(p_values < 0.05),
 ## Is it big enough to matter?
 
 An odds ratio of 7.6 sounds like "more than seven times as
-likely". It does not mean that. Count patients instead.
+likely", which it does not mean. Counting patients shows why.
 
 <figure id="fig-icons">
 <img src="figures/fig-icons-1.svg" alt="Two square grids of 100 dots. In the grid for patients with exercise pain, 77 dots are filled, for disease. In the grid for patients without it, 31 dots are filled." loading="lazy">
@@ -405,11 +403,11 @@ $$\text{odds ratio} = \frac{p_1 / (1 - p_1)}{p_0 / (1 - p_0)}$$
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-The two drift apart when the disease is common, as here. The difference in
-shares is 46 percentage points (95% confidence
-interval 35 to 57). The effect is
-large, and still no diagnosis: 45% of the patients with
-disease had no such pain.[^2]
+The two drift apart when the disease is common, as it is here. The difference in
+shares is 46 percentage points (95%
+confidence interval 35 to 57). The
+effect is large and still no diagnosis, since 45% of the
+patients with disease had no such pain.[^2]
 
 {{% lectures/code %}}
 
@@ -471,12 +469,12 @@ ggplot(icons, aes(x, y, colour = state, shape = state)) +
 Perhaps the patients with pain are simply older, or more often men. Something
 that comes before both the pain and the disease, and links them, is a
 [confounder](/lectures/biostatistics/hypothesis/). The remedy is to compare like
-with like, which logistic regression, the
-[last chapter](/lectures/biostatistics/glm/)'s model of the chance of disease,
-does by calculation.
+with like, which the logistic regression of
+[Predicting Yes or No](/lectures/biostatistics/glm/), a model of the chance of
+disease, does by calculation.
 
-The kind of chest pain is different. It did not come first: it is a name for the
-patient's own complaint, and overlaps with what we are testing.
+The kind of chest pain is another matter. It did not come first. It is a name for
+the patient's own complaint, and it overlaps with what we are testing.
 
 <figure id="fig-adjust">
 <img src="figures/fig-adjust-1.svg" alt="Three points with horizontal intervals. For exercise pain alone the odds ratio is 7.5. Among patients of the same age and sex it is 7.3. With the same kind of chest pain as well it drops to 3.4. All three intervals lie to the right of 1." loading="lazy">
@@ -487,10 +485,10 @@ In <a href="#fig-adjust" class="quarto-xref">Figure 2</a>, holding age and sex 
 held fixed too, the odds ratio falls to 3.4 (95% confidence
 interval 1.8 to 6.7), so pain in
 exercise and the kind of pain tell partly the same story. But
-3.4 also answers a new question: what does pain in exercise
-add once the complaint has its name? Neither number is the true one, and the
-draft must say which it reports. Both are associations, and we can only hold
-fixed what is in the folder.
+3.4 also answers a new question, which is what pain in
+exercise adds once the complaint has its name. Neither number is the true one,
+and the draft must say which it reports. Both are associations, and we can only
+hold fixed what is in the folder.
 
 {{% lectures/deeper %}}
 Behind the numbers: size, tests and model
@@ -574,8 +572,10 @@ ggplot(shown, aes(odds_ratio, model)) +
 
 ## Would they have fallen anyway?
 
-The 60 patients of the **simulated** follow-up were chosen for a cholesterol of
-240 mg/dL or higher, and there is no group without the programme.
+That leaves the second page. "I know," says the doctor. "You told me it needs
+patients who do not take part. That doubles the work. Show me what it buys."
+
+The plan takes patients because their cholesterol is 240 mg/dL or higher.
 
 A reading is a usual level plus the day's luck. In a class that sits two
 tests, the top scorers on the first mostly do a little worse on the second,
@@ -583,9 +583,9 @@ though nobody forgot anything. Choose patients *because* they read high, and you
 collect many whose luck was high. On average the luck does not repeat. This is
 [**regression to the mean**](/lectures/statistics/error/).
 
-To see it, invent 100,000 people whose readings spread like our patients', treat
-nobody, and measure each twice. We do not know how much a reading **wobbles**
-from day to day, so we try 10, 20 and 30 mg/dL.
+To see it, we make up 100,000 people whose readings spread like our patients',
+treat nobody, and measure each twice. We do not know how much a reading
+**wobbles** from day to day, so we try 10, 20 and 30 mg/dL.
 
 <figure id="fig-rtm">
 <img src="figures/fig-rtm-1.svg" alt="Three falling lines of average change against first reading, one for each size of day-to-day wobble. All cross zero near 246 mg/dL. To the right of the line at 240, changes turn negative further on. The wobble of 30 falls furthest, to nearly minus 30 at the far right, and the wobble of 10 stays near zero." loading="lazy">
@@ -596,18 +596,17 @@ In <a href="#fig-rtm" class="quarto-xref">Figure 3</a>, everybody right of the 
 average they "improve" by about 6 mg/dL if the wobble is 20, and
 13 if it is 30.
 
-Our simulated fall of 21 mg/dL is larger than either. That does not rescue
-the headline. In a real study we could not tell how much of such a fall is the
-choosing, the season, diet, a new pill or the programme. Only a comparison group,
-chosen the same way and preferably by lot, can tell them apart.
-
 {{% lectures/takeaway %}}
 
-Without a comparison group, no fall can be credited to a programme.
+People chosen for a high first reading read 6 to 13
+mg/dL lower the second time, with no treatment at all.
 
 {{% /lectures/takeaway %}}
 
-The paired test on that fall, each patient against themselves, was correct. The design still cannot answer.
+That is what the comparison group buys. In a real study nobody could tell how
+much of a fall is the choosing, the season, diet, a new pill or the programme. A
+second group, chosen the same way and preferably by lot, falls by all of these
+except the last. The rehearsal's own fall was written into it by the program that made it up, and says nothing about exercise.
 
 {{% lectures/deeper %}}
 The invented people, and the paired test
@@ -619,7 +618,7 @@ get just enough spread that single readings have the average and spread of our
 patients'. The average first and second reading of those who first read 240 or
 more are in the code of this section.
 
-The script that made up the follow-up takes each starting value, luck and all,
+The script that made up the rehearsal takes each starting value, luck and all,
 subtracts an average fall and adds noise. So this particular fall holds no
 regression to the mean. A real study has no script to read.
 
@@ -698,18 +697,19 @@ The invented people, and the paired test
 
 ## Would it happen again?
 
-Everything comes from one hospital, decades ago, and even the risk model of the
-last chapter was judged only on patients it learnt from. Whether any of it holds
-elsewhere or today, only new patients can tell.
+Everything comes from one hospital, decades ago, and even the risk model of
+[Predicting Yes or No](/lectures/biostatistics/glm/) was judged only on patients
+it learnt from. Whether any of it holds elsewhere or today, only new patients can
+tell.
 
 We can at least hand a stranger our data and code, so that they get *our*
-numbers. Repeating a calculation does not make it true. It does let the stranger
+numbers. Repeating a calculation does not make it true, but it lets the stranger
 find a mistake.
 
 ## The honest version
 
-The new title: *Exercise chest pain and heart disease: an exploratory look at
-one hospital's records.*
+The doctor crosses out the headline and writes a title above it. *Chest pain in
+exercise and heart disease in the records of one hospital, an exploratory look.*
 
 <div class="table-scroll">
 
@@ -719,12 +719,13 @@ one hospital's records.*
 | Column taken on trust | Reversed diagnosis column corrected |
 | Odds ratio 7.6, p \< 0.001 | Disease in 77% with the pain, 31% without |
 | Far higher odds | Same age, sex, kind of pain: odds ratio 3.4 (95% interval 1.8 to 6.7) |
-| The programme lowers cholesterol | Simulated data, no comparison group: no effect can be claimed |
+| A fall shows that the programme works | Judged against a comparison group chosen by lot |
 | The pain means disease | The pain goes with disease in these patients. To be tested in new ones |
 
 </div>
 
-The honest column is duller. It is also the one you can defend.
+The right-hand column is duller, and it is the one that the clinic can defend.
+The doctor signs it.
 
 ## A page to keep
 
@@ -738,8 +739,6 @@ The honest column is duller. It is also the one you can defend.
 8.  **Other causes.** Confounding, chance, the way patients were chosen.
 9.  **Comparison.** Without one, no credit.
 10. **Again.** Data and code open? Seen in new patients?
-
-An examiner may ask five more things.
 
 {{% lectures/deeper %}}
 Five questions for revision
@@ -790,9 +789,9 @@ more reason to drop a repeated row.
 For the same patients twice (**paired**), use **McNemar's test**. It looks only
 at the patients who changed. When few did, compare the two directions of change
 with an exact binomial test, as here with chest pain in exercise at the start and
-after six months in the *simulated* follow-up.
+after six months in the rehearsal.
 
-Of the 15 simulated patients who changed,
+Of the 15 patients of the rehearsal who changed,
 13 lost the pain and 2 gained it. A
 binomial test compares one proportion with a fixed value, here the 0.5 expected
 if both directions were equally likely.
@@ -845,8 +844,10 @@ binom.test(changed["0", "1"],
 
 ## What does a typical patient look like?
 
-The doctor reads the honest version and opens the folder. "When you started here,
-I asked you what a typical patient looks like. What would you say now?"
+The doctor takes [the plan for the clinic's own study](/lectures/biostatistics/power/)
+out of the drawer, puts the second page with it, and opens the folder once more.
+"On your first morning I asked you what a typical patient looks like. What would
+you say now?"
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -865,20 +866,16 @@ I asked you what a typical patient looks like. What would you say now?"
 Medians, and the commonest kind of chest pain. Cholesterol barely differs.
 {{% /lectures/table %}}
 
-On your first morning you [answered](/lectures/biostatistics/intro/) with one
-description for everybody. Now you would say there is no single typical patient.
-You would add what took longest to learn: these people were sent for examination
-in one place, one row was a copy, some values were blanks, and the diagnosis was
-upside down. No average knew that.
+That morning you [answered](/lectures/biostatistics/intro/) with one description
+for everybody. Now you would say that there is no single typical patient, and
+give two. You would add that these people were sent for examination in one
+place, that one row was a copy, some values were blanks, and the
+diagnosis was upside down. No average knew that. And the least typical of them
+all, the woman of 67 with a cholesterol of
+564, was copied correctly and had no heart disease.
 
-The doctor closes the folder. "Your tests took one column at a time, and your
-models a few. When I see a new patient, I think of the earlier one most like
-them. Could a machine do that?"
-
-Here this course ends, and the doctor's question opens another one:
-[Could a Machine Do That?](/lectures/artificial-intelligence/introduction/) If you
-would rather know why the tests work, and what to do when they break, begin with
-[Two Honest Teams](/lectures/statistics/variation/).
+The doctor puts the folder on the shelf. Next year's records will
+be the clinic's own.
 
 {{% lectures/code %}}
 

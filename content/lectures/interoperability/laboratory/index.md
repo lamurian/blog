@@ -17,13 +17,8 @@ params:
 ---
 
 
-Our patient went to another town with a folder that gave his cholesterol as 233
-mg/dL, with the unit that
-[What the Folder Does Not Say](/lectures/interoperability/information/) found
-missing. Soon numbers will travel the other way, so the records officer has been
-finding out what strangers write.
-
-They put three slips of paper on the desk.
+The records officer lays three slips of paper on the desk, side by side. Each
+one gives a cholesterol.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -39,14 +34,19 @@ They put three slips of paper on the desk.
 Three slips for cholesterol. All of it is simulated.
 {{% /lectures/table %}}
 
-The doctor asks which of these people is ill.
+"Which of these people is ill?" asks the doctor.
 
 There is only one person. This is one tube of blood, divided in three and sent
-to three laboratories. Nobody in it exists: the laboratories, their lists and
-every result here are **simulated**, so that we may know the truth and check our
-work against it.
+to three laboratories. We let the computer make up the laboratories, their lists
+and every result, so that we know the truth and can check our work against it.
 
-When are two laboratory results the same result?
+At our heart clinic the numbers are your job, and the folder holds 303 patients
+examined at the Cleveland Clinic in the 1980s. When one of them fell ill in another town, we read out a
+bare 233 and were [asked what it was counted
+in](/lectures/interoperability/information/). That call was our
+story, and the 233 a real measurement. The records officer, who has charge of our
+files, wants to know
+when two laboratory results are the same result.
 
 {{% lectures/code %}}
 
@@ -109,11 +109,11 @@ length(three)
 ## The unit travels with the number
 
 A basket of eggs can be weighed or counted. Both answers are honest, and they
-look nothing alike. The hospital weighs the cholesterol: **mg/dL** means
+look nothing alike. The hospital weighs the cholesterol, and its **mg/dL** means
 milligrams in a tenth of a litre of blood. The private laboratory counts
-molecules: **mmol/L** means thousandths of a mole in a litre, a mole being a
-fixed, very large number of molecules. To turn a count into a weight you need the
-weight of one, and a quail's egg is not a duck's.
+molecules, and its **mmol/L** means thousandths of a mole in a litre, a mole
+being a fixed, very large number of molecules. To turn a count into a weight you
+need the weight of one, and a quail's egg weighs less than a duck's.
 
 {{% lectures/walkthrough id="1" %}}
 What is 5.3 mmol/L of cholesterol in mg/dL?
@@ -163,8 +163,8 @@ is 88.57.
 
 A machine also needs each unit spelt one way. A study in 1999 found its authors'
 own hospital laboratory writing "G", "GM" and "GS", all for gram.[^1] The
-code they described is **UCUM**, the Unified Code for Units of Measure: units
-spelt so that a program can read and convert them. Our lists use version 2.2.
+code they described is **UCUM**, the Unified Code for Units of Measure, which
+spells units so that a program can read and convert them. Our lists use version 2.2.
 
 <a href="#fig-tubes" class="quarto-xref">Figure 1</a> shows the bench as written and then converted, on an axis where each
 step up multiplies.
@@ -413,7 +413,9 @@ right gets believed, added up and sent on.
 
 {{% lectures/takeaway %}}
 
-A wrong match that looks right is worse than a blank.
+Matching on unit and usual range got 11 of
+12 lines right, and the one it got wrong looked right, which is
+worse than a blank.
 
 {{% /lectures/takeaway %}}
 
@@ -554,11 +556,11 @@ How close is close enough?
 
 ## What the values give away
 
-Back to the health centre's "202". It has company:
+The health centre's "202" has company.
 46 of the 2,343 results arrive with no
 unit, all from the health centre.
 
-Can the number itself tell us? Sometimes.
+Sometimes the number itself gives the unit away.
 17 of the bare results are total cholesterol, from
 131 to
 236. Read as mmol/L, even the smallest would
@@ -568,7 +570,7 @@ times the highest that the hospital reports,
 confused.
 
 Glucose is another matter. Its factor is about 18, so a very low sugar in mg/dL
-can be the same figure as a very high one in mmol/L: a bare "30" could be either.
+can be the same figure as a very high one in mmol/L, so a bare "30" could be either.
 Our 9 bare glucose results are all large, from
 76 to
 151, and read easily as mg/dL. A rule built on
@@ -592,13 +594,12 @@ March than in its other months, under the same unit.
 {{% /lectures/keynumber %}}
 
 That is close to 38.67, a strong hint that in March the laboratory
-sent mg/dL and went on writing mmol/L. A hint is what it is, and the
-15 results are not ours to rewrite.
-
-Ask the laboratory, and write down who said what, and when. If they confirm it,
-keep each value as sent and put the corrected one beside it. A repair made in
-silence cannot be checked, or explained to a doctor who saw the old number. Then
-draw this picture every month.
+sent mg/dL and went on writing mmol/L. It is only a hint, so we do not rewrite
+the 15 results ourselves. We ask the laboratory and write down
+who said what, and when. If they confirm it, we keep each value as sent and put
+the corrected one beside it, because a repair made in silence cannot be checked,
+or explained to a doctor who saw the old number. After that we draw this picture
+every month.
 
 {{% lectures/code %}}
 
@@ -666,8 +667,9 @@ ratio
 
 ## The same code still does not promise the same number
 
-Set aside the March tubes and those with a missing unit, convert the rest, and
-every result has a true unit and a true code. Do the three slips now agree?
+Once we set aside the March tubes and those with a missing unit and convert the
+rest, every result has a true unit and a true code. That lets us see whether the
+three slips agree.
 
 <figure id="fig-gaps">
 <img src="figures/fig-gaps-1.svg" alt="Two rows of dots, private laboratory and health centre, showing differences from the hospital in mg/dL. Both scatter around zero, mostly within 5, a few as far as 13." loading="lazy">
@@ -680,11 +682,12 @@ The printed upper limit is 200 mg/dL at the hospital and 5.2 mmol/L at the
 private laboratory.
 
 For 3 of the 48 tubes, one slip shows the
-result above its limit and another does not. Same blood.
+result above its limit and another does not, although the blood is the same.
 
 Our invented laboratories differ only by chance and rounding. Real ones may also
 differ steadily, by machine and method, and laboratory scientists work to
-harmonise them.[^5] A shared code does not promise a shared answer.
+harmonise them.[^5] A shared code tells us that two results answer the
+same question and leaves open whether their numbers will agree.
 
 {{% lectures/deeper %}}
 What rounding throws away
@@ -715,35 +718,6 @@ A slip that says 5.3 stands for anything from
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So on Monday, keep what arrived. The standard code and unit go **beside** the
-original name, code, number and unit, never on top of them, and a wrong match can
-then be redone. Our private slip, kept that way:
-
-    {
-      "loinc": "14647-2",
-      "as_sent": {
-        "lab": "private",
-        "code": "CHOL",
-        "name": "Cholesterol",
-        "value": 5.3,
-        "unit": "mmol/L"
-      },
-      "mg_dL": 205
-    }
-
-And ask the laboratory to do the matching. It knows whether its LDL is measured
-or calculated, which the receiver can only guess. It can also be wrong. In a
-survey that few invited laboratories in the United States and Canada answered,
-54 of the 275 LOINC codes reported for common tests were incorrect.[^6] So
-somebody checks a sample, and signs for it.
-
-Sensible people disagree on how much to repair on arrival. One side says that a
-cholesterol of 202 with no unit is obviously mg/dL, and that a
-record full of blanks helps no doctor. The other says that the March results also
-looked obvious, until somebody drew them. A workable middle shows the guess,
-labelled as a guess, and keeps the original.
-
 {{% lectures/code %}}
 
 ``` r
@@ -796,6 +770,48 @@ table(above)
 {{% lectures/then %}}
 What rounding throws away
 {{% /lectures/then %}}
+{{% /lectures/code %}}
+
+## Three lists became one
+
+Two results are the same result when they answer the same six questions about
+the same sample, in the same unit, by methods that agree closely enough for the
+use in hand. With a shared code, a shared unit and a person to check, our three
+lists can become one.
+
+How much to repair when results arrive is argued over. One side
+says that a cholesterol of 202 with no unit is obviously mg/dL, and
+that a record full of blanks helps no doctor. The other says that the March
+results also looked obvious, until somebody drew them. A workable middle shows
+the guess, labelled as a guess, and keeps the original.
+
+So we keep what arrived. The standard code and unit go beside the original name,
+code, number and unit, which stay as they were, so that a wrong match can be
+redone. Our private slip, kept that way, looks like this.
+
+    {
+      "loinc": "14647-2",
+      "as_sent": {
+        "lab": "private",
+        "code": "CHOL",
+        "name": "Cholesterol",
+        "value": 5.3,
+        "unit": "mmol/L"
+      },
+      "mg_dL": 205
+    }
+
+We ask the laboratory to do the matching, since it knows whether its LDL is
+measured or calculated, which the receiver can only guess. It can also be wrong.
+In a survey that few invited laboratories in the United States and Canada
+answered, 54 of the 275 LOINC codes reported for common tests were
+incorrect.[^6]
+
+So we keep what was sent beside the code, and no match counts until somebody has
+checked a sample of them and signed for it. The records officer picks up the
+telephone, asks for the private laboratory and says, "About March."
+
+{{% lectures/code %}}
 
 ``` r
 p <- chol[chol$laboratory == "private", ]
@@ -809,19 +825,6 @@ kept <- list(
 ```
 
 {{% /lectures/code %}}
-
-## Three lists became one
-
-Two results are the same result when they answer the same six questions about
-the same sample, in the same unit, by methods that agree closely enough for the
-use in hand.
-
-With a shared code, a shared unit and a person to check, three lists became one.
-The doctor asks whether we can do that with anything: our chest pain, say, coded
-one way here and another way in the original study. A test has six parts to line
-up. A kind of pain has fewer handles.
-[Lost in Translation](/lectures/interoperability/mapping/) sends it there and
-back.
 
 [^1]: Schadow G, McDonald CJ, Suico JG, Föhring U, Tolxdorff T (1999).
     Units of measure in clinical information systems. *Journal of the American

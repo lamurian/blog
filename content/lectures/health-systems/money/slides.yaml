@@ -1,0 +1,235 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: The budget is signed in January. The cotton wool arrives in November
+
+slides:
+  - layout: statement
+    body: |
+      The budget is signed in January.
+
+      The cotton wool arrives in November.
+
+      "For which year?"
+    notes: |
+      The nurse at a far health centre signs for it. The province is invented.
+      Its places, staff and distances are simulated; its budgets, beds and the
+      make-up of its people we invented. Say this once, clearly.
+
+  - layout: statement
+    heading: One question
+    body: |
+      Where does a health budget go before it reaches a patient?
+    notes: |
+      Nurses go where the posts are, and posts are paid from a budget. So we
+      follow the money. Ask the room how many hands it passes.
+
+  - layout: figure
+    heading: Three desks
+    chunk: fig-flow
+    body: |
+      Raise, pool, buy.
+    notes: |
+      These are the three functions of health financing. Taxes and
+      contributions go into a pool. A purchaser pays clinics and hospitals.
+      What a patient pays at the counter goes round the pool. At every step
+      somebody decides.
+
+  - layout: statement
+    heading: Indonesia, 2022
+    body: |
+      **US$ 127** a person on health.
+
+      **33%** of it paid by households themselves.
+
+      *Real figures, World Bank.*
+    notes: |
+      US dollars of 2022 at that year's exchange rate, spending from all
+      sources. The third paid out of pocket is never pooled. What it does to a
+      family is in the chapter "Who Pays?".
+
+  - layout: statement
+    heading: '"Ten districts, ten pots"'
+    body: |
+      Each looks after its own.
+
+      A stay in hospital: 1 person in 1,000, US$ 5,000.
+
+      Each pot holds what it expects, and a tenth more.
+
+      *Invented.*
+    notes: |
+      The director likes things simple. Let the room guess how often a
+      district's pot runs dry.
+
+  - layout: figure
+    heading: The same money, less protection
+    chunk: fig-pots
+    body: |
+      Invented illness and people.
+    notes: |
+      District 1 runs dry about 3 years in 10. One pot for the province, about 3
+      years in 100. That at least one of the ten small pots runs dry: 95%. This is
+      fragmentation.
+
+  - layout: statement
+    heading: Why walls cost
+    body: |
+      Luck averages out in a large group.
+
+      A rich pot cannot help a poor one.
+    notes: |
+      The first point is taught in "Paying for Bad Luck". The second is about
+      moving money: merging pools makes somebody's pot smaller, so it is
+      politics. An epidemic strikes many at once, and then size is not enough.
+
+  - layout: statement
+    heading: One pot. Who gets how much?
+    body: |
+      Last year's rule: by the number of **beds**.
+
+      District 4: US$ 52 a person. District 10: US$ 20.
+
+      *Invented.*
+    notes: |
+      A province budget of US$ 11.1 million, invented. Beds are where earlier
+      money put them, so paying by beds sends new money after old.
+
+  - layout: statement
+    heading: Then by heads
+    body: |
+      US$ 30 for everybody.
+
+      Equal money, unequal need.
+    notes: |
+      The health officer has been to district 10. More of its people are poor,
+      and reaching them costs more.
+
+  - layout: content
+    heading: Count need, in points
+    body: |
+      | Each person | 1 point |
+      |---|--:|
+      | aged 60 or over | + 1 |
+      | poor | + a half |
+      | district far from the capital | + a quarter |
+
+      *Our choice of weights.*
+    notes: |
+      This is a needs-based formula. Far means the district's places lie more
+      than 60 km from the capital on average. Every number in this table is a
+      decision.
+
+  - layout: content
+    heading: Three districts, by beds
+    body: |
+      | District | Beds | US$ million |
+      |---|--:|--:|
+      | 1 | 70 | 0.88 |
+      | 4 | 140 | 1.76 |
+      | 10 | 70 | 0.88 |
+
+      *Invented.*
+    notes: |
+      US$ 3.52 million to share. District 4 has half the beds, so it gets half.
+
+  - layout: content
+    heading: Three districts, by need
+    body: |
+      | District | Points (thousands) | US$ million |
+      |---|--:|--:|
+      | 1 | 34 | 0.68 |
+      | 4 | 51 | 1.02 |
+      | 10 | 91 | 1.82 |
+
+      *Invented.*
+    notes: |
+      176 thousand points, so one point is worth US$ 20. District 10 more than
+      doubles. The total is the same.
+
+  - layout: statement
+    heading: Change one weight
+    body: |
+      A poor person counts 2, not 1½.
+
+      District 10: from 52% to 54% of the three.
+    notes: |
+      Let the room guess the direction first. District 10 has 30 thousand poor,
+      more than the other two together.
+
+  - layout: figure
+    heading: Ten districts, three rules
+    chunk: fig-shares
+    body: |
+      Invented people, our weights.
+    notes: |
+      From beds to need, district 8 goes from 5% to 11%, district 4 from 20% to
+      10%. A district that loses half in one night cannot run its hospital. Move
+      in steps.
+
+  - layout: statement
+    heading: A formula is not neutral
+    body: |
+      Each weight is somebody's choice.
+
+      A formula puts the choice where all can see it.
+    notes: |
+      This is the misreading to stop. Do not measure need by last year's visits:
+      a far district may visit less because it is far.
+
+  - layout: statement
+    heading: Money in November
+    body: |
+      US$ 1,200 a year, used at US$ 100 a month.
+
+      It arrives on 1 November.
+
+      **US$ 1,000** cannot buy back ten months.
+
+      *Invented.*
+    notes: |
+      A World Bank report: when most funds come late, daily costs of earlier
+      months cannot be met. The rest is rushed or handed back. A budget needs
+      dates as well as sums.
+
+  - layout: content
+    heading: Paying, or buying
+    body: |
+      | Passive | Strategic |
+      |---|---|
+      | last year's list | what do people need? |
+      | pays every bill | chooses from whom |
+      | no look in the bag | checks what arrived |
+    notes: |
+      The words are from WHO's report of 2000. Passive: a predetermined budget,
+      or paying bills as presented. Strategic: a continuing search for what to
+      buy, how, and from whom.
+
+  - layout: statement
+    heading: What are we paying for?
+    body: |
+      Ten hospitals: **47%** of the staff, **33%** of the visits.
+
+      *Simulated.*
+    notes: |
+      A hospital visit is not a health centre visit, so this convicts nobody. A
+      passive buyer never asks the question. Earmarks can protect a purpose, and
+      they make budgets stiff. Strategic purchasing is rare in practice.
+
+  - layout: statement
+    heading: Raise, pool, buy
+    body: |
+      Somebody decides at each step.
+
+      More money still has to pass all three.
+    notes: |
+      We cannot say our weights are right, that district 8 could spend twice the
+      money, or that anybody would be healthier.
+
+  - layout: statement
+    heading: What to ask for upstairs
+    body: |
+      The weights, printed beside the shares.
+
+      A release date beside every sum.
+    notes: |
+      A minister can ask for dates without asking for more money. The weights are
+      somebody's choice about who counts for more.

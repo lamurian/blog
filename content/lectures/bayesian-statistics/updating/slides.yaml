@@ -1,0 +1,186 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How much should one more patient change our mind?
+
+slides:
+  - layout: statement
+    body: |
+      The first patient has heart disease.
+
+      "They are all ill, then," says the doctor.
+
+      The second does not. "Half of them."
+    notes: |
+      Monday morning at the heart clinic. By the fifth patient the doctor says
+      four in five, and the statistician writes beside it "How do you know?"
+      Ask: who in the room has changed their mind that fast?
+
+  - layout: content
+    heading: The patients
+    body: |
+      302 people, Cleveland Clinic, 1980s. All were having an X-ray of the arteries of the heart.
+
+      **138** have heart disease: at least one artery narrowed by more than half.
+    notes: |
+      The folder has 303 records, one of them twice. Our copy had the diagnosis
+      reversed; we use the repaired column. The question is the share of patients
+      like these who have heart disease.
+
+  - layout: content
+    heading: The share so far
+    chunk: morning
+    show: [code, output]
+    body: |
+      After one patient: **100 in 100**, and sure of it.
+    notes: |
+      The patients come in a shuffled order. TRUE means heart disease. The method
+      assumes we knew nothing at all before we started.
+
+  - layout: content
+    heading: Bring patients you never met
+    steps: true
+    body: |
+      - **Prior**, what we believe before: cards in a pocket
+      - The doctor: 2 cards, 1 ill and 1 not
+      - The director: 100 cards, 20 ill (we invented this memory)
+      - Each real patient adds a card
+      - **Posterior**, what we believe after
+    notes: |
+      The best guess is the share of "ill" cards. The two cards of the doctor say
+      only that both answers are possible.
+
+  - layout: content
+    heading: One ill patient, two people
+    chunk: step
+    show: [code, output]
+    body: |
+      $$\text{step} = \frac{y - \text{old guess}}{\text{cards after}}$$
+    notes: |
+      The doctor goes from 50 to 66.7 in 100, the director from 20 to 20.8.
+      y is 1 for an ill patient and 0 for one who is not.
+
+  - layout: statement
+    heading: The answer
+    body: |
+      One more patient moves you by their **surprise**, shared among all the patients you now hold.
+
+      The first moved the doctor by 16.7 in 100. The next one can move it by **0.2** at most.
+    notes: |
+      A weak belief has few cards, a strong one many. Every belief grows stronger
+      as patients arrive.
+
+  - layout: figure
+    heading: A belief is a curve
+    chunk: fig-tilt
+    body: |
+      Old belief times the patient's ramp.
+    notes: |
+      The ramp is the likelihood: how often each share would send us a patient
+      like this one. The second patient is not ill, so the ramp falls. Multiply,
+      then make the area 1 again.
+
+  - layout: figure
+    heading: Yesterday's posterior is today's prior
+    chunk: fig-curves
+    notes: |
+      Level line, ramp, hill, narrow spike. Each panel has its own height.
+      After ten patients the 95% credible interval runs from 39 to 89 in 100;
+      after all 302 from 40 to 51, best guess 46.
+
+  - layout: figure
+    heading: The same patients in any order
+    chunk: fig-order
+    body: |
+      All end at 46. The folder is sorted by diagnosis.
+    notes: |
+      The first 164 patients in the folder are free of disease. A reader from the
+      top would say under 1 in 100 after those, with a narrow interval. The sum
+      assumes that the order tells us nothing.
+
+  - layout: content
+    heading: Two colleagues, one folder
+    chunk: meet
+    show: [code, output]
+    body: |
+      They started 30 apart, in patients per 100, and end 6 apart.
+    notes: |
+      Doctor: 139 of 304 cards. Director: 158 of 402.
+
+  - layout: figure
+    heading: A heavy start moves slowly
+    chunk: fig-meet
+    body: |
+      Doctor solid, director dashed.
+    notes: |
+      To come within 1 in 100 they would need about 2,500 patients, if the share
+      held. Is the director wrong? It depends on whether those 100 earlier
+      patients were like ours. So write the prior down before the data.
+
+  - layout: figure
+    heading: A belief that cannot move
+    chunk: fig-never
+    body: |
+      "Never above 40 in 100." Zero times anything is zero.
+    notes: |
+      With a level start the chance of a share above 40 is 98 in 100. With the
+      wall it is zero, and stays zero with ten times as many patients. With just
+      1 part in 100 above 40 it would have grown to 23 after our patients.
+
+  - layout: content
+    heading: Two ill patients in a row
+    chunk: two
+    show: [code, output]
+    body: |
+      $$\frac{1}{2} \times \frac{2}{3} = \frac{1}{3}$$
+    notes: |
+      Before seeing anybody. Had we known the share to be one half, the answer
+      would be one in four. The first patient teaches us about the second.
+
+  - layout: figure
+    heading: The next ten patients
+    chunk: fig-ten
+    body: |
+      Bars: with our doubt about the share. Rings: without it.
+    notes: |
+      This is the predictive distribution. Before any patient every count from 0
+      to 10 is equally likely. After 302 the doubt about the share is small, and
+      bars and rings nearly match.
+
+  - layout: statement
+    heading: Wider than you think
+    body: |
+      The share: **40 to 51** in 100.
+
+      The next ten: **2 to 8** ill, with a probability of 97 in 100.
+    notes: |
+      More patients in the folder shrink the doubt about the share. They cannot
+      shrink the luck of which ten walk in.
+
+  - layout: content
+    heading: Does it find a share we know?
+    chunk: truth
+    show: [code, output]
+    body: |
+      Simulated patients. How often does the 95% interval hold the truth?
+    notes: |
+      Shares drawn from the flat prior: 95 in 100. Truth fixed at 46 and the
+      director's cards: 22 in 100. A confident start in the wrong place gives
+      confident intervals in the wrong place.
+
+  - layout: content
+    heading: What we may not say
+    body: |
+      - Not why anybody is ill
+      - Not the risk of the patient in front of you
+      - Only people who reach a clinic as these did
+    notes: |
+      One clinic, decades ago, patients sent for an X-ray of the arteries.
+
+  - layout: statement
+    heading: In place of four in five
+    body: |
+      About **46 in 100** (40 to 51). Of the next ten, **2 to 8**.
+
+      Patients sent to one clinic in the 1980s.
+    notes: |
+      The note goes beside the statistician's "How do you know?". It does not
+      say why anybody is ill or what to do for one person.

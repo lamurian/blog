@@ -1,6 +1,8 @@
 // Package lectures ties a rendered lecture chapter to what it was rendered
 // from. Rendering leaves chunks.json beside the chapter; Stamp adds the hashes
 // of the chapter's sources and results to it, and Check compares them.
+// Undeclared compares the data files a chapter reads with the data its course
+// lists for it, which is what the chapter's page shows to the reader.
 package lectures
 
 import (
@@ -15,8 +17,11 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/goccy/go-yaml"
 )
 
 // Dir holds the courses, relative to the root of the repository.
@@ -157,4 +162,57 @@ func hashTree(root, name string) (map[string]string, error) {
 		return sums, nil
 	}
 	return sums, err
+}
+
+// dataFile finds the data files that a chapter's source reads: those shared by
+// the courses and those of its own course.
+var dataFile = regexp.MustCompile(`"\.\./(?:\.\./data|files)/([A-Za-z0-9_-]+)\.(?:csv|json)"`)
+
+// Undeclared returns the data files that a chapter reads and that its course
+// does not list for it under params.parts, each by its name without the ending,
+// which is its key in data/lectures/datasets.yaml.
+func Undeclared(root, chapter string) ([]string, error) {
+	dir := filepath.Join(root, filepath.FromSlash(chapter))
+	source, err := os.ReadFile(filepath.Join(dir, Source))
+	if err != nil {
+		return nil, err
+	}
+	index := filepath.Join(filepath.Dir(dir), "_index.md")
+	text, err := os.ReadFile(index)
+	if err != nil {
+		return nil, err
+	}
+	_, rest, found := bytes.Cut(text, []byte("---\n"))
+	front, _, closed := bytes.Cut(rest, []byte("\n---"))
+	if !found || !closed {
+		return nil, fmt.Errorf("%s: no front matter", index)
+	}
+	var course struct {
+		Params struct {
+			Parts []struct {
+				Chapters []struct {
+					Dir  string
+					Data []string
+				}
+			}
+		}
+	}
+	if err := yaml.Unmarshal(front, &course); err != nil {
+		return nil, fmt.Errorf("%s: %w", index, err)
+	}
+	var declared []string
+	for _, part := range course.Params.Parts {
+		for _, c := range part.Chapters {
+			if c.Dir == path.Base(chapter) {
+				declared = c.Data
+			}
+		}
+	}
+	var missing []string
+	for _, m := range dataFile.FindAllSubmatch(source, -1) {
+		if key := string(m[1]); !slices.Contains(declared, key) && !slices.Contains(missing, key) {
+			missing = append(missing, key)
+		}
+	}
+	return missing, nil
 }

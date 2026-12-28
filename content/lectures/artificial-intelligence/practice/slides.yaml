@@ -4,12 +4,12 @@ subtitle: Before we switch it on, and after
 slides:
   - layout: statement
     body: |
-      "Suppose we switch it on next Monday. And then it misses somebody.
+      "Switch it on next Monday. And when it misses somebody,
 
       **Who answers for it?**"
     notes: |
-      The model is our own logistic regression, about as good as anything else we
-      tried. Ask for answers now, and again at the end.
+      The salesperson's numbers never came. The model is our own logistic
+      regression, about as good as anything else we tried. Ask for answers now, and again at the end.
 
   - layout: figure
     heading: Good on average
@@ -30,7 +30,7 @@ slides:
       - A label can carry a habit: a program that predicted **cost** instead of **illness**
       - Leaving the column out hides the gap, and does not close it
     notes: |
-      25% of our women are ill, 55% of our men. Obermeyer et al., Science 2019: at
+      25% of the women in the folder are ill, 55% of the men. Obermeyer et al., Science 2019: at
       the same score Black patients were considerably sicker, because less money
       had been spent on them.
 
@@ -131,7 +131,7 @@ slides:
     heading: Monday, and the Mondays after
     chunk: fig-drift
     body: |
-      **Simulated** weeks, with patients drawn from our folder.
+      **Simulated** weeks, with patients drawn from the folder.
     notes: |
       Ask what happened at the
       line. The laboratory switched cholesterol to mmol/L. No error, no message.
@@ -157,10 +157,10 @@ slides:
       Not new:
 
       - What is it for, and what did it learn from?
-      - Does it work here, for all of our patients?
+      - Does it work here, for all patients?
       - Who will notice when it is wrong?
     notes: |
-      A model that can do a thousand tasks has to be asked a thousand times.
+      A model that does a thousand tasks has to be asked about each of them.
 
   - layout: statement
     heading: What stays with the doctor
@@ -173,11 +173,12 @@ slides:
       Return to the vote from the first chapter: could a machine do that?
 
   - layout: statement
-    heading: '"Not this Monday, then"'
+    heading: Nothing is decided on Monday
     body: |
-      First we need more women in the folder.
+      The clinic's own records, from next year, must hold more women.
 
-      It is still on your desk, and the next patient is not in it.
+      The folder is still on your desk, and the next patient is not in it.
     notes: |
-      The end of both courses. Think back to the first morning: what does a typical
-      patient look like?
+      The page is filled in: the threshold, who acts on an alarm, who may switch
+      it off, whom the patient asks. It finds 74% of the ill men and 50% of the
+      ill women.

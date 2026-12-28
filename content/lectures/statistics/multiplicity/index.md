@@ -16,27 +16,27 @@ params:
 ---
 
 
-The trial that we [planned](/lectures/statistics/design/) is running. "Just a
-quick look at the results, every month," says the doctor. "Looking cannot change
-what the drugs do."
+The first monthly meeting about the doctor's trial of two drugs is in the
+calendar at the heart clinic, where you look after the numbers. The
+statistician upstairs, who has questioned our numbers since
+[the first report](/lectures/statistics/variation/), wants a rule agreed before
+that day.
 
-"It cannot," says the statistician. "It changes what you will say about them."
-
-"How do you know?" asks the doctor, delighted.
-
-"An experiment," says the statistician.
+"Just a quick look, every month," says the doctor. "Looking cannot change what
+the drugs do." The statistician agrees that it cannot. "It changes what you will
+say about them," and proposes to show this on a drug that does nothing.
 
 ## Look often, and a useless drug wins
 
-Our trial is invented. Every month, 10 more patients on the drug and 10 on a
-dummy tablet have their blood pressure measured. Both groups draw from the same
-bell, so the drug truly does nothing.
+The trial we make for this is invented. Every month, 10 more patients on the
+drug and 10 on a dummy tablet have their blood pressure measured. Both groups
+draw from the same bell, so the drug truly does nothing.
 
-At the end of each month we compare everybody so far: the difference between the
-groups, divided by its
-[standard error](/lectures/statistics/variation/), the amount such a difference
-scatters from trial to trial. This **test statistic** hovers around zero for a
-useless drug. At one moment chosen in advance it lies beyond 1.96, above or
+At the end of each month we compare everybody so far. We take the difference
+between the groups and divide it by its
+[standard error](/lectures/statistics/variation/), which is the amount such a
+difference scatters from trial to trial. This **test statistic** hovers around
+zero for a useless drug. At one moment chosen in advance it lies beyond 1.96, above or
 below, 5 times in 100. Beyond that line the p-value is below 0.05.
 
 <figure id="fig-paths">
@@ -44,9 +44,9 @@ below, 5 times in 100. Beyond that line the p-value is below 0.05.
 <figcaption>Figure 1: Forty simulated trials of a useless drug. The dark one, picked by us, is beyond the line at 1.96 in month 5 and ends near zero.</figcaption>
 </figure>
 
-Follow the dark line in <a href="#fig-paths" class="quarto-xref">Figure 1</a>. Had the doctor looked in month
-5 and stopped, a useless drug would be in the hospital newsletter.
-How often is a useless trial beyond the line at one look or more?
+Had the doctor stopped at the dark line's crossing in <a href="#fig-paths" class="quarto-xref">Figure 1</a>, a useless drug
+would be in the hospital newsletter. We count how many useless trials cross at
+least once.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -72,7 +72,7 @@ takes 1.96 each time.
 
 {{% /lectures/keynumber %}}
 
-The plan promised 5. The doctor only looked.
+The plan had promised 5 in 100, and all we added was looking.
 
 {{% lectures/code %}}
 
@@ -124,16 +124,15 @@ rbind(looks = how_many, false_alarms = round(rate, 3))
 
 ## Each look is another ticket
 
-Each look is a lottery ticket. It wins if the statistic is past the line then. Twenty separate tickets, like 20 unrelated
+Each look is a lottery ticket that wins if the statistic is past the line. Twenty separate tickets, like 20 unrelated
 questions, would give at least one win 64 times in 100
 ([Would You Believe This Study?](/lectures/biostatistics/appraisal/)). Our
-tickets are related: month 12 holds all the patients of month 11 and only 20
-more. Related tickets win less often than separate ones, and still far more often
-than one. Look for ever, and a useless drug will almost surely cross one day.
+tickets are related, because month 12 holds all the patients of month 11 and only 20
+more. Related tickets win less often than separate ones and far more often than one.
 
-The obvious repair is to share the 5% out, a twentieth for each of 20 looks: a
-statistic beyond 3.02 instead of 1.96. This is
-**Bonferroni's** rule.
+The obvious repair is to share the 5% out, a twentieth for each of 20 looks.
+Each look then asks for a statistic beyond 3.02
+instead of 1.96, which is **Bonferroni's** rule.
 
 It is too safe. Only 1.9 useless trials in 100 now cross,
 although we were prepared to accept 5, and a higher bar misses more drugs that
@@ -172,8 +171,10 @@ before. The part of each step that lands outside the new bar is the chance of
 crossing first at this look. A short function does it, by cutting the inside
 into 400 thin slices.
 
-It agrees with the simulated 24.9 in 100 for 20 looks, and
-with the simulated bars. Bonferroni's
+It agrees with the simulated 24.9 in 100 for 20 looks, and with the simulated bars. With no last look, a useless drug will almost surely
+cross the line at 1.96 one day.
+
+Bonferroni's
 rule rests on a cruder fact: the chance that any of several things happens is at
 most the sum of their chances, however they are related. So it is always safe,
 and wasteful when they overlap.
@@ -226,9 +227,6 @@ c(pocock = solve_for(function(x) rep(x, 5), 2, 3),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"Then do not waste it," says the doctor.
-
 {{% lectures/code %}}
 
 ``` r
@@ -246,7 +244,8 @@ The looks are one walk, and the bars can be computed
 
 ## Spend the 5% on purpose
 
-The doctor settles for five looks, after each fifth of the patients. Before the
+The doctor, who does not want any of the 5% wasted, settles for five looks, after
+each fifth of the patients. Before the
 first one we write down a bar for each, so that all five together raise a false
 alarm 5 times in 100. Two sets of bars are famous. **Pocock's** asks the same
 every time. **O'Brien and Fleming's** asks a very high bar early and ends near
@@ -258,18 +257,18 @@ far each one ever got (<a href="#fig-bars" class="quarto-xref">Figure 2</a>).
 <figcaption>Figure 2: To stop the trial, the statistic must pass the bar, up or down. Simulated.</figcaption>
 </figure>
 {{% lectures/walkthrough id="1" %}}
-Look 2 of 5: stop or go on?
+Should the trial stop at look 2 of 5?
 <!--slot-->
 
 1.  An invented trial plans 250 patients a group. At the second look it has 100.
     Pressure is 6.2 mm Hg lower on the drug. Single readings have a standard
     deviation of 17, taken as known.
 
-2.  The standard error of the difference, in mm Hg:
+2.  Find the standard error of the difference, in mm Hg.
 
     17 × √(2 / 100) = 2.40
 
-3.  The test statistic:
+3.  Divide the difference by it to get the test statistic.
 
     6.2 / 2.40 = 2.58
 
@@ -323,24 +322,23 @@ mm Hg, which one look at the end finds about 8 times in 10.
 Simulated, per 100 trials. Patients used is the average share when the drug works.
 {{% /lectures/table %}}
 
-Five looks at 1.96 find the drug most often, as a smoke alarm that rings all
-day never misses a fire. Pocock's plan stops sooner and pays for it: it finds the
-drug 72 times in 100 instead of
-81. O'Brien and Fleming's gives up
-almost nothing and still saves a fifth of the patients on average.
+Five looks at 1.96 find the drug most often, much as a smoke alarm that rings
+all day never misses a fire. Pocock's plan stops sooner and pays by finding it
+less often. O'Brien and Fleming's gives up almost nothing and still saves a fifth
+of the patients on average.
 
-Meetings rarely fall on exact fifths. **Alpha spending** copes: fix beforehand
-how much of the 5% may be used up by each fraction of the trial, and work out the
-bar when the meeting comes. The date must not depend on how the results
-look.[^1]
-
-Who looks? In larger trials, a **data monitoring committee**. Treating doctors do
-not, so that a hint of a winner cannot steer whom they enrol. The bar guides the
-committee. Harm may stop a trial on weaker evidence than benefit.
+In larger trials a **data monitoring committee** opens the results, so that a
+hint of a winner cannot steer whom the treating doctors enrol. It may stop for
+harm on weaker evidence than for benefit.
 
 {{% lectures/deeper %}}
 Spending functions, and giving up early
 <!--slot-->
+
+Meetings rarely fall on exact fifths of the patients. With **alpha spending** we
+fix beforehand how much of the 5% may be used up by each fraction of the trial,
+and work out the bar when the meeting comes. The date must not depend on how the
+results look.[^1]
 
 A **spending function** \(\alpha(t)\) says how much false alarm may be used up
 by fraction <span class="lc-nowrap">\(t\).</span> It starts at 0 and ends at 0.05. Two common ones imitate the
@@ -383,7 +381,7 @@ with a flat prior, "stop when the probability passes 97.5%" is the 1.96 line
 again, for benefit.
 
 A trial watched with a belief instead of a bar is in
-[May We Stop Now?](/lectures/bayes/trials/).
+[May We Stop Now?](/lectures/bayesian-statistics/trials/).
 
 {{% lectures/code %}}
 
@@ -483,7 +481,7 @@ ggplot(bars, aes(look, bar, colour = plan, linetype = plan,
 ```
 
 {{% lectures/then %}}
-Look 2 of 5: stop or go on?
+Should the trial stop at look 2 of 5?
 {{% /lectures/then %}}
 
 ``` r
@@ -528,8 +526,7 @@ Spending functions, and giving up early
 
 ## A winner stopped early looks too good
 
-What do the trials that stopped for success
-report?
+Each simulated trial that stopped for success also reported a difference.
 
 <figure id="fig-early">
 <img src="figures/fig-early-1.svg" alt="Two falling lines over five looks. Trials stopped at the first look report 10 mm Hg under Pocock's plan and 16 under O'Brien and Fleming's, against a true 4.3. Those ending at the fifth look report about the truth or a little less." loading="lazy">
@@ -540,19 +537,9 @@ Those that stop at Pocock's first look report 10 mm Hg on
 average, more than twice the true 4.3. With few patients, only a lucky, large
 difference clears the bar. O'Brien and Fleming's first bar is cleared by about 1
 trial in 2,000, and those few report
-nearly four times the truth. Published trials lean the same way: those stopped
+nearly four times the truth. Published trials lean the same way. Those stopped
 early for benefit reported clearly larger effects than others on the same
-questions.[^2]
-
-{{% lectures/takeaway %}}
-
-You may look. Fix the looks and their bars before the first one, and expect an
-early winner to shrink.
-
-{{% /lectures/takeaway %}}
-
-"We also have a questionnaire," says the doctor. "Surely that is a different
-problem."
+questions.[^2] So an early winner should be expected to shrink.
 
 {{% lectures/code %}}
 
@@ -594,9 +581,10 @@ ggplot(winners, aes(look, drop, colour = plan, linetype = plan,
 
 ## Hundreds of questions at once
 
-The same problem, sideways. Some students who filled in forms online in 2021
-answered 37 items on mood, worry, sleep and stress.[^3] We clean the answers
-as in [You Cannot Weigh Sadness](/lectures/stats-in-psych/constructs/) and keep
+The doctor also has a questionnaire in mind, and hopes that asking many things
+is safer than looking many times. Some students who filled in forms online in
+2021 answered 37 items on mood, worry, sleep and stress.[^3] We clean the answers
+as in [You Cannot Weigh Sadness](/lectures/psychological-statistics/constructs/) and keep
 3,188 students. Does each item differ between women and men, and does it go
 with age? That is 74 questions.
 
@@ -604,10 +592,10 @@ One at a time, 25 of the 74 pass 0.05. Bonferroni keeps
 10, because it guards against even one false find
 among them all.
 
-For leads to check later we can ask something gentler: of the things we call
-finds, what share is false? Its expected value is the **false discovery rate**,
-a cousin of "[of those we alarmed, how many were
-sick?](/lectures/artificial-intelligence/evaluation/)"
+For leads to be checked later we can ask that only a small share of our finds
+be false. The expected value of that share is the **false discovery rate**, a cousin of
+[the share of alarms that turn out to be
+sick](/lectures/artificial-intelligence/evaluation/).
 
 Benjamini and Hochberg's rule holds it at 5%, for questions that are unrelated
 or tend to move together.[^4] Sort the p-values. Draw a line
@@ -678,20 +666,19 @@ p.adjust(sleep, "BH") <= 0.05 # the same answer
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A find need not be large: the strongest of these correlations with age is
+A find need not be large. The strongest of these correlations with age is
 0.05. Over all 74 questions the rule keeps
 20.
 
-Which finds are false? Only a simulation can tell: we invent 200
-questions, 20 with a real effect and 180 with none.
+With the students nobody knows which finds are false. A simulation can, so we
+invent 200 questions, 20 with a real effect and 180 with none.
 
 <figure id="fig-slant">
 <img src="figures/fig-slant-1.svg" alt="Sorted p-values rising from left to right, with a straight line rising more slowly. The first 11 points are marked as kept. Circles, which are real effects, dominate on the left and crosses, which are nothing, on the right." loading="lazy">
-<figcaption>Figure 5: A simulated study, picked as typical, its 20 smallest p-values. Kept: 11, of which 1 false.</figcaption>
+<figcaption>Figure 5: A simulated study, picked as typical, its 20 smallest p-values. The rule keeps 11, of which 1 false.</figcaption>
 </figure>
 
-In <a href="#fig-slant" class="quarto-xref">Figure 5</a> some kept points sit above the line, which is allowed because a
-later one is under it. Averaged over 10,000 such studies:
+In <a href="#fig-slant" class="quarto-xref">Figure 5</a> a kept point may sit above the line if a later one is under it. Averaged over 10,000 such studies:
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -707,9 +694,9 @@ later one is under it. Averaged over 10,000 such studies:
 Simulated studies of 200 questions, 20 of them real.
 {{% /lectures/table %}}
 
-Bonferroni almost never errs, and misses three real effects in four. The slanted
-line's 5% is an average over studies. It does not point at the false find in
-yours.
+Bonferroni's rule almost never errs, and it misses three real effects in four.
+The slanted line's 5% is an average over studies, so it cannot say which of the
+finds in your own study is the false one.
 
 {{% lectures/deeper %}}
 Why the slanted line keeps its promise
@@ -771,9 +758,6 @@ c(divide_by = sum(1 / seq_along(p)),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"Does the treatment work in women?" asks the doctor. "In the old?"
-
 {{% lectures/code %}}
 
 ``` r
@@ -852,7 +836,9 @@ Why the slanted line keeps its promise
 
 ## One birth sign gets nothing from aspirin
 
-In ISIS-2, a real trial in heart attack that we met when
+The doctor will want to know whether a drug works in women, or in the old. In
+ISIS-2, a trial
+in heart attack that we met when
 [planning our own](/lectures/statistics/design/), aspirin lowered deaths from
 heart and blood vessels within five weeks from about
 11.8 to
@@ -861,7 +847,8 @@ investigators then split the patients by star sign. For Gemini and Libra, aspiri
 looked slightly worse than the dummy, by a margin that meant nothing. One of
 them later held it up as a warning.[^5]
 
-We redo the joke in a simulation, with aspirin equally good under every sign.
+We repeat the warning in a simulation where aspirin is equally good under every
+sign.
 
 <figure id="fig-signs">
 <img src="figures/fig-signs-1.svg" alt="Twelve horizontal intervals, one for each star sign, of deaths prevented per 100 patients. They scatter around the true 2.5. Two of the points lie at or below zero and many intervals include zero." loading="lazy">
@@ -874,26 +861,26 @@ of 100 such simulations. Split a trial that
 finds its effect 8 times in 10 the same way, and at least one group shows none about
 94 times in 100.
 
-"Does it work in this slice?" is the wrong question. The useful one is "does the
-effect *differ* between the groups?", called an **interaction**.
+The useful question is whether its effect *differs* between the groups, which is
+called an **interaction**.
 
 {{% lectures/walkthrough id="3" %}}
-It works in men and not in women?
+Does a drug work in men and fail in women?
 <!--slot-->
 
 1.  In an invented blood pressure trial the drop is 5.0 mm Hg in men (standard
     error 1.9) and 2.9 in women, a third of the patients (2.6). Against zero, p is
     0.008 and 0.26.
 
-2.  The difference between the drops, in mm Hg:
+2.  Take the difference between the two drops, in mm Hg.
 
     5.0 − 2.9 = 2.1
 
-3.  Its standard error, larger than either:
+3.  Find its standard error, which is larger than either.
 
     √(1.9² + 2.6²) = 3.22
 
-4.  The statistic for the difference:
+4.  Divide one by the other.
 
     2.1 / 3.22 = 0.65
 
@@ -941,17 +928,10 @@ gap + c(-1.96, 1.96) * se_gap
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The women were fewer, so their estimate was vaguer. A flat slice is a poor
-reason to withhold a treatment from anybody.
+The women's estimate was vaguer. A flat result in one slice is a poor reason to withhold a treatment from anybody.
 
-{{% lectures/takeaway %}}
-
-"It works in one group and not in the other" needs a test of the difference.
-
-{{% /lectures/takeaway %}}
-
-Name a few subgroups before the trial, with the direction you expect, and doubt
-those that turn up later.[^6] A real difference also takes
+For our trial this means naming a few subgroups beforehand, with the direction we
+expect, and doubting any that turn up later.[^6] A real difference also takes
 [far more patients](/lectures/statistics/power/) to catch than the effect itself.
 
 {{% lectures/deeper %}}
@@ -996,6 +976,13 @@ rowMeans(both)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+
+Experts differ on when to adjust. One question named before the data is tested at
+5% as it is. Bender and Lange would adjust several tests that feed one decision,
+while Rothman left observations of nature unadjusted.[^7] A search can be
+called exploratory and shown in full, though no rule helps with a
+[look nobody reports](/lectures/psychological-statistics/replication/).
+
 {{% lectures/code %}}
 
 ``` r
@@ -1034,41 +1021,33 @@ ggplot(slices, aes(gain, sign)) +
 ```
 
 {{% lectures/then %}}
-It works in men and not in women?
+Does a drug work in men and fail in women?
 {{% /lectures/then %}}
 {{% lectures/then %}}
 One test for twelve groups
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## When to leave the bar where it is
+## Half a page before the meeting
 
-Experts do not fully agree. One question, named before the data, is tested at 5%
-as it is. Several tests that feed one decision, such as "recommend the drug if
-any of four outcomes improves", need adjusting, as Bender and Lange argue.
-Rothman held that for observations of nature, leaving p-values alone leads to
-fewer errors and saves real leads.[^7] A middle way is to call a search exploratory and show all of
-it.
+The statistician writes half a page. A committee without any treating doctor
+will open the results after each fifth of the patients. To stop the trial early, the difference must clear O'Brien and
+Fleming's bar for that look, which falls from 4.55 at the first to
+2.04 at the last. Sex and age are the only subgroups, and anything
+else we find will be called exploratory.
 
-No rule repairs a look or a question that nobody reports.
-[Would It Happen Again?](/lectures/stats-in-psych/replication/) follows that
-trail.
+{{% lectures/takeaway %}}
 
-## What we tell the doctor
+Twenty unplanned looks at 1.96 raise a useless drug's false alarms from 5 in 100
+to about 25. With the looks and their bars fixed before the
+first one, they stay at 5.
 
-How often may we look before luck finds us? As often as the plan says, if each
-look has its bar, or its share of the 5%, fixed beforehand, and the timing does
-not follow the results. Twenty unplanned looks at 1.96 turn a false alarm rate
-of 5 in 100 into about 25.
+{{% /lectures/takeaway %}}
 
-The statistician writes half a page: five looks with O'Brien and Fleming's bars,
-for a committee's eyes; sex and age as the only subgroups; all else
-exploratory.
-
-"And under statistical methods," says the doctor, "one test for every outcome?"
-We have asked one question at a time, with a test for each. Are they really so
-many tests? [One Model Underneath](/lectures/statistics/linear-model/) takes that
-up.
+"And my monthly meeting?" asks the doctor. It may stay, says the statistician,
+without the results. The
+doctor reads the half page again and signs it, before anyone has opened a single
+result.
 
 [^1]: Armitage, P., McPherson, C. K., & Rowe, B. C. (1969). Repeated
     significance tests on accumulating data. *Journal of the Royal Statistical

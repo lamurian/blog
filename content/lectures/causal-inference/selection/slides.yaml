@@ -1,0 +1,204 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Honest rows, and the rows that are not there
+
+slides:
+  - layout: statement
+    body: |
+      "Among people with heart disease, the heavier ones die **less** often.
+      Have I been worrying them for nothing?"
+
+      "Who is in your table?"
+    notes: |
+      The doctor asks, the statistician answers with a question. Let the room guess
+      why the two could matter. This is a riddle about selection and illness. It is
+      not advice about anybody's weight, and say so now.
+
+  - layout: content
+    heading: Real records, one group of them
+    body: |
+      9,218 US adults of 40 to 79, examined 2005 to 2010, followed to 2019.
+
+      **752** had been told of coronary heart disease or a heart attack.
+
+      We compare 734 of them by body mass index (BMI).
+    notes: |
+      A national health survey with public death records, in which a few details are
+      altered to protect people. Left out: 14 with no BMI and 4 below 18.5. Normal
+      weight is 18.5 to under 25, overweight 25 to under 30, obese 30 and more.
+
+  - layout: content
+    heading: The heavier patients died less
+    body: |
+      | BMI range | People | Died | Hazard ratio |
+      |---|---:|---:|---:|
+      | Normal weight | 128 | 50% | 1 |
+      | Overweight | 243 | 44% | **0.78** (0.57 to 1.06) |
+      | Obese | 363 | 42% | **0.83** (0.62 to 1.11) |
+
+      Ratios for equal age and sex, with 95% intervals.
+    notes: |
+      Hazard ratios: below 1 means fewer deaths over the follow-up. Both 95%
+      intervals include 1. If there were no difference at all, a gap as large as the
+      one for obesity would turn up in about 21 studies in 100.
+
+  - layout: figure
+    heading: Why call it a riddle?
+    chunk: fig-three
+    notes: |
+      Among people without heart disease who never smoked, obesity goes with more
+      deaths: 1.28 (1.01 to 1.63). Among heart patients it is 0.83. Among all people
+      without heart disease it is 0.95, so smoking is part of the story. Our file
+      shows at most a faint "obesity paradox". Ask what could make one.
+
+  - layout: statement
+    heading: A table of patients has a door
+    body: |
+      A choir takes a strong voice **or** a good reader of music.
+
+      Inside, the two look like rivals.
+    notes: |
+      Out in town they have nothing to do with each other. A member with a weak
+      voice needed the other ticket. Now replace the choir by heart disease.
+
+  - layout: figure
+    heading: Heart disease is a collider
+    chunk: fig-door
+    notes: |
+      A drawing of ideas, not data. Two arrows point into heart disease. Keeping only
+      heart patients holds it still and ties extra weight to the other causes. A
+      patient of normal weight more likely had another cause. This is one kind of
+      selection bias.
+
+  - layout: content
+    heading: A town where we set the truth
+    body: |
+      An **invented** town.
+
+      - Half carry extra weight, which **adds 5 in 100** to the risk of death
+      - 1 in 10 has a fault in the arteries that no file records
+      - The fault makes heart disease likely and death likelier
+    notes: |
+      Say that the town is invented. Chance of heart disease: usual weight 5 in 100
+      without the fault and 50 with it; extra weight 15 and 60. A patient's chance of
+      dying: 20 and 60 at usual weight, 25 and 65 with extra weight.
+
+  - layout: content
+    heading: Count the invented patients
+    body: |
+      | | Usual weight | Extra weight |
+      |---|---:|---:|
+      | Patients | 380 | 780 |
+      | Deaths | 156 | 291 |
+      | In 100 | **41** | **37** |
+      | With the fault, in 100 | 53 | 31 |
+    notes: |
+      4,000 people of each weight, 400 of them with the fault. The heavier patients
+      die less, although extra weight adds to everybody's risk. The reason is in the
+      last row: we compare groups with different shares of the fault.
+
+  - layout: figure
+    heading: The reversal, in a million simulated people
+    chunk: fig-town
+    notes: |
+      Simulated. Whole town: 20 against 14 in 100. All patients: 37 against 41.
+      Within patients without the fault, and within those with it, extra weight does
+      harm again. Had the fault been written down, we could compare within it. It is
+      not, and the patients' table shows nothing amiss.
+
+  - layout: content
+    heading: "Real records: smoking"
+    body: |
+      Smokers at the time, per 100:
+
+      | | Normal weight | Obese |
+      |---|---:|---:|
+      | Heart patients | **41** | **21** |
+      | No heart disease | 29 | 16 |
+    notes: |
+      Smoking is one of the "other causes", and this one is on file. The gap is wider
+      among patients, as the door would make it, by 7 points, with an interval from
+      -3 to 17. So it is a hint.
+
+  - layout: figure
+    heading: Heart patients, four ways
+    chunk: fig-checks
+    notes: |
+      Age and sex equal: 0.78 and 0.83. Smoking equal too: 0.88 and 0.93. Never
+      smokers only: 0.91 and 1.16, with very wide intervals. First four years left
+      out, a rough check for illness that lowers weight: 0.80 and 0.85.
+
+  - layout: content
+    heading: What the file cannot decide
+    steps: true
+    body: |
+      - **Smoking** may explain part
+      - **Illness that lowers weight**: not ruled out
+      - **The door** of heart disease: other causes are unrecorded
+      - **Only survivors** reached the survey
+      - **Protection** by extra weight: not shown
+    notes: |
+      Researchers disagree. Preston and Stokes, in people with diabetes or close to
+      it, found no paradox among never smokers and put it down to smoking. Sperrin
+      and colleagues judged from a model that choosing by disease is only a partial
+      explanation.
+
+  - layout: statement
+    body: |
+      Nothing here shows that extra weight protects anybody, or says what anybody
+      should weigh.
+    notes: |
+      Stop here for a moment. These are observational data about groups.
+
+  - layout: content
+    heading: Rows also go missing along the way
+    body: |
+      **Simulated** heart patients. A programme of weekly visits, given by lot, that
+      **does nothing**.
+
+      - Back in hospital: 10 in 100 mild, 40 in 100 severe
+      - In the programme, only half of the severe cases stay
+      - Everybody else: 9 in 10 stay
+    notes: |
+      All invented. The lot made the groups alike, and leaving unmakes them. In the
+      language of survival analysis this is informative censoring.
+
+  - layout: content
+    heading: Let the stayers speak for the leavers
+    body: |
+      **Simulated**: 1,000 per group, by hand.
+
+      - Stayers: **20.7** against **25.0** in 100
+      - A severe stayer counts **2**, a mild one **1.11**
+      - Weighted: **25** and **25**
+    notes: |
+      Inverse probability weights: one over the chance of staying. Let the room do
+      the sum: 45 x 1.11 + 100 x 2 = 250 of 1,000.
+
+  - layout: figure
+    heading: "Simulated patients: the truth recovered"
+    chunk: fig-loss
+    notes: |
+      10,000 simulated patients. The truth is no difference. Everybody who started:
+      -0.7 per 100, which is luck. Only the stayers: -4.1, from -5.9 to -2.1.
+      Weighted: 0.2, from -1.7 to 2.2.
+
+  - layout: content
+    heading: When the reason is not on file
+    chunk: unseen
+    show: [output]
+    body: |
+      **Simulated**: patients leave because they feel a bad turn coming.
+
+      The weighted answer is **-8.1**, and the truth is still nothing.
+    notes: |
+      Weights use only what is written down. The file cannot tell which world we are
+      in. Find out what became of those who left, and write down why.
+
+  - layout: statement
+    heading: One new line in the follow-up
+    body: |
+      The advice to patients **stays as it was**.
+
+      The clinic records who stops coming, and why.
+    notes: |
+      Ask how each person got into the table, and how they could have got out.

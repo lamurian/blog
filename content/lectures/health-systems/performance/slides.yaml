@@ -1,0 +1,224 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A league table, and our country in the middle of it
+
+slides:
+  - layout: statement
+    body: |
+      A newspaper prints a league table of health systems.
+
+      Indonesia: **92nd of 191**.
+
+      "Is that bad?"
+    notes: |
+      The newspaper is our invention. The table is real: the World Health Report
+      2000, estimates for 1997. Ask the room what they would want to know before
+      answering.
+
+  - layout: content
+    heading: One report, two orders
+    body: |
+      | Place among 191 | Achieved | For what it had |
+      |---|--:|--:|
+      | France | 6 | 1 |
+      | Japan | 1 | 10 |
+      | United States | 15 | 37 |
+      | Indonesia | 106 | 92 |
+
+      WHO, *World Health Report 2000*.
+    notes: |
+      Achieved: five goals added with weights. For what it had: the same, set
+      against what spending and schooling were thought to allow. Japan is first on
+      one and tenth on the other. WHO's own range for Indonesia's 92 was 85 to 107.
+
+  - layout: content
+    heading: What the critics said
+    steps: true
+    body: |
+      - Much was modelled where little was measured
+      - Weights from 1,006 people, half of them WHO staff
+      - Other people could choose other goals
+      - The order looked a lot like the football rankings
+    notes: |
+      McKee looked back in 2010 and also said the report had put performance on the
+      political agenda. The football comparison is from a paper by Appleby and
+      Street, quoted by McKee. WHO made the table once.
+
+  - layout: content
+    heading: Five words
+    body: |
+      | Word | For high blood pressure |
+      |---|---|
+      | Input | nurses, cuffs, tablets |
+      | Process | a nurse takes the pressure |
+      | Output | people measured |
+      | Outcome | pressure under control |
+      | Goal | health, fairly, without ruin |
+    notes: |
+      Writers draw the lines a little differently. A cuff in a drawer is an input
+      with no process. Ask where "tablets handed over" belongs.
+
+  - layout: statement
+    heading: Before trusting an indicator
+    body: |
+      Which question? Divided by what? Counted the same way? There for everyone?
+    notes: |
+      One more: could it get better while the thing itself does not? Name the
+      question before you read the number.
+
+  - layout: content
+    heading: Four services, 2019
+    body: |
+      Out of every 100:
+
+      - children of one with three doses of vaccine
+      - births with a trained health worker
+      - tuberculosis patients recorded as successfully treated
+      - people with a basic toilet of their own household
+    notes: |
+      Real figures from the World Bank. Two dull facts: more is better in all four,
+      and much of the last one is built outside health care.
+
+  - layout: content
+    heading: One weak service
+    body: |
+      | Invented country | A | B |
+      |---|--:|--:|
+      | First service | 100 | 60 |
+      | Second service | 20 | 60 |
+      | Plain mean | 60 | 60 |
+      | Geometric mean | 44.7 | 60 |
+    notes: |
+      Invented. The geometric mean multiplies and takes the root, so the splendid
+      service cannot fully cover for the poor one. A third rule looks only at the
+      worst.
+
+  - layout: content
+    heading: Indonesia by hand
+    chunk: indonesia
+    show: [code, output]
+    body: |
+      85, 94.7, 83 and 80.2. Three rules, three scores.
+    notes: |
+      World Bank, 2019. Let them do it on a telephone: multiply the four, then the
+      square root twice. The worst service is sanitation.
+
+  - layout: content
+    heading: Who has all four numbers?
+    body: |
+      **77** of 193 countries.
+
+      **107** of the 116 others lack the figure for births.
+
+      Not there: Viet Nam, Sri Lanka, India, China, the United Kingdom.
+    notes: |
+      World Bank, 2019. Absent is not zero.
+
+  - layout: content
+    heading: The gaps did not fall by lot
+    body: |
+      | | In the table | Left out |
+      |---|--:|--:|
+      | High-income countries in 100 | 55 | 45 |
+      | Low-income countries in 100 | 29 | 71 |
+      | Child deaths per 1,000, middle country | 11 | 21 |
+    notes: |
+      A rank among the 77 is not a rank in the world. With the latest figure from
+      2015 to 2019 there would be 154 countries, and Indonesia 79th.
+
+  - layout: figure
+    heading: Change the rule
+    chunk: fig-ranks
+    body: |
+      Real figures, World Bank, 2019.
+    notes: |
+      Real figures, 2019. Ask them to follow Romania. The two means hardly differ.
+      The worst service asks another question.
+
+  - layout: statement
+    heading: Thirty places
+    body: |
+      Romania: **46th** by the plain mean, **16th** by its worst service.
+
+      Same country, same four numbers.
+    notes: |
+      And ranks stretch small gaps: from 8th to 11th the scores differ by 0.2 of a
+      point.
+
+  - layout: content
+    heading: What lies behind a 12?
+    body: |
+      France, patients registered with tuberculosis in 2019:
+
+      | | Patients |
+      |---|--:|
+      | Registered | 4,814 |
+      | Success recorded | 581 |
+      | Died, lost or failed | 108 |
+      | No result recorded | 4,125 |
+    notes: |
+      WHO's file of treatment outcomes. The rate divides by everybody registered.
+      The number says how often success was written down. It does not show that
+      care is poor, or good.
+
+  - layout: statement
+    heading: One indicator moves a country
+    body: |
+      Leave tuberculosis out, and France goes from **72nd** to **27th**.
+    notes: |
+      Japan goes from 32nd to 5th. In WHO's file 3,327 of Japan's 14,422 patients
+      are recorded as died, and death from any cause counts.
+
+  - layout: figure
+    heading: What did it cost?
+    chunk: fig-money
+    body: |
+      Real figures, World Bank, 2019.
+    notes: |
+      World Bank, 2019, international dollars. Both axes are log scales. Why such a
+      band bends is in the chapter Nothing Is Free of the economics course.
+
+  - layout: content
+    heading: Money and more than money
+    body: |
+      | 2019 | Int$ a person | Child deaths per 1,000 |
+      |---|--:|--:|
+      | Sri Lanka | 508 | 7.2 |
+      | Thailand | 757 | 10.4 |
+      | Viet Nam | 549 | 20.0 |
+      | Indonesia | 345 | 21.8 |
+      | United States | 10,550 | 6.5 |
+    notes: |
+      Food, water, toilets, schooling, income and peace also decide whether a child
+      lives. The chart cannot say what the next dollar buys. A dot is no verdict on
+      anybody's doctors.
+
+  - layout: content
+    heading: WHO's index of service coverage
+    body: |
+      - 0 to 100, from 14 measures in four groups
+      - a geometric mean
+      - world: 45 in 2000, 68 in 2021
+      - gaps filled with other years or the region's middle value
+    notes: |
+      Said in words from the 2023 global monitoring report. The makers say not to
+      set one edition's numbers beside an older edition's.
+
+  - layout: content
+    heading: Before you react to a rank
+    steps: true
+    body: |
+      - Who is counted?
+      - What is counted?
+      - How is it added?
+      - What moves if the rule changes?
+    notes: |
+      Indonesia: 92nd of 191 in one table, 49th of 77 in ours. Neither is the place
+      of its health system.
+
+  - layout: statement
+    heading: '"Whose toilets?"'
+    body: |
+      A country can have 80 in a hundred with a toilet and a village where few do.
+    notes: |
+      The health officer's point. Every number here is for a whole country, and
+      the table cannot see that village.

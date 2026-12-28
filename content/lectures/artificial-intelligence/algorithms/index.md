@@ -20,27 +20,32 @@ params:
 ---
 
 
-The doctor has been reading about machines that recognise faces and beat people
-at board games. The folder of heart patients is still on your desk.
+The first model you try is right about every patient it has seen. All 212 of
+them, sick and well, get the diagnosis that stands in their record.
 
-"Seven measurements," the doctor says. "Age, sex, blood pressure, cholesterol,
-highest heart rate, chest pain on exercise, and the dip in the ECG. Can a machine
-learn from those who is sick?" (The dip is how far part of the heart's electrical
-tracing sinks during exercise, in millimetres.)
+A senior doctor at your heart clinic, who meets every new patient, wants to know
+whether a machine can tell who has heart disease. To find out you have
+[303 records](/lectures/artificial-intelligence/introduction/) made at the
+Cleveland Clinic in the 1980s.[^1] They cover 302 people, because one is in
+twice, and their diagnosis has to be turned the right way round before anything
+runs.
 
-## The plan is on the wall
+The machine may use seven measurements: age, sex, resting blood pressure,
+cholesterol, highest heart rate, chest pain on exercise and the dip in the heart
+tracing (ECG) during exercise, in millimetres.
 
-What would count was settled
-[before the machine started](/lectures/artificial-intelligence/workflow/). These
-are 302 real patients from one American clinic in the 1980s.[^1] Ninety are
-locked in a drawer, the **test set**, and this chapter never looks at them. The
-machine learns from the other 212, and every choice is judged on patients it has
-not seen.
+## The page the doctor signed
 
-The score to beat belongs to the laziest guess there is: say "no disease" to
-everybody. It is wrong for 102 of the
-212, or 48%. At first the machine gets the right answers along
-with the measurements, which is **supervised learning**. Later we take them away.
+The doctor signed a page
+[before the machine started](/lectures/artificial-intelligence/workflow/). It puts 90 patients aside in a drawer, the
+**test set**, which this chapter never opens. The machine learns from the other
+212, the training patients, and every choice is judged on patients it has not
+seen.
+
+The score to beat belongs to the laziest guess there is, which says "no disease"
+to everybody. It is wrong for 102 of the
+212, or 48%. A machine that gets the diagnoses along with the measurements does
+**supervised learning**.
 
 {{% lectures/code %}}
 
@@ -68,19 +73,21 @@ table(train$disease)
 
 ## A perfect score that means nothing
 
-The simplest learner only memorises. Faced with a patient, it finds the most similar one it has been shown and
-copies that diagnosis. This is the **nearest neighbour**.
+The model with the perfect record only memorises. Given a patient, it finds the
+most similar one it has been shown and copies that patient's diagnosis. This is
+the **nearest neighbour**, the doctor's habit of thinking back cut down to one
+patient.
 
 "Similar" means that their measurements lie a
-[small distance](/lectures/artificial-intelligence/mathematics/) apart. But
-cholesterol spreads over hundreds of units, while exercise pain is just 0 or 1,
-so cholesterol would do nearly all the deciding. We therefore count each measurement in
-**standard deviations**, the usual distance of a patient from the average.
+[small distance](/lectures/artificial-intelligence/mathematics/) apart.
+Cholesterol spreads over hundreds of units while exercise pain is just 0 or 1,
+so cholesterol would do nearly all the deciding. We therefore count each
+measurement in **standard deviations**, the usual distance of a patient from the
+average.
 
-Asked about the patients it memorised, it is right every time. Do not tell the
-doctor yet: each patient's nearest neighbour was that very patient. To imitate new
-patients without opening the drawer, we let it memorise 150 and ask about the
-other 62.
+It is right every time because the most similar patient to anybody in its memory
+is that same person. To see how it does with new patients without
+opening the drawer, we let it memorise 150 and ask about the other 62.
 
 {{% lectures/keynumber %}}
 35%
@@ -91,15 +98,10 @@ made no mistake at all on the patients it had memorised.
 
 {{% /lectures/keynumber %}}
 
-The machine had learnt these patients, quirks and all, as if the quirks were the disease.
-This is **overfitting**, the trap that let a model
-[learn from random numbers](/lectures/artificial-intelligence/workflow/).
+The machine had learnt the 150 patients with all their quirks, as though the
+quirks belonged to the disease. This **overfitting** also let a model learn from
+[columns of random numbers](/lectures/artificial-intelligence/workflow/).
 
-{{% lectures/takeaway %}}
-
-A score on patients the machine learnt from measures its memory, not its skill.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -178,31 +180,31 @@ train$disease[new[1]] # the truth
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A vote can be wrong, so we count mistakes over many patients.
+One vote on one patient proves little either way, so we count mistakes over many
+patients.
 
-## How many neighbours?
+## Choosing the number of neighbours
 
-Three? Thirty? The patients do not hand us this number. We choose it beforehand,
-and such a setting is a **hyperparameter**.
+We have to choose the number of neighbours beforehand, and such a setting is a **hyperparameter**.
 
 One hidden group of 62 might be easy or hard by luck. So we use
-**cross-validation**: deal the training patients into ten groups, hide each in
-turn, and learn from the other nine, rescaling afresh each time. We deal twenty
-times and average.
+**cross-validation**. We deal the training patients into ten groups, hide each
+group in turn and learn from the other nine, rescaling afresh each time. Then we
+deal twenty times and average.
 
 <figure id="fig-k">
 <img src="figures/fig-k-1.svg" alt="Line chart. The dashed line for memorised patients starts at zero mistakes for one neighbour, rises quickly and levels off near 22 percent. The solid line for hidden patients starts near 27 percent, stays fairly flat between 22 and 26 percent and is lowest, marked by a dot, at 29 neighbours. The faint single deals wiggle widely around it." loading="lazy">
-<figcaption>Figure 1: Mistakes by number of neighbours. Solid: hidden patients, averaged over twenty deals (faint). Dashed: memorised patients.</figcaption>
+<figcaption>Figure 1: Mistakes by number of neighbours. The solid line is for hidden patients, averaged over twenty deals (faint), and the dashed line for memorised ones.</figcaption>
 </figure>
 
-In <a href="#fig-k" class="quarto-xref">Figure 1</a> the dashed line is the flatterer. The solid line tells what to expect
-from strangers, and is lowest at 29 neighbours, with 23%
-wrong. Do not be too impressed: the valley is flat, and single deals picked
-anything from 3 to 55. And since we chose the number by
-this score, the score now flatters us a little.
+In <a href="#fig-k" class="quarto-xref">Figure 1</a> the dashed line flatters. The solid line tells what to expect from
+strangers, and is lowest at 29 neighbours, with 23% wrong.
+The bottom of that line is flat, though, and single deals picked anything from
+3 to 55. Since we chose the number by this score, the
+score now flatters us a little too.
 
-Was the rescaling worth it? Without it the machine is wrong for 38%,
-and no other number of neighbours closes the gap.
+The rescaling earned its place, since without it the machine is wrong for
+38%, and no other number of neighbours closes the gap.
 
 {{% lectures/deeper %}}
 Other distances, and other ways to hide patients
@@ -219,8 +221,8 @@ the gaps one measurement at a time, Minkowski distance covers both with one extr
 setting, and Hamming distance counts mismatches between categories.
 
 Our cross-validation is called ten-fold, each group being one fold. Its full name
-is k-fold, with another k, sorry. Ten is a habit, not a law. Hiding one patient
-at a time is **leave-one-out**. Hiding every possible group of \(p\) patients is
+is k-fold, with a k that has nothing to do with neighbours, sorry. Ten is only a
+habit. Hiding one patient at a time is **leave-one-out**. Hiding every possible group of \(p\) patients is
 leave-\(p\)-out, which soon takes forever.
 
 None of these suit data that arrive over time, because they let the model learn
@@ -297,14 +299,15 @@ mean(apply(folds, 2, cv_error, k = best_k, prepare = raw))
 
 ## Asking questions instead
 
-A doctor does not measure distances between patients. A doctor asks questions. A
-**decision tree** does the same: it finds the yes-or-no question that best
-separates sick from healthy, then asks again inside each answer.
+At the bedside the doctor asks questions, one after another, and a
+**decision tree** does the same. It finds the
+yes-or-no question that best separates sick from healthy, then asks again inside
+each answer.
 
-What makes a question good? Draw a patient from a group, put them back, draw
-again. In a group with nobody sick the two diagnoses never differ. In a half and
-half group they differ every other time. That chance says how **mixed** a group
-is.
+To compare questions, the tree needs to measure how **mixed** a group is. Draw a
+patient from the group, put them back and draw again. In a group with nobody sick
+the two diagnoses never differ, and in a half-and-half group they differ every
+other time. The chance that they differ is the measure.
 
 {{% lectures/walkthrough id="2" %}}
 Is a deep dip in the ECG a good first question?
@@ -376,8 +379,8 @@ do.call(rbind, lapply(names(x), best_cut, d = train))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The machine tries every measurement at every cut. The dip wins only just: a few
-different patients would put pain on exercise first. Below 1.85 mm the search
+The machine tries every measurement at every cut. The dip wins only just, and
+with a few different patients pain on exercise would come first. Below 1.85 mm the search
 starts again, and there pain on exercise is best.
 
 <figure id="fig-tree">
@@ -450,19 +453,17 @@ draws 212 patients at random, one by one and putting each back, so that some com
 twice and others not at all. At every question it may pick from only two randomly
 chosen measurements.
 
-They cannot even agree where to start: the most popular first question opens only
-127 of the 500 trees. Averaging many opinions is steadier
-than trusting one.
+The most popular first question opens only 127 of the 500
+trees, and averaging their opinions is steadier than trusting one.
 
 Each tree's draw misses about a third of the patients, so every patient can be
 judged by the trees that never saw them. This free test on strangers is called
 **out of bag**, and by it the forest is wrong for 25%. On the
 patients it learnt from, it makes
-no mistake at all. We know what to
-think of that.
+no mistake at all.
 
-Which measurements did the forest lean on? Be careful: one common score of
-importance rates a column of made-up random numbers above exercise pain.
+A forest can also report which measurements it leaned on. One common score for
+this rates a column of made-up random numbers above exercise pain.
 
 {{% lectures/deeper %}}
 Inside the forest: what it leaned on, its dials, and numbers
@@ -500,16 +501,16 @@ little better here.
 **Its mistakes, by kind.** Of the 110 patients
 without disease the forest calls 22 sick, and of
 the 102 with disease it misses
-31. The next chapter has more to say about such a
-table of hits and misses.
+31. To a patient these two kinds of mistake are
+very different.
 
 **A number instead of a vote.** For a number, such as the highest heart rate, the
 same machines take an average where they took a vote. The nearest neighbours are
 averaged, and so are the trees.
 
 The forest misses by about 20 beats a minute, against
-23 for guessing the average every time. A real gain,
-and a modest one. Neither method can predict beyond the values it has seen.
+23 for guessing the average every time, which is a real
+but modest gain. Neither method can predict beyond the values it has seen.
 
 {{% lectures/code %}}
 
@@ -608,23 +609,24 @@ Inside the forest: what it leaned on, its dials, and numbers
 
 ## Too many columns
 
-What if measurements matter in pairs, such as pain on exercise *at a certain
-age*? Multiply every pair too, and 7 measurements become 28. We hand them to
+Perhaps measurements matter in pairs, such as pain on exercise *at a certain
+age*. If we multiply every pair as well, 7 measurements become 28. We hand them to
 [logistic regression](/lectures/biostatistics/glm/), which gives each one a
 weight and turns the weighted sum into a chance of disease.
 
 It is then wrong for 17% of the
-patients it saw and 26% of hidden ones:
-with so many weights, it has room to chase noise.
+patients it saw and 26% of hidden ones,
+because with so many weights it has room to chase noise.
 
 The cure is to charge for the weights, as an airline charges for every kilo. You
 leave at home what is not worth its price, and pack the rest lightly. This is
 **regularisation**, and one way of charging, the **lasso**, pushes many weights
 to exactly zero.
 
-How high a price? Cross-validation tries many, and we take the highest that does
-about as well as the best. The lasso then keeps 7 of 28: six
-measurements and one pair, age with heart rate. Cholesterol stays at home. On
+To set the price, cross-validation tries many, and we take the highest that does
+about as well as the best. The lasso then keeps 7 of 28,
+which are six measurements and one pair, age with heart rate. Cholesterol stays
+at home. On
 hidden patients it is wrong for about 22%, which flatters a little,
 since the same patients chose the price.
 
@@ -634,7 +636,7 @@ since the same patients chose the price.
 </figure>
 
 In <a href="#fig-paths" class="quarto-xref">Figure 4</a> a high price silences everything, and as it falls the measurements
-join one by one. A dropped measurement is not proved useless: of two similar ones,
+join one by one. A dropped measurement is not proved useless, since of two similar ones
 the lasso may keep either.
 
 {{% lectures/deeper %}}
@@ -642,7 +644,7 @@ The price written out: ridge, lasso and elastic net
 <!--slot-->
 
 A weight is a **coefficient**. Instead of only fitting the data as well as
-possible, a regularised model makes this as small as it can:
+possible, a regularised model makes the following as small as it can.
 
 $$\text{misfit} + \lambda \sum_j \left( \alpha |\beta_j| + \frac{1 - \alpha}{2} \beta_j^2 \right)$$
 
@@ -662,8 +664,7 @@ it lets each hidden group into the means and spreads, a small leak.
 
 {{% /lectures/deeper %}}
 
-Is there an older way to draw the line between sick and healthy? Yes: picture
-each group as a bell-shaped cloud, and put the border where one takes over.
+An older way to separate the sick from the healthy uses bell curves.
 
 {{% lectures/deeper %}}
 Boundaries from bell curves
@@ -827,8 +828,9 @@ The group numbers mean nothing, so we match them the best way, group 2 as
 from perfect, and far better than the 110 of the lazy
 guess, from a method that never saw an answer.
 
-Other ways of grouping give other answers: one agrees with the diagnosis less often, one puts all but two
-patients in a single group, and one merely sorts people by sex and exercise pain.
+Other ways of grouping give other answers. One agrees with the diagnosis less
+often, another puts all but two patients in a single group, and a third merely
+sorts people by sex and exercise pain.
 
 {{% lectures/deeper %}}
 Other ways to find groups
@@ -915,22 +917,18 @@ Other ways to find groups
 
 ## It always finds something
 
-What if there are no groups at all? Here are 212 artificial points,
-scattered at random. We ask for two groups anyway.
+To see what k-means does when there are no groups at all, we scatter
+212 artificial points at random and ask it for two groups anyway.
 
 <figure id="fig-noise">
 <img src="figures/fig-noise-1.svg" alt="A square evenly filled with random dots. k-means has coloured one half as one group and the other half as another, with a straight border through the middle." loading="lazy">
 <figcaption>Figure 5: Artificial points scattered at random, split by k-means into two groups.</figcaption>
 </figure>
 
-<a href="#fig-noise" class="quarto-xref">Figure 5</a> looks most convincing, and means nothing. Returning groups is the
-method's job. Whether they exist is a question you have to ask separately.
+The two halves in <a href="#fig-noise" class="quarto-xref">Figure 5</a> look convincing, and there is nothing behind them.
+A clustering method returns groups whether or not there are any, so whether they
+exist has to be checked separately.
 
-{{% lectures/takeaway %}}
-
-A clustering method hands you groups whether or not there are any.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -954,23 +952,23 @@ shows the most. **Principal component analysis** (PCA) does this with seven
 measurements. The direction in which the patients differ most becomes a first new
 axis, and the widest one left, at right angles, the second.
 
-Each axis is a weighted mix of the measurements. The first runs towards older
-age, higher blood pressure, a lower peak heart rate, exercise pain and a deeper
-dip.
-
 <figure id="fig-pca">
 <img src="figures/fig-pca-1.svg" alt="Scatter plot of the patients on the two new axes. Diseased patients lie mostly to the right and the others mostly to the left, with a broad overlap in the middle." loading="lazy">
 <figcaption>Figure 6: Training patients on the two new axes, marked by the diagnosis that PCA never saw.</figcaption>
 </figure>
 
-The sick tend to the right in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. But PCA seeks spread,
-not disease, and the two need not point the same way. The two axes also hold only
+The sick tend to the right in <a href="#fig-pca" class="quarto-xref">Figure 6</a>, with much overlap. PCA looks for spread
+and knows nothing of disease, so its axes need not point towards the sick. The two axes also hold only
 48% of the variation between
 patients, so the page hides the rest.
 
 {{% lectures/deeper %}}
-Two relatives of PCA
+What an axis is made of, and two relatives of PCA
 <!--slot-->
+
+Each axis is a weighted mix of the measurements. The first runs towards older
+age, higher blood pressure, a lower peak heart rate, exercise pain and a deeper
+dip.
 
 **Independent component analysis** unmixes overlapping signals, like voices at a
 party. **Factor analysis** explains many measurements by a few hidden traits.
@@ -1013,9 +1011,9 @@ ggplot(places, aes(PC1, PC2)) +
 
 {{% /lectures/code %}}
 
-## Answers, but are they good?
+## The scores so far
 
-So can a machine learn who is sick from seven measurements? Something, yes.
+The machine has learnt something about who is sick.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -1033,17 +1031,23 @@ So can a machine learn who is sick from seven measurements? Something, yes.
 Every method beats the lazy guess. Each was checked a little differently, so a point or two decides nothing.
 {{% /lectures/table %}}
 
-Without the diagnosis the machine finds groups too, some related to disease and some not.
-None of this is ready to tell a patient anything: we have tried it only at one
-clinic, long ago.
+Without the diagnosis it also finds groups, some related to disease and some not.
 
-The doctor listens and asks the obvious thing. "So which one do I use? And when
-it says sick, how often is it right?"
+{{% lectures/takeaway %}}
 
-We cannot say yet. We counted all mistakes alike, although a missed patient is
-not a false alarm, and the 90 patients are still in the drawer. The machine gives answers.
-Whether they are any good is the subject of the next chapter,
-[The Model That Was 95% Right](/lectures/artificial-intelligence/evaluation/).
+The method that was right about every patient it had memorised was wrong for
+35% of new ones. Asked for 29 neighbours instead of one, it
+was wrong for 23%.
+
+{{% /lectures/takeaway %}}
+
+"So which one do I use?" asks the doctor. "And when it says sick, how often is it
+right?"
+
+You cannot tell yet. The table counts every mistake alike, although
+sending a sick person home is far worse than alarming a healthy one. It comes
+from one clinic, long ago. The 90 patients in the drawer have still not been
+seen, and nothing here is ready to tell a patient anything.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

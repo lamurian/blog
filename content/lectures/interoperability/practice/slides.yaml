@@ -1,5 +1,5 @@
 # The deck of this chapter. How to write one: README.md, "Slides".
-subtitle: One record sent properly, and the end of the course
+subtitle: One record sent properly, and read back
 
 slides:
   - layout: statement
@@ -223,6 +223,5 @@ slides:
 
       We sent a few facts about **one**.
     notes: |
-      The others wait until somebody rings about them. Then there is a list to
-      follow. Then the ministry rings: do it for a whole province, every day.
-      That is the next course, on digital health systems and infrastructure.
+      The doctor there reads the record back and asks about medicines. Our folder
+      never held any, and we say so. The others wait until somebody rings.

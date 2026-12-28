@@ -1,0 +1,186 @@
+{
+  "chunks": {
+    "expected": {
+      "code": "expected <- pyears(\n  Surv(years * 365.25, died) ~\n    tcut(rep(0, nrow(cohort)), 365.25 * 0:15),\n  data = cohort, scale = 365.25, ratetable = survexp.us,\n  rmap = list(age = (age + 0.5) * 365.25, sex = sex,\n              year = as.Date(paste0(year + 1, \"-01-01\"))))\n# by hand: time lived times the table's hazard, at the age and\n# calendar year reached (the tables end in 2014)\nh <- unclass(survexp.us) * 365.25\nnow <- as.character(pmin(long$year + long$piece, 2014))\nhaz <- function(age) h[cbind(as.character(age), long$sex, now)]\nby_hand <- sum(long$pt * (haz(long$age + long$piece - 1) +\n                            haz(long$age + long$piece)) / 2)\nc(died = sum(expected$event),\n  table_expects = sum(expected$expected), by_hand = by_hand)\nby_year <- data.frame(\n  year = 1:15, deaths = deaths,\n  cohort = rate,\n  table = 1000 * c(expected$expected) / c(expected$pyears))\nby_year$low <- 1000 * qchisq(0.025, 2 * deaths) / 2 / lived\nby_year$high <- 1000 * qchisq(0.975, 2 * deaths + 2) / 2 / lived\nround(by_year[c(1, 5, 10, 15), ], 1)",
+      "output": "         died table_expects       by_hand \n     1712.000      1804.400      1802.922 \n   year deaths cohort table  low high\n1     1    104   11.3  12.3  9.3 13.7\n5     5    118   13.5  16.0 11.2 16.2\n10   10    154   21.5  23.1 18.2 25.2\n15   15     16   36.4  32.6 20.8 59.1"
+    },
+    "fig-bathtub": {
+      "alt": "Two curves for males and females against age from 0 to 100, on a logarithmic scale. Both start high at birth, at about 7 per 1,000, plunge to under 0.1 near age 10, rise sharply in the teens, more for males, and then climb almost in a straight line to about 450 per 1,000 at age 100.",
+      "caption": "The hazard of death at each age, United States, 2010. Note the scale: each step up is ten times the one below.",
+      "code": "tub <- data.frame(age = rep(ages, 2), h = c(male, female),\n                  sex = rep(c(\"Male\", \"Female\"), each = 101))\nggplot(tub, aes(age, h, colour = sex, linetype = sex)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\")) +\n  scale_y_log10(breaks = c(0.1, 1, 10, 100),\n                labels = c(\"0.1\", \"1\", \"10\", \"100\")) +\n  scale_x_continuous(breaks = seq(0, 100, 20)) +\n  labs(x = \"Age (years)\", y = \"Deaths per 1,000 a year\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-bathtub-1.svg",
+      "output": ""
+    },
+    "fig-cumhaz": {
+      "alt": "Two panels. In the cohort, over 15 years, the total curves upwards to 0.29 and lies under the straight dotted line. In the lung cancer trial, over 999 days, the total climbs fast at first and then more slowly, lying mostly above the dotted line.",
+      "caption": "Danger built up. The dotted straight line is what a steady hazard would draw. The US cohort sags below it, so its danger rises. The trial bulges above it for most of the way, so its danger falls.",
+      "code": "total <- function(fit, name) {\n  data.frame(t = c(0, fit$time), H = c(0, fit$cumhaz),\n             who = name)\n}\nall_cohort <- survfit(Surv(years, died) ~ 1, data = cohort)\nnames2 <- c(\"Our cohort (years)\", \"Lung cancer trial (days)\")\nbuilt <- rbind(total(all_cohort, names2[1]),\n               total(whole, names2[2]))\nbuilt$who <- factor(built$who, levels = names2)\nends <- do.call(rbind, lapply(split(built, built$who),\n                              function(x) x[nrow(x), ]))\nggplot(built, aes(t, H)) +\n  geom_segment(data = ends, aes(x = 0, y = 0, xend = t, yend = H),\n               linetype = \"dotted\") +\n  geom_step(colour = \"#0f7981\", linewidth = 0.9) +\n  facet_wrap(~who, ncol = 1, scales = \"free\") +\n  labs(x = \"Time since the start\", y = \"Danger built up\")",
+      "figure": "figures/fig-cumhaz-1.svg",
+      "output": ""
+    },
+    "fig-expected": {
+      "alt": "Fifteen dots that rise from about 11 deaths per 1,000 person-years in the first year to about 36 in the fifteenth, with error bars that widen at the right. A dashed line, the life table's expectation, rises through them, inside every bar.",
+      "caption": "Dots: the cohort’s death rate in each year of follow-up, with 95% confidence intervals. Dashed: what the life table expects of people of the same ages and sexes.",
+      "code": "ggplot(by_year, aes(year, cohort)) +\n  geom_line(aes(y = table), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 0.9) +\n  geom_pointrange(aes(ymin = low, ymax = high),\n                  colour = \"#0f7981\") +\n  scale_x_continuous(breaks = c(1, 3, 5, 7, 9, 11, 13, 15)) +\n  labs(x = \"Year of follow-up\",\n       y = \"Deaths per 1,000 a year\")",
+      "figure": "figures/fig-expected-1.svg",
+      "output": ""
+    },
+    "fig-karno": {
+      "alt": "Points with error bars in four time stretches. For the weaker patients the hazard starts at about 93 per 100 per month, then about 40 and 13. For the stronger ones it is about 11, 17, 28 and 14, with no early peak. The later bars for the weaker patients are very long.",
+      "caption": "Lung cancer trial, hazard in four stretches of time, with 95% confidence intervals, for 52 patients with a score of 50 or less and 85 with more.",
+      "code": "stretch <- c(\"Month 1\", \"Months\\n2 and 3\", \"Months\\n4 to 6\",\n             \"Later\")\ng$stretch <- factor(stretch[g$piece], levels = stretch)\nggplot(g, aes(stretch, rate, colour = group, shape = group)) +\n  geom_pointrange(aes(ymin = low, ymax = high), size = 0.8,\n                  position = position_dodge(width = 0.45)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_y_log10(breaks = c(3, 10, 30, 100)) +\n  labs(x = NULL, y = \"Deaths per 100 a month\",\n       colour = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-karno-1.svg",
+      "output": ""
+    },
+    "fig-real": {
+      "alt": "Two smoothed hazard lines over the first year, in deaths per 100 a month. Both are highest early, near 35, and are about 15 by six months. The narrow window wiggles around the wide one.",
+      "caption": "The lung cancer trial, both treatments together, smoothed with two window widths. Where the two disagree, neither is to be trusted.",
+      "code": "days <- seq(0, 360, 3)\ntwo_widths <- do.call(rbind, lapply(c(30, 75), function(b) {\n  data.frame(t = days, width = paste(b, \"days\"),\n    h = 3000 * smooth_hazard(veteran$time, veteran$status,\n                             b, days))\n}))\nggplot(two_widths, aes(t, h, colour = width, linetype = width)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = seq(0, 360, 90)) +\n  scale_y_continuous(limits = c(0, NA)) +\n  labs(x = \"Days\", y = \"Deaths per 100 a month\",\n       colour = \"Half-width\", linetype = \"Half-width\") +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-real-1.svg",
+      "output": ""
+    },
+    "fig-sim": {
+      "alt": "Two flat dotted lines at 30 and 5 per 100 per month. Between them a dashed curve starts at 17.5 and sinks towards 5, and a solid smoothed line follows it closely, wobbling a little.",
+      "caption": "Simulated data, 2,000 invented patients. Each one’s hazard is one of the two dotted lines, for ever. The group’s true hazard falls, and the smoothed line finds it.",
+      "code": "sim_lines <- data.frame(t = rep(grid, 2),\n  h = 100 * c(truth(grid), line),\n  what = rep(c(\"True, group\", \"Smoothed\"), each = length(grid)))\nggplot(sim_lines, aes(t, h, colour = what, linetype = what)) +\n  geom_hline(yintercept = 100 * c(frail, sturdy),\n             linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 24, y = 100 * c(frail, sturdy) + c(1.8, -2.2),\n           hjust = 1, label = c(\"each frail one\", \"each sturdy one\")) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_x_continuous(breaks = seq(0, 24, 6)) +\n  scale_y_continuous(limits = c(0, 33)) +\n  labs(x = \"Months\", y = \"Deaths per 100 a month\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-sim-1.svg",
+      "output": ""
+    },
+    "fig-weibull": {
+      "alt": "A rising step line of built-up danger over 999 days. A smooth Weibull curve that bends over follows it in the first year better than the straight exponential line does. Far out, where few patients are left, both wander from the steps.",
+      "caption": "The trial: Nelson-Aalen steps, with the exponential (straight) and the Weibull.",
+      "code": "k <- 1 / w_trial$scale\nlambda <- exp(coef(w_trial))[[1]]\nt <- seq(0, 999, 3)\nmodels <- data.frame(t = rep(t, 2),\n  H = c(t * exp(-coef(e_trial))[[1]], (t / lambda)^k),\n  model = rep(c(\"Exponential\", \"Weibull\"), each = length(t)))\nggplot(models, aes(t, H)) +\n  geom_step(data = total(whole, \"\"), aes(t, H)) +\n  geom_line(aes(colour = model, linetype = model),\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\")) +\n  labs(x = \"Days\", y = \"Danger built up\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
+      "figure": "figures/fig-weibull-1.svg",
+      "output": ""
+    },
+    "gam": {
+      "code": "library(mgcv)\nmonthly <- survSplit(Surv(months, died) ~ ., data = pretend,\n                     cut = 1:29, episode = \"m\")\nmonthly$pt <- monthly$months - monthly$tstart\nmonthly <- aggregate(cbind(died, pt) ~ m, data = monthly,\n                     FUN = sum)\nmonthly$mid <- monthly$m - 0.5\nwavy <- gam(died ~ s(mid), family = poisson, offset = log(pt),\n            data = monthly, method = \"REML\")\ncurve <- predict(wavy, data.frame(mid = checks, pt = 1),\n                 type = \"response\")\nround(100 * rbind(truth = truth(checks), gam = c(curve)), 1)",
+      "output": "         1   2   3   4\ntruth 17.5 9.6 6.2 5.1\ngam   17.2 9.4 6.4 4.4"
+    },
+    "karno": {
+      "code": "veteran$group <- ifelse(veteran$karno <= 50,\n                        \"Score 50 or less\", \"Score over 50\")\nparts <- survSplit(Surv(time, status) ~ ., data = veteran,\n                   cut = c(30, 90, 180), episode = \"piece\")\nparts$months <- (parts$time - parts$tstart) / 30\ng <- aggregate(cbind(status, months) ~ piece + group,\n               data = parts, FUN = sum)\ng$rate <- 100 * g$status / g$months # per 100 patient-months\ng$low <- 100 * qchisq(0.025, 2 * g$status) / 2 / g$months\ng$high <- 100 * qchisq(0.975, 2 * g$status + 2) / 2 / g$months\nprint(g, digits = 2, row.names = FALSE)\ntable(veteran$group)\nweak <- g[g$group == \"Score 50 or less\", ]\nstrong <- g[g$group == \"Score over 50\", ]\nfirst <- with(veteran[veteran$karno <= 50, ],\n              c(died = sum(status == 1 & time <= 30), n = length(time)))\nfirst",
+      "output": " piece            group status months rate  low high\n     1 Score 50 or less     32     35   93 63.4  131\n     2 Score 50 or less     11     28   40 19.7   71\n     3 Score 50 or less      3     23   13  2.7   38\n     4 Score 50 or less      4     16   24  6.6   62\n     1    Score over 50      9     82   11  5.0   21\n     2    Score over 50     21    126   17 10.3   26\n     3    Score over 50     27     97   28 18.4   41\n     4    Score over 50     21    149   14  8.7   21\n\nScore 50 or less    Score over 50 \n              52               85 \ndied    n \n  32   52 "
+    },
+    "life": {
+      "code": "# daily hazard in the table, turned into deaths per 1,000 a year\ntable2010 <- 1000 * 365.25 * unclass(survexp.us[, , \"2010\"])\nages <- 0:100\nround(table2010[as.character(c(0, 10, 20, 54, 80, 100)), ], 2)\nmale <- table2010[as.character(ages), \"male\"]\nfemale <- table2010[as.character(ages), \"female\"]\nages[which.min(male)]\nagain <- c(male = min(ages[ages > 1 & male > male[1]]),\n           female = min(ages[ages > 1 & female > female[1]]))\nagain\n# growth for each year of age from 40 to 90\ngrowth <- coef(lm(log(male[41:91]) ~ ages[41:91]))[[2]]\nc(factor = exp(growth), doubles_in = log(2) / growth)",
+      "output": "     sex\nage     male female\n  0     6.69   5.57\n  10    0.07   0.09\n  20    1.08   0.39\n  54    7.20   4.27\n  80   61.99  43.90\n  100 449.76 384.70\n[1] 10\n  male female \n    54     58 \n    factor doubles_in \n  1.089785   8.061658 "
+    },
+    "pieces": {
+      "code": "# one row for each person in each year of follow-up\nlong <- survSplit(Surv(years, died) ~ ., data = cohort,\n                  cut = 1:14, episode = \"piece\")\nlong$pt <- long$years - long$tstart # person-years in the piece\ndeaths <- c(tapply(long$died, long$piece, sum))\nlived <- c(tapply(long$pt, long$piece, sum))\nrate <- 1000 * deaths / lived\nround(rbind(deaths, lived, rate)[, c(1:5, 10, 15)], 1)",
+      "output": "            1      2      3      4      5     10    15\ndeaths  104.0  106.0  124.0  110.0  118.0  154.0  16.0\nlived  9178.8 9065.2 8947.4 8832.8 8719.2 7169.8 439.6\nrate     11.3   11.7   13.9   12.5   13.5   21.5  36.4"
+    },
+    "poisson": {
+      "code": "table1 <- data.frame(piece = factor(1:15), deaths, lived)\nfit_table <- glm(deaths ~ 0 + piece, family = poisson,\n                 offset = log(lived), data = table1)\n# the same fit from one row for each person and year\nfit_rows <- glm(died ~ 0 + factor(piece), family = poisson,\n                offset = log(pt), data = long)\nsame <- cbind(by_hand = rate,\n              table = 1000 * exp(coef(fit_table)),\n              rows = 1000 * exp(coef(fit_rows)))\nround(same[c(1, 2, 10, 15), ], 3)\nmax(abs(same - rate))",
+      "output": "   by_hand  table   rows\n1   11.331 11.331 11.331\n2   11.693 11.693 11.693\n10  21.479 21.479 21.479\n15  36.398 36.398 36.398\n[1] 1.345655e-06"
+    },
+    "quarters": {
+      "code": "whole <- survfit(Surv(time, status) ~ 1, data = veteran)\nat <- summary(whole, times = c(0, 90, 180, 270, 360))\nalive <- 100 * at$surv\nfall <- -diff(alive)          # points of the curve lost\nof_room <- fall / alive[1:4]  # share of those still alive\nround(data.frame(fall, of_room = 100 * of_room), 1)",
+      "output": "  fall of_room\n1 53.6    53.6\n2 24.2    52.1\n3  7.8    35.2\n4  5.4    37.5"
+    },
+    "read": {
+      "code": "library(survival)\nlibrary(ggplot2)\n# the cohort, as every chapter that uses it starts\ncohort <- read.csv(\"../../data/cohort.csv\")\ncohort <- cohort[!is.na(cohort$sbp) & !is.na(cohort$dbp) &\n                   !is.na(cohort$treated), ]\ncohort$years <- cohort$months / 12 # time watched\n# a lung cancer trial of the US Veterans' Administration\nc(cohort = nrow(cohort), died = sum(cohort$died))\nc(trial = nrow(veteran), died = sum(veteran$status))",
+      "output": "cohort   died \n  9218   1712 \ntrial  died \n  137   128 "
+    },
+    "simulate": {
+      "code": "frail <- 0.30; sturdy <- 0.05 # hazards a month, both steady\ninvent <- function(n) { # simulated patients\n  weak <- rbinom(n, 1, 0.5)\n  death <- rexp(n, ifelse(weak == 1, frail, sturdy))\n  stop <- runif(n, 12, 30) # when our watching ends\n  data.frame(months = pmin(death, stop),\n             died = as.numeric(death <= stop))\n}\n# the hazard of the two kinds together, known exactly\ntruth <- function(t) {\n  (frail * exp(-frail * t) + sturdy * exp(-sturdy * t)) /\n    (exp(-frail * t) + exp(-sturdy * t))\n}\nset.seed(2026)\npretend <- invent(2000)",
+      "output": ""
+    },
+    "six": {
+      "code": "ids <- c(81, 6064, 872, 2580, 247, 26) # the six, by number\nfew <- cohort[match(ids, cohort$person), ]\nfew$watched <- 6:1 # in the room just before each ending\nfew$added <- few$died / few$watched\nfew$total <- cumsum(few$added)\nprint(few[, c(\"years\", \"died\", \"watched\", \"total\")],\n      digits = 2, row.names = FALSE)\ntheirs <- survfit(Surv(years, died) ~ 1, data = few)\nround(theirs$cumhaz, 3)",
+      "output": " years died watched total\n   3.3    1       6  0.17\n   9.2    0       5  0.17\n  10.4    1       4  0.42\n  11.2    0       3  0.42\n  12.5    1       2  0.92\n  14.6    0       1  0.92\n[1] 0.167 0.167 0.417 0.417 0.917 0.917"
+    },
+    "smooth-check": {
+      "code": "set.seed(1)\nruns <- replicate(300, {\n  x <- invent(137)\n  sapply(c(1.5, 4, 8),\n         function(b) smooth_hazard(x$months, x$died, b, 6))\n})\nat6 <- rbind(mean = rowMeans(runs),\n             apply(runs, 1, quantile, c(0.025, 0.975)))\ncolnames(at6) <- c(\"b = 1.5\", \"b = 4\", \"b = 8\")\nround(100 * at6, 1)\nround(100 * truth(6), 1)",
+      "output": "      b = 1.5 b = 4 b = 8\nmean      9.2   9.6  10.2\n2.5%      5.0   7.1   8.4\n97.5%    14.4  12.9  12.4\n[1] 9.6"
+    },
+    "smoother": {
+      "code": "# kernel smoother of the Nelson-Aalen steps, width b,\n# corrected at the two ends\nsmooth_hazard <- function(time, status, b, at) {\n  f <- survfit(Surv(time, status) ~ 1)\n  when <- f$time[f$n.event > 0]\n  step <- (f$n.event / f$n.risk)[f$n.event > 0]\n  sapply(at, function(t) {\n    lo <- max(-1, (t - max(time)) / b) # window that has data\n    hi <- min(1, t / b)\n    m <- function(F) 0.75 * (F(hi) - F(lo))\n    s0 <- m(function(u) u - u^3 / 3)\n    s1 <- m(function(u) u^2 / 2 - u^4 / 4)\n    s2 <- m(function(u) u^3 / 3 - u^5 / 5)\n    u <- (t - when) / b\n    w <- 0.75 * (1 - u^2) * (u >= lo & u <= hi)\n    sum(w * (s2 - s1 * u) * step) / (s0 * s2 - s1^2) / b\n  })\n}\ngrid <- seq(0, 24, 0.25)\nline <- smooth_hazard(pretend$months, pretend$died, 3, grid)\nchecks <- c(0, 6, 12, 24)\nround(100 * rbind(truth = truth(checks),\n  smooth = smooth_hazard(pretend$months, pretend$died, 3,\n                         checks)), 1)",
+      "output": "       [,1] [,2] [,3] [,4]\ntruth  17.5  9.6  6.2  5.1\nsmooth 18.4  9.7  5.9  4.1"
+    },
+    "two-years": {
+      "code": "two <- c(1, 10) # the first and the tenth year\nrbind(deaths = deaths[two], lived = lived[two])\nround(rate[two], 1)",
+      "output": "             1       10\ndeaths  104.00  154.000\nlived  9178.75 7169.833\n   1   10 \n11.3 21.5 "
+    },
+    "weibull": {
+      "code": "weibull_shape <- function(fit) { # survreg's scale is 1 / shape\n  k <- nrow(fit$var) # the last row is the log of the scale\n  se <- sqrt(fit$var[k, k])\n  round(c(shape = 1 / fit$scale,\n          low = exp(-log(fit$scale) - 1.96 * se),\n          high = exp(-log(fit$scale) + 1.96 * se)), 2)\n}\nw_trial <- survreg(Surv(time, status) ~ 1, data = veteran)\n# a time of 0 has no logarithm: none here after this filter\nw_cohort <- survreg(Surv(years, died) ~ 1,\n                    data = cohort[cohort$years > 0, ])\ns_trial <- weibull_shape(w_trial)\ns_cohort <- weibull_shape(w_cohort)\nrbind(trial = s_trial, cohort = s_cohort)\ne_trial <- survreg(Surv(time, status) ~ 1, data = veteran,\n                   dist = \"exponential\")\nc(by_hand = sum(veteran$status) / sum(veteran$time),\n  survreg = exp(-coef(e_trial))[[1]])",
+      "output": "       shape  low high\ntrial   0.85 0.75 0.97\ncohort  1.31 1.25 1.37\n   by_hand    survreg \n0.00768169 0.00768169 "
+    },
+    "with-score": {
+      "code": "w_score <- survreg(Surv(time, status) ~ karno, data = veteran)\nweibull_shape(w_score)\nAIC(e_trial, w_trial, w_score)\n# the split at other places: shape on each side\nsides <- sapply(c(40, 50, 60, 70), function(cut) {\n  sapply(list(veteran$karno <= cut, veteran$karno > cut),\n         function(i) weibull_shape(survreg(\n           Surv(time, status) ~ 1, data = veteran[i, ]))[[1]])\n})\ndimnames(sides) <- list(c(\"at or below\", \"above\"),\n                        paste(\"cut\", c(40, 50, 60, 70)))\nsides",
+      "output": "shape   low  high \n 0.98  0.86  1.11 \n        df      AIC\ne_trial  1 1504.442\nw_trial  2 1500.182\nw_score  3 1458.072\n            cut 40 cut 50 cut 60 cut 70\nat or below   0.84   0.75   0.80   0.79\nabove         1.02   1.08   1.13   1.24"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/survival-analysis/hazard/figures/fig-bathtub-1.svg": "5cd06f2e0aa1413a2436f6330e5d692996f331c5aa4ee664dea22d0a8cc31086",
+    "content/lectures/survival-analysis/hazard/figures/fig-cumhaz-1.svg": "99f70b324cfef02c72da20383f4cc766cad729bee2c64bc33ffe1cab0b1fa3da",
+    "content/lectures/survival-analysis/hazard/figures/fig-expected-1.svg": "362678d871d77a5900f4bd314af216584d233d9b242231d364296c6b480de536",
+    "content/lectures/survival-analysis/hazard/figures/fig-karno-1.svg": "9a4e693264270d319c0874682855872b906a27a29c2460fcd321c0e4f92cde4f",
+    "content/lectures/survival-analysis/hazard/figures/fig-real-1.svg": "f913eee9137161677d7c569709f99c120514b6a520631634ab936604d594e727",
+    "content/lectures/survival-analysis/hazard/figures/fig-sim-1.svg": "305cc02855895be20a1ff81eda84c3dfa699981e8c73f7fbbc703b70e0ae350a",
+    "content/lectures/survival-analysis/hazard/figures/fig-weibull-1.svg": "ef7aedda04a92c1dd26d61e57c798fe093530a3de535bee03e5ced2a526b2731",
+    "content/lectures/survival-analysis/hazard/index.md": "a5f951699c5baa5cc28c9a7026f3f6bc487512edbd643e38a60090b1b0c7cdf4",
+    "content/lectures/survival-analysis/hazard/index.qmd": "222fa3d4a4f937a1c2b5320faf799d731ada0d21f9f78fa369399cf5f69d88b1",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

@@ -1,0 +1,200 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: "Who is left behind when the average looks fine?"
+
+slides:
+  - layout: statement
+    body: |
+      "63 in 100 children have their vaccines."
+
+      "**Which children?**" says the health officer.
+    notes: |
+      Ask the room what the 63 does not say. An average says nothing about who
+      is in the 37.
+
+  - layout: content
+    heading: A district where we know every child
+    chunk: load
+    show: [code, output]
+    body: |
+      **Simulated** district: 1,304 children of 1 to 4 years, 96 villages.
+    notes: |
+      The district is invented and its people are simulated. Nothing here is
+      evidence about Indonesia. We have every child, so no figure here hangs on
+      who happened to be sampled.
+
+  - layout: figure
+    heading: Five steps of wealth
+    chunk: fig-fifths
+    notes: |
+      Simulated district. Households lined up from poorest to richest and cut
+      into five equal parts. 44, 51, 63, 73, 83 per cent. The average, 63,
+      describes the middle and hides both ends.
+
+  - layout: content
+    heading: Gap and ratio
+    body: |
+      | | Vaccinated |
+      |---|---|
+      | Poorest fifth | 109 of 249 = 44% |
+      | Richest fifth | 211 of 255 = 83% |
+
+      Gap: **39 points**. Ratio: **1.9**.
+    notes: |
+      Simulated district. The gap is a subtraction, the ratio a division. Give
+      both, and the two shares they come from.
+
+  - layout: statement
+    heading: A problem of the poorest?
+    body: |
+      **71 in 100** children without their vaccines live outside the poorest
+      fifth.
+    notes: |
+      Simulated district. The poorest fifth has 19 in 100 of the children and 29
+      in 100 of those without vaccines. Worst off, but a plan for that fifth
+      alone walks past most of the children who lack them.
+
+  - layout: figure
+    heading: One line from bottom to top
+    chunk: fig-slope
+    body: |
+      The **slope index of inequality**: 50 points.
+    notes: |
+      Simulated district. A place from 0 to 1 for every child, then a straight
+      line. It runs from 38 to 88. Bigger than the gap of 39 because it goes to
+      the very ends. Fair only when the steps are roughly even.
+
+  - layout: content
+    heading: Other ways to be behind
+    body: |
+      | Fully vaccinated | Worse off | Better off |
+      |---|---|---|
+      | Poorest, richest fifth | 44% | 83% |
+      | Mother's school | 50% | 78% |
+      | Far, near the puskesmas | 44% | 80% |
+      | Countryside, town | 54% | 77% |
+    notes: |
+      Simulated district. School: up to 6 years against over 9. Distance: 7 km
+      or more against under 3. These ways of splitting are equity stratifiers.
+      They overlap: do not add them up.
+
+  - layout: content
+    heading: The average up, the gap up (invented numbers)
+    chunk: rise
+    show: [code, output]
+    body: |
+      Every fifth gains. The average goes from 50 to 61, the gap from 20 to 37.
+    notes: |
+      These numbers are invented. A new service may reach the better-off first.
+      Victora and colleagues called this the inverse equity hypothesis and found
+      trends in Brazil that fitted it. A pattern to watch for, not a law.
+
+  - layout: statement
+    body: |
+      A rising average can hide a widening gap.
+
+      Report the two together.
+    notes: |
+      And say how the gap was measured: a gap can grow while a ratio shrinks.
+      Choose the measures before seeing the trend.
+
+  - layout: statement
+    heading: Now blood pressure
+    body: |
+      Villages with richer people have more of it.
+
+      "A disease of the better-off, then?"
+    notes: |
+      Simulated district. High blood pressure in adults in the poorer, middle
+      and richer third of villages: 28, 33 and 36 per cent. Ask: does this tell
+      us which households to visit?
+
+  - layout: figure
+    heading: The arrow turns round
+    chunk: fig-places
+    notes: |
+      Simulated district. Above, one dot a village: the line rises. Below, the
+      same adults by their own household's wealth: within each group of
+      villages the line falls. In richer villages 44 per cent of the poorest
+      households' adults against 34 of the richest.
+
+  - layout: statement
+    body: |
+      What is true of villages need not be true of the people in them.
+
+      The **ecological fallacy**.
+    notes: |
+      Both pictures are true and answer different questions. We wrote the
+      district so: richer, more urban villages give everybody higher pressure,
+      and inside a village the poorer households have more.
+
+  - layout: content
+    heading: And all adults together?
+    body: |
+      | Adults of | High blood pressure |
+      |---|---|
+      | Poorest fifth | 34% |
+      | Richest fifth | 33% |
+
+      "No difference" would be wrong inside every group of villages.
+    notes: |
+      Simulated district. The two patterns cancel. Village goes with wealth and
+      with blood pressure: a confounder that hides.
+
+  - layout: content
+    heading: Most need, least care
+    body: |
+      | With high blood pressure | Ever told |
+      |---|---|
+      | Poorest fifth | 18% |
+      | Richest fifth | 37% |
+      | 7 km or more away | 18% |
+      | Under 3 km away | 31% |
+    notes: |
+      Simulated district. 18 per cent in the poorest fifth, 37 in the richest;
+      31 near a puskesmas, 18 far away. Tudor Hart's inverse care law: good care
+      tends to be scarcest where the need is greatest. Our district was
+      programmed this way.
+
+  - layout: content
+    heading: A real survey from Kenya
+    body: |
+      | Households, by spending | Insured |
+      |---|---|
+      | Poorest fifth | 4% |
+      | Middle fifth | 18% |
+      | Richest fifth | 52% |
+    notes: |
+      Real data, 2013, households that had sought care, not all households.
+      4 per cent against 52. It says nothing about Indonesia.
+
+  - layout: content
+    heading: What goes on the page now
+    steps: true
+    body: |
+      - Send no average out alone
+      - Look for every child who was missed, and keep the list private
+      - Ask why before deciding what to do
+      - Look for high blood pressure where people do not come
+      - Report average and gap together at the next count too
+    notes: |
+      A low share is no verdict on the parents. Our data cannot tell why. Offer
+      care to those found to have high blood pressure.
+
+  - layout: statement
+    heading: What would a survey see?
+    body: |
+      True gap: **39 points**.
+
+      95 surveys of 30 villages in 100 measured between **22 and 57**.
+    notes: |
+      Simulated district. In 95 surveys of 100 the measured gap fell between 22
+      and 57 points. Enough to see a gap, too blurred to follow a change of 10.
+
+  - layout: statement
+    heading: The top line, struck out
+    body: |
+      **44** in 100 children of the poorest fifth have their vaccines, **83** of
+      the richest. **486** children are without them.
+    notes: |
+      Simulated district. We know who is left behind. Nothing here says what
+      would help them.

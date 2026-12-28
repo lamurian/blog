@@ -1,0 +1,921 @@
+---
+title: "Yes, No, How Many"
+description: >-
+  A yes or no, a count, an answer such as "several days": each changes the last
+  step of a model. When a small group never says yes, a prior keeps the model
+  from being infinitely sure.
+date: 2022-10-22
+weight: 60
+tags: ["probability-theory", "uncertainty", "regression", "r"]
+math: true
+aliases:
+  - /lectures/bayes/outcomes/
+  - /lectures/bayes/outcomes/slide/
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+# Numbers as the text writes them.
+num <- function(x, d = 0) {
+  gsub("-", "\u2212",
+       formatC(x, format = "f", digits = d, big.mark = ","))
+}
+pc <- function(x, d = 0) num(100 * x, d) # a share as "so many in 100"
+one <- function(x) num(x, 1)
+two <- function(x) num(x, 2)
+```
+
+```{r}
+#| chunk: load
+heart <- unique(read.csv("../../data/heart.csv"))
+# the label is reversed, see chapter 5
+heart$disease <- heart$target == 0
+women <- heart[heart$sex == 0, ]
+women$typical <- as.numeric(women$cp == 3) # typical angina
+tab <- table(typical = women$typical, disease = women$disease)
+tab
+```
+
+```{r}
+#| include: false
+n1 <- sum(tab["1", ])
+y1 <- tab["1", "TRUE"]
+n0 <- sum(tab["0", ])
+y0 <- tab["0", "TRUE"]
+stopifnot(y1 == 0, n1 == 4)
+```
+
+The doctor is writing a page of advice at the heart clinic and reads you one line
+of it. "Women with typical angina need not fear heart disease." Typical angina is
+the textbook pain of a heart short of blood. "Not one woman in the folder who had
+it was ill," says the doctor, with the pen still moving.
+
+A line like that passes [your desk](/lectures/bayesian-statistics/updating/) first. The
+folder holds 303 records of patients examined at the Cleveland Clinic in the
+1980s, and you ask the doctor to wait.
+
+## The line stays, the last step changes
+
+Much of what a clinic writes down is a yes or no, a count or a phrase such as
+"several days". As with the
+[blood pressures](/lectures/bayesian-statistics/regression/), what we know about
+a person still moves something along a line. What changes is how the line turns
+into an answer.
+
+| Answer | The line moves | Luck then picks |
+|:--|:--|:--|
+| A pressure | the average | a value around it |
+| Yes or no | the chance | yes or no, like a coin |
+| A count | the average count | 0, 1, 2 and so on |
+| Ordered answers | a hidden amount | the step it falls on |
+
+: Four kinds of answer, four last steps.
+
+The rest is as before. The **prior**, what we believed before the data, combines
+with the **likelihood**, which is how well each value explains the data, into the
+**posterior**, what to believe now.
+
+## Four women, and a model that is sure
+
+One record is in the folder twice, which leaves `r nrow(heart)` patients, and
+`r nrow(women)` of them are women. All had an X-ray of the arteries of the heart,
+and "heart disease" means at least one artery narrowed by more than half. Our
+copy had the diagnosis written backwards, and we use the repaired one.[^heart]
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Typical angina", "Any other, or none"),
+             c(n1, n0), c(y1, y0)),
+  col.names = c("Chest pain", "Women", "With heart disease"),
+  align = "lrr",
+  caption = "One corner of the folder is empty."
+)
+```
+
+A yes or no is usually modelled by **logistic regression**
+([Predicting Yes or No](/lectures/biostatistics/glm/)). Its line works on the
+**odds**, the chance of yes divided by the chance of no, and typical angina
+multiplies the odds by some number. Ordinary software looks for the number under
+which these `r nrow(women)` women are most probable.
+
+```{r}
+#| chunk: runaway
+runs <- function(steps) { # stop the search after so many steps
+  m <- glm(disease ~ typical, family = binomial, data = women,
+           control = list(maxit = steps, epsilon = 1e-30))
+  c(steps = steps, coef(summary(m))["typical", 1:2])
+}
+search <- t(sapply(c(5, 10, 15, 25), runs))
+signif(search, 3)
+```
+
+It finds no such number. With nobody ill among the `r n1`, multiplying the odds by
+one in a thousand explains them better than by one in a hundred, one in a million
+better still, and so on without end. The software counts in units that each
+divide the odds by about 2.7. It stops only because it is told to, reporting
+`r one(search[1, "Estimate"])` after `r search[1, "steps"]` steps and
+`r one(search[4, "Estimate"])` after `r search[4, "steps"]`, with an error bar
+that runs from "never" to "always".
+
+This is called **separation**, meaning a group in which every answer is the
+same.[^albert] Taken at its word, the model says that a woman with typical angina
+cannot have heart disease. The doctor's sentence says the same, and
+`r if (n1 == 4) "four"` women cannot show it, so no advice should rest on it.
+
+## The prior brings the model back
+
+Picture a landscape whose height says how well each multiplier fits. From the data
+alone it climbs towards "never" and then runs flat, with no top. A prior that
+calls wild multipliers unlikely pulls the flat part down.
+
+Ours says that typical angina most likely changes little, that a multiplier of 10
+either way is quite possible, and that beyond about
+`r num(signif(exp(1.96 * 2.5), 2))` times up or down we would be surprised. For
+the other women's level we expect anything from about
+`r pc(plogis(-1.96 * 1.5))` to `r pc(plogis(1.96 * 1.5))` in 100.[^gelman]
+
+```{r}
+#| chunk: grid
+# log likelihood: a is the level of the other women,
+# b the push of typical angina, both as log odds
+fits <- function(a, b) {
+  y0 * plogis(a, log.p = TRUE) +
+    (n0 - y0) * plogis(-a, log.p = TRUE) +
+    y1 * plogis(a + b, log.p = TRUE) +
+    (n1 - y1) * plogis(-(a + b), log.p = TRUE)
+}
+# the posterior on a grid, for a prior of a given width on b
+posterior <- function(width) {
+  g <- expand.grid(a = seq(-2.3, 0.1, 0.01),
+                   b = seq(-60, 15, 0.02))
+  h <- fits(g$a, g$b) + dnorm(g$a, 0, 1.5, log = TRUE) +
+    dnorm(g$b, 0, width, log = TRUE)
+  g$p <- exp(h - max(h))
+  g$p <- g$p / sum(g$p)
+  g
+}
+# average and 95% range of a chance, weighted over the grid
+range95 <- function(chance, p) {
+  o <- order(chance)
+  w <- cumsum(p[o])
+  c(mean = sum(chance * p),
+    low = chance[[o[which(w >= 0.025)[1]]]],
+    high = chance[[o[which(w >= 0.975)[1]]]])
+}
+ours <- posterior(2.5)
+typical <- range95(plogis(ours$a + ours$b), ours$p)
+others <- range95(plogis(ours$a), ours$p)
+round(100 * rbind(typical, others), 1)
+```
+
+```{r}
+#| label: fig-hill
+#| fig-cap: "What typical angina does to the odds. The data never come down on the left. The prior does."
+#| fig-alt: "Three stacked curves over the odds multiplier, from far below one in 10,000 to above 100. The curve of the data alone is flat at its highest on the whole left side and falls to nothing to the right of one. The prior is a wide bell centred at one. The posterior, both together, is a hill with its top below one and a long tail to the left that sinks to nothing."
+#| fig-height: 5.4
+library(ggplot2)
+b <- seq(-12, 5, 0.05)
+data_only <- sapply(b, function(x) {
+  optimize(fits, c(-4, 2), b = x, maximum = TRUE)$objective
+})
+kinds <- c("The data alone", "The prior", "Posterior: both")
+panel <- function(x, y, i) {
+  data.frame(b = x, height = y / max(y),
+             kind = factor(kinds[i], levels = kinds))
+}
+margin <- tapply(ours$p, ours$b, sum)
+at <- sort(unique(ours$b))
+keep <- at >= -12 & at <= 5
+curves <- rbind(panel(b, exp(data_only - max(data_only)), 1),
+                panel(b, dnorm(b, 0, 2.5), 2),
+                panel(at[keep], as.vector(margin)[keep], 3))
+ggplot(curves, aes(b, height)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_area(fill = "#0f7981", alpha = 0.2) +
+  geom_line(colour = "#0f7981", linewidth = 1) +
+  facet_wrap(~kind, ncol = 1) +
+  scale_x_continuous(
+    breaks = log(c(1e-4, 1e-2, 1, 100)),
+    labels = c("1/10,000", "1/100", "1", "100")) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Typical angina multiplies the odds by", y = NULL)
+```
+
+In @fig-hill the dashed line marks "makes no difference". By the data alone, that
+explains the women only about `r pc(exp(fits(qlogis(y0 / n0), 0) -
+max(data_only)))`% as well as "never" does.
+
+::: {.keynumber value="`r pc(typical[['mean']])` in 100"}
+is the chance of heart disease we now give the next woman with typical angina.
+Given this model and prior, the share among such women lies between nearly none
+and `r pc(typical[["high"]])` in 100 with 95% probability (a credible interval).
+:::
+
+For the `r n0` other women the answer is `r pc(others[["mean"]])` in 100
+(`r pc(others[["low"]])` to `r pc(others[["high"]])`), about what plain counting
+gives.
+
+::: {.deeper title="The model, the grid and Stan"}
+For woman \(i\), with \(y_i = 1\) for disease and \(t_i = 1\) for typical angina:
+
+$$y_i \sim \text{Bernoulli}(p_i)$$
+
+$$\log \frac{p_i}{1 - p_i} = a + b\, t_i$$
+
+$$a \sim N(0,\, 1.5^2), \quad b \sim N(0,\, 2.5^2)$$
+
+\(a\) is the level of the other women and \(b\) the push of typical angina, both
+in log odds, so that \(e^b\) is the odds multiplier. With two unknowns a grid is
+exact enough to be the yardstick. Its code is in the R code of this section.
+The same model also runs in Stan through `brms`.
+
+```{r}
+#| chunk: brm-logistic
+suppressPackageStartupMessages(library(brms))
+# "0 + Intercept" puts the first prior on the other women,
+# not on the average woman
+yes_no <- brm(
+  disease ~ 0 + Intercept + typical,
+  data = transform(women, disease = as.numeric(disease)),
+  family = bernoulli(),
+  prior = c(
+    prior(normal(0, 1.5), class = b, coef = Intercept),
+    prior(normal(0, 2.5), class = b, coef = typical)),
+  chains = 4, iter = 2000, cores = 1, seed = 1,
+  refresh = 0, silent = 2
+)
+check <- function(fit) {
+  s <- posterior::summarise_draws(fit)
+  nuts <- nuts_params(fit)
+  c(divergences = sum(nuts$Value[nuts$Parameter ==
+                                   "divergent__"]),
+    rhat = max(s$rhat, na.rm = TRUE),
+    ess = min(s$ess_bulk, s$ess_tail, na.rm = TRUE))
+}
+round(check(yes_no), 3)
+d <- as.matrix(yes_no)
+stan <- plogis(d[, "b_Intercept"] + d[, "b_typical"])
+stan <- c(mean = mean(stan), quantile(stan, c(0.025, 0.975)))
+round(100 * rbind(grid = typical, stan = stan), 1)
+```
+
+The checks pass (they are explained in
+[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/#did-the-engine-run)).
+Stan puts the chance at `r pc(stan[["mean"]])` in 100, the grid at
+`r pc(typical[["mean"]])`, and the upper ends at `r pc(stan[["97.5%"]])` and
+`r pc(typical[["high"]])`. Draws carry some luck, so we quote the grid.
+
+`brms` normally centres the predictors and puts the prior on the intercept at the
+average person. The formula above switches that off.
+
+**For a report.** "Disease was modelled by logistic regression on typical angina,
+with normal priors of mean 0 and standard deviation 1.5 on the level of the other
+women and 2.5 on the log odds ratio. No woman with typical angina (`r y1` of `r n1`) had
+disease, so the maximum likelihood estimate does not exist. The posterior mean
+risk was `r pc(typical[["mean"]])`% (95% credible interval
+`r pc(typical[["low"]], 1)` to `r pc(typical[["high"]])`%), and it was sensitive
+to the prior."
+:::
+
+## Part of the answer we brought ourselves
+
+Try it first with the pocket of cards from
+[One Patient at a Time](/lectures/bayesian-statistics/updating/).
+
+::: {.walkthrough title="What do two imagined women do to none out of four?"}
+1. The women with typical angina give `r y1` cards "ill" and `r n1 - y1` cards
+   "not ill". Counting alone says
+
+   `r y1` / `r n1` = 0 in 100
+
+2. Add two imagined women before the first real one, one ill and one not.
+
+   (`r y1` + 1) / (`r n1` + 2) = 1 / `r n1 + 2`
+
+3. Turn that into patients.
+
+   about `r pc((y1 + 1) / (n1 + 2))` in 100
+
+::: {.result}
+With two imagined women the answer is `r pc((y1 + 1) / (n1 + 2))` in 100. All of
+it above zero comes from the prior.
+:::
+:::
+
+We ran the full model again with narrower and far wider
+priors.
+
+```{r}
+#| chunk: widths
+widths <- c(narrow = 1, ours = 2.5, wide = 10)
+under <- lapply(widths, posterior)
+both <- function(g) {
+  rbind(typical = range95(plogis(g$a + g$b), g$p),
+        others = range95(plogis(g$a), g$p))
+}
+tried <- lapply(under, both)
+round(100 * t(sapply(tried, function(x) x["typical", ])), 1)
+round(100 * t(sapply(tried, function(x) x["others", ])), 1)
+```
+
+```{r}
+#| label: fig-priors
+#| fig-cap: "Chance of heart disease (dot: average, line: 95% credible interval) under three priors."
+#| fig-alt: "Two panels of three intervals each, for a narrow, our and a very wide prior. For the four women with typical angina the dots fall from about 17 through 9 to 2 in 100, and the upper ends from about 45 to 21. For the 92 other women the three intervals are the same, around 26 in 100."
+#| fig-height: 4.4
+rows <- c("Narrow prior", "Our prior", "Very wide\nprior")
+groups <- c(paste(n1, "women with typical angina"),
+            paste(n0, "other women"))
+spread <- do.call(rbind, lapply(1:3, function(i) {
+  data.frame(prior = factor(rows[i], levels = rev(rows)),
+             group = factor(groups, levels = groups),
+             100 * tried[[i]])
+}))
+ggplot(spread, aes(mean, prior)) +
+  geom_pointrange(aes(xmin = low, xmax = high),
+                  colour = "#0f7981", linewidth = 1) +
+  facet_wrap(~group, ncol = 1) +
+  scale_x_continuous(limits = c(0, 50)) +
+  labs(x = "Chance of heart disease, in 100", y = NULL)
+```
+
+In @fig-priors the `r n0` other women get the same answer from all three priors:
+the data drown them. For the `r n1` women the chance moves from
+`r pc(tried$narrow["typical", "mean"])` to
+`r pc(tried$ours["typical", "mean"])` to
+`r pc(tried$wide["typical", "mean"])` in 100.
+
+The wide prior sounds modest, but it holds it quite possible that a chest pain multiplies the odds by a million, or divides them
+by a million. The data rule out the first, so it leans towards "never".
+[Where Beliefs Come From](/lectures/bayesian-statistics/priors/) met the same
+trouble with flat priors.
+
+All three agree that the share is below
+`r pc(max(sapply(tried, function(x) x["typical", "high"])))` in 100. The four
+women on their own could not promise that much, because the usual exact
+calculation for none out of four, which knows nothing of the others, allows
+anything from 0 to `r pc(binom.test(y1, n1)$conf.int[2])` in 100. So data about
+something never seen can show that it is uncommon, while how rare it is comes
+largely from the prior.
+
+Three other hospitals in the same records can test "never".
+
+```{r}
+#| chunk: elsewhere
+others3 <- read.csv("../../data/hospitals.csv")
+her <- others3$sex == 0 & others3$cp == 1 # 1 is typical here
+elsewhere <- c(women = sum(her),
+               with_disease = sum(others3$num[her] > 0))
+elsewhere
+```
+
+Among their `r elsewhere[["women"]]` women with typical angina,
+`r elsewhere[["with_disease"]]` had heart disease. The hospitals differ too much
+to settle the share, but a single ill woman is enough to end "never".
+
+None of this makes typical angina reassuring. These women were all sent for an
+X-ray of the arteries, and why each was sent shapes who is in the folder.
+
+::: {.deeper title="Other priors, and other ways out"}
+**A long-tailed prior.** Gelman and colleagues proposed a Cauchy distribution with
+scale 2.5 as a default for such coefficients: it always gives an answer. It also
+has very long tails. Ghosh and colleagues showed that under separation the
+posterior can inherit them, and advise a normal or a t distribution with more
+than 1 degree of freedom.[^ghosh]
+
+```{r}
+#| chunk: cauchy
+g <- expand.grid(a = seq(-2.3, 0.1, 0.02),
+                 b = seq(-600, 15, 0.1))
+h <- fits(g$a, g$b) + dnorm(g$a, 0, 1.5, log = TRUE) +
+  dcauchy(g$b, 0, 2.5, log = TRUE)
+p <- exp(h - max(h))
+cauchy <- range95(plogis(g$a + g$b), p / sum(p))
+round(100 * cauchy, 1)
+```
+
+Here it gives `r pc(cauchy[["mean"]])` in 100 (up to `r pc(cauchy[["high"]])`).
+
+**Without Bayes.** Two classical repairs. A profile likelihood interval keeps
+every value of \(b\) whose best fit is not much worse than the best of all. It has
+no lower end.
+
+```{r}
+#| chunk: profile
+best <- function(b) {
+  optimize(fits, c(-4, 2), b = b, maximum = TRUE)
+}
+top <- best(-50)$objective
+drop <- qchisq(0.95, 1) / 2
+b_up <- uniroot(function(b) top - best(b)$objective - drop,
+                c(-10, 10))$root
+upper <- plogis(best(b_up)$maximum + b_up)
+round(100 * upper)
+```
+
+Its upper end is a chance of `r pc(upper)` in 100.
+
+Firth's correction adds a penalty to the likelihood, the same as a particular
+prior (Jeffreys'), to reduce the bias of the usual estimate.[^firth] It also
+keeps the estimate finite here. For a table like ours it amounts to half a woman
+in each of the four corners.
+
+```{r}
+#| chunk: firth
+half <- (tab["1", "TRUE"] + 0.5) / (n1 + 1)
+round(100 * half)
+```
+
+That gives `r pc(half)` in 100 for the women with typical angina.
+
+Albert and Anderson call our case quasi-complete separation, since only one of
+the groups is uniform.
+
+**With more predictors** separation hides better: a combination of columns can
+split the yes from the no. Warning signs are estimates of 10 or more on the
+log-odds scale, huge standard errors and a warning about chances of 0 or 1. Put
+priors on every coefficient, after putting the predictors on comparable scales,
+and report what a second prior gives. Do not drop the column: it is often the one
+that matters.
+:::
+
+## Counts need a second knob
+
+```{r}
+#| chunk: measles
+measles <- read.csv("../../data/measles.csv")
+# how many others each child is the likely source of
+measles$infected <- tabulate(measles$infector,
+                             nbins = nrow(measles))
+measles$class <- factor(measles$class,
+  levels = c("preschool", "first", "second"))
+raw <- aggregate(infected ~ class, data = measles, function(y)
+  c(children = length(y), infected = sum(y),
+    nobody = sum(y == 0), mean = mean(y)))
+raw <- data.frame(class = raw$class, raw$infected)
+raw
+```
+
+While the page waits, the doctor brings a count. The measles record of Hagelloch,
+a German village, from 1861 lists `r nrow(measles)` children, and for nearly every
+one the child who probably passed it on. A researcher worked that out long
+afterwards.[^measles]
+[One Child, Thirty Others](/lectures/statistics/counts/) told the story. The
+doctor wants to know which school class spread it most.
+
+```{r}
+#| echo: false
+names3 <- c("Preschool", "First class", "Second class")
+knitr::kable(
+  data.frame(names3, raw$children, raw$infected, raw$nobody),
+  col.names = c("Children", "How many", "Others they infected",
+                "Infected nobody"),
+  align = "lrrr", row.names = FALSE,
+  caption = "First-class children are few and account for much."
+)
+```
+
+A count cannot fall below zero, so the line now multiplies an **average count**.
+For the luck around it the first choice is the **Poisson** distribution, which is
+what many small, separate chances produce. It has one knob, the average, and its
+scatter follows from that.
+
+[Curves That Stay in the Family](/lectures/bayesian-statistics/families/) showed counts far more
+spread than that allows. The repair is the **negative binomial** distribution,
+with a second knob, **k**, for the scatter. A large k gives the Poisson again. A
+small k means that most children pass it to nobody and a few to many.
+
+We fit both to each class with the same mild prior, under which a sick child
+infects on average somewhere between `r two(exp(-1.96))` and
+`r num(exp(1.96))` others.
+
+```{r}
+#| chunk: poisson
+# one unknown for each class: a grid is enough
+log_mean <- seq(-4, 3, 0.001)
+poisson <- lapply(split(measles$infected, measles$class),
+  function(y) {
+    h <- sum(y) * log_mean - length(y) * exp(log_mean) +
+      dnorm(log_mean, 0, 1, log = TRUE)
+    p <- exp(h - max(h))
+    p / sum(p)
+  })
+t(sapply(poisson, function(p)
+  round(range95(exp(log_mean), p), 2)))
+```
+
+```{r}
+#| chunk: brm-counts
+# an average and a scatter for each class: two knobs each
+counts <- brm(
+  bf(infected ~ 0 + class, shape ~ 0 + class),
+  data = measles, family = negbinomial(),
+  prior = c(
+    prior(normal(0, 1), class = b),
+    prior(normal(0, 1.5), class = b, dpar = shape)),
+  chains = 4, iter = 2000, cores = 1, seed = 2,
+  refresh = 0, silent = 2
+)
+round(check(counts), 3)
+```
+
+```{r}
+#| chunk: summaries
+d <- as.matrix(counts)
+summaries <- do.call(rbind, lapply(levels(measles$class),
+  function(cl) {
+    mu <- exp(d[, paste0("b_class", cl)])
+    k <- exp(d[, paste0("b_shape_class", cl)])
+    w <- poisson[[cl]]
+    lambda <- exp(log_mean)
+    even <- rep(1 / length(mu), length(mu))
+    rows <- rbind(
+      range95(mu, even), range95(lambda, w),
+      range95((k / (k + mu))^k, even),
+      range95(exp(-lambda), w))
+    data.frame(class = cl,
+      model = rep(c("Negative binomial", "Poisson"), 2),
+      what = rep(c("average", "nobody"), each = 2),
+      rows, k = median(k), mu = mean(mu))
+  }))
+cbind(summaries[, 1:3], round(summaries[, 4:6], 2))
+```
+
+```{r}
+#| include: false
+pick <- function(cl, model, what, col = "mean") {
+  summaries[summaries$class == cl & summaries$model == model &
+              summaries$what == what, col]
+}
+wider <- sapply(levels(measles$class), function(cl) {
+  width <- function(m) {
+    pick(cl, m, "average", "high") - pick(cl, m, "average", "low")
+  }
+  width("Negative binomial") / width("Poisson")
+})
+off <- max(abs(sapply(1:3, function(i)
+  pick(levels(measles$class)[i], "Negative binomial",
+       "average") - raw$mean[i])))
+mu1 <- pick("first", "Negative binomial", "average", "mu")
+k1 <- pick("first", "Negative binomial", "average", "k")
+most <- max(measles$infected)
+first <- measles$infected[measles$class == "first"]
+ratio <- exp(d[, "b_classfirst"] - d[, "b_classsecond"])
+```
+
+```{r}
+#| label: fig-counts
+#| fig-cap: "Each class under a Poisson and a negative binomial model (95% credible intervals), with the record."
+#| fig-alt: "Two panels. In the first, the average number of others infected is about 0.4 for preschool, 2.8 for first class and 0.9 for second class under both models, but the negative binomial intervals are much wider. In the second, the number of children in 100 who infect nobody, the Poisson puts first class near 6 and second class near 40, far from the crosses of the record at 23 and 72, while the negative binomial intervals lie around the crosses."
+#| fig-height: 5.6
+panels <- c("Others one child infects, on average",
+            "Of 100 sick children, infect nobody")
+shown <- c("Preschool", "First class", "Second class")
+models <- c("Poisson", "Negative binomial", "The record")
+tidy <- function(x) {
+  factor(x, levels = levels(measles$class), labels = shown)
+}
+draws <- summaries
+scale <- ifelse(draws$what == "nobody", 100, 1)
+draws[c("mean", "low", "high")] <-
+  scale * draws[c("mean", "low", "high")]
+record <- data.frame(
+  class = rep(raw$class, 2), model = "The record",
+  what = rep(c("average", "nobody"), each = 3),
+  mean = c(raw$mean, 100 * raw$nobody / raw$children))
+dress <- function(x) {
+  x$class <- tidy(x$class)
+  x$class <- factor(x$class, levels = rev(shown))
+  x$model <- factor(x$model, levels = models)
+  x$panel <- factor(x$what, c("average", "nobody"), panels)
+  x
+}
+draws <- dress(draws)
+record <- dress(record)
+nudge <- position_dodge(width = 0.7)
+ggplot(rbind(draws[names(record)], record),
+       aes(mean, class, colour = model, shape = model)) +
+  geom_linerange(data = draws, aes(xmin = low, xmax = high),
+                 position = position_dodge2(width = 0.7),
+                 linewidth = 1, show.legend = FALSE) +
+  geom_point(position = position_dodge2(width = 0.7), size = 3) +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  scale_colour_manual(values =
+    c("#8a4b00", "#0f7981", "#161c26")) +
+  scale_shape_manual(values = c(17, 16, 4)) +
+  guides(colour = guide_legend(nrow = 2),
+         shape = guide_legend(nrow = 2)) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "top")
+```
+
+In the upper panel of @fig-counts the two models agree on the averages and
+disagree on the doubt. The negative binomial ranges are
+`r one(min(wider))` to `r one(max(wider))` times as wide. The lower panel says
+which to trust: of 100 sick second-class children the Poisson expects
+`r pc(pick("second", "Poisson", "nobody"))` to infect nobody, the second knob says
+`r pc(pick("second", "Negative binomial", "nobody"))`, and in the record it was
+`r num(100 * raw$nobody[3] / raw$children[3])`.
+
+A first-class child is the likely source of about
+`r one(mu1)` others, a second-class child of
+`r one(pick("second", "Negative binomial", "average"))`. That is about
+`r num(median(ratio))` times as many, though anything from
+`r one(quantile(ratio, 0.025))` to `r num(quantile(ratio, 0.975))` times is
+plausible (a 95% credible interval).
+
+One first-class child is the
+likely source for `r most` of the class's `r sum(first)` infections. First-class
+children also fell ill early, when nearly everybody around them could still catch
+it. And every source is a reconstruction.
+
+Here the prior rescued almost nothing. With `r min(raw$children)` to
+`r max(raw$children)` children a class, no average is more than
+`r one(off)` from plain division.
+
+::: {.deeper title="Counts: the model, and what to check"}
+For child \(i\) in class \(c\), with \(y_i\) others infected:
+
+$$y_i \sim \text{NegBin}(\mu_c,\, k_c)$$
+
+$$\log \mu_c \sim N(0,\, 1)$$
+
+$$\log k_c \sim N(0,\, 1.5^2)$$
+
+The chance of infecting nobody is \(e^{-\mu}\) for a Poisson and
+
+$$P(0) = \left(\frac{k}{k + \mu}\right)^{k}$$
+
+for a negative binomial. With typical values for the first class, \(\mu\) =
+`r one(mu1)` and \(k\) = `r two(k1)`, that is `r pc(exp(-mu1))` against
+`r pc((k1 / (k1 + mu1))^k1)` in 100.
+
+The variance is \(\mu + \mu^2 / k\), where a Poisson has \(\mu\). `brms` calls
+\(k\) the `shape`. Its own formula, `shape ~ 0 + class`, gives each class its
+own.
+
+```{r}
+#| chunk: tail
+mu <- exp(d[, "b_classfirst"])
+k <- exp(d[, "b_shape_classfirst"])
+tail_nb <- mean(pnbinom(most - 1, size = k, mu = mu,
+                        lower.tail = FALSE))
+tail_pois <- ppois(most - 1, raw$mean[2], lower.tail = FALSE)
+signif(c(negbin = tail_nb, poisson = tail_pois), 2)
+# five or more others, in the model and in the record
+five <- mean(pnbinom(4, size = k, mu = mu, lower.tail = FALSE))
+seen <- sum(measles$infected[measles$class == "first"] >= 5)
+round(c(model_in_100 = 100 * five, record = seen), 1)
+```
+
+**One glance at the fit.** A model should be able to produce data like ours. The
+lower panel of @fig-counts looks at one feature, the zeros. Another is the tail:
+how often a first-class child would infect `r most` or more. The negative
+binomial says about `r num(1000 * tail_nb)` time in 1,000. The Poisson says
+practically never. In between it does less well: it expects `r pc(five)` in 100
+to infect five or more, and in the record `r seen` of `r raw$children[2]` did.
+[Can the Model Fake Our Data?](/lectures/bayesian-statistics/checking/) does this properly.
+
+**Without that child** the first class averages
+`r one(mean(first[first < most]))` others instead of `r one(mean(first))`. A
+result that rests so much on one person should be reported with and without.
+
+**What the model leaves out.** It treats children as independent. Cases in an
+outbreak are not: each child infected is one that nobody else can infect.
+
+**For a report.** "The number of others infected was modelled as negative
+binomial, with mean and shape for each school class. Priors: standard normal on
+the log mean, normal with standard deviation 1.5 on the log shape."
+:::
+
+## An answer such as "several days"
+
+A US health survey, NHANES, asked adults, who are not our patients, how often in
+two weeks they had felt tired or had little energy.[^nhanes] The four answers, from "not at all" to "nearly every
+day", have an order but no known distance, as
+[How Far Is "Often" from "Always"?](/lectures/psychological-statistics/ordinal/) explains.
+(Its form also asks about thoughts of self-harm. We do not use that question. In
+a clinic, any such answer is followed up the same day.)
+
+The model imagines a hidden amount of tiredness, cut into four by three **cut
+points**, like fences across a field. What we know about a person moves that
+person along the field, and the fences stay put.
+
+```{r}
+#| chunk: nhanes
+nhanes <- read.csv("../../data/nhanes.csv")
+nhanes$tired <- nhanes$phq4 + 1          # 1 to 4, in order
+nhanes$decades <- (nhanes$age - 65) / 10 # 0 means 65 years
+nhanes$male <- as.numeric(nhanes$sex == "male")
+# count alike people together: the same fit, much faster
+alike <- aggregate(people ~ tired + heart + decades + male,
+                   data = transform(nhanes, people = 1), sum)
+c(people = sum(alike$people), heart = sum(nhanes$heart),
+  rows = nrow(alike))
+```
+
+```{r}
+#| chunk: brm-ordered
+steps <- brm(
+  tired | weights(people) ~ heart + decades + male,
+  data = alike, family = cumulative("logit"),
+  prior = c(prior(normal(0, 2), class = Intercept), # fences
+            prior(normal(0, 1), class = b)),
+  chains = 4, iter = 2000, cores = 1, seed = 3,
+  refresh = 0, silent = 2
+)
+round(check(steps), 3)
+round(fixef(steps), 2)
+```
+
+```{r}
+#| chunk: hundred
+d <- as.matrix(steps)
+fences <- d[, paste0("b_Intercept[", 1:3, "]")]
+# shares of the four answers, for a woman of 65, in each draw
+shares <- function(heart) {
+  below <- plogis(fences - heart * d[, "b_heart"])
+  t(apply(cbind(0, below, 1), 1, diff))
+}
+without <- shares(0)
+with_heart <- shares(1)
+round(100 * rbind(colMeans(without), colMeans(with_heart)), 1)
+```
+
+```{r}
+#| include: false
+cuts <- colMeans(fences)
+push <- mean(d[, "b_heart"])
+below <- plogis(cuts - push)
+extra <- sapply(1:3, function(j) {
+  rowSums(with_heart[, (j + 1):4, drop = FALSE]) -
+    rowSums(without[, (j + 1):4, drop = FALSE])
+})
+bounds <- function(x) {
+  paste(pc(quantile(x, 0.025)), "to", pc(quantile(x, 0.975)))
+}
+cell <- function(m) {
+  paste0(pc(colMeans(m)), " (", apply(m, 2, bounds), ")")
+}
+or <- exp(d[, "b_heart"])
+young <- nhanes[nhanes$heart == 1 & nhanes$male == 0 &
+                  nhanes$age < 30, ]
+young_model <- mean(plogis(fences[, 1] - d[, "b_heart"] -
+                             d[, "b_decades"] * (25 - 65) / 10))
+stopifnot(sum(young$phq4 == 0) == 0)
+```
+
+::: {.walkthrough title="Of 100 women of 65 with a heart condition, how many give each answer?"}
+1. The model puts the three fences at `r two(cuts[1])`, `r two(cuts[2])` and
+   `r two(cuts[3])`, and a heart condition shifts a person by `r two(push)`
+   towards more tired, on the log-odds scale of logistic regression.
+
+2. Take the shift from each fence.
+
+   `r two(cuts - push)`
+
+3. Turn each into a share below that fence, as in logistic regression.
+
+   `r paste(pc(below), collapse = ", ")` in 100
+
+4. The share between two fences is the difference. Out come the four answers.
+
+   `r paste(pc(diff(c(0, below, 1))), collapse = ", ")` in 100
+
+::: {.result}
+About `r pc(below[1])` in 100 say "not at all", and
+`r pc(1 - below[3])` say "nearly every day".
+:::
+
+::: {.formula}
+$$P(\text{below fence } j) = \frac{1}{1 + e^{-(c_j - s)}}$$
+
+\(c_j\) is the fence and \(s\) the shift of this person.
+:::
+:::
+
+@tbl-hundred adds the doubt, and the women without a heart condition.
+
+```{r}
+#| label: tbl-hundred
+#| tbl-cap: "What the model expects of 100 women aged 65, with 95% credible intervals."
+#| echo: false
+answers <- c("Not at all", "Several days",
+             "More than half the days", "Nearly every day")
+knitr::kable(
+  data.frame(answers, cell(without), cell(with_heart)),
+  col.names = c("Tired", "No heart condition",
+                "Heart condition"),
+  align = "lrr", row.names = FALSE
+)
+```
+
+With a heart condition, about `r pc(mean(extra[, 1]))` more women in 100
+(`r bounds(extra[, 1])`) are tired at least several days, and
+`r pc(mean(extra[, 3]))` more (`r bounds(extra[, 3])`) nearly every day. These
+are all in those surveys told of coronary heart disease or a
+heart attack, and as many others of the same sex and age. So no share here is a
+share of the population, and none shows that the heart causes the tiredness.
+
+With `r num(nrow(nhanes))` people the prior hardly matters, and fitted without one
+the model gives the same odds ratio, `r one(median(or))`. But cut the file small
+and the empty corner returns. Of the `r nrow(young)` women under 30 with a heart
+condition, not one answered "not at all". Counting alone says that such a woman
+is never free of tiredness. The model says that at 25 about `r pc(young_model)`
+in 100 are. It borrows from everybody else, through one set of fences and one
+straight line for age, and it is only as good as those two assumptions.
+
+::: {.deeper title="Ordered answers: the model, the checks and a report"}
+With \(Y\) the answer, numbered 1 to 4, and cut points
+\(c_1 < c_2 < c_3\):
+
+$$\log \frac{P(Y \le j)}{P(Y > j)} = c_j - s$$
+
+$$s = b_h h + b_d d + b_m m$$
+
+\(h\) is 1 with a heart condition, \(d\) is age in decades from 65 and \(m\) is 1
+for a man. This is the **cumulative logit**, or proportional odds, model: one
+shift for all three fences.[^burkner] \(e^{b_h}\) is the odds ratio,
+`r two(median(or))` (`r two(quantile(or, 0.025))` to
+`r two(quantile(or, 0.975))`).
+
+In `brms` the prior of `class = Intercept` is the prior on the fences, taken at
+the average person. It allows each fence a share anywhere from nearly none to
+nearly all.
+
+```{r}
+#| chunk: compare
+plain <- MASS::polr(ordered(tired) ~ heart + decades + male,
+                    data = nhanes)
+round(c(without_prior = exp(coef(plain)[["heart"]]),
+        with_prior = median(exp(d[, "b_heart"]))), 2)
+```
+
+**What can fail.** The single shift. On these data the odds ratio grows somewhat
+with the cut, which
+[the chapter on this question](/lectures/psychological-statistics/ordinal/#does-one-number-serve-all-three-fences)
+examines. In `brms`, `cs()` gives a predictor its own shift for each fence in
+some other ordinal families, such as `acat`. The survey's sampling weights and
+clusters are ignored.
+
+**For a report.** "Tiredness was modelled with a cumulative logit model (normal
+priors: standard deviation 2 on the cut points, 1 on coefficients). At the same
+age and sex the odds of a higher answer with a heart condition were
+`r two(median(or))` times as high (95% credible interval
+`r two(quantile(or, 0.025))` to `r two(quantile(or, 0.975))`)."
+:::
+
+## What the page may say
+
+Our prior mattered for the four women, about whom
+the data say very little, and hardly at all for the measles classes, where the
+second knob did the work.
+
+"So what do I write instead?" asks the doctor.
+
+::: {.takeaway}
+"Never" cannot stand. For the next woman with typical angina we say about
+`r pc(typical[["mean"]])` in 100, perhaps as much as
+`r pc(typical[["high"]])`, and the low end rests more on our prior than on our
+patients.
+:::
+
+The doctor copies all of it onto the page, the part about the prior too, where
+"need not fear heart disease" had been.
+
+[^heart]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). *Heart
+    Disease* [dataset]. UCI Machine Learning Repository.
+    <https://doi.org/10.24432/C52P4X>. CC BY 4.0.
+
+[^albert]: Albert, A., & Anderson, J. A. (1984). On the existence of maximum
+    likelihood estimates in logistic regression models. *Biometrika*, 71(1),
+    1-10. <https://doi.org/10.1093/biomet/71.1.1>
+
+[^gelman]: Gelman, A., Jakulin, A., Pittau, M. G., & Su, Y.-S. (2008). A weakly
+    informative default prior distribution for logistic and other regression
+    models. *The Annals of Applied Statistics*, 2(4), 1360-1383.
+    <https://doi.org/10.1214/08-AOAS191>. We use a normal curve with the scale of
+    2.5 that they suggest for theirs.
+
+[^ghosh]: Ghosh, J., Li, Y., & Mitra, R. (2018). On the use of Cauchy prior
+    distributions for Bayesian logistic regression. *Bayesian Analysis*, 13(2),
+    359-383. <https://doi.org/10.1214/17-BA1051>
+
+[^firth]: Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+    *Biometrika*, 80(1), 27-38. <https://doi.org/10.1093/biomet/80.1.27>
+
+[^measles]: The record of Albert Pfeilsticker (1863), with sources worked out by
+    Heike Oesterle (1992), as distributed in the R package outbreaks.
+
+[^nhanes]: National Center for Health Statistics. *National Health and Nutrition
+    Examination Survey*, 2005 to 2018 and 2021 to 2023.
+    <https://wwwn.cdc.gov/nchs/nhanes/>. US government data. We use an extract of
+    `r num(nrow(nhanes))` adults: all who had been told of coronary heart disease or a heart
+    attack, and as many others of the same sex and age.
+
+[^burkner]: Bürkner, P.-C., & Vuorre, M. (2019). Ordinal regression models in
+    psychology: A tutorial. *Advances in Methods and Practices in Psychological
+    Science*, 2(1), 77-101. <https://doi.org/10.1177/2515245918823199>

@@ -16,20 +16,20 @@ params:
 ---
 
 
-The district's files can now be found
-([A File Nobody Can Find](/lectures/interoperability/metadata/)), and the first
-request arrives within the week. A researcher would like the survey of blood
-pressure, one row for each of 20,399 adults. "Send it," says the
-doctor. "There is not a single name in it."
+"Send it," says the doctor. "There is not a single name in it." A researcher has
+asked for the district's survey of blood pressure, one row for each of
+20,399 adults, and the request has landed on your desk at the
+heart clinic ([where the course begins](/lectures/interoperability/information/)).
 
-The district and everyone in it are **simulated**: a computer made them up. So we
-may go looking for somebody, and nobody can be hurt. Never try this on real data
-about real people.
+The district is an invented one, with everyone in it made up by a computer. So we
+may go looking for somebody in the file and nobody can be hurt. Never try this on
+real data about real people.
 
 ## Three questions about the neighbour
 
-The records officer wants to try something first. "Your neighbour," they say.
-"Which village? We have them by number."
+The records officer, keeper of the clinic's files, wants to try something
+first. "Think of your own neighbour," the officer says to the doctor. "Which
+village? We have them by number."
 
 "Eleven."
 
@@ -55,17 +55,14 @@ Three facts went in, and the rest of a simulated person came out.
 {{% /lectures/table %}}
 
 The neighbour's blood pressure is high, and according to the file nobody has ever
-told her so. The doctor now knows it. She may not. Nobody asked her whether the
-doctor could.
+told her so. The doctor now knows something that she may not, and nobody asked her
+whether the doctor could. The records officer closes the file. "I had no business
+reading that, and neither had you."
 
-The records officer closes the file. "I had no business reading that, and neither
-had you."
-
-A village, a sex and an age are not secrets; you learn them over a garden wall.
-Facts that are harmless one at a time and point to one person together are called
-**quasi-identifiers**: almost names.
-
-Was the neighbour simply unlucky?
+A village, a sex and an age are not secrets, since you learn them over a garden
+wall. Facts that are harmless one at a time and point to one person together are
+called **quasi-identifiers**, which means something close to names. The doctor
+suggests that the neighbour was simply unlucky.
 
 {{% lectures/code %}}
 
@@ -167,15 +164,10 @@ c(adults = nrow(home), holes_used = length(unique(who)),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-What an outsider knows differs: a shopkeeper knows who smokes, an employer
-knows dates of birth. Our folder of heart patients gives itself away too
+What an outsider knows differs, since a shopkeeper knows who smokes and an
+employer knows dates of birth. Our folder of heart patients gives itself away too
 ([Who Answers for It?](/lectures/artificial-intelligence/practice/)).
 
-{{% lectures/takeaway %}}
-
-A file without names is still a file about people whom somebody knows.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -220,7 +212,7 @@ How many people in the neighbour's village are alone?
 one file. Wealth and smoking go in another. In place of a name, each person gets
 a number drawn by lot."
 
-The second file looks safe: it can hold only ten kinds of row.
+The second file looks safe, because it can hold only ten kinds of row.
 
 Even the rarest kind is shared by
 1,288 people. But the neighbour's
@@ -228,9 +220,9 @@ three facts still pick out one row in the first file, with the number
 10656. Look up that number in the second file, and there are her wealth
 and her smoking again.
 
-A number or code that stands in for a name is a **pseudonym**. It is a mask:
-whoever wears it is recognisably the same person at every appearance. Somebody,
-too, usually keeps the list that leads back to names. Such data are
+A number or code that stands in for a name is a **pseudonym**. It works like a
+mask, in that whoever wears it is recognisably the same person every time.
+Somebody also usually keeps the list that leads back to names. Such data are
 **pseudonymous**, which is a different thing from **anonymous**, where nobody can
 be picked out any more.
 
@@ -288,13 +280,13 @@ subset(habits, number == hers)
 "So make sure nobody is alone," says the doctor.
 
 A witness who remembers a tall bearded man is no help if the police line up five
-of them. We can do the same for a row by making facts vaguer: sixty becomes
-"58 to 62", and a village becomes its health centre, which serves a dozen
+of them. We can do the same for a row by making facts vaguer, so that sixty
+becomes "58 to 62" and a village becomes its health centre, which serves a dozen
 villages.
 
 A file is **k-anonymous** when everybody shares their quasi-identifiers with at
-least k − 1 others.[^1] We take k to be 5, a choice and not a law of
-nature, and count the people still in smaller groups.
+least k − 1 others.[^1] We take k to be 5, a number we chose ourselves,
+and count the people still in smaller groups.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -342,13 +334,18 @@ dissolved into its neighbours.
 
 We could instead keep the villages and delete the rows left in small groups.
 
-With twenty-year bands that removes 330 rows, and not random
-ones: 86% of these oldest people have high
-blood pressure, against 33% of all adults.
+With twenty-year bands that removes 330 rows, and they are far
+from random, since 86% of these oldest people
+have high blood pressure, against 33% of all adults.
+Every detail we keep is of use to the researcher and also helps somebody to find
+the neighbour.
 
 {{% lectures/takeaway %}}
 
-Every detail you keep is a use for the researcher and a handle for the neighbour.
+Putting everybody in a group of at least 5 took health centres and five-year age
+bands, and the range of high blood pressure between places shrank from
+13% to 56% among villages to
+29% to 38% among centres.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -442,8 +439,8 @@ mean(district$high)
 
 ## The whole crowd has the same secret
 
-Zero people in small groups sounds safe. But if all five bearded men are known
-to have been to prison, the witness does not need to choose.
+A file with nobody in a small group sounds safe. But if all five bearded men are
+known to have been to prison, the witness does not need to choose.
 
 In the file that passed, all 14 women aged 78 to
 82 at health centre 6 have high blood
@@ -562,15 +559,15 @@ That doubt protects less than one might hope. Rocher and colleagues built a mode
 that learns from a sample how likely a match is to be right.[^4] For the
 governor's three facts it put the chance at 77 in 100. Using the model, they
 estimated that 99.98% of Americans would be correctly re-identified in any
-dataset holding 15 demographic facts about them. That is a model's estimate, not
-a count of people found.[^5]
+dataset holding 15 demographic facts about them. The figure is a model's estimate, and nobody counted people who had been
+found.[^5]
 
-## What to do on Monday
+## Before the file leaves
 
 The experts do not agree here. Some argue that nobody can be sure of a match in
 a partial file, and that open files let others check research. Rocher and
 colleagues argue that removing names and then forgetting about the file no longer
-protects people. Either way, you can shrink the risk before a file leaves.
+protects people. On either view the risk can be made smaller.
 
 - **Send only what the question needs.** For blood pressure by age and sex,
   three columns do. Every pair of sex and age is shared by at least
@@ -579,7 +576,7 @@ protects people. Either way, you can shrink the risk before a file leaves.
 - **Let the question travel.** You run the researcher's calculation and send back
   counts, with the small ones hidden
   ([Four Hospitals, One Question](/lectures/interoperability/common-model/),
-  [The District on One Page](/lectures/comm-epid/report/)).
+  [The District on One Page](/lectures/community-epidemiology/report/)).
 - **Add noise on purpose.** **Differential privacy** adds random amounts to
   published answers, sized so that any answer is almost as likely with as without
   one person's row.[^6]
@@ -629,16 +626,13 @@ round(smokers + noise)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The records officer offers three columns by tomorrow, and the locked room for
-anything more. The doctor is not thrilled.
+The records officer offers the researcher three columns by tomorrow and a locked
+room for anything more. The doctor, who would have sent the whole file this
+morning, is not thrilled.
 
-So, is a file without names anonymous? Ours was not. It depends on what is in the
-file and on what others already know, and no sender knows all of that.
-
-Outsiders will now see less. Inside the clinic nobody needs to guess: every name
-is on the screen, for anyone with a password. "And what about the people inside?"
-says the records officer. That is the next chapter,
-[Who Looked?](/lectures/interoperability/access/)
+Our file had no names in it and was still not anonymous. That depends on what is
+in a file and on what others already know, and no sender knows all of that.
+The three columns go tomorrow, and nobody opens the neighbour's row again.
 
 [^1]: Sweeney L (2002). k-anonymity: a model for protecting privacy.
     *International Journal of Uncertainty, Fuzziness and Knowledge-Based

@@ -1,0 +1,179 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What if the answer is yes, a count or "several days"?
+
+slides:
+  - layout: statement
+    body: |
+      "Women with typical angina need not fear heart disease."
+    notes: |
+      The doctor is writing this on a page of advice, because not one of the 4
+      such women in the folder was ill. Much of what a clinic writes down is a
+      yes or no, a count or a phrase such as "several days".
+
+  - layout: content
+    heading: The line stays, the last step changes
+    body: |
+      | Answer | The line moves | Luck then picks |
+      |---|---|---|
+      | Yes or no | the chance | like a coin |
+      | A count | the average | 0, 1, 2 and so on |
+      | Ordered answers | a hidden amount | the step |
+    notes: |
+      The rest is as before. Prior: what we believed before the data.
+      Posterior: what to believe now.
+
+  - layout: content
+    heading: One corner is empty
+    body: |
+      | Chest pain | Women | With heart disease |
+      |---|---:|---:|
+      | Typical angina | 4 | 0 |
+      | Any other, or none | 92 | 24 |
+    notes: |
+      302 different patients, 96 of them women, label repaired. Typical angina
+      is the textbook pain of a heart short of blood.
+
+  - layout: content
+    heading: A model that is infinitely sure
+    chunk: runaway
+    show: [code, output]
+    notes: |
+      Ordinary logistic regression finds no best value for the push of typical
+      angina. The longer it searches, the further it goes: -5.5 after 5 steps,
+      -25.5 after 25, with an error bar from "never" to "always". This is
+      separation.
+
+  - layout: figure
+    heading: The data have no top, the prior gives one
+    chunk: fig-hill
+    notes: |
+      Upper panel: the data alone climb towards "never" and stay flat. Middle:
+      the prior calls multipliers beyond about 130 surprising. Bottom: both
+      together, the posterior.
+
+  - layout: statement
+    heading: "9 in 100"
+    body: |
+      The chance for the next woman with typical angina. The share could be
+      anything from nearly none to 39 in 100.
+    notes: |
+      A 95% credible interval, given this model and this prior. For the 92
+      other women: 26 in 100 (18 to 35).
+
+  - layout: content
+    heading: By hand, with imagined women
+    steps: true
+    body: |
+      - Real women: 0 ill out of 4
+      - Add two imagined ones, one ill and one not
+      - (0 + 1) / (4 + 2) = 1 / 6
+      - About **17 in 100**, all of it from the prior
+    notes: |
+      The pocket of cards from the first chapter of this course.
+
+  - layout: figure
+    heading: How much of the answer did we bring?
+    chunk: fig-priors
+    notes: |
+      The 92 other women: the same under three priors. The 4 women: 17, 9 and 2
+      in 100. A very wide prior is not neutral: it leans towards "never" once
+      "always" is ruled out.
+
+  - layout: statement
+    body: |
+      Data can say that something never seen is **not common**.
+
+      How rare it is comes largely from the **prior**.
+    notes: |
+      At three other hospitals, 1 of 6 women with typical angina had heart
+      disease. So "never" was wrong. These women were all sent for an X-ray of
+      the arteries.
+
+  - layout: content
+    heading: Which class spread the measles?
+    body: |
+      | Class | Children | Others infected | Infected nobody |
+      |---|---:|---:|---:|
+      | Preschool | 90 | 34 | 70 |
+      | First | 30 | 87 | 7 |
+      | Second | 68 | 63 | 49 |
+    notes: |
+      Hagelloch, 1861. The likely source of each child was worked out long
+      afterwards.
+
+  - layout: content
+    heading: Counts need a second knob
+    steps: true
+    body: |
+      - **Poisson**: one knob, the average
+      - **Negative binomial**: the average, and **k** for the scatter
+      - Small k: most infect nobody, a few infect many
+    notes: |
+      The chapter on families promised this knob. Each class gets its own
+      average and its own k.
+
+  - layout: figure
+    heading: The same averages, very different doubt
+    chunk: fig-counts
+    notes: |
+      The negative binomial ranges are 1.7 to 2.8 times as wide. Of 100
+      second-class children the Poisson expects 40 to infect nobody, the
+      second knob 70; the record has 72.
+
+  - layout: statement
+    heading: A number about a reconstruction
+    body: |
+      One child is the likely source for **30** of the first class's **87**
+      infections.
+    notes: |
+      First class about 2.9 others a child, second class 1.0. First-class
+      children fell ill early, and every source is a reconstruction. The prior
+      changed almost nothing here.
+
+  - layout: content
+    heading: '"Several days" is not a two'
+    body: |
+      A hidden amount of tiredness, cut into four by three **fences**.
+
+      What we know about a person moves that person along. The fences stay.
+    notes: |
+      5,054 US adults, half told of heart disease, matched on sex and age, so no
+      share is a share of the population.
+
+  - layout: content
+    heading: The model in brms
+    chunk: brm-ordered
+    show: [code]
+    notes: |
+      A cumulative logit model, with a mild prior on the fences and on the
+      shifts. Alike people are counted together, which only saves time.
+
+  - layout: content
+    heading: Of 100 women aged 65
+    body: |
+      | Tired | No heart condition | Heart condition |
+      |---|---:|---:|
+      | Not at all | 50 | 33 |
+      | Several days | 30 | 33 |
+      | More than half the days | 9 | 13 |
+      | Nearly every day | 12 | 21 |
+    notes: |
+      What the model expects. About 17 more in 100 are tired at least several
+      days (14 to 19). No cause is shown.
+
+  - layout: statement
+    heading: What did the prior rescue?
+    body: |
+      The corner where the data were **silent**.
+
+      Where they speak loudly, it changes little.
+    notes: |
+      Four women: much of the answer is the prior. 188 children: the second
+      knob mattered, not the prior. 5,054 adults: the prior was a formality.
+
+  - layout: statement
+    heading: What the page may say
+    body: |
+      About **9 in 100**, perhaps as much as 39.
+    notes: |
+      The low end rests more on our prior than on our patients.

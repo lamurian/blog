@@ -1,0 +1,182 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How sceptical should we have been?
+
+slides:
+  - layout: statement
+    body: |
+      1993: cheap, safe, and it **halves deaths**.
+
+      1995: it does **nothing**.
+    notes: |
+      The drug is magnesium, dripped into a vein after a heart attack. An
+      overview of seven small trials in 1991 reported 55% lower odds of death.
+      In 1995 ISIS-4, with 58,050 patients, counted 2,216 deaths with magnesium
+      and 2,103 without. This talk is about weighing evidence, and says nothing
+      about which patients should get magnesium.
+
+  - layout: content
+    heading: Twenty-two real trials
+    chunk: open
+    show: [code, output]
+    notes: |
+      Gathered by a systematic review (Li and colleagues, 2007). For each
+      trial: deaths and patients, with magnesium and without. Two questions:
+      what should we have believed in 1993, and how do we put trials together?
+
+  - layout: content
+    heading: One trial, one number and a weight
+    chunk: one
+    show: [code, output]
+    notes: |
+      The trial by Woods and colleagues, 1992. The log odds ratio is -0.30 and
+      its standard error 0.147. The weight, one over the variance, is 46.5.
+      The code adds half a person to a trial with an empty cell.
+
+  - layout: figure
+    heading: Most small trials lie left of 1
+    chunk: fig-forest
+    notes: |
+      Below 1 means fewer deaths with magnesium. The two huge trials, squares,
+      sit at 1 with intervals too short to see.
+
+  - layout: content
+    heading: Three trials, added up
+    chunk: three
+    show: [code, output]
+    notes: |
+      A weighted average of the logarithms. Together: 0.69, 95% confidence
+      interval 0.53 to 0.91. Woods holds 88% of the weight. This pretends that
+      all measured one and the same number.
+
+  - layout: statement
+    heading: One truth, or one for every trial?
+    body: |
+      Patients, dose and timing differed.
+
+      Let each trial have **its own true odds ratio**, scattered around an
+      average.
+    notes: |
+      How far they typically scatter is the spread. A huge trial removes its own
+      luck but not the spread, so it cannot take over.
+
+  - layout: content
+    heading: Two unknowns, one grid
+    chunk: grid
+    show: [code]
+    notes: |
+      The average and the spread. Given a spread, the average has a formula, so
+      only the spread needs a grid. Priors: the average very wide; the spread
+      half-normal with scale 0.5, so the typical trial is about 1.4 times above
+      or below the average.
+
+  - layout: content
+    heading: The same trials, two answers
+    chunk: two-sums
+    show: [code, output]
+    notes: |
+      One truth: 0.99 (0.94 to 1.05). Own truths: 0.59 (0.41 to 0.80). ISIS-4
+      holds 75% of the weight in the first and 13% in the second. Higgins and
+      Spiegelhalter argue that neither is appropriate once ISIS-4 is in.
+
+  - layout: figure
+    heading: Replay the years
+    chunk: fig-years
+    notes: |
+      Trials added one at a time, in the file's order. ISIS-4 is the 14th. The
+      top panel jumps, the middle one hardly notices. The hard sceptic would be
+      very surprised by an average below 0.75 or above 1.33: our choice.
+
+  - layout: content
+    heading: Standing in 1993
+    chunk: then
+    show: [output]
+    notes: |
+      The 11 trials up to 1992. Columns: middle, lower, upper. The director, our
+      sceptic in the practice trial, still sees a benefit: 0.70 (0.52 to 0.94).
+      The hard sceptic with own truths: 0.81 (0.65 to 1.04). Promising, and not
+      proven.
+
+  - layout: statement
+    heading: The next trial is not the average
+    body: |
+      Its true odds ratio: **0.20 to 1.26**.
+
+      ISIS-4 came in at **1.06**.
+    notes: |
+      The 95% predictive range in 1993, open mind, our prior on the spread.
+      Inside, but near the edge: about 5 chances in 100 of a true value that
+      high or higher.
+
+  - layout: figure
+    heading: The guess about the spread
+    chunk: fig-spread
+    notes: |
+      With 3 trials the prior speaks loudly. With 22 the average is 0.58 to 0.64
+      under the three priors that allow a spread, and 0.99 with none. The small
+      prior comes from a study of 14,886 meta-analyses (Turner and colleagues).
+      With it,
+      the 1993 forecast runs from 0.32 to 0.97 and misses ISIS-4.
+
+  - layout: figure
+    heading: Small trials lie on one side
+    chunk: fig-funnel
+    notes: |
+      Noise alone would scatter them evenly around the large ones. Early
+      winners look too good, as in our practice trial.
+
+  - layout: content
+    heading: Why? Known and not known
+    body: |
+      - The trials disagree more than chance allows
+      - Publication bias: judged likely by the review
+      - Possible too: looser methods, different patients
+      - Early magnesium, tested again: no benefit
+
+      How much each contributes, these counts cannot say.
+    notes: |
+      The MAGIC trial gave magnesium early to 6,213 patients at high risk: 475
+      deaths with it, 472 without.
+
+  - layout: figure
+    heading: Old trials at a discount
+    chunk: fig-borrow
+    body: |
+      The new trial is **invented**, and finds no difference.
+    notes: |
+      The new trial here is invented: 9 deaths in 100 in both groups, so no
+      difference. All of the history, a quarter of it (power prior), or a robust
+      mixture that can let go. Small trials cannot contradict anybody.
+
+  - layout: content
+    heading: After ISIS-4, who is still believed?
+    chunk: way-out
+    show: [code, output]
+    notes: |
+      Half the belief on "like the old ones", half on "anything". ISIS-4 lies
+      3.8 combined standard deviations from the old trials lumped together, so
+      their half falls to 1 in 100. With a spread between trials the forecast
+      is wide, and ISIS-4 falls inside it.
+
+  - layout: content
+    heading: Putting trials together
+    steps: true
+    body: |
+      - A number and a weight for each
+      - Let their truths differ
+      - Forecast the next one
+      - Ask a sceptic
+      - Look hard at small studies
+      - Show what other choices give
+    notes: |
+      In 1993 the fair answer was "promising, and not proven". Nothing here says
+      which patients should get magnesium.
+
+  - layout: statement
+    heading: Promising, and not proven
+    body: |
+      The next trial's true odds ratio in 1993: **0.20 to 1.26**.
+
+      With the big trial in, no single average is safe.
+    notes: |
+      Nothing here says which patients should get magnesium. The odds ratios
+      describe patients in trials run decades ago.

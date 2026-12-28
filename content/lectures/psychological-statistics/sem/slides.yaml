@@ -1,0 +1,232 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Hidden things, measured and joined, and arrows that can be turned round
+
+slides:
+  - layout: statement
+    body: |
+      Stress, sleep, anxiety, mood.
+
+      Everybody draws the arrows **differently**.
+    notes: |
+      The doctor starts at stress and goes through sleep, the director sends all
+      arrows out of stress, the psychologist draws one from low mood back to
+      sleep. Ask the room to draw their own before going on.
+
+  - layout: content
+    heading: Whose answers, and what they cannot show
+    body: |
+      - **Students** in China, online, 2021: not our patients
+      - PHQ-9, GAD-7, ISI (sleep), PSS (stress)
+      - Once each: a **cross-section**
+      - No arrow here is proven to be a cause
+    notes: |
+      Data: Su (2023), Zenodo, CC BY 4.0, cleaned as in the first chapter. We use
+      the half called confirm, 1,594 students.
+
+  - layout: content
+    heading: A path model of the totals
+    chunk: sumpath
+    show: [output]
+    body: |
+      Students. Standardised arrows between the four **sum scores**.
+    notes: |
+      One choice of napkin: stress to insomnia; stress and insomnia to anxiety;
+      all three to depression. isi is insomnia, gad anxiety, phq depression. It
+      looks finished.
+
+  - layout: content
+    heading: Add noise to stress only
+    chunk: loose
+    show: [output]
+    body: |
+      Students; the noise is invented. Insomnia to anxiety grows, **0.35 to
+      0.48**.
+    notes: |
+      Holding stress equal is a filter. A noisy stress score makes it leak, and
+      what leaks through is credited to insomnia. Noise weakens some arrows and
+      strengthens others.
+
+  - layout: statement
+    heading: Structural equation model
+    body: |
+      How we **measure** (factor analysis)
+
+      plus what **goes with what** (path model),
+
+      fitted together.
+    notes: |
+      A questionnaire's noise stays with its questions; the arrows run between
+      what the questions share. Anderson and Gerbing: get the measurement right
+      first, then add the structure.
+
+  - layout: figure
+    heading: In outline
+    chunk: fig-idea
+    notes: |
+      Students' questions. Grey: measurement. Teal: the path model. Only a few of
+      29 questions are drawn. phq3, the sleep question, belongs to two factors.
+
+  - layout: content
+    heading: "Step one: measure"
+    chunk: measure
+    show: [code]
+    notes: |
+      Students. Stress uses the six PSS questions worded as trouble that behave.
+      The positive ones form a wording factor and pss12 stands apart. Capital
+      letters mark the hidden things.
+
+  - layout: content
+    heading: The measurement fits, lukewarmly
+    body: |
+      | Students | CFI | RMSEA | SRMR |
+      |:--|--:|--:|--:|
+      | Four factors | 0.930 | 0.052 | 0.039 |
+
+      Stress with anxiety: factors **0.84**, sum scores 0.60.
+    notes: |
+      Robust CFI and RMSEA. The 0.60 is the full 14-question stress sum. With the
+      same six questions the sums give 0.70, and corrected for reliability 0.82.
+
+  - layout: content
+    heading: "Step two: the arrows"
+    chunk: links
+    show: [code]
+    notes: |
+      Students. The same napkin, now between factors. Labels let us multiply
+      arrows with the := sign, as in the chapter on path analysis.
+
+  - layout: figure
+    heading: The arrows between hidden things
+    chunk: fig-model
+    notes: |
+      Students. Standardised. Largest: stress to anxiety 0.74. R squared:
+      insomnia 40%, anxiety 71%, depression 80%.
+
+  - layout: content
+    heading: One correlation, four routes
+    body: |
+      Students. Stress and depression correlate at **0.84**.
+
+      | Route from stress | |
+      |:--|--:|
+      | direct | 0.32 |
+      | through anxiety (0.74 × 0.50) | 0.37 |
+      | through insomnia | 0.10 |
+      | through insomnia, then anxiety | 0.05 |
+    notes: |
+      The drawing decides how the correlation is divided. Through means along
+      the arrows as drawn, not a proven process.
+
+  - layout: content
+    heading: A perfect fit that means nothing
+    chunk: same
+    show: [code, output]
+    body: |
+      Students. Six arrows for six correlations: **saturated**.
+    notes: |
+      Adding the arrows did not change the fit at all. The CFI judges the
+      questions and factors, not the arrows. A very common misunderstanding.
+
+  - layout: figure
+    heading: What the sums got wrong
+    chunk: fig-sums
+    notes: |
+      Students. Arrows from insomnia were too large in the sums, arrows from
+      stress too small. The middle version uses the same six stress questions,
+      so what remains between it and the factors is noise.
+
+  - layout: content
+    heading: Turn the arrows round
+    chunk: stories
+    show: [output]
+    body: |
+      Students. Four different stories.
+    notes: |
+      Equivalent models: they rebuild the same correlations exactly. No amount of
+      data of this kind can choose.
+
+  - layout: figure
+    heading: Same fit, another story
+    chunk: fig-equivalent
+    notes: |
+      Students. Depression first: the arrow from insomnia to anxiety drops to
+      0.02. Sleep first: same numbers, but now poor sleep produces stress.
+      MacCallum and others found such models routine and ignored.
+
+  - layout: statement
+    heading: What can decide?
+    body: |
+      **Time.** **Experiments.** **Knowledge.**
+
+      Not the fit.
+    notes: |
+      Measure repeatedly; treat insomnia in half of the people by lot; rule out
+      impossible arrows. And something outside the drawing may drive all four.
+
+  - layout: content
+    heading: Bet on a missing arrow
+    body: |
+      No direct arrow from stress to depression?
+
+      | Students | with | without |
+      |:--|--:|--:|
+      | anxiety to depression | 0.50 | 0.75 |
+      | stress with depression, rebuilt | 0.84 | 0.78 |
+      | CFI | 0.930 | 0.927 |
+
+      Scaled chi-squared difference 39.6 on 1 df.
+    notes: |
+      The test rejects the bet. CFI hardly moves, the story changes a lot. Always
+      ask how big. The test takes the other arrows' directions as given.
+
+  - layout: content
+    heading: A growth curve is a factor model
+    body: |
+      **Simulated** trial, PHQ-9 weekly, weeks 0 to 12.
+
+      - **Level**: every week loads 1
+      - **Pace**: week \(w\) loads \(w\)
+      - Arm predicts pace: **-0.242** a week, as the mixed model
+
+      `growth(..., missing = "fiml")`
+    notes: |
+      SIMULATED data. A random intercept is a level factor, a random slope a pace
+      factor. Therapists are ignored here.
+
+  - layout: figure
+    heading: Let the data draw time
+    chunk: fig-growth
+    notes: |
+      SIMULATED. Free loadings: about three quarters of the change is done by
+      week 6. CFI rises from 0.975 to 0.993. Gap at week 12: 2.88 with straight
+      lines, 2.47 with the free shape.
+
+  - layout: content
+    heading: Before you report
+    body: |
+      - No count of people per number suits every model: **simulate yours**
+      - Report measurement, not only arrows
+      - Try a reasonable rival
+      - Say that directions were assumed
+    notes: |
+      Students: 65 numbers from 1,594 people. The rival measurement model of the
+      factor chapter fits as well (CFI 0.930), and anxiety's arrow to depression
+      becomes 0.42 instead of 0.50.
+
+  - layout: statement
+    heading: The common misreading
+    body: |
+      "The model fits, so stress **causes** depression."
+
+      The arrows were our input.
+    notes: |
+      Causal modelling does not prove causes. It estimates how strong arrows
+      would have to be if they ran as drawn.
+
+  - layout: statement
+    heading: Back to the napkin
+    body: |
+      Low mood or poor sleep first? **One sitting cannot say.**
+    notes: |
+      That takes the same people followed over time, or an experiment that treats
+      the sleep of half of them, chosen by lot.

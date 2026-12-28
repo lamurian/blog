@@ -1,0 +1,162 @@
+{
+  "chunks": {
+    "blanks": {
+      "code": "mean(counts[, 7], na.rm = TRUE)                  # blanks left out\nmean(ifelse(is.na(counts[, 7]), 0, counts[, 7])) # blanks as zero\npatients <- read.csv(\"../../data/cases.csv\")     # simulated\nsince <- as.integer(as.Date(patients$visit) - monday[1])\npatients$week <- since %/% 7 + 1\nreally <- table(factor(patients$week, 1:156), patients$centre)\nmean(really[is.na(counts[, 7]), 7])               # silent weeks",
+      "output": "[1] 4.04386\n[1] 2.955128\n[1] 3.952381"
+    },
+    "completeness": {
+      "code": "expected <- 156                          # weeks, one report each\narrived <- colSums(!is.na(counts))\nin_time <- with(reports, tapply(on_time %in% 1, centre, sum))\nround(100 * cbind(arrived, in_time) / expected)",
+      "output": "  arrived in_time\n1      96      80\n2      98      82\n3      94      80\n4      93      83\n5      97      85\n6      95      83\n7      73      33\n8      96      87"
+    },
+    "detect": {
+      "code": "sizes <- c(0, 2, 4, 6, 8, 12, 16)    # extra patients a week\nfound <- sapply(sizes, function(extra) {\n  y <- replay(10000, extra)\n  u_y <- usual(y)\n  a <- list((y - u_y$average) / u_y$spread > tuned[1],\n            ppois(y - 1, u_y$average) > tuned[2],\n            running(y, u_y, tuned[3]))\n  sapply(a, function(x) {\n    mean(colSums(x[31:34, ], na.rm = TRUE) > 0)\n  })\n})\ndimnames(found) <- list(names(alarms), sizes)\nround(100 * found)",
+      "output": "              0  2  4  6  8 12 16\nTwo spreads   6 17 30 47 61 82 93\nChance limit  7 19 39 64 81 97 99\nRunning total 7 21 40 62 77 93 98"
+    },
+    "dispersion": {
+      "code": "spread_ratio <- sapply(1:8, function(j) {\n  x <- counts[!truth[, j], j]\n  var(x, na.rm = TRUE) / mean(x, na.rm = TRUE)\n})\nround(spread_ratio, 1)",
+      "output": "[1] 2.8 3.6 1.6 2.1 2.0 2.7 2.4 2.7"
+    },
+    "fig-alarms": {
+      "alt": "Two panels of simulated weekly counts, for centre 5 in 2023 and centre 2 in 2024, each with a shaded band over the planted outbreak. Under the bars, three rows of dots show the weeks in which the two-spreads rule, the chance limit and the running total rang. All three have dots inside the shaded bands, and each also has some outside them.",
+      "caption": "Simulated weekly patients. Each rule rings in the planted outbreaks (shaded) and also outside them.",
+      "code": "spots <- list(\n  list(centre = 5, weeks = 48:74, name = \"Health centre 5, 2023\"),\n  list(centre = 2, weeks = 109:135,\n       name = \"Health centre 2, 2024\"))\nbars <- do.call(rbind, lapply(spots, function(s) data.frame(\n  name = s$name, week_of = monday[s$weeks],\n  cases = counts[s$weeks, s$centre])))\nrang <- do.call(rbind, lapply(spots, function(s)\n  do.call(rbind, lapply(1:3, function(r) {\n    w <- s$weeks[which(alarms[[r]][s$weeks, s$centre])]\n    data.frame(name = s$name, week_of = monday[w],\n               y = c(-5, -11, -17)[r])\n  }))))\nplanted <- data.frame(name = c(spots[[1]]$name, spots[[2]]$name),\n                      from = monday[c(60, 121)] - 3.5,\n                      to = monday[c(64, 124)] + 3.5)\nggplot(bars) +\n  geom_rect(data = planted, aes(xmin = from, xmax = to),\n            ymin = -Inf, ymax = Inf, fill = \"#8a4b00\",\n            alpha = 0.15) +\n  geom_col(aes(week_of, cases), width = 5, colour = NA,\n           na.rm = TRUE) +\n  geom_hline(yintercept = 0, linewidth = 0.3) +\n  geom_point(data = rang, aes(week_of, y), size = 2,\n             colour = \"#161c26\") +\n  facet_wrap(~factor(name, unique(name)), ncol = 1,\n             scales = \"free_x\") +\n  scale_y_continuous(\n    breaks = c(-17, -11, -5, 0, 10, 20),\n    labels = c(\"Running\", \"Chance\", \"2 spreads\",\n               \"0\", \"10\", \"20\")) +\n  scale_x_date(date_labels = \"%b\", date_breaks = \"1 month\") +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-alarms-1.svg",
+      "output": ""
+    },
+    "fig-centres": {
+      "alt": "Eight narrow bar charts, one for each health centre, of simulated weekly patients with watery diarrhoea over three years. Most bars are between zero and ten, with single tall weeks here and there and a few short runs of tall weeks. Orange ticks mark missing reports, a few at seven centres and very many at centre 7.",
+      "caption": "Simulated weekly patients at eight health centres, 2022 to 2024. Orange ticks mark missing reports.",
+      "code": "library(ggplot2)\nreports$week_of <- as.Date(reports$monday)\nreports$name <- paste(\"Health centre\", reports$centre)\nblank <- reports[reports$sent == 0, ]\nggplot(reports, aes(week_of, cases)) +\n  geom_col(width = 7, colour = NA, na.rm = TRUE) +\n  geom_point(data = blank, aes(y = -3), shape = \"|\",\n             size = 2.5, colour = \"#8a4b00\") +\n  facet_wrap(~name, ncol = 1) +\n  scale_y_continuous(breaks = c(0, 20)) +\n  labs(x = NULL, y = \"Patients in the week\")",
+      "figure": "figures/fig-centres-1.svg",
+      "output": ""
+    },
+    "fig-late": {
+      "alt": "Bar chart of eight weeks at centre 5. Pale bars show the final counts and dark bars what was on the list that Monday. The two agree for the older weeks. In the last week the dark bar is less than half as high as the pale one, and a diamond showing the estimate stands between them.",
+      "caption": "The newest weeks are never complete. Centre 5’s simulated patient list as it stood on 13 March 2023, and as it ended.",
+      "code": "late <- data.frame(week_of = monday[weeks], seen, final, guess)\nggplot(late, aes(week_of)) +\n  geom_col(aes(y = final, fill = \"In the end\"), width = 6,\n           colour = NA) +\n  geom_col(aes(y = seen, fill = \"On the list\"), width = 3.5,\n           colour = NA) +\n  geom_point(data = late[8, ], aes(y = guess, shape = \"Estimate\"),\n             colour = \"#8a4b00\", size = 4) +\n  scale_fill_manual(values = c(\"In the end\" = \"#b9d6d8\",\n                               \"On the list\" = \"#0f7981\")) +\n  scale_shape_manual(values = c(Estimate = 18)) +\n  guides(fill = guide_legend(order = 1),\n         shape = guide_legend(order = 2)) +\n  scale_x_date(date_labels = \"%d %b\", date_breaks = \"2 weeks\") +\n  labs(x = \"Week beginning\", y = \"Patients\", fill = NULL,\n       shape = NULL)",
+      "figure": "figures/fig-late-1.svg",
+      "output": ""
+    },
+    "fig-see": {
+      "alt": "Three rising lines, one for each rule, of the chance of ringing against extra patients a week from 0 to 16. All start below 10 in 100. At 4 extra patients they are between 30 and 45 in 100. At 16 all are above 90. The two-spreads line lies below the other two.",
+      "caption": "Small outbreaks mostly pass unseen. Chance that a rule rings within four weeks, in simulated districts, with all rules tuned to the same rate of false alarms.",
+      "code": "rules <- factor(rep(names(alarms), times = length(sizes)),\n                names(alarms))\nsee <- data.frame(rule = rules, extra = rep(sizes, each = 3),\n                  chance = 100 * as.vector(found))\nggplot(see, aes(extra, chance, colour = rule, linetype = rule,\n                shape = rule)) +\n  geom_line(linewidth = 0.9) +\n  geom_point(size = 2.5) +\n  scale_colour_manual(\n    values = c(\"#161c26\", \"#0f7981\", \"#8a4b00\")) +\n  scale_x_continuous(breaks = sizes) +\n  scale_y_continuous(limits = c(0, 100)) +\n  guides(colour = guide_legend(nrow = 2, byrow = TRUE),\n         linetype = guide_legend(nrow = 2, byrow = TRUE),\n         shape = guide_legend(nrow = 2, byrow = TRUE)) +\n  labs(x = \"Extra patients a week, for four weeks\",\n       y = \"Rings at least once (in 100)\",\n       colour = NULL, linetype = NULL, shape = NULL)",
+      "figure": "figures/fig-see-1.svg",
+      "output": ""
+    },
+    "late": {
+      "code": "listed <- as.Date(patients$reported)\nhere <- patients$centre == 5\nnow <- monday[scene]                  # Monday 13 March 2023\nweeks <- 55:62\nseen <- sapply(weeks, function(w) {\n  sum(here & patients$week == w & listed <= now)\n})\nfinal <- as.vector(really[weeks, 5])\n# how fast lines came in before: weeks 41 to 58\nold <- here & patients$week %in% 41:58\nage <- as.integer(listed - monday[patients$week])[old]\nshare <- sapply(7 * (scene - weeks), function(d) mean(age <= d))\nguess <- seen / share\nround(cbind(weeks, seen, share, guess, final), 2)",
+      "output": "     weeks seen share guess final\n[1,]    55    2  1.00  2.00     2\n[2,]    56    3  1.00  3.00     3\n[3,]    57    4  1.00  4.00     4\n[4,]    58    7  1.00  7.00     7\n[5,]    59    0  1.00  0.00     0\n[6,]    60   13  1.00 13.00    13\n[7,]    61   21  0.90 23.37    22\n[8,]    62   13  0.59 21.85    28"
+    },
+    "replay": {
+      "code": "villages <- read.csv(\"../../data/villages.csv\") # simulated\npeople <- tapply(villages$people, villages$centre, sum)\nreplay <- function(n, extra) {   # n series of 40 weeks\n  centre <- sample(8, n, replace = TRUE)\n  start <- sample(52, n, replace = TRUE)\n  week <- outer(0:39, start, \"+\")\n  rains <- 1 + 0.45 * cos(2 * pi * (week - 4) / 52.18)\n  mu <- 1.15 / 1000 * rains * rep(people[centre], each = 40)\n  y <- matrix(rnbinom(40 * n, size = 6, mu = mu), nrow = 40)\n  y[31:34, ] <- y[31:34, ] + rpois(4 * n, extra)\n  send <- ifelse(centre == 7, 0.68, 0.96)\n  y[runif(40 * n) > rep(send, each = 40)] <- NA\n  y\n}",
+      "output": ""
+    },
+    "reports": {
+      "code": "reports <- read.csv(\"../../data/reports.csv\") # simulated\ncounts <- matrix(reports$cases, nrow = 156)   # weeks by centres\nmonday <- as.Date(\"2022-01-03\") + 7 * (0:155)\nscene <- 63                             # week of 13 March 2023\ncounts[scene, ]",
+      "output": "[1]  2 18 NA  3 15  0 16 14"
+    },
+    "rules": {
+      "code": "alarms <- list(\n  \"Two spreads\" = counts > u$average + 2 * u$spread,\n  \"Chance limit\" = counts > qpois(0.99, u$average),\n  \"Running total\" = running(counts, u, h = 2))\nlapply(alarms, function(a) which(a[scene, ]))",
+      "output": "$`Two spreads`\n[1] 5 7\n\n$`Chance limit`\n[1] 2 5 7\n\n$`Running total`\n[1] 7"
+    },
+    "score": {
+      "code": "truth <- matrix(FALSE, 156, 8)\ntruth[60:64, 5] <- TRUE      # planted: see district.R\ntruth[121:124, 2] <- TRUE\nscore <- function(a) c(\n  noticed = any(a[60:64, 5], na.rm = TRUE) +\n    any(a[121:124, 2], na.rm = TRUE),\n  late_1 = which(a[60:64, 5])[1] - 1,\n  late_2 = which(a[121:124, 2])[1] - 1,\n  false = sum(a & !truth, na.rm = TRUE),\n  real = sum(a & truth, na.rm = TRUE))\nmarks <- t(sapply(alarms, score))\nmarks\nstrict <- score(counts > u$average + 3 * u$spread)\nstrict",
+      "output": "              noticed late_1 late_2 false real\nTwo spreads         2      1      1   106    5\nChance limit        2      0      1    76    6\nRunning total       2      1      3    65    3\nnoticed  late_1  late_2   false    real \n      2       1       3      55       3 "
+    },
+    "system": {
+      "code": "checks <- data.frame(\n  question = c(\"Do reports arrive?\", \"On time?\",\n               \"Are outbreaks noticed?\", \"Is an alarm real?\",\n               \"Who is seen?\"),\n  answer = c(\n    sprintf(\"%.0f in 100; centre 7: %.0f\",\n            100 * mean(!is.na(counts)),\n            100 * arrived[7] / expected),\n    sprintf(\"%.0f in 100; centre 7: %.0f\",\n            100 * sum(in_time) / length(counts),\n            100 * in_time[7] / expected),\n    \"Both planted ones; small ones often not\",\n    sprintf(\"Rarely: %.0f in 100 (two spreads)\",\n            100 * marks[1, \"real\"] /\n              sum(marks[1, c(\"real\", \"false\")])),\n    \"Only those who come to a centre\"))",
+      "output": ""
+    },
+    "total": {
+      "code": "running <- function(y, u, h) {\n  alarm <- matrix(NA, nrow(y), ncol(y))\n  total <- numeric(ncol(y))\n  for (t in 11:nrow(y)) {\n    z <- (y[t, ] - u$average[t, ]) / u$spread[t, ]\n    total <- ifelse(is.na(z), total, pmax(0, total + z - 1))\n    alarm[t, ] <- ifelse(is.na(z), NA, total > h)\n    total[alarm[t, ] %in% TRUE] <- 0    # ring, then start again\n  }\n  alarm\n}\nz <- (counts[, 7] - u$average[, 7]) / u$spread[, 7]\npath <- numeric(156)\ntotal <- 0\nfor (t in 11:104) {\n  if (!is.na(z[t])) total <- max(0, total + z[t] - 1)\n  path[t] <- total\n  if (total > 2) total <- 0\n}\nround(cbind(count = counts[102:104, 7], z = z[102:104],\n            total = path[102:104]), 2)",
+      "output": "     count    z total\n[1,]     8 2.45  1.45\n[2,]     6 0.87  1.32\n[3,]     8 1.85  2.17"
+    },
+    "tune": {
+      "code": "set.seed(1)\nquiet <- replay(20000, 0)\nuq <- usual(quiet)\ngoal <- 1 / 52                       # one false alarm a year\nspreads <- (quiet - uq$average) / uq$spread\nusual_2 <- c(\n  spreads = mean(spreads[11:40, ] > 2, na.rm = TRUE),\n  chance = mean(quiet[11:40, ] > qpois(0.99, uq$average[11:40, ]),\n                na.rm = TRUE),\n  total = mean(running(quiet, uq, 2)[11:40, ], na.rm = TRUE))\nusual_2                              # false alarms a week, as set\nk <- quantile(spreads[11:40, ], 1 - goal, na.rm = TRUE)\np <- quantile(ppois(quiet - 1, uq$average)[11:40, ], 1 - goal,\n              na.rm = TRUE)\nh <- uniroot(function(h) {\n  mean(running(quiet, uq, h)[11:40, ], na.rm = TRUE) - goal\n}, c(2, 8), tol = 0.01)$root\ntuned <- unname(c(k, p, h))\ntuned",
+      "output": "   spreads     chance      total \n0.09226562 0.05342855 0.05406541 \n[1] 4.1247896 0.9992089 4.2689602"
+    },
+    "two-spreads": {
+      "code": "past <- counts[51:58, 5]  # 8 weeks, ending two weeks before\npast\nusually <- mean(past, na.rm = TRUE)\nspread <- sd(past, na.rm = TRUE)\nc(average = usually, spread = spread,\n  limit = usually + 2 * spread)\ncounts[61, 5]             # the week of 27 February 2023",
+      "output": "[1]  1  9  4 NA  2  3  4  7\n average   spread    limit \n4.285714 2.811541 9.908796 \n[1] 22"
+    },
+    "usual": {
+      "code": "usual <- function(y) {   # y: weeks in rows, centres in columns\n  average <- spread <- matrix(NA, nrow(y), ncol(y))\n  for (t in 11:nrow(y)) {\n    past <- y[(t - 10):(t - 3), , drop = FALSE]\n    n <- colSums(!is.na(past))\n    average[t, ] <- colSums(past, na.rm = TRUE) / n\n    gap <- past - rep(average[t, ], each = 8)\n    spread[t, ] <- sqrt(colSums(gap^2, na.rm = TRUE) / (n - 1))\n  }\n  list(average = average, spread = spread)\n}\nu <- usual(counts)",
+      "output": ""
+    },
+    "where": {
+      "code": "two <- patients$centre == 5 & patients$week %in% 60:61\ntop <- sort(table(patients$village[two]), decreasing = TRUE)[1:3]\nbefore <- patients$centre == 5 & patients$week < 60\nc(from_three = sum(top), of = sum(two),\n  usual_share = mean(patients$village[before] %in% names(top)))",
+      "output": " from_three          of usual_share \n 25.0000000  35.0000000   0.2347418 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/community-epidemiology/surveillance/figures/fig-alarms-1.svg": "be21566e49c491362d2a5d8e598eb76a7a6925f35d8f115d39d254429c949b09",
+    "content/lectures/community-epidemiology/surveillance/figures/fig-centres-1.svg": "da20c391f34428c5215e09ad7110cdd916fdccdcf6c362808ce106ad00d6340e",
+    "content/lectures/community-epidemiology/surveillance/figures/fig-late-1.svg": "6c6d46608c194b0f520ec4a4a2c036ba578cf5305912652670515f78775bc7fa",
+    "content/lectures/community-epidemiology/surveillance/figures/fig-see-1.svg": "401a1209f694138b5e0693f8d60041bf8577eccf0c8f985b1400510d300b8d79",
+    "content/lectures/community-epidemiology/surveillance/index.md": "c63921b184edf21883c2f311840de1132555ba971712e254918c298f1778665a",
+    "content/lectures/community-epidemiology/surveillance/index.qmd": "462bddb7c4aec854b55c6f57ea55f96c8eea712d57b060b2ecbdf9d58e5ca82d",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

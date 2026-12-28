@@ -20,23 +20,27 @@ num <- function(x, digits = 0) {
 }
 ```
 
-The contract for the province's platform lies on the table. It promises 99%.
-The director reads the figure twice, with pleasure: at school, 99 out of 100 was
-a very good mark.
+A draft agreement for running the province's platform lies on the table, and the
+director has found the line about reliability. The platform will be available 99%
+of the time. The director reads the figure twice with pleasure, since 99 out of
+100 was a very good mark at school.
 
 The engineer is already reaching for a calculator. "Ninety-nine per cent of
-what?" The doctor, thinking of the waiting room, asks "When?"
+what?" The doctor, thinking of the waiting room, asks when the other one in a
+hundred would fall.
 
-The **platform** is the set of shared computers and services that all the
-province's programs use, and it now has [a home](/lectures/digital-health/hosting/). The province is invented. So is our list of every time
-the platform stopped in 2023: it is **simulated**, made by rules that we chose.
-For each stop it gives the day and hour, the minutes it lasted, the cause, and
-how long the team took to hear of it. Is 99% good enough?
+Checking figures of this kind is your work at the heart clinic in the capital.
+The **platform** in question is the set of shared computers and services behind
+every program of this invented province, and
+[the ministry's daily records](/lectures/digital-health/landscape/) would pass through it. Our list of every time it stopped in 2023 is
+**simulated**, made by rules that we chose. For each stop it gives the day and
+hour, the minutes it lasted, the cause, and how long the team took to hear of it.
 
 ## Turn the per cent into hours
 
 "99% up" sounds like nearly always. It allows one part in a hundred to be
-missing. Of a bus ride that is a sneeze. Of a year it needs a plan.
+missing, which would hardly matter on a bus ride. Over a whole year the missing
+part needs a plan.
 
 ```{r}
 #| chunk: stops
@@ -113,13 +117,13 @@ Nines are bought with spare machines and people awake at night.
 Engineers at Google write that one more step in reliability may cost a hundred
 times more than the step before, and that 100% is probably never the right
 target.[^sre] At the desk the nurse needs power, line and platform at once, and
-chances multiply, as
-[Where Should the Records Live?](/lectures/interoperability/exchange/) showed:
-three independent parts at 99% give about `r num(100 * 0.99^3)`%.
+chances multiply.
+Three independent parts at 99% give about `r num(100 * 0.99^3)`%
+([why they multiply](/lectures/interoperability/exchange/)).
 
 ## One long stop or forty short ones
 
-Our platform passed. Yet the same `r num(up, 2)`% can be cut in very different
+Our platform passed. Yet the same `r num(up, 2)`% can be cut into very different
 shapes. It could be one stop of just
 over `r num(floor(down / 24))` days. It could be `r nrow(stops)` stops of about
 `r num(mean(stops$minutes))` minutes each. It could be a stop of
@@ -176,9 +180,9 @@ stopped time. The longest of all, `r num(longest[1])` minutes, came from an
 **expired certificate**: the electronic pass by which two computers trust each
 other ran past its last valid day.
 
-## Three at night is not ten in the morning
+## Three at night and ten in the morning
 
-Now the doctor's "when?". Stops that began between eight in the morning
+The doctor's question was about the hour. Stops that began between eight in the morning
 and five in the afternoon hold
 `r num(sum(stops$minutes[stops$hour >= 8 & stops$hour <= 16]))` of the
 `r num(sum(stops$minutes))` minutes, and a minute lost then meets a full waiting
@@ -264,10 +268,8 @@ was up `r num(up, 2)`% of the year. Counted in requests, it was there for only
 `r num(served, 1)`% of them. The promise of 99% is kept by one count and broken
 by the other. Google, for its worldwide services, counts the second way.
 
-::: {.takeaway}
-A percentage of time says how long a service was down, and nothing about how many
+A share of time tells how long the platform was down and leaves out how many
 people were waiting for it.
-:::
 
 The count also changes which cause looks worst (@fig-cause). Server stands for a
 central computer failing, network for the lines between places.
@@ -346,14 +348,14 @@ tapply(stops$noticed, stops$told_by, median)  # minutes, typical
 In our invented year, `r num(known)` of the `r num(sum(stops$minutes))` stopped
 minutes passed before the team knew. And `r told[["a caller"]]` times out of
 `r nrow(stops)` the news came from a caller, and only `r told[["an alarm"]]`
-times from an alarm, a program that keeps watch. A telephone is a poor smoke detector: by the time it rings,
-a queue has formed. Our alarms were hardly quicker, so they need testing too.
+times from an alarm, a program that keeps watch. By the time a caller rings, a
+queue has already formed. Our alarms were hardly quicker, so they need testing
+too.
 
 With the certificate, the alarm told the team `r num(night$noticed / 60)` hours
-late. It was also the one failure whose date could have been put in a calendar.
-
-So ask what watches the platform, who is woken at night, and whether that person
-can get in and repair it.
+late, although its date could have been put in a calendar long before. Somebody
+has to be named who watches the platform, who is woken at night, and who can then
+get in and repair it.
 
 ::: {.deeper title="Between failures and repair, as one formula"}
 ```{r}
@@ -380,10 +382,9 @@ starts with noticing sooner, which may cost less than a spare machine.
 ## How long without, and how much lost
 
 The screens come back at three, and the nurse asks whether this morning's work
-is still there.
-
-**How long can we do without it?** And **how much of what we typed can we afford
-to lose?** @fig-recover puts both on one invented day.
+is still there. That is a second question beside how long the screens were off.
+The engineer asks **how long we can do without it** and **how much of what we
+typed we can afford to lose**. @fig-recover puts both on one invented day.
 
 ```{r}
 #| label: fig-recover
@@ -423,7 +424,9 @@ has been tried and timed.
 ## What to write into the agreement
 
 The written promise between those who run a service and those who use it is a
-**service agreement**. The other lines decide what its "99%" is worth.
+**service agreement**. Its other lines decide what the "99%" is worth. One line
+in this draft says that after a failure the platform will be back within 8 hours.
+Nobody has yet tried to do it.
 
 ```{r}
 #| chunk: months
@@ -483,15 +486,16 @@ one longer than eight hours. Three said that patients had been injured by a
 planned or unplanned one. Few recommended preparations were followed by
 all.[^sittig]
 
-What goes wrong? Larsen and colleagues searched 80,381 reports of patient safety
+To see what goes wrong then, Larsen and colleagues searched 80,381 reports of patient safety
 events, from three years of a large American health system, and found 76 that
 plainly described one during downtime. Laboratory orders and results came up
 most, in 37, and medicines next, in 11. Again and again the trouble was knowing
 which patient was which, and getting information across. In 35 reports the
 downtime procedure was not followed or did not exist.[^larsen] These are reports that somebody
-chose to write, so they show where to look and not how often harm happens.
+chose to write, so they show where to look and cannot say how often harm happens.
 
-The cure is unglamorous: a drawer. In it, at our desk, would be
+The cure is unglamorous. It is the drawer of blank forms that serves as the
+second tool at the desk. Ours would hold
 
 - blank forms for registration, prescriptions and laboratory requests;
 - labels with temporary patient numbers, so that a tube of blood and its result
@@ -499,17 +503,13 @@ The cure is unglamorous: a drawer. In it, at our desk, would be
 - telephone numbers, and who says "we are on paper now";
 - who types everything back in afterwards, and by when.
 
-An unopened drawer may hold last year's forms, or batteries. So practise. Choose a quiet hour and warn everybody. One desk works without the
+A drawer that nobody opens may hold last year's forms, or old batteries, so the
+plan has to be practised. Choose a quiet hour and warn everybody. One desk works without the
 screen and takes three invented patients from registration to a laboratory
 result. Then type them in, time it, and fix what was missing. Put the next drill
 in the calendar, beside the certificate.
 
-::: {.takeaway}
-A paper plan counts once somebody has tried it.
-:::
-
-## The worst day is a busy day
-
+::: {.deeper title="When load and need arrive together"}
 The three stops from too many requests began at nine or ten in the morning, on
 the first working days of a month, when reports are due. They make only `r num(100 * sum(full$minutes) / sum(stops$minutes))`% of the stopped
 minutes and
@@ -521,21 +521,27 @@ An outbreak is such a time: more patients, more laboratory requests, more office
 wanting figures, and some of the staff ill. A platform sized for the average hour
 is tested when it is needed most.
 
-A disaster adds another problem: the drawer is in the building. After Hurricane
+A disaster can take the drawer too, because it is in the building. After Hurricane
 Katrina in 2005, records of the United States Department of Veterans Affairs
 could be read from elsewhere. By the end of September, clinical data had been
 opened electronically for at least 38% of the 39,910 patients whom its
 facilities around New Orleans had cared for before the storm.[^katrina] Paper
 covers the hours without a screen. A copy far away covers the loss of the place.
+:::
 
-## Is 99% good enough?
+## Before the director signs
 
-The figure alone cannot say. Ours was kept over the year and broken in three
-months, kept by the clock and broken by the requests. Before signing, ask for
-hours, a period, a way of counting, two recovery figures and a drill.
+The engineer has put the calculator away.
 
-The stops in our list were accidents. What if somebody wants the platform to
-stop? That is [The Day the Screens Went Black](/lectures/digital-health/security/).
+::: {.takeaway}
+Our simulated platform was up `r num(up, 2)`% of 2023 by the clock and
+`r num(served, 1)`% by requests, and it fell below 99% in `r bad`.
+:::
+
+Whether the platform kept its 99% depends on how the promise is read. The director's
+draft should therefore state the hours that count, the period, whether it counts
+time or requests, both recovery figures and a drill with a date. Its return
+within 8 hours stays untested until somebody has restored the data and timed it.
 
 [^sre]: Alvidrez M, Roth M. Embracing risk. In: Beyer B, Jones C, Petoff J,
     Murphy NR (eds.), *Site Reliability Engineering*. O'Reilly, 2016.

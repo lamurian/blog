@@ -18,14 +18,14 @@
     },
     "fig-cover": {
       "alt": "A dot chart of five kinds of range at three team sizes. All dots lie left of the dashed line at 95. With 30 people the basic interval is lowest at about 75 and the bootstrap t highest at about 91. With 400 people all lie between about 89 and 93.",
-      "caption": "How often a “95%” range catches the town’s average. Dashed: the promise.",
+      "caption": "How often a “95%” range catches the town’s average. The dashed line is the promise.",
       "code": "kinds <- c(\"Usual recipe\", \"Percentile\", \"Basic\", \"BCa\",\n           \"Bootstrap t\")\nteams <- paste(sizes, \"people\")\ndots <- data.frame(\n  kind = factor(rep(kinds, 3), levels = rev(kinds)),\n  size = factor(rep(teams, each = 5), levels = teams),\n  cover = as.vector(cover))\nggplot(dots, aes(cover, kind, shape = size, colour = size)) +\n  geom_vline(xintercept = 95, linetype = \"dashed\") +\n  geom_point(size = 3.2) +\n  scale_colour_manual(\n    values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_x_continuous(limits = c(74, 96),\n                     breaks = c(75, 80, 85, 90, 95)) +\n  labs(x = \"Ranges that catch the truth, in 100\", y = NULL,\n       shape = NULL, colour = NULL)",
       "figure": "figures/fig-cover-1.svg",
       "output": ""
     },
     "fig-ghana": {
       "alt": "Two histograms one above the other, both centred near -3.0 mm Hg. The pile from redrawn patients is narrower and ends close to zero. The pile from redrawn centres is wider and reaches past zero.",
-      "caption": "Below zero: a larger fall with nurses. Solid: what the trial saw. Dashed: no difference.",
+      "caption": "Values below zero mean a larger fall with nurses. The solid line is what the trial saw and the dashed line is no difference.",
       "code": "ways <- c(\"Patients redrawn\", \"Health centres redrawn\")\nways <- factor(ways, levels = ways)\ndrawn <- data.frame(gap = c(by_patient, by_centre),\n                    way = rep(ways, each = 10000))\nggplot(drawn, aes(gap)) +\n  geom_histogram(binwidth = 0.3) +\n  geom_vline(xintercept = gap, linewidth = 0.9) +\n  geom_vline(xintercept = 0, linetype = \"dashed\",\n             linewidth = 0.9) +\n  facet_wrap(~way, ncol = 1) +\n  labs(x = \"Difference in change (mm Hg)\", y = \"Redraws\")",
       "figure": "figures/fig-ghana-1.svg",
       "output": ""
@@ -39,7 +39,7 @@
     },
     "fig-piles": {
       "alt": "Three histograms of medians, one above the other. The first, of real teams, spreads widely around the town's median of 1,679 dollars. The second, redraws of our team, has a similar width and sits a little lower, around 1,536. The third, redraws of a low team, sits clearly lower, around 1,112.",
-      "caption": "Medians from teams of 200. Solid: the town’s median. Dashed: the redrawn team’s own.",
+      "caption": "Medians from teams of 200. The solid line is the town’s median and each dashed line the redrawn team’s own.",
       "code": "panels <- c(\"5,000 real teams\", \"Our team, redrawn\",\n            \"A low team, redrawn\")\npanels <- factor(panels, levels = panels)\npiles <- data.frame(value = c(real, again, again_low),\n                    panel = rep(panels, each = 5000))\nown <- data.frame(panel = panels[2:3],\n                  at = c(median(x), median(low)))\nggplot(piles, aes(value)) +\n  geom_histogram(binwidth = 100, boundary = 50) +\n  geom_vline(xintercept = median(spend), linewidth = 0.9) +\n  geom_vline(data = own, aes(xintercept = at),\n             linetype = \"dashed\", linewidth = 0.9) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_y_continuous(breaks = c(0, 500, 1000)) +\n  coord_cartesian(xlim = c(400, 3000)) +\n  labs(x = \"A median (US dollars)\", y = \"Teams or redraws\")",
       "figure": "figures/fig-piles-1.svg",
       "output": ""
@@ -195,8 +195,8 @@
     "content/lectures/statistics/bootstrap/figures/fig-hundred-1.svg": "7ed43c6bee7ed665f08831759b48ee7cb64ee458e605b75c038f24561684483c",
     "content/lectures/statistics/bootstrap/figures/fig-piles-1.svg": "e80326bd8df0d825ed672d3677131c4263c70fe2d9f56c7db0e226b12282cd41",
     "content/lectures/statistics/bootstrap/figures/fig-team-1.svg": "ac0b55f46eb79f9d5e9a8583f4a313d21b0511c9a70a48da6faaea89126c87c8",
-    "content/lectures/statistics/bootstrap/index.md": "d351d5765b5d5cd702f6d5e49dfbeed9407ce5d3aaa0dc0bcecb54b287692d42",
-    "content/lectures/statistics/bootstrap/index.qmd": "01f53f504a4bfb0786133a0fae30d4cf4af7957371a040b2feed6629735a3941",
+    "content/lectures/statistics/bootstrap/index.md": "cd13c54b0f961a4b4fa5544d8f22b70e876ac672cad1d47c388a8769a603dbd3",
+    "content/lectures/statistics/bootstrap/index.qmd": "89d4a0e6271918c8ee92f567d0ef1bf9518e953c1171fa48bfdae076d4bd4c20",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -1,0 +1,202 @@
+{
+  "chunks": {
+    "answers": {
+      "code": "spread_of <- function(d) diff(tapply(d$chol, d$disease, mean))\ngaps <- sapply(split(chol$data, chol$data$panel),\n               function(d) abs(spread_of(d)))\nsum(gaps >= gaps[chol$real])   # panels with a gap this large",
+      "output": "[1] 2"
+    },
+    "bins": {
+      "code": "by_bin <- function(width, start) {\n  bin <- floor((heart$chol - start) / width)\n  data.frame(\n    chol = start + width * (sort(unique(bin)) + 0.5),\n    share = 100 * as.vector(tapply(heart$disease, bin, mean)),\n    patients = as.vector(table(bin)),\n    bins = paste0(\"Bins of \", width, \", from \", start))\n}\nbinned <- rbind(by_bin(10, 120), by_bin(20, 120),\n                by_bin(20, 130), by_bin(40, 120))",
+      "output": ""
+    },
+    "by-age": {
+      "code": "heart$group <- cut(heart$age, c(0, 44, 49, 54, 59, 64, 99),\n                  labels = c(\"<45\", \"45\", \"50\", \"55\", \"60\", \"65\"))\nages <- aggregate(thalach ~ group, heart, mean)\nages\nspread <- quantile(heart$thalach, c(0.05, 0.95))\nround(spread)   # nine patients in ten lie in between",
+      "output": "  group  thalach\n1   <45 164.9636\n2    45 155.3438\n3    50 151.4821\n4    55 145.2174\n5    60 142.2857\n6    65 137.8293\n 5% 95% \n108 182 "
+    },
+    "compare": {
+      "code": "compare <- function(cut) {\n  high <- heart$chol >= cut\n  n <- c(sum(high), sum(!high))\n  ill <- c(sum(heart$disease[high]), sum(heart$disease[!high]))\n  ci <- 100 * prop.test(ill, n)$conf.int\n  data.frame(cut, n_high = n[1], n_low = n[2],\n             high = 100 * ill[1] / n[1],\n             low = 100 * ill[2] / n[2],\n             lower = ci[1], upper = ci[2])\n}\nat280 <- compare(280)\nround(at280)",
+      "output": "  cut n_high n_low high low lower upper\n1 280     70   232   59  42     3    31"
+    },
+    "curve": {
+      "code": "fit <- glm(disease ~ chol, binomial, heart)\ncurve <- data.frame(chol = min(heart$chol):max(heart$chol))\nest <- predict(fit, curve, se.fit = TRUE)\ncurve$share <- 100 * plogis(est$fit)\ncurve$low <- 100 * plogis(est$fit - 1.96 * est$se.fit)\ncurve$high <- 100 * plogis(est$fit + 1.96 * est$se.fit)\nat <- predict(fit, data.frame(chol = c(200, 300)),\n              type = \"response\")\nround(100 * at)",
+      "output": " 1  2 \n42 50 "
+    },
+    "every-cut": {
+      "code": "reasonable <- function(k) {\n  min(sum(heart$chol >= k), sum(heart$chol < k)) >= 30\n}\ncuts <- Filter(reasonable, 100:400)\nevery <- do.call(rbind, lapply(cuts, compare))\nevery$gap <- every$high - every$low\nrange(every$cut)\nround(range(every$gap))",
+      "output": "[1] 189 309\n[1] -7 17"
+    },
+    "fig-bins": {
+      "alt": "Four panels of connected dots. With bins 10 wide the line jumps between 0 and 100 percent. Bins 20 wide from 120 show a sharp spike between 280 and 300. The same width from 130 moves and lowers the peaks. Bins 40 wide look like a gentle step up at 280.",
+      "caption": "Share with heart disease in bins of cholesterol, for four choices of bin width and start. The area of a dot shows how many patients are in the bin. One patient at 564 lies off the picture.",
+      "code": "ggplot(binned, aes(chol, share)) +\n  geom_line(colour = \"grey60\") +\n  geom_point(aes(size = patients), colour = \"#0f7981\") +\n  facet_wrap(~bins) +\n  coord_cartesian(xlim = c(120, 420)) +\n  scale_size_area(max_size = 5) +\n  labs(x = \"Cholesterol (mg/dL)\", y = \"With heart disease (%)\",\n       size = \"Patients\")",
+      "figure": "figures/fig-bins-1.svg",
+      "output": ""
+    },
+    "fig-cuts": {
+      "alt": "A jagged line of the gap against the cut-off from 189 to 309 mg/dL, inside a wide band. It starts below zero, climbs to about 17 points near 275, falls back to near zero around 300 and rises again at the right end. Dashed lines mark 240, 280 and 300; the line at 280 is close to the peak.",
+      "caption": "The gap between the two shares, above minus below, at every cut-off. The band holds the plausible values.",
+      "code": "marked <- data.frame(cut = c(240, 280, 300))\nggplot(every, aes(cut, gap)) +\n  geom_ribbon(aes(ymin = lower, ymax = upper),\n              fill = \"#0f7981\", alpha = 0.2) +\n  geom_hline(yintercept = 0) +\n  geom_segment(data = marked, aes(xend = cut, y = -28, yend = 32),\n               linetype = \"dashed\", colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.8) +\n  geom_text(data = marked, aes(cut, 36, label = cut),\n            colour = \"#8a4b00\") +\n  labs(x = \"Cut-off for cholesterol (mg/dL)\",\n       y = \"Gap (percentage points)\")",
+      "figure": "figures/fig-cuts-1.svg",
+      "output": ""
+    },
+    "fig-honest": {
+      "alt": "Under the title Cholesterol alone says little about who had heart disease, two rows of dots at 0 and 100 percent cover much the same range of cholesterol. A curve rises gently from under 40 percent on the left towards 70 percent on the far right, inside a band that widens greatly where patients are few.",
+      "caption": "One dot for each of 302 heart clinic patients. The band holds the plausible values of the curve.",
+      "code": "set.seed(3) # scatter the dots the same way every time\nggplot(curve, aes(chol, share)) +\n  geom_jitter(data = heart, aes(chol, 100 * disease),\n              width = 0, height = 3, size = 1,\n              colour = \"grey55\") +\n  geom_ribbon(aes(ymin = low, ymax = high),\n              fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  labs(title = paste(\"Cholesterol alone says little about\",\n                     \"\\nwho had heart disease\"),\n       x = \"Cholesterol (mg/dL)\", y = \"With heart disease (%)\")",
+      "figure": "figures/fig-honest-1.svg",
+      "output": ""
+    },
+    "fig-lineup-age": {
+      "alt": "Twenty small scatter plots of the same kind, numbered 1 to 20. In one of them the cloud of dots slopes downwards; the others look shapeless.",
+      "caption": "A line-up of highest heart rate against age. In nineteen panels the heart rates are shuffled.",
+      "code": "ggplot(rate$data, aes(age, thalach)) +\n  geom_point(size = 0.5) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Age\", y = \"Highest heart rate\") +\n  theme(axis.text = element_blank())",
+      "figure": "figures/fig-lineup-age-1.svg",
+      "output": ""
+    },
+    "fig-lineup-chol": {
+      "alt": "Twenty small panels, numbered 1 to 20, each with two columns of dots and a short bar at each average. All look much alike; in some the bars differ a little in height.",
+      "caption": "A line-up of cholesterol without and with disease, with a bar at each average. Nineteen panels are shuffled.",
+      "code": "set.seed(13) # scatter the dots the same way every time\nggplot(chol$data, aes(disease, chol)) +\n  geom_jitter(width = 0.2, height = 0, size = 0.3,\n              colour = \"grey60\") +\n  stat_summary(fun = mean, geom = \"crossbar\", width = 0.7,\n               colour = \"#8a4b00\") +\n  facet_wrap(~panel, ncol = 5) +\n  scale_x_discrete(labels = c(\"no\", \"yes\")) +\n  scale_y_continuous(breaks = c(200, 400)) +\n  labs(x = \"Heart disease\", y = \"Cholesterol (mg/dL)\")",
+      "figure": "figures/fig-lineup-chol-1.svg",
+      "output": ""
+    },
+    "fig-noise": {
+      "alt": "Twenty small scatter plots with fitted lines. Most lines are nearly flat. A few slope clearly up or down, although every panel is random numbers.",
+      "caption": "Twenty plots of 25 pairs of unrelated random numbers, each with a fitted line. Artificial data.",
+      "code": "ggplot(noise, aes(x, y)) +\n  geom_point(size = 1) +\n  geom_smooth(method = \"lm\", formula = y ~ x, se = FALSE,\n              colour = \"#8a4b00\", linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 5) +\n  labs(x = \"Random number\", y = \"Another one\") +\n  theme(axis.text = element_blank())",
+      "figure": "figures/fig-noise-1.svg",
+      "output": ""
+    },
+    "fig-picked": {
+      "alt": "Two bars on an axis from zero. Below 280, 42 percent of 232 patients had heart disease. At 280 or above, 59 percent of 70 patients had it. The title says that heart disease was more common with high cholesterol.",
+      "caption": "Heart disease below and above 280 mg/dL, in 302 patients examined for a suspected heart problem.",
+      "code": "library(ggplot2)\nsides <- data.frame(\n  group = factor(c(\"below 280\", \"280 or above\"),\n                 levels = c(\"below 280\", \"280 or above\")),\n  share = c(at280$low, at280$high),\n  n = c(at280$n_low, at280$n_high))\nggplot(sides, aes(group, share)) +\n  geom_col(width = 0.6) +\n  geom_text(aes(label = paste0(round(share), \"% of \", n)),\n            vjust = -0.6) +\n  scale_y_continuous(limits = c(0, 75)) +\n  labs(title = paste(\"Heart disease was more common\",\n                     \"\\nwith high cholesterol\"),\n       x = \"Cholesterol (mg/dL)\", y = \"With heart disease (%)\")",
+      "figure": "figures/fig-picked-1.svg",
+      "output": ""
+    },
+    "fig-range": {
+      "alt": "Three panels with the same falling line of six average heart rates. From zero, it is a slight slope near the top. Cut to fit the averages, it plunges from top to bottom. Spanning nine patients in ten, it falls through about a third of the height.",
+      "caption": "Heart rate by age group, on three axes. The third runs from 108 to 182, where nine patients in ten lie.",
+      "code": "axes <- c(\"from zero\", \"cut to fit\", \"9 in 10\")\nlimits <- data.frame(\n  axis = factor(axes, levels = axes),\n  bottom = c(0, min(ages$thalach), spread[1]),\n  top = c(200, max(ages$thalach), spread[2]))\nggplot(merge(ages, limits), aes(group, thalach, group = 1)) +\n  geom_blank(aes(y = bottom)) +\n  geom_blank(aes(y = top)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  facet_wrap(~axis, scales = \"free_y\") +\n  scale_x_discrete(breaks = c(\"<45\", \"55\", \"65\")) +\n  labs(x = \"Age group\", y = \"Highest heart rate\")",
+      "figure": "figures/fig-range-1.svg",
+      "output": ""
+    },
+    "fig-tall": {
+      "alt": "A narrow, high chart of the same six averages. The line descends steeply.",
+      "caption": "The same data and axis limits, drawn tall.",
+      "code": "trend + theme(aspect.ratio = 2.2)",
+      "figure": "figures/fig-tall-1.svg",
+      "output": ""
+    },
+    "fig-wide": {
+      "alt": "A wide, low chart. The line of six average heart rates descends gently from left to right.",
+      "caption": "Average highest heart rate by age group, drawn wide.",
+      "code": "trend <- ggplot(ages, aes(group, thalach, group = 1)) +\n  geom_line(colour = \"#0f7981\") +\n  geom_point() +\n  coord_cartesian(ylim = spread) +\n  scale_x_discrete(breaks = c(\"<45\", \"55\", \"65\")) +\n  labs(x = \"Age group\", y = \"Heart rate\")\ntrend + theme(aspect.ratio = 0.22)   # height over width",
+      "figure": "figures/fig-wide-1.svg",
+      "output": ""
+    },
+    "lineup": {
+      "code": "lineup <- function(data, column) {\n  real <- sample(20, 1)\n  panels <- lapply(1:20, function(i) {\n    if (i != real) data[[column]] <- sample(data[[column]])\n    cbind(data, panel = i)\n  })\n  list(data = do.call(rbind, panels), real = real)\n}\nset.seed(11)\nrate <- lineup(heart, \"thalach\")\nset.seed(14)\nchol <- lineup(heart, \"disease\")",
+      "output": ""
+    },
+    "moved": {
+      "code": "at300 <- compare(300)\ncount <- function(keep) c(sum(heart$disease[keep]), sum(keep))\nsides <- rbind(high280 = count(heart$chol >= 280),\n               low280 = count(heart$chol < 280),\n               high300 = count(heart$chol >= 300),\n               low300 = count(heart$chol < 300),\n               moved = count(heart$chol >= 280 &\n                               heart$chol < 300))\ncolnames(sides) <- c(\"ill\", \"patients\")\nsides",
+      "output": "        ill patients\nhigh280  41       70\nlow280   97      232\nhigh300  21       44\nlow300  117      258\nmoved    20       26"
+    },
+    "neighbours": {
+      "code": "round(do.call(rbind, lapply(c(240, 280, 300), compare)))",
+      "output": "  cut n_high n_low high low lower upper\n1 240    155   147   51  40    -1    23\n2 280     70   232   59  42     3    31\n3 300     44   258   48  45   -15    20"
+    },
+    "noise": {
+      "code": "set.seed(20)\nnoise <- data.frame(panel = rep(1:20, each = 25),\n                    x = rnorm(500), y = rnorm(500))\ntests <- lapply(split(noise, noise$panel),\n                function(d) cor.test(d$x, d$y))\nr <- sapply(tests, function(t) unname(t$estimate))\np <- sapply(tests, function(t) t$p.value)",
+      "output": ""
+    },
+    "read": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the biostatistics course\nheart$disease <- heart$target == 0\nnrow(heart)",
+      "output": "[1] 302"
+    },
+    "search": {
+      "code": "above <- outer(heart$chol, cuts, \">=\")   # one column per cut-off\nbest <- function(ill) {\n  n_high <- colSums(above)\n  n_low <- nrow(above) - n_high\n  ill_high <- colSums(above & ill)\n  gap <- ill_high / n_high - (sum(ill) - ill_high) / n_low\n  p <- mean(ill)\n  # the gap in standard errors, at the most convincing cut-off\n  max(abs(gap) / sqrt(p * (1 - p) * (1 / n_high + 1 / n_low)))\n}\nset.seed(7)\nshuffled <- replicate(1000, best(sample(heart$disease)))\nmean(shuffled > 1.96)\nmean(shuffled >= best(heart$disease))",
+      "output": "[1] 0.402\n[1] 0.098"
+    },
+    "search-ours": {
+      "code": "p <- mean(heart$disease)\n# each cut-off's gap in standard errors, in the real folder\nevery$z <- with(every, abs(gap / 100) /\n  sqrt(p * (1 - p) * (1 / n_high + 1 / n_low)))\nevery$cut[which.max(every$z)]\nmean(shuffled >= every$z[every$cut == 280])",
+      "output": "[1] 246\n[1] 0.165"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data-visualization/distortion/figures/fig-bins-1.svg": "0af6892b4875fba0f9902473c6bcc0de5892ac090770c07ff30c221fbf692ee3",
+    "content/lectures/data-visualization/distortion/figures/fig-cuts-1.svg": "7b1e975659ef5ef3fe8939f3e42d6bd866255da01c7ab7c41fbcca144a352abd",
+    "content/lectures/data-visualization/distortion/figures/fig-honest-1.svg": "ab87a689852066fcccd5b35173de59c17edaadacf91432622446c73cec321507",
+    "content/lectures/data-visualization/distortion/figures/fig-lineup-age-1.svg": "fcaa1267087aa717a2e784d6a4fbaf8df55a19470d62f032d46bb7454035381c",
+    "content/lectures/data-visualization/distortion/figures/fig-lineup-chol-1.svg": "00192e90f4ffc07cac7406fbaa52071a0e736cd9b14dd02500ad4a82f7b6a652",
+    "content/lectures/data-visualization/distortion/figures/fig-noise-1.svg": "643963c32b31b784015294b97e36c21e0ea612ebffca8206270ebad8adfe3332",
+    "content/lectures/data-visualization/distortion/figures/fig-picked-1.svg": "1d18bac7bb51dbe42f2c5e0e5e73c528f53998b70b0529db7fa5b22211d2103c",
+    "content/lectures/data-visualization/distortion/figures/fig-range-1.svg": "ace1fdcfb0bf727d08d72c128d9b1154be4bed7909d3187d85fb6632f5d7c765",
+    "content/lectures/data-visualization/distortion/figures/fig-tall-1.svg": "d2b944d4b6c1c017be9dfeabdb7f13aab502a44273dacf71e72c784cf393c384",
+    "content/lectures/data-visualization/distortion/figures/fig-wide-1.svg": "fdc2d3393d09fa9c8ae712a7370c51c5f5cefd8a31133c72d83e755c3f3018c1",
+    "content/lectures/data-visualization/distortion/index.md": "64bbc3a96e86bc98182a2d1caba30e737a4bdf0b34fdbe2dec90e1a34500198e",
+    "content/lectures/data-visualization/distortion/index.qmd": "5cdcf769b100b7077ed45cdf2aee1ca5910d59c0c640438ced3d845f9c6214ab",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

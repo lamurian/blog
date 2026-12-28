@@ -16,18 +16,22 @@ params:
 ---
 
 
-The doctor is feeling generous. The model that
-[predicts a yes or a no](/lectures/biostatistics/glm/) has behaved well on our
-patients from Cleveland, examined in the 1980s. Three other hospitals, in Budapest, in Switzerland
-(Zurich and Basel together) and in Long Beach, California, would like to try it.
-"Send them our formula," says the doctor.
+The doctor is feeling generous. Three other hospitals, in Budapest, in
+Switzerland (Zurich and Basel together) and in Long Beach, California, have asked for
+help in judging which patients have heart disease. "Send them our formula," says the doctor.
 
-The statistician looks up. "Which formula?"
+**The statistician**, down from upstairs, looks up. "Which formula?"
 
-Besides the diagnosis, the folder holds 13 things about each patient. Some cost a
-question or a drop of blood, others an exercise test, a scan or an X-ray with
-dye. Which of them go
-into the envelope? And will the formula still work where it lands?
+No formula has been written yet for the patients in [our
+folder](/lectures/statistics/variation/), the 303 examined at the Cleveland
+Clinic in the 1980s. The doctor means one that predicts whether a catheter
+examination will find disease in the heart's arteries. [Logistic
+regression](/lectures/biostatistics/glm/) does this by weighting what is known
+about a patient and turning the total into a risk between 0 and 100%. It would
+be the first number to leave the building under the clinic's name.
+
+Besides the diagnosis, the folder holds 13 things about each patient, and
+somebody has to decide which of them go into the envelope.
 
 {{% lectures/code %}}
 
@@ -52,9 +56,9 @@ c(home = nrow(home), table(away$hospital))
 
 ## Two reasons to choose a column
 
-First, what is the choice for? A forecaster may use whatever helps to guess
-tomorrow's rain, a neighbour's aching knee included. Somebody who wants to
-prevent rain has no use for the knee.
+That depends on what the formula is for. A forecaster may use whatever
+helps to guess tomorrow's rain, a neighbour's aching knee included, while
+somebody who wants to prevent rain has no use for the knee.
 
 {{% lectures/table id="tbl-jobs" %}}
 <div class="table-scroll">
@@ -67,40 +71,41 @@ prevent rain has no use for the knee.
 
 </div>
 <!--slot-->
-Table 1: One model, two jobs.
+Table 1: What each use asks of a model.
 {{% /lectures/table %}}
 
 **Explaining** takes its columns from what we know about causes, so that
-[a hidden third thing](/lectures/comm-epid/confounding/) does not answer in the
-place of the one we ask about. [If They Had Not Quit](/lectures/statistics/causal/)
-is about that job. **Predicting** only asks for a good guess about a new
-patient.[^1]
+[a hidden third thing](/lectures/community-epidemiology/confounding/) does not answer in the
+place of the one we ask about, as in [If They Had Not
+Quit](/lectures/statistics/causal/). **Predicting** only asks for a good guess
+about a new patient.[^1]
 
 In our folder, patients with no chest pain are *more* often diseased than those
 with some. Pain does not protect. These people were sent for a catheter
 examination, and one without pain may well have been sent for another worrying
-sign. A forecast need not care why.
+sign. A forecast can use the pattern anyway, as long as the next patients are
+sent in the same way.
 
-The doctor wants a forecast. Surely the computer can find the best columns.
+The doctor wants a forecast, with the computer finding the best columns for it.
 
 ## Let the computer choose
 
 "Put all 13 in," says the doctor, "and let it throw out whatever is not
-significant." This is **stepwise selection**: start with everything, remove the
-column that adds least, and repeat until each one left seems to pay its way.
+significant." This is **stepwise selection**. It starts with everything, removes the column
+that adds least, and repeats until each one left seems to pay its way.
 
-The statistician tries it on 100 invented patients. A coin decides who is
-"sick", and 20 columns are random numbers. **This is simulated, and there is
-nothing to find.** We select, score the formula on the same 100 and on 1,000 new
-made-up patients, and repeat all that 200 times.
+The statistician first wants to see it at work where we know the truth, so the
+computer makes 100 patients. A coin decides who is "sick", and 20 columns are
+random numbers, so there is nothing to find. We select, score the formula on the
+same 100 and on 1,000 new made-up patients, and repeat all that 200 times.
 
-The score is the **AUC**. Take one sick and one healthy patient: it is the chance
-that the formula gives the sick one the higher risk. A coin scores 0.5, a
-perfect formula 1.
+The score is the **AUC**, the chance that the formula gives a higher risk to the
+sick one of a pair made of one sick and one healthy patient. A coin scores 0.5
+and a perfect formula 1.
 
 <figure id="fig-noise">
 <img src="figures/fig-noise-1.svg" alt="Two histograms of the AUC, one above the other. On the patients used to choose, the values lie mostly above 0.5, around 0.69. On new patients they crowd tightly around 0.5, marked by a dashed line." loading="lazy">
-<figcaption>Figure 1: SIMULATED: 200 studies of pure noise. The chosen formula seems to work on the patients that chose it, and is a coin toss on new ones.</figcaption>
+<figcaption>Figure 1: Simulated. 200 studies of pure noise. The chosen formula seems to work on the patients that chose it, and is a coin toss on new ones.</figcaption>
 </figure>
 
 The computer keeps 4 of the 20 columns on
@@ -168,12 +173,12 @@ ggplot(scores, aes(auc)) +
 
 ## Ask the same patients twice
 
-"Noise," says the doctor. "Our columns are real." So we run the selection on the
+"That was noise," says the doctor. "Our columns are real." So we run the selection on the
 297 patients with no blank among the 13.
 
 It keeps 9, and the list looks like a finding. Would another
-297 patients give the same list? We use
-[the bootstrap](/lectures/statistics/bootstrap/): draw 297 from our
+297 patients give the same list? With
+[the bootstrap](/lectures/statistics/bootstrap/) we draw 297 from our
 own, putting each back before the next draw, and select again, a hundred times.
 
 <figure id="fig-stability">
@@ -186,17 +191,10 @@ in every time (<a href="#fig-stability" class="quarto-xref">Figure 2</a>). Age,
 gets in 25 times. Once the other columns are present it adds
 little, and whether it scrapes in depends on who was drawn.
 
-{{% lectures/takeaway %}}
-
-A list of columns chosen by the data belongs to these patients as much as to the
-disease.
-
-{{% /lectures/takeaway %}}
-
-And the p-values of the chosen columns are worked out as if somebody had named
-them before seeing any data. They are there because they looked strong, so their
-p-values come out too small, their intervals too narrow and their weights,
-often, too large.
+A list chosen this way therefore describes these particular patients as well as
+the disease. The p-values of the chosen columns are worked out as if somebody had named them
+beforehand. They were kept because they looked strong, so the p-values come out
+too small, the intervals too narrow and often the weights too large.
 
 {{% lectures/deeper %}}
 Three rules on one scale, and what choosing does to a weight
@@ -224,12 +222,12 @@ misses more of what is real.
 
 **The winner's curse.** Take as the truth the six-column formula that the next
 section fits, but let age count only half as much, a weak factor. We
-**simulate** 2,000 studies: the same 303 patients, new diagnoses drawn from
+simulate 2,000 studies: the same 303 patients, new diagnoses drawn from
 these true risks. In each we fit the model and look at the weight of age.
 
 <figure id="fig-curse">
 <img src="figures/fig-curse-1.svg" alt="A bell-shaped histogram of 2,000 weights for age, centred on the dashed line that marks the true value. Only the right half is dark, the studies in which age reached p below 0.05, so the average of the dark part lies well above the truth." loading="lazy">
-<figcaption>Figure 3: SIMULATED weights for age. The studies that keep age (dark) are those that happened to see a large one.</figcaption>
+<figcaption>Figure 3: Simulated weights for age. The studies that keep age (dark) are those that happened to see a large one.</figcaption>
 </figure>
 
 Across all studies the weight is right on average. Only
@@ -303,9 +301,6 @@ ggplot(curse, aes(weight, fill = age)) +
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So what should fill the envelope instead?
-
 {{% lectures/code %}}
 
 ``` r
@@ -384,8 +379,7 @@ So we choose by knowledge, before any result from elsewhere, and keep what we
 choose. Six columns, all from a history and an exercise test: age, sex, whether
 the patient had no chest pain, the highest heart rate, whether exercise brought
 on pain, and the **ST depression** (how far a stretch of the ECG sags during
-exercise). To keep the formula short, blood pressure, sugar and the resting ECG
-stay at home.
+exercise). Blood pressure, sugar and the resting ECG stay at home.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -405,16 +399,11 @@ The formula. Read it as a forecast, not as six effects.
 {{% /lectures/table %}}
 
 Cholesterol stays out, since one hospital recorded it as 0 for everybody. So do
-the vessels and the thallium scan, and there the computer's list was in trouble:
-all 9 of its columns are recorded for only
+the vessels and the thallium scan, and there the computer's list was in trouble,
+because all 9 of its columns are recorded for only
 1 of the 294 patients in Budapest,
 1 of 200 in Long Beach and
 0 in Switzerland.
-
-Are there enough patients even for six? With no earlier work to go on, a
-cautious planning rule asks for about 450, and we have 303.[^3]
-Even knowing now that the formula is strong, the rule would want about 380, to
-pin down the overall share with disease.
 
 {{% lectures/code %}}
 
@@ -468,11 +457,11 @@ How much does the formula flatter itself?
     0.8896
 
 2.  Redraw 303 patients, build the formula anew, and score it on that
-    redraw. Do this 1,000 times. The average:
+    redraw. Do this 1,000 times and average.
 
     0.8955
 
-3.  Score each new formula on our real patients. The average:
+3.  Score each new formula on our real patients, and average again.
 
     0.8861
 
@@ -523,7 +512,7 @@ c(apparent = apparent, optimism = gain,
 {{% /lectures/walkthrough %}}
 
 It is small, because six columns are few for 303
-patients.[^4] The redraws also say that the weights are a touch too
+patients.[^3] The redraws also say that the weights are a touch too
 bold: multiplying them by 0.94 would serve new
 patients like these better. This is **shrinkage**. The doctor will not wait, and posts the
 formula as it came out.
@@ -570,6 +559,11 @@ $$n = \frac{P}{(S - 1) \ln (1 - R^2 / S)}$$
 \(P\) is the number of weights, \(S\) the target of 0.9 and \(R^2\) the
 expected Cox-Snell share of explained variation. With nothing to go on, they
 suggest 15% of the largest value it can reach.
+
+Even six weights are a lot to ask of these patients. With no earlier work to go
+on, the rule asks for about 450, and we have 303.[^4] Even knowing
+now that the formula is strong, it would want about 380, to pin down the overall
+share with disease.
 
 The second asks for less shrinkage than 0.9 in the cautious case, so the first
 decides: 451 patients for six weights and
@@ -622,7 +616,7 @@ ceiling(c(six = need(6, r2), all18 = need(18, r2),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## Three envelopes
+## Three envelopes come back
 
 Testing a finished formula on patients from elsewhere, with no weight changed,
 is **external validation**. These are real patients too, from the 1980s, and
@@ -643,8 +637,8 @@ their collectors made this journey first.[^5]
 Who came, and who had to stay out for a blank.
 {{% /lectures/table %}}
 
-First question: does the formula still **rank** patients, putting the sick above
-the healthy?
+We look first at whether the formula still **ranks** patients, putting the sick
+above the healthy.
 
 <figure id="fig-auc">
 <img src="figures/fig-auc-1.svg" alt="Four points with horizontal intervals. Cleveland 0.89 and Budapest 0.89 sit high and close together. Long Beach 0.73 is clearly lower. Switzerland, 0.75, has a very wide interval from 0.54 to 0.93." loading="lazy">
@@ -656,8 +650,9 @@ Switzerland shows 0.75, but only
 8 of its patients are healthy, and the interval is so
 wide that we can say little.
 
-Second question: are the risks **true**? When the formula says 40%, do about 40
-in 100 have the disease? This is **calibration**, which
+Ranking well is not enough, because a patient is told a percentage. Among
+patients given a risk of 40%, about 40 in 100 should have the disease. This is
+called **calibration**, which
 [ranking cannot see](/lectures/artificial-intelligence/evaluation/).
 
 <figure id="fig-calib">
@@ -677,27 +672,28 @@ disease was 93%.
 
 {{% /lectures/keynumber %}}
 
-Long Beach is the sly one. On average it looks fine,
+Long Beach looks fine on average, with
 80% predicted and 79%
-observed. In <a href="#fig-calib" class="quarto-xref">Figure 5</a>, though, its points climb far less than the dashed line. The number for this is the
-**calibration slope**. 1 is just right, and below 1 means that the formula sounds
-surer than it should. It is 0.93 in Budapest,
+observed. In <a href="#fig-calib" class="quarto-xref">Figure 5</a>, though, its points climb far less steeply than the
+dashed line. The number for this is the **calibration slope**, where 1 is just
+right and below 1 means that the formula sounds surer than it should. It is 0.93 in Budapest,
 0.56 in Long Beach and, very roughly,
 0.63 in Switzerland.
 
-{{% lectures/takeaway %}}
-
-A formula can put patients in the right order and still give them the wrong
-risks.
-
-{{% /lectures/takeaway %}}
-
-Would shrinking first have helped? It would move the three slopes to about
+Shrinking it before it left would have moved the three slopes to about
 1.00,
 0.68 and
-0.60. It repairs what our own
-fitting did, not how another hospital differs.
+0.60. Shrinking repairs only what our own fitting did.
 
+{{% lectures/takeaway %}}
+
+At home the formula's AUC is about 0.88. It ranked as
+well in Budapest (0.89) and worse in Long Beach
+(0.73), and gave Swiss patients an average risk
+of 70% where 93% had the
+disease.
+
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Ranking and calibration, measured
 <!--slot-->
@@ -784,9 +780,6 @@ c(varied = mix(2), alike = mix(1))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-What is different over there?
-
 {{% lectures/code %}}
 
 ``` r
@@ -905,27 +898,26 @@ Ranking and calibration, measured
 
 ## Other patients, other habits
 
-The patients, first. At home 46% had the disease, in
+The patients differ. At home 46% had the disease, in
 Switzerland 93% and in Long Beach
 79%, where 97 in 100 are men. A
 formula carries its starting level from home.
 
-Habits of measuring may differ too. The highest heart rate averages
+So may habits of measuring. The highest heart rate averages
 150 beats a minute at home and
 122 in Switzerland, for reasons our files cannot
 give. And 11 Swiss patients have an ST depression
 below zero, a value that never occurs at home.
 
-Then the blanks. In Long Beach 56 patients could not
-be scored, and they may differ from the rest. How much each of these explains, we
-cannot say. Must we start again?
+In Long Beach 56 patients could not be scored because
+of blanks. We cannot say how much each explains.
 
 ## Repair before you rebuild
 
-Not necessarily. **Recalibration** keeps the weights and refits one or two
-numbers on local patients: an amount added to every patient's
-[log-odds](/lectures/biostatistics/glm/), the
-intercept, and if need be a factor that stretches or squeezes them, the slope.
+**Recalibration** keeps the weights and refits one or two
+numbers on local patients. The first is the intercept, an amount added to every
+patient's [log-odds](/lectures/biostatistics/glm/). The second, if needed, is the
+slope, which stretches or squeezes them.
 
 {{% lectures/walkthrough id="2" %}}
 What becomes of a 50% risk in Switzerland?
@@ -942,7 +934,7 @@ What becomes of a 50% risk in Switzerland?
 
     \(e^{2.43} = 11.4\)
 
-4.  And to a risk: odds divided by odds plus one.
+4.  And to a risk, which is odds divided by odds plus one.
 
     11.4 / 12.4 =
     0.92
@@ -982,10 +974,6 @@ A predicted 30% becomes about 49%, and a predicted 90% about
 be tested on the next ones. Until then nobody in Switzerland or Long Beach should
 read the home formula's percentages to a patient.
 
-Whoever publishes a formula owes readers the means to do all this: every weight
-and the intercept, who was studied, how each column was measured and what was
-missing. The TRIPOD+AI checklist sets this out.[^7]
-
 {{% lectures/deeper %}}
 How far to go with a repair, and whether it helps a decision
 <!--slot-->
@@ -1004,6 +992,10 @@ $$\text{NB} = \frac{TP}{n} - \frac{FP}{n} \cdot \frac{t}{1-t}$$
 
 A **decision curve** draws it over a range of thresholds, next to acting on
 everybody and on nobody (which scores 0).
+
+**What to publish.** Others can only test and repair a formula that is reported in
+full, with every weight and the intercept, who was studied, how each column was
+measured and what was missing. The TRIPOD+AI checklist sets this out.[^7]
 
 At a threshold of 30%, the unrepaired formula clearly beats acting on everybody
 in Cleveland and Budapest. In Long Beach it does no better than treating every
@@ -1051,22 +1043,27 @@ How far to go with a repair, and whether it helps a decision
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## A note in three envelopes
 
-> At home our six columns rank patients with an AUC of about
-> 0.88, flattery removed. The formula travels to Budapest.
-> In Switzerland its risks are far too low, and in Long Beach it ranks worse and
-> sounds too sure. Adjust it there, and check it again, before anybody relies on
-> it.
+The doctor writes one note for all three.
+
+> Our formula uses six things from a history and an exercise test. On the
+> patients who built it, with the flattery taken off, its AUC is about
+> 0.88. Budapest may use it. It ranked patients there
+> about as well as at home, and its risks came out close to what was found.
+> Switzerland and Long Beach must adjust it on their own patients and test it
+> again before anybody reads one of its percentages to a patient.
 
 "It worked in one place and stumbled in two," says the doctor.
 
 "And you know that," says the statistician, "because you looked."
 
-One thing remains. We dropped every patient with a blank, and we left out
-cholesterol. In Switzerland every cholesterol in the file is 0. Nobody has a
-cholesterol of 0, so something is speaking through those zeros, and through the
-empty boxes too. That is [What the Blanks Know](/lectures/statistics/missing/).
+The doctor has the third envelope still open. "Before this goes," the doctor
+says, "what was in the Swiss file? You said something about cholesterol."
+
+You did. It reads 0 for all
+123 Swiss
+patients.
 
 [^1]: Shmueli, G. (2010). To explain or to predict? *Statistical Science*,
     25(3), 289-310. Explanation and prediction are different goals, and a model
@@ -1077,16 +1074,16 @@ empty boxes too. That is [What the Blanks Know](/lectures/statistics/missing/).
     review and recommendations for the practicing statistician. *Biometrical
     Journal*, 60(3), 431-449. <https://doi.org/10.1002/bimj.201700067>
 
-[^3]: Riley, R. D., Snell, K. I. E., Ensor, J., and others (2019). Minimum
-    sample size for developing a multivariable prediction model: part II, binary
-    and time-to-event outcomes. *Statistics in Medicine*, 38(7), 1276-1296.
-    <https://doi.org/10.1002/sim.7992>
-
-[^4]: Steyerberg, E. W., Harrell, F. E., Borsboom, G. J., and others
+[^3]: Steyerberg, E. W., Harrell, F. E., Borsboom, G. J., and others
     (2001). Internal validation of predictive models. *Journal of Clinical
     Epidemiology*, 54(8), 774-781. They recommend the bootstrap, and find that
     holding some patients back wastes them.
     <https://doi.org/10.1016/S0895-4356(01)00341-9>
+
+[^4]: Riley, R. D., Snell, K. I. E., Ensor, J., and others (2019). Minimum
+    sample size for developing a multivariable prediction model: part II, binary
+    and time-to-event outcomes. *Statistics in Medicine*, 38(7), 1276-1296.
+    <https://doi.org/10.1002/sim.7992>
 
 [^5]: Detrano, R., Janosi, A., Steinbrunn, W., and others (1989).
     International application of a new probability algorithm for the diagnosis

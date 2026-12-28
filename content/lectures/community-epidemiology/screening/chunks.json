@@ -1,0 +1,138 @@
+{
+  "chunks": {
+    "biases": {
+      "code": "set.seed(9)\nn <- 200000\nslow <- runif(n) < 0.5\nonset <- runif(n, 0, 100)                 # silent disease begins\nquiet <- rexp(n, 1 / ifelse(slow, 6, 1))  # years until symptoms\nlater <- rexp(n, 1 / ifelse(slow, 8, 2))  # symptoms to its death\nother <- onset + rexp(n, 1 / 20)          # dies of other things\nsymptom <- onset + quiet\ndeath <- pmin(symptom + later, other)     # no screen changes this\nfelt <- symptom < other                   # lives to have symptoms\nday <- 70                                 # one screen, on one day\nfound <- onset < day & day < pmin(symptom, death)\nfive <- c(by_symptoms = mean((death - symptom)[felt] > 5),\n          by_screen = mean((death - day)[found] > 5))\nnever <- mean(!felt[found])\nround(100 * c(five, never_symptoms = never))",
+      "output": "   by_symptoms      by_screen never_symptoms \n            22             56             21 "
+    },
+    "byage": {
+      "code": "unknown$band <- cut(unknown$age, c(17, 29, 39, 49, 59, Inf),\n  c(\"18 to 29\", \"30 to 39\", \"40 to 49\", \"50 to 59\",\n    \"60 and over\"))\nhidden <- tapply(unknown$raised, unknown$band, mean)\n# predictive values from sensitivity, specificity and prevalence\nppv <- sens * hidden / (sens * hidden + (1 - spec) * (1 - hidden))\nnpv <- spec * (1 - hidden) /\n  (spec * (1 - hidden) + (1 - sens) * hidden)\nround(100 * cbind(hidden, ppv, npv))",
+      "output": "            hidden ppv npv\n18 to 29        11  42  99\n30 to 39        19  58  97\n40 to 49        28  70  96\n50 to 59        39  79  93\n60 and over     58  89  86"
+    },
+    "cascade": {
+      "code": "ours <- district$high\nvillage <- 100 * c(\n  told = mean((district$told | district$treated)[ours]),\n  treated = mean(district$treated[ours]),\n  controlled = mean((district$treated == 1 & district$sbp < 140 &\n                       district$dbp < 90)[ours]))\nplaces <- c(\"Indonesia, 2023\", \"US, 2017 and 2018\",\n            \"Our district (simulated)\")\nstages <- c(\"Has it\", \"Told\", \"Treated\", \"Controlled\")\ncascade <- data.frame(\n  place = factor(rep(places, each = 4), places),\n  stage = factor(rep(stages, 3), rev(stages)),\n  of_100 = c(indonesia, 100, us[\"share\", ], 100, village))",
+      "output": ""
+    },
+    "district": {
+      "code": "district <- read.csv(\"../../data/district.csv\") # simulated\ndistrict$high <- with(district,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\n# never told and on no drugs: the people a screen is meant for\nunknown <- district[district$told == 0 & district$treated == 0, ]\nunknown$raised <- unknown$sbp >= 140 | unknown$dbp >= 90\nc(adults = nrow(district), high = sum(district$high),\n  not_told = nrow(unknown), hidden = sum(unknown$raised))",
+      "output": "  adults     high not_told   hidden \n   20399     6699    18618     4918 "
+    },
+    "fig-cascade": {
+      "alt": "Three sets of bars falling from 100. Indonesia: told 27, treated 22, controlled 4. United States: told 81, treated 58, controlled 37. Simulated district: told 27, treated 21, controlled 9.",
+      "caption": "Of 100 adults with high blood pressure, how many reach each step. The district is simulated, and the US figures say nothing about Indonesia.",
+      "code": "ggplot(cascade, aes(of_100, stage, fill = place)) +\n  geom_col() +\n  geom_text(aes(label = round(of_100)), hjust = -0.2) +\n  facet_wrap(~place, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\", \"#6b7178\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 115),\n                     breaks = c(0, 50, 100)) +\n  labs(x = \"Of 100 with high blood pressure\", y = NULL)",
+      "figure": "figures/fig-cascade-1.svg",
+      "output": ""
+    },
+    "fig-lead": {
+      "alt": "Two timelines from age 50 to 68. Without screening the diagnosis comes with symptoms at 62, so the person lives 6 years with the diagnosis. With screening it comes at 55, so the person lives 13 years with it. Both timelines end at death at 68.",
+      "caption": "A drawing of one invented person. The screen moves the diagnosis earlier and leaves the death where it was.",
+      "code": "ways <- c(\"Waits for symptoms\", \"Is screened\")\none <- data.frame(way = factor(ways, ways), told = c(62, 55))\none$years <- paste(68 - one$told, \"years \\\"after diagnosis\\\"\")\nggplot(one) +\n  geom_segment(aes(x = 50, xend = told, y = 0, yend = 0),\n               linetype = \"dotted\", linewidth = 0.8) +\n  geom_segment(aes(x = told, xend = 68, y = 0, yend = 0),\n               colour = \"#0f7981\", linewidth = 4) +\n  geom_point(aes(told, 0), size = 4, colour = \"#8a4b00\") +\n  geom_point(aes(68, 0), shape = 4, size = 4, stroke = 1.5,\n             colour = \"#161c26\") +\n  geom_text(aes((told + 68) / 2, 0.55, label = years)) +\n  geom_text(aes(told, -0.55, label = paste(\"told at\", told))) +\n  annotate(\"text\", x = 68, y = -0.55, label = \"dies\",\n           hjust = 0.8) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(limits = c(49, 70)) +\n  scale_y_continuous(limits = c(-0.9, 0.9)) +\n  labs(x = \"Age\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-lead-1.svg",
+      "output": ""
+    },
+    "fig-length": {
+      "alt": "Eight short lines, one year long, and eight long lines, five years long, starting at even intervals. A vertical line marks the screening day. It crosses one of the eight short lines and five of the eight long ones.",
+      "caption": "A drawing with invented cases. Each line is the silent time of one person, and the screen on one day catches the long lines far more often.",
+      "code": "screen_day <- 7\nsilent <- data.frame(\n  speed = rep(c(\"Fast: silent for 1 year\",\n                \"Slow: silent for 5 years\"), each = 8),\n  start = rep(0:7 + 0.5, 2), length = rep(c(1, 5), each = 8),\n  case = rep(8:1, 2))\nsilent$caught <- with(silent,\n  start < screen_day & screen_day < start + length)\nggplot(silent, aes(y = case, colour = caught,\n                   linewidth = caught)) +\n  geom_segment(aes(x = start, xend = start + length,\n                   yend = case)) +\n  geom_vline(xintercept = screen_day, linetype = \"dashed\") +\n  facet_wrap(~speed, ncol = 1) +\n  scale_colour_manual(values = c(\"#b9bdc1\", \"#8a4b00\"),\n                      labels = c(\"missed\", \"found\")) +\n  scale_linewidth_manual(values = c(1, 2.4),\n                         labels = c(\"missed\", \"found\")) +\n  labs(x = \"Years (screening day dashed)\", y = NULL,\n       colour = NULL, linewidth = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-length-1.svg",
+      "output": ""
+    },
+    "fig-thousand": {
+      "alt": "Two blocks of 1,000 marks. Under 30: 98 right alarms, 11 missed, 134 false alarms and the rest quiet and not high. At 60 and over: about 58 in 100 are high, and right alarms far outnumber false ones.",
+      "caption": "Simulated district, 1,000 people per panel. Most alarms in the young are false.",
+      "code": "library(ggplot2)\nkinds <- c(\"Right alarm\", \"Missed\", \"False alarm\",\n           \"Rightly quiet\")\ncrowd <- function(share, title) {\n  ill <- round(1000 * share)\n  found <- round(sens * ill)\n  wrong <- round((1 - spec) * (1000 - ill))\n  how_many <- c(found, ill - found, wrong, 1000 - ill - wrong)\n  data.frame(title, kind = factor(rep(kinds, how_many), kinds),\n             x = rep(1:40, 25), y = rep(25:1, each = 40))\n}\ntwo <- rbind(crowd(hidden[1], \"Under 30\"),\n             crowd(hidden[5], \"60 and over\"))\ntwo$title <- factor(two$title, c(\"Under 30\", \"60 and over\"))\nggplot(two, aes(x, y, colour = kind, shape = kind)) +\n  geom_point(size = 1.6, stroke = 0.7) +\n  facet_wrap(~title, ncol = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#8a4b00\",\n                                 \"#0f7981\", \"#b9bdc1\")) +\n  scale_shape_manual(values = c(15, 0, 16, 20)) +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-thousand-1.svg",
+      "output": ""
+    },
+    "indonesia": {
+      "code": "# Indonesia 2023: of 100 with high blood pressure, typed from\n# the paper by Muharram and others (2025)\nindonesia <- c(has = 100, told = 26.9, treated = 22.4,\n               controlled = 4.2)\n-diff(indonesia) # lost at each step",
+      "output": "      told    treated controlled \n      73.1        4.5       18.2 "
+    },
+    "machine": {
+      "code": "sens <- 0.90  # an invented machine\nspec <- 0.85\nyoung <- unknown[unknown$age < 30, ]\nsick <- round(1000 * mean(young$raised)) # of 1,000 like him\nwell <- 1000 - sick\nright <- round(sens * sick)          # alarms that are right\nwrongly <- round((1 - spec) * well)  # false alarms\nc(sick = sick, right = right, false = wrongly,\n  percent_right = round(100 * right / (right + wrongly)))",
+      "output": "         sick         right         false percent_right \n          109            98           134            42 "
+    },
+    "same-ages": {
+      "code": "band <- cut(bp$age, c(17, 29, 39, 49, 59, 69, 79, Inf))\n# the paper's weighted age mix in 2023, %\ntarget <- c(24.0, 22.2, 20.5, 16.4, 10.8, 4.8, 1.4)\ntarget <- target / sum(target)\nmine <- tapply(bp$weight[full], band[full], sum)\nw <- bp$weight * as.vector(target / (mine / sum(mine)))[band]\nyoung_us <- sapply(steps, share, among = has, w = w)\nround(young_us, 1)",
+      "output": "      told treated controlled\nshare 80.4    52.5       34.9\nlow   77.1    48.6       31.2\nhigh  83.7    56.5       38.7"
+    },
+    "us": {
+      "code": "bp <- read.csv(\"../../data/bp.csv\")\n# both pressures on file, as in the paper\nfull <- !is.na(bp$sbp) & !is.na(bp$dbp)\nhas <- full & (bp$sbp >= 140 | bp$dbp >= 90 |\n                 bp$told %in% 1 | bp$treated %in% 1)\nsteps <- list(\n  told = bp$told %in% 1 | bp$treated %in% 1,\n  treated = bp$treated %in% 1,\n  controlled = bp$treated %in% 1 & full &\n    bp$sbp < 140 & bp$dbp < 90)\n# weighted share, with an interval that respects the survey design\nshare <- function(yes, among, w) {\n  p <- sum(w[among & yes]) / sum(w[among])\n  u <- ifelse(among, w * (yes - p), 0) / sum(w[among])\n  u <- rowsum(u, paste(bp$stratum, bp$psu))\n  h <- sub(\" .*\", \"\", rownames(u))\n  se <- sqrt(sum(tapply(u, h, function(z) length(z) * var(z))))\n  half <- qt(0.975, length(h) - length(unique(h))) * se\n  100 * c(share = p, low = p - half, high = p + half)\n}\nus <- sapply(steps, share, among = has, w = bp$weight)\nround(us, 1)",
+      "output": "      told treated controlled\nshare 80.8    58.4       37.2\nlow   77.7    54.9       33.5\nhigh  83.9    62.0       40.9"
+    },
+    "workload": {
+      "code": "found <- round(sens * sum(unknown$raised))\nwrong <- round((1 - spec) * sum(!unknown$raised))\nmissed <- sum(unknown$raised) - found\nc(alarms = found + wrong, right = found, false = wrong,\n  missed = missed, per_centre = round((found + wrong) / 8))\nolder <- unknown$age >= 40\nround(100 * c(tested = mean(older),\n  of_hidden = sum(unknown$raised[older]) / sum(unknown$raised)))",
+      "output": "    alarms      right      false     missed per_centre \n      6481       4426       2055        492        810 \n   tested of_hidden \n       48        72 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/community-epidemiology/screening/figures/fig-cascade-1.svg": "1b168d84cfce92a40ec21ecb8980d666c5784f2ae88ac93e3a52fcf96790d5e2",
+    "content/lectures/community-epidemiology/screening/figures/fig-lead-1.svg": "14fb2af371f3166c57d88d04e74e50d303fabc0b1282ac80a925376958df03db",
+    "content/lectures/community-epidemiology/screening/figures/fig-length-1.svg": "9ce478ac4b0174047f9765f03f8cae01a953dfe2c25b429f40a724068521ea69",
+    "content/lectures/community-epidemiology/screening/figures/fig-thousand-1.svg": "0f99fcc93a73c62b58898f8185382ff3fdf25192aa65a09642a25c9dd2b4ccc1",
+    "content/lectures/community-epidemiology/screening/index.md": "03fe8dac1934ff577d2b6de44c8abb1fe3115335718b29f017915f0afcb3029a",
+    "content/lectures/community-epidemiology/screening/index.qmd": "3b4746fe62e0e2da1cf7c95ff6cd0c4d81aebc9b4da56a1d7c560a0103bf915d",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

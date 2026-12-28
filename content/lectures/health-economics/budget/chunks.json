@@ -1,0 +1,174 @@
+{
+  "chunks": {
+    "arms": {
+      "code": "per_arm <- aggregate(cbind(sessions, visits, nights) ~ arm,\n                     data = trial, FUN = mean)\nper_arm\nunit <- c(sessions = 4, visits = 15, nights = 60)   # invented\nextra <- unit * unlist(per_arm[1, -1] - per_arm[2, -1])\nround(extra)\nround(sum(extra), 1)",
+      "output": "        arm sessions   visits   nights\n1 programme 69.57812 2.062500 2.007812\n2     usual  0.00000 2.685484 2.282258\nsessions   visits   nights \n     278       -9      -16 \n[1] 252.5"
+    },
+    "budget": {
+      "code": "by_year <- function(per_patient, joiners) {\n  sapply(seq_along(joiners),\n         function(y) sum(joiners[1:y] * per_patient[y:1]))\n}\nbudget <- rbind(spent = by_year(spent, joiners),\n                saved = by_year(saved, joiners),\n                net = by_year(net, joiners))\ncolnames(budget) <- paste(\"year\", years)\nround(budget / 1000)                        # thousand US$",
+      "output": "      year 1 year 2 year 3 year 4 year 5\nspent     50    149    295    442    539\nsaved     -5    -15    -32    -50    -66\nnet       45    133    264    392    473"
+    },
+    "cohorts": {
+      "code": "uptake <- c(0.2, 0.4, 0.6, 0.8, 0.8)        # invented\njoiners <- funnel$people_a_year[4] * uptake\nyears <- 1:5\nsince <- outer(years, years,                # year on programme\n               function(cohort, year) year - cohort + 1)\nplaces <- ifelse(since >= 1 & since <= 3, joiners, 0)\ndimnames(places) <- list(joined = years, year = years)\nplaces\ncolSums(places)",
+      "output": "      year\njoined   1   2   3   4   5\n     1 200 200 200   0   0\n     2   0 400 400 400   0\n     3   0   0 600 600 600\n     4   0   0   0 800 800\n     5   0   0   0   0 800\n   1    2    3    4    5 \n 200  600 1200 1800 2200 "
+    },
+    "fig-budget": {
+      "alt": "Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand.",
+      "caption": "Spending above zero, savings below, the net as a dot. Thousand US$ (2022), not discounted. Invented district and uptake, simulated trial.",
+      "code": "library(ggplot2)\nparts <- data.frame(\n  year = rep(years, 2),\n  part = rep(c(\"spent on programme\", \"saved elsewhere\"),\n             each = 5),\n  amount = c(budget[\"spent\", ], budget[\"saved\", ]) / 1000)\ntotal <- data.frame(year = years, net = budget[\"net\", ] / 1000,\n                    top = budget[\"spent\", ] / 1000)\nggplot(parts, aes(year, amount)) +\n  geom_col(aes(fill = part), width = 0.7) +\n  geom_hline(yintercept = 0) +\n  geom_point(data = total, aes(y = net), colour = \"#161c26\",\n             size = 3) +\n  geom_text(data = total, nudge_y = 40,\n            aes(y = top, label = paste(\"net\", round(net)))) +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Budget year\", y = \"Thousand US$ (2022)\", fill = NULL)",
+      "figure": "figures/fig-budget-1.svg",
+      "output": ""
+    },
+    "fig-margin": {
+      "alt": "Four grey steps falling from 4,500 to 900 dollars per QALY, each wider than the one before. A dashed line at 2,128 lies below the first two steps and above the last two. The money for 100 patients comes out of the first step only; the money for all 2,800 reaches deep into the last.",
+      "caption": "Four invented services, weakest first. Dashed: our cost per QALY (simulated trial). Dotted: money for 100 patients and for all.",
+      "code": "services$to <- cumsum(services$budget) / 1000\nservices$from <- services$to - services$budget / 1000\nggplot(services) +\n  geom_rect(aes(xmin = from, xmax = to, ymax = per_qaly),\n            ymin = 0, fill = \"grey85\", colour = \"white\") +\n  geom_hline(yintercept = ratio, linetype = \"dashed\",\n             colour = \"#8a4b00\", linewidth = 1) +\n  geom_vline(xintercept = money / 1000, linetype = \"dotted\",\n             colour = \"#0f7981\", linewidth = 1) +\n  geom_label(aes((from + to) / 2, per_qaly - 300,\n                 label = service)) +\n  annotate(\"text\", x = 1200, y = ratio + 300,\n           label = \"our programme\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = money / 1000 + 30, y = 5000, hjust = 0,\n           label = c(\"100 patients\", \"all 2,800\")) +\n  labs(x = \"Money taken away (thousand US$)\",\n       y = \"US$ per QALY given up\")",
+      "figure": "figures/fig-margin-1.svg",
+      "output": ""
+    },
+    "fig-places": {
+      "alt": "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the cohorts still on the programme, at most three of them.",
+      "caption": "Places needed, one shade for each year’s newcomers, before anybody dies. District and uptake are invented.",
+      "code": "library(ggplot2)\nclasses <- data.frame(year = rep(years, each = 5),\n                      joined = factor(rep(years, 5)),\n                      n = as.vector(places))\nclasses <- subset(classes, n > 0)\nclasses$ink <- ifelse(classes$joined %in% 1:2, \"white\", \"#161c26\")\ntall <- data.frame(year = years, n = colSums(places))\nggplot(classes, aes(year, n, fill = joined)) +\n  geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = n, colour = ink, group = joined),\n            position = position_stack(vjust = 0.5, reverse = TRUE)) +\n  geom_text(data = tall, aes(year, n, label = format(n, big.mark = \",\",\n            trim = TRUE)), inherit.aes = FALSE, vjust = -0.5,\n            fontface = \"bold\") +\n  scale_fill_manual(values = c(\"#0a4b50\", \"#0f7981\", \"#5fb0b5\",\n                               \"#9fd0d3\", \"#d3ebec\")) +\n  scale_colour_identity() +\n  expand_limits(y = 2450) +\n  labs(x = \"Budget year\", y = \"Places on the programme\",\n       fill = \"Joined in year\")",
+      "figure": "figures/fig-places-1.svg",
+      "output": ""
+    },
+    "fig-scenarios": {
+      "alt": "Dot plot of five-year cost. It runs from 0.57 million at half price to 2.61 million with 2,000 eligible a year. The plan as it stands is at 1.31 million. Counting no savings in cash raises it to 1.63 million.",
+      "caption": "Five-year bill, one guess changed at a time (dashed: as planned). Million US$ (2022), not discounted. Guesses invented, trial simulated.",
+      "code": "five <- data.frame(scenario = rownames(result),\n                   cost = result[, \"five_years\"] / 1e6)\nfive$scenario[five$scenario == \"as above\"] <- \"as planned\"\nggplot(five, aes(cost, reorder(scenario, cost))) +\n  geom_vline(xintercept = five$cost[1], linetype = \"dashed\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.2f\", cost),\n                hjust = ifelse(cost < five$cost[1], 1.3, -0.3))) +\n  expand_limits(x = c(0, 2.9)) +\n  labs(x = \"Million US$ over five years\", y = NULL)",
+      "figure": "figures/fig-scenarios-1.svg",
+      "output": ""
+    },
+    "function": {
+      "code": "impact <- function(price = 252, uptake = c(.2, .4, .6, .8, .8),\n                   eligible = 1000, waiting = 0) {\n  p <- base\n  p$c_programme <- price       # extra cost of a programme year\n  d <- run_model(p, programme = TRUE)$yearly_cost -\n    run_model(p)$yearly_cost\n  joiners <- eligible * uptake\n  joiners[1] <- joiners[1] + waiting\n  by_year(d, joiners)\n}",
+      "output": ""
+    },
+    "funnel": {
+      "code": "funnel <- data.frame(\n  step = c(\"live in the district\",\n           \"newly found to have heart disease\",\n           \"reached by a clinic with the programme\",\n           \"able to exercise: eligible\"),\n  share = c(1, 0.008, 0.5, 0.5))            # all invented\nfunnel$people_a_year <- as.integer(500000 * cumprod(funnel$share))\nfunnel",
+      "output": "                                    step share people_a_year\n1                   live in the district 1.000        500000\n2      newly found to have heart disease 0.008          4000\n3 reached by a clinic with the programme 0.500          2000\n4             able to exercise: eligible 0.500          1000"
+    },
+    "known": {
+      "code": "source(\"../../data/model.R\", chdir = TRUE)\none <- compare()\nround(one, 3)\nratio <- one[[\"cost\"]] / one[[\"qaly\"]]    # US$ per QALY\nround(ratio)",
+      "output": "   cost    qaly \n601.995   0.283 \n[1] 2128"
+    },
+    "ladder": {
+      "code": "services <- data.frame(                     # all invented\n  service = c(\"A\", \"B\", \"C\", \"D\"),\n  budget = c(100, 200, 400, 1500) * 1000,\n  per_qaly = c(4500, 3000, 1800, 900))\ngiven_up <- function(money) {\n  before <- c(0, head(cumsum(services$budget), -1))\n  taken <- pmin(services$budget, pmax(0, money - before))\n  sum(taken / services$per_qaly)            # QALYs lost\n}",
+      "output": ""
+    },
+    "later": {
+      "code": "later <- c(joiners, rep(800, 10))           # 800 go on joining\nround(by_year(net, later)[c(5, 6, 10, 15)] / 1000)",
+      "output": "[1] 473 509 489 484"
+    },
+    "naive": {
+      "code": "1000 * one[[\"cost\"]]",
+      "output": "[1] 601995.4"
+    },
+    "nights": {
+      "code": "test <- t.test(nights ~ factor(arm, c(\"usual\", \"programme\")),\n               data = trial)\nround(test$estimate, 2)\nround(test$conf.int, 2)   # nights saved per patient: 95% CI",
+      "output": "    mean in group usual mean in group programme \n                   2.28                    2.01 \n[1] -1.44  1.99\nattr(,\"conf.level\")\n[1] 0.95"
+    },
+    "nights-check": {
+      "code": "known <- lapply(split(trial$nights, trial$arm), na.omit)\nsapply(known, function(x) {\n  c(known = length(x), none = sum(x == 0), most = max(x))\n})\nset.seed(1)\nagain <- replicate(10000,\n  mean(sample(known$usual, replace = TRUE)) -\n    mean(sample(known$programme, replace = TRUE)))\nround(quantile(again, c(0.025, 0.975)), 2)",
+      "output": "      programme usual\nknown       128   124\nnone        107    99\nmost         50    53\n 2.5% 97.5% \n-1.39  1.98 "
+    },
+    "per-patient": {
+      "code": "with_it <- run_model(programme = TRUE)\nwithout <- run_model()\nnet <- with_it$yearly_cost - without$yearly_cost\nalive <- 1 - with_it$trace[, \"dead\"]\nmid <- (head(alive, -1) + tail(alive, -1)) / 2    # mid-year\non <- mid * (seq_along(mid) <= 3)                 # on programme\nspent <- base$c_programme * on\nsaved <- net - spent\nfirst <- rbind(spent, saved, net)[, 1:6]\ncolnames(first) <- paste0(\"y\", 1:6)               # since joining\nround(first)",
+      "output": "       y1  y2  y3  y4  y5 y6\nspent 250 245 239   0   0  0\nsaved -25 -28 -29 -12 -10 -8\nnet   225 217 210 -12 -10 -8"
+    },
+    "risk": {
+      "code": "halves <- sapply(c(lower = 0.06, higher = 0.14), function(rate) {\n  p <- base\n  p$rate_event <- rate\n  d <- run_model(p, programme = TRUE)$yearly_cost -\n    run_model(p)$yearly_cost\n  x <- compare(p)\n  c(five_years = round(sum(by_year(d, joiners / 2))),\n    qaly_each = round(x[[\"qaly\"]], 3),\n    per_qaly = round(x[[\"cost\"]] / x[[\"qaly\"]]))\n})\nt(halves)",
+      "output": "       five_years qaly_each per_qaly\nlower      684774     0.259     2410\nhigher     627545     0.292     2024"
+    },
+    "scenarios": {
+      "code": "scenarios <- list(\n  \"as above\" = impact(),\n  \"price a quarter lower\" = impact(price = 189),\n  \"price half\" = impact(price = 126),\n  \"price a quarter higher\" = impact(price = 315),\n  \"slower uptake\" = impact(uptake = c(.1, .2, .3, .4, .5)),\n  \"faster uptake\" = impact(uptake = c(.4, .6, .8, .8, .8)),\n  \"500 eligible a year\" = impact(eligible = 500),\n  \"2,000 eligible a year\" = impact(eligible = 2000),\n  \"plus 1,000 waiting\" = impact(waiting = 1000),\n  \"no saving in cash\" =\n    by_year(extra[[\"sessions\"]] * on, joiners))\nresult <- t(sapply(scenarios, function(x)\n  c(year_1 = x[1], year_5 = x[5], five_years = sum(x))))\nround(result / 1000)                        # thousand US$",
+      "output": "                       year_1 year_5 five_years\nas above                   45    473       1307\nprice a quarter lower      33    338        938\nprice half                 20    204        569\nprice a quarter higher     57    608       1676\nslower uptake              22    259        676\nfaster uptake              90    511       1692\n500 eligible a year        22    236        654\n2,000 eligible a year      90    946       2614\nplus 1,000 waiting        270    463       1938\nno saving in cash          55    595       1629"
+    },
+    "share": {
+      "code": "usual <- by_year(without$yearly_cost, joiners)\nround(usual / 1000)\nround(100 * budget[\"net\", ] / usual)        # extra, in percent",
+      "output": "[1]  68 206 418 703 997\nyear 1 year 2 year 3 year 4 year 5 \n    66     65     63     56     47 "
+    },
+    "swap": {
+      "code": "patients <- c(small = 100, all = sum(joiners))\nmoney <- patients * one[[\"cost\"]]\nround(rbind(money,\n            gained = patients * one[[\"qaly\"]],\n            given_up = sapply(money, given_up)))",
+      "output": "         small     all\nmoney    60200 1685587\ngained      28     792\ngiven_up    13    1406"
+    },
+    "trial": {
+      "code": "trial <- read.csv(\"../../data/trial.csv\", na.strings = \"\",\n  colClasses = c(eq_0 = \"character\", eq_6 = \"character\",\n                 eq_12 = \"character\")) # simulated\nvalues <- read.csv(\"../../data/eq5d.csv\")\nutility <- function(answers) {\n  loss <- sapply(1:5, function(d) {\n    level <- as.integer(substr(answers, d, d))\n    values$loss[5 * (d - 1) + level]\n  })\n  1 - rowSums(loss)\n}\ntrial$u_0 <- utility(trial$eq_0)\ntrial$u_6 <- utility(trial$eq_6)\ntrial$u_12 <- utility(trial$eq_12)\n# from death on, the utility is 0\ntrial$u_6[trial$died == 1 & trial$death_month < 6] <- 0\ntrial$u_12[trial$died == 1 & trial$death_month < 12] <- 0\ntrial$qaly <- with(trial, (u_0 + 2 * u_6 + u_12) / 4)\ntrial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)",
+      "output": ""
+    },
+    "value": {
+      "code": "sapply(c(full = 252, quarter_less = 189, half = 126),\n  function(price) {\n    p <- base\n    p$c_programme <- price\n    x <- compare(p)\n    round(x[[\"cost\"]] / x[[\"qaly\"]])        # US$ per QALY\n  })",
+      "output": "        full quarter_less         half \n        2128         1508          887 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-economics/budget/figures/fig-budget-1.svg": "a861bbcac91b159f0ffcb1c43c6633f21802e50f8cdd8428c79152fb4cc0c7bb",
+    "content/lectures/health-economics/budget/figures/fig-margin-1.svg": "f07fb52319c55b00ca080c40a33e138b48dffe6e68f8b2a3006409596e3c3aba",
+    "content/lectures/health-economics/budget/figures/fig-places-1.svg": "7e3c82528c37066db37ab3d758de06ec42bbf87d1c581142f4e9fb3b7bdad837",
+    "content/lectures/health-economics/budget/figures/fig-scenarios-1.svg": "4d92ad6d12dd9f55f4320897e043cc4f749261378d4d74dd8bdc15b335be541e",
+    "content/lectures/health-economics/budget/index.md": "7fc90d4a1d6924ed83760a0feed2fc3050f8f2deccdf6ec969ff869c00ed951d",
+    "content/lectures/health-economics/budget/index.qmd": "9bb11fe40964af7d4c2304a6c382faee229d945ece01ed02f5c0530e289c0adc",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

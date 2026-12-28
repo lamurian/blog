@@ -33,7 +33,7 @@
     },
     "fig-bands": {
       "alt": "Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points.",
-      "caption": "Narrow band: the average patient of each age. Wide band: one new patient.",
+      "caption": "Narrow band for the average patient of each age, wide band for one new patient.",
       "code": "ages <- data.frame(age = 29:77)\nband <- cbind(ages, predict(fit, ages, interval = \"prediction\"))\nggplot(heart, aes(age)) +\n  geom_ribbon(aes(ymin = lwr, ymax = upr), data = band,\n              fill = \"#0f7981\", alpha = 0.15) +\n  geom_point(aes(y = thalach), alpha = 0.4) +\n  geom_smooth(aes(y = thalach), method = \"lm\",\n              colour = \"#8a4b00\", fill = \"#8a4b00\") +\n  labs(x = \"Age (years)\", y = \"Highest heart rate\")",
       "figure": "figures/fig-bands-1.svg",
       "output": ""
@@ -175,8 +175,8 @@
     "content/lectures/biostatistics/cor/figures/fig-rule-1.svg": "464ff09999d3dd16debeeb13a59f1890efaf0d637899be20d77acae671527807",
     "content/lectures/biostatistics/cor/figures/fig-scale-1.svg": "07920e70d5cddd60845229dff4dc124544ecd1769579b63d738affb70c777a98",
     "content/lectures/biostatistics/cor/figures/fig-valley-1.svg": "807961d3b16732ee271cfc112d0e68796083039ace8d1066ba66bf6572e0191c",
-    "content/lectures/biostatistics/cor/index.md": "b367032257489c0ae7aa007d08c9ef9172e8822732369b08155d2424b7f35e86",
-    "content/lectures/biostatistics/cor/index.qmd": "1663e3c4004393c3c3a858e9cd5143877d0cfb0743b980d888e89222cbac095f",
+    "content/lectures/biostatistics/cor/index.md": "34e11bf2ddc750cd7711e6aeee9e7fee5b69482cc68cef8d0e7a619bda2be5bd",
+    "content/lectures/biostatistics/cor/index.qmd": "5b57324e9914c8ec7e09ec54879ef2d4e97ec47bb331c43ffc32e4825e494d4d",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

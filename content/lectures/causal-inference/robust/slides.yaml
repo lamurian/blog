@@ -1,0 +1,147 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who may choose the shape of a model, and who may not
+
+slides:
+  - layout: statement
+    body: |
+      "You chose nine columns and **straight lines**. Why?"
+
+      Stopping smoking added 3.4 kg, with formulas that we wrote by hand.
+    notes: |
+      US smokers, 1971 to 1982. The nine columns we argued for. The shapes were
+      habit. Ask the room: could a machine choose them? Stopping smoking is worth
+      far more than some kilos.
+
+  - layout: statement
+    heading: Two choices
+    body: |
+      **Which** columns: a question about causes.
+
+      **What shape**: a question about patterns.
+    notes: |
+      Machines are good at patterns. Can we still trust the interval?
+
+  - layout: content
+    heading: A world where we know the answer
+    body: |
+      1,000 **simulated** people a study, five numbers each.
+
+      - A valley in the first number
+      - A jump in the second
+      - The treatment adds exactly **2 points**
+    notes: |
+      Nobody in it exists. The valley and the jump drive both who is treated and
+      what happens. A straight-line model on the first study says 3.3 points,
+      95% confidence interval 3.1 to 3.6.
+
+  - layout: figure
+    heading: A straight line cannot see a valley
+    chunk: fig-shape
+    body: |
+      **Simulated** people.
+    notes: |
+      Simulated. The truth bends, the straight line lies flat, the forest follows
+      roughly and cuts off the ends.
+
+  - layout: content
+    heading: Let a forest guess
+    steps: true
+    body: |
+      - One forest learns from the treated, one from the untreated
+      - Ask both about everybody
+      - Average the differences: the **plug-in**
+    notes: |
+      First study: 2.3 points. Over 100 studies 2.28 on average. A forest smooths,
+      and for an effect the smoothing does not cancel.
+
+  - layout: content
+    heading: Two forecasts, one correction
+    body: |
+      $$d = m_1 - m_0 + \frac{y - m_1}{e}$$
+
+      The form for a treated person.
+    notes: |
+      m1 and m0 are the forecasts, y the result, e the chance of treatment.
+      Where the forecast misses, add the miss back, counted up for rare kinds of
+      people. Two models, two chances: double robustness.
+
+  - layout: statement
+    heading: It hardly helps
+    body: |
+      **Simulated**: plug-in **2.3**, corrected **2.2**, truth **2**.
+    notes: |
+      The first simulated study. Ask why. Every person helped to grow the trees
+      that forecast them.
+
+  - layout: statement
+    heading: Never let it mark its own work
+    body: |
+      **Simulated** studies. Errors on people the forests learnt from: **0.52**.
+
+      On new people: **1.26**.
+    notes: |
+      Simulated. The invented luck alone has a standard deviation of 1. Errors
+      smaller than that are flattery.
+
+  - layout: figure
+    heading: Cross-fitting
+    chunk: fig-folds
+    notes: |
+      Learn on four parts, forecast the fifth, move on. The smokers get five
+      parts, the simulation two halves.
+
+  - layout: figure
+    heading: One hundred simulated studies
+    chunk: fig-coverage
+    notes: |
+      Each line is a 95% interval. The plug-in was even lent the true spread.
+
+  - layout: content
+    heading: How often does the interval hold 2?
+    body: |
+      | Method, **simulated** | Of 100 |
+      |---|---|
+      | Straight lines | 0 |
+      | Forest plug-in | 12 |
+      | Corrected on the same people | 6 |
+      | Corrected, cross-fitted | **98** |
+    notes: |
+      With only 100 studies a count can be off by a few. Read 98 as close to the
+      promised 95. This recipe is called double machine learning.
+
+  - layout: figure
+    heading: Back to the smokers
+    chunk: fig-smokers
+    notes: |
+      Five parts, three random splits, the middle answer. Forests 3.6 kg (2.6 to
+      4.7), lasso 3.4 kg (2.4 to 4.3), by hand 3.4 kg (2.4 to 4.5). This rests on
+      the nine columns accounting for who stopped.
+
+  - layout: statement
+    heading: The plug-ins depend on how you ask
+    body: |
+      One forest: **2.9 kg**. Two forests: **3.4 kg**.
+    notes: |
+      Same people, same columns. Neither comes with an interval, and neither says
+      which to believe.
+
+  - layout: content
+    heading: What the machine cannot choose
+    body: |
+      **Simulated**, truth 2:
+
+      - A cause hidden from it: **2.4**
+      - A column changed by the treatment added: **1.3**
+    notes: |
+      20 studies each, built-in faults. No warning comes with either. The data
+      alone do not say what causes what.
+
+  - layout: statement
+    heading: The columns are still ours
+    body: |
+      A machine may draw the shapes, if it never judges the people it learnt
+      from.
+
+      **Which columns** we still argue for.
+    notes: |
+      And it is no reason to keep smoking. The data speak of people in the 1970s.

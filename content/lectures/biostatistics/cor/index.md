@@ -26,28 +26,30 @@ params:
 ---
 
 
-The doctor is watching a patient on the treadmill. "Seventy years old, and the
-heart got to 130. Is that low? A thirty-year-old would do better, surely. How
-much better?"
+The doctor is watching a patient of seventy on the treadmill, and the heart has
+got to 130 beats a minute.
 
-Each patient in [the folder](/lectures/biostatistics/intro/) did such an
-exercise test. Age is not a group. It is a number, and so is the highest heart
-rate, and we want to know how one goes with the other.
+"Is that low?" the doctor asks you. "My rule says the highest heart rate is 220
+minus age, so 150 at seventy. But I never checked the rule against
+anything."
+
+[The folder](/lectures/biostatistics/intro/) on your desk can check it. Each of
+its 303 patients, examined at the Cleveland Clinic in the 1980s, did such an
+exercise test, so each has an age and a highest heart rate.
 
 ## The cloud leans
-
-One dot for each patient: age across, highest heart rate up.
 
 <figure id="fig-cloud">
 <img src="figures/fig-cloud-1.svg" alt="Scatter plot of highest heart rate against age. The points form a wide cloud that falls from upper left to lower right. Dashed lines at age 54 and heart rate 150 cut it into four quarters, with more points in the upper left and lower right." loading="lazy">
 <figcaption>Figure 1: All 303 patients. Dashed lines mark the two averages.</figcaption>
 </figure>
 
-The cloud in <a href="#fig-cloud" class="quarto-xref">Figure 1</a> leans: high on the left, low on the right. The dashed
-lines cut it into quarters: 190 patients are younger than average with a
-faster heart, or older with a slower one. So
-"older means slower" is a tendency, false for plenty of pairs of patients. And
-"it leans" does not tell the doctor how much.
+Each dot in <a href="#fig-cloud" class="quarto-xref">Figure 1</a> is a patient, age across and highest heart rate up. The
+cloud leans, high on the left and low on the right. The dashed
+lines cut it into quarters, and 190 patients are younger than average
+with a faster heart, or older with a slower one. The rest are the other way
+round, so "older means slower" is only a tendency. And "it leans" does not say
+how much.
 
 {{% lectures/code %}}
 
@@ -80,11 +82,12 @@ ggplot(heart, aes(age, thalach)) +
 
 ## Deviations, now in pairs
 
-A patient's **deviation** is the distance from the average: below zero under it,
-above zero over it. Now everybody has two, one for age and one for heart rate.
-Multiply them. An old patient with a slow heart, or a young one with a fast
-heart, gives a number below zero. The other two kinds give a number above zero.
-The total of all these products tells which way the cloud leans.
+A patient's [**deviation**](/lectures/biostatistics/intro/) is the distance from
+the average, below zero under it and above zero over it. Here everybody has two,
+one for age and one for heart rate, and we multiply them. An old patient with a
+slow heart, or a young one with a fast heart, gives a product below zero. The
+other two kinds give one above zero, and the total of all products tells which
+way the cloud leans.
 
 {{% lectures/walkthrough id="1" %}}
 Do age and heart rate of five patients pull in opposite directions?
@@ -109,8 +112,8 @@ Do age and heart rate of five patients pull in opposite directions?
 
 {{% lectures/result %}}
 
-Below zero: among these five, older goes with a slower heart. This average
-product is called the **covariance**.
+Yes. Below zero means that among these five, older goes with a slower heart.
+This average product is called the **covariance**.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -149,10 +152,10 @@ sum(years * beats) / (5 - 1)
 {{% /lectures/walkthrough %}}
 
 For all 303 patients it is
-−82.9, in "years times beats per minute".
+−82.9, in years times beats per minute.
 Count age in months and it becomes
-−995, without a single heart noticing. A
-covariance cannot say whether a lean is strong.
+−995, without a single heart noticing. So
+a covariance cannot say whether a lean is strong.
 
 {{% lectures/code %}}
 
@@ -181,24 +184,26 @@ cov(12 * heart$age, heart$thalach)
 
 ## Take the units away
 
-Each measure has its own yardstick, the
-**standard deviation**: the typical distance of a patient from the average. For
-age it is 9.1 years, for heart rate
-22.9 beats. Measure in such steps and the units cancel.
+Each measure has its own yardstick, the **standard deviation**, the typical
+distance of a patient from the average. It is 9.1 years
+for age and 22.9 beats for heart rate. Measure in such
+steps and the units cancel.
 
-In short, divide the covariance by both yardsticks:
+Divide the covariance by both yardsticks and the result is
 −82.9 / (9.1 ×
 22.9) = −0.40, in years or in months. This is
 **Pearson's correlation coefficient**, written r. It runs from −1 to 1. At either
-end, all dots sit exactly on a straight line. At 0 there is no straight-line lean.
+end all dots sit exactly on a straight line, and at 0 there is no straight-line
+lean.
 
 <figure id="fig-scale">
 <img src="figures/fig-scale-1.svg" alt="Three small clouds of dots side by side. With r of 0 the cloud is round and shows no direction. With r of minus 0.4 it falls gently from left to right. With r of minus 0.9 the dots crowd along a falling line." loading="lazy">
 <figcaption>Figure 2: Made-up dots with three strengths of lean. Ours is the middle one.</figcaption>
 </figure>
 
-Ours, in <a href="#fig-scale" class="quarto-xref">Figure 2</a>, is a weak to moderate downward lean. It says how closely
-the dots keep to *some* straight line, not how steep that line is.
+Ours, in <a href="#fig-scale" class="quarto-xref">Figure 2</a>, is a weak to moderate downward lean. It says
+how closely the dots keep to some straight line and leaves open how steep that
+line is.
 
 {{% lectures/code %}}
 
@@ -244,22 +249,23 @@ ggplot(made_up, aes(x, y)) +
 
 {{% /lectures/code %}}
 
-## Could chance have tilted it?
+## Luck does not lean this far
 
-Our patients are a sample. Perhaps among all patients like them age and heart
-rate are unrelated, and we lean by luck. So write the heart rates on cards,
-shuffle, and deal one to each patient. Any lean left is pure luck.
+The folder's patients are a sample. Perhaps among all patients like them age and
+heart rate are unrelated, and our cloud leans by luck. So we write the heart
+rates on cards, shuffle them and deal one to each patient. Any lean that is left
+is luck.
 
-In 10,000 such deals, the most lopsided reached
+In 10,000 such deals the most lopsided reached
 0.21, up or down. Ours is 0.40.
 
-The usual test agrees: with no straight-line link at all, a lean this strong
-would turn up in far fewer than 1 study in 1,000 (p below 0.001). Plausible
-values for all such patients run from −0.49 to
-−0.30 (a 95% confidence interval).
+The usual test agrees. With no straight-line link at all, fewer than 1 study in
+1,000 would lean as much as ours (p below 0.001). Among all such patients, a
+correlation from −0.49 to
+−0.30 is plausible (a 95% confidence interval).
 
-The test takes for granted independent patients, a roughly straight trend and a
-bell-shaped cloud. The last does not quite hold, which hardly matters here.
+The test counts on independent patients, a roughly straight trend and a
+bell-shaped cloud. Ours is not quite a bell, which hardly matters here.
 
 {{% lectures/code %}}
 
@@ -300,15 +306,11 @@ All four have a correlation of 0.82.
 <figcaption>Figure 3: Anscombe’s four made-up data sets. All have r close to 0.82 and almost the same fitted line.</figcaption>
 </figure>
 
-In <a href="#fig-anscombe" class="quarto-xref">Figure 3</a>, only the first set is what you imagine. The second is a curve.
-In the third, one point spoils a perfect line. In the fourth, one point makes the
-whole correlation.
+Only the first set in <a href="#fig-anscombe" class="quarto-xref">Figure 3</a> is what that number makes you imagine. The
+second is a curve. In the third one point spoils a perfect line, and in the
+fourth one point makes the whole correlation. So we drew our cloud before we
+computed anything.
 
-{{% lectures/takeaway %}}
-
-Plot the data before you believe a correlation.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -336,10 +338,10 @@ ggplot(quartet, aes(x, y)) +
 
 ## When order is enough
 
-The doctor now asks about the heart's electrical trace (the ECG). During
-exercise it can dip below its level at rest, called ST depression. Do deeper dips
-go with a lower highest heart rate? 99 patients have a
-dip of exactly 0, and a few reach far out, as <a href="#fig-oldpeak" class="quarto-xref">Figure 4</a> shows.
+During exercise the heart's electrical trace, the ECG, can dip below its level at
+rest, which is called ST depression. The doctor asks whether deeper dips go with
+a lower highest heart rate. 99 patients have a dip of
+exactly 0 and a few reach far out, as <a href="#fig-oldpeak" class="quarto-xref">Figure 4</a> shows.
 
 <figure id="fig-oldpeak">
 <img src="figures/fig-oldpeak-1.svg" alt="Scatter plot of highest heart rate against ST depression. A tall column of points stands at zero, and the rest spread to the right, thinning out up to a single point at 6.2, drifting downwards." loading="lazy">
@@ -347,13 +349,13 @@ dip of exactly 0, and a few reach far out, as <a href="#fig-oldpeak" class="quar
 </figure>
 
 Pearson's correlation works with distances, so a few far points weigh a lot.
-Suppose a tired typist turned the largest dip, 6.2 mm, into
-62.
+Suppose a typing error had turned the largest dip, 6.2 mm,
+into 62.
 
 The cure is to keep only the order, as
-[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/) did: swap
-each value for its rank, 1 for the smallest, and correlate the ranks. This is
-**Spearman's rho**. The typist's 62 is still just the largest, so nothing moves.
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/) did. Each
+value is swapped for its rank, 1 for the smallest, and the ranks are correlated.
+This is **Spearman's rho**. The 62 is still just the largest, so nothing moves.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -368,10 +370,10 @@ each value for its rank, 1 for the smallest, and correlate the ranks. This is
 One wrong number changes only one of them.
 {{% /lectures/table %}}
 
-With ranks, plausible values run from −0.52 to
-−0.34 (a 95% interval): a deeper dip tends to come
-with a lower highest heart rate. This assumes independent patients and speaks of
-direction, not of a straight line.
+With ranks, a correlation from −0.52 to
+−0.34 is plausible for all such patients (a 95%
+interval), so a deeper dip tends to come with a lower highest heart rate. This
+assumes independent patients and speaks of direction only.
 
 {{% lectures/deeper %}}
 For the student: testing r, ranks and Kendall's tau
@@ -505,11 +507,9 @@ For the student: testing r, ranks and Kendall's tau
 
 ## A correlation does not predict
 
-"A seventy-year-old," says the doctor. "What should the heart reach?"
-
-"The correlation is −0.40" has no beats in it. We need a line that turns
-an age into a heart rate. Try one, and see how far it misses each patient, up or
-down.
+"The correlation is −0.40" has no beats in it, and the doctor asked
+about beats. We need a line that turns an age into a heart
+rate. We try one and see how far it misses each patient, up or down.
 
 <figure id="fig-miss">
 <img src="figures/fig-miss-1.svg" alt="Faint dots for all patients and a gently falling line. Eight highlighted patients are each joined to the line by an upright stroke, some from above and some from below." loading="lazy">
@@ -519,16 +519,17 @@ down.
 Square each miss, so that above and below cannot cancel, and add them all up.
 The smaller the total, the better the line.
 
-The **slope** is how many beats a line moves per year of age. A flat line, slope
-0, guesses the average for everybody. Tilt it downwards about the middle, and the total
-falls, then climbs again.
+The **slope** is how many beats a line moves per year of age. A flat line,
+with slope 0, guesses the average for everybody. Tilt it downwards about the
+middle and the total falls, then climbs again.
 
 <figure id="fig-valley">
 <img src="figures/fig-valley-1.svg" alt="A smooth U-shaped curve of total squared miss against slope. It is lowest at a slope of about minus 1 and rises on both sides." loading="lazy">
 <figcaption>Figure 6: The total squared miss for every slope. The dashed line marks the best one.</figcaption>
 </figure>
 
-The curve in <a href="#fig-valley" class="quarto-xref">Figure 6</a> has one bottom: the **least squares** line.
+The curve in <a href="#fig-valley" class="quarto-xref">Figure 6</a> has one bottom, and the line there is the
+**least squares** line.
 
 {{% lectures/deeper %}}
 The algebra of the best line and R squared
@@ -636,12 +637,15 @@ ggplot(grid, aes(slope, total)) +
 
 ## What the two numbers say
 
+The best line falls as steeply as the doctor's rule.
+
 {{% lectures/keynumber %}}
 1.0
 <!--slot-->
 
-beat per minute lower, on average, for each extra year of age. Plausible values
-run from 0.74 to 1.27 (a 95% interval).
+beat per minute lower, on average, for each extra year of age. For all such
+patients, 0.74 to 1.27 beats is plausible (a 95%
+interval).
 
 {{% /lectures/keynumber %}}
 
@@ -676,9 +680,8 @@ $$\hat{y} = b_0 + b_1 x$$
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-We have no newborns, and would not put one on a treadmill. The intercept only
-places the line in the cloud. Whether "a little
-below" matters depends on how widely patients scatter.
+Nobody in the folder is aged 0, so the intercept only places the line in the
+cloud. The doctor's rule expected 150.
 
 {{% lectures/code %}}
 
@@ -707,24 +710,25 @@ cov(heart$age, heart$thalach) / var(heart$age)
 
 {{% /lectures/code %}}
 
-## The rule everybody knows
-
-"We never needed your line," says the doctor. "The highest heart rate is 220
-minus age." That rule loses one beat a year, and so does ours. Do they agree?
+## The rule meets the folder
 
 <figure id="fig-rule">
 <img src="figures/fig-rule-1.svg" alt="The scatter plot of heart rate against age with two falling lines that are nearly parallel. The dashed line of the rule runs about 16 beats above the solid fitted line, so most points lie below it." loading="lazy">
 <figcaption>Figure 7: Our line (solid) and the rule 220 minus age (dashed).</figcaption>
 </figure>
 
-In <a href="#fig-rule" class="quarto-xref">Figure 7</a> ours runs far lower. On average a
-patient stays 16 beats short of the rule (95% interval
-14 to 18), and only
-21% exceed it. This does not show that the rule is
-wrong. These patients came with a suspected heart problem, and some may have had
-to stop early. Even those without heart disease fall short, by
-9 beats. It is a poor expectation for *this*
-clinic.
+The rule is a line too, and in <a href="#fig-rule" class="quarto-xref">Figure 7</a> it runs well above ours. On average a
+patient stays
+16 beats short of the rule, plausibly
+14 to 18 (a 95%
+confidence interval), and only 21% exceed it.
+
+"That does not make the rule wrong," says the doctor. "They all came with a
+suspected heart problem, and some may have had to stop early. But it is a poor
+rule for patients like these."
+
+Even those without heart disease fall short, you add, by
+9 beats.
 
 {{% lectures/code %}}
 
@@ -767,19 +771,18 @@ ggplot(heart, aes(age, thalach)) +
 
 {{% /lectures/code %}}
 
-## How much does age explain?
+## Age explains little
 
-Without age we would guess the average for everyone: the flat line.
-
-The sloping line removes 16% of the total
-squared miss. This share is called **R squared**. A typical miss shrinks only
-from 22.9 to 21.0 beats, and for
-30% of patients the line is off by more
-than 20.
+Without age we would guess the average for everyone, which is the flat line. The
+sloping line removes 16% of its total squared
+miss, a share called **R squared**. A typical miss shrinks only from
+22.9 to 21.0 beats.
 
 {{% lectures/takeaway %}}
 
-A link can be beyond doubt and the prediction for one patient still rough.
+The link between age and heart rate is beyond reasonable doubt, and the line is
+still off by more than 20 beats for 30%
+of the patients.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -812,17 +815,17 @@ sd(heart$thalach)
 
 ## What the line leaves behind
 
-Each miss is called a **residual**. If a straight line fits, the residuals should
-look like noise: no bend, no funnel.
+Each miss is called a **residual**. If a straight line fits, the residuals look
+like noise, without a bend or a funnel.
 
 <figure id="fig-resid">
 <img src="figures/fig-resid-1.svg" alt="Residuals of the line plotted against age, scattered around a horizontal line at zero with no clear curve or funnel. The points reach further below zero than above it." loading="lazy">
 <figcaption>Figure 8: How far each patient lies from the line.</figcaption>
 </figure>
 
-In <a href="#fig-resid" class="quarto-xref">Figure 8</a> neither is obvious. But dots reach further down than up, so the
-misses are lopsided. With this many patients that hardly troubles the slope. It
-matters when we predict one patient.
+<a href="#fig-resid" class="quarto-xref">Figure 8</a> shows neither. But the dots reach further down than up, so the misses
+are lopsided. With this many patients that hardly troubles the slope. It matters
+when we predict one patient.
 
 {{% lectures/deeper %}}
 Checking what a straight line assumes
@@ -919,13 +922,12 @@ Checking what a straight line assumes
 
 ## Holding the others constant
 
-"Older patients are also sicker," says the doctor. "Is it age, or the disease?"
-
-Those with heart disease are on average
+"Older patients are also sicker," says the doctor. "Is it age, or the
+disease?" Those with heart disease are on average
 4 years
-older. So compare like with like: same sex, same diagnosis, same answer on
-chest pain during exercise, one year apart in age. A line with several measures
-does this at once.
+older. So we compare like with like, patients of the same sex, diagnosis and
+answer on chest pain during exercise who are one year apart in age. A line with
+several measures does this at once.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -942,11 +944,12 @@ does this at once.
 Each row compares patients alike in the other three.
 {{% /lectures/table %}}
 
-A year of age now goes with 0.8 beats less, not
-1.0: part of the first slope came from older patients being more
-often ill. For sex, the range runs from a little lower to a good deal higher, so
-we cannot tell, which is not the same as no difference. The four measures
-together remove 32% of the squared miss.
+A year of age now goes with 0.8 beats less. The first
+slope was 1.0, and part of it came from older patients being more
+often ill. For sex the range runs from 3.4 beats lower in
+men to 6.4 higher, so we cannot tell. That is not the same
+as no difference. The four measures together remove
+32% of the squared miss.
 
 {{% lectures/deeper %}}
 More predictors: F test, one slope or two, and your t test
@@ -972,7 +975,7 @@ and see.
 It fits better (p = 0.016): a year of age
 goes with about 1.0 beats less without disease, and
 0.4 less with it. We went
-looking for that, so treat it as a lead to follow, not a finding.
+looking for that, so it is a lead to follow and no finding yet.
 
 **The line has met your t test.** A line with only the 0 or 1 of disease as
 predictor is the equal-variance t test of
@@ -1065,13 +1068,13 @@ More predictors: F test, one slope or two, and your t test
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## For the average, or for one patient?
+## The average patient and the next one
 
-Ask the line about age 55 and it can mean two things. The *average* ride to work
-can be known precisely; how long *your* ride takes this morning cannot.
+A question about age 55 can mean two things. You may know your average ride to
+work to the minute and still not know how long this morning's will take.
 
-Where the average of all patients of 55 lies is a **confidence interval**. Where
-the next single patient lands is a **prediction interval**, wider, because that
+The range for the average of all patients of 55 is a **confidence interval**.
+For the next single patient it is a **prediction interval**, wider because that
 patient brings their own luck.
 
 {{% lectures/table %}}
@@ -1089,18 +1092,15 @@ One patient is far less predictable than the average.
 {{% /lectures/table %}}
 <figure id="fig-bands">
 <img src="figures/fig-bands-1.svg" alt="Scatter plot with the fitted line. A narrow dark band hugs the line, widening a little at both ends. A much wider pale band contains nearly all the points." loading="lazy">
-<figcaption>Figure 10: Narrow band: the average patient of each age. Wide band: one new patient.</figcaption>
+<figcaption>Figure 10: Narrow band for the average patient of each age, wide band for one new patient.</figcaption>
 </figure>
 
-More patients would shrink the narrow band in <a href="#fig-bands" class="quarto-xref">Figure 10</a> towards nothing, not
-the wide one. The misses are lopsided, so check who falls outside.
+More patients would shrink the narrow band in <a href="#fig-bands" class="quarto-xref">Figure 10</a> towards nothing and
+leave the wide one. The misses are lopsided, so we check who falls outside.
 
 About 96%
 fall inside the wide band, but of the rest 12
 fall below it and only 1 above.
-
-So the 130 on the treadmill is well inside the range for age 70. Inside means
-common among patients sent to this clinic. It does not mean a healthy heart.
 
 {{% lectures/code %}}
 
@@ -1145,29 +1145,28 @@ c(below = sum(heart$thalach < p[, "lwr"]),
 
 ## Where the line stops
 
-One temptation is to read a cause. Neither age and heart rate,
-nor the ECG dip and heart rate, show that one produces the other. A sick heart
-might deepen the dip and also end the test early. Holding three things constant
-holds nothing else constant.
+Nothing here shows a cause. A sick heart might deepen the dip and also end the
+test early, and then neither produces the other. Patients who are alike in three
+things still differ in everything else.
 
-Another is to leave the data. Our patients are 29 to
-77 years old. The line will cheerfully tell you about a
-five-year-old, and it says the heart rate reaches zero at about age
-200.
+The folder's patients are 29 to 77 years old.
+The line will cheerfully tell you about a five-year-old, and
+it has the heart rate reach zero at about age 200.
 
-## What we tell the doctor
+## Back at the treadmill
 
-> Among our 303 patients, older ones reach a lower highest heart rate:
-> about one beat per minute less for each year of age (95% interval
-> 0.7 to 1.3), and about
-> 0.8 when we compare patients alike in sex, heart
-> disease and chest pain during exercise. Age alone explains little: for
-> 30% of patients the line is off by more
-> than 20 beats. Patients here fall well short of 220 minus age.
+Among the folder's 303 patients, you tell the doctor, the highest
+heart rate is about one
+beat lower for each year of age (95% interval 0.7 to
+1.3), and about 0.8 when we compare
+patients alike in sex, heart disease and chest pain during exercise. They fall
+well short of 220 minus age, and at seventy their line expects about
+134.
 
-The doctor nods, and looks at the treadmill. "Fine. But I do not treat heart
-rates. I want a yes or a no. Does *this* patient have the disease?"
+But for 30%
+of the patients the line is off by more than 20 beats, and a single patient of
+seventy may land anywhere from 92 to 176.
 
-A line predicts a number, and it is happy to predict more than one whole
-diagnosis, or less than none. Yes or no needs a different curve, and that is
-[Predicting Yes or No](/lectures/biostatistics/glm/).
+"So 130 is fine," says the doctor. Then, more slowly, "No. It is common among patients
+who were sent to a clinic like that one, every one of them with a suspected
+heart problem. That does not make this heart healthy."

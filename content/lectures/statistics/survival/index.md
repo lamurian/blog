@@ -16,23 +16,23 @@ params:
 ---
 
 
-"We can forecast months," says the doctor, who has been looking at your dengue
-chart. "Patients do not ask about months. So: how long do people live?"
+A patient has asked the doctor how long people live, and the doctor brings the
+question to you, who
+[look after the numbers at the heart clinic](/lectures/statistics/variation/).
+"Can we tell from the ones who have died?"
 
-Our 303 heart patients cannot say: their folder holds one day of each. The
+The folder of 303 heart patients cannot help, since it holds one day of each. The
 statistician brings down records of 9,218 adults in the United
 States, aged 40 to 79, examined in a national health survey from 2005 to 2010.
 Public death records say who had died by the end of 2019, with a few details
 altered to protect people. We count these people without the survey's weights,
-so what follows speaks for them, not for all US adults or the doctor's
-patients.
+so what follows speaks for them and may not hold for the doctor's patients.
 
-They were watched for up to 15 years. At the end,
-81 in every 100 were still alive.
-
-This is a short introduction to **survival analysis**, the handling of times
-until something happens. [Eleven Years Later](/lectures/comm-epid/cohort/)
-draws curves for these same people; here we ask why the curves work.
+They were watched for up to 15 years, and at the end
+81 in every 100 were still alive. This is a short
+introduction to **survival analysis**, the handling of times until something
+happens. [Eleven Years Later](/lectures/community-epidemiology/cohort/) draws
+curves for these same people.
 
 {{% lectures/code %}}
 
@@ -54,15 +54,14 @@ c(people = nrow(cohort), died = sum(cohort$died))
 
 ## The average of the dead
 
-The doctor's first idea: add up how long they lived, and divide, starting each
-clock at the examination. For the 1,712 who died we know the
-time exactly. It averages 6.7
-years. "Under seven years? Half of these people were under
-58."
+The doctor's suggestion is to add up how long they lived and divide, starting
+each clock at the examination. For the 1,712 who died we
+know the time exactly, and it averages
+6.7 years. "Under seven years?"
+says the doctor. "Half of these people were under 58."
 
-A second idea throws nobody away: treat the living as if they had died on the
-last day we saw them. To test both ideas, we pretend that the records had
-stopped earlier.
+Another way treats the living as if they had died on the last day we saw them.
+To test both ideas, we pretend that the records had stopped earlier.
 
 {{% lectures/table id="tbl-wrong" %}}
 
@@ -80,25 +79,26 @@ stopped earlier.
 Table 1: Two "average lifetimes", in years. Both grow when we watch for longer.
 {{% /lectures/table %}}
 
-<a href="#tbl-wrong" class="quarto-xref">Table 1</a> gives both away. These averages measure how long we looked.
+Both columns of <a href="#tbl-wrong" class="quarto-xref">Table 1</a> grow when we watch for longer, so each average
+mostly measures how long we looked.
 
-So ask something smaller: how many die within ten years? Some living people had
-been watched for less than ten, because the records stopped. Leave them out.
+We can ask how many die within ten years. Some living people had been watched
+for less than ten, so the obvious move is to leave them out.
 
-That gives 18 deaths in 100, and it is too high: the
-method below gets 15. We removed 1,445 people, every one of them alive, and kept those
-examined in the same years who had died.
+That gives 18 deaths in 100, too high beside the
+15 of the method below. We removed 1,445 people, all
+of them alive, and kept those examined in the same years who had died.
 
-Now take eight people of 70 or older, picked by hand to show the endings.
+Eight people of 70 or older, picked by hand, show the different endings.
 
 <figure id="fig-lines">
 <img src="figures/fig-lines-1.svg" alt="Eight horizontal lines starting at year zero, one for each person, A to H. A, B, C, E and G end in a cross, meaning a death, between 2 and 12 years. D, F and H end in an open circle, alive, at about 9, 11 and 14 years." loading="lazy">
 <figcaption>Figure 1: Eight people from the records. A cross says how long. A circle says only “at least this long”.</figcaption>
 </figure>
 
-The circles in <a href="#fig-lines" class="quarto-xref">Figure 1</a> are the trouble. Such a time is called **censored**:
-the person lived at least so long, and we know nothing after that. It is half an
-answer.
+The circles in <a href="#fig-lines" class="quarto-xref">Figure 1</a> are the trouble. Such a time is called **censored**,
+which means that the person lived at least so long and that we know nothing
+after that.
 
 {{% lectures/code %}}
 
@@ -183,9 +183,10 @@ got past it.
 What share of the eight is still alive at year 14?
 <!--slot-->
 
-1.  At year 2.1 all eight are watched, and A dies.
+1.  At year 2.1 all eight are watched, and A dies. The share
+    that gets past this moment is
 
-    share past: 7/8
+    7/8
 
 2.  B dies at year 4.5 and C at year 7,
     with seven and then six watched.
@@ -195,14 +196,15 @@ What share of the eight is still alive at year 14?
 3.  At year 9.2 the records on D end, with D alive. Nothing
     changes, but D is no longer counted.
 
-4.  At year 10 E dies. Four were still watched.
+4.  At year 10 E dies. Four were still watched, so the share
+    that gets past is
 
-    share past: 3/4
+    3/4
 
 5.  F drops out of view alive. At year 12 G dies, with two
-    watched.
+    watched, and the share is
 
-    share past: 1/2
+    1/2
 
 6.  Multiply the shares.
 
@@ -252,8 +254,9 @@ we could see them. It takes for granted that those who drop out of view go on to
 live like those who stay. Here the watching stopped because the records did. A
 patient who stops coming because of feeling worse would break it.
 
-A computer does the same for everybody. We split them by **high blood
-pressure**: 140/90 mm Hg or higher, or under treatment.
+A computer does the same for everybody. We split them by whether they had
+**high blood pressure**, which means 140/90 mm Hg or higher, or treatment for
+it.
 
 <figure id="fig-km">
 <img src="figures/fig-km-1.svg" alt="Two survival curves over 14 years, starting at 100 percent. The curve without high pressure stays higher, at 91 percent at 10 years. The curve with high pressure is at 79 percent at 10 years. The gap widens steadily, and neither falls below half." loading="lazy">
@@ -375,9 +378,6 @@ round(100 * spoiled, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"Fine," says the doctor. "And the one who has already got through eight years?"
-
 {{% lectures/code %}}
 
 ``` r
@@ -460,17 +460,18 @@ Survival, hazard, and how sure the curve is
 
 ## The danger at this moment
 
-For that person, what counts is how fast death comes among those still there.
-So take each year of follow-up on its own, and divide its deaths by the years
-that people were watched in it.
+"And somebody who has already got through eight years?" asks the doctor. For
+that person, what counts is how fast death comes among those still there. So we
+take each year of follow-up on its own and divide its deaths by the years that
+people were watched in it.
 
 <figure id="fig-hazard">
 <img src="figures/fig-hazard-1.svg" alt="Two jagged lines over 13 years on a logarithmic scale. The line with high blood pressure lies above the other in every year, from about 1.7 to about 4.2 deaths per 100 per year. The line without goes from about 0.6 to about 1.9. The distance between them wanders but shows no steady change." loading="lazy">
 <figcaption>Figure 3: Deaths per 100 years watched, to year 13. On this scale an equal gap is an equal ratio.</figcaption>
 </figure>
 
-What <a href="#fig-hazard" class="quarto-xref">Figure 3</a> shows is the **hazard**: the danger at this moment, for those
-who are still there. It climbs in both groups, as the people grow older.
+What <a href="#fig-hazard" class="quarto-xref">Figure 3</a> shows is the **hazard**, the danger at this moment for those
+who are still there. It climbs in both groups as the people grow older.
 
 Divide one group's hazard by the other's and you have a **hazard ratio**. Year by
 year it jumps between 1.9 and
@@ -484,15 +485,17 @@ interval). People with high pressure are older, though. For people of the same
 age and sex it is 1.40 (1.26 to
 1.56).
 
-This does not mean that 2.45 times as many die: wait long
-enough and everybody has, in both groups. Nor that they die
-2.45 times sooner: it holds no years. And neither ratio
-shows what lowering the pressure would do. We watched, and changed nothing.
+A ratio of 2.45 does not mean that
+2.45 times as many die, because given long enough
+everybody dies in both groups. It does not mean that they die
+2.45 times sooner either, since it holds no years. And
+neither ratio shows what lowering the pressure would do, for we watched and
+changed nothing.
 
-A single ratio also makes a promise, **proportional hazards**: the two hazards
-may rise and fall, but their ratio stays put. In <a href="#fig-hazard" class="quarto-xref">Figure 3</a> the gap wanders
-without drifting one way, so here the promise holds well enough. Across ages it
-does worse: the ratio is larger in the young than in the old.
+A single ratio also assumes **proportional hazards**, meaning that the two
+hazards may rise and fall while their ratio stays put. In <a href="#fig-hazard" class="quarto-xref">Figure 3</a> the gap
+wanders without drifting one way, so here the assumption holds well enough.
+Across ages it does worse, with a larger ratio in the young than in the old.
 
 {{% lectures/deeper %}}
 What the Cox model maximises, the check, and another clock
@@ -519,7 +522,7 @@ For high blood pressure, a trend at least this strong would turn up in about
 proof that there is none. For age in the adjusted model it would be about
 2 studies in 1,000
 (p = 0.002), a sign that age's own ratio changes.
-[Eleven Years Later](/lectures/comm-epid/cohort/) follows that up, and the
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) follows that up, and the
 ratios by age.
 
 **Another clock.** We counted from the examination. We can count from birth
@@ -597,9 +600,6 @@ quantile(by_group, 0.5)$quantile
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So far every death is the same death. The doctor has a narrower question.
-
 {{% lectures/code %}}
 
 ``` r
@@ -666,8 +666,8 @@ What the Cox model maximises, the check, and another clock
 
 ## Two ways to die
 
-"My patients are old," says the doctor, "and it is the heart they ask about. How
-many will die of it?"
+"My patients are old," says the doctor,
+"and it is the heart they ask about. How many will die of it?"
 
 Of these people, 1,728 were 70 or older at the start.
 By the end 183 of them had died
@@ -676,23 +676,23 @@ of heart disease, as the death certificate names it, and
 something else, strokes included. Somebody who has died of cancer can no longer
 die of heart disease. These are **competing risks**.
 
-The tempting way: draw Kaplan-Meier for heart deaths, and treat every other
+A tempting way is to draw Kaplan-Meier for heart deaths and treat every other
 death like D above, as lost from view. One minus the curve then says
 15.4 in 100 by year 13. In fact
 12.0 in 100 had died of the heart by then.
 
-Why the gap? "Lost from view" means still out there, living like the rest.
-Somebody who died of cancer is not. The method shares their future among the
-living, heart deaths and all. It answers for a world in which nobody dies of
-anything else.
+The gap comes from what "lost from view" means. Somebody lost from view is still
+out there, living like the rest, and somebody who died of cancer is not. The
+method shares the future of the dead among the living, heart deaths and all, so
+it answers for a world in which nobody dies of anything else.
 
 {{% lectures/walkthrough id="2" %}}
 How many of the eight died of the heart?
 <!--slot-->
 
-A and E died of heart disease; B, C and G of something else. At each death,
-take the share alive just before, from the first walkthrough, times the share of
-those watched who die of this cause.
+A and E died of heart disease, and B, C and G of something else. At each death,
+we take the share alive just before, from the first walkthrough, times the share
+of those watched who die of this cause.
 
 1.  A, at year 2.1: everybody was alive just before.
 
@@ -705,9 +705,9 @@ those watched who die of this cause.
 
 3.  Add the two for the heart. The same for B, C and G gives the rest.
 
-    heart: 18/64
+    18/64
 
-    other: 31/64
+    31/64
 
 4.  With the 15/64 still alive, everybody is there once.
 
@@ -765,25 +765,27 @@ that forgets the other causes says 15.
 
 Plausible values for that share run from 10 to
 14 in 100 (a 95% confidence interval). The error shows
-most plainly when both causes are added up, as in <a href="#fig-sum" class="quarto-xref">Figure 5</a>.
+most plainly when both causes are added, as in <a href="#fig-sum" class="quarto-xref">Figure 5</a>.
 
 <figure id="fig-sum">
 <img src="figures/fig-sum-1.svg" alt="Two horizontal bars. For one minus Kaplan-Meier, heart 15.4 plus other 42.1 makes 57.5. For cumulative incidence, heart 12.0 plus other 39.0 makes 51.0. A dashed line marks all deaths at 51.0, where the second bar ends and the first runs past it." loading="lazy">
 <figcaption>Figure 5: Deaths by year 13 per 100 people of 70 or older. The upper bar counts more deaths than there were.</figcaption>
 </figure>
-
-Where other deaths are fewer, the two ways nearly agree. In the whole cohort at
-ten years the heart took
-3.2
-in 100, and the tempting way says
-3.4.
-
 {{% lectures/takeaway %}}
 
-To say how many will die of one cause, use cumulative incidence. One minus
-Kaplan-Meier says too many when something else can get there first.
+When something else can get there first, count each cause by cumulative
+incidence. One minus Kaplan-Meier put heart deaths from 70 at
+15.4 in 100, and there were
+12.0.
 
 {{% /lectures/takeaway %}}
+
+Where other deaths are fewer, as in the whole cohort at ten years, the two ways
+nearly agree
+(3.2
+against
+3.4).
+
 {{% lectures/code %}}
 
 ``` r
@@ -866,15 +868,13 @@ ggplot(bars, aes(share, way, fill = cause)) +
 
 {{% /lectures/code %}}
 
-## Which question are you asking?
+## High pressure and the heart
 
-"So does high pressure matter for the heart or not?" There are two questions in
-that.
-
-One is about what drives the disease: among those still alive, does this kind of
-death come faster with high pressure? That is a hazard for one cause, and here
-censoring the other deaths is right, since it asks only about the living. The
-other asks how many will in the end die this way: cumulative incidence.
+"So does high pressure matter for the heart or not?" asks the doctor. That holds
+two questions. One is whether, among those still alive, this kind of death comes
+faster with high pressure. It takes a hazard for one cause, and censoring the
+other deaths is right here. The other is how many will in the end die this way,
+which is the cumulative incidence.
 
 {{% lectures/table id="tbl-both" %}}
 
@@ -904,8 +904,9 @@ The two answers can even point different ways, because the share who die of one
 thing also depends on how fast everything else takes people. In patients
 admitted to hospital with heart failure, Austin and colleagues found that cancer
 hardly changed the rate of heart death among the living, yet fewer of those with
-cancer came to die of the heart.[^3] That is no shield for the
-heart. Cancer gets there first. So report both, for every cause.[^4]
+cancer came to die of the heart.[^3] Cancer does not protect the heart. It
+merely gets there first. So a report should give both kinds of answer, for every
+cause.[^4]
 
 {{% lectures/deeper %}}
 The estimator for competing risks, and Fine and Gray
@@ -1019,33 +1020,31 @@ The estimator for competing risks, and Fine and Gray
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Further than these curves
 
-> Most are still alive, so there is no average lifetime to give. Ten years after
-> their examination 85 in 100 were alive: 91
-> without high blood pressure, 79 with it. Of the first 13
-> years they were alive for 11.8 years on average. Of those who
-> started at 70 or older, 12 in 100 had died of heart
-> disease 13 years on, 39 of something else, and
-> 49 were alive.
+[After the Trial Ends](/lectures/health-economics/survival/) carries a curve past
+the last day watched. The course [Survival Analysis](/lectures/survival-analysis/)
+takes up [ratios that change](/lectures/survival-analysis/non-proportional/) and
+[states between well and dead](/lectures/survival-analysis/multi-state/).[^6]
 
-"And if I must name an age?" Start the clock at birth instead of at the
-examination, and half of those alive at 40 would be dead by about
+## What the doctor can say
+
+Most of these people are still alive, so there is no average lifetime to give the
+patient. Ten years after their examination 85 in 100 were alive,
+91 of those without high blood pressure and
+79 of those with it. Of the first 13 years they were alive
+for 11.8 years on average. Of those who started at 70 or older,
+12 in 100 had died of heart disease 13 years on,
+39 of something else, and
+49 were alive.
+
+"And if the patient wants an age?" asks the doctor. With the clock started at
+birth instead of at the examination, half of those alive at 40 would be dead by
+about
 83.
-That takes larger assumptions, and it describes a crowd. No curve says how long
-one person has.
-
-We have left out how to carry a curve past the last
-day watched ([After the Trial Ends](/lectures/health-econ/survival/)). The course
-[Survival Analysis](/lectures/survival/) takes up
-[ratios that change over time](/lectures/survival/non-proportional/) and
-[moving between well, ill and dead](/lectures/survival/multi-state/). A textbook
-goes further.[^6]
-
-The doctor is still looking at the two curves. "People with high pressure died
-sooner than others of their age and sex. Would they have lived longer without
-it?" Watching cannot say by itself. The next chapter asks the same of
-[people who quit smoking](/lectures/statistics/causal/).
+That assumes more and describes a crowd. No curve says how
+long one person has. The doctor goes back to the patient with the shares out of
+100 and names no age.
 
 {{% lectures/code %}}
 

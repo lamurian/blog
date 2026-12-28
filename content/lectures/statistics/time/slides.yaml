@@ -9,8 +9,8 @@ slides:
       The doctor: **same as last month**, and **same as last year**.
     notes: |
       A form from the hospital. The statistician answers: "Those are two
-      forecasts. How do you know how good they are?" A short introduction to
-      forecasting; it leaves much out.
+      forecasts. Has anybody ever marked them?" A short introduction to
+      forecasting, enough to mark them and fill in the form.
 
   - layout: content
     heading: Ten years of dengue, one number a month
@@ -147,31 +147,24 @@ slides:
       may change.
 
   - layout: statement
-    heading: What to tell the hospital
-    body: |
-      January 2025: plan for **21,000 to 40,000** reported cases.
-
-      December 2025: **4,000 to 32,000**.
-    notes: |
-      Ranges built from the misses that happened in the race, meant to hold about
-      8 times in 10, not yet tested on new months. These are the country's
-      reported cases, not this hospital's beds.
-
-  - layout: statement
     heading: Simple guesses are hard to beat
     body: |
       Make every clever forecast race "same as last month" first.
     notes: |
       M4 competition, 100,000 series: five of the six pure machine learning
       entries were no more accurate than repeating the last value with an
-      allowance for the season (Makridakis and others, 2018).
+      allowance for the season (Makridakis and others, 2018). The course Time
+      Series goes on with rain, provinces and laws.
 
   - layout: statement
-    heading: Next
+    heading: The filled form
     body: |
-      We forecast months.
+      January 2025: plan for **21,000 to 40,000** reported cases.
 
-      Can we do it for a life?
+      December 2025: **4,000 to 32,000**.
+
+      Beds: blank.
     notes: |
-      The course Time Series goes on with rain, provinces and laws. Next:
-      Most Are Still Alive.
+      Ranges built from the misses that happened in the race, meant to hold about
+      8 times in 10, not yet tested on new months. These are the country's
+      reported cases. For beds the hospital would need its own admissions.

@@ -17,20 +17,20 @@ params:
 ---
 
 
-It worked beautifully in five places. The director has the figure to prove it:
-86% of the visits in the pilot places
-reached the **platform**, the computers and services that all the province's
-programs share. "Now the same," says the director, "in the other
-115."
+The director's page for the ministry says that the province is done. Under that
+word is the chart that hangs framed on the director's wall. It shows the
+**pilot**, a small first trial in five places, which sent
+86% of their visits to the **platform**, the computers and services that all the province's
+programs share. By July 2023, 115 of the
+120 places of care had joined.
 
-The [last chapter](/lectures/digital-health/ownership/) could pay for five
-places. Suppose the money for all 120 has been found. The engineer
-asks who answers the telephone when twenty-three places switch on in one morning.
-The doctor asks whether a patient at the hundredth place gets what one at the
-first got.
-
-The province is invented, and every figure about it here is **simulated**: made
-by a computer from rules we chose.
+The page comes to you at the heart clinic, to be checked before it goes to the
+ministry from [this invented province](/lectures/digital-health/landscape/) of ten
+districts. Every figure about the
+province here is **simulated**, made by a computer from rules we chose. The
+engineer asks who answered the telephone when twenty-three places switched on in
+one morning. The doctor asks whether a patient at the hundredth place got what one
+at the first got.
 
 {{% lectures/code %}}
 
@@ -56,29 +56,26 @@ whole <- of_wave(on)
 
 ## Five places, then a wave every three months
 
-Five places join in January 2022. This is the **pilot**, a small first trial. The
-other 115 follow from July 2022 in five groups of 23, one group
-every three months. The groups are called **waves**, and we count the pilot as the
-first. A project team stays beside each new place for its first three months and
-then moves on.
+The pilot places joined in January 2022. The other 115 followed
+from July 2022 in five groups of 23, one group every three months. The groups are
+called **waves**, and we count the pilot as the first. A project team stayed
+beside each new place for its first three months and then moved on.
 
-Each month the province counts a place's visits, the visits **sent** (their record
-reached the platform) and the calls for help. A place that is on the platform is
-**connected**. Before that, the count of visits sent is left empty. Empty is not
-zero: a zero would be a connected place that sent nothing. The patients were seen
-either way.
-
-By July 2023, 115 places have joined. The remaining
-5 have no network at all and never do.
+Each month the province counted a place's visits, the visits **sent** (their
+record reached the platform) and the calls for help. A place that is on the
+platform is **connected**. Before it was, the count of visits sent is left empty.
+A zero would mean a connected place that sent nothing. The patients were seen either way. Places that keep
+paper records type each visit into the platform's form. The remaining
+5 places have no network at all and never
+joined.
 
 <figure id="fig-calendar">
 <img src="figures/fig-calendar-1.svg" alt="Two panels over 24 months. Above, a solid line for the share of visits sent in connected places starts near 95 per cent and falls in steps to about 62. A dashed line for the share of all visits starts near 3 per cent, climbs with each wave, peaks near 66 and ends near 60. Below, bars of calls for help jump at each new wave and fall in the months after, reaching about 300." loading="lazy">
 <figcaption>Figure 1: Simulated. Above, the share of visits that reached the platform, counted two ways. Below, calls for help, with a dotted line where each of waves 2 to 6 starts.</figcaption>
 </figure>
 
-<a href="#fig-calendar" class="quarto-xref">Figure 1</a> has two lines for two questions. How well do the connected places
-send, and how much of the province's care can the platform see? At the end of
-2022 the answers were 76% and
+<a href="#fig-calendar" class="quarto-xref">Figure 1</a> has one line for how well connected places send and one for how
+much of the province's care the platform sees. At the end of 2022 they read 76% and
 34%.
 
 {{% lectures/walkthrough id="1" %}}
@@ -124,8 +121,8 @@ c(sent = sent, of_connected = sent / there, of_all = sent / made)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The two are close by now, since few visits happen in the missing places. Still, say aloud
-what each share is divided by.
+The two are close by now, since few visits happen in the missing places. The
+director asks what each share is divided by.
 
 {{% lectures/keynumber %}}
 60%
@@ -135,9 +132,6 @@ of all visits in the invented province reached the platform in December 2023,
 with every place that could join connected.
 
 {{% /lectures/keynumber %}}
-
-What kind of places made the pilot's promise?
-
 {{% lectures/code %}}
 
 ``` r
@@ -196,9 +190,9 @@ What share of visits reached the platform in December 2023?
 
 ## The first five were chosen well
 
-Asked to pick five places for a trial, most people pick five where it can work.
-Nobody finds faults in a program while waiting for the power to come back. The
-choice is sensible, and it makes the pilot a poor forecast.
+Asked to pick five places for a trial, most people pick five where it can work,
+because nobody finds faults in a program while waiting for the power to come back.
+The choice is sensible, and it makes the pilot a poor forecast.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -219,12 +213,11 @@ Simulated: the ground under each wave, power in hours a day.
 
 All five pilot places have the line and the hours. In the last wave only 2 places
 have the hours. In the pilot 52% of
-the staff were trained, in the last wave 31%. How to tell
-whether a place is ready is the subject of
-[No Power, No Record](/lectures/digital-health/ground/).
+the staff were trained, in the last wave 31%. [No Power, No
+Record](/lectures/digital-health/ground/) shows how to check a place.
 
-A review of how new ways of working travel puts it in one line: what works smoothly in one setting "will operate
-awkwardly (or not at all)" in another.[^1]
+A review of how new ways of working travel says that what works smoothly in one
+setting "will operate awkwardly (or not at all)" in another.[^1]
 
 {{% lectures/code %}}
 
@@ -257,11 +250,11 @@ places sent 86% of their visits, and waves 2 to 6 between
 65% and 74%. "The later ones did
 not try as hard."
 
-The comparison is unfair twice over. The places differ, and so does their time on
+That comparison is unfair twice over. The places differ, and so does their time on
 the platform: 24 months for the pilot, six for the last wave.
 
-Parents compare children's heights at the same age, not on the same date. We can
-do the same and count each place's months from the day it joined.
+Parents compare their children's heights at the same age. We can do likewise and
+count each place's months from the day it joined.
 
 <figure id="fig-since">
 <img src="figures/fig-since-1.svg" alt="Six lines of the share of visits sent against months since joining. All are flat and high for three months, drop sharply in the fourth, then sink slowly. The pilot runs highest, from about 95 down to 80 per cent over 24 months. Waves 2 to 6 run lower and each stops sooner: wave 6 after six months, near 53 per cent." loading="lazy">
@@ -325,7 +318,7 @@ ggplot(since, aes(since, 100 * share, group = wave,
 
 All six waves have had months 4 to 6, without the team. Over those months the
 waves still differ, and wave 6 looks worst. Before anyone visits it with a stern
-face, we compare places with places like them. We call a place well supplied if it has a fixed line and 20 or more hours of
+face, we compare each place with places like it. We call a place well supplied if it has a fixed line and 20 or more hours of
 mains power.
 
 {{% lectures/walkthrough id="2" %}}
@@ -396,22 +389,15 @@ Two places are too few to praise anybody. <a href="#fig-alike" class="quarto-xre
 <figcaption>Figure 3: Simulated. Share of visits sent in months 4 to 6 after joining, well supplied places apart from the rest. The number at a point counts its places.</figcaption>
 </figure>
 
-What did the later waves do worse, then? Not much that these counts can show.
-Among well supplied places, waves 2 to 4 are nearly level. The others vary more,
+These counts give little sign that the later waves did worse. Among well supplied places, waves 2 to 4 are nearly level. The others vary more,
 in no steady order, and "the rest" is a wide group: its typical place in wave 6
 has far fewer hours of power than in wave 2. Each later wave reached further from
 the capital.
 
 The pilot is another matter. Its places stand 13 points above the well supplied places of wave 2, on the same kind
-of ground. The counts cannot say why. Do not expect the next wave to get those
-points free.
-
-{{% lectures/takeaway %}}
-
-Before saying a later group did worse, compare places alike, at the same number
-of months after joining.
-
-{{% /lectures/takeaway %}}
+of ground. The counts cannot say why, so no later group should count on getting
+those points. A fair comparison of groups is made among places alike, at the same
+number of months after joining.
 
 A low share is also no verdict on the people in a place. A nurse at the end of a
 bad line can do everything right.
@@ -547,13 +533,12 @@ carry on top of the old ones, whatever date the plan says. How many people that 
 
 A quiet telephone is not proof that all is well, since the share sent sinks as
 the calls fall. People may have learnt, or given up and gone back to paper.
-Somebody has to go and look. What one desk does with a new system, and why, is in
-[The System Nobody Used](/lectures/interoperability/adoption/).
+Somebody has to go and look.
 
 ## Others have been here
 
-The complaint has a name, **pilotitis**: one small project after another shows
-that it works, and none becomes part of the service. A study of reporting systems
+The complaint has a name, **pilotitis**, for one small project after another
+showing that it works while none becomes part of the service. A study of reporting systems
 in China and Uganda finds the frustration clearest in Uganda's government, which
 in 2012 halted new projects of this kind and demanded that later ones work with
 other systems, keep going and follow the ministry's rules.[^2]
@@ -561,13 +546,14 @@ other systems, keep going and follow the ministry's rules.[^2]
 One system that did grow in Uganda, mTrac, let health workers send weekly reports by
 text message. By March 2013 it was in every government health facility in all 112
 districts. Yet the reporting rate of one weekly form was around 50% in the first
-week of 2015, and 68% by December 2015. "National" can describe where a system is
-installed or how much comes out of it. Ask which was counted.
+week of 2015, and 68% by December 2015. A system may be called national because
+it is installed everywhere or because much comes out of it, so ask which was
+counted.
 
 Advice on growing, gathered from cases presented at a meeting in Ghana, sounds
 familiar: meet a real need, train and support people, keep it simple, find
-lasting money, check for network and electricity.[^3] It is experience,
-not a test of what works. The World Health Organization's MAPS toolkit lets a
+lasting money, check for network and electricity.[^3] It is experience
+that nobody has tested. The World Health Organization's MAPS toolkit lets a
 project that uses mobile phones score its own readiness to grow.[^4]
 
 {{% lectures/deeper %}}
@@ -587,9 +573,10 @@ are needed beside the first, or instead of it.
 
 {{% /lectures/deeper %}}
 
-## Before the next wave
+## Before another group joins
 
-The engineer would settle three things before anything is switched on.
+The engineer would settle three things before the new record program goes into
+its next group of places.
 
 First, a short readiness list for every place in the wave.
 
@@ -612,7 +599,8 @@ as the gap between waves.
 
 We chose 70 after seeing the figures, which is the one thing a stop rule forbids.
 One line for all places would also stop the waves that reach poorer ones. Set it
-by kind of place, and let "stop" mean repair, not leaving them out.
+by kind of place, and let "stop" mean that we repair before we go on and leave no
+place out.
 
 Third, three numbers to watch for each wave, weekly, though our file only counts
 by the month.
@@ -632,16 +620,7 @@ Simulated: what to watch, and what each share is divided by.
 {{% /lectures/table %}}
 
 **Complete** means that every field of a sent visit is filled in, since a visit
-can arrive half empty. Reports that never arrive are followed in
-[Typed Again Every Monday](/lectures/interoperability/aggregate/).
-
-Why not in 120? The five stood on better ground and had something more. The share
-sank when the team left, and the waves came faster than anyone could learn from
-them.
-
-The director remarks that surely others have done this for a whole country. They
-have. What did they learn? That is
-[Six Roads to One Record](/lectures/digital-health/countries/).
+can arrive half empty.
 
 {{% lectures/code %}}
 
@@ -663,6 +642,23 @@ round(c(connected = mean(dec$connected), sent = sent / there,
          0.96      0.62      0.74 
 
 {{% /lectures/code %}}
+
+## The page is not sent
+
+{{% lectures/takeaway %}}
+
+The platform saw 60% of all visits in December 2023. The
+pilot's 86% came from five places on better ground that
+also had something we cannot name, and the share sank when the team left.
+
+{{% /lectures/takeaway %}}
+
+The waves also came faster than anyone could learn from them. Connecting a place
+had been taken for getting its records.
+
+The director does not send the page as written. A new one begins with
+60 of every 100 visits, and the pilot's chart comes off
+the wall.
 
 [^1]: Greenhalgh T, Papoutsi C (2019). Spreading and scaling up
     innovation and improvement. *BMJ*. <https://doi.org/10.1136/bmj.l2068>

@@ -4,11 +4,12 @@ subtitle: One prescription, two countries, and what the patient may hide
 slides:
   - layout: statement
     body: |
-      An invented man on holiday. His tablets are on the kitchen table, at home.
+      An invented traveller on holiday. The tablets are on the kitchen table, at
+      home.
 
       "My doctor puts it in the computer."
     notes: |
-      The man, the pharmacy and the tablets are invented. Ask: what could the
+      The traveller, the pharmacy and the tablets are invented. Ask: what could the
       pharmacist do with this today, where you work?
 
   - layout: statement
@@ -25,7 +26,7 @@ slides:
     body: |
       A brand name that country B does not sell.
 
-      It proves that he once owned a box.
+      It proves only that there once was a box.
     notes: |
       A paper prescription can be honoured abroad, on conditions, under a
       directive of 2011. An electronic one sits in a system the pharmacist
@@ -69,18 +70,18 @@ slides:
     body: |
       One goes down, one comes back.
     notes: |
-      The man is invented. Country A keeps the prescription. Country B's
+      The traveller is invented. Country A keeps the prescription. Country B's
       pharmacy asks through the two contact points.
 
   - layout: content
     heading: At the counter
     steps: true
     body: |
-      - Identity, as **his** country requires
-      - His consent, then the question travels
+      - Identity, as the home country requires
+      - Consent, then the question travels
       - The prescription arrives, partly translated
       - The pharmacist checks
-      - He pays, and claims later
+      - The traveller pays, and claims later
       - The dispensing is reported home
     notes: |
       The dosing instruction arrived untranslated in 2021. The pharmacy may
@@ -202,10 +203,10 @@ slides:
       it. The questions still apply.
 
   - layout: statement
-    heading: And for somebody else?
+    heading: Back at the counter
     body: |
-      His data may one day cross a border for his own care.
+      A few days of tablets the old way.
 
-      May they also be used for another purpose?
+      By mid-2022, **4 of 27** countries. Due in all from March 2029.
     notes: |
-      That is secondary use, the next chapter.
+      The doctor will read a list from abroad as what was shown, and still ask.

@@ -21,40 +21,40 @@ params:
 ---
 
 
-The doctor has been patient through all your averages and groups. Now a finger
-lands on one record.
+"I do not treat a group," the doctor says. "I treat whoever is sitting in the
+chair in front of me. This morning it was a man of 50 whose heart got to 150
+beats on the treadmill, without pain. Does he have the disease? Yes or no?"
 
-"I do not treat a group," the doctor says. "I treat whoever is sitting in front
-of me. Do they have the disease? Yes or no?"
+You look after this heart clinic's numbers, and your answer has to come from
+[the folder](/lectures/biostatistics/intro/), the records of
+303 patients examined at the Cleveland
+Clinic in the 1980s. It is a much-copied file, and its diagnosis column was
+stored back to front until
+[we repaired it](/lectures/biostatistics/independence/).
 
-We have a tool that looks ready. The
-[line](/lectures/biostatistics/cor/) through age and heart rate took one number
-and returned another. Why not put disease on the vertical axis?
+The [line](/lectures/biostatistics/cor/) through age and heart rate took one
+number and returned another, so we try such a line with disease on the vertical
+axis.
 
 ## A line walks through the wall
 
-We open the folder, its
-[backwards label](/lectures/biostatistics/independence/) repaired, and write
-disease as a number: 1 for sick, 0 for well. Our first clue is the highest
+We write 1 for a sick patient and 0 for a well one. Our first clue is the highest
 heart rate each patient reached in an exercise test.
 
 Then we draw the straight line that runs closest to these zeros and ones. Its
-height should be the **risk**: the chance that a patient has the disease.
+height should be the **risk**, the chance that a patient has the disease.
 
-The line falls: patients who reach higher rates are less often sick. That is
-sensible, but its ends are not. A man of
+The line falls, since patients who reach higher rates are less often
+sick. Its ends go wrong. A man of
 67 who reached only
 71 beats per minute gets a risk of
-118%. The patient at 202 beats gets less
-than zero.
+118%, and the patient at 202 beats gets
+less than zero.
 
 <figure id="fig-line">
 <img src="figures/fig-line-1.svg" alt="Two bands of dots, at 0% and at 100%, spread along heart rate from about 70 to 200 beats per minute. A straight line falls from 118% on the left to just below 0% on the right." loading="lazy">
 <figcaption>Figure 1: Each dot is a patient, sick at the top, well at the bottom. The line breaks through both walls.</figcaption>
 </figure>
-
-A risk has two walls, at 0% and at 100%. A line has never heard of them.
-
 {{% lectures/code %}}
 
 ``` r
@@ -98,17 +98,18 @@ ggplot(heart, aes(thalach, disease)) +
 
 ## A scale without walls
 
-Cutting the line off at the walls would claim certainty for some patients. Better
-to remove the walls.
+A risk has walls at 0% and at 100%. Cutting the line off there would call some
+patients certainly sick or certainly well, so it is better to remove the walls.
 
-The first change is familiar to gamblers. **Odds** are the chance that something
-happens divided by the chance that it does not. A risk of 75% is odds of 3, "three
-to one": three sick patients for every well one. Odds have a floor at 0 but no
-ceiling.
+The first change gives the **odds**, familiar to gamblers, which are the chance
+that something happens divided by the chance that it does not. A risk of 75% is odds of 3,
+"three to one", or three sick patients for every well one. Odds have a floor at 0
+but no ceiling.
 
-The second change removes the floor. The **logarithm** turns "times" into "plus":
-each time the odds are multiplied by the same number, their logarithm goes up by
-the same step. The result is the **log-odds**, or **logit**.
+The second change removes the floor. The **logarithm** turns "times" into
+"plus", so each time the odds are multiplied by the same number, their logarithm
+goes up by the same step. The result is the **log-odds**, or **logit**, which
+run without end in both directions.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -127,10 +128,6 @@ the same step. The result is the **log-odds**, or **logit**.
 <!--slot-->
 One half sits in the middle, at log-odds 0.
 {{% /lectures/table %}}
-
-Log-odds run without end in both directions, so a straight line is welcome
-there.
-
 {{% lectures/code %}}
 
 ``` r
@@ -152,9 +149,10 @@ data.frame(p, odds = round(p / (1 - p), 2),
 
 ## Bend the line
 
-So we draw a straight line for the **log-odds** of disease, and then translate it
-back into risk. On the way back it bends into an S, the **logistic curve**, which
-creeps towards the walls and never touches them. This is **logistic regression**.
+So we draw a straight line for the log-odds of disease and translate it back into
+risk. On the way back it bends into an S, the **logistic curve**, which creeps
+towards the walls and never touches them. This is **logistic regression**, and
+we try it on the doctor's patient.
 
 {{% lectures/walkthrough id="1" %}}
 What risk does the curve give a patient who reached 150 beats?
@@ -226,8 +224,7 @@ both possible.
 <figcaption>Figure 2: The logistic curve, the range of plausible curves (shaded, 95%) and the straight line (dashed).</figcaption>
 </figure>
 
-In <a href="#fig-curve" class="quarto-xref">Figure 2</a>, line and curve part mainly at the ends, where the sickest and
-healthiest looking patients are.
+In <a href="#fig-curve" class="quarto-xref">Figure 2</a>, line and curve part mainly at the ends.
 
 {{% lectures/deeper %}}
 How the curve is chosen
@@ -278,24 +275,24 @@ ggplot(grid, aes(thalach, risk)) +
 ## Ten beats at a time
 
 The slope is a change in log-odds, a unit in which nobody has ever thought.
-Translated back, it becomes an **odds ratio**: the number that multiplies the
-odds when heart rate goes up.
+Translated back, it becomes an **odds ratio**, the number that multiplies the
+odds when the heart rate goes up.
 
 One beat multiplies the odds by 0.957, which sounds
-like nothing. So we count in tens.
+like nothing, so we count in tens.
 
 {{% lectures/keynumber %}}
 0.64
 <!--slot-->
 
-is what the odds of disease are multiplied by for every ten beats more:
-about a third lower. Plausible values run from 0.56 to
-0.73 (a 95% confidence interval).
+is what the odds of disease are multiplied by for every ten beats more, about a
+third lower. Values from 0.56 to
+0.73 are plausible (a 95% confidence interval).
 
 {{% /lectures/keynumber %}}
 
-The interval does not reach 1, which would mean heart rate tells us nothing. Like interest on
-savings, the factor compounds: twenty beats multiply the odds by
+The interval stays below 1, where heart rate would tell us nothing. The factor
+compounds like interest, so twenty beats multiply the odds by
 0.42. All this takes for granted that patients do not
 influence each other and that the log-odds follow a straight line.
 
@@ -326,15 +323,15 @@ round(exp(10 * ci), 2)
 
 ## Odds are not risk
 
-The tempting sentence is "ten more beats, a third less *risk*". It is wrong. A
-yes or no clue shows how wrong: did exercise bring on chest pain?
+"Ten more beats, a third less *risk*" is tempting and wrong. Chest pain brought
+on by exercise, a clue with two answers, shows by how much.
 
 {{% lectures/walkthrough id="2" %}}
 How much more often are patients with that chest pain sick?
 <!--slot-->
 
-1.  The risk is the share who are sick: 76 of
-    99 with the pain, 62 of
+1.  The risk is the share who are sick, 76 of
+    99 with the pain and 62 of
     204 without.
 
     77% and 30%
@@ -349,13 +346,13 @@ How much more often are patients with that chest pain sick?
 
     62 / 142 = 0.437
 
-4.  Divide them: the odds ratio.
+4.  Divide them. This is the odds ratio.
 
     3.30 / 0.437 = 7.6
 
 {{% lectures/result %}}
 
-With the pain: 2.5 times the risk, but
+The pain goes with 2.5 times the risk and
 7.6 times the odds.
 
 {{% /lectures/result %}}
@@ -384,19 +381,14 @@ c(risk_ratio = share[["1"]] / share[["0"]],
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Both are correct, and they answer different questions. Read the odds ratio as a
-risk ratio and you roughly triple the story. The two come close when the disease
-is rare in both groups, and here nearly half are sick.
+Both are correct, and they answer different questions. Read as a risk ratio, the
+odds ratio overstates the pain threefold. The two come close only when the disease is rare in both groups, and here nearly half are sick.
 
-On the curve too, every ten beats multiply the odds alike, but not the risk.
-From 110 to 120 beats the risk shrinks by 9%,
-from 180 to 190 by 31%.
+On the curve too, every ten beats multiply the odds alike, while the risk loses
+9% of itself from 110 to 120 beats and
+31% from 180 to 190. An odds ratio does not say
+"this many times as likely".
 
-{{% lectures/takeaway %}}
-
-An odds ratio does not say "this many times as likely".
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -411,9 +403,11 @@ unname(risk[c(2, 4)] / risk[c(1, 3)]) # 120 vs 110, 190 vs 180
 
 ## More than one clue
 
-The doctor does not decide from heart rate alone. We give the model four clues,
-added up on the log-odds scale: age, sex, highest heart rate and exercise chest
-pain.
+"The sick are older, and older hearts are slower," says the doctor. "Is your
+heart rate only telling me their age?"
+
+So the model gets four clues, added up on the log-odds scale. They are age, sex,
+highest heart rate and chest pain in exercise.
 
 Each odds ratio now compares patients who **differ in that one respect and
 match in the others**. It is an **adjusted** odds ratio.
@@ -480,29 +474,33 @@ ggplot(table4, aes(or, term)) +
 
 {{% /lectures/code %}}
 
-## Adjusted is not proven
+## The sentence the doctor does not finish
 
-"So a faster heart protects," says the doctor. It is worth being slow here.
+"So a faster heart," the doctor begins, and stops.
 
-Adjusting removes only what we measured, and only in the way we put it in the
-model. Heart medicines such as beta blockers
-keep the heart rate down, and the folder does not say who takes them. The arrow
-may also point the other way: a sick heart, or its pain, may be why the test
-stops early. And everyone here came in with a suspected heart problem, so these
-numbers describe such patients, not people in the street.
+"No. Beta blockers keep the heart rate down, and the folder does not say who took
+them. And a test stops early when the chest hurts, so the sick heart may be why
+the rate stayed low."
+
+Adjusting cannot mend this, because it removes only what we measured, and only in
+the way we put it in the model. And everyone here came in with a suspected
+heart problem, so these numbers describe such patients and may not hold in the
+street.
 
 {{% lectures/takeaway %}}
 
-The model says which patients are more often sick, not what would happen if we
-changed one of their numbers.
+The model says which patients are more often sick. It does not say what would
+happen if we changed one of their numbers.
 
 {{% /lectures/takeaway %}}
 
 ## From a risk to a yes or no
 
-The doctor asked for yes or no, and we have a risk. So we need a **threshold**: the
-risk at which we start to say yes. It works like the sensitivity of a smoke
-alarm. Too keen, and it shrieks at toast; too dull, and it sleeps through a fire.
+The doctor asked for yes or no, and we have a risk, which is
+39%
+for the man of 50 once all four clues count. So we need a **threshold**, the risk from which we
+say yes. It works like a smoke alarm, which shrieks at toast when
+too keen and sleeps through a fire when too dull.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -514,17 +512,18 @@ alarm. Too keen, and it shrieks at toast; too dull, and it sleeps through a fire
 
 </div>
 <!--slot-->
-Of 138 sick and 165 well patients, who gets the wrong answer?
+Wrong answers among 138 sick and 165 well patients.
 {{% /lectures/table %}}
 <figure id="fig-risks">
 <img src="figures/fig-risks-1.svg" alt="Two histograms of predicted risk, one above the other. Patients without disease pile up at low risk and patients with disease at high risk, but the two overlap widely. Vertical lines at 20% and 50% cut through both." loading="lazy">
-<figcaption>Figure 4: Predicted risk without and with disease. Thresholds: 50% solid, 20% dashed.</figcaption>
+<figcaption>Figure 4: Predicted risk without and with disease. Thresholds at 50% (solid) and 20% (dashed).</figcaption>
 </figure>
 
 The groups in <a href="#fig-risks" class="quarto-xref">Figure 4</a> overlap, so moving the threshold only trades one mistake
-for the other. The choice is a decision about **which mistake is worse**. Choosing
-20% says that a missed case is as bad as four false alarms. That is for the doctor
-and the patient to decide, and a "yes" from a model is no diagnosis.
+for the other. From 50% the answer for our man is no, and from 20% it is yes.
+Choosing 20% says that a missed case is as bad as four false alarms. **Which
+mistake is worse** is for the doctor and the patient to decide, and a "yes" from
+a model is no diagnosis.
 
 We also judged the model on the patients it was fitted to, which
 **flatters** it. A fair test needs
@@ -570,32 +569,24 @@ ggplot(heart, aes(risk, fill = truth)) +
 
 {{% /lectures/code %}}
 
-## Does the model fit?
+## Two checks on the model
 
-First, are the risks honest? A forecaster's "20% rain" should come true one day in
-five, and a "20% risk" in one patient in five. This is **calibration**. We check
-it in five groups, from the lowest predicted risk to the highest.
+First, the risks should be honest. A forecaster's "20% rain" should come true one
+day in five, and a "20% risk" in one patient in five. This is **calibration**.
+In <a href="#fig-calib" class="quarto-xref">Figure 5</a> we check it in five groups, sorted by predicted risk, and the
+points stay close to the dashed line, again on the model's own patients.
 
 <figure id="fig-calib">
 <img src="figures/fig-calib-1.svg" alt="Five points climbing along a dashed diagonal from about 10% to about 90%. All lie close to the diagonal." loading="lazy">
 <figcaption>Figure 5: Five groups of patients. On the dashed line, prediction and reality agree.</figcaption>
 </figure>
 
-The points stay close to the dashed line, on patients the model learnt from.
-
-Second, do the extra clues help? If age, sex and chest pain added nothing to
-heart rate, a gain in fit this large would almost never happen (p \< 0.001).
-
-Third, does heart rate count the same at every age? When we
-let age change what a heart rate is worth, called an
+Second, heart rate should count the same at every age. When we
+let age change what a heart rate is worth, an
 [interaction](/lectures/biostatistics/par-meandiff/), the odds ratio for ten
-beats is about 0.56 at age 45 and 0.90 at 65. If age
-changed nothing, a sign this strong would turn up about
-4 times in 1,000 (p = 0.004).
-
-We went looking, though: of six pairs of clues, this one gives the
-smallest p-value. It is a lead to test on new patients, not yet a finding. Still,
-our single odds ratio for heart rate may average quite different things.
+beats is about 0.56 at age 45 and 0.90 at 65. We
+found this by looking through six pairs of clues, so it is a lead to test on new
+patients and no finding yet.
 
 {{% lectures/deeper %}}
 Deviance, AIC and the shape of the model
@@ -618,16 +609,21 @@ the same patients, and alone it means little.
 </div>
 
 The four predictors beat heart rate alone on both. The drop in deviance is
-56.9 for three more coefficients, far
-more than chance would give. This test needs nested models, one inside the other,
-and a large sample.
+56.9 for three more coefficients. If age,
+sex and chest pain added nothing to heart rate, a gain in fit this large would
+almost never happen (p \< 0.001). This test needs nested models, one inside the
+other, and a large sample.
 
 The model also assumes a straight line in age and in heart rate on the log-odds
 scale. Adding a curve for each gives no clear sign of a bend
 (p = 0.36). The
 interaction of age and heart rate gives an odds ratio for ten beats of
 0.56, 0.71 and 0.90 at ages 45, 55 and
-65.
+65. If age changed nothing, a sign this strong would appear about
+4 times in 1,000 (p = 0.004). But
+we went looking, and of the six pairs of predictors this one gives the smallest
+p-value. If it holds, our single odds ratio for heart rate averages quite
+different things.
 
 One record appears twice in the folder. Dropping the copy changes no conclusion
 here.
@@ -717,38 +713,38 @@ unname(exp(10 * (b["thalach"] + ages * b["age:thalach"])))
 
 ## Some answers are counts
 
-The doctor has one more folder. It follows 60 of the patients through a year with
-an exercise programme, and it is **simulated**: these visits never happened. Each
-patient was offered 1, 2 or 3 sessions a week, and we count unplanned clinic
-visits. Everybody was offered some, so we can compare more sessions with fewer, not with
-none.
+Next year's exercise programme will offer one, two or three sessions a week, and
+the doctor asks whether more sessions mean fewer unplanned visits. We practise on
+[the rehearsal](/lectures/biostatistics/independence/#a-rehearsal), a made-up
+year of the programme for 60 of our patients. All are offered some sessions, so
+we can compare more sessions with fewer but never with none.
 
-A count has a floor at zero, unknown to a straight line, and no ceiling, unlike
-the S. So the line now follows the *logarithm* of the count we expect, and the
-scatter around it is described by the **Poisson distribution**.
+A count has a floor at zero, which a straight line ignores, and no ceiling,
+which the S would impose. So the line now follows the *logarithm* of the count we
+expect, and the scatter around it is described by the **Poisson distribution**.
 
-Translated back, the number for sessions is now a **rate ratio**, which
-multiplies that count. At the average age the model expects 1.9
-visits with one session a week, 1.5 with two and
-1.2 with three. Each step multiplies by
-0.78, with a 95% confidence interval from
-0.60 to 1.02.
+Translated back, the number for sessions is a **rate ratio**, which multiplies
+that count. At the average age the model expects 1.9 visits with
+one session a week, 1.5 with two and 1.2 with
+three. Each step multiplies by 0.78, with a 95%
+confidence interval from 0.60 to
+1.02.
 
 <figure id="fig-visits">
 <img src="figures/fig-visits-1.svg" alt="Dots of yearly visits, from 0 to 4, above 1, 2 and 3 weekly sessions. A gently falling curve runs from just under 2 visits to just over 1. The dots scatter widely around it." loading="lazy">
-<figcaption>Figure 6: SIMULATED follow-up of 60 patients. The curve shows the visits expected at the average age.</figcaption>
+<figcaption>Figure 6: Rehearsal (simulated). The curve shows the visits expected at the average age.</figcaption>
 </figure>
 
-That interval just includes 1. We fail to reject "sessions make no difference".
-We have **not** shown that they make none: the data are compatible with anything
-from 40% fewer visits per session to slightly more.
+That interval just includes 1, so we cannot reject "sessions make no
+difference". Nor have we shown it. The data fit anything from
+40% fewer visits per session to slightly more.
 
-Being simulated, this folder lets us peek. The
-[script that made it](/lectures/data/followup.R) used a true rate ratio of
-0.70. The effect was there all along, and 60 patients were too few
-to pin it down. Real folders are not so obliging.
+In a rehearsal the truth is known. The
+[script that made it](/lectures/data/followup.R) used a rate ratio of
+0.70, so the effect was there and 60 patients were too few to pin
+it down. That teaches us about numbers of patients and nothing about exercise.
 
-Poisson also assumes that the counts do not scatter too widely. Ours pass.
+Poisson also assumes that the counts do not scatter too widely, and ours do not.
 
 {{% lectures/deeper %}}
 The Poisson formula, and is the scatter believable?
@@ -838,16 +834,15 @@ sum(residuals(counts, type = "pearson")^2) / df.residual(counts)
 
 </div>
 
-Each model has a **distribution** for the scatter, a **linear predictor** that adds up
-the weighted clues, and a **link**, the change of scale that joins the average
-outcome to that sum. Together they are
-the **generalised linear model**. The link changes the scale of the average, never
-the data.
+Each model has a **distribution** for the scatter, a **linear predictor** that
+adds up the weighted clues, and a **link**, the change of scale that joins the
+average outcome to that sum. Together they are the **generalised linear model**.
+The link changes the scale of the average and leaves the data alone.
 
 The ordinary line is the simplest of these models, with a link that does nothing.
-Ask the general recipe for it and it returns our impossible line. It was a
-generalised linear model all along, with the wrong distribution and link for the
-job.
+Asked for it, the general recipe returns our impossible line, which was a
+generalised linear model all along, with the wrong distribution and link for a
+yes or a no.
 
 {{% lectures/deeper %}}
 The family behind the recipe
@@ -914,15 +909,15 @@ coef(glm(disease ~ thalach, family = gaussian, data = heart))
 
 {{% /lectures/code %}}
 
-## Would you publish it?
+## A sheet of paper
 
-You now have an answer for the doctor. It is a risk, and with a threshold chosen
-for stated reasons it becomes a yes or a no. Among these patients, men, older
-patients, those with exercise chest pain and those with a lower highest heart rate
-are more often sick.
+For the man in the chair we can give a risk of
+39%.
+A yes or a no needs a threshold,
+and somebody has to choose it and say why. Among the folder's patients, men, older
+patients, those with chest pain in exercise and those with a lower highest heart
+rate are more often sick.
 
-"Splendid," says the doctor. "Write it up. I want to publish."
-
-A folder from one clinic, decades old, with a label that was backwards, a model
-tested on itself and an interaction we found by poking about. The doctor wants to
-publish. [Would you believe this study?](/lectures/biostatistics/appraisal/)
+"More often sick, and nothing about why," says the doctor, who has wanted a paper
+from this folder since your first morning. Then the doctor pulls a sheet of paper
+over and starts to write.

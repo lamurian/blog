@@ -159,13 +159,13 @@ slides:
       kept their word. The 95% ranges held every week.
 
   - layout: statement
-    heading: What to tell the doctor
+    heading: Beside the range
     body: |
-      January 2025: about **27,700** reported cases, **70%** sure of 22,800 to
-      33,500.
+      January 2025: about **27,700** reported cases, **seven chances in ten** of
+      22,800 to 33,500.
     notes: |
-      Add the record: ranges made this way have held 68 times in 100. December
-      2025 stays wide, and may still be too narrow.
+      Ranges made this way one month ahead have held 68 times in 100. That record
+      does not cover December 2025.
 
   - layout: content
     heading: Who checks?
@@ -179,8 +179,9 @@ slides:
       None of this says why a month was high.
 
   - layout: statement
-    heading: Next
+    heading: December 2025
     body: |
-      "Everybody says that rain comes before dengue." Can we use it?
+      5,000 to 18,000, "held 58 times in 100".
     notes: |
-      The next chapter: Rain Before Fever.
+      The doctor, who wanted it tighter, writes the record beside the range and
+      leaves it as wide as it was.

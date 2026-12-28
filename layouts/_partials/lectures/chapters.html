@@ -1,7 +1,13 @@
 {{- /* chapters.html: takes a course page; returns dict "rows" (its chapters in reading order) and
-     "parts" (the same rows grouped, each dict "title" "rows"). A row is dict "n" "page" "question".
-     Order and grouping come from params.parts, which must name every chapter once; without it
-     the chapters follow their weight in one unnamed part. */ -}}
+     "parts" (the same rows grouped, each dict "title" "rows"). A row is dict "n" "page" "question"
+     "data". Order and grouping come from params.parts, which must name every chapter once;
+     without it the chapters follow their weight in one unnamed part.
+     "data" is what the chapter's numbers come from, each dict "name" "kind" "own": the entries of
+     data/lectures/datasets.yaml that the chapter lists under data, then what it makes up itself
+     (its simulated and invented keys), with "own" true. A chapter must have a data list, even an
+     empty one, and every key in it must be in the registry. */ -}}
+{{- $registry := index hugo.Data "lectures" "datasets" | default dict }}
+{{- $kinds := slice "real" "simulated" "invented" "mixed" }}
 {{- $course := path.Base .Path }}
 {{- $pages := partial "lectures/ordered.html" .RegularPages }}
 {{- $rows := slice }}
@@ -22,7 +28,23 @@
         {{- errorf "course %q: chapter %q is in params.parts, but the course has no such chapter" $course $dir }}
       {{- else }}
         {{- $listed = $listed | append $dir }}
-        {{- $row := dict "n" (add (len $rows) 1) "page" (index $byDir $dir) "question" (.question | default "") }}
+        {{- $data := slice }}
+        {{- if not (isset . "data") }}
+          {{- errorf "course %q: chapter %q has no data list in params.parts (write data: [] if it uses no data set)" $course $dir }}
+        {{- end }}
+        {{- range $id := .data }}
+          {{- with index $registry $id }}
+            {{- if not (and .name (in $kinds .kind)) }}
+              {{- errorf "data/lectures/datasets.yaml: %q needs a name and a kind (one of %s)" $id (delimit $kinds ", ") }}
+            {{- end }}
+            {{- $data = $data | append (dict "name" .name "kind" .kind "own" false) }}
+          {{- else }}
+            {{- errorf "course %q: chapter %q lists the data set %q, which data/lectures/datasets.yaml does not have" $course $dir $id }}
+          {{- end }}
+        {{- end }}
+        {{- with .simulated }}{{ $data = $data | append (dict "name" . "kind" "simulated" "own" true) }}{{ end }}
+        {{- with .invented }}{{ $data = $data | append (dict "name" . "kind" "invented" "own" true) }}{{ end }}
+        {{- $row := dict "n" (add (len $rows) 1) "page" (index $byDir $dir) "question" (.question | default "") "data" $data }}
         {{- $rows = $rows | append $row }}
         {{- $group = $group | append $row }}
       {{- end }}
@@ -36,7 +58,7 @@
   {{- end }}
 {{- else }}
   {{- range $i, $p := $pages }}
-    {{- $rows = $rows | append (dict "n" (add $i 1) "page" $p "question" "") }}
+    {{- $rows = $rows | append (dict "n" (add $i 1) "page" $p "question" "" "data" slice) }}
   {{- end }}
   {{- with $rows }}{{ $parts = slice (dict "title" "" "rows" .) }}{{ end }}
 {{- end }}

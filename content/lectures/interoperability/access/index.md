@@ -16,13 +16,15 @@ params:
 ---
 
 
-The records officer puts a sheet of paper on the doctor's desk. A well-known
-patient has been coming to the clinic. "Forty-one accounts have opened their
-record," says the records officer. "We are popular," says the doctor. "How many
-of them had any part in the treatment?" The records officer looks again. "Eight."
+The records officer, who has charge of the clinic's files, puts a sheet of paper
+on the doctor's desk. A well-known patient has been coming to our
+[heart clinic](/lectures/interoperability/information/). "Forty-one accounts
+have opened their record," says the records officer. "We are popular," says the
+doctor. "How many of them had any part in the treatment?" The records officer
+looks again. "Eight."
 
 The clinic's computer keeps a **log**, a diary with one line each time a record
-is opened. Ours is **simulated**: nobody in it exists, and it holds
+is opened. Ours is **simulated**. Nobody in it exists, and it holds
 3,903 openings in the 90 days from
 3 July to
 30 September 2023. Each line also says whether that
@@ -46,9 +48,8 @@ them.
 Table 1: Four lines of the simulated log, all on the well-known patient's record.
 {{% /lectures/table %}}
 
-[Nobody's Name Is in It](/lectures/interoperability/privacy/) worried about
-people outside the clinic. These are our own. So who may open a record, and how
-would we know that they did?
+These accounts are our own. We have to decide who may open a record, and find a
+way to know who did.
 
 {{% lectures/code %}}
 
@@ -80,25 +81,21 @@ length(unique(famous$user[famous$treating == 1]))
 
 {{% /lectures/code %}}
 
-## The safest record is one nobody can open
+## Three promises and a night shift
 
-The first idea is a better lock: passwords, more passwords, and permission from
-the director. Then, at three in the morning, somebody lies on the table who
-cannot speak, and the list of medicines that must not be given is behind all of
-it.
+The doctor's first answer is a better lock. At three in the morning, though,
+somebody may lie on the table unable to speak, with the list of medicines they
+must not be given behind that lock.
 
-A record has to keep three promises. Only those with a reason may read it.
-Nobody may change or destroy it without the right to. And it is there when it is
-needed. The usual names are **confidentiality**, **integrity** and
-**availability**.[^1] Pull hard at one and another gives way.
+A record has to keep three promises. Only those with a reason may read it,
+nobody may change or destroy it without the right to, and it is there when
+somebody needs it. These are called **confidentiality**, **integrity** and
+**availability**.[^1] Tightening one can cost another, as the lock would.
 
-The third promise is not a theory. In our 90 days, 18 times someone
-outside a patient's care team opened a record between nine at night and six in
-the morning and typed a reason, such as a fall or a chest pain. A lock that knew
-only the care team would have kept every one of them out.
-
-The second promise covers the log too. A diary that its subject can edit is a
-work of fiction.
+In our 90 days, 18 times someone outside a patient's care team opened a record between nine at night and
+six in the morning and typed a reason, such as a fall or a chest pain. A lock
+that knew only the care team would have kept every one of them out. The second
+promise covers the log too, since a log that its subject can edit proves nothing.
 
 {{% lectures/code %}}
 
@@ -128,16 +125,16 @@ table(night$reason)
 
 {{% /lectures/code %}}
 
-## A white coat, or your own patients
+## By job or by patient
 
-So who gets a key? The quickest answer goes by job. Say that doctors, nurses,
-pharmacists, laboratory staff and front-desk clerks may open any record, and
-administrators may not. This is **role-based access**: the rule asks what you
-are. The other answer asks what you are doing. Only the care team may open this
+There are two usual ways to hand out keys. One goes by job. Say that doctors,
+nurses, pharmacists, laboratory staff and front-desk clerks may open any record,
+and administrators may not. This is **role-based access**, because the rule asks
+what you are. The other goes by the patient and lets only the care team open the
 record.
 
-We cannot rewind the 90 days, but we can ask, line by line, whether a rule would
-have let each opening through.
+We cannot rewind the 90 days, but we can take the log line by line and ask
+whether a rule would have let each opening through.
 
 {{% lectures/walkthrough id="1" %}}
 What would the care-team rule have stopped?
@@ -149,7 +146,7 @@ What would the care-team rule have stopped?
     236 stopped
 
 2.  Sort those. First the onlookers, staff with no part in the well-known
-    patient's care, then one nurse who appears again below.
+    patient's care, then one nurse, about whom more below.
 
     33 and 25
 
@@ -197,8 +194,8 @@ sum(outside$reason == "x")
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Could a narrower job rule do better, say doctors and nurses only? <a href="#tbl-rules" class="quarto-xref">Table 2</a>
-says what each rule costs.
+The records officer tries a narrower job rule on the desk, for doctors and
+nurses only. <a href="#tbl-rules" class="quarto-xref">Table 2</a> says what each of the three rules costs.
 
 {{% lectures/table id="tbl-rules" %}}
 
@@ -218,17 +215,17 @@ Table 2: Openings each rule would stop in the simulated log, how many of those 
 
 The narrow job rule turns away 1,015 openings by the
 patient's own team, and still lets
-23 onlookers in. A job title does
-not know whose patient this is. Real systems mix the two: the job decides what
-you may see, and the care team decides whose.
+23 onlookers in, because a job
+title does not know whose patient this is. Real systems mix the two, with the job
+deciding what you may see and the care team deciding whose.
 
 {{% lectures/deeper %}}
 What our simulation made too easy
 <!--slot-->
 
 The care team in our log is always right, because the script that made it says
-so. A real team list is often behind: a shift is swapped, a colleague covers, a
-patient moves ward at noon and the list moves on Friday. Every such gap turns an
+so. A real team list is often behind, as when a shift is swapped, a colleague
+covers, or a patient moves ward at noon and the list moves on Friday. Every such gap turns an
 honest opening into a stopped one. Before a team rule goes live, replay it on
 your own log, as we did, and count the people it would have stopped at work.
 
@@ -237,21 +234,23 @@ Our invented system let everybody through and asked nothing of the rest.
 
 {{% /lectures/deeper %}}
 
-A team rule then needs a second door for emergencies. It opens for any
-clinician, asks for a reason and rings a bell. The usual name is **breaking the
-glass**, after the little window over a fire alarm. The bell matters, because of
-what people type. One night reason in our log is just "x". It may have been the
-most urgent of the lot.
+A team rule then needs a second door for emergencies, which opens for any
+clinician, asks for a reason and rings a bell. This is called **breaking the
+glass**, after the little window over a fire alarm. Somebody has to hear the bell
+and read the reason, because of what people type. One night reason in our log is
+just "x", and it may have been the most urgent of them all.
 
 A study of a real hospital system's log found such exceptions too frequent and
 widespread to be called exceptions, with reasons that were ready-made or said
-nothing.[^2] A glass that everybody breaks every day is
-an open door with extra typing.
+nothing.[^2] If staff break the glass every day, the rule stops nobody and
+only adds some typing.
 
 {{% lectures/takeaway %}}
 
-Give a strict rule a door for emergencies, and have somebody read what went
-through it.
+Of the 41 accounts on one record,
+8 were in its care team. A
+team rule would have stopped 236 openings, 18 of them
+night work with a reason, so it needs an emergency door that somebody reads.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -280,12 +279,13 @@ rules
 ## Forty-one readers where five is usual
 
 In our invented clinic the door is open to all staff, so the log is all we have.
-The first idea is to count who opens the most.
+The doctor starts by counting who opens the most.
 
-The nurse we met above has 106 openings. So does
-one of the doctors, with just 1
-of them outside the care team. Busy people open many records. Count instead how
-many accounts read each record.
+The nurse from the second step has 106 openings.
+So does one of the doctors, with just
+1 of them outside the care
+team, since busy people open many records. So we count how many accounts read
+each record instead.
 
 <figure id="fig-readers">
 <img src="figures/fig-readers-1.svg" alt="A dot for each record. Nearly all lie in a low band between 2 and 7 readers. One triangle, the well-known patient, is at 41." loading="lazy">
@@ -293,8 +293,8 @@ many accounts read each record.
 </figure>
 
 A usual record has 5 readers, and only one has more than
-7. Then turn the question round. How many records did each account
-open without being in the care team?
+7. We can also go account by account and count the records each one
+opened without being in the care team.
 
 The shared account leads with 125 records. Next comes the nurse
 with 25, and no other account has more than
@@ -306,24 +306,19 @@ with 25, and no other account has more than
 </figure>
 
 The nurse works days like everybody else, and 25 times, in the
-evening, opened the record of somebody else's patient. That deserves a question,
-not yet a verdict. The log says that somebody signed in as that nurse. It cannot
-say who sat at the keyboard, or why. A nurse covering for a colleague, without
-the team list knowing, would look exactly like this. The script that made our data
-calls this nurse curious. A real log arrives without a script.
+evening, opened the record of somebody else's patient. That deserves a question
+before anybody reaches a verdict. "Who was it?" asks the doctor. The log says
+that somebody signed in as that nurse, and we cannot tell who sat at the keyboard
+or why. A nurse covering for a colleague, without the team list knowing, would
+look exactly like this. The script that made our data calls this nurse curious,
+but a real log comes with no script, so we ask the nurse before we accuse
+anybody.
 
 The shared account is worse, because there is nobody to ask. It is also one of
 the eight that "had a part in the treatment". So the eight are seven people and
 a login.
 
-{{% lectures/takeaway %}}
-
-A log shows which account opened a record, not who sat there or why: ask before
-you accuse.
-
-{{% /lectures/takeaway %}}
-
-Could a bell simply ring at every opening from outside the care team? It would
+The doctor proposes a bell at every opening from outside the care team. It would
 have rung 236 times, 18 of them for night work with a
 reason.
 
@@ -336,9 +331,9 @@ list of suspects, if our simulated 90 days are typical.
 
 {{% /lectures/keynumber %}}
 
-With team lists as perfect as ours, that is the low end. A front desk may also
-have honest reasons to open records, such as checking people in. Whoever reads
-the list has to know how the clinic works.
+With team lists as perfect as ours, that is the low end. Whoever reads the list
+has to know how the clinic works, where a front desk may open records just to
+check people in.
 
 {{% lectures/code %}}
 
@@ -424,27 +419,29 @@ ggplot(by_hour, aes(hour, fill = panel)) +
 
 ## The patient has a say
 
-So far the clinic has decided everything. A patient may wish to add a line: not
-the nurse next door, or yes to research until December and not after. Such a
-recorded choice is a **consent**. A useful one says who may or may not do what,
-for which purpose and for how long, and it can be taken back.
+So far the clinic has decided everything. A patient may wish to add a line of
+their own, saying that the nurse next door may not look, or that research may use
+the record until December and no later. Such a recorded choice is a **consent**.
+A useful one says who may or may not do what, for which purpose and for how long,
+and it can be taken back.
 
-Taking it back stops the next reading, not the last one. What was read is known,
-a copy sent elsewhere is still there, and the lines stay in the log, where they
+Taking it back stops later readings and leaves the earlier ones as they were.
+A copy sent elsewhere is still there, and the lines stay in the log, where they
 should.
 
-FHIR (Fast Healthcare Interoperability Resources), the standard that cuts
-records into small pieces, has a shape for both in release 4 (2019), each marked
-for trial use. A **Consent** holds the choice: in force or
-ended, permit or deny, who, why, from when to when.[^3] An **AuditEvent**
+FHIR (Fast Healthcare Interoperability Resources), the standard for records in
+[small pieces](/lectures/interoperability/resources/), has a shape for both
+a choice and a log line in release 4 (2019), each marked for trial use. A
+**Consent** holds whether the choice is in force or ended, whether it permits or
+denies, who, why, and from when to when.[^3] An **AuditEvent**
 holds one line of a log.[^4] A Consent on file is only a sentence, though.
 Some system has to read it and hold the door. What counts as consent, and
 whether an emergency may override a "no", differs by country.
 
-May the patient see who looked? FHIR's authors name a report made from the log,
-for the patient, as one use of it. Whether that report should carry names is less
-clear. A patient may recognise the neighbour faster than any program. A
-member of staff may not wish to be named to a stranger.
+FHIR's authors also name, as one use of the log, a report that tells the patient
+who looked. Whether that report should carry names is less clear. A patient may
+recognise the neighbour faster than any program, while a member of staff may not
+wish to be named to a stranger.
 
 {{% lectures/deeper %}}
 A line of the log, as FHIR writes it
@@ -496,21 +493,19 @@ event <- list(
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## A key card, not the master key
+## A pass for a program
 
-Machines ask too. The doctor wants the little program from
-[Ask Politely](/lectures/interoperability/requests/), the one that draws
-pressures. The first idea is to type the doctor's password into it. The program
-then holds everything the doctor can open, and the only way to shut it out is to
-change the password.
+Machines ask too. The doctor wants to type a password into the little program
+from [Ask Politely](/lectures/interoperability/requests/), the one that draws
+pressures. The program would then hold everything the doctor can open, and the
+only way to shut it out would be to change the password.
 
-A hotel does better. You get a card, not the master key. It opens one room, and
-on Sunday it stops.
+A hotel does better, with a card that opens one room until Sunday.
 
 The web has a standard way to cut such cards, **OAuth 2.0** (RFC 6749,
 2012).[^5] The program sends the doctor to the record system's own sign-in
 page. Afterwards it gets back a **token**, a long string that stands for a
-limited permission. It never sees the password.
+limited permission, and it never sees the password.
 **SMART App Launch** (version 2.2.0, 2024) says how this works for health
 records, and how to write down the limits.[^6] Each limit is a **scope**.
 
@@ -530,19 +525,19 @@ line is the card's life in seconds.
 What does this one scope open?
 <!--slot-->
 
-1.  Before the slash, whose data: one patient, named in the card.
+1.  Before the slash comes whose data, here one patient named in the card.
 
     `patient`
 
-2.  Before the dot, which kind of piece: measurements and the like.
+2.  Before the dot comes the kind of piece, measurements and the like.
 
     `Observation`
 
-3.  After the dot, what may be done: `r` to read one, `s` to search.
+3.  After the dot comes what may be done, where `r` reads one and `s` searches.
 
     `rs`
 
-4.  Not there: `c` to create, `u` to update, `d` to delete.
+4.  Missing are `c` to create, `u` to update and `d` to delete.
 
 {{% lectures/result %}}
 
@@ -567,8 +562,7 @@ strsplit(part[3], "")[[1]]
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-We can play the lock at the door in a few lines and let the program try its
-luck.
+We can play the lock at the door and let the program try its luck.
 
 {{% lectures/table id="tbl-card" %}}
 
@@ -588,10 +582,9 @@ luck.
 Table 3: Our toy lock and one pass for simulated patient 7. Only the first try gets in.
 {{% /lectures/table %}}
 
-SMART's authors put the point this way: a program working on one patient gets a
-token good for that patient only.[^7] A card also never opens more than its
-owner could. And a token should live no longer than an hour, so a lost one is
-soon just a long string.
+SMART's authors write that a program working on one patient gets a token good for
+that patient only.[^7] A token also never opens more than its owner could,
+and should live no longer than an hour.
 
 {{% lectures/deeper %}}
 How the card is handed over, and what else a scope can say
@@ -642,25 +635,26 @@ tries
 
 {{% /lectures/code %}}
 
-## What to ask for on Monday
+## What we do about the sheet of paper
 
-None of this needs a new building.
+The sheet of paper leaves us with four decisions.
 
-- Everybody signs in as themselves. Shared accounts live where signing in is
-  slow, so make it quick before forbidding them.
-- Each account gets the least the work needs, with an emergency door.
-- A named person reads the log soon after, and starts with a question.
-- Patients can ask who looked.
-- A program gets a pass, never a password.
+- Ask the nurse about those evenings before anybody accuses.
+- End the shared login. Shared accounts live where signing in is slow, so make it
+  quick first, and then everybody signs in as themselves.
+- Name one person who reads the log soon after, and who starts with a question.
+- Keep the emergency door, and give each account only what the work needs.
 
-A log records openings, not who read over a shoulder or what was said at lunch.
-Ours was written by a script, so it says nothing about how often real staff look
-where they should not.
+Patients can also ask who looked, and programs get passes instead of passwords.
 
-"So now the right people can read," says the doctor. "Read, yes," says the
-records officer. "Pages of results at three in the morning, and nothing says
-which line matters." Can the computer read along and help? That is the next
-chapter, [The Alarm That Cried Wolf](/lectures/interoperability/decision-support/).
+A log records openings and misses whoever read over a shoulder or talked at
+lunch. Ours was written by a script, so it says nothing about how often real
+staff look where they should not.
+
+"Couldn't we just lock it to the care team?" asks the doctor. The records officer
+would have liked that too. "Then at three in the morning somebody lies on that
+table, and the list of medicines is behind my lock. Leave the door, and give me a
+name to read what comes through it."
 
 [^1]: National Institute of Standards and Technology (2004). Standards for
     Security Categorization of Federal Information and Information Systems.

@@ -1,0 +1,170 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What does a treatment do in those who actually take it?
+
+slides:
+  - layout: statement
+    body: |
+      "Three ways of counting, three answers."
+
+      "Which may I say out loud?"
+    notes: |
+      The health officer brings a trial from Aceh with three groups of young
+      children. Making groups alike in what was written down leaves hidden
+      causes. A lot drawn by chance splits those evenly too.
+
+  - layout: content
+    heading: A capsule, offered by lot
+    chunk: read
+    show: [output]
+    body: |
+      450 villages in Aceh, Indonesia. A lot chose where vitamin A was offered
+      to young children. Real counts; some children died.
+    notes: |
+      229 villages offered, 221 followed without capsules, for a year. Two
+      capsules, six months apart. The counts are those published by Sommer and
+      Zeger in 1991. Each death is a child and a family: speak of them so.
+
+  - layout: content
+    heading: Not everybody got what was drawn
+    body: |
+      | Group | Children | Died | Per 1,000 |
+      |---|---|---|---|
+      | Other villages | 11,588 | 74 | 6.4 |
+      | Offered, got it | 9,675 | 12 | 1.2 |
+      | Offered, missed | 2,419 | 34 | 14.1 |
+    notes: |
+      80 in 100 of the offered children got a capsule. The counts do not say why
+      one in five did not.
+
+  - layout: content
+    heading: Three comparisons, three answers
+    chunk: compare
+    show: [code]
+    body: |
+      Fewer deaths in 1,000: **2.6** by offer, **6.5** by receipt, **5.1** per
+      protocol.
+    notes: |
+      By offer is also called intention to treat. By receipt: as treated.
+      Dropping those who strayed: per protocol.
+
+  - layout: statement
+    heading: The missed children died most
+    body: |
+      **14.1** in 1,000, against **6.4** where nobody was offered anything.
+
+      Neither had a capsule.
+    notes: |
+      So the missed children were in more danger to begin with, unless the offer
+      harmed them. Whoever got a capsule is what is left after they dropped out.
+      The last two comparisons flatter the capsule.
+
+  - layout: content
+    heading: Two hidden kinds of child
+    steps: true
+    body: |
+      - **Compliers:** get a capsule if it is offered
+      - **Never takers:** are missed even then
+      - The lot cannot see which is which, so both sides hold the same shares
+    notes: |
+      The names are blunt. A small child refuses nothing.
+
+  - layout: figure
+    heading: Work out the row we cannot see
+    chunk: fig-types
+    notes: |
+      Never takers are 20 in 100 and die at 14.1 in 1,000 in both rows: the
+      second is an assumption. That leaves 4.5 in 1,000 for compliers without a
+      capsule, against 1.2 with.
+
+  - layout: statement
+    heading: The Wald estimate
+    body: |
+      $$\frac{2.58}{0.800} = 3.23$$
+
+      What the offer did, divided by the share it moved.
+    notes: |
+      3.2 fewer deaths in 1,000 among children who get the capsule when offered.
+      The lot is the instrument. The effect is the complier average causal
+      effect. It says nothing about the missed children.
+
+  - layout: figure
+    heading: One road from the lot
+    chunk: fig-arrows
+    notes: |
+      The unrecorded causes may do anything to who is missed and who dies. They
+      must not touch the lot, and the lot must have no other road to death.
+
+  - layout: content
+    heading: Four things we have to believe
+    steps: true
+    body: |
+      - **Chance chose the villages.** We rely on how it was done
+      - **The offer moved somebody.** Checked: 80 in 100
+      - **Only through the capsule.** Cannot be checked
+      - **Nobody did the opposite.** Here nobody could, by the counts
+    notes: |
+      And one child's capsule did nothing for another child. To explain the
+      whole difference, the volunteers' visits alone would have had to prevent
+      2.6 deaths in 1,000.
+
+  - layout: statement
+    heading: How sure?
+    body: |
+      **3.2** fewer in 1,000, from about **1.0** to **5.5**.
+
+      Too narrow: villages were drawn, not children.
+    notes: |
+      The interval treats each child as drawn separately. The file has no
+      villages, so we cannot repair it. If clustering doubled the variance, the
+      interval would reach about zero. We do not know how much it did.
+
+  - layout: figure
+    heading: A gentle push gives wild answers
+    chunk: fig-weak
+    body: |
+      **Simulated** patients. The truth is a fall of 10 mm Hg.
+    notes: |
+      A reminder letter drawn by lot moves 40, 12 or 4 patients in 100. With 4,
+      95 studies in 100 land between -150 and 89, and 30 in 100 get the sign
+      wrong. A weak instrument. Look at the top panel first.
+
+  - layout: content
+    heading: A leak is divided by the share
+    chunk: leak
+    show: [code, output]
+    body: |
+      **Invented** letter: it also lowers pressure by 2 mm Hg.
+    notes: |
+      The medicine gives 10. The answers claim 15, 27 and 60. More patients do
+      not help.
+
+  - layout: figure
+    heading: A lot drawn at conception
+    chunk: fig-genes
+    body: |
+      **Simulated** genes. The substance does nothing.
+    notes: |
+      Mendelian randomisation: a gene that raises a substance serves as the lot.
+      Variants 6 to 8 also touch the harm directly: pleiotropy. With real genes
+      nobody colours them for us. Other doubts: weak genes, neighbouring genes,
+      ancestry, a lifetime against a tablet at sixty.
+
+  - layout: statement
+    heading: What may be said
+    body: |
+      Offering: **2.6** fewer deaths in 1,000.
+
+      Taking, for those the offer moved: **3.2**, if the offer helped in no
+      other way.
+    notes: |
+      One old trial in one place, no guide to what a child should be given
+      today. The margin is wider than the file can show.
+
+  - layout: statement
+    heading: Offering and taking
+    body: |
+      A programme is judged by what **offering** does.
+
+      A patient asks what **taking** does.
+    notes: |
+      And a patient may not be one of those whom an offer moves.
