@@ -385,6 +385,15 @@ the case detail; WHO MAPS, summary, axes and scoring.
   Auditor-General Report 13 of 2019-20. <https://www.anao.gov.au/work/performance-audit/implementation-the-my-health-record-system>
 - Indonesia: circular HK.02.02/D/7093/2023, as in `interoperability/practice`.
 
+**Read by the writer.** In full: Tuula 2022 (E-solutions in Estonian community pharmacies,
+<https://doi.org/10.1177/20552076221113731>), Indonesia's circular HK.02.02/D/7093/2023, Sharma
+2023 (<https://doi.org/10.1007/s40012-023-00375-0>), the Indian government's answer of February
+2022. In part: Estonia's Health Services Organisation Act and state audit of 2014, Jormanainen's
+thesis of 2023 (<http://hdl.handle.net/10138/353785>), the Wachter review on the English
+programme, the HealthSpace paper, Blease 2024, Australia's state audit of 2019, Ganesan 2022.
+Abstracts only: Jormanainen 2018 and 2020, Greenhalgh 2010 on the summary record, Sheikh 2011
+(with its introduction). Not read: the Indonesian regulation 24/2022 on medical records.
+
 ## 18. `borders`
 
 - Jõgi, Timonen, Saastamoinen et al. (2023). Implementation of European Cross-border
