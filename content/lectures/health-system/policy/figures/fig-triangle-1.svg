@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='230.40pt' viewBox='0 0 439.20 230.40'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwyMzAuNDA='>
+    <rect x='0.00' y='0.00' width='439.20' height='230.40' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMzAuNDA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwyMjQuNDI='>
+    <rect x='5.98' y='5.98' width='415.29' height='218.44' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwyMjQuNDI=)'>
+<polygon points='213.62,57.92 87.78,172.48 339.47,172.48 ' style='stroke-width: 1.36; stroke: #0F7981; stroke-linecap: butt; fill: #0F7981; fill-opacity: 0.12;' />
+<text x='213.62' y='30.79' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='50.92px' lengthAdjust='spacingAndGlyphs'>Content</text>
+<text x='213.62' y='45.61' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='75.61px' lengthAdjust='spacingAndGlyphs'>what it says</text>
+<text x='87.78' y='192.72' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='50.30px' lengthAdjust='spacingAndGlyphs'>Context</text>
+<text x='87.78' y='207.54' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='67.66px' lengthAdjust='spacingAndGlyphs'>the setting</text>
+<text x='339.47' y='192.72' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='51.34px' lengthAdjust='spacingAndGlyphs'>Process</text>
+<text x='339.47' y='207.54' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='84.47px' lengthAdjust='spacingAndGlyphs'>how it moved</text>
+<text x='213.62' y='127.80' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='42.25px' lengthAdjust='spacingAndGlyphs'>Actors</text>
+<text x='213.62' y='142.62' text-anchor='middle' style='font-size: 13.00px; font-weight: bold; font-family: "Inter";' textLength='27.11px' lengthAdjust='spacingAndGlyphs'>who</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwyMzAuNDA=)'>
+</g>
+</g>
+</svg>
