@@ -1,4 +1,264 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Why does the same policy differ from door to door?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      One rule. Two villages. **Four** home visits a day.
+
+      One nurse made all four. The other made none.
+
+      *Invented district, simulated nurses.*
+    notes: |
+      The district, the villages and the nurses do not exist. Ask the room which
+      nurse broke the rule, and take a vote before going on.
+
+  - layout: content
+    heading: Both had fifty at the door
+    body: |
+      | | By the river | On the hill |
+      |---|--:|--:|
+      | Nurses in | 3 | 3 |
+      | People at the door | 50 | 50 |
+      | Home visits made | 4 | 0 |
+      | Went home unseen | 10 | 4 |
+
+      *Invented morning.*
+    notes: |
+      Invented. Visits held up best in the invented futures of the last chapter.
+      The sum behind them charged nothing for finding people, which means
+      measuring in every house.
+
+  - layout: content
+    heading: The queue writes the policy
+    body: |
+      A nurse: "On Tuesdays I go. The other days the queue wins."
+
+      A head of centre: "I report that visits are done. Some are."
+
+      *Invented interviews.*
+    notes: |
+      The sentences come from the invented file of the chapter on documents.
+      Neither speaker is a villain.
+
+  - layout: statement
+    heading: Street-level bureaucrats
+    body: |
+      Little time, many people, and still they must decide.
+
+      Their routines become the policy that the public meets.
+    notes: |
+      Lipsky, 1980, as summed up by Gilson. The room in which they choose is
+      discretion. Such workers generally do not set out to defeat a policy. Nor
+      is every free choice kind: somebody also decides who is worth the trouble.
+
+  - layout: content
+    heading: A rule meets nurses in South Africa
+    body: |
+      City clinics, after fees were removed:
+
+      - nurses' own views and values shaped what they did
+      - they felt left out of the change
+      - people, money and social support were too little planned for
+    notes: |
+      Walker and Gilson, 2004. We rely on the abstract. A stricter rule alone is
+      the usual first answer, and tighter control can make workers less able to
+      respond to the person in front of them.
+
+  - layout: content
+    heading: Write the chain down
+    body: |
+      | Link | We assume |
+      |---|---|
+      | Day and money | the budget arrives |
+      | Visitor goes out | the queue leaves time |
+      | Door found | somebody knows who |
+      | Somebody says yes | at home and willing |
+      | Visit works | measured, and followed up |
+    notes: |
+      A theory of change, or programme theory in the British guidance of 2021:
+      how a thing is expected to work, and under what conditions.
+
+  - layout: figure
+    heading: Five links, invented shares
+    chunk: fig-chain
+    body: |
+      Invented shares.
+    notes: |
+      Invented. 90, 50, 70, 90 and 80 in 100. About 23 of 100 visits owed do
+      their work. Five links of 80 would leave 33.
+
+  - layout: content
+    heading: Mend the weakest link
+    body: |
+      | Invented chain | Of 100 |
+      |---|--:|
+      | As it is | 23 |
+      | Weakest link, 50 to 60 | 27 |
+      | Strong link, 90 to 100 | 25 |
+    notes: |
+      Invented shares. The same ten points buy more at the weakest link. They may
+      not cost the same, so this says where to look first, not where to spend.
+
+  - layout: content
+    heading: One rule in 72 places
+    body: |
+      Our own **simulation**:
+
+      - nurses and queues of 72 simulated centres
+      - 27 minutes a patient, 45 a visit
+      - 4 visits owed every open day
+      - a habit and a chance of finding people, both by lot
+    notes: |
+      A nurse works 7 hours and is there on 220 of 300 open days. The habit is
+      the share of visit time set aside before the door opens. A visit finds
+      somebody with a chance of 60 to 90 in 100. All these rules are ours.
+
+  - layout: content
+    heading: One morning, two habits
+    body: |
+      3 nurses: 1,260 minutes. 50 people need 1,350.
+
+      | | Visits | Go home |
+      |---|--:|--:|
+      | Queue first | 0 | 4 |
+      | Visits first | 4 | 10 |
+
+      *Simulated.*
+    notes: |
+      Simulated. Both nurses are choosing whom to miss: people at the door, or
+      people who never come to it.
+
+  - layout: figure
+    heading: The same sentence, 72 results
+    chunk: fig-places
+    body: |
+      Simulated.
+    notes: |
+      Simulated. From 0 to 85 of 100 owed visits reach somebody. The middle
+      centre reaches 56. Within 40 km of the capital the middle one reaches 69,
+      beyond 80 km 32.
+
+  - layout: figure
+    heading: Why do they differ?
+    chunk: fig-why
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Middle half of centres: 34 points as it is, 13 with nurses
+      shared as the queues are, 29 with one habit, 33 with equal doors. In our
+      rules the queue matters most. It says nothing about real nurses.
+
+  - layout: content
+    heading: What may bend?
+    body: |
+      | Stays | May bend |
+      |---|---|
+      | Far houses looked for | day, nurse or volunteer |
+      | Pressure measured well | house or market |
+      | High reading acted on | phone, paper, walking |
+      | Written as it happened | the form |
+    notes: |
+      Fidelity is doing what was planned, adaptation is fitting it to the place.
+      Hold steady what each part is for, and agree what may vary. This table is
+      our proposal for the invented district.
+
+  - layout: content
+    heading: Who is allowed to decide?
+    body: |
+      | May the head of a centre... | |
+      |---|---|
+      | move a nurse's afternoon? | Yes |
+      | take on a volunteer? | No |
+      | pay the volunteer's petrol? | No line |
+      | let a nurse renew tablets? | Doctor signs |
+
+      *Invented.*
+    notes: |
+      Bossert, 1998, calls the tasks formally handed down, and the choice in
+      them, decision space. Invented answers. Discretion is what people do when
+      the paper runs out; decision space is what the paper allows.
+
+  - layout: content
+    heading: What had to be there, in Ghana
+    body: |
+      - two nurses a centre, three days of training a year
+      - written steps and named medicines
+      - monthly visits, free medicines for a year
+      - a hospital to send people to
+
+      A **real** trial.
+    notes: |
+      Ogedegbe and others, 2018, in Kumasi. All patients got health insurance.
+      Pressure fell 3.6 mm Hg more with nurses, in the authors' analysis. The
+      health service had no policy letting nurses prescribe these medicines.
+
+  - layout: content
+    heading: Sixteen centres, not alike
+    chunk: ghana
+    show: [code, output]
+    body: |
+      Real data: the nurse-led centres.
+    notes: |
+      Real data from the trial. Nursing staff of 15 to 180, 7 centres with no
+      doctor, and from none to 7 patients a centre without a reading after a
+      year. Our typical centre has 7 nurses.
+
+  - layout: content
+    heading: A list before the start
+    body: |
+      | CFIR | Ask |
+      |---|---|
+      | The thing | can it be adapted? |
+      | World outside | laws and money? |
+      | The place | people, time, supplies? |
+      | The people | who does, gets, leads? |
+      | The way in | who is asked? |
+    notes: |
+      Consolidated Framework for Implementation Research, updated 2022. A list of
+      places to search. We fill the drawers from the invented interviews.
+
+  - layout: content
+    heading: Count the people, not the forms
+    body: |
+      - what goes in
+      - the steps
+      - the result
+      - the harm
+      - who is missed
+    notes: |
+      "If the numbers are bad we are asked why. So the numbers are good." An
+      invented official. A process evaluation asks what was done, by what route
+      it worked and what helped or hindered.
+
+  - layout: statement
+    heading: Which eight centres first?
+    body: |
+      The eight nearest the capital: **71**.
+
+      All 72: **56**.
+
+      *Of 100 owed visits, middle centre. Simulated.*
+    notes: |
+      Simulated. A pilot in easy places makes a promise that the rest cannot
+      keep. Choose hard places too, and widen in waves.
+
+  - layout: statement
+    heading: Say when to stop
+    body: |
+      Widen only if three centres in four pass both tests.
+
+      **30** of 72 pass. We would need 54.
+
+      *Our proposal, simulated year.*
+    notes: |
+      Both tests: half the owed visits reach somebody, and no more than one extra
+      person a day goes home. Written before the first visit. We would change
+      something and try again.
+
+  - layout: statement
+    heading: Thirty pages
+    body: |
+      Upstairs they have **ten minutes**.
+    notes: |
+      The next chapter writes two pages for the minister.

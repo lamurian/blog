@@ -1,5 +1,55 @@
 {
-  "chunks": {},
+  "chunks": {
+    "chain": {
+      "code": "link <- c(\"A day and money\\nare there\" = 0.9,\n          \"A visitor\\ngoes out\" = 0.5,\n          \"The door\\nis found\" = 0.7,\n          \"Somebody\\nsays yes\" = 0.9,\n          \"The visit does\\nits work\" = 0.8)\nof_hundred <- 100 * cumprod(link)\neven <- 0.8^5\nweak <- replace(link, 2, link[[2]] + 0.1)\nstrong <- replace(link, 1, link[[1]] + 0.1)\nround(c(even = 100 * even, now = prod(link) * 100,\n  mend_weakest = prod(weak) * 100,\n  mend_strong = prod(strong) * 100))",
+      "output": "        even          now mend_weakest  mend_strong \n          33           23           27           25 "
+    },
+    "day": {
+      "code": "staff <- read.csv(\"../files/staff.csv\")   # simulated\nsaid <- read.csv(\"../files/documents.csv\") # invented\n# the rules of our small simulation, all ours\nrule <- list(\n  owed = 4,        # home visits a day the door is open\n  trip = 45,       # minutes a visit, walk included (invented)\n  day = 420,       # minutes of a nurse's day\n  patient = 27,    # nursing minutes a patient, other work included\n  present = 220 / 300, # chance that a nurse in post is there\n  days = 300)      # open days in a year\n\n# One day at a centre. habit: the share of the visits' time that\n# is set aside before the door opens.\none_day <- function(nurses, door, habit) {\n  time <- nurses * rule$day\n  need <- rule$owed * rule$trip\n  left <- time - door * rule$patient\n  minutes <- pmin(time, need, pmax(habit * need, left))\n  visits <- floor(minutes / rule$trip)\n  seen <- pmin(door,\n    floor((time - visits * rule$trip) / rule$patient))\n  list(visits = visits, seen = seen, home = door - seen)\n}\nmorning <- list(nurses = 3, door = 50) # one morning\nqueue_first <- one_day(morning$nurses, morning$door, 0)\nvisits_first <- one_day(morning$nurses, morning$door, 1)\nrbind(queue_first = unlist(queue_first),\n      visits_first = unlist(visits_first))",
+      "output": "             visits seen home\nqueue_first       0   46    4\nvisits_first      4   40   10"
+    },
+    "fig-chain": {
+      "alt": "Six horizontal bars. Visits owed: 100. After each link in turn: 90, 45, 32, 28, 23.",
+      "caption": "Of 100 visits owed by the rule, those left after each link. The shares are invented. Grey is what has been lost.",
+      "code": "library(ggplot2)\nstep <- c(\"Visits owed\", names(link))\nchain <- data.frame(step = factor(step, rev(step)),\n                    left = c(100, of_hundred))\nggplot(chain, aes(y = step)) +\n  geom_col(aes(x = 100), fill = \"#d5d8dc\", width = 0.65) +\n  geom_col(aes(x = left), fill = \"#0f7981\", width = 0.65) +\n  geom_text(aes(x = left, label = round(left)), hjust = -0.25) +\n  scale_x_continuous(limits = c(0, 112),\n                     breaks = c(0, 50, 100)) +\n  labs(x = \"Of 100 visits owed\", y = NULL)",
+      "figure": "figures/fig-chain-1.svg",
+      "output": ""
+    },
+    "fig-places": {
+      "alt": "72 points rising from 0 to 85 per cent, a few at zero and the rest climbing without a level that most share. Centres beyond 80 km of the capital lie mostly low. The middle centre reaches 56.",
+      "caption": "One rule in 72 simulated health centres: of 100 home visits owed in a year, those that reached somebody. Centres in order, lowest first. Distance is from the capital.",
+      "code": "places$order <- rank(places$reached, ties.method = \"first\")\nggplot(places, aes(order, 100 * reached,\n                   colour = far, shape = far)) +\n  geom_hline(yintercept = 100 * median(places$reached),\n             linetype = \"dashed\", colour = \"#484d54\") +\n  geom_point(size = 2.4) +\n  annotate(\"text\", x = 1, y = 100 * median(places$reached) + 5,\n           label = \"middle centre\", hjust = 0,\n           colour = \"#484d54\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#6a4c93\",\n                                 \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 15, 17)) +\n  scale_y_continuous(limits = c(0, 100)) +\n  labs(x = \"Health centres, lowest to highest\",\n       y = \"Owed visits that reached (%)\",\n       colour = NULL, shape = NULL) +\n  theme(legend.position = \"bottom\")",
+      "figure": "figures/fig-places-1.svg",
+      "output": ""
+    },
+    "fig-why": {
+      "alt": "Five rows of dots from 0 to 100 per cent. The middle half of centres spans 34 points as it is, 13 with nurses shared as queues are, 29 with one habit for all, 33 with every door as easy to find, and 5 with all three alike.",
+      "caption": "The same 72 simulated centres with one difference removed at a time. Each dot is a centre.",
+      "code": "dots <- do.call(rbind, lapply(names(worlds), function(w)\n  data.frame(world = w, share = 100 * worlds[[w]]$reached)))\ndots$world <- factor(dots$world, rev(names(worlds)))\nset.seed(4)\nggplot(dots, aes(share, world)) +\n  geom_point(colour = \"#0f7981\", size = 1.7, alpha = 0.7,\n             position = position_jitter(width = 0,\n                                        height = 0.18)) +\n  scale_x_continuous(limits = c(0, 100)) +\n  labs(x = \"Owed visits that reached (%)\", y = NULL)",
+      "figure": "figures/fig-why-1.svg",
+      "output": ""
+    },
+    "ghana": {
+      "code": "ghana <- read.csv(\"../../data/ghana.csv\") # a real trial\nled <- subset(ghana, arm == \"nurses\")\ncentre <- led[!duplicated(led$centre), ]\n# who was missed, centre by centre\nmissed <- tapply(is.na(led$sbp_12), led$centre, sum)\nrange(centre$nurses)\nsum(centre$doctors == 0)\nmax(missed)",
+      "output": "[1]  15 180\n[1] 7\n[1] 7"
+    },
+    "lots": {
+      "code": "again <- t(sapply(1000 * 1:5, function(s) {\n  set.seed(s)\n  h <- runif(n)\n  f <- runif(n, 0.6, 0.9)\n  r <- year(habit = h, found = f, seed = s)$reached\n  c(seed = s, lowest = min(r), middle = median(r),\n    highest = max(r))\n}))\nround(again, 2)",
+      "output": "     seed lowest middle highest\n[1,] 1000      0   0.57    0.84\n[2,] 2000      0   0.59    0.87\n[3,] 3000      0   0.56    0.89\n[4,] 4000      0   0.59    0.88\n[5,] 5000      0   0.58    0.85"
+    },
+    "pilot": {
+      "code": "near <- places$reached[order(places$km)[1:8]]\npasses <- places$reached >= 0.5 & places$extra <= 1\nc(near_eight = median(near), all = median(places$reached),\n  centres_passing = sum(passes))",
+      "output": "     near_eight             all centres_passing \n      0.7133333       0.5562500      30.0000000 "
+    },
+    "run": {
+      "code": "n <- nrow(staff)\nset.seed(2112)\nlot <- data.frame(habit = runif(n), found = runif(n, 0.6, 0.9))\n\n# A year in every centre. Returns the share of owed visits that\n# reached somebody, and the extra people sent home a day.\nyear <- function(nurses = staff$filled, habit = lot$habit,\n                 found = lot$found, seed = 2112) {\n  habit <- rep_len(habit, n)\n  found <- rep_len(found, n)\n  out <- sapply(seq_len(n), function(i) {\n    set.seed(seed + i)\n    here <- rbinom(rule$days, nurses[i], rule$present)\n    door <- rpois(rule$days, staff$visits[i])\n    d <- one_day(here, door, habit[i])\n    reached <- rbinom(rule$days, d$visits, found[i])\n    none <- pmin(door, floor(here * rule$day / rule$patient))\n    c(reached = sum(reached) / (rule$owed * rule$days),\n      extra = mean(none - d$seen))\n  })\n  data.frame(t(out))\n}\nplaces <- cbind(staff, lot, year())\nround(quantile(places$reached, c(0, 0.25, 0.5, 0.75, 1)), 2)\nplaces$far <- cut(places$km, c(0, 40, 80, Inf), labels = c(\n  \"within 40 km\", \"40 to 80 km\", \"beyond 80 km\"))\nby_far <- aggregate(cbind(reached, extra) ~ far, places, median)\nby_far",
+      "output": "  0%  25%  50%  75% 100% \n0.00 0.36 0.56 0.70 0.85 \n           far   reached      extra\n1 within 40 km 0.6908333 0.08666667\n2  40 to 80 km 0.5558333 0.58333333\n3 beyond 80 km 0.3204167 1.55000000"
+    },
+    "why": {
+      "code": "# nurses shared out as the patients at the door are\nshared <- round(staff$visits * sum(staff$filled) /\n                  sum(staff$visits))\nworlds <- list(\n  \"As it is\" = places,\n  \"Nurses shared\\nas queues are\" = year(nurses = shared),\n  \"One habit\\nfor all\" = year(habit = 0.5),\n  \"Every door as\\neasy to find\" = year(found = 0.75),\n  \"All three\\nalike\" = year(shared, 0.5, 0.75))\nhalf <- sapply(worlds, function(w)\n  quantile(w$reached, c(0.25, 0.75)))\nround(100 * half)\nwidth <- of100(half[2, ]) - of100(half[1, ])",
+      "output": "    As it is Nurses shared\\nas queues are One habit\\nfor all\n25%       36                           45                 41\n75%       70                           58                 70\n    Every door as\\neasy to find All three\\nalike\n25%                          37               54\n75%                          70               59"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +112,18 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/implementation/index.md": "f9a3030be7ab77de850c6009242cb4c2a81971cb7745555f0c5961c849ffa943",
-    "content/lectures/health-system/implementation/index.qmd": "0f436c1d79c561d30a73a6885e8d6541913ffc8f95d350cbae91d5684a49b955",
+    "content/lectures/health-system/implementation/figures/fig-chain-1.svg": "6d11b5f78b9516f4e53ed7971aa065e1a8229fdef3e1ff176a22dbbe6430edd0",
+    "content/lectures/health-system/implementation/figures/fig-places-1.svg": "6f3183bf301779415042b2c8ba0779a44f8b172e8c80fc3e97d923f304b80589",
+    "content/lectures/health-system/implementation/figures/fig-why-1.svg": "9cf422f13f4ec39cc8c2c0081c61b66f8e87335f300fa7fcb777082792d04c26",
+    "content/lectures/health-system/implementation/index.md": "cc14261deb28546fcdca8407103f6e344f2779fa14d7d272bf8d6c37e7b95d4c",
+    "content/lectures/health-system/implementation/index.qmd": "527cdd7c0cd6843015ce9f0b44a81b1c1b07be3cb75507d7a7aa5da5b3f50964",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
