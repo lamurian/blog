@@ -1,4 +1,206 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Downloads, users, use and benefit
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      "48,000 downloads!"
+
+      The director wants to pay for a tablet reminder across the province.
+
+      *The province and its list of apps are invented.*
+    notes: |
+      A leaflet, a number and a budget. Ask the room what the number tells them.
+      The province does not exist, and neither does the app.
+
+  - layout: statement
+    heading: Does the app work?
+    body: |
+      **1,900** people used it last month.
+
+      Is anybody taking more of their tablets?
+    notes: |
+      The engineer reads the next column. The doctor asks the question that the
+      list cannot answer. Invented figures.
+
+  - layout: content
+    heading: Four things with one name
+    body: |
+      | | Tablet reminder |
+      |---|--:|
+      | Downloads | 48,000 |
+      | Users last month | 1,900 |
+      | Use | unknown |
+      | Benefit | unknown |
+    notes: |
+      Downloads add up for ever. Users are people who came last month. Use is what
+      they did. Benefit is health better than without the app. Invented figures.
+
+  - layout: figure
+    heading: Few downloads become users
+    chunk: fig-apps
+    body: |
+      Invented figures.
+    notes: |
+      Invented list of apps. Downloads count since the start, users only last
+      month, so this is no retention rate. The vaccination reminder by text has
+      no downloads at all and 5,200 users.
+
+  - layout: statement
+    heading: Real apps
+    body: |
+      93 popular apps for anxiety, depression and wellbeing.
+
+      In the middle one, about **3 in 100** still opened it on day 30.
+    notes: |
+      Baumel and others, 2019. Measured from a panel of telephones, not by the
+      makers. The middle app is the median of the 59 with such figures.
+
+  - layout: statement
+    heading: The law of attrition
+    body: |
+      People stop using the thing.
+
+      People stop answering the researchers.
+    notes: |
+      Eysenbach, 2005. Attrition means wearing away. Trials chase their people,
+      so a trial usually keeps more of them than ordinary life does.
+
+  - layout: content
+    heading: A real trial
+    body: |
+      - **Beating the Blues**: a talking therapy at a computer
+      - A lottery: program, or usual care
+      - Mood scored 0 to 63, higher is worse
+      - 100 real patients in our file
+    notes: |
+      Real patients. The published report, Proudfoot and others 2003, has 167.
+      The program is for a computer, not a telephone.
+
+  - layout: content
+    heading: Who still has a score?
+    chunk: blues
+    show: [output]
+    notes: |
+      Month 0, 2, 3, 5 and 8. At month 8 there are 27 of 52 with the program and
+      25 of 48 with usual care. 48 in 100 are blank.
+
+  - layout: statement
+    heading: Two months
+    body: |
+      The score fell **7.8** points with the program.
+
+      It fell **4.4** points with usual care.
+    notes: |
+      97 patients with a score at both times. The difference, 3.4, is what the
+      program may claim. Not 7.8.
+
+  - layout: content
+    heading: Three ways to compare
+    body: |
+      | Comparison | Gain | 95% interval |
+      |---|--:|--:|
+      | Falls as they are | 3.4 | -0.4 to 7.2 |
+      | Same score at the start | 4.0 | 0.6 to 7.3 |
+      | Also medicine, duration | 3.0 | -0.6 to 6.6 |
+    notes: |
+      Points of the scale in favour of the program. One interval leaves out zero,
+      two do not. Report all three, or decide beforehand which counts.
+
+  - layout: figure
+    heading: Who stayed is not who started
+    chunk: fig-who
+    body: |
+      Real trial.
+    notes: |
+      With the program, those who later went missing had fallen 4.2 points by
+      month 2, those who stayed 11.1. In usual care the two look alike. The split
+      was made after seeing the data.
+
+  - layout: content
+    heading: What if those who left did worse?
+    body: |
+      | At eight months | Lead of the program |
+      |---|--:|
+      | Only those who answered | 2.6 |
+      | Missing did as at two months | -0.7 |
+    notes: |
+      Change since the start. A supposition, not a finding. Some people stop
+      because they are well, and then the lead could be larger. The trial cannot
+      choose.
+
+  - layout: statement
+    heading: Ask who is missing
+    body: |
+      Before you believe an average, ask who is missing from it.
+    notes: |
+      The same number lost in two groups does not mean the same kind of people
+      lost.
+
+  - layout: content
+    heading: Four questions, in order
+    body: |
+      1. Does it work as made?
+      2. Do people use it?
+      3. Does it help?
+      4. Does it help here?
+    notes: |
+      The first two can be watched while it runs: monitoring. The last two need
+      something to compare with: evaluation. WHO's guide of 2016 separates the
+      two jobs. The wording of the four is ours.
+
+  - layout: statement
+    heading: An app keeps changing
+    body: |
+      Which version was tested?
+
+      Who tells us when it changes?
+    notes: |
+      And an app store is no regulator. Software meant to diagnose or treat may
+      count in law as a medical device.
+
+  - layout: content
+    heading: More harm, more proof
+    body: |
+      | The tool | Ask for |
+      |---|---|
+      | saves time | proof that it does |
+      | informs | who checks the advice |
+      | guides care | right answers that help |
+      | treats | a comparison, best by lottery |
+    notes: |
+      Roughly after NICE's evidence standards framework, written for the United
+      Kingdom and not compulsory. Ask what is the worst that happens if the tool
+      is wrong.
+
+  - layout: statement
+    heading: Germany
+    body: |
+      An app can be prescribed and paid for.
+
+      As of 2020: **12 months** on trial while the proof is gathered.
+    notes: |
+      The Digital Healthcare Act of 2019. Lower-risk medical devices only, one
+      possible extension, and a comparative study. Gerke, Stern and Minssen, 2020.
+
+  - layout: content
+    heading: Five questions for the seller
+    body: |
+      1. What should change, and for whom?
+      2. Who still uses it after a month?
+      3. Better than what, by how much?
+      4. Who was missing?
+      5. This version, in places like ours?
+    notes: |
+      The form for Monday. Add: what happens if it is wrong? The answer sets how
+      much proof to ask for.
+
+  - layout: statement
+    heading: The tablet reminder
+    body: |
+      We do not know whether it works.
+
+      That is different from knowing that it does not.
+    notes: |
+      Try it in a few clinics, with a comparison and a date to decide, both chosen
+      beforehand. Next chapter: who decides.
