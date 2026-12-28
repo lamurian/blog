@@ -20,23 +20,28 @@ params:
 ---
 
 
-The last chapter,
-[The Doctor Reacts](/lectures/causal-inference/time-varying/), ended with a medicine that
-works on average. "My next patient is not an average," says the doctor.
+A patient with high blood pressure is waiting, and the doctor has come to your
+desk first. At this heart clinic
+[the director's question about a medicine](/lectures/causal-inference/question/)
+got an average for an answer.
+"I have one person out there," says the doctor, "and I want to know about that
+one."
 
-The health officer brings a real trial from Ghana.[^1] Chance decided which
-of 32 health centres let nurses treat high blood pressure, on top of health
-insurance. The other centres gave insurance only. After a year, the upper number
-of the blood pressure, in millimetres of mercury (mm Hg), had fallen
-2.9 further with nurses. Plausible values run from
-−1.0 to 6.8 (a 95% confidence
-interval), as [Randomise the Village](/lectures/community-epidemiology/trial/) works out.
+The health officer, who has to think of people who never come to the clinic,
+has brought a real trial from Ghana.[^1] Chance decided
+which of 32 health centres let nurses treat high blood pressure, on top of
+health insurance. The other centres gave insurance only. A year later the upper
+number of the blood pressure, in millimetres of mercury (mm Hg), had fallen
+2.9 further with nurses. The values that the trial leaves
+plausible run from −1.0 to 6.8 (a 95%
+confidence interval), as
+[Randomise the Village](/lectures/community-epidemiology/trial/) works out.
 
-"So on average it does nothing," says the doctor. "In my patients it does."
+"That reaches below zero," says the doctor. "So do the nurses do nothing?"
 
-Neither half follows. Our sum leaves room for a useful gain, and the authors,
-with a fuller model, put their whole interval above zero. And when may we say
-that an effect differs between kinds of people?
+No. Our sum leaves room for a useful gain, and the authors, with a fuller model,
+put their whole interval above zero. To answer for one patient we would have to
+show that the gain differs between kinds of people.
 
 {{% lectures/code %}}
 
@@ -79,45 +84,42 @@ round(whole, 2)
 
 ## Nobody can show you their own benefit
 
-Will it work for me? To know that, we would need one person's year with nurses
-and the same year without. We only ever get one of the two
+To know what nurses would do for that patient, we would need the same person's
+year with nurses and without them. Anybody lives only one of the two
 ([What If We Did?](/lectures/causal-inference/question/)).
 
-A weather forecast has the same trouble. "A 70% chance of rain" speaks of many
-days like tomorrow, and a forecast of benefit speaks of many people like
-you.[^2] The average effect among people who share some traits is called a
-**conditional average effect**.
-
-Like me in what? And better by which measure? The second sounds fussy, and it
-decides the answer.
+"A 70% chance of rain" speaks of many days like tomorrow, and a forecast of
+benefit likewise speaks of many people like this one.[^2] The average effect
+among people who share some traits is called a **conditional average effect**.
+We have to choose the traits, and also how to measure "better".
 
 ## A quarter off is a different saving
 
-A shop takes a quarter off everything: much saved on a coat, little on a pair
-of socks. A medicine that cuts risk is such a sale, and your risk is the price.
+A quarter off saves a lot on a coat and little on socks. A medicine that cuts
+risk works like that sale, with your risk as the price.
 
 {{% lectures/walkthrough id="1" %}}
 Who gains more from the same medicine?
 <!--slot-->
 
 1.  A medicine removes a quarter of everybody's risk of a stroke within five
-    years. We made these numbers up.
+    years. These numbers are made up.
 
     risk with it = risk without × 0.75
 
-2.  Low risk: 4 in 100 becomes 3 in 100.
+2.  At low risk, 4 in 100 becomes 3 in 100.
 
-    spared: 1 in 100
+    1 in 100 spared
 
-3.  High risk: 20 in 100 becomes 15.
+3.  At high risk, 20 in 100 becomes 15.
 
-    spared: 5 in 100
+    5 in 100 spared
 
-4.  To spare one stroke, how many of each must take it?
+4.  Count how many in each group must take it to spare one stroke.
 
-    low: 100 / 1 = 100
+    100 / 1 = 100 at low risk
 
-    high: 100 / 5 = 20
+    100 / 5 = 20 at high risk
 
 {{% lectures/result %}}
 
@@ -145,20 +147,11 @@ rbind(without, treated, fewer, to_treat = 100 / fewer)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Is it better for the second person? As a ratio, no. In strokes avoided, by far.
-A difference between kinds of people, which
-[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) called **effect
-modification**, means something only once the scale is named. For a decision,
-count the people helped.
-
-{{% lectures/takeaway %}}
-
-Before asking whether an effect differs, say what is measured: the ratio of the
-risks, or the number of people spared.
-
-{{% /lectures/takeaway %}}
-
-The formulas follow.
+The ratio of the risks is the same for both, while the strokes avoided differ
+widely. A difference between kinds of people, which
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) called
+**effect modification**, means something only once we say which of the two we
+measure. For a decision, count the people spared.
 
 {{% lectures/deeper %}}
 Scales, and the quantity we are after
@@ -184,8 +177,6 @@ difference to be the most relevant.
 
 {{% /lectures/deeper %}}
 
-Now, which patients should we look at?
-
 ## Trait by trait, something turns up
 
 The obvious plan is to split the trial by one trait at a time and compare nurses
@@ -197,15 +188,17 @@ gives one average.
 <figcaption>Figure 1: The real trial in Ghana: the extra fall in pressure with nurses, inside 14 groups, one trait at a time. Lines are 95% confidence intervals.</figcaption>
 </figure>
 
-"There," says the doctor, a finger on <a href="#fig-subgroups" class="quarto-xref">Figure 1</a>. For women the nurses added
+The health officer puts a finger on <a href="#fig-subgroups" class="quarto-xref">Figure 1</a>. For women the nurses added
 6.3 mm Hg (1.3 to
 11.2), for men −0.9
-(−7.9 to 6.1). "Nurses help women
-and not men."
+(−7.9 to 6.1). "Nurses help
+women," says the health officer.
 
-But we took seven looks
-([Looking Too Often](/lectures/statistics/multiplicity/)), and there is a second
-fault.
+"Did anybody name women before we looked?" asks the doctor.
+
+Nobody did. We split by seven traits and picked the split that caught the eye
+([Looking Too Often](/lectures/statistics/multiplicity/)). There is a second
+fault too.
 
 {{% lectures/code %}}
 
@@ -271,9 +264,9 @@ ggplot(forest, aes(est, group)) +
 
 ## Compare the groups with each other
 
-One pupil passes with 61 marks, another fails with 59, and they hardly differ.
-"Clear of zero for women, not for men" is such a pass mark. How far apart are
-the two estimates?
+One pupil passes with 61 marks and another fails with 59, though they hardly
+differ. "Clear of zero for women and not for men" is such a pass mark. The claim
+needs the gap between the two estimates, with its own interval.
 
 {{% lectures/walkthrough id="2" %}}
 Do the nurses help women more than men?
@@ -328,45 +321,38 @@ round(inter, 3)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is an **interaction test**. If the nurses added the same for women and men,
-a gap this large, either way, would turn up in about
-7 trials in 100 (p = 0.069). It
-takes for granted that centres are independent and their averages roughly
+This is an **interaction test**. Had the nurses added the same for women and
+men, chance alone would give a gap this large, in either direction, in about
+7 trials in 100 (p = 0.069). The
+test takes for granted that centres are independent and their averages roughly
 bell-shaped. Another sound sum, patient by patient, puts p below the usual line
 of 0.05.
 
-And we picked sex after seeing seven traits. To see what picking does, keep the
-real centres, let the nurses add exactly 2.9 mm Hg for
-everybody, and draw the lots again. In such a world no trait matters.
+To see what picking a trait afterwards does, we keep the real centres,
+let the nurses add exactly 2.9 mm Hg for everybody, and
+draw the lots again, so that no trait matters.
 
 {{% lectures/keynumber %}}
 64 in 100
 <!--slot-->
 
 redraws showed, for at least one of the seven traits, a gain that passed the
-usual line in one group and not in the other. The nurses had added the same for
-everybody.
+usual line in one group and not in the other, although the nurses had added the
+same for everybody.
 
 {{% /lectures/keynumber %}}
 
-Seven interaction tests add up too. In
+In
 42 of 100 redraws, some trait gave a p-value as
-small as the one for sex. That is a hint at most. The published report of the
-trial makes no claim about women and men.
+small as the one for sex, so the gap between women and men is a hint at most.
+The published report of the trial makes no claim about them.
 
-A survey of 64 trials with claims about groups in their summaries counted 117
-claims.
-Only 46 were backed by an interaction test. Of those, just 5 had been tried again
-in later research, and none of the 5 was confirmed.[^3]
-
-{{% lectures/takeaway %}}
-
-"It works here and not there" needs a test of the difference, a group named
-before looking, and then new patients.
-
-{{% /lectures/takeaway %}}
-
-The sums are short.
+A survey of 64 trials that claimed something about groups in their summaries
+counted 117 claims. Only 46 were backed by an interaction test. Of those, just 5
+had been tried again in later research, and none of the 5 was confirmed.[^3]
+To say that a treatment works better for some, we want a difference beyond
+chance, on a named scale, in a group chosen before looking, and then the same in
+new patients.
 
 {{% lectures/deeper %}}
 The interaction test, the centres and the cost
@@ -387,6 +373,10 @@ standard error \(\sqrt{2}\) times that of the whole, and their difference twice
 that of the whole. To catch a difference between groups as large as the overall
 effect takes about four times as many patients
 ([Before the First Patient](/lectures/statistics/power/)).
+
+**The centres differ too.**
+[Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/) takes up
+these 32 centres.
 
 **Many traits.** Bonferroni's rule would ask each of seven tests to pass
 0.05 / 7 ≈ 0.007. Sex does not come near.
@@ -434,9 +424,6 @@ round(rbind(plain, adjusted), 3)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Is there a better way to find the people who gain more?
-
 {{% lectures/code %}}
 
 ``` r
@@ -477,41 +464,38 @@ The interaction test, the centres and the cost
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Sort by risk, not by one trait
+## Sort by risk
 
-Sort by price, the sale suggests. Risk is not one trait, since a young
-smoker with diabetes may carry more than an old person with neither. So we put
-all the traits into one forecast of risk, without telling it who was treated.
-Then we sort people by it and compare the arms inside each part.
+The sale suggests sorting by the price, which here is risk. A young smoker with
+diabetes may carry more of it than an old person with neither, so we put all the
+traits into one forecast of risk that does not know who was treated. Then we
+sort people by it and compare the arms inside each part.
 
-To check this, we need to know the truth. **The next trial is simulated**: a
-computer makes up 6,000 people with high blood pressure, and a coin gives each a
-tablet or a dummy. We count heart attacks and strokes over five years, and we
-set the truth ourselves: the tablet takes 30% off everybody's risk, whatever
+To check this we need to know the truth, so we let a computer make up a trial of 6,000 people with high blood pressure, in
+which a coin gives each a tablet or a dummy. We count heart attacks and strokes
+over five years. By our rule the tablet takes 30% off everybody's risk, whatever
 their traits.
 
 Split by age alone, the trial seems to say that the tablet is for the old.
 
 At 65 or older it spared 8.6 events in 100, below 65 only
-3.3, and the difference passes an interaction test
-(p = 0.008). The difference in people spared is true. Yet the ratios
-of the risks are 0.71 and
-0.73: age counts only because age
-brings risk.
+3.3, and a gap that large would be rare if age made no
+difference (interaction test, p = 0.008). The difference in people
+spared is true. The ratios of the risks are
+0.71 and
+0.73, though, so age matters here
+only because older people start at higher risk.
 
 <figure id="fig-risk">
 <img src="figures/fig-risk-1.svg" alt="Events spared per 100 people in four parts of the simulated trial, from lowest to highest risk, with intervals: 1.4, 2.1, 6.0 and 12.4. The true values, marked with crosses, are 1.8, 3.7, 6.3 and 11.7." loading="lazy">
-<figcaption>Figure 2: SIMULATED trial in four equal parts by forecast risk. Higher risk, more events spared.</figcaption>
+<figcaption>Figure 2: Simulated trial, in four equal parts by forecast risk. Higher risk, more events spared.</figcaption>
 </figure>
 
 In <a href="#fig-risk" class="quarto-xref">Figure 2</a> the benefit climbs from 1.4 events in 100
 to 12.4, where the truth climbs from
 1.8 to 11.7. A panel of
-experts sets out this way, and holds that the number spared matters most for
-decisions.[^4]
-
-It sees only differences that travel with risk. Could a machine find the
-others?
+experts proposes this way of looking, and holds that the number spared matters
+most for decisions.[^4] It sees only differences that go along with risk.
 
 {{% lectures/code %}}
 
@@ -618,32 +602,33 @@ ggplot(q, aes(quarter, 100 * est)) +
 
 ## Let a machine ask "for whom?"
 
-Picture two doctors, one who has seen only the tablet, one only the dummy. Ask
-each for your risk and subtract. A
+Picture two doctors, one who has seen only people on the tablet and one who has
+seen only people on the dummy. You ask each for your risk and subtract. A
 [random forest](/lectures/artificial-intelligence/algorithms/) can play each
-doctor: **two forests**. Or grow **one forest**, with "tablet or dummy" as one
-more trait, and ask it twice.
+doctor, which gives **two forests**. Or we grow **one forest**, with "tablet or
+dummy" as one more trait, and ask it twice.
 
-Now take the doctor at their word, in a second simulated trial where the tablet
-does nothing at all, for anybody.
+Now give both recipes a second simulated trial, in which the tablet does nothing
+at all for anybody.
 
 <figure id="fig-learners">
 <img src="figures/fig-learners-1.svg" alt="Two histograms of predicted benefit per 100, one above the other, both centred near zero. With two forests the bars reach from about -29 to 27. With one forest they are narrower, from about -8 to 11. The truth is a single line at zero." loading="lazy">
-<figcaption>Figure 3: SIMULATED: a tablet that does nothing. Zero is the truth for everybody.</figcaption>
+<figcaption>Figure 3: Simulated trial of a tablet that does nothing. Zero is the truth for everybody.</figcaption>
 </figure>
 
 Two forests tell 18% of the people that the
 tablet spares them more than 5 events in 100, and
 14% that it harms them by as much
-(<a href="#fig-learners" class="quarto-xref">Figure 3</a>). All of it is noise, because a difference of two forecasts
-keeps both their errors. One forest is tamer, and still spreads people out.
-A study that compared such recipes found none best in every case.[^5]
+(<a href="#fig-learners" class="quarto-xref">Figure 3</a>). All of it is noise, since a difference between two forecasts
+carries the errors of both. One forest spreads people less, though it still
+spreads them. A study that compared such recipes found none best in every
+case.[^5]
 
-A tree can instead hunt for groups, by up to two yes-or-no questions chosen to
-make the benefit differ most. Then it shows us its luckiest group, like a
-marksman who paints the target around the arrows. The cure: grow the tree on one
-half of the people and measure its groups in the other half. This is **honest**
-splitting.[^6]
+A tree can instead hunt for groups, asking up to two yes-or-no questions chosen
+to make the benefit differ most. It then shows us its luckiest group, like a
+marksman who paints the target around the arrows. To prevent this we grow the
+tree on one half of the people and measure its groups in the other half, which
+is called **honest** splitting.[^6]
 
 {{% lectures/table id="tbl-honest" %}}
 
@@ -657,7 +642,7 @@ splitting.[^6]
 </div>
 
 <!--slot-->
-Table 1: SIMULATED: events spared per 100 in the best-looking group, averaged over 100 halvings.
+Table 1: Simulated trials. Events spared per 100 in the best-looking group, averaged over 100 halvings.
 {{% /lectures/table %}}
 
 In the half that grew it, a tree finds a group that gains even from a useless
@@ -846,8 +831,8 @@ Recipes, scores and trees
 
 ## Ask one half, check the other
 
-"Better for some" is a ranking. So build it in one half of a trial, cut it in
-the middle in the other half, and see whether those above gain more.
+"Some gain more" amounts to a ranking of people. So we build the ranking in one half of a trial, cut the other half at its middle, and see
+whether those above gain more.
 
 {{% lectures/walkthrough id="3" %}}
 Does a ranking by risk hold up in new people?
@@ -858,11 +843,11 @@ Does a ranking by risk hold up in new people?
 
 2.  Rank the other 3,000 people by that forecast and cut in the middle.
 
-3.  Above the middle, events in 100, dummy minus tablet:
+3.  Above the middle, take the events in 100 on dummy minus those on tablet.
 
     30.8 − 21.2 = 9.6 spared
 
-4.  Below the middle:
+4.  Do the same below the middle.
 
     9.2 − 6.8 = 2.4 spared
 
@@ -908,8 +893,8 @@ round(c(diff_half, se_half), 3)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The forests sit the same exam, over 20 halvings, and each says how large a gap
-it expects.
+The forests take the same test over 20 halvings, and each recipe also says how
+large a gap it expects.
 
 {{% lectures/table id="tbl-exam" %}}
 
@@ -924,29 +909,29 @@ it expects.
 </div>
 
 <!--slot-->
-Table 2: SIMULATED: extra events spared per 100, top half of a ranking against bottom half.
+Table 2: Simulated trial. Extra events spared per 100 in the top half of a ranking, compared with the bottom half.
 {{% /lectures/table %}}
 
 The forests promise more than they deliver (<a href="#tbl-exam" class="quarto-xref">Table 2</a>). The risk forecast does
 best, in a world we built so that benefit follows risk.
 
-Now the real trial. In one half of the centres, 8 of each kind, two forests
-learn from eight traits who gains most. We check in the other half, 200 ways.
+Back in Ghana, two forests learn from eight traits who gains most in half the
+centres, 8 of each kind, and are checked in the other half, 200 times over.
 
 <figure id="fig-check">
 <img src="figures/fig-check-1.svg" alt="A histogram of 200 differences in mm Hg between the top and bottom half of the ranking, spread on both sides of zero, mostly from -10 to 6, centred near -1. A dashed line far to the right, at 10, marks what the forests promised." loading="lazy">
-<figcaption>Figure 4: The real trial, halved 200 ways: extra gain of the top half over the bottom half, in fresh centres.</figcaption>
+<figcaption>Figure 4: The real trial, halved 200 ways. Extra gain of the top half over the bottom half, in fresh centres.</figcaption>
 </figure>
 
 The forests promised that their top half would gain about 10 mm Hg
 more than the bottom half. In fresh centres the typical result was
 −0.9, with 95 halvings in 100 between
-−10.4 and 5.8 (<a href="#fig-check" class="quarto-xref">Figure 4</a>). Below zero,
-the top half gained less.
+−10.4 and 5.8 (<a href="#fig-check" class="quarto-xref">Figure 4</a>). A figure
+below zero means that the top half gained less.
 
-So this trial shows no difference between kinds of patients that can be trusted.
-That is not proof that none exists: half a trial of this size could only catch a
-very large one.
+So this trial shows no difference between kinds of patient that can be trusted.
+That does not prove that none exists, since half a trial of this size could only
+catch a very large one.
 
 {{% lectures/deeper %}}
 What a practising analyst needs
@@ -1099,23 +1084,19 @@ What a practising analyst needs
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## For the patient outside
 
-> We may say that a treatment works better for some people when the difference
-> between the groups, on a scale we have named, is more than chance would give,
-> in a split chosen before looking, and shows again in people who had no part in
-> finding it. In Ghana we have no such difference. For your patient our best
-> figure is still the average: a fall 2.9 mm Hg larger with
-> nurses, somewhere from −1.0 to
-> 6.8.
+{{% lectures/takeaway %}}
 
-This is no reason to give nurses to women and keep them from men. The 32 centres
-differ as well, and [Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/)
-comes back to them.
+In Ghana we found no kind of patient that could be shown to gain more. For the
+patient waiting, our best figure is the average, a fall
+2.9 mm Hg larger with nurses, anywhere from
+1.0 less to 6.8 more (95% interval).
 
-"So we have an answer for everybody," says the director. Every answer leans on
-something. What would it take to break it? That is
-[What Would Change Our Mind?](/lectures/causal-inference/sensitivity/).
+{{% /lectures/takeaway %}}
+
+"Then I will not offer the nurses to women and keep them from men," says the
+doctor, and calls the patient in.
 
 [^1]: Ogedegbe, G., and others (2018). Health insurance coverage with or
     without a nurse-led task shifting strategy for hypertension control: a

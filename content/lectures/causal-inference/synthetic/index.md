@@ -19,14 +19,14 @@ params:
 ---
 
 
-[The State That Asked Again](/lectures/causal-inference/differences/) ended on a doubt.
-"You had 26 states to compare with," said the director, "and you gave each the
-same say. What if none of them is like the one that changed?"
+The town is talking about a tax on tobacco, and somebody has asked the director
+what the clinic thinks of it. The director runs [the heart clinic](/lectures/causal-inference/question/),
+where you look after the numbers, and likes to know what a thing did before
+speaking for it. The district's health officer brings a case from California.
 
-The health officer has such a case. In November 1988 California's voters passed
-Proposition 99. From January 1989 it put another 25 cents of tax on a pack of
-cigarettes, and part of the money paid for campaigns against smoking.[^1] Our
-town is talking about a tax of its own. "Did California's law cut the sale of
+In November 1988 California's voters passed Proposition 99. From January 1989 it
+put another 25 cents of tax on a pack of cigarettes, and part of the money paid
+for campaigns against smoking.[^1] "Did California's law cut the sale of
 cigarettes?" asks the director.
 
 We have real figures: the packs of cigarettes sold per head in each state and
@@ -34,8 +34,8 @@ year from 1970 to 2000, worked out from the tax collected.[^2] They count
 what was **sold** in a state, which differs from what its people smoked, since
 some buy across a border.
 
-The director asks about a world we cannot visit: what California would have
-sold from 1989 without the law. This is the **counterfactual**
+The director is asking about a world we cannot visit, which is what California
+would have sold from 1989 without the law. This is the **counterfactual**
 ([What If We Did?](/lectures/causal-inference/question/)).
 
 {{% lectures/code %}}
@@ -69,16 +69,16 @@ round(california[c("1976", "1988", "2000")], 1)
 
 ## California was already on its way down
 
-Before and after: California sold 90 packs a head in
-1988 and 42 in 2000. But it had sold
-128 in 1976, and was falling long before anybody
-voted.
+California sold 90 packs a head in 1988 and
+42 in 2000. But it had sold
+128 in 1976, so sales were falling long before anybody
+voted, and before with after cannot answer the director.
 
-The next answer sets California beside states that passed no such law. Which
-states are those? Four began tobacco control programmes
-of their own: Massachusetts, Arizona, Oregon and Florida.[^3] Seven more
-raised their tax by 50 cents a pack or more between 1988 and 2000. A state that
-did something like California cannot show what happens without it.
+We could also set California beside states that passed no such law. A state that
+did something like California cannot show what happens without it, so some have
+to go. Massachusetts, Arizona, Oregon and Florida began tobacco control
+programmes of their own.[^3] Seven more raised their tax by 50 cents a pack
+or more between 1988 and 2000.
 
 Those seven are Alaska, Hawaii, Maryland, Michigan, New Jersey, New York and Washington. We also leave out the District of Columbia,
 following Abadie and colleagues, who studied this law and give no reason for
@@ -99,7 +99,8 @@ not keeping step before it.
 
 Nor does any one state fit. The nearest over 1970 to 1988 is
 Montana, which misses California by
-4.5 packs in a typical year. There is one California.
+4.5 packs in a typical year. No single state will do, so we
+make a California out of several.
 
 {{% lectures/code %}}
 
@@ -184,10 +185,11 @@ ggplot(two, aes(year)) +
 ## Mix a California
 
 A painter asked to match a wall rarely finds that colour on the shelf, so mixes
-some of one tin with more of another. Paint can be poured in, never taken out.
+some of one tin with more of another. Paint can be poured into the mix, but it
+cannot be taken out again.
 
 Our wall is California's sales up to 1988, and our tins are the donors. Each
-gets a **share**: zero or more, and all the shares add to one. In
+donor gets a **share**, which is zero or more, and all the shares add to one. In
 [Nobody to Compare With](/lectures/causal-inference/overlap/) we likewise chose weights
 so that one group of patients looked like another.
 
@@ -318,7 +320,7 @@ smallest shares.
 
 It misses nothing before 1989, holds 17 negative shares, and
 puts the gap afterwards at 16.3 packs a year. A
-perfect fit is no proof here: it was free to take paint out.
+perfect fit proves nothing here, because this mix was free to take paint out.
 
 {{% lectures/code %}}
 
@@ -455,8 +457,9 @@ California's tax jumped again, from
 
 To read the gap as the law's work, we take for granted that without it the
 mixture would have gone on matching, that the law did not change sales in those
-states, and that nothing else struck California alone. A state next door could break the second. If Californians drive to
-Nevada to buy, Nevada's sales rise, and our mixture with them.[^4]
+states, and that nothing else struck California alone. A state next door could
+break the second of these. If Californians drive to Nevada to buy, Nevada's
+sales rise, and our mixture rises with them.[^4]
 
 {{% lectures/deeper %}}
 Why a mixture may work, tried on made-up states
@@ -528,8 +531,8 @@ round(rbind(inside, outside), 1)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-A gap of 19 packs looks large. Large compared with
-what?
+A gap of 19 packs looks large, but we have nothing yet
+to measure it against.
 
 {{% lectures/code %}}
 
@@ -557,14 +560,14 @@ Why a mixture may work, tried on made-up states
 
 ## Would any state show such a gap?
 
-As [in the last chapter](/lectures/causal-inference/differences/), we run **placebos**:
-each donor in turn is treated as if it had passed the law, built from the other
-donors, and its gap noted.
+As with [California's drivers](/lectures/causal-inference/differences/), we run
+**placebos**. We treat each donor in turn as if it had passed the law, build it
+from the other donors and note its gap.
 
 Some states cannot be built. New Hampshire sold more than every other donor,
 so no mixture reaches it: before 1989 its own mixture misses by
-59 packs a year. So each state's miss after 1988 is measured against its miss
-before.
+59 packs a year. So we measure each state's
+miss after 1988 against its miss before.
 
 {{% lectures/walkthrough id="3" %}}
 How unusual is California's gap, given how well it was fitted?
@@ -585,10 +588,9 @@ How unusual is California's gap, given how well it was fitted?
 
 {{% lectures/result %}}
 
-If the law had done nothing, and California were just one of these
-39 states picked by lot, a ratio this large would turn up
-3 times in 39
-(p = 0.08).
+Suppose that the law was useless and that California was a state drawn by lot
+from these 39. The chance of a ratio this large would then be 3
+in 39 (p = 0.08).
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -608,12 +610,6 @@ all. With ours it is near the top. <a href="#fig-placebo" class="quarto-xref">Fi
 <img src="figures/fig-placebo-1.svg" alt="Gap lines from 1970 to 2000 around zero, one grey line for each of 38 donor states and a dark one for California. Before 1989 most lines stay near zero and some stray far. From 1989 the dark line falls to about minus 27, near the bottom of the crowd, while grey lines fan out both up and down." loading="lazy">
 <figcaption>FigureÂ 3: Gaps between each state and its own mixture. California (dark) ends lower than almost all. New Hampshire, the highest seller, is mostly off the picture, and Utah, the lowest, is the line near -25 in the early years.</figcaption>
 </figure>
-{{% lectures/takeaway %}}
-
-One treated state cannot say how lucky it was. The untreated ones give the
-yardstick, and here California stands out without standing alone.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -661,9 +657,9 @@ ggplot(data.frame(year, gap), aes(year, gap)) +
 
 ## Try to break it
 
-First, a fake date. Pretend the law came in 1980, build the mixture from 1970
-to 1979 only, and watch the years up to 1988, when no such law existed. The two
-lines should stay together.
+The first test uses a false date. We pretend the law came in 1980, build the
+mixture from 1970 to 1979 only, and watch the years up to 1988, when no such law
+existed. The two lines should stay together.
 
 <figure id="fig-fake">
 <img src="figures/fig-fake-1.svg" alt="California, solid, and a mixture fitted to 1970 to 1979, dashed, from 1970 to 1988. They stay close until 1984. By 1988 California is about 9 packs below the mixture." loading="lazy">
@@ -675,7 +671,7 @@ They do not quite stay together (<a href="#fig-fake" class="quarto-xref">FigureÂ
 no new state tax to explain it. So part of what came after 1989 may be a slide that
 had already begun. These figures cannot say how much, or why.
 
-Second, we drop one state of the mixture at a time and build again.
+The second test drops one state of the mixture at a time and builds it again.
 
 The average gap stays between 17.9 and
 20.5 packs. Without Nevada, the neighbour
@@ -838,8 +834,8 @@ A model that watches the four states with the largest shares puts California in
 20. Drop Connecticut from the four and it says
 33, from
 23 to 43. The two
-intervals do not even overlap. An interval from a model knows nothing of the
-models we did not choose.
+intervals do not even overlap. Each one covers the doubt inside its own model
+and none of the doubt about which states the model should watch.
 
 {{% lectures/deeper %}}
 The model in base R, and how much the choice matters
@@ -935,7 +931,7 @@ round(coef(usual)[["ma1"]], 2)
 
 {{% /lectures/code %}}
 
-## What we tell the director
+## What the director can say
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -950,28 +946,34 @@ round(coef(usual)[["ma1"]], 2)
 
 </div>
 <!--slot-->
-The gap from 1989 to 2000 under the choices we tried. All say fewer.
+The gap from 1989 to 2000 under the choices we tried. Every one gives fewer.
 {{% /lectures/table %}}
 
-Would it have happened anyway? Part of the fall would. Against the built
+Some of the fall would have happened without the law. Against the built
 California, sales were lower by about 19 packs a head a
 year, and by 26.5 in 2000. Other choices of ours put the
 yearly figure anywhere from about 11 to
-23 packs. Among states where nothing
-happened, a ratio like California's is rare, though not the rarest, so luck is
-not ruled out. And part of the slide began before the law.
+23 packs.
+
+{{% lectures/takeaway %}}
+
+California sold about 19 packs a head a year fewer than
+its mixture, and when each state is judged by its own fit it comes
+number 3 of 39.
+
+{{% /lectures/takeaway %}}
+
+So a gap like California's is rare among states where nothing happened, though
+it is not the rarest, and luck is not ruled out. Part of the slide also began
+before the law.
 
 One treated state cannot split the tax from the campaigns and the local smoking
-rules that came with it (a study of California's sales by quarter credited
-both tax and campaign[^7]). It cannot tell sales from smoking, or promise
-that a tax in our town would do the same. It does give a comparison made in the
-open, which anyone can rebuild another way.
-
-Here one thing changed on one date for a whole state. At the clinic each
-patient starts a medicine on a day of their own, and some stop and start again.
-"It is all in our records," says the director. Can we copy a trial out of old
-records? That is
-[The Trial We Could Not Run](/lectures/causal-inference/target-trial/).
+rules that came with it (a study of California's sales by quarter credited both
+tax and campaign[^7]). Nor do sales tell us what people smoked. What it
+does give the director is a comparison made in the open, which anyone can
+rebuild another way. The director can say that cigarette sales in California
+probably fell because of the law, and cannot promise that a tax here would do
+the same.
 
 [^1]: Hu, T. W., Bai, J., Keeler, T. E., Barnett, P. G., & Sung, H. Y. (1994).
     The impact of California Proposition 99, a major anti-smoking law, on

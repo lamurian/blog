@@ -28,27 +28,6 @@ change <- function(x) {
 }
 ```
 
-The rows are honest now, and the doctor is still not satisfied. "Our treated
-patients and the others are different sorts of people. So find each treated one
-a twin among the others, and compare the two."
-
-"I can," says the statistician. "How will you know they are the right ones?"
-
-In the clinic nobody can mark your work, since nobody sees what a treated
-patient would have done untreated. So the statistician brings a file from
-outside medicine, in which a lot once gave the answer. We will hide it, match,
-and then look.
-
-"15,992 people," says the doctor, reading the first page, "and we need doubles
-for 185."
-
-## A question with a known answer
-
-In the 1970s a programme in the United States, the National Supported Work
-Demonstration, gave people who had long had trouble finding work a paid job for
-up to a year or a year and a half, as a bridge to ordinary work. In ten places a
-lot decided which applicants were offered one.[^mdrc]
-
 ```{r}
 #| chunk: open
 jobs <- read.csv("../../data/jobs.csv")
@@ -62,14 +41,39 @@ known_ci <- t.test(trial$pay_78[trial$training == 1],
 c(known, known_ci)
 ```
 
+The doctor at the heart clinic wants every patient on the blood pressure medicine
+set beside a twin. "The ones who take it and the ones who don't are different
+sorts of people," says the doctor. "Find each treated one a twin among the others,
+and compare the two."
+
+The statistician from the office upstairs has a question before agreeing. "How
+will you know they are the right ones?"
+
+At the clinic nobody could mark your work, because nobody sees what a treated
+patient would have done without it ([What If We Did?](/lectures/causal-inference/question/)). So the statistician
+brings a file from outside medicine, about job training, in which a lot once gave
+the answer. The statistician reads out one number, `r num(known)` dollars, and
+turns the page over. We will match first and look afterwards.
+
+"15,992 people," says the doctor, reading the first page, "and we need doubles
+for 185."
+
+## A question with a known answer
+
+In the 1970s a programme in the United States, the National Supported Work
+Demonstration, gave people who had long had trouble finding work a paid job for
+up to a year or a year and a half, as a bridge to ordinary work. In ten places a
+lot decided which applicants were offered one.[^mdrc]
+
 Our file holds `r nrow(trial)` men from that trial:
 `r sum(trial$training)` drawn for the programme and
 `r sum(trial$training == 0)` not.[^dw] Call the first group the
 trainees. In 1978, after the programme, they earned
 `r num(means[["1"]])` US dollars on average and the others
-`r num(means[["0"]])`. The difference is **`r num(known)` dollars more** (95%
-confidence interval `r num(known_ci[1])` to `r num(known_ci[2])`). Because a
-lot decided, we can read that as what the offer of a place did for these men.
+`r num(means[["0"]])`. The difference is the statistician's number,
+**`r num(known)` dollars more** (95% confidence interval `r num(known_ci[1])` to
+`r num(known_ci[2])`). Because a lot decided, we can read it as what the offer of
+a place did for these men.
 
 Now we take the `r sum(trial$training == 0)` out of the room. Most studies have
 no such group, only the treated and a large file of other people. Ours holds
@@ -115,7 +119,7 @@ knitr::kable(rows, align = "lrr",
 ```
 
 Another group can show what the trainees would have earned without the
-programme if the two are [exchangeable](/lectures/causal-inference/question/), alike in
+programme only if the two are [exchangeable](/lectures/causal-inference/question/), alike in
 all that bears on pay. The survey as a whole plainly is not. We want only those
 in it who are like our trainees.
 
@@ -164,12 +168,12 @@ count
    `r count[["pay_75"]]`
 
 ::: {.result}
-Survey people who match this trainee in everything but pay:
-`r count[["school"]]`. In pay as well: none.
+`r count[["school"]]` survey people match this trainee in everything but pay,
+and none of them matches in pay as well.
 :::
 :::
 
-@tbl-exact does this for every trainee, adding columns a few at a time.
+@tbl-exact does this for every trainee, adding columns a few at a time. 
 
 ```{r}
 #| chunk: exact
@@ -203,14 +207,11 @@ knitr::kable(data.frame(
   align = "lrr")
 ```
 
-With all of them, only `r rungs["matched", 5]` trainees of `r length(one)` have
-a double. The gap swings from `r change(rungs["gap", 1])` to
-`r change(rungs["gap", 5])`, and each row speaks of different people.
+Each row speaks of different people.
 
 ## One number to measure how far apart
 
-We find the nearest town by distance, and do not ask it to resemble ours. We
-need a distance between people.
+So we need a distance between people.
 
 [If They Had Not Quit](/lectures/statistics/causal/) made one number out of many
 columns, the **propensity score**: how likely a person like this was to be
@@ -341,8 +342,8 @@ without_two <- half_up(mean(c(pay[1] - pay[3], pay[2] - pay[5])))
 
    `r paste(num(far_b, 2), collapse = ", ")`
 
-4. If C may serve twice: C earned `r num(pay[3])`, so average A's and B's
-   gaps over that.
+4. If C may serve twice, average A's and B's gaps over C's pay of
+   `r num(pay[3])` dollars.
 
    (`r num(pay[1] - pay[3])` + `r num(pay[2] - pay[3])`) / 2 =
    `r num(with_two)`
@@ -428,7 +429,7 @@ suffice, and no code can tell from the data that they do.
 
 ## Did we find doubles?
 
-A single pair was never meant to agree in every column, so we test the crowd. Are the chosen survey people, together,
+A single pair was never meant to agree in every column. Are the chosen survey people, together,
 like the trainees? This is **balance**.
 
 For each column we take the gap between the two averages and divide it by the
@@ -484,12 +485,12 @@ gaps <- (shares[["trainees"]] - shares[2:4]) / spread[["no_pay_74"]]
 3. Match on a score that sees pay only in dollars. Among the doubles,
    `r in100(shares[["plain"]])` in 100 had none.
 
-   gap: `r num(gaps[["plain"]], 2)`
+   The gap is `r num(gaps[["plain"]], 2)`.
 
-4. Tell the score who had no pay at all, and match again:
-   `r in100(shares[["marked"]])` in 100.
+4. Now tell the score who had no pay at all and match again. Among the new
+   doubles `r in100(shares[["marked"]])` in 100 had none.
 
-   gap: `r num(gaps[["marked"]], 2)`
+   The gap is `r num(gaps[["marked"]], 2)`.
 
 ::: {.result}
 The score learned that zero is special only when we told it.
@@ -613,11 +614,12 @@ hidden
 ```
 
 The trainees had earned `r num(-hidden)` dollars less that year than these
-doubles. Matching does not repair what it was not told.
+doubles, because the score had not been given that year and matching could not
+make up for it.
 
 ## The answer, and the other answers
 
-Now we may look. Our recipe marks the zeros, takes the nearest neighbour with
+Our recipe marks the zeros, takes the nearest neighbour with
 replacement and keeps every trainee.
 
 ```{r}
@@ -797,7 +799,7 @@ tight <- grid[grid$worst < 0.1, ]
 
 ```{r}
 #| label: fig-versions
-#| fig-cap: !expr sprintf("All %d recipes; some coincide. To the left, better balance. The horizontal line and band are the trial's answer. The circled dot is our recipe.", nrow(grid))
+#| fig-cap: !expr sprintf("All %d recipes, some of which coincide. To the left, better balance. The horizontal line and band are the trial's answer. The circled dot is our recipe.", nrow(grid))
 #| fig-alt: !expr 'sprintf("Scatter of the largest gap in balance against the gain in pay. Recipes without pay columns, at gaps above 1, give losses of %s to %s dollars. Recipes with pay but poor balance scatter from %s to %s. Recipes with gaps under 0.15 still run from %s to %s.", num(-max(grid$gap[grid$set == "nothing"])), num(-min(grid$gap[grid$set == "nothing"])), num(min(grid$gap[grid$set != "nothing" & grid$worst > 0.15])), num(max(grid$gap[grid$set != "nothing" & grid$worst > 0.15])), num(min(near)), num(max(near)))'
 #| fig-height: 5
 groups <- c("No pay columns", "Pay, zeros not marked",
@@ -827,19 +829,18 @@ ggplot(grid, aes(worst, gap)) +
 ```
 
 The answers run from `r num(-min(grid$gap))` dollars less to
-`r num(max(grid$gap))` more. Bad balance is a good reason to throw a recipe
-away. Good balance is a weaker reason to trust one. Only `r nrow(tight)` recipes
+`r num(max(grid$gap))` more. Bad balance is a good reason to throw a recipe away,
+but good balance is a weaker reason to trust one. Only `r nrow(tight)` recipes
 bring every gap under 0.1, and they give
-`r paste(num(sort(tight$gap)), collapse = " and ")`. Allow 0.15 and there are
-`r length(near)`, saying anything from `r num(min(near))` to
-`r num(max(near))`. Without the trial we could not have picked among them.
+`r paste(num(sort(tight$gap)), collapse = " and ")`.
 
 ::: {.takeaway}
-Balance says that the groups now look alike in what you listed. It does not say
-that the answer is right.
+Allow 0.15 and there are
+`r length(near)`, saying anything from `r num(min(near))` to
+`r num(max(near))`. Without the trial we could not have picked among them.
 :::
 
-Experts read this file differently. LaLonde found that many of the methods
+Economists have read this file in different ways. LaLonde found that many of the methods
 tried did not recover the trial's answer. Rajeev Dehejia and Sadek Wahba, with
 the part of the trial that we use, got much closer with propensity scores. They
 concluded that these work when the groups overlap and what decides who is
@@ -925,9 +926,8 @@ stopifnot(abs(zero["gap", "marks"]) < 1.96 * zero["se", "marks"],
 ```
 :::
 
-A report should say what was matched on and how, how many were matched, the
-balance, how far the answer moves, and what was never measured. Matching cannot
-reach that, any more than [weighting](/lectures/statistics/causal/) can.
+A report should say what was matched on and how, how many were matched, how well
+they balance, how far the answer moves and what was never measured. Matching cannot reach the last of these, any more than [weighting](/lectures/statistics/causal/) can.
 
 ## Some have no double
 
@@ -943,8 +943,8 @@ round(rbind(alone = colMeans(X[alone, look]),
 length(alone)
 ```
 
-So can we find each trainee's double? In every column, mostly not. By a score,
-our recipe found one for all `r length(one)`, some of them shared. With a more
+In every column, most trainees have no double. By a score, our recipe found one for all `r length(one)`, some of
+them shared. With a more
 elaborate score, no serving twice and the common caliper, `r length(alone)`
 trainees find nobody, and
 `r if (all(X[alone, "no_degree"] == 1 & X[alone, "no_pay_74"] == 1)) "every one of them" else "most of them"`
@@ -952,9 +952,8 @@ had no degree and no pay in 1974. Drop them, and the answer is no longer about
 the programme's trainees. It is about the trainees who had a double.
 
 Keeping them by letting survey people serve again leans hard on the few who
-resemble them. Some kinds of people are common among the trainees and very rare
-elsewhere. What then? [Nobody to Compare With](/lectures/causal-inference/overlap/) asks
-what to do when one kind of person nearly always gets the treatment.
+resemble them. So for the doctor's twins we would write the recipe down before
+anybody looks at an outcome, and report how many patients found nobody.
 
 [^mdrc]: Manpower Demonstration Research Corporation. *National Supported Work
     Evaluation Study, 1975-1979: Public Use Files*. Inter-university Consortium

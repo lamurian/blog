@@ -8,9 +8,11 @@ slides:
 
       "How will you know they are the **right** ones?"
     notes: |
-      The doctor and the statistician. In a clinic nobody can mark the work,
-      since nobody sees what a treated patient would have done untreated. So we
-      take a file from outside medicine where a lot once gave the answer.
+      The doctor wants treated patients set beside twins. In a clinic nobody can
+      mark the work,
+      since nobody sees what a treated patient would have done untreated. So the
+      statistician brings a file from outside medicine where a lot once gave the
+      answer.
 
   - layout: content
     heading: A question with a known answer
@@ -234,11 +236,11 @@ slides:
       changes whom the answer is about.
 
   - layout: statement
-    heading: What next?
+    heading: Write the recipe first
     body: |
-      Some have no double anywhere.
+      Settle the recipe **before** anybody looks at an outcome.
 
-      What then?
+      Then report how many found nobody.
     notes: |
-      The next chapter, Nobody to Compare With: what if one kind of person
-      nearly always gets the treatment?
+      With a fuller score, nobody serving twice and the common caliper, 31
+      trainees find nobody. Dropping them changes whom the answer is about.

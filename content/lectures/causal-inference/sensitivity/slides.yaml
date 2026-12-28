@@ -4,11 +4,11 @@ subtitle: We have an answer. How could it be wrong?
 slides:
   - layout: statement
     body: |
-      "Tomorrow I sign something.
+      "Before I sign,
 
-      Before I do, **tell me how this could be wrong**."
+      **tell me how this could be wrong**."
     notes: |
-      The director, the day after "an answer for everybody". The page: add a visit
+      The director, pen in hand. The page is this: add a visit
       about weight to the course for stopping smoking. Nobody asks whether people
       should stop: stopping is worth far more than some kilos.
 
@@ -140,20 +140,6 @@ slides:
       no average. The genes: no clear difference among people who never smoked.
 
   - layout: content
-    heading: One page
-    body: |
-      - **Question** and **answer**, with its interval
-      - What it **leans on**
-      - How we **tried to break it**
-      - What would **change our mind**
-      - **Decision**, and when to look again
-      - **Limits**
-    notes: |
-      Read the page aloud. Offer the weight visit, record weight, test stopping,
-      look again after a year. US smokers of the 1970s, not our patients. No
-      reason to keep smoking.
-
-  - layout: content
     heading: Which question, which design
     body: |
       | Situation | Chapters |
@@ -168,11 +154,26 @@ slides:
       Always first: chapters 1 and 2, what you ask and what causes what. Then
       finish as today: test on a known answer, size the doubts, ask another way.
 
-  - layout: statement
-    heading: A doubt is a belief with a size
+  - layout: content
+    heading: One page
     body: |
-      "How much do you doubt it? Would you bet?"
-
-      **May we calculate with it?**
+      - **Question** and **answer**, with its interval
+      - What it **leans on**
+      - How we **tried to break it**
+      - What would **change our mind**
+      - **Decision**, and when to look again
+      - **Limits**
     notes: |
-      The hand-over to the course on Bayesian statistics.
+      Read the page aloud. Offer the weight visit, record weight, test stopping,
+      look again after a year. US smokers of the 1970s, not our patients. No
+      reason to keep smoking.
+
+  - layout: statement
+    heading: Signed
+    body: |
+      "Now the same page for the medicine."
+
+      The doctor writes beside a prescription **why** it was given.
+    notes: |
+      The sheet with the six lines comes out again. What the doctor sees and
+      nobody records is the doubt that the old file can never test.

@@ -1,9 +1,9 @@
 ---
 title: Reading the Arrows
 description: >-
-  A colleague adjusts for every column in the file, to be safe, and the effect
-  disappears. A drawing of what causes what says which columns to hold still and
-  which to leave alone.
+  The health officer adjusts for every column in the file, to be safe, and the
+  effect disappears. A drawing of what causes what says which columns to hold
+  still and which to leave alone.
 date: 2022-05-07T00:00:00.000Z
 weight: 20
 tags:
@@ -19,31 +19,29 @@ params:
 ---
 
 
-"We know what we ask," says the doctor. It is the kind of question that
-[What If We Did?](/lectures/causal-inference/question/) taught us to put: how much lower
-would blood pressure be after a year if people joined the clinic's walking group
-than if the same people did not? The director wants to know before paying for a
-second group.
+The director of the heart clinic, who signs for its money, has been asked to pay
+for a second walking group and wants to know first what the first one does. Written the way of [What If We Did?](/lectures/causal-inference/question/), the
+question is how much
+lower blood pressure would be after a year if people joined the group than if the same people did not.
 
-The health officer has a file and an answer. "I adjusted for everything in it, to
-be safe. Joining does nothing."
-
-To **adjust** for something, or to hold it still, is to compare people who are
-alike in it, as with age in
+The health officer, who looks after the whole district, has a habit for questions like this. "I put every column of the file
+into the model, to be safe," says the health officer. To **adjust** for
+something, or to hold it still, is to compare people who are alike in it, as with
+age in
 [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
 
-With real patients nobody can check that, so we build a world where we can. The
-file is **simulated**: 4,000 invented people, living by rules
-that we wrote. In this world joining lowers the upper number of the blood
-pressure by 5 mm Hg (millimetres of mercury) after a year. That says
-nothing about what walking does for anybody real.
+No real file can mark that habit, since none says what the true effect was. So we build a **practice world**. A program makes 4,000
+people who live by rules that we wrote, and in it joining lowers the upper number
+of the blood pressure by 5 mm Hg (millimetres of mercury) after a
+year. Nothing in it says what walking does for anybody real.
 
-Plainly compared, joiners ended 7.5 mm Hg lower. That is too much:
-they were younger, and younger people have lower pressure anyway. The health
-officer's model, with every column held still, finds almost no fall: plausible
-values run from a fall of 0.6 mm Hg to a rise of
+Compared plainly, joiners ended 7.5 mm Hg lower. That is too
+much, because they were younger and younger people have lower pressure anyway.
+With every column held still, as the health officer would have it, there is
+almost no fall. The values that the data leave plausible run from a fall of
+0.6 mm Hg to a rise of
 0.8 (a 95% confidence interval). More adjusting
-gave a worse answer. We need a way to tell the columns apart.
+gave a worse answer, so we need a way to tell the columns apart.
 
 {{% lectures/code %}}
 
@@ -128,19 +126,20 @@ round(res, 2)
 
 An arrow from one thing to another says that changing the first may change the
 second. Such a drawing is a **causal diagram**, and the
-chapter on smokers showed three small ones.[^1]
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/)
+showed three small ones.[^1]
 
 A **path** is any route from one thing to another along the arrows, and you may
 walk against them. A link between two columns can travel along a path, as a
 draught crosses a house. Each thing on the way is a door, and how it stands
 depends on how the two arrows meet there.
 
-- In a **chain** the arrows pass through: joining → weight → pressure. The door is
-  open, and holding weight still shuts it.
-- In a **fork** they both leave: joining ← age → pressure. Open again, and
-  holding age shuts it.
-- In a **collider** they both arrive: joining → clinic visit ← pressure. The
-  door is *shut*, and holding the visit still opens it.
+- In a **chain**, such as joining → weight → pressure, the arrows pass through.
+  The door is open, and holding weight still shuts it.
+- In a **fork**, such as joining ← age → pressure, both arrows leave the middle.
+  The door is open again, and holding age shuts it.
+- In a **collider**, such as joining → clinic visit ← pressure, both arrows
+  arrive. The door is *shut*, and holding the visit still opens it.
 
 One shut door **blocks** a path. With all its doors open, the path is **open**.
 
@@ -148,12 +147,13 @@ One shut door **blocks** a path. With all its doors open, the path is **open**.
 
 <figure id="fig-junctions">
 <img src="figures/fig-junctions-1.svg" alt="Three scatter plots. Fork and chain look alike: the dashed line through everybody rises, while the two solid lines within the groups are flat. Collider: the dashed line is flat, while both solid lines fall." loading="lazy">
-<figcaption>Figure 1: SIMULATED, 600 points each. Dashed line: everybody. Solid lines: within each group of the middle thing.</figcaption>
+<figcaption>Figure 1: Simulated, 600 points each. The dashed line is everybody, and each solid line is one group of the middle thing.</figcaption>
 </figure>
 
 In the top two, the first and last go together among everybody, and not within a
-group of the middle thing. The pictures are twins: these three columns alone could never tell a
-fork from a chain. At the bottom it is the other way round.
+group of the middle thing. The two pictures are so alike that these three columns
+alone could never tell a fork from a chain. At the bottom it is the other way
+round.
 
 {{% lectures/code %}}
 
@@ -215,7 +215,7 @@ ggplot(pts, aes(a, y)) +
 
 ## Five paths from the group to the pressure
 
-Now the whole file. Age sways who joins, and raises pressure. Living far from the
+Now the whole practice world. Age sways who joins, and raises pressure. Living far from the
 park keeps people from joining. Salt raises pressure. Joining takes off weight, and
 lowers pressure through weight and in other ways. A month after the last reading
 some people are back at the clinic: more of those with a high reading, fewer of
@@ -228,7 +228,7 @@ the file.
 
 <figure id="fig-world">
 <img src="figures/fig-world-1.svg" alt="A causal diagram. An arrow runs from Walking group to Blood pressure, and a second route runs through Weight. Age points to both. Distance points to Walking group, Salt to Blood pressure. Walking group and Blood pressure both point to Extra visit. Unrecorded Worry points to Walking group and Home cuff; unrecorded Family history points to Home cuff and Blood pressure." loading="lazy">
-<figcaption>Figure 2: The rules of the SIMULATED world. Grey boxes with dashed arrows are not in the file.</figcaption>
+<figcaption>Figure 2: The rules of the practice world (simulated). Grey boxes with dashed arrows are not in the file.</figcaption>
 </figure>
 
 Paths that follow the arrows from the group to pressure *are* what joining does:
@@ -256,16 +256,16 @@ Which paths are open?
 3.  Hold nothing still. The age path is a fork, so it is open. The visit and the
     cuff are colliders, so those two are blocked.
 
-    Open: both real ones, and age.
+    Both real paths and age are open.
 
 4.  Hold age still. That shuts the fork.
 
-    Open: both real ones only.
+    Only the two real paths are open.
 
 5.  Hold everything still. Weight shuts a real path. The visit and the cuff open
     two detours.
 
-    Open: direct, visit, cuff.
+    Open are the direct path and the detours by visit and cuff.
 
 {{% lectures/result %}}
 
@@ -275,9 +275,9 @@ joining works.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-This is the **back-door rule**: hold still a set of columns that blocks every back
-door, and nothing that joining itself changes. A collider needs no holding. It
-blocks by being left alone.
+This is the **back-door rule**. Hold still a set of columns that blocks every back
+door, and hold nothing that joining itself changes. A collider needs no holding,
+because it blocks by being left alone.
 
 {{% lectures/deeper %}}
 The rule in full, and a function that reads the drawing
@@ -378,9 +378,6 @@ unname(good)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The drawing has made a promise: hold age still and you will find the truth.
-
 {{% lectures/code %}}
 
 ``` r
@@ -441,12 +438,13 @@ The rule in full, and a function that reads the drawing
 
 ## Age is enough
 
-<a href="#fig-sets" class="quarto-xref">Figure 3</a> reads the file eight ways, each time holding a different set of columns
-still with a [regression model](/lectures/biostatistics/glm/).
+According to the drawing, holding age still should find the truth. <a href="#fig-sets" class="quarto-xref">Figure 3</a> reads
+the file eight ways, each time holding a different set of columns still with a
+[regression model](/lectures/biostatistics/glm/).
 
 <figure id="fig-sets">
 <img src="figures/fig-sets-1.svg" alt="Eight estimates with intervals and a dashed line at minus 5. Age alone, age with salt and age with distance lie close to the line. Nothing held lies well to the left of it. Age with cuff lies a little right, age with weight and age with extra visit far right, and everything held is at zero." loading="lazy">
-<figcaption>Figure 3: SIMULATED world: the estimated effect of joining, with 95% intervals, by what is held still. The dashed line is the truth.</figcaption>
+<figcaption>Figure 3: Practice world (simulated). The estimated effect of joining, with 95% intervals, by what is held still. The dashed line is the truth.</figcaption>
 </figure>
 {{% lectures/keynumber %}}
 5.0
@@ -458,19 +456,21 @@ interval 4.1 to 5.8). The rules of this world say
 
 {{% /lectures/keynumber %}}
 
-Holding weight as well as age leaves
-2.1 mm Hg: losing weight is part of how the group works, and
-we told the model to ignore that part.
-[What Carries the Effect?](/lectures/psychological-statistics/path/) is about taking an effect apart,
-and how easily that goes wrong.
+Holding weight as well as age leaves only
+2.1 mm Hg, because losing weight is part of how the group
+works and we told the model to ignore that part.
 
 Holding the extra visit instead leaves 2.3. The visit
 comes after everything, so it has caused nothing here, yet it spoils the answer.
 It is a collider. Walkers seldom come back, so those who *did* tended to have high readings. Among people alike in the visit, walking looks weaker than it is.
 
-The health officer makes both mistakes, and a third that comes next. Together
-they cancel the whole effect.
+{{% lectures/takeaway %}}
 
+A model that holds everything makes both mistakes, and a third one with the
+home cuff. Together they cancel the whole effect, where age alone found
+5.0 mm Hg.
+
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Chance or bias? The same world a thousand times
 <!--slot-->
@@ -495,16 +495,25 @@ With real data that is one more assumption to check.
 
 </div>
 <!--slot-->
-Average and standard deviation of 1,000 estimates, SIMULATED, in mm Hg. Truth: −5.
+Average and standard deviation of 1,000 estimates from simulated files, in mm Hg. Truth −5.
 {{% /lectures/table %}}
 
 Age alone averages −5.02, as do the other sets that pass, or
 nearly. Those that fail miss by about the same amount file after file, so more people would only make us surer of a
 wrong number.
 
+**What salt and distance do.** Salt and distance are not needed, but they change the doubt. Salt explains some of why
+pressures differ, and the interval narrows: from 0.81 mm Hg
+either way with age alone to 0.74. Distance explains
+who joined, which leaves less contrast to learn from, and the interval widens to
+0.89.[^3] With a hidden cause at work, holding distance can also enlarge the bias.
+
+**Taking an effect apart.** [What Carries the Effect?](/lectures/psychological-statistics/path/) shows how it
+is done, and how easily it goes wrong.
+
 **When the drawing is unsure.** A real column may sit in an M and also be a
 common cause. Ding and Miratrix worked through such mixtures in straight-line
-models.[^3] The M bias tended to be small beside confounding, and they
+models.[^4] The M bias tended to be small beside confounding, and they
 suggest that holding a column from before the treatment is generally the better
 mistake. So leave the cuff alone when you are confident that it causes neither
 joining nor pressure, not merely because an M can be drawn.
@@ -601,12 +610,11 @@ Chance or bias? The same world a thousand times
 
 ## The column that looks like a confounder
 
-"Adjust only for what was there before the start." The cuff passes.
-Owners joined less often than others
-(41 against 52 in 100), and
-ended with pressure 5.5 mm Hg higher. Earlier than the group and linked to both: by
-the usual signs a confounder. Yet holding it moves the estimate from 5.0
-to 4.4.
+"Adjust only for what was there before the start," says a familiar rule, and the
+cuff passes it. Owners joined less often than others
+(41 against 52 in 100) and
+ended with pressure 5.5 mm Hg higher. It is linked to both, so by the usual signs it is a confounder. Yet holding it
+moves the estimate from 5.0 to 4.4.
 
 Counting 400 people shows why, with worry and family history dealt out
 independently.
@@ -620,19 +628,20 @@ Among cuff owners, who has a family history?
 
     95
 
-2.  Of 100 with only the worry, and of 100 with only the history:
+2.  Now take 100 with only the worry, and 100 with only the history. Their owners
+    number
 
     50 and 50
 
-3.  Of 100 with neither:
+3.  Of 100 with neither, the owners number
 
     5
 
-4.  Among worried owners, the share with a family history:
+4.  Among worried owners, work out the share with a family history.
 
     95 / 145 = 66%
 
-5.  Among unworried owners:
+5.  Do the same among unworried owners.
 
     50 / 55 = 91%
 
@@ -679,18 +688,9 @@ walking. The group looks weaker than it is.
 This is the **M trap**, after the shape of that back door. Here it costs
 0.6 mm Hg, far less than ignoring age
 did, and in other simple models too this kind of bias tends to be much smaller
-than plain confounding.[^4]
-
-{{% lectures/takeaway %}}
-
-Being linked to the treatment and to the outcome does not make a column worth
-holding still. Where the arrows point decides.
-
-{{% /lectures/takeaway %}}
+than plain confounding.[^5]
 
 ## Good, bad and useless
-
-So which columns stay?
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -709,12 +709,6 @@ So which columns stay?
 What to do with each column, for the whole effect of joining.
 {{% /lectures/table %}}
 
-Salt and distance are not needed, but they change the doubt. Salt explains some of why
-pressures differ, and the interval narrows: from 0.81 mm Hg
-either way with age alone to 0.74. Distance explains
-who joined, which leaves less contrast to learn from, and the interval widens to
-0.89.[^5] With a hidden cause at work, holding distance can also enlarge the bias.
-
 Full drawings are rare. A shorter rule[^6] asks of each column measured before the
 start whether it is a cause of joining, or of the pressure. Hold it if either, unless it
 is known to act only on who joins. Here that picks age and salt and
@@ -724,7 +718,7 @@ that.[^7]
 ## The other rows are not answers
 
 The health officer's model gives a number for every column, and it is tempting to
-read each as what that column does. We wrote the world, so we can check.
+read each as what that column does. We can check.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -738,7 +732,7 @@ read each as what that column does. We wrote the world, so we can check.
 
 </div>
 <!--slot-->
-SIMULATED world: rows of the model with everything, and what changing each thing really does to pressure, in mm Hg.
+Practice world (simulated). Rows of the model with everything, and what changing each thing really does to pressure, in mm Hg.
 {{% /lectures/table %}}
 
 Buying a cuff does nothing here, yet its row says +4.5.
@@ -750,8 +744,10 @@ Reading them all as effects is the **table 2 fallacy**,
 named after the second table of a medical paper, where such rows often
 sit.[^8]
 
-Real data are no different. Take the US adults of the chapter on smokers and a
-model of high blood pressure and death, holding age, sex, smoking, body weight,
+The same happens with real records. These are US adults examined between 2005 and
+2010, whose deaths were followed to the end of 2019, and we use the
+8,357 with blood pressure and every other answer we need. The model
+is of high blood pressure and death, holding age, sex, smoking, body weight,
 diabetes and family income.
 
 {{% lectures/table %}}
@@ -771,8 +767,10 @@ Hazard ratios of death, with 95% intervals, in the same 8,357 US adults. 1 means
 A **hazard ratio** says how many times as fast deaths come in one group as in
 another. In a drawing for income, smoking, weight, diabetes and pressure are steps
 on the way from income to death. The pressure model holds them still, so its
-income row leaves those routes out and lands nearer to 1. The gaps are modest. What differs is the meaning, which no printed number shows.
-Neither column proves an effect: these people were assigned to nothing.
+income row leaves those routes out and lands nearer to 1. The gaps are modest,
+and the two columns differ mainly in what each number means, which no printout
+shows. Neither column proves an effect, because these people were assigned to
+nothing.
 
 {{% lectures/deeper %}}
 The cohort models, and what to write
@@ -866,17 +864,17 @@ round(own_model, 2)
 
 {{% /lectures/code %}}
 
-## Who drew the arrows?
+## No file draws the arrows
 
 A real clinic's arrows come from knowing what happens first and what a body can
-do, never from the file.
+do, and the file cannot supply them.
 
 The arrows left **out** are the strong claims, since each says "no effect at all".
 If people far from the park were also poorer, we would need a new arrow. Data can
-catch some wrong drawings, never all of them. And if something unrecorded drives
+catch some wrong drawings but not all of them. And if something unrecorded drives
 both joining and pressure, a back door stands open that no column can shut.
-[What Would Change Our Mind?](/lectures/causal-inference/sensitivity/) asks how large such a
-thing would have to be.
+[What Would Change Our Mind?](/lectures/causal-inference/sensitivity/) works out
+how large such a thing would have to be.
 
 {{% lectures/deeper %}}
 What the drawing forbids
@@ -902,7 +900,7 @@ zero: for each year, kilometre or cuff, no change in the other thing.
 
 </div>
 <!--slot-->
-SIMULATED world: four claims of the drawing, tested.
+Practice world (simulated). Four claims of the drawing.
 {{% /lectures/table %}}
 
 The data are compatible with all four. A drawing with no arrow from age to the
@@ -954,14 +952,10 @@ slope(list("age", "walk", NULL))
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So the health officer takes out weight, the visit and the cuff. "Joining lowers
-it by 5.0." In our invented world, yes. For real walkers we would
-first have to defend every arrow and every gap.
-
-Leaving a column alone is easy: we do not put it in the model. But a column can be
-held still before anybody opens the file. A table of clinic attenders has already
-held "attends" still. What if the file has already chosen for us? That is the question of
-[The Missing Rows](/lectures/causal-inference/selection/).
+So the health officer takes out weight, the visit and the cuff, which in the
+practice world leaves a fall of 5.0 mm Hg. For real walkers we would first have to defend every arrow and every gap.
+"Some of these gaps I do not believe yet," says the health officer, and keeps the
+drawing to argue over.
 
 [^1]: Greenland, S., Pearl, J., & Robins, J. M. (1999). Causal diagrams for
     epidemiologic research. *Epidemiology*, 10(1), 37-48.
@@ -971,18 +965,18 @@ held "attends" still. What if the file has already chosen for us? That is the qu
     Chapman & Hall/CRC. Chapters 6 and 7. Free at
     <https://miguelhernan.org/whatifbook>
 
-[^3]: Ding, P., & Miratrix, L. W. (2015). To adjust or not to adjust?
-    Sensitivity analysis of M-bias and butterfly-bias. *Journal of Causal
-    Inference*, 3(1), 41-57. <https://doi.org/10.1515/jci-2013-0021>
-
-[^4]: Greenland, S. (2003). Quantifying biases in causal models:
-    classical confounding vs collider-stratification bias. *Epidemiology*, 14(3),
-    300-306. <https://doi.org/10.1097/01.EDE.0000042804.12056.6C>
-
-[^5]: Brookhart, M. A., Schneeweiss, S., Rothman, K. J., Glynn, R. J.,
+[^3]: Brookhart, M. A., Schneeweiss, S., Rothman, K. J., Glynn, R. J.,
     Avorn, J., & Stürmer, T. (2006). Variable selection for propensity score
     models. *American Journal of Epidemiology*, 163(12), 1149-1156.
     <https://doi.org/10.1093/aje/kwj149>
+
+[^4]: Ding, P., & Miratrix, L. W. (2015). To adjust or not to adjust?
+    Sensitivity analysis of M-bias and butterfly-bias. *Journal of Causal
+    Inference*, 3(1), 41-57. <https://doi.org/10.1515/jci-2013-0021>
+
+[^5]: Greenland, S. (2003). Quantifying biases in causal models:
+    classical confounding vs collider-stratification bias. *Epidemiology*, 14(3),
+    300-306. <https://doi.org/10.1097/01.EDE.0000042804.12056.6C>
 
 [^6]: VanderWeele, T. J. (2019). Principles of confounder selection.
     *European Journal of Epidemiology*, 34(3), 211-219.

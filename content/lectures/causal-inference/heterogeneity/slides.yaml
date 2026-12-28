@@ -4,12 +4,12 @@ subtitle: The average patient does better. Will mine?
 slides:
   - layout: statement
     body: |
-      "On average it does **nothing**.
+      "I have one person out there.
 
-      In my patients it **does**."
+      I want to know about **that one**."
     notes: |
-      The doctor on a real trial from Ghana. Ask the room: what would it take to
-      believe the second sentence?
+      The doctor, with a patient waiting, on a real trial from Ghana. Ask the
+      room: what would it take to answer for one person?
 
   - layout: content
     heading: A real trial in Ghana
@@ -184,19 +184,12 @@ slides:
       in 100 between −10.4 and 5.8. This is not a confidence interval.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: For the patient outside
     body: |
-      A difference **between** groups, on a named scale, chosen **before**
-      looking, seen **again** in new people.
+      The average: **2.9 mm Hg** further with nurses
 
-      In Ghana we have none.
+      from 1.0 less to 6.8 more
     notes: |
-      Not proof that none exists: the trial is too small to tell. And no reason
-      to give nurses to women only.
-
-  - layout: statement
-    heading: What would it take to break it?
-    body: |
-      Every answer leans on something.
-    notes: |
-      Next: What Would Change Our Mind?
+      A difference between groups needs a named scale, a group chosen before
+      looking, and new people. In Ghana we have none. That is no proof that none
+      exists, and no reason to give nurses to women only.

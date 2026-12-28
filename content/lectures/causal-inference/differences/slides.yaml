@@ -4,9 +4,9 @@ subtitle: What would have happened to California without the new question?
 slides:
   - layout: statement
     body: |
-      "Do you want to be an organ donor?"
+      A letter to the licence office waits for a signature.
 
-      From July 2011, California drivers were asked for a **yes or no**.
+      From July 2011, California asked drivers to answer **yes or no** to organ donation.
 
       Did more people sign up?
     notes: |
@@ -169,20 +169,12 @@ slides:
       answer stops. States that never start would let it go on.
 
   - layout: statement
-    heading: What we tell the director
+    heading: The letter stays unsigned
     body: |
       Fewer signed up than expected, but one state cannot rule out luck.
 
       **Nothing suggests the direct question brought more.**
     notes: |
       A sign-up is not a donated organ. This speaks for California in those
-      months. Kessler and Roth conclude the change lowered registration.
-
-  - layout: statement
-    heading: '"What if none is like it?"'
-    body: |
-      We gave 26 states the same say.
-
-      Next: build the comparison ourselves.
-    notes: |
-      The next chapter: synthetic control, The California That Never Was.
+      months. Kessler and Roth conclude the change lowered registration. The
+      director does not sign on this evidence.

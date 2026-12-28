@@ -25,15 +25,16 @@ num <- function(x, d = 0) {
 in100 <- function(x, d = 0) num(100 * x, d)
 ```
 
-[Twins on Paper](/lectures/causal-inference/matching/) left some people without a
-double. The statistician stops hunting for one and lets the patients we do have
-stand for more than themselves. "This one
-here," says the statistician, "counts for forty-four."
+The statistician has come down from the office upstairs with one line of a table
+marked. "This one," says the statistician, "counts for forty-four."
 
 "Forty-four of whom?" asks the doctor.
 
-The question this week is about blood pressure medicine. What if the people
-in our American health records who take it did not?
+At the heart clinic where you look after the numbers, the director is still
+asking why a blood pressure medicine is paid for
+([What If We Did?](/lectures/causal-inference/question/)). The line on the desk
+comes from health records of US adults and belongs to somebody who takes no
+medicine.
 
 ```{r}
 #| chunk: read
@@ -56,20 +57,19 @@ n_off <- n - n_on
 blank <- sum(cohort$high) - n
 ```
 
-These are real people, not our clinic's patients. A national health survey
-examined them between 2005 and 2010. We take the `r num(n)` adults aged 40 to
-79 with high blood pressure: 140/90 mm Hg or more at the examination, or
-medicine for it. Of these, `r num(n_on)` take medicine and `r num(n_off)` do
-not. We set aside `r num(blank)` more whose records had a blank we needed. Nothing here is a reason for anybody to start or to stop one.
+A national health survey examined these adults between 2005 and 2010. We take
+the `r num(n)` aged 40 to 79 who had high blood pressure, 140/90 mm Hg or more
+at the examination or medicine for it. Of them, `r num(n_on)` take medicine and
+`r num(n_off)` do not. We set aside `r num(blank)` more whose records had a
+blank we needed. They are not our clinic's patients, and nothing here is a
+reason to start or stop a medicine.
 
 ## Some kinds of people nearly all take it
 
-To learn how soup tastes without salt where nearly every cook salts it, we
-must taste the few unsalted bowls. Of a soup that is always salted, there is
-no bowl to taste.
-
-So we sort our people into kinds by sex, ten years of age, diabetes and heart
-disease, and count who goes without the medicine.
+Where nearly every cook salts the soup, a few unsalted bowls still tell us how
+it tastes without. A soup that is always salted has none. So we sort our people
+into kinds by sex, ten years of age, diabetes and heart disease, and count who
+goes without.
 
 ::: {.walkthrough title="How many people does one untreated patient speak for?"}
 ```{r}
@@ -103,7 +103,7 @@ nrow(kinds)
 3. Men in their fifties with both: `r pick$people[3]`, and
    `r pick$without[3]` without it.
 
-   `r pick$people[3]` / `r pick$without[3]`: there is no answer
+   `r pick$people[3]` / `r pick$without[3]` has no answer.
 
 ::: {.result}
 In the first kind each untreated man stands for about two, in the second for
@@ -118,25 +118,25 @@ $$w = \frac{\text{people of the kind}}{\text{of them, untreated}}$$
 :::
 :::
 
-We need some of each kind on both roads. That is **positivity**: everybody we
-ask about had some chance of the medicine and of going without
-([What If We Did?](/lectures/causal-inference/question/)). How far the two groups cover
-the same kinds of people is called their **overlap**.
+We need people of each kind on both roads, with the medicine and without. This
+is **positivity**, meaning that everybody we ask about had some chance of either
+([What If We Did?](/lectures/causal-inference/question/)). How far the two groups
+cover the same kinds of people is their **overlap**.
 
-It can fail in two ways. A kind may go without only rarely, so that a few
-people carry much of the answer. Or nobody of a kind goes without, and then no
-weight helps, since there is nobody to put it on. That may be because a rule
-forbids it, or by chance in a small group.[^westreich] With our
-`r pick$people[3]` men, the records cannot say which.
+It can fail in two ways. A kind may go without only rarely, so that a few people
+carry much of the answer. Or nobody of a kind goes without, and weighting cannot
+help with nobody to put a weight on. A rule may forbid it, or a small group may
+have had nobody by chance.[^westreich] For our `r pick$people[3]` men the
+records cannot say which.
 
-## One patient counts for forty-four
+## A chance for each person
 
-Cut finer, by each year of age and by body weight, and most kinds hold one
-person. So a model does the sorting. From age, sex, diabetes, heart disease,
-smoking and the **body mass index** (BMI: kilograms divided by height in
-metres, twice), it estimates each person's chance of taking the medicine. This
-is the **propensity score** of
-[If They Had Not Quit](/lectures/statistics/causal/).
+Sorted by each year of age and by body weight, most kinds hold one person. So a
+model sorts for us. From age, sex,
+diabetes, heart disease, smoking and the **body mass index** (BMI, which is
+kilograms divided by height in metres, twice), it estimates each person's chance
+of taking the medicine. This chance is called the **propensity score**
+([If They Had Not Quit](/lectures/statistics/causal/)).
 
 ```{r}
 #| chunk: score
@@ -198,23 +198,24 @@ ggplot(piles, aes(p)) +
 
 In the smoking records of [What If We Did?](/lectures/causal-inference/question/) no
 estimated chance of stopping passed `r in100(highest)` in 100. Here the chances run up to
-`r in100(max(e))` in 100 (@fig-piles). Above 90 there are `r num(high_on)`
-people who take the medicine and only `r num(high_off)` who do not.
+`r in100(max(e))` in 100 (@fig-piles), and above 90 there are `r num(high_on)`
+people who take the medicine against only `r num(high_off)` who do not.
 
 Weighting turns each chance into a count. An untreated person whose chance was
-50 in 100 stands for two, and at 90 in 100 for ten. The largest count belongs to a woman of
-`r d$age[top]` with diabetes and heart disease, who takes none. Her chance was
-`r in100(e[top], 1)` in 100.
+50 in 100 stands for two, and one at 90 in 100 stands for ten. The
+statistician's marked line carries the largest count in the records. It is a
+woman of `r d$age[top]` with diabetes and heart disease who takes no medicine,
+although her chance of taking it was `r in100(e[top], 1)` in 100.
 
 ::: {.keynumber value="`r num(w[top])`"}
 people that this one record stands for, in the world where nobody takes the
 medicine.
 :::
 
-Whatever her record holds, the answer counts it `r num(w[top])` times. Unequal
-counts cost information: the
-`r num(n_off)` untreated people are worth about `r num(ess_off)` counted
-equally. This is the **effective sample size**.
+So she stands in for the many people like her who do take it, and whatever her
+record holds is counted `r num(w[top])` times. Unequal counts cost information.
+The `r num(n_off)` untreated are worth about `r num(ess_off)` people counted
+equally, the **effective sample size**.
 
 ::: {.deeper title="Positivity in symbols, and what to check"}
 Write \(A\) for taking the medicine (1) or not (0), and \(L\) for what was
@@ -253,13 +254,14 @@ positivity by construction: everybody in our table who reads below 140/90
 takes medicine.
 :::
 
-Forty-four is a lot to ask of one person. Could we leave such cases out?
+The doctor asks whether such cases could simply be left out.
 
 ## Leaving people out changes the question
 
-A photograph with glare in one corner looks better cropped, and shows less.
-**Trimming** crops the records: we drop everybody whose chance is below
-10 or above 90 in 100, a known rule of thumb.[^crump]
+Cropping a photograph to lose the glare in one corner gives a clearer picture
+that shows less of the room. **Trimming** does this to records. We drop
+everybody whose chance is below 10 or above 90 in 100, a known rule of
+thumb.[^crump]
 
 ```{r}
 #| chunk: trim
@@ -286,24 +288,17 @@ all_people <- who(rep(1, n))
 Trimming removes `r num(gone)` people, `r num(gone_off)` of them untreated. The
 largest weight falls to `r num(max(w[keep]))`.
 
-Look at who left. Of them, `r num(left[["diabetes"]])` in 100 have diabetes,
-against `r num(all_people[["diabetes"]])` of everybody, and
-`r num(left[["heart"]])` in 100 have heart disease, against
-`r num(all_people[["heart"]])`. The answer is steadier, and no longer about the
-cases a doctor worries over most.
-
-::: {.takeaway}
-Trimming does not repair the comparison for the people left out. It stops
-asking about them.
-:::
-
-Where to cut is a choice. Must the cut be so sharp?
+Of those who left, `r num(left[["diabetes"]])` in 100 have diabetes, against
+`r num(all_people[["diabetes"]])` of everybody, and `r num(left[["heart"]])` in
+100 have heart disease, against `r num(all_people[["heart"]])`. Trimming has not
+repaired the comparison for these people. It has stopped asking about them.
 
 ## Count most those who could go either way
 
-A dimmer does what a switch cannot. **Overlap weights** count a treated person
-by their chance of going without, and an untreated person by their chance of
-taking the medicine.[^li] We met them in
+A sharp cut treats a chance of 89 in 100 quite unlike one of 91. **Overlap
+weights** work like a dimmer in place of a switch. A treated person counts by
+their chance of going without, an untreated person by their chance of taking the
+medicine.[^li] We met them in
 [What If We Did?](/lectures/causal-inference/question/) as the answer for those who could
 go either way.
 
@@ -357,16 +352,14 @@ $$w = e \quad \text{if not}$$
 :::
 :::
 
-Nobody is thrown out and no cut has to be chosen. There is a bonus: in this weighted crowd the two groups have the same average
-of everything in the model, age and diabetes included.[^balancing]
+Nobody is thrown out, and the two groups in this weighted crowd have the same
+average of everything in the model.[^balancing] The price is a new crowd, of
+people whom a doctor might treat or not.
 
-The price is that the crowd is new. It leans towards people whom a doctor might
-treat or not. That suits a decision about them, and does not answer a question
-about everybody.
+## Balance by request
 
-## Ask for the balance you want
-
-So far we built weights from a chance and hoped the groups would look alike. We can ask for likeness directly. Take diabetes alone.
+So far we built weights from a chance and hoped the groups would look alike. We
+can instead ask for likeness directly, and diabetes alone shows how.
 
 ```{r}
 #| chunk: diabetes
@@ -397,12 +390,11 @@ treated, `r in100(on, 1)` in 100.
 :::
 :::
 
-With several columns at once, no sum by hand will do: countless sets of weights
-would balance them. **Entropy balancing** picks the set that stays closest to
-counting everybody equally.[^hain] A computer searches for it. We ask that the
-untreated match the treated in age, sex, BMI, diabetes, heart disease and
-smoking. The answer is then about those who take the medicine, the doctor's
-own question.
+With several columns at once no sum by hand will do, since countless sets of
+weights would balance them. **Entropy balancing** picks the set that stays
+closest to counting everybody equally.[^hain] We ask that the untreated match
+the treated in age, sex, BMI, diabetes, heart disease and smoking, so the answer
+is about those who take the medicine.
 
 ```{r}
 #| chunk: balance
@@ -458,10 +450,9 @@ balancing weights hit every figure in @tbl-balance, as asked. Their largest is
 also smaller, `r num(max(exact), 1)` times the average against
 `r num(max(odds / mean(odds)), 1)`.
 
-Exact balance is a promise about the averages listed, and no more. It does not
-create a man in his fifties with diabetes and heart disease who goes
-without. It fills that gap by assuming that neighbouring kinds add up in a
-simple way.
+Exact balance is a promise about the averages listed and about nothing else. It
+creates no man in his fifties with diabetes and heart disease who goes without.
+It fills that gap by assuming that neighbouring kinds add up in a simple way.
 
 ::: {.deeper title="Entropy balancing and overlap balance, checked"}
 We want weights \(p_i\) for the \(n\) untreated that add to 1, give each column
@@ -508,7 +499,7 @@ gap between average and target of
 people, the model-weighted ones `r num(ess(odds))`.
 :::
 
-Each remedy moves us to a slightly different crowd. Which crowd?
+Each remedy moves us to a slightly different crowd, as @fig-who shows.
 
 ```{r}
 #| label: fig-who
@@ -536,8 +527,8 @@ ggplot(crowd, aes(share, crowd)) +
   labs(x = NULL, y = NULL)
 ```
 
-The first four crowds in @fig-who are all sensible to ask about, and they are
-not the same. The list of who is in the crowd belongs beside every answer.
+All of the first four crowds are sensible to ask about, and they differ, so
+whoever reports an answer should say who is in its crowd.
 
 ## A world where we know the truth
 
@@ -575,11 +566,12 @@ round(truth, 2)
 median(studies["largest", ])
 ```
 
-Which remedy comes closest? Real records cannot say, since the right answer is
-unknown. So we **simulate**: invented patients, one number for how ill each is,
-and a medicine that the sicker ones are far likelier to get. It lowers blood
-pressure by `r num(-truth[["inverse"]])` mm Hg on average, and by more in the
-sicker ones. We run a study of `r num(formals(one_study)$n)` such patients
+The doctor asks which remedy comes closest to the right answer. Real records
+cannot say, because nobody knows the right answer for them. So we **simulate**
+patients, with one number for how ill each is and a medicine that the sicker
+ones are far likelier to get. It lowers blood pressure by
+`r num(-truth[["inverse"]])` mm Hg on average, and by more in the sicker ones.
+We run a study of `r num(formals(one_study)$n)` such patients
 `r num(ncol(studies))` times.
 
 ```{r}
@@ -606,20 +598,17 @@ ggplot(sim, aes(found, way)) +
 Comparing the groups as they come gives a change of
 `r num(found[["crude"]], 1)` mm Hg, as if the medicine did nothing. @fig-sim shows the three weighted answers.
 
-**Inverse probability weights** come close on average,
-`r num(found[["inverse"]], 1)`. But half the studies hold somebody who counts
-for `r num(median(studies["largest", ]))` or more, and single studies scatter
-from `r num(middle[1, "inverse"], 1)` to `r num(middle[2, "inverse"], 1)`
-(95 in 100 of them).
+**Inverse probability weights** give `r num(found[["inverse"]], 1)` on average,
+close to `r num(truth[["inverse"]])`. But half the studies hold somebody who
+counts for `r num(median(studies["largest", ]))` or more, and single studies
+scatter, 95 in 100 of them falling from `r num(middle[1, "inverse"], 1)` to
+`r num(middle[2, "inverse"], 1)`.
 
-**Trimming** and **overlap weights** cut that range to about half. Their
-averages, `r num(found[["trimmed"]], 1)` and `r num(found[["overlap"]], 1)`,
-are not `r num(truth[["inverse"]])`. They are right about their own
-crowds, where the truth is `r num(truth[["trimmed"]], 1)` and
-`r num(truth[["overlap"]], 1)`.
-
-Less noise was bought with another question, a bargain only if somebody asks
-it.
+**Trimming** and **overlap weights** make that range about half as wide. Their
+averages are `r num(found[["trimmed"]], 1)` and
+`r num(found[["overlap"]], 1)`. Each matches the truth for its own crowd, which
+is `r num(truth[["trimmed"]], 1)` and `r num(truth[["overlap"]], 1)`. Their
+steadiness pays off only if somebody is asking about those crowds.
 
 ::: {.deeper title="Capping, and a medicine that works alike in everybody"}
 A third habit is to **cap** (or truncate) the weights: every weight above the
@@ -663,10 +652,10 @@ The simulation gives the model its true shape. Real chances have a shape that
 nobody knows.
 :::
 
-## Who counts for forty depends on a line we drew
+## A line that we drew
 
-One choice in our model was quiet. The effect of BMI on the chance was let
-flatten as BMI rises. A straight line is just as usual to write.
+One choice in our model was easy to miss. We let the effect of BMI on the chance
+flatten as BMI rises, and writing a straight line would have been just as usual.
 
 ```{r}
 #| chunk: line
@@ -704,36 +693,37 @@ of `r in100(e2[far], 1)` in 100 and therefore a count of `r num(w2[far])`
 (@fig-line). That is `r in100(w2[far] / sum(w2[A == 0]))` in every 100 of the
 untreated crowd, resting on a line where there is hardly anybody to check it.
 
-Our curve fits the records better, which is why we used it. Still, somebody
-chose it.
+With our curve the same record counts for `r num(w[far])`. The curve fits the
+records better, which is why we used it, and it was still our choice.
 
-## What we tell the doctor
+## What we can say about whom
 
-What can we say about people who nearly always, or always, take the medicine?
-The same answers hold for a kind that rarely or never gets one.
+The doctor had hoped for a figure for every kind of patient. What you can offer
+is four places that a patient can be in.
 
 | Where the records are | What we can say |
 |---|---|
 | Both roads common | compare, if nothing is missing |
 | One road rare | a shaky answer from a few |
 | One road never seen | nothing without a model's guess |
-| Left out by trimming | nothing: not asked |
+| Left out by trimming | nothing, since we did not ask |
 
 : Four places a patient can be.
 
-The honest ways out are to say that an answer is a model's guess, to name the
-people left out, or to ask what the records can answer. A trial that draws lots,
-where that would be fair to the patients, puts people on both roads.
+For the last three we can say that an answer is a model's guess, name the people
+we left out, or ask what the records can answer. A trial that draws lots, where
+that would be fair to the patients, puts people on both roads.
 
-We also hold back a number. The file does not say what anybody's pressure was
-before treatment, a main reason for starting. So a difference in
-deaths between these two groups is no effect of the medicine, however it is
-weighted.
+::: {.takeaway}
+Of `r pick$people[3]` men in their fifties with diabetes and heart disease,
+`r pick$without[3]` went without the medicine, and no weighting can put a man
+there.
+:::
 
-"So for some kinds of patient," says the doctor, "you have nobody to show me."
-
-"For some I have a few, who count for many. For some, none. I would rather say
-which."
+These records also follow deaths to the end of 2019, and here we hold a number
+back. Nobody wrote down what anybody's pressure was before treatment, which is a
+main reason for starting it. A difference in deaths between the two groups is
+therefore no effect of the medicine, however it is weighted.
 
 ::: {.deeper title="For the analyst: the whole recipe with intervals"}
 The recipe is the same for any outcome. Here it is death within nine years, to
@@ -797,10 +787,10 @@ rule before looking at any outcome, since picking the pleasing one is a way to
 [fool yourself](/lectures/statistics/multiplicity/).
 :::
 
-We chose the columns and the shapes of the lines, and one such choice moved one
-person's count from `r num(w[far])` to `r num(w2[far])`. We wrote the models by
-hand. Could a machine do the boring part? That is
-[A Machine for the Boring Part](/lectures/causal-inference/robust/).[^book]
+"So for some kinds of patient," says the doctor, "you have nobody to show me."
+
+"For some I have a few, who count for many," you say. "For some I have none, and
+I would rather say which."[^book]
 
 [^westreich]: Westreich, D., & Cole, S. R. (2010). Invited commentary:
     positivity in practice. *American Journal of Epidemiology*, 171(6), 674-677.

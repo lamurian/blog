@@ -19,23 +19,19 @@ params:
 ---
 
 
-The doctor's last words in
-[The Trial We Could Not Run](/lectures/causal-inference/target-trial/) were a complaint.
-The rule there was set at the first visit. "I decide again at every visit,"
-says the doctor. "A high reading brings the medicine, the medicine lowers the
-next reading, and that reading decides what I do next."
+The doctor has been looking at the blood pressure around each patient's first
+prescription, and recognises the habit. "That is how I work," says the doctor.
+"It is high, I start the medicine, it comes down, and what I read next decides
+what I do. So when you compare people, do you hold the pressure still or not?"
 
-We still owe the director an answer. In
-[What If We Did?](/lectures/causal-inference/question/) a heart attack or stroke followed
-9.6 in 1,000 visits with the medicine and
-10.3 without it, as good as no difference. Yet the medicine
-nearly halves the risk. We know, because these patients are **simulated**: we
-wrote their rules, and nothing here says anything about a real medicine. The
-clinic has 2,500 of them, with high blood pressure and no treatment
-at first, seen every three months for up to three years.
-
-"So when you compare," the doctor asks, "do you hold the pressure still, or
-not?"
+You look after the numbers at [the heart clinic](/lectures/causal-inference/question/),
+and the director is still waiting for a figure to write under the six lines of
+the question before signing the medicine's budget line. In the clinic's file are 2,500 patients with high blood pressure,
+followed every third month for as long as three years, none treated at the
+start and none giving up the medicine once on it. A heart attack or stroke followed 9.6 in
+1,000 visits with it and 10.3 without it, which looks like no
+difference. Yet the program that made the patients says that the medicine nearly
+halves the risk, and the director wants to see that from the file.
 
 {{% lectures/code %}}
 
@@ -62,25 +58,20 @@ round(rate, 1)
 
 ## The pressure sends for the medicine
 
-A heater with a thermostat runs on the coldest days. Compare rooms with the
-heater on and off, and heating seems to do little for warmth. The cold switches
-the heater on, and the heater then changes the cold.
-
-Our doctor is a thermostat. <a href="#fig-around" class="quarto-xref">Figure 1</a> follows the 1,492 patients
-who started, around the day of their first prescription.
+Our doctor works like a thermostat, which switches the heating on when a room is
+cold and so changes the reading that switched it on. <a href="#fig-around" class="quarto-xref">Figure 1</a> follows the
+1,492 patients who started, around their first prescription.
 
 <figure id="fig-around">
 <img src="figures/fig-around-1.svg" alt="A line over nine visits, from four before the start to four after. Average pressure climbs slowly from 151 to 158 mm Hg at the visit where the medicine starts, drops to 142 at the next visit and stays near there." loading="lazy">
-<figcaption>Figure 1: Simulated patients who started the medicine: average upper blood pressure. The reading at visit 0 is taken before the first tablet.</figcaption>
+<figcaption>Figure 1: Simulated patients who started the medicine, average upper blood pressure. The reading at visit 0 is taken before the first tablet.</figcaption>
 </figure>
 
 By the next visit the pressure has dropped from 158 to
-142 mm Hg (millimetres of mercury). Not all of that is the
-medicine: a reading that sets off a prescription is often high partly by
-chance.
-
-So the pressure at a visit is a *cause* of the prescription that may follow,
-and a *result* of the one that came before.
+142 mm Hg (millimetres of mercury). Not all of that is the medicine,
+because a reading that sets off a prescription is often high partly by chance.
+So the pressure at a visit is a *cause* of the prescription that may follow and
+a *result* of the one that came before.
 
 {{% lectures/code %}}
 
@@ -122,8 +113,8 @@ ggplot(line, aes(visit, mmhg)) +
 
 ## Hold it still, or not?
 
-Take an invented table with round numbers: two visits and 2,000 people, all
-with high pressure at the first. There a coin decides who
+Take an invented table with round numbers, covering two visits and 2,000 people
+who all have high pressure at the first. There a coin decides who
 gets the medicine. Those who get it keep it. At the
 second visit the doctor starts 3 in 4 of the others who are still high, and
 none whose pressure has come down. Then we count heart attacks and strokes.
@@ -141,30 +132,26 @@ none whose pressure has come down. Then we count heart attacks and strokes.
 
 </div>
 <!--slot-->
-An invented table. Each row is one history of two visits: events over people.
+An invented table. Each row is one history of two visits, with events over people.
 {{% /lectures/table %}}
-
-How many events are spared if everybody has it at both visits, compared with
-nobody?
-
 {{% lectures/walkthrough id="1" %}}
 What do we get by comparing, two ways?
 <!--slot-->
 
-1.  Leave pressure alone: everybody who had it twice against everybody who
-    never had it.
+1.  Leave pressure alone and set everybody who had it twice against everybody
+    who never had it.
 
-    twice: 120 of 1,000,
+    Twice, 120 of 1,000, which is
     12 in 100
 
-    never: 80 of 400,
+    Never, 80 of 400, which is
     20 in 100
 
-2.  Hold pressure still. Among those still high at visit 2:
+2.  Hold pressure still. Among those still high at visit 2 it is
 
     24 against 30 in 100
 
-3.  And among those lower:
+3.  Among those whose pressure is lower it is
 
     4 against 10 in 100
 
@@ -177,25 +164,25 @@ still, 6. We are about to see that it spares 14.
 {{% /lectures/walkthrough %}}
 
 **Leaving pressure alone** compares unlike people. Those who never had the
-medicine are the ones the doctor let be: half of them had come down, against 1
-in 5 of all who started without it. They were healthier, so the medicine looks
+medicine are the ones the doctor let be, and half of them had come down, against
+1 in 5 of all who started without it. They were healthier, so the medicine looks
 weaker than it is.
 
-**Holding it still** throws away much of what the medicine did: with it, only 4
-in 10 are still high at visit 2, without it 8 in 10. Comparing "at the same
+**Holding it still** throws away much of what the medicine did. With it, only 4
+in 10 are still high at visit 2, and without it 8 in 10. Comparing "at the same
 pressure" asks what the medicine does apart from lowering pressure.
 
-In the words of [Reading the Arrows](/lectures/causal-inference/diagrams/), we should
-hold the pressure for the second prescription and leave it open for the first
-(<a href="#fig-loop" class="quarto-xref">Figure 2</a>). One column cannot be both.
+In the words of [Reading the Arrows](/lectures/causal-inference/diagrams/), the
+second prescription asks us to hold the pressure and the first asks us to leave
+it open (<a href="#fig-loop" class="quarto-xref">Figure 2</a>). One column of a file cannot do both.
 
 <figure id="fig-loop">
 <img src="figures/fig-loop-1.svg" alt="A causal diagram. Medicine at visit 1 points to Pressure at visit 2, to Medicine at visit 2 and to Heart attack or stroke. Pressure at visit 2 points to Medicine at visit 2 and to Heart attack or stroke, and Medicine at visit 2 points to it too. An unrecorded Usual pressure points to Pressure at visit 2 and, by way of later visits, to Heart attack or stroke." loading="lazy">
 <figcaption>Figure 2: Two visits of the simulated clinic. The grey box is not in the file.</figcaption>
 </figure>
 
-Behind the readings stands each person's usual pressure, which no file
-records. It makes matters worse.
+Worse, behind the readings stands each person's usual pressure, which no file
+records.
 
 {{% lectures/deeper %}}
 Holding pressure can invent an effect, and two usual models
@@ -231,9 +218,13 @@ A regression does the same as these tables. On our clinic we fit two
 moment.
 
 With pressure left out, the hazard ratio of the medicine is
-0.86; with it held still, 0.86. By the rules of the simulation, lasting treatment multiplies
-the odds of an event by about 0.44, and the part that does not
-pass through pressure by 0.78.
+0.86, and with it held still it is 0.86 (95%
+confidence intervals from about 0.66 to 1.1). By the
+rules of the simulation, lasting treatment multiplies the odds of an event by
+about 0.44, and the part that does not pass through pressure by
+0.78. A model that lets a treatment
+[start on the way](/lectures/survival-analysis/time-dependent/) does not help,
+because it too must hold the pressure or leave it out.
 
 {{% lectures/code %}}
 
@@ -282,15 +273,6 @@ round(rbind(left_alone = hr(left_alone),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-On our patients the two comparisons land together. Leaving the pressure alone
-or holding it still, the medicine seems to multiply the rate of heart attack or
-stroke by 0.86 (95% confidence intervals from about
-0.66 to 1.1). In truth it about halves the rate.
-The model that lets a treatment
-[start on the way](/lectures/survival-analysis/time-dependent/) is not enough: it too
-must hold the pressure or leave it out.
-
 {{% lectures/code %}}
 
 ``` r
@@ -369,10 +351,10 @@ What if nobody had the medicine? And everybody?
 
 2.  Those never treated now stand for everybody who started without it.
 
-    4 × 60 + 1 × 20 = 260 events in 1,000 people: 26 in 100
+    4 × 60 + 1 × 20 = 260 events in 1,000 people, or 26 in 100
 
-3.  The same another way: play the visits forward. Without medicine 8 in 10
-    are high at visit 2.
+3.  We can reach the same answer by playing the visits forward. Without medicine
+    8 in 10 are high at visit 2.
 
     0.8 × 30 + 0.2 × 10 = 26 in 100
 
@@ -403,9 +385,9 @@ visit after visit. Playing the visits forward is the **g-formula**.[^2]
 Our clinic has twelve visits, too many histories for a table. So a model
 estimates, at each visit and for each person not yet on the medicine, the
 chance that the doctor starts it. One over that chance gets large fast, so
-something milder goes on top: the same chance *had the doctor not looked at the
-pressure*. The ratio is a **stabilised weight**, and the weights of the visits
-are multiplied together.
+something milder goes on top, namely the chance of the same choice *had the
+doctor not looked at the pressure*. The ratio is a **stabilised weight**, and
+the weights of the visits are multiplied together.
 
 {{% lectures/walkthrough id="3" %}}
 How much does one patient count?
@@ -418,14 +400,14 @@ How much does one patient count?
 
     0.88 / 0.59 = 1.49
 
-2.  Visits 2 and 3, with 179 and 181: still no
-    prescription. Multiply as we go.
+2.  At visits 2 and 3 the pressure is 179 and
+    181, with still no prescription. Multiply as we go.
 
     1.49 × 1.76 × 1.93 =
     5.04
 
-3.  Visit 4, with 169: the medicine starts. Use the chances of
-    starting.
+3.  At visit 4 the pressure is 169 and the medicine starts, so
+    we use the chances of starting.
 
     0.10 / 0.28 = 0.37
 
@@ -476,8 +458,8 @@ On these visits we fit a simple model of who has a heart attack or
 stroke, from the medicine now and at the visit before, the visit, and what was
 known at the start. The weights have dealt with the pressure, so it is left
 out. Such a model of what *would* happen is a **marginal structural model**.
-We ask it about all our patients twice: medicine from the first visit, or
-never.
+We ask it about all our patients twice, once with the medicine from the first
+visit and once with none.
 
 {{% lectures/code %}}
 
@@ -628,19 +610,18 @@ round(100 * cbind(weighted = by_weight$risk[, 12],
 ## Or play the three years forward
 
 The second road learns from the records how pressure moves from visit to visit,
-with and without the medicine, and how risk depends on both.
-Then it gives all our patients the medicine as they walk in, and lets their
-pressure move visit after visit, adding up the risk. Then again with none.
+with and without the medicine, and how risk depends on both. Then it gives all
+our patients the medicine as they walk in, lets their pressure move visit after
+visit and adds up the risk, then does the same with no medicine.
 
 <figure id="fig-forward">
-<img src="figures/fig-forward-1.svg" alt="Two panels over 36 months. Top, average pressure: with the medicine it drops after the first visit to about 138 mm Hg, without it stays about 151. Bottom, share with a heart attack or stroke so far: both lines rise from zero, ending at 9 in 100 with the medicine and 15 without. Dotted lines show the truth: close to the solid ones, except that without the medicine it ends higher, near 17." loading="lazy">
-<figcaption>Figure 3: Simulated patients under two rules. Solid: played forward from the file. Dotted: the truth.</figcaption>
+<img src="figures/fig-forward-1.svg" alt="Two panels over 36 months. Top, average pressure: with the medicine it drops after the first visit to about 138 mm Hg, without it stays about 151. Bottom, share with a heart attack or stroke so far: both lines rise from zero, ending at 9 in 100 with the medicine and 15 without. Dotted reference lines lie close to the solid ones, except that without the medicine the dotted one ends higher, near 17." loading="lazy">
+<figcaption>Figure 3: Simulated patients under two rules. Solid: played forward from the file. Dotted: marks to measure against.</figcaption>
 </figure>
 
-The weights need a good guess about **the doctor**: who gets started, and when.
-Playing forward needs one about **the body**: where the pressure goes, and what
-it does. So their agreeing is some comfort. Both take for granted that nothing
-outside the file sways the doctor and also the risk.
+The weights need a good guess about **the doctor** and playing forward one
+about **the body**, so it is some comfort when they agree. Both take for granted
+that nothing outside the file sways the doctor and also the risk.
 
 {{% lectures/code %}}
 
@@ -799,32 +780,31 @@ ggplot(both, aes(month, y, colour = rule,
 For <a href="#fig-result" class="quarto-xref">Figure 4</a> we drew whole patients again, 200 times, and redid every step.
 
 <figure id="fig-result">
-<img src="figures/fig-result-1.svg" alt="Three rows of two points with intervals. Pressure left alone: 10 with the medicine and 12 without, close together. Weights: 9 and 14. Played forward: 9 and 15. The truth, dashed lines, is at 9 and 17." loading="lazy">
-<figcaption>Figure 4: Simulated patients: events in 100 within three years, with 95% intervals. Dashed lines are the truth for each rule.</figcaption>
+<img src="figures/fig-result-1.svg" alt="Three rows of two points with intervals. Pressure left alone: 10 with the medicine and 12 without, close together. Weights: 9 and 14. Played forward: 9 and 15. Dashed lines stand at 9 and 17." loading="lazy">
+<figcaption>Figure 4: Simulated patients. Events in 100 within three years, with 95% intervals. Each dashed line is a mark to measure one rule against.</figcaption>
 </figure>
 
 With the pressure left alone, the medicine seems to spare
-2.2 in 100. With the weights it is
+2.2 in 100. With the weights it spares
 5.5 (95% confidence interval
-1.9 to 9.0), played forward 6.1
-(2.8 to 9.0). The truth is 8.4:
-17.3 in 100 have an event without the medicine,
-8.9 with it from the start.
+1.9 to 9.0), and played forward 6.1
+(2.8 to 9.0). The dashed lines in the figure mark what to measure these against,
+8.4 in 100 apart.
 
 {{% lectures/keynumber %}}
 5.5
 <!--slot-->
 
-fewer heart attacks or strokes in 100 people over three years, by the weights,
-with plausible values from 1.9 to
-9.0. Simulated patients.
+fewer heart attacks or strokes in 100 people over three years, by the weights. Simulated patients.
 
 {{% /lectures/keynumber %}}
 
-Both roads find much more of the medicine, and both stop short of the truth.
-Both also allow for the 356 patients who stopped coming: the
-weights count stayers who resemble them for a little more, and playing forward
-lets nobody leave. Here it hardly matters.
+Both estimates fall short of that mark, although both intervals reach it. [The
+copy of a trial](/lectures/causal-inference/target-trial/) gave 37 fewer in
+1,000 from the same file, with an interval that included no difference. It
+compared other rules by another method, so the two figures do not measure the
+same thing. Both roads also allow for the 356 patients who
+stopped coming, which here hardly matters.
 
 {{% lectures/deeper %}}
 The assumptions, the model and the weights, for your own data
@@ -971,97 +951,36 @@ The assumptions, the model and the weights, for your own data
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Why the director saw nothing
-
-Visits with and without the medicine show much the same pressure,
-145 and 146 mm Hg. The first got there with help.
-They belong to people whose pressure once set off a prescription, and more of
-them have diabetes (19 in 100 against
-8).
-
-By our rules, without the medicine those visits would
-have brought about 20 events in 1,000, not 10. The
-doctor picked the people at high risk and brought them down to where the others
-stood. The director's sum was right, and it answered another question. Nothing
-here is a reason to start or stop a real medicine.
-
-{{% lectures/takeaway %}}
-
-A measurement that the treatment changes, and that sets off the next
-treatment, can be neither held still nor left alone. Weigh by it, or play it
-forward.
-
-{{% /lectures/takeaway %}}
-{{% lectures/code %}}
-
-``` r
-chance <- function(d, pressure, medicine) {
-  plogis(-4.75 + 0.04 * (pressure - 150) + 0.05 * (d$age - 60) +
-           0.6 * d$smoker + 0.6 * d$diabetes - 0.25 * medicine)
-}
-on <- clinic$medicine == 1
-tapply(clinic$pressure, clinic$medicine, mean)
-```
-
-           0        1 
-    146.3687 144.9597 
-
-``` r
-tapply(clinic$diabetes, clinic$medicine, mean)
-```
-
-             0          1 
-    0.08135296 0.18664657 
-
-``` r
-# by the rules: as they were, and the treated without medicine
-real <- chance(clinic, clinic$pressure, clinic$medicine)
-without <- chance(clinic, clinic$pressure + 14 * clinic$prev, 0)
-1000 * c(treated = mean(real[on]), had_none = mean(without[on]),
-         untreated = mean(real[!on]))
-```
-
-      treated  had_none untreated 
-     10.09496  20.23990  11.69483 
-
-``` r
-c(events = sum(clinic$event), expected = sum(real))
-```
-
-      events expected 
-    260.0000 287.0747 
-
-{{% /lectures/code %}}
-
 ## When the doctor hardly ever hesitates
 
-Why did both roads stop short? Mostly this file. At its visits the rules would bring
-287 events on average, and chance dealt 260, with
-21 of the missing ones at visits without the medicine. So
-let us do what no real clinic can: run it again.
+Both estimates fell short mostly because of this file. At its visits the rules
+would bring 287 events on average, and chance dealt
+260, with 21 of the missing ones at visits without the
+medicine. So we run it again, as no real clinic can.
 
-We also change one rule. Our doctor hesitates: at 170 mm Hg, without diabetes,
+We also change one rule. Our doctor hesitates, so that at 170 mm Hg, without diabetes,
 the chance of starting at a visit is
 31 in 100. A strict doctor, who all but
 follows a fixed limit, would start 97 in 100
 of them.
 
 <figure id="fig-strict">
-<img src="figures/fig-strict-1.svg" alt="Four rows of dots, events spared in 100. With the usual doctor, weights and playing forward scatter around the truth of 8. With the strict doctor, playing forward stays near it, while the weights scatter very widely, some below zero, and average 5." loading="lazy">
-<figcaption>Figure 5: Simulated clinics, 40 for each doctor. Dot: one clinic. Bar: average. Dashed: truth.</figcaption>
+<img src="figures/fig-strict-1.svg" alt="Four rows of dots, events spared in 100. With the usual doctor, weights and playing forward scatter around the dashed line at 8. With the strict doctor, playing forward stays near it, while the weights scatter very widely, some below zero, and average 5." loading="lazy">
+<figcaption>Figure 5: Simulated clinics, 40 for each doctor. Dot: one clinic. Bar: average. Dashed: the same mark as before.</figcaption>
 </figure>
 
 With the usual doctor the two roads average 8.0 and
-8.0, close to the 8.4 of the truth, and
+8.0, close to the mark of 8.4, and
 single clinics scatter around it. None of the 40 had as few events as
 ours.
 
-With the strict one, hardly anybody with high pressure goes untreated for
-long: [positivity](/lectures/causal-inference/overlap/) wears thin. The few who do must
-stand for all the rest, and in 9 clinics of 10 the weights answer anything from
-−2.1 to 10.7, with an average of only
-4.6. The warning sign is the largest weight: typically
-246 in these clinics, against 35.
+With the strict one, hardly anybody with high pressure goes untreated for long,
+so [positivity](/lectures/causal-inference/overlap/) wears thin. The few who do
+must stand for all the rest, and in 9 clinics of 10 the weights answer anything
+from −2.1 to 10.7, with an average of only
+4.6. The warning sign is the largest weight, which is
+typically 246 in these clinics against 35 with
+the usual doctor.
 
 Playing forward still averages 8.3. It fills the empty
 places with its model of the body, which here is close to the rules. With real
@@ -1142,6 +1061,43 @@ round(100 * rbind(ours, forty = m_u[wrong]), 1)
 {{% lectures/code %}}
 
 ``` r
+chance <- function(d, pressure, medicine) {
+  plogis(-4.75 + 0.04 * (pressure - 150) + 0.05 * (d$age - 60) +
+           0.6 * d$smoker + 0.6 * d$diabetes - 0.25 * medicine)
+}
+on <- clinic$medicine == 1
+tapply(clinic$pressure, clinic$medicine, mean)
+```
+
+           0        1 
+    146.3687 144.9597 
+
+``` r
+tapply(clinic$diabetes, clinic$medicine, mean)
+```
+
+             0          1 
+    0.08135296 0.18664657 
+
+``` r
+# by the rules: as they were, and the treated without medicine
+real <- chance(clinic, clinic$pressure, clinic$medicine)
+without <- chance(clinic, clinic$pressure + 14 * clinic$prev, 0)
+1000 * c(treated = mean(real[on]), had_none = mean(without[on]),
+         untreated = mean(real[!on]))
+```
+
+      treated  had_none untreated 
+     10.09496  20.23990  11.69483 
+
+``` r
+c(events = sum(clinic$event), expected = sum(real))
+```
+
+      events expected 
+    260.0000 287.0747 
+
+``` r
 # the same rules with one number changed
 rules <- paste(deparse(follow), collapse = "\n")
 new <- sub("0.09 *", "0.3 *", rules, fixed = TRUE)
@@ -1209,9 +1165,31 @@ The g-formula in symbols, wrong models and a third method
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## The box opens
+## Why the director saw nothing
 
-The director asks to see the program:
+Visits with and without the medicine show much the same pressure,
+145 and 146 mm Hg, but the first got there with
+help. They belong to people whose pressure once set off a prescription, and more
+of them have diabetes (19 in 100 against
+8).
+
+By the rules of the program, without the medicine those visits would have
+brought about 20 events in 1,000 where they had
+10. The doctor picked the people at high risk and brought them down
+to where the others stood.
+
+{{% lectures/takeaway %}}
+
+So the director's sum of 9.6 against 10.3 was
+right, and it answered another question.
+
+{{% /lectures/takeaway %}}
+
+This too is no reason to start or stop a medicine.
+
+## The director asks to see the program
+
+The patients were made like this.
 
 - Each person has a usual pressure, and each reading scatters around it.
 - The doctor's chance of starting the medicine climbs with the pressure, and
@@ -1220,15 +1198,18 @@ The director asks to see the program:
 - Risk rises with pressure, age, smoking and diabetes. The medicine also
   lowers it a little directly.
 
-With the medicine from the first visit, 8.9 in 100 have
-a heart attack or stroke within three years; without it,
-17.3.
+The dashed lines were the program's own answers. With the medicine from the
+first visit, 8.9 in 100 have
+a heart attack or stroke within three years, against
+17.3 without it. The difference of
+8.4 in 100 is the 84 in 1,000 that the
+program gave for the six lines at the start. The doctor was right that the
+medicine works.
 
-So the medicine works: about 8 in 100
-spared over three years, in a clinic that we invented. The director signs. But
-an average over 2,500 people says little about the next one through
-the door. It works on average. For whom? That is
-[Better for Whom?](/lectures/causal-inference/heterogeneity/).
+The director had asked for that answer from the file, and the file gives less.
+The director takes out the sheet with the six lines and writes under them what
+the file found, 5.5 in 100 spared, with a 95% interval
+of 1.9 to 9.0. Then the director signs the medicine's line.
 
 {{% lectures/code %}}
 

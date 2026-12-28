@@ -8,9 +8,9 @@ slides:
 
       "Forty-four of whom?"
     notes: |
-      Some patients have no double anywhere. Instead of hunting for one, we can
-      let the patients we have stand for more than themselves. Today's question:
-      what can we say about people who always, or nearly always, took the
+      Matching can leave some people without a double. Weighting lets the
+      patients we have stand for more than themselves. Today's question: what
+      can we say about people who always, or nearly always, took the
       treatment?
 
   - layout: content
@@ -189,10 +189,11 @@ slides:
       effect of the medicine here: pressure before treatment is not in the file.
 
   - layout: statement
-    heading: What next?
+    heading: For some, none
     body: |
-      We wrote the models by hand.
+      "So for some kinds of patient you have **nobody** to show me."
 
-      Could a machine do the boring part?
+      "I would rather say which."
     notes: |
-      The next chapter, A Machine for the Boring Part.
+      For some kinds we have a few people who count for many. For the 23 men in
+      their fifties with diabetes and heart disease we have nobody untreated.

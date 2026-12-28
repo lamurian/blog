@@ -19,41 +19,22 @@ params:
 ---
 
 
-The rows are honest now, and the doctor is still not satisfied. "Our treated
-patients and the others are different sorts of people. So find each treated one
-a twin among the others, and compare the two."
+The doctor at the heart clinic wants every patient on the blood pressure medicine
+set beside a twin. "The ones who take it and the ones who don't are different
+sorts of people," says the doctor. "Find each treated one a twin among the others,
+and compare the two."
 
-"I can," says the statistician. "How will you know they are the right ones?"
+The statistician from the office upstairs has a question before agreeing. "How
+will you know they are the right ones?"
 
-In the clinic nobody can mark your work, since nobody sees what a treated
-patient would have done untreated. So the statistician brings a file from
-outside medicine, in which a lot once gave the answer. We will hide it, match,
-and then look.
+At the clinic nobody could mark your work, because nobody sees what a treated
+patient would have done without it ([What If We Did?](/lectures/causal-inference/question/)). So the statistician
+brings a file from outside medicine, about job training, in which a lot once gave
+the answer. The statistician reads out one number, 1,794 dollars, and
+turns the page over. We will match first and look afterwards.
 
 "15,992 people," says the doctor, reading the first page, "and we need doubles
 for 185."
-
-## A question with a known answer
-
-In the 1970s a programme in the United States, the National Supported Work
-Demonstration, gave people who had long had trouble finding work a paid job for
-up to a year or a year and a half, as a bridge to ordinary work. In ten places a
-lot decided which applicants were offered one.[^1]
-
-Our file holds 445 men from that trial:
-185 drawn for the programme and
-260 not.[^2] Call the first group the
-trainees. In 1978, after the programme, they earned
-6,349 US dollars on average and the others
-4,555. The difference is **1,794 dollars more** (95%
-confidence interval 474 to 3,115). Because a
-lot decided, we can read that as what the offer of a place did for these men.
-
-Now we take the 260 out of the room. Most studies have
-no such group, only the treated and a large file of other people. Ours holds
-15,992 people from a national survey, the Current
-Population Survey, who were in no trial. Robert LaLonde made this swap to test
-the methods that economists used to judge such programmes.[^3]
 
 {{% lectures/code %}}
 
@@ -87,6 +68,29 @@ c(known, known_ci)
 
 {{% /lectures/code %}}
 
+## A question with a known answer
+
+In the 1970s a programme in the United States, the National Supported Work
+Demonstration, gave people who had long had trouble finding work a paid job for
+up to a year or a year and a half, as a bridge to ordinary work. In ten places a
+lot decided which applicants were offered one.[^1]
+
+Our file holds 445 men from that trial:
+185 drawn for the programme and
+260 not.[^2] Call the first group the
+trainees. In 1978, after the programme, they earned
+6,349 US dollars on average and the others
+4,555. The difference is the statistician's number,
+**1,794 dollars more** (95% confidence interval 474 to
+3,115). Because a lot decided, we can read it as what the offer of
+a place did for these men.
+
+Now we take the 260 out of the room. Most studies have
+no such group, only the treated and a large file of other people. Ours holds
+15,992 people from a national survey, the Current
+Population Survey, who were in no trial. Robert LaLonde made this swap to test
+the methods that economists used to judge such programmes.[^3]
+
 ## The obvious comparison is far off
 
 The survey people earned 14,847 dollars in 1978. Set beside
@@ -111,7 +115,7 @@ Table 1: Averages and shares. The trainees and the survey people differed befor
 {{% /lectures/table %}}
 
 Another group can show what the trainees would have earned without the
-programme if the two are [exchangeable](/lectures/causal-inference/question/), alike in
+programme only if the two are [exchangeable](/lectures/causal-inference/question/), alike in
 all that bears on pay. The survey as a whole plainly is not. We want only those
 in it who are like our trainees.
 
@@ -184,8 +188,8 @@ How many doubles does one trainee have?
 
 {{% lectures/result %}}
 
-Survey people who match this trainee in everything but pay:
-5. In pay as well: none.
+5 survey people match this trainee in everything but pay,
+and none of them matches in pay as well.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -234,9 +238,7 @@ count
 Table 2: The more we ask of a double, the fewer trainees have one.
 {{% /lectures/table %}}
 
-With all of them, only 29 trainees of 185 have
-a double. The gap swings from 3,240 less to
-3,057 more, and each row speaks of different people.
+Each row speaks of different people.
 
 {{% lectures/code %}}
 
@@ -277,8 +279,7 @@ knitr::kable(data.frame(
 
 ## One number to measure how far apart
 
-We find the nearest town by distance, and do not ask it to resemble ours. We
-need a distance between people.
+So we need a distance between people.
 
 [If They Had Not Quit](/lectures/statistics/causal/) made one number out of many
 columns, the **propensity score**: how likely a person like this was to be
@@ -321,8 +322,8 @@ Who is nearest, and may one person serve twice?
 
     0.22, 1.62, 1.30
 
-4.  If C may serve twice: C earned 0, so average A's and B's
-    gaps over that.
+4.  If C may serve twice, average A's and B's gaps over C's pay of
+    0 dollars.
 
     (9,971 + 10,363) / 2 =
     10,167
@@ -530,7 +531,7 @@ The recipe in full, and a test where the truth is known
 
 ## Did we find doubles?
 
-A single pair was never meant to agree in every column, so we test the crowd. Are the chosen survey people, together,
+A single pair was never meant to agree in every column. Are the chosen survey people, together,
 like the trainees? This is **balance**.
 
 For each column we take the gap between the two averages and divide it by the
@@ -556,12 +557,12 @@ Are the doubles as often without pay in 1974?
 3.  Match on a score that sees pay only in dollars. Among the doubles,
     45 in 100 had none.
 
-    gap: 0.57
+    The gap is 0.57.
 
-4.  Tell the score who had no pay at all, and match again:
-    69 in 100.
+4.  Now tell the score who had no pay at all and match again. Among the new
+    doubles 69 in 100 had none.
 
-    gap: 0.04
+    The gap is 0.04.
 
 {{% lectures/result %}}
 
@@ -733,7 +734,8 @@ rest, and then look at it. It came before the programme, so good doubles should
 agree with their trainees.
 
 The trainees had earned 1,245 dollars less that year than these
-doubles. Matching does not repair what it was not told.
+doubles, because the score had not been given that year and matching could not
+make up for it.
 
 {{% lectures/code %}}
 
@@ -777,7 +779,7 @@ hidden
 
 ## The answer, and the other answers
 
-Now we may look. Our recipe marks the zeros, takes the nearest neighbour with
+Our recipe marks the zeros, takes the nearest neighbour with
 replacement and keeps every trainee.
 
 Behind the 185 comparisons stand 152 different survey
@@ -880,25 +882,24 @@ recipes. <a href="#fig-versions" class="quarto-xref">Figure 4</a> shows them al
 
 <figure id="fig-versions">
 <img src="figures/fig-versions-1.svg" alt="Scatter of the largest gap in balance against the gain in pay. Recipes without pay columns, at gaps above 1, give losses of 2,764 to 3,781 dollars. Recipes with pay but poor balance scatter from 304 to 1,952. Recipes with gaps under 0.15 still run from 985 to 2,737." loading="lazy">
-<figcaption>Figure 4: All 54 recipes; some coincide. To the left, better balance. The horizontal line and band are the trial’s answer. The circled dot is our recipe.</figcaption>
+<figcaption>Figure 4: All 54 recipes, some of which coincide. To the left, better balance. The horizontal line and band are the trial’s answer. The circled dot is our recipe.</figcaption>
 </figure>
 
 The answers run from 3,781 dollars less to
-2,737 more. Bad balance is a good reason to throw a recipe
-away. Good balance is a weaker reason to trust one. Only 2 recipes
+2,737 more. Bad balance is a good reason to throw a recipe away,
+but good balance is a weaker reason to trust one. Only 2 recipes
 bring every gap under 0.1, and they give
-1,185 and 1,713. Allow 0.15 and there are
-13, saying anything from 985 to
-2,737. Without the trial we could not have picked among them.
+1,185 and 1,713.
 
 {{% lectures/takeaway %}}
 
-Balance says that the groups now look alike in what you listed. It does not say
-that the answer is right.
+Allow 0.15 and there are
+13, saying anything from 985 to
+2,737. Without the trial we could not have picked among them.
 
 {{% /lectures/takeaway %}}
 
-Experts read this file differently. LaLonde found that many of the methods
+Economists have read this file in different ways. LaLonde found that many of the methods
 tried did not recover the trial's answer. Rajeev Dehejia and Sadek Wahba, with
 the part of the trial that we use, got much closer with propensity scores. They
 concluded that these work when the groups overlap and what decides who is
@@ -993,9 +994,8 @@ round(zero)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-A report should say what was matched on and how, how many were matched, the
-balance, how far the answer moves, and what was never measured. Matching cannot
-reach that, any more than [weighting](/lectures/statistics/causal/) can.
+A report should say what was matched on and how, how many were matched, how well
+they balance, how far the answer moves and what was never measured. Matching cannot reach the last of these, any more than [weighting](/lectures/statistics/causal/) can.
 
 {{% lectures/code %}}
 
@@ -1165,8 +1165,8 @@ Caliper, order, and the trial's untrained
 
 ## Some have no double
 
-So can we find each trainee's double? In every column, mostly not. By a score,
-our recipe found one for all 185, some of them shared. With a more
+In every column, most trainees have no double. By a score, our recipe found one for all 185, some of
+them shared. With a more
 elaborate score, no serving twice and the common caliper, 31
 trainees find nobody, and
 every one of them
@@ -1174,9 +1174,8 @@ had no degree and no pay in 1974. Drop them, and the answer is no longer about
 the programme's trainees. It is about the trainees who had a double.
 
 Keeping them by letting survey people serve again leans hard on the few who
-resemble them. Some kinds of people are common among the trainees and very rare
-elsewhere. What then? [Nobody to Compare With](/lectures/causal-inference/overlap/) asks
-what to do when one kind of person nearly always gets the treatment.
+resemble them. So for the doctor's twins we would write the recipe down before
+anybody looks at an outcome, and report how many patients found nobody.
 
 {{% lectures/code %}}
 

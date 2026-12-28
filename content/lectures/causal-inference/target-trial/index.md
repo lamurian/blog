@@ -19,19 +19,23 @@ params:
 ---
 
 
-The director means to have the answer this afternoon: take the patients who got
-the medicine, take those who never did, and count the heart attacks.
+The clinic's file is back on the director's desk, and next to it the budget line
+for the blood pressure medicine is still blank. The director wants a figure this
+afternoon. At [the heart clinic](/lectures/causal-inference/question/), where you look
+after the numbers, that sounds like five minutes' work.
+Take the patients who got the medicine, take those who never did, and count the
+heart attacks and strokes.
 
-"Which trial are you copying?" asks the statistician.
+The statistician, down from the office upstairs, asks "Which trial are you
+copying?"
 
-"None. We have the data."
+"None," says the director. "We have the data."
 
-The clinic's file holds 2,500 patients with high blood
-pressure. It is **simulated**: a computer made up every patient, so nothing
-here says anything about a real medicine. All began without treatment and were
-seen every three months for up to three years. At any visit the doctor could
-start a certain medicine, and in this file nobody stops it. Each patient is
-watched until a heart attack or stroke, until they stop coming, or to the end.
+The clinic's file holds 2,500 patients with high blood pressure, seen
+every three months for up to three years. All were untreated at first. At any
+visit the doctor could start the medicine, and nobody who started it stopped.
+Each patient is watched until a heart attack or stroke, until they stop coming,
+or to the end.
 
 {{% lectures/code %}}
 
@@ -49,8 +53,6 @@ head(clinic, 3)
 {{% /lectures/code %}}
 
 ## Counting, then counting carefully
-
-The director's plan takes five minutes.
 
 {{% lectures/walkthrough id="1" %}}
 How often did takers and others have a heart attack or stroke?
@@ -105,16 +107,18 @@ round(1000 * share, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
+The director's first sum counted visits, and this one counts patients.
+
 "You gave it to the people with high pressure," says the statistician to the
-doctor. That is **confounding**: the groups differed before the medicine did
-anything. A familiar remedy is to [weight people until the two groups look
-alike](/lectures/statistics/causal/). We do that for pressure, diabetes, age,
-sex and smoking at the first visit.
+doctor. The two groups already differed before the medicine did anything, which
+is called **confounding**. A familiar remedy is to [weight people until the two
+groups look alike](/lectures/statistics/causal/). We do that for pressure,
+diabetes, age, sex and smoking at the first visit.
 
 The director's 78 becomes
 172 fewer in 1,000. More care gave more than twice the
-answer. Something else is wrong, and we have not yet said what we are trying to
-measure.
+answer, so something else is wrong, and we have not yet said what we are trying
+to measure.
 
 {{% lectures/code %}}
 
@@ -153,8 +157,10 @@ round(1000 * plain, 1)
 ## Write the trial down first
 
 So we describe the trial we would run if we could, called the **target trial**.
-Working it out from records is **emulating** it.[^1] Each row of its
-**protocol** is written twice: for the trial, and for the records.
+Working it out from records is **emulating** it.[^1] The six lines on the
+director's sheet (who, the action, against what, the outcome, by when and the
+measure) give most of its **protocol**. Each row is written once for the trial
+and once for the records.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -173,24 +179,28 @@ Working it out from records is **emulating** it.[^1] Each row of its
 The trial we could not run, and its copy.
 {{% /lectures/table %}}
 
-"By the second visit" means at the first visit or three months later. No clinic
-can start everybody the day they walk in, so a trial would allow some time, a
-**grace period**. That makes this strategy a little different from starting
-everybody at once, as in [What If We Did?](/lectures/causal-inference/question/).
+We change one of the six lines. The sheet compared starting at the first visit
+with never starting, but no clinic can start everybody the day they walk in. A
+trial would allow some time, called a **grace period**, so ours says "start by
+the second visit", meaning at the first visit or three months later.
 
-We invented the patients, so we can run this trial inside the computer, on half
-a million people like ours under each strategy.
+A program made these patients, so we can also run this trial inside the
+computer, on half a million people like ours under each strategy.
 
 Under "never", 173 in 1,000 have a heart attack or
 stroke within three years. Under "start by the second visit" it is
-95, so the trial would find
-78 fewer. The director's
-78 was close by accident. Two errors
+95, so the trial would find 78
+fewer. Two errors in the director's 78
 happened to cancel, and holding pressure equal mended only one.
 
 {{% lectures/deeper %}}
 Where the truth comes from, and what the comparison assumes
 <!--slot-->
+
+Late starts and prior users can mislead badly. On the health records of British
+adults, earlier ways of analysis made statins, cholesterol drugs, look strongly
+protective against cancer. An emulated trial on the same records found almost no
+difference.[^2]
 
 The step from the director's 78 to
 172 has two parts. From the second count on we go visit by
@@ -214,7 +224,7 @@ $$RD = R(\text{never}) - R(\text{second visit})$$
 the effect of *keeping to* a strategy, the **per-protocol effect**. The effect
 of being *told* to follow one, the intention-to-treat effect, cannot be had here:
 at the first visit everybody's records fit both, so there are no two groups to
-compare.[^2]
+compare.[^3]
 
 To read the copy as \(RD\) we assume three things. **Exchangeability**: among
 people alike in what was measured at a visit, those who start do not differ in
@@ -228,9 +238,6 @@ could emulate a new trial at each of those visits and pool them. That uses more
 of the data. We keep to the first visit.
 
 {{% /lectures/deeper %}}
-
-One row of the protocol is easy to get wrong: the clock.
-
 {{% lectures/code %}}
 
 ``` r
@@ -274,32 +281,27 @@ rm(at_once, at_second, never)
 ## The clock starts once
 
 In a trial, the clock starts when the lot is drawn. Records are already
-complete, so [where it starts](/lectures/survival-analysis/time-zero/) is our choice. Two
-choices are tempting.
+complete, so [where it starts](/lectures/survival-analysis/time-zero/) is our
+choice, and two of the choices are tempting.
 
 One file of 2,500 can mislead by luck, so each way of counting is
 also run on 200 simulated clinics of that size and averaged.
 
 **Start late.** Suppose the clinic began to record heart attacks and strokes
 only after a year. We still know who started when, and count from the one-year
-visit. Gone is
-everybody who had a heart attack or stroke in the first year. Our file then
-gives 9 fewer in 1,000, and the 200 clinics
+visit. Everybody who had a heart attack or stroke in the first year is gone. Our
+file then gives 9 fewer in 1,000, and the 200 clinics
 58. That answers another question, about two years in
 people who got through one, where the truth is 61. A
 medicine that does its harm in the first months would look safe.
 
 **Count those already on it.** At the one-year visit, compare everybody then on
 the medicine with everybody else, holding that day's pressure equal. Most of the
-treated have a pressure that the medicine has already lowered. Holding it equal sets
-them beside people who needed no help to reach it, and removes much of what the
-medicine did. Our file gives 22 fewer, the 200
-clinics 25, far short of
+treated have a pressure that the medicine has already lowered. Holding it equal
+sets them beside people who needed no help to reach it, and removes much of what
+the medicine did. Our file gives 22 fewer and the
+200 clinics 25, both far short of
 61.
-
-On the health records of British adults, earlier ways of analysis made statins,
-cholesterol drugs, look strongly protective against cancer. An emulated trial on
-the same records found almost no difference.[^3]
 
 The director's count did something else again.
 
@@ -452,7 +454,8 @@ So holding five things equal gave 172 fewer in 1,000
 78. An interval measures the play of chance and knows
 nothing about a wrong design.
 
-So groups must be fixed on the first day. On that day, who belongs to which?
+So groups must be fixed on the first day, although on that day many patients
+could still end up in either.
 
 {{% lectures/code %}}
 
@@ -487,13 +490,13 @@ round(1000 * limits)
 
 ## One person, two copies
 
-A patient leaves the first visit without the medicine. "Never", or "start by
-the second visit" with three months still to go? We cannot tell, and we may not
-wait to find out.
+A patient who leaves the first visit without the medicine may never start it, or
+may start at the second visit with three months still to go. We cannot tell
+which, and we may not wait to find out.
 
-So we make two copies of every patient, one for each strategy. This is
-**cloning**. When the patient's records stop agreeing with a copy's strategy,
-the copy is **censored**: we stop watching it.
+So we make two copies of every patient, one for each strategy, which is called
+**cloning**. When the patient's records stop agreeing with a copy's strategy, we
+stop watching that copy, and say that it is **censored**.
 
 {{% lectures/walkthrough id="2" %}}
 What happens to the copies of three patients?
@@ -603,14 +606,15 @@ ggplot(bars, aes(y = copy)) +
 ## Those who stay count for more
 
 The doctor starts the medicine when the pressure is high. So "never" copies are
-cut mostly in people with high pressure, and those left are a calmer crowd.
+cut mostly in people with high pressure, and the people left in that group have
+lower pressure than those who were cut.
 
-So the copies that stay must stand for those that were cut. If only one in five
-like this one would still be there, this one counts for five. It is the
-[weighting](/lectures/statistics/causal/) that [The Missing
-Rows](/lectures/causal-inference/selection/) used for people who left. A [logistic
-regression](/lectures/biostatistics/glm/) gives each chance of starting, from
-the same five things.
+The copies that stay must therefore stand for those that were cut. If only one
+in five copies like this one would still be there, this one counts for five.
+This is the [weighting](/lectures/statistics/causal/) that [The Missing
+Rows](/lectures/causal-inference/selection/) used for people who left. A
+[logistic regression](/lectures/biostatistics/glm/) gives each chance of
+starting, from the same five things.
 
 {{% lectures/walkthrough id="3" %}}
 How many people does a copy stand for?
@@ -629,8 +633,8 @@ How many people does a copy stand for?
 
 {{% lectures/result %}}
 
-A's copy stands for 5.1 people: A and others like A
-who did not start. C's stands for 1.56.
+A's copy stands for 5.1 people, who are A and others
+like A who did not start. C's stands for 1.56.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -666,7 +670,8 @@ round(exact, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A second, small weight does the same for patients who stopped coming.
+The clinic now records who stops coming, and a second, small weight does the
+same for those patients.
 
 Some copies become very heavy. A patient with low pressure seldom starts at the
 second visit, so in our file one who did counts for 155 people, the
@@ -751,16 +756,15 @@ fewer in 1,000 over three years with the medicine, in our copy of the trial. The
 
 The interval comes from resampling patients: we draw 2,500 of them
 again and again, each with all visits and both copies, and redo the whole sum.
-The truth, 78, lies inside. So does no difference at all.
-Our 2,500 patients are too few to settle whether starting the medicine
-helps.
+The truth, 78, lies inside, and so does no difference at
+all.
 
-Is the copy at fault? Over the 200 clinics it averages
-73, near 78. But one clinic can
-land far from that: the middle 95 in 100 of them run from
-no difference to 145 fewer. A few copies weigh very
-much, and what happened to them steers the result. <a href="#tbl-ways" class="quarto-xref">Table 1</a> puts the
-ways of counting side by side.
+The method itself does well on average. Over the 200 clinics it averages
+73, near 78, but one clinic can
+land far from that. The middle 95 in 100 of them run from
+no difference to 145 fewer, because a few copies weigh
+very much and what happened to them steers the result. <a href="#tbl-ways" class="quarto-xref">Table 1</a> puts the ways
+of counting side by side.
 
 {{% lectures/table id="tbl-ways" %}}
 
@@ -768,9 +772,9 @@ ways of counting side by side.
 
 | Way of counting             | Our file (95% interval) | 200 clinics |
 |:----------------------------|------------------------:|------------:|
-| Copy of the trial           | 37 (\<U+2212\>14 to 84) |          73 |
-| Clock a year late           |  9 (\<U+2212\>39 to 55) |          58 |
-| Already on it, after a year |  22 (\<U+2212\>3 to 50) |          25 |
+| Copy of the trial           |          37 (−14 to 84) |          73 |
+| Clock a year late           |           9 (−39 to 55) |          58 |
+| Already on it, after a year |           22 (−3 to 50) |          25 |
 | Sorted by who ever took it  |        172 (133 to 211) |         205 |
 
 </div>
@@ -778,20 +782,6 @@ ways of counting side by side.
 <!--slot-->
 Table 1: Fewer heart attacks or strokes in 1,000 with the medicine; a negative number means more. Simulated data. The truth is 78 over three years, 61 over the two that the late starts cover.
 {{% /lectures/table %}}
-
-In the average clinic the copy comes near the truth. The late clock answers a
-smaller question, and counting those already on it answers that one badly.
-Sorting by the future gives more than twice the truth.
-
-{{% lectures/takeaway %}}
-
-Fix each strategy and start each clock with what is known on that day, and never
-with what comes later.
-
-{{% /lectures/takeaway %}}
-
-How far to trust the interval is a question for the analyst.
-
 {{% lectures/deeper %}}
 Resampling, capping the weights, and what to expect
 <!--slot-->
@@ -808,7 +798,8 @@ In our file the cap changes little:
 deviation) from 41 to
 27, and moves the average from
 73 to 66, further from the
-truth of 78. Steadiness is bought with bias. Report both.
+truth of 78. The cap buys a smaller spread with some bias, so report
+both.
 
 Is the average over the clinics, 73, truly short of
 78? With a spread this wide, 200 clinics cannot place it
@@ -819,6 +810,12 @@ The interval from one file can also be too narrow here. Ours is
 while the middle 95 in 100 of the clinics span
 145. A file that happens to hold few of the rare, heavy
 patients cannot show how much they would matter.
+
+**What to report.** A copied trial can only be judged beside its original. The
+**TARGET** guideline of 2025 asks authors to report both, row by row,[^6]
+and to say that nobody was allocated by lot, how many patients and copies there
+were, why copies were censored and how precise the result is. Following it lets
+a reader see what was done, though it cannot make the study right.
 
 **For a paper.** "We emulated a trial of starting the medicine by the second
 visit against never starting, by cloning, censoring and inverse probability
@@ -850,6 +847,14 @@ round(1000 * limits[, both])
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+
+The doctor reads the protocol twice. "Your rule is set at the first visit, and
+then you watch who keeps it. I decide again at every visit. A high reading
+brings the medicine, the medicine lowers the next reading, and that reading
+decides what I do next." We used the later readings only to make up for the
+copies we cut, so our trial describes a rule fixed on the first day and leaves
+the doctor's habit out.
+
 {{% lectures/code %}}
 
 ``` r
@@ -889,42 +894,42 @@ Resampling, capping the weights, and what to expect
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What to write down
+## The figure that goes to the director
 
-A copied trial can only be judged beside its original. The **TARGET** guideline
-of 2025 asks authors to report both, row by row.[^6] It also asks them to
-say that nobody was allocated by lot, how many patients and copies there were,
-why copies were censored, and how precise the result is. A checklist makes a
-study readable. It cannot make it right.
+No copy supplies the lot. Holding five things equal is enough here because we
+wrote the program and know that nothing else moves both the doctor and the
+patient's risk. A real doctor also sees a worried face, and may not write it
+down. [What Would Change Our
+Mind?](/lectures/causal-inference/sensitivity/) asks how far such things could
+move an answer. This shows a method and is no reason to start or stop a
+medicine.
 
-What no copy supplies is the lot. Holding five things equal is enough here,
-because we wrote the program and know that nothing else moves both the doctor
-and the patient's risk. A real doctor also sees a worried face, and may not
-write it down. [What Would Change Our Mind?](/lectures/causal-inference/sensitivity/) asks
-how far such things could move an answer. Records like these are no reason for
-anybody to start or stop a medicine.
+{{% lectures/takeaway %}}
 
-The doctor reads the protocol twice. "Your rule is set at the first visit, and
-then you watch who keeps it. I decide again at every visit. A high reading
-brings the medicine, the medicine lowers the next reading, and that reading
-decides what I do next."
+With strategy and clock fixed on the first day, the copy gives
+37 fewer heart attacks or strokes in 1,000 over three
+years, with a 95% interval from 14 more to 84 fewer.
 
-We used the later readings only to make up for the copies we cut. What if
-today's treatment depends on yesterday's result, and we want to know what it does
-along the way? That is [The Doctor Reacts](/lectures/causal-inference/time-varying/).
+{{% /lectures/takeaway %}}
+
+So you tell the director that fixing the strategy and the clock on the first day
+is the right way to count, and that this file is too small to say whether
+starting by the second visit helps. The director's
+78 came close to the truth by
+accident.
 
 [^1]: Hernán, M. A., & Robins, J. M. (2016). Using big data to emulate a target
     trial when a randomized trial is not available. *American Journal of
     Epidemiology*, 183(8), 758-764. <https://doi.org/10.1093/aje/kwv254>
 
-[^2]: Hernán, M. A., & Robins, J. M. *Causal Inference: What If*, chapter
-    22 (version of August 2026), on cloning, censoring, weighting and grace
-    periods. <https://miguelhernan.org/whatifbook>
-
-[^3]: Dickerman, B. A., García-Albéniz, X., Logan, R. W., Denaxas, S., &
+[^2]: Dickerman, B. A., García-Albéniz, X., Logan, R. W., Denaxas, S., &
     Hernán, M. A. (2019). Avoidable flaws in observational analyses: an
     application to statins and cancer. *Nature Medicine*, 25(10), 1601-1606.
     <https://doi.org/10.1038/s41591-019-0597-x>
+
+[^3]: Hernán, M. A., & Robins, J. M. *Causal Inference: What If*, chapter
+    22 (version of August 2026), on cloning, censoring, weighting and grace
+    periods. <https://miguelhernan.org/whatifbook>
 
 [^4]: Suissa, S. (2008). Immortal time bias in pharmacoepidemiology.
     *American Journal of Epidemiology*, 167(4), 492-499.

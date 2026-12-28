@@ -22,21 +22,21 @@
     },
     "fig-junctions": {
       "alt": "Three scatter plots. Fork and chain look alike: the dashed line through everybody rises, while the two solid lines within the groups are flat. Collider: the dashed line is flat, while both solid lines fall.",
-      "caption": "SIMULATED, 600 points each. Dashed line: everybody. Solid lines: within each group of the middle thing.",
+      "caption": "Simulated, 600 points each. The dashed line is everybody, and each solid line is one group of the middle thing.",
       "code": "library(ggplot2)\ntitles <- c(fork = \"Fork: the middle drives both\",\n            chain = \"Chain: first \\u2192 middle \\u2192 last\",\n            collider = \"Collider: both drive the middle\")\nset.seed(8) # all simulated\npts <- do.call(rbind, lapply(names(titles), junction, n = 600))\npts$panel <- factor(titles[pts$kind], titles)\npts$middle <- ifelse(pts$m == 1, \"Middle: yes\", \"Middle: no\")\nggplot(pts, aes(a, y)) +\n  geom_point(aes(colour = middle, shape = middle), alpha = 0.35) +\n  geom_smooth(method = \"lm\", se = FALSE, colour = \"#161c26\",\n              linetype = \"dashed\") +\n  geom_smooth(aes(colour = middle), method = \"lm\", se = FALSE,\n              linewidth = 1.3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  facet_wrap(~panel, ncol = 1) +\n  labs(x = \"First thing\", y = \"Last thing\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-junctions-1.svg",
       "output": ""
     },
     "fig-sets": {
       "alt": "Eight estimates with intervals and a dashed line at minus 5. Age alone, age with salt and age with distance lie close to the line. Nothing held lies well to the left of it. Age with cuff lies a little right, age with weight and age with extra visit far right, and everything held is at zero.",
-      "caption": "SIMULATED world: the estimated effect of joining, with 95% intervals, by what is held still. The dashed line is the truth.",
+      "caption": "Practice world (simulated). The estimated effect of joining, with 95% intervals, by what is held still. The dashed line is the truth.",
       "code": "shown <- data.frame(res, set = factor(rownames(res),\n                                      rev(rownames(res))))\nright <- c(\"Age\", \"Age, salt\", \"Age, distance\")\nshown$verdict <- ifelse(shown$set %in% right,\n                        \"Passes the rule\", \"Fails it\")\nggplot(shown, aes(estimate, set, colour = verdict,\n                  shape = verdict)) +\n  geom_vline(xintercept = truth, linetype = \"dashed\") +\n  geom_vline(xintercept = 0, linewidth = 0.3) +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.3,\n                orientation = \"y\") +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  labs(x = \"Effect of joining on pressure (mm Hg)\", y = NULL,\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-sets-1.svg",
       "output": ""
     },
     "fig-world": {
       "alt": "A causal diagram. An arrow runs from Walking group to Blood pressure, and a second route runs through Weight. Age points to both. Distance points to Walking group, Salt to Blood pressure. Walking group and Blood pressure both point to Extra visit. Unrecorded Worry points to Walking group and Home cuff; unrecorded Family history points to Home cuff and Blood pressure.",
-      "caption": "The rules of the SIMULATED world. Grey boxes with dashed arrows are not in the file.",
+      "caption": "The rules of the practice world (simulated). Grey boxes with dashed arrows are not in the file.",
       "code": "at <- data.frame(\n  row.names = c(\"walk\", \"sbp\", \"age\", \"worry\", \"family\",\n                \"cuff\", \"distance\", \"salt\", \"weight\", \"visit\"),\n  label = c(\"Walking\\ngroup\", \"Blood\\npressure\", \"Age\", \"Worry\",\n            \"Family\\nhistory\", \"Home\\ncuff\", \"Distance\", \"Salt\",\n            \"Weight\", \"Extra\\nvisit\"),\n  x = c(1, 3, 2, 1, 3, 2, 0, 4, 2, 2),\n  y = c(1.6, 1.6, 2.35, 4, 4, 3.2, 2.7, 2.7, 0.8, -0.1))\nat$hidden <- rownames(at) %in% c(\"worry\", \"family\")\np <- at[edges$from, ]\nq <- at[edges$to, ]\n# stop each arrow short of the two boxes\ncut_off <- pmin(0.38 / abs(q$x - p$x), 0.27 / abs(q$y - p$y))\nseg <- data.frame(\n  x = p$x + cut_off * (q$x - p$x), y = p$y + cut_off * (q$y - p$y),\n  xend = q$x - cut_off * (q$x - p$x),\n  yend = q$y - cut_off * (q$y - p$y), hidden = p$hidden)\nggplot(at, aes(x, y)) +\n  geom_segment(data = seg,\n    aes(xend = xend, yend = yend, linetype = hidden),\n    colour = \"#484d54\",\n    arrow = grid::arrow(length = grid::unit(7, \"pt\"),\n                        type = \"closed\")) +\n  geom_label(aes(label = label, fill = hidden), lineheight = 0.9) +\n  scale_fill_manual(values = c(\"white\", \"#dadbdb\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  coord_cartesian(xlim = c(-0.3, 4.3), ylim = c(-0.35, 4.25)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(), legend.position = \"none\",\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-world-1.svg",
       "output": ""
@@ -83,8 +83,8 @@
     "content/lectures/causal-inference/diagrams/figures/fig-junctions-1.svg": "6ae66c50582275f593a9d1f531a9019cbdc91c8f42b67c654692b1663c33d973",
     "content/lectures/causal-inference/diagrams/figures/fig-sets-1.svg": "ec82b9e447dd2058d2fdb6033001bb850a1649024e6d0b0c1f5fc6c6a6a8dab4",
     "content/lectures/causal-inference/diagrams/figures/fig-world-1.svg": "e1de52f0009c1ddf0282264b2c5f9e4b6b26f3f30e77b344af9371e3bee1595c",
-    "content/lectures/causal-inference/diagrams/index.md": "f395f8a7640307d1b7e87f0f7afbfaf380aa752f4b2c26168348426c3d86e005",
-    "content/lectures/causal-inference/diagrams/index.qmd": "ddddca66be96fb03ca1a31d63ce2536ec9b1ac2fc791bd74e949a9543db8aa3f",
+    "content/lectures/causal-inference/diagrams/index.md": "dda28f289b14157683f459bfa1a1598d19fe195e2ed39aa69a519a9d1b0e6894",
+    "content/lectures/causal-inference/diagrams/index.qmd": "331a498dfd01a0b0aece1ba7b5916e7bd4c73d003907046a15f0a8166d34fa17",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

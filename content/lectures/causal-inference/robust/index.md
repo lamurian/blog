@@ -19,25 +19,32 @@ params:
 ---
 
 
-"You chose nine columns and straight lines," says the doctor. "Why?"
+The doctor has been reading how you worked out the smokers' weight and has a
+finger on the formula. "You chose nine columns and straight lines," says the
+doctor. "Why?"
 
-The doctor holds our answer about US smokers from a national health survey,
-examined between 1971 and 1975 and again in 1982.
-[If They Had Not Quit](/lectures/statistics/causal/) asked how much more weight
-they would have gained, on average, had all of them stopped smoking rather than
-none. The answer was 3.4 kg. Its 95% confidence interval,
-worked out here by a formula, runs from 2.4 to
-4.5. For it we wrote by hand a formula for who stops, from
-nine things measured about each person.
+The director of our heart clinic decides what gets paid for, and you look
+after the numbers there
+([What If We Did?](/lectures/causal-inference/question/) starts the story). The page on the doctor's desk is about US smokers aged 25 to 74, who
+were examined between 1971 and 1975 and again in 1982. Of the 1,566 weighed
+both times, 403 had stopped smoking. We asked how much more weight
+they would have gained, on average, had all of them stopped rather than none
+([If They Had Not Quit](/lectures/statistics/causal/)). The answer was
+3.4 kg, with a 95% confidence interval, worked out here by a
+formula, from 2.4 to 4.5. Its ends differ a
+little from the first chapter's, which came from redrawing the sample. For it we
+wrote by hand a formula for who stops, from nine things measured about each
+person.
 
 "The nine columns we argued for," says the statistician. "The straight lines,
 and a few curves, were habit."
 
 Which things to hold still is a question about
-[what causes what](/lectures/causal-inference/diagrams/). The shape of their influence is a
-question about patterns, and machines are good at patterns. May a machine choose
-that shape, and can we still trust the interval around the answer? Whatever we
-find, stopping smoking is worth far more than some kilos.
+[what causes what](/lectures/causal-inference/diagrams/). The shape of their
+influence is a question about patterns, and finding patterns is something
+machines are good at. The doctor would like a machine to choose the shape, and
+you would like to know whether the interval around its answer can still be
+trusted.
 
 {{% lectures/code %}}
 
@@ -73,17 +80,17 @@ c(by_hand, by_hand_ci)
 
 ## A straight line cannot see a valley
 
-Lay a spirit level across a valley, one end on each rim. It reads level. A
-straight-line formula does the same to anything that is high at both ends and
-low in the middle: it reports that nothing goes on there.
+Lay a spirit level across a valley with one end on each rim, and it reads level.
+A straight-line formula does the same to anything that is high at both ends and
+low in the middle, and reports that nothing goes on there.
 
-To check a method we need to know the truth, so we invent it. Our test data are
-**simulated**: a computer makes up 1,000 people for each study, with five
-numbers about each, all between −2 and 2. People far from the middle on the
-first number are treated more often and also end up with higher results, treated
-or not. So are people above zero on the second, where there is a sudden jump.
-The third number shifts the result evenly, and the last two do nothing. **The
-treatment adds exactly 2 points to everybody's result.**
+Before a machine gets the smokers, it sits an exam whose answers we know. A
+computer makes up 1,000 **simulated** people for each study, with five numbers
+about each, all between −2 and 2. People far from the middle on the first number
+are treated more often and also end up with higher results, treated or not. So
+are people above zero on the second, where there is a sudden jump. The third
+number shifts the result evenly, and the last two do nothing. **The treatment
+adds exactly 2 points to everybody's result.**
 
 We give a straight-line model all five numbers from the first study. It answers
 3.3 points (95% confidence interval
@@ -93,11 +100,11 @@ did. <a href="#fig-shape" class="quarto-xref">Figure 1</a> shows what it missed
 
 <figure id="fig-shape">
 <img src="figures/fig-shape-1.svg" alt="Two panels against the first number, from minus 2 to 2. Top, the result without treatment: the truth is a deep U, the straight line is almost flat, and the forest follows the U but cuts off its ends. Bottom, the chance of being treated: again the truth is a U, the straight line is flat, and the forest is a jagged U." loading="lazy">
-<figcaption>Figure 1: SIMULATED people. The truth (dark line) bends along the first number. A straight line lies flat across it, and a forest follows it, roughly.</figcaption>
+<figcaption>Figure 1: Simulated people. The truth (dark line) bends along the first number. A straight line lies flat across it, and a forest follows it, roughly.</figcaption>
 </figure>
 
-We could have written the valley into the formula. With real patients nobody
-says where the valleys are. Can a machine find them?
+We could have written the valley into the formula ourselves. With real patients
+nobody tells us where the valleys are, so the machine gets to look for them.
 
 {{% lectures/code %}}
 
@@ -185,8 +192,8 @@ without, and average the differences. This is
 the formula. It is called a **plug-in**, because whatever the machine says goes
 straight into the answer.
 
-On the first study the plug-in says 2.3 points: much better than
-the straight line, and still off.
+On the first study the plug-in says 2.3 points, much better than
+the straight line and still off.
 
 To keep its forecasts steady, a forest averages people who are roughly alike.
 This shaves the peaks and fills the valleys. For a forecast, a little shaving is
@@ -198,9 +205,9 @@ has the same habit by design.
 
 We also need an interval, and no simple formula gives one for a plug-in. Below we
 even lend it the true spread of its answers from study to study, which no real
-analyst has. It does not help much: a narrow fence in the wrong place keeps the
-truth out.[^1] Can we measure how wrong the forecasts are, and correct for
-it?
+analyst has. It does not help much, because an interval that is narrow and sits
+in the wrong place keeps the truth out.[^1] What we need is a way to measure
+how wrong the forecasts are and to correct for it.
 
 {{% lectures/code %}}
 
@@ -248,12 +255,13 @@ How is one person's forecast corrected?
 1.  For one treated person in the first study, the forests forecast
     2.72 points with treatment and −0.04 without.
 
-    difference: 2.72 − (−0.04) =
+    2.72 − (−0.04) =
     2.76
 
 2.  The person's actual result was 3.32.
 
-    error: 3.32 − 2.72 = 0.60
+    The forecast missed by 3.32 − 2.72 =
+    0.60.
 
 3.  The chance of treatment for such a person is 25 in 100.
     Divide the error by it.
@@ -302,9 +310,9 @@ c(study$y[i], unlist(own[i, ]), score = d[i])
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-One such number can be far from 2; only the average means something. The recipe
-is [doubly robust](/lectures/statistics/causal/): two models, two chances to be
-right.
+One such number can be far from 2, and only the average means something. The
+recipe is [doubly robust](/lectures/statistics/causal/), which means that it has
+two models and so two chances to be right.
 
 {{% lectures/deeper %}}
 The score in full, and why two errors multiply
@@ -340,7 +348,8 @@ faster than the interval narrows. A score with this property is called
 {{% /lectures/deeper %}}
 
 For the first study the average is 2.2 points, hardly better
-than the plug-in's 2.3. What went wrong?
+than the plug-in's 2.3. The fault lies in how the forests were
+grown.
 
 ## Never let it mark its own work
 
@@ -377,22 +386,23 @@ time, and note whether each method's 95% interval holds the true value, 2.
 </div>
 
 <!--slot-->
-Table 1: SIMULATED: 100 studies, true effect 2. A 95% interval should hold it about 95 times.
+Table 1: Simulated, 100 studies with a true effect of 2. A 95% interval should hold it about 95 times.
 {{% /lectures/table %}}
 
 On the people they learnt from, the forests' typical error (its standard
-deviation) was 0.52 points; on new people it was
+deviation) was 0.52 points, and on new people it was
 1.26. The invented luck alone has a standard deviation of
 1, so no honest forecaster can beat that.
 
 <figure id="fig-coverage">
 <img src="figures/fig-coverage-1.svg" alt="Three panels of 100 short horizontal lines each, with an upright line at the truth, 2. Plug-in: nearly all lines lie to the right of 2, and 12 cross it. Corrected on the same people: very narrow lines, again to the right, 6 cross it. Cross-fitted: wider lines centred on 2, and 98 cross it." loading="lazy">
-<figcaption>Figure 3: SIMULATED: the interval of each of 100 studies, for three methods. The upright line is the truth, 2.</figcaption>
+<figcaption>Figure 3: Simulated. The interval of each of 100 studies, for three methods. The upright line is the truth, 2.</figcaption>
 </figure>
 
-In <a href="#fig-coverage" class="quarto-xref">Figure 3</a> the plug-in is beside the mark. Correcting it with forests that
-had seen the answers barely moves it, and makes its intervals sure of
-themselves. Cross-fitting brings the answers to the truth.
+In <a href="#fig-coverage" class="quarto-xref">Figure 3</a> most of the plug-in's intervals miss the truth. Correcting it
+with forests that had seen the answers barely moves the estimates, and the
+intervals stay narrow and in the wrong place. Cross-fitting brings the answers
+to the truth.
 
 {{% lectures/keynumber %}}
 98
@@ -405,19 +415,10 @@ of 100 cross-fitted intervals held the true effect in the simulation, against
 
 A count from 100 studies can be off by a few, so read it as close to the
 promised 95. This pairing of a corrected score with cross-fitting is called
-**double machine learning**:[^2] a machine learns both the results and who
-gets treated. A simulation study in epidemiology came to a similar
+**double machine learning**,[^2] since a machine learns both the results and
+who gets treated. A simulation study in epidemiology came to a similar
 result.[^3] It is no promise for every study, since forests need enough people
 to learn from.
-
-{{% lectures/takeaway %}}
-
-A machine may draw the shapes. Correct its forecasts, and never let it judge the
-people it learnt from.
-
-{{% /lectures/takeaway %}}
-
-The recipe leaves a few choices to us, and they are listed below.
 
 {{% lectures/deeper %}}
 What a practising analyst needs: forests, chances and parts
@@ -461,9 +462,6 @@ round(again, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The machine has passed its test. What does it say about real smokers?
-
 {{% lectures/code %}}
 
 ``` r
@@ -578,7 +576,8 @@ What a practising analyst needs: forests, chances and parts
 
 ## Back to the smokers
 
-Those not weighed again in 1982, 63 of them, are left
+The forests have passed the exam, so the doctor wants to hear what they say
+about the smokers. Those not weighed again in 1982, 63 of them, are left
 out as before. We cut the others into five parts, grow larger forests, do this
 with three random splits and report the middle answer. A second machine is the **lasso**, a
 penalised regression that
@@ -644,11 +643,20 @@ machines beside our formulas and two plug-ins.
 <figcaption>Figure 4: US smokers: extra weight gain with stopping. Lines are 95% confidence intervals. The plug-ins (open circles) come with none.</figcaption>
 </figure>
 
-The cross-fitted machines agree with the formulas we wrote, so for these
-smokers the shape did not matter much. We could not have known that without
-trying. The two plug-ins differ from each other, 2.9 and
+The cross-fitted machines agree with the formulas we wrote, so for these smokers
+the shape did not matter much. We could not have known that without trying.
+
+{{% lectures/takeaway %}}
+
+For the smokers, cross-fitted forests give 3.6 kg and the
+lasso 3.4 kg, close to the 3.4 kg of the
+formulas written by hand.
+
+{{% /lectures/takeaway %}}
+
+The two plug-ins differ from each other, 2.9 and
 3.4 kg, although both ask forests about the same people.
-Neither says which to believe.
+Neither of them says which to believe.
 
 {{% lectures/deeper %}}
 The targeted step: repairing the forecasts themselves
@@ -706,9 +714,6 @@ c(average = mean(sims["estimate", ]),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So two machines and our formulas tell one story. Is the doctor now safe?
-
 {{% lectures/code %}}
 
 ``` r
@@ -830,14 +835,15 @@ the treatment itself changes, such as a blood test taken halfway, through which
 part of the effect runs.
 
 With the second number hidden, the answer averages
-2.4 points; with the halfway test added,
-1.3. The truth is still 2, and the recipe gives
-no warning.
+2.4 points, and with the halfway test added
+it averages 1.3. The truth is still 2, and the
+recipe gives no warning.
 
 A missing cause leaves the groups unalike. A column changed by the treatment
-[takes away part of the effect](/lectures/causal-inference/diagrams/). Methods that pick
-columns by how well they forecast can pick harmful ones.[^5] So the nine
-columns are still ours to argue for, write down and only then hand over.
+[takes away part of the effect](/lectures/causal-inference/diagrams/). Methods
+that pick columns by how well they forecast can pick harmful ones.[^5] So
+somebody has to choose the columns, write them down and only then hand them
+over.
 
 {{% lectures/deeper %}}
 Another form of double machine learning, and the report
@@ -886,6 +892,17 @@ c(theta, theta - 1.96 * se, theta + 1.96 * se)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
+
+The figures speak of people who smoked in the 1970s. Whatever they weighed afterwards, those who stopped had done their health a
+far bigger favour than the kilos took back.
+
+"So the boring part can go to the machine," says the doctor.
+
+"The shapes can," says the statistician. "For these smokers the forests and the
+lasso say what our formulas said. Had one cause been hidden from them, they
+would have given another answer with no warning, as they did in their exam. So
+the nine columns are still ours to argue for."
+
 {{% lectures/code %}}
 
 ``` r
@@ -911,23 +928,6 @@ round(rowMeans(faults), 2)
 Another form of double machine learning, and the report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
-
-## What we tell the doctor
-
-> A machine may choose the shape of the formulas, if its forecasts are corrected
-> and nobody is judged by a model that learnt from them. For these smokers,
-> forests give 3.6 kg and the lasso
-> 3.4 kg, against 3.4 kg by hand. Which
-> columns go in, we still have to decide and defend. This speaks of people in
-> the 1970s, and it is no reason to keep smoking.
-
-"So the boring part can go to the machine," says the doctor.
-
-"And the part that matters stays with us," says the statistician. All of this
-rests on having measured everything that drives both the choice and the result.
-What if we have not? Sometimes there is a lottery to borrow. In Aceh, lots
-decided which of 450 villages would be offered a capsule, and not every child
-there received it. That is [Offered Is Not Taken](/lectures/causal-inference/instruments/).
 
 [^1]: Naimi, A. I., Mishler, A. E., & Kennedy, E. H. (2023). Challenges in
     obtaining valid causal effect estimates with machine learning algorithms.

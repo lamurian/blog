@@ -31,16 +31,19 @@ brown <- "#8a4b00"
 teal <- "#0f7981"
 ```
 
-[A birthday](/lectures/causal-inference/threshold/) drew a line through age. "A new law
-draws one through time," says the health officer, and has an example. In most
-US states, getting a driving licence includes a chance to sign up as an organ
-donor. In California you could tick a box, or leave it. From July 2011 you were
-asked to answer, yes or no.[^effect] The first is called **opt-in**, the second
-**active choice**.
+A letter to the licence office lies on the director's desk, and the signature
+line is still empty. The district's health officer has drafted it. The director of
+[the heart clinic](/lectures/causal-inference/question/) wants a view before
+signing from you, who look after its numbers.
 
-"Nobody can slip past a direct question. More people will say yes, and I want
-our licence office to do the same." The director, who would have to sign that,
-asks one thing. "Did it work there?"
+The letter would change one question on a form. In most US states, getting a
+driving licence includes a chance to sign up as an organ donor. In California
+you could tick a box or leave it, which is called **opt-in**. From July 2011 you
+were asked to answer yes or no, which is called **active choice**.[^effect]
+
+"Nobody can slip past a direct question," says the health officer. "More people
+will say yes, and our office should ask the same way." The director has one
+question before anything is signed. "Did it work there?"
 
 Whether to be a donor is each person's own decision, and nothing here argues for
 either answer. We ask what a change of form did to the share who say yes.
@@ -99,29 +102,22 @@ knitr::kable(
   align = "lrrr", row.names = FALSE)
 ```
 
-Read across California's row in @tbl-cells: sign-ups went from
+California's row in @tbl-cells shows sign-ups going from
 `r num(cells[1, 1], 1)` to `r num(cells[1, 2], 1)` in every 100 people. That
-comparison of **before with after** cannot say what else moved in those months,
-and these shares drift in every state.
+comparison of **before with after** cannot say what else changed in those
+months, and these shares drift in every state.
 
-Read down the second column: afterwards California had `r num(cells[1, 2], 1)`
-and the others `r num(cells[2, 2], 1)`. That compares **here with there**, and
-California was far lower before anybody changed anything.
-
-[Before and After the Rule](/lectures/community-epidemiology/evaluation/) judged a city's
-smoking ban against one neighbour, and [The Seat Belt
-Law](/lectures/time-series/intervention/) has no neighbour at all. We now have
-`r n_others`, and will ask what such a comparison takes for granted and how
-sure one changed state can make us.
+Afterwards California had `r num(cells[1, 2], 1)` and the others
+`r num(cells[2, 2], 1)`. That compares **here with there**, but California was
+far lower before anybody changed anything.
 
 ## Subtract twice
 
 Picture two boats in a harbour, one riding high and one low. The tide comes in
 and lifts both. If one boat rises less than the other, something has happened to
-that boat. We need not care how high each one floats, nor how far the tide came.
-We need only that it is the same tide.
-
-California is the low boat. The other states show the tide.
+that boat. How high each one floats does not matter, as long as the same tide is
+under both. California is the low boat, and the other states show us how far the
+tide came in.
 
 ::: {.walkthrough title="What did the new question do to California's sign-ups?"}
 ```{r}
@@ -145,7 +141,7 @@ expected <- cells[1, 1] + change[["Others"]]
 
    `r num(c1, 2)` − `r num(c0, 2)` = `r signed(c1 - c0, 2)`
 
-2. How much did the tide change? Do the same for the others.
+2. How far did the tide move? Do the same for the others.
 
    `r num(o1, 2)` − `r num(o0, 2)` = `r signed(o1 - o0, 2)`
 
@@ -167,25 +163,26 @@ July 2011 and 1 after it.
 :::
 :::
 
-The name says what we did, **difference-in-differences**: a change over time in
-each place, then the difference between the two changes.
+This is called **difference-in-differences** because we take a change over time
+in each place and then the difference between the two changes.
 
-It also tells the director what we think would have happened anyway. California
-stood at `r num(cells[1, 1], 1)`. Rising with the others, it would have reached
-about `r num(expected, 1)`. It reached `r num(cells[1, 2], 1)`. The
-`r num(expected, 1)` is the **counterfactual**, the unseen world with the old
-form ([What If We Did?](/lectures/causal-inference/question/)).
+It also gives the director a figure for what would have happened without the
+question. California stood at `r num(cells[1, 1], 1)`, and rising with the
+others it would have reached about `r num(expected, 1)`. It reached
+`r num(cells[1, 2], 1)`. The `r num(expected, 1)` is the **counterfactual**, the
+unseen world with the old form
+([What If We Did?](/lectures/causal-inference/question/)).
 
 An analyst would usually fit a regression that gives every state its own height,
 every quarter its own tide and the new question one number. It is called
-**two-way fixed effects**, and here it says the same: `r num(-real, 1)` fewer.
+**two-way fixed effects**, and here it also gives `r num(-real, 1)` fewer.
 
 ::: {.keynumber value="`r num(-real, 1)`"}
 fewer sign-ups per 100 people than California would have had by keeping step
 with the other states. How sure we can be of that is a separate matter.
 :::
 
-Written out, the model also shows what it assumes.
+The regression, written out, shows what the figure rests on.
 
 ::: {.deeper title="The sum as a regression, and what it takes for granted"}
 For state \(s\) in quarter \(t\), with \(D_{st} = 1\) for California from July
@@ -227,12 +224,11 @@ director.
 
 ## The part nobody can see
 
-We do not know it. The assumption is that without the question, California's
-distance from the others would have stayed as it was. This is **parallel
-trends**, and it is about a California that never happened.
-
-What we can see is the time before. If the distance held steady then, it is
-easier to believe that it would have held a little longer.
+We do not know it. We assume that without the question, California's distance
+from the others would have stayed as it was. This assumption is called
+**parallel trends**, and it concerns a California that never happened. What we
+can see is the time before July. If the distance held steady then, it is easier
+to believe that it would have held a little longer.
 
 ```{r}
 #| label: fig-kept
@@ -272,16 +268,16 @@ In @fig-kept the two lines before July 2011 are never more than
 lies `r num(-max(apart[after]), 1)` to `r num(-min(apart[after]), 1)` points
 below, in every quarter. The fall came at once and stayed.
 
-We can also lie to the method. Use only the quarters before July 2011, pretend
-the question began earlier that year, and run the sum again. There should be
-nothing to find. A false start in January gives
+We can also give the method a false date. Use only the quarters before July
+2011, pretend that the question began earlier that year, and run the sum again.
+There should be nothing to find. A false start in January gives
 `r signed(mean((california - colMeans(others))[2:3]) - (california - colMeans(others))[[1]])`
 points, one in April
 `r signed((california - colMeans(others))[[3]] - mean((california - colMeans(others))[1:2]))`.
 
-That is reassuring, and thin. A check on three quarters that finds nothing may
-simply be too weak to find anything.[^pretest] Nor can a graph rule out that
-something else changed in California that July.
+Both are small. A check on only three quarters that finds nothing may still be
+too weak to find anything.[^pretest] A graph also cannot rule out that something
+else changed in California that July.
 
 ::: {.deeper title="Quarter by quarter, and a fake date"}
 The **event study** takes California's gap to the others in each quarter and
@@ -318,12 +314,9 @@ season
 It is `r num(season, 1)`, close to the answer from all six quarters.
 :::
 
-So far California looks as if it lost something. Now comes the doubt that
-matters most.
+The largest doubt is still to come, because only one state changed.
 
 ## Only one state changed
-
-How far does this sum move when nothing at all has happened?
 
 ```{r}
 #| chunk: clustered
@@ -356,18 +349,17 @@ sum(excludes_zero)
 ci_state <- coef(twfe)[["asked"]] + qt(c(0.025, 0.975), 26) * se_state
 ```
 
-A regression answers at once. With its usual repair for states measured again
+A sum like ours moves a little even when nothing happens, and a regression will
+say how far. With its usual repair for states measured again
 and again, called **clustering by state**, it puts the plausible values of the
-effect between `r num(-ci_state[1], 1)` and `r num(-ci_state[2], 1)` fewer. It
-looks settled.
-
-We can test that answer. Take California out, hand each of the `r n_others` other states
-an imaginary new question in July 2011, and ask the regression about it.
-
-It announces an effect in `r sum(excludes_zero)` of the
-`r length(excludes_zero)`. A method that is right 95 times in 100 should do that
-once or twice. With a single changed state it cannot learn how lucky or unlucky
-such a state may be, so it claims far too much.
+effect between `r num(-ci_state[1], 1)` and `r num(-ci_state[2], 1)` fewer
+sign-ups. The director could sign on that, so we check it. We take California
+out, give each of the `r n_others` other states an imaginary new question in
+July 2011, and ask the regression about it. It announces an effect in
+`r sum(excludes_zero)` of the `r length(excludes_zero)`. A method that is right
+95 times in 100 should do that once or twice. With a single changed state it
+cannot learn how lucky or unlucky such a state may be, so it claims far too
+much.
 
 So we ask the other states directly. A heart rate that jumps twenty beats after
 a pill means little if it often jumps that far without one. We give every
@@ -404,9 +396,8 @@ p_low <- (low + 1) / (n_placebo + 1)
 ```
 
 1. Count the states that changed nothing but moved at least as far from zero as
-   California's `r num(-real, 1)` points. There are `r far`:
-
-   `r paste0(big_names, " ", signed(big), collapse = ", ")`
+   California's `r num(-real, 1)` points. There are `r far`, namely
+   `r paste0(big_names, " ", signed(big), collapse = ", ")`.
 
 2. Put California among them, and count it too.
 
@@ -424,7 +415,8 @@ $$p = \frac{1 + \text{placebo gaps at least as large}}{1 + \text{placebo states}
 :::
 
 Counting only falls, it is `r low + 1` in `r n_placebo + 1`. California's gap
-is larger than most, and not beyond what happens by itself, as @fig-event shows.
+is larger than most states show, but some unchanged states go further by
+themselves, as @fig-event shows.
 
 ```{r}
 #| chunk: event
@@ -459,8 +451,8 @@ ggplot(long, aes(quarter, points, group = state)) +
   labs(x = NULL, y = "Points, against April 2011")
 ```
 
-This is **not** a finding that the question did nothing. The best single guess
-is still `r num(-real, 1)` fewer. The data just cannot rule out luck.
+None of this shows that the question did nothing. The best single guess is
+still `r num(-real, 1)` fewer, but the figures cannot rule out luck.
 
 ```{r}
 #| include: false
@@ -469,23 +461,20 @@ most <- real - min(placebo)
 level <- 1 - 2 / (n_placebo + 1)
 ```
 
-Turned round, the same states give plausible values: the effects which, taken
-back out of California, would leave it inside the crowd. They run from
-`r num(-least)` points fewer to `r num(most, 1)` more (a
-`r num(100 * level)`% interval). The far end of the fall comes from Michigan,
-whose share suddenly jumped, for reasons these figures do not tell.
+The same states also give a range of plausible effects. An effect is plausible
+if, after we take it back out of California, California still sits among the
+other states. The range runs from `r num(-least)` points fewer to
+`r num(most, 1)` more (a `r num(100 * level)`% interval). The far end of the
+fall comes from Michigan, whose share suddenly jumped, for reasons these figures
+do not tell.
 
-The other end matters more to the director. Had the question **added** more than
-`r num(most, 1)` points, then without them California would have stood below all
-`r n_placebo` other states. A large gain is hard to square with these figures.
+The other end matters more to the director. Suppose the question had **added**
+more than `r num(most, 1)` points. Then California without the question would
+have done worse than every one of the `r n_placebo` other states. A large gain
+is hard to square with these figures.
 
-::: {.takeaway}
-With one changed state, more arithmetic on that state cannot say how sure we
-are. The unchanged states can, and they say: less sure than the regression.
-:::
-
-This reading has its own assumption: that California's luck is of the same kind
-as anybody's.[^few]
+All of this assumes that California's luck is of the same kind as any other
+state's.[^few]
 
 ::: {.deeper title="How unsure, and what other yardsticks say"}
 **Ordinary errors** treat all `r nrow(donors)` state-quarters as separate readings
@@ -554,13 +543,11 @@ large (p = `r num(p_two, 2)`; `r num(100 * level)`% placebo interval
 `r num(least, 1)` to `r num(most, 1)`)."
 :::
 
-There is one more choice that we made without saying so.
-
 ## Points or per cent?
 
-The others rose by `r num(change[["Others"]], 1)` points, which is also
-`r num(100 * (cells[2, 2] / cells[2, 1] - 1))` per cent. Which of the two was
-California going to follow?
+When we subtracted, we made a choice without saying so. The others rose by `r num(change[["Others"]], 1)` points, which is also
+`r num(100 * (cells[2, 2] / cells[2, 1] - 1))` per cent. California might have
+followed either one.
 
 ```{r}
 #| chunk: scale
@@ -574,20 +561,20 @@ round(c(points = seen - add, ratio = seen - times,
 Adding the same points, we expected `r num(add, 1)`. Growing in the same
 proportion from its lower start, California would have reached
 `r num(times, 1)`, and the gap shrinks to `r num(times - seen, 1)` points, or
-`r num(100 * (1 - seen / times))`% fewer. Both say fewer. They cannot both keep
-step exactly.[^scale] Say which you used, and choose before you see which answer
-you like.
+`r num(100 * (1 - seen / times))`% fewer. Both ways say fewer. Parallel trends
+cannot hold exactly for points and for per cent at once,[^scale] so say which one
+you used, and choose it before you see which answer you like.
 
 ## When states start one after another
 
-"Other states will change too, in one year or another," says the officer. "Put
-them all in the regression."
+"Other states will change too, in one year or another," says the health officer.
+"Put them all in the regression."
 
-That can go badly wrong, and a made-up country shows how. It is **simulated**:
-20 states and 12 quarters, with a new question that 10 states bring in at
-quarter 3 and 10 at quarter 7. It works better the longer it is in place: 1 more
-sign-up per 100 in its first quarter, 2 in its second, and so on. So it helps,
-everywhere and always.
+That can go badly wrong. To see how, we let the computer make a **simulated**
+country of 20 states over 12 quarters. 10 of the states bring in a new question
+at quarter 3 and the other 10 at quarter 7. The question works better the longer
+it is in place, giving 1 more sign-up per 100 in its first quarter, 2 in its
+second, and so on. So in this country it helps every state that has it.
 
 ```{r}
 #| chunk: simulate
@@ -614,7 +601,7 @@ two_way <- coef(usual_fit)[["asked"]]
 
 Over all the quarters in which a state had the question, the true gain averages
 `r num(truth, 2)` points. The two-way regression reports
-`r num(two_way, 1)`. It has the **sign** wrong.
+`r num(two_way, 1)`, so it has even the **sign** wrong.
 
 ```{r}
 #| label: fig-stagger
@@ -658,13 +645,13 @@ round(rbind(good, bad), 2)
 ```
 
 1. The early states start. The late ones are still waiting and make the
-   yardstick. From quarters 1 and 2 to quarters 3 to 6:
+   yardstick. Compare quarters 1 and 2 with quarters 3 to 6.
 
    `r num(good[["new"]], 1)` − `r num(good[["yardstick"]], 1)` =
    `r signed(good[["gap"]])`
 
 2. The late states start. Now the early ones, **already asking**, are the
-   yardstick. From quarters 3 to 6 to quarters 7 to 12:
+   yardstick. Compare quarters 3 to 6 with quarters 7 to 12.
 
    `r num(bad[["new"]], 1)` − `r num(bad[["yardstick"]], 1)` =
    `r signed(bad[["gap"]])`
@@ -681,9 +668,9 @@ tide, and it carries most of the weight.
 :::
 :::
 
-We judged one boat against another that was still being loaded. One repair is
-simple: compare each state that starts **only with states that have not started
-yet**, from the last quarter before its own start.
+We used the early states as the tide while they were still rising for a reason
+of their own. A simple repair is to compare each state that starts **only with
+states that have not started yet**, from the last quarter before its own start.
 
 ```{r}
 #| chunk: repair
@@ -754,27 +741,25 @@ a design in which parallel trends is false.
 
 California's case has one starting date, so this trap is not in it.
 
-## What we tell the director
+## The letter stays unsigned
 
-Would it have happened anyway? Going by the other states, California's sign-ups
-should have risen. Instead they fell, ending `r num(-real, 1)` per 100 below
-expectation. One changed state cannot show that this was more than luck, since
-`r far` of `r n_placebo` unchanged states moved as far on their own.
+::: {.takeaway}
+California's sign-ups ended `r num(-real, 1)` per 100 below what the other
+states led us to expect, but `r far` of `r n_placebo` unchanged states moved as
+far on their own.
+:::
 
-Nothing here suggests that the direct question brought more sign-ups, and a
-large gain looks unlikely. Kessler and Roth conclude that the change lowered
-registration, and report an experiment on real registration decisions in which a
-forced yes or no brought no increase. Our check on the state figures alone is
-more cautious about the fall.
+So we cannot tell the fall apart from one state's luck. A large gain looks
+unlikely, and nothing here suggests that the direct question brought more
+sign-ups. Kessler and Roth conclude that the change lowered registration. They
+also report an experiment on real registration decisions in which a forced yes
+or no brought no increase. Our check on the state figures alone is more cautious
+about the fall.
 
 A sign-up at a licence counter is not a donated organ, so none of this counts
-lives. It also speaks for California in those months, not for our own licence
-office.
-
-"You had 26 states to compare with," says the director, "and you gave each the
-same say. What if none of them is like the one that changed?" Then we would have
-to build the comparison ourselves. That is
-[The California That Never Was](/lectures/causal-inference/synthetic/).
+lives. It speaks for California in those months and leaves open what our own
+licence office would see. The letter asks for the new question in order to get
+more sign-ups. On this evidence the director does not sign it.
 
 [^effect]: Huntington-Klein, N. *The Effect*, chapter on
     difference-in-differences, which works through these figures.

@@ -51,7 +51,7 @@
     },
     "fig-versions": {
       "alt": "Scatter of the largest gap in balance against the gain in pay. Recipes without pay columns, at gaps above 1, give losses of 2,764 to 3,781 dollars. Recipes with pay but poor balance scatter from 304 to 1,952. Recipes with gaps under 0.15 still run from 985 to 2,737.",
-      "caption": "All 54 recipes; some coincide. To the left, better balance. The horizontal line and band are the trial’s answer. The circled dot is our recipe.",
+      "caption": "All 54 recipes, some of which coincide. To the left, better balance. The horizontal line and band are the trial’s answer. The circled dot is our recipe.",
       "code": "groups <- c(\"No pay columns\", \"Pay, zeros not marked\",\n            \"Pay, zeros marked\")\ngrid$group <- factor(groups[ifelse(grid$set == \"nothing\", 1,\n  ifelse(grid$set %in% c(\"one\", \"both\"), 2, 3))], groups)\nggplot(grid, aes(worst, gap)) +\n  annotate(\"rect\", ymin = known_ci[1], ymax = known_ci[2],\n           xmin = 0.08, xmax = 3, fill = \"#b4b7ba\", alpha = 0.4) +\n  geom_hline(yintercept = known, linewidth = 0.8) +\n  geom_vline(xintercept = 0.1, linetype = \"dashed\") +\n  geom_point(aes(shape = group, colour = group), size = 2.6,\n             stroke = 1.1) +\n  geom_point(data = best, shape = 1, size = 6, stroke = 1.2) +\n  scale_shape_manual(values = c(4, 17, 16)) +\n  scale_colour_manual(values = c(\"grey45\", brown, teal)) +\n  scale_x_log10(breaks = c(0.1, 0.2, 0.5, 1, 2),\n                labels = c(\"0.1\", \"0.2\", \"0.5\", \"1\", \"2\"),\n                limits = c(0.08, 3), expand = c(0, 0)) +\n  scale_y_continuous(labels = function(x) num(x)) +\n  guides(shape = guide_legend(ncol = 1),\n         colour = guide_legend(ncol = 1)) +\n  labs(x = \"Largest gap left in balance\",\n       y = \"Gain in pay (US dollars)\",\n       shape = NULL, colour = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-versions-1.svg",
       "output": ""
@@ -107,8 +107,8 @@
     "content/lectures/causal-inference/matching/figures/fig-changes-1.svg": "6433af89c9365225488eca012e36e8d8490ee79268dd651f247ce12a3429e451",
     "content/lectures/causal-inference/matching/figures/fig-scores-1.svg": "9406054b7da1962735de7093de7bee81c5f48eebe749240424d0f48b5cf29352",
     "content/lectures/causal-inference/matching/figures/fig-versions-1.svg": "18b14ebe00034966fca6596c8941bc1c6fba5b44d5a3f9d42896ff0fce4c2de7",
-    "content/lectures/causal-inference/matching/index.md": "0a63dd0a23bd8b1177c884b01047e53d43a2cfb3f1c425f65aa544aee6df6d0e",
-    "content/lectures/causal-inference/matching/index.qmd": "ad1d5cbe338b1cfee5cba3e21cac2b742551821d7d73610185a0e6a5b40c3901",
+    "content/lectures/causal-inference/matching/index.md": "60395c6645780e179bb3be827d3eea91cbc8854be846a7a3c2970f3bc9aa24bd",
+    "content/lectures/causal-inference/matching/index.qmd": "71b859875f309cca3d2c21325cef65c543216373f3d2714b98389bad960e08b5",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

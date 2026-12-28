@@ -4,13 +4,13 @@ subtitle: Can a birthday be an experiment?
 slides:
   - layout: statement
     body: |
-      "Can a birthday be an experiment?"
+      "What does being covered change?"
 
       Most US residents become eligible for **Medicare** at 65.
     notes: |
-      The instruments chapter ended on this question. The director wants to know
-      what being covered changes in what people pay and whether they see a
-      doctor. Nobody can move a birthday.
+      The director asks about money paid and whether people see a doctor. The
+      health officer puts a person of 64 beside one of 65. Nobody can move a
+      birthday.
 
   - layout: content
     heading: Real people, one year
@@ -99,7 +99,7 @@ slides:
       useless in one study.
 
   - layout: figure
-    heading: Would any birthday do?
+    heading: Birthdays with no rule
     chunk: fig-placebo
     notes: |
       False cut-offs under 65. With five ages a side one of 26 is larger than
@@ -180,7 +180,7 @@ slides:
       has Medicare.
 
   - layout: statement
-    heading: What we tell the director
+    heading: What the director can count on
     body: |
       About **4 points** fewer with no insurance all year at 65.
 
@@ -188,12 +188,4 @@ slides:
     notes: |
       For a few in every hundred the line decides between a year uninsured and
       a year with some insurance. For many more it changes which insurance they
-      have.
-
-  - layout: statement
-    heading: A line in age. What about a line in time?
-    body: |
-      From July 2011 California would no longer let a driver skip the question
-      about organ donation.
-    notes: |
-      The next chapter: difference in differences.
+      have. No saving to count on. Other things start at 65 too.

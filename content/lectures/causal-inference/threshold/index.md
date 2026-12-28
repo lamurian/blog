@@ -19,17 +19,23 @@ params:
 ---
 
 
-Can a birthday be an experiment? "Here is one to try," says the health officer.
-In the United States most residents become eligible at 65 for Medicare, a public
-health insurance.[^1]
+The director has a question about money. "What does being covered change," asks
+the director, "in what people pay and in whether they see a doctor? If cover
+saves them money, I want to be able to count on it."
 
-"What does being covered change," asks the director, "in what people pay and
-whether they see a doctor? And a birthday is no lottery. Everybody sees it
-coming."
+At this heart clinic the director holds the budget and you look after the
+numbers ([What If We Did?](/lectures/causal-inference/question/)). The health
+officer, who works for the district, has a place to look.
+"Put two people side by side," says the health officer, "one of 64 and one of
+65." In the United States most residents become eligible at 65 for Medicare, a
+public health insurance.[^1] The two people have lived almost equally
+long, and by age only one of them can have it.
+
+"A birthday is no lottery," says the director. "Everybody sees it coming."
 
 "Coming, yes," says the statistician. "Nobody can move it."
 
-These are real people, not our clinic's patients. A national survey of US
+These are real people, from outside our clinic. A national survey of US
 households noted for 2022 each person's age and insurance, what they paid out of
 pocket for health care and how often they visited a doctor's office.[^2] We
 use 21,559 people. Each counts with a **survey weight**, the number
@@ -55,7 +61,7 @@ nrow(meps)
 
 ## Old people are not a comparison
 
-"Compare those past 65 with those under it," says the health officer.
+"Then compare everybody past 65 with everybody under it," says the director.
 
 Among adults under 65, 10 in 100 had no insurance at
 any time in 2022, and from 65 on 0.4 in 100. The
@@ -98,9 +104,9 @@ goes home dizzy, we blame the ride.
 
 People of 64 and 65 are nearly the same too. A year of living changes bodies and
 habits gently, while the rule changes all at once. So we follow each side up to
-the rule's line and look for a step. This is **regression discontinuity**: lines
-from a regression, with a break between them.[^3] The age that the rule
-looks at is the **running variable**, and 65 is the **cut-off**.
+the rule's line and look for a step. This is **regression discontinuity**, named
+for lines from a regression with a break between them.[^3] The age that the
+rule looks at is the **running variable**, and 65 is the **cut-off**.
 
 Our survey gives age in whole years on 31 December 2022, so it cannot compare
 people a week either side of a birthday. "64" means somebody who had not reached
@@ -162,7 +168,8 @@ Take three ages on each side. We draw a straight line through the dots before
 How big is the step at the birthday?
 <!--slot-->
 
-1.  The shares with no insurance, in 100, at ages 62 to 64 and then 65 to 67:
+1.  These are the shares with no insurance, in 100, at ages 62 to 64 and then 65
+    to 67.
 
     5.70, 5.32, 6.71
 
@@ -242,12 +249,9 @@ A computer fits the lines to every person, so that an age with more people
 counts more. From the same six ages it finds −5.08 points,
 next to our −5.06.
 
-{{% lectures/takeaway %}}
+So the step is read where the two lines reach the cut-off. A difference between
+the two sides' averages would mix in the drift with age.
 
-The step is the gap between two lines where they reach the cut-off, and not the
-gap between two group averages.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -307,7 +311,7 @@ we use on each side is the **bandwidth**.
 Table 1: The step in the uninsured share with more or fewer ages on each side, in points.
 {{% /lectures/table %}}
 
-We took three ages only to keep the sum short. The rows of <a href="#tbl-windows" class="quarto-xref">Table 1</a> agree
+The rows of <a href="#tbl-windows" class="quarto-xref">Table 1</a> agree
 on direction and roughly on size. Wider windows narrow the interval and ask a
 straight line to hold over more years.
 
@@ -408,9 +412,6 @@ round(jump("uninsured", 5, degree = 2), 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Where could a bad choice of window or curve lead us?
-
 {{% lectures/code %}}
 
 ``` r
@@ -479,9 +480,6 @@ round(found["covers", ], 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Could chance have made our own step?
-
 {{% lectures/code %}}
 
 ``` r
@@ -536,10 +534,10 @@ How often do the intervals hold the truth?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Would any birthday do?
+## Birthdays with no rule
 
-No rule that we know of changes insurance at 50. So we draw our line there, and
-at many other ages under 65, and run the same recipe. Such **placebo** cut-offs
+No rule that we know of changes insurance at 50. So we draw our line there, and at
+many other ages under 65, and run the same recipe. Such **placebo** cut-offs
 show how large a step can come from nothing much.
 
 <figure id="fig-placebo">
@@ -547,7 +545,7 @@ show how large a step can come from nothing much.
 <figcaption>Figure 3: Steps in the uninsured share at false cut-offs below 65 (circles) and at 65 (triangle).</figcaption>
 </figure>
 
-Here is the uncomfortable part. With five ages a side,
+With five ages a side,
 one of the 26 false steps is larger
 than the real one (<a href="#fig-placebo" class="quarto-xref">Figure 3</a>). A step of
 that size can turn up where there is no rule. With ten ages a side none of the
@@ -630,9 +628,6 @@ round(cuts, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So the step in insurance is there, and modest.
-
 {{% lectures/code %}}
 
 ``` r
@@ -701,17 +696,18 @@ More checks, and one that is less tidy
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Money and visits: no step we can see
+## Money and visits show no step
 
-Insurance is a means. The director asked about money paid and visits made. Both
-are totals for a whole year, which makes trouble at age 65.
+The director's question was about money paid and visits made, and insurance is
+only a means to those. Both are totals for a whole year, which makes trouble at
+age 65.
 
 Somebody of 65 on 31 December had Medicare open by age for only part of the
 year, about half on average. So 26 in 100 of them had public
 insurance and no private one, between 17 at 64 and
-44 at 66. Being uninsured escapes this, since one month
-of cover counts. A year's total mixes the two sides. So we leave out age 65 and
-carry both lines to it.
+44 at 66. The share uninsured all year escapes this,
+since one month of cover counts. A year's total for somebody of 65 mixes months
+from both sides, so we leave out age 65 and carry both lines to it.
 
 <figure id="fig-money">
 <img src="figures/fig-money-1.svg" alt="Two panels of dots by age from 55 to 75. Money paid out of pocket scatters widely between about 1,000 and 2,200 dollars. Office visits rise slowly, from about 7 to about 11. In both panels the two straight lines arrive at age 65 at nearly the same height." loading="lazy">
@@ -826,22 +822,21 @@ ggplot(spots, aes(age, y)) +
 ## What the line cannot tell apart
 
 A step at 65 is the sum of everything that starts at 65. Medicare does. So may
-other things: many people stop working around that age, begin to draw a pension
-or gain other benefits. Our copy of the survey does not record work. This design
-cannot separate Medicare from retirement.
+other things, since many people stop working around that age, begin to draw a
+pension or gain other benefits. Our copy of the survey does not record work, so
+this design cannot separate Medicare from retirement.
 
-The survey adds a line of its own. It fills in Medicare for some people of 65 and
-over who did not report it, for instance if they receive Social Security, the
-public pension. No such rule applies below 65. A part of the step may come from
-this editing and not from any change in people's lives.
+The survey adds a complication of its own. It fills in Medicare for some people
+of 65 and over who did not report it, for instance if they receive Social
+Security, the public pension. No such rule applies below 65, so part of the step
+may come from this editing alone.
 
-And the answer is local: it speaks of people near their 65th birthday, not of
-covering somebody of 40. If the question is what *having Medicare* does, the
-birthday only raises the chance of having it. Such a cut-off is **fuzzy**. The
-birthday then serves as an [instrument](/lectures/causal-inference/instruments/): divide
-the step in the result by the step in the share who have Medicare, the Wald
-estimate, and the answer is about the compliers. Our copy does not say who has
-Medicare.
+The answer is also local, about people near 65 and not about somebody of 40. For
+what *having Medicare* does, the birthday only raises the chance, and such a
+cut-off is called **fuzzy**. The birthday then serves as an
+[instrument](/lectures/causal-inference/instruments/). The step in the result,
+divided by the step in the share who have Medicare, is the Wald estimate for the
+compliers. Our copy does not say who has Medicare.
 
 {{% lectures/deeper %}}
 For the analyst: fuzzy cut-offs and the report
@@ -898,25 +893,27 @@ round(c(five[c("jump", "low", "high", "n")],
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## What we tell the director
+## What the director can count on
 
-> At the 65th birthday, the share of US residents with no insurance all year
-> dropped by about 4 points in 2022, from about
-> 6 in 100 to under 2. We
-> cannot see a change in what people paid or how often they went to a doctor,
-> and we cannot rule one out. Other things start at 65 too.
+{{% lectures/takeaway %}}
 
-So can a birthday be an experiment? It can stand in for one, close to the line,
-for what changes there for no other reason. For a few in every hundred, the line
-is the difference between a year with no insurance and a year with some. For
-many more it changes which insurance they have. Whether it changes their wallet
-or their health, this survey cannot say.
+At the 65th birthday, the share of US residents with no insurance all year
+dropped by about 4 points in 2022, from about
+6 in 100 to under 2.
 
-"Then bring a rule with more people," says the director. The health officer has
-one: from July 2011, California would no longer let a driver skip the question
-"Do you want to be an organ donor?" That is a line in time, not in age. What
-would have happened without it? That is
-[The State That Asked Again](/lectures/causal-inference/differences/).
+{{% /lectures/takeaway %}}
+
+For
+those few in every hundred, the line is the difference between a year with no
+insurance and a year with some. For many more it changes which insurance they
+have.
+
+"And the money?" asks the director.
+
+You cannot see a change in what people paid or how often they went to a doctor,
+and you cannot rule one out. So the director has no saving to count on. Even the
+step that you did find belongs to Medicare together with whatever else starts at
+65.
 
 [^1]: Medicare.gov, "Get started with Medicare" and "When does Medicare
     coverage start": <https://www.medicare.gov/basics/get-started-with-medicare>

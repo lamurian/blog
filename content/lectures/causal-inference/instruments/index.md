@@ -19,14 +19,17 @@ params:
 ---
 
 
-"What if we have not measured everything?" asks the doctor. Finding twins,
-weighting people, and
-[letting a machine fit the model](/lectures/causal-inference/robust/) all make groups
-alike in what somebody wrote down, and in nothing else.
+The health officer lays a slip of paper on your desk. It has three groups of
+young children on it and, beside each, how many died within a year. "I can count
+these three ways and get three answers," says the health officer. "Which of them
+may I say out loud?"
 
-"Then no sum on those columns can promise anything," says the statistician.
-The health officer has an idea. "Borrow a lottery. I know a trial where
-not everybody got what was drawn for them."
+Your desk is in a heart clinic, where the director is deciding
+whether to go on paying for a medicine
+([What If We Did?](/lectures/causal-inference/question/)). The health officer
+answers for the district, and often brings trials from elsewhere. The
+statistician is glad to see this one, because a lot decided who was offered
+something, and a lot can even out what nobody wrote down.
 
 ## A capsule, offered by lot
 
@@ -39,7 +42,7 @@ without them.
 
 A year later some of the children had died. The published counts are of real
 children, in three groups.[^2] Behind each death is a family, and we ask
-whether a capsule could have spared some of them.
+whether a capsule could have spared some.
 
 {{% lectures/table id="tbl-counts" %}}
 
@@ -58,8 +61,8 @@ Table 1: Real counts from the trial in Aceh. Deaths within a year.
 {{% /lectures/table %}}
 
 Where capsules were offered, 80
-children in 100 got one. One in five did not, and the counts do not say why.
-Which children should we compare?
+children in 100 got one. One in five did not, and the counts do not say why, so
+there is more than one way to compare them.
 
 {{% lectures/code %}}
 
@@ -149,25 +152,25 @@ group had a capsule. So unless the offer itself harmed them, the children it
 missed were in more danger to begin with.
 
 That spoils the last two sums. Those who got a capsule are what is left after
-the children in more danger have dropped out, the table with a door of
-[The Missing Rows](/lectures/causal-inference/selection/). The second sum even adds those
-children to the comparison group. Both flatter the capsule.
+the children in more danger have dropped out, and a table that people can drop
+out of [can mislead](/lectures/causal-inference/selection/). The second sum even
+adds those children to the comparison group. Both sums flatter the capsule.
 
-Comparing by offer is safe. Chance chose the villages, so both sides should
-hold the same mix of children. But it says what *offering* does when it reaches
-four in five. The doctor wants to know what the capsule does in a child who
-gets it.
+Comparing by offer is safe, since chance chose the villages. But it says what
+*offering* does when it reaches four in five. The doctor wants to know what the
+capsule does in a child who gets it.
 
 ## Two kinds of child in every village
 
 Imagine that each child carries a hidden card, written before any lot was
-drawn: "gets a capsule if it is offered", or "is missed even then". The first
-are called **compliers**, the second **never takers**. The names are blunt: a
-small child refuses nothing.
+drawn, which reads either "gets a capsule if it is offered" or "is missed even
+then". Children with the first card are called **compliers** and those with the
+second **never takers**. The names are blunt, since a small child refuses
+nothing.
 
 The lot cannot see the cards, so both sets of villages hold them in about the
-same shares. We can read them in the offered villages, and work out what must
-be in the others.
+same shares. We can read them in the offered villages and work out what must be
+in the others.
 
 {{% lectures/walkthrough id="2" %}}
 How did the compliers fare where nothing was offered?
@@ -236,9 +239,9 @@ c(share = share, never = never_other, never_dead = never_dead,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So the fair partner for 1.2 is
-4.5, and the third comparison used
-6.4 (<a href="#fig-types" class="quarto-xref">Figure 1</a>).
+So the children who got capsules, with 1.2 deaths in
+1,000, should be set against 4.5. The third comparison set
+them against 6.4 (<a href="#fig-types" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-types">
 <img src="figures/fig-types-1.svg" alt="Two horizontal bars, each split into compliers, 80 in 100 children, and never takers, 20 in 100. Offered villages: compliers, who got a capsule, 1.2 deaths in 1,000; never takers 14.1. Other villages, shown faded because the split cannot be seen: compliers 4.5, never takers taken to be 14.1." loading="lazy">
@@ -249,14 +252,13 @@ So the fair partner for 1.2 is
 <!--slot-->
 
 fewer deaths in 1,000 children in a year, among those who get the capsule when
-their village is offered it. An estimate, with a margin that we come to
-below.
+their village is offered it.
 
 {{% /lectures/keynumber %}}
 
 There is a shortcut. If the offer changed nothing for the never takers, the
 whole difference by offer came from the 80 in 100 whom it
-moved:
+moved.
 
 2.58 / 0.800 =
 3.23
@@ -264,14 +266,8 @@ moved:
 A lot that moves people towards a treatment, and touches the outcome in no
 other way, is called an **instrument**. The division is the **Wald estimate**.
 It measures the **complier average causal effect**, in those whose treatment
-the instrument changes.[^3] About the missed children it says nothing.
+the instrument changes.[^3] It says nothing about the missed children.
 
-{{% lectures/takeaway %}}
-
-Divide what the offer did by the share it moved. If the offer did nothing
-else, that is the effect in those it moved, whatever nobody recorded.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The argument in symbols, and where the counts come from
 <!--slot-->
@@ -319,7 +315,7 @@ correction to the 1991 paper appeared in 1994, which we have not seen.
 
 {{% /lectures/deeper %}}
 
-It was only a division. What did we have to believe to make it?
+The statistician asks what we had to believe to make that division.
 
 {{% lectures/code %}}
 
@@ -359,8 +355,8 @@ ggplot(parts, aes(width, place)) +
 ## Four things we have to believe
 
 Something unrecorded may decide both who is missed and who dies. In
-<a href="#fig-arrows" class="quarto-xref">Figure 2</a> we need not know what, as long as the [arrows](/lectures/causal-inference/diagrams/)
-are right.
+<a href="#fig-arrows" class="quarto-xref">Figure 2</a> we need not know what, as long as the
+[arrows](/lectures/causal-inference/diagrams/) are right.
 
 <figure id="fig-arrows">
 <img src="figures/fig-arrows-1.svg" alt="A diagram. An arrow runs from the lot to the capsule, and one from the capsule to death. A box of unrecorded causes has arrows to the capsule and to death, none to the lot. A dashed arrow from the lot straight to death is crossed out and marked no other road." loading="lazy">
@@ -368,8 +364,8 @@ are right.
 </figure>
 
 **Chance chose the villages.** The lot had nothing to do with the children
-living there. We rely on how it was done; these counts hold nothing from before
-the start to check it with.
+living there. We rely on how it was done, because these counts hold nothing from
+before the start to check it with.
 
 **The offer moved somebody.** By these counts a capsule reached
 80 in 100 where offered and nobody elsewhere. This we can
@@ -381,15 +377,15 @@ have credited the capsule with it. The counts cannot settle this. To explain
 the whole difference, visits alone would have had to prevent
 2.6 deaths in 1,000.
 
-**Nobody did the opposite**, or **monotonicity**: no child got a capsule
-*because* their village was not offered one. It can seldom be checked, but here
-nobody outside the offered villages got one.
+**Nobody did the opposite**, or **monotonicity**, means that no child got a
+capsule *because* their village was not offered one. It can seldom be checked,
+but here nobody outside the offered villages got one.
 
-A quieter one stands behind these: one child's capsule did nothing for another
-child's risk. These counts cannot test that either.
+We also take it that one child's capsule did nothing for another child's risk,
+and these counts cannot test that either.
 
-The first is enough for the comparison by offer. The others are the price of
-saying something about the capsule.[^5]
+The first belief is all that the comparison by offer needs. The others are
+needed once we speak about the capsule itself.[^5]
 
 {{% lectures/code %}}
 
@@ -418,7 +414,7 @@ ggplot(box, aes(x, y)) +
 
 {{% /lectures/code %}}
 
-## How sure can we be?
+## How wide the margin is
 
 If every child had been drawn separately, the estimate of
 3.2 fewer deaths in 1,000 would have a 95% confidence
@@ -426,11 +422,11 @@ interval from about 1.0 to 5.5. By
 offer it is 2.6, from about
 0.8 to 4.4.
 
-Both are **too narrow**. Villages were drawn, not children, about
-53 to a village. Neighbours share water, harvest and
+Both are **too narrow**. The lot drew whole villages, about
+53 children to each. Neighbours share water, harvest and
 distance to a clinic, so they tell us less than as many strangers would, as in
 any [cluster trial](/lectures/community-epidemiology/trial/). Our file has no villages, so
-we cannot repair this. Had living together doubled the variance, the interval
+we cannot repair this. If living together had doubled the variance, the interval
 would reach down to about zero. We do not know how much it did.
 
 {{% lectures/deeper %}}
@@ -542,9 +538,6 @@ c(F = strength,
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A trial hands us a strong lot. What if the push is gentle?
-
 {{% lectures/code %}}
 
 ``` r
@@ -575,16 +568,17 @@ Two-stage least squares, and the right standard error
 
 ## A gentle push gives wild answers
 
-"So at our clinic," says the doctor, "I send a reminder letter to half the
-patients, drawn by lot." Before trying, we **simulate**: we invent the
-patients, so that we know the truth. The medicine lowers blood pressure by
-exactly 10 mm Hg. Something that nobody records makes a patient likelier to
-take it and also raises their pressure. Each study has 1,000 patients, and the
-letter makes 40, 12 or only 4 in 100 take the medicine who would not have.
+"At our clinic I could send a reminder letter to half the patients, drawn by
+lot," says the doctor. Before trying it, we **simulate** it with invented
+patients, so that we know the truth. The medicine
+lowers blood pressure by exactly 10 mm Hg. Something that nobody records makes a
+patient likelier to take it and also raises their pressure. Each study has 1,000
+patients, and the letter makes 40, 12 or only 4 in 100 take the medicine who
+would not have.
 
-It is like weighing an envelope on bathroom scales, by stepping on with and
-without it: the wobble swamps the difference. Dividing by a share of 4 in 100
-multiplies the difference by 25, wobble and all.
+It is like weighing an envelope on bathroom scales, stepping on with and without
+it. Dividing by a share of 4 in 100 multiplies the difference by 25, and the
+wobble too.
 
 <figure id="fig-weak">
 <img src="figures/fig-weak-1.svg" alt="Two panels, three rows each, for letters that move 40, 12 and 4 patients in 100. When the letter acts only through the medicine, the middle estimates are -10, -10 and -8 against a truth of minus 10, and the bars grow from narrow to wider than the whole plot. When the letter also lowers pressure by 2 mm Hg, the middle estimates move to -15, -27 and -53." loading="lazy">
@@ -597,8 +591,9 @@ between −14 and −7 (<a href="#fig-weak" class="quarto-xref">Figure 3</a>). 
 in 100 moved they land between −150 and
 89, and 30 in 100 say that the
 medicine *raises* pressure. This is a **weak instrument**. Its middle study,
-−8, also creeps towards the answer that the lot was meant
-to escape. A rough rule of thumb asks a score of the push's strength to pass
+−8, has also drifted towards the −2.1 of
+comparing takers, the very answer that the lot was meant to escape. A rough rule
+of thumb asks the first-stage F, a score of the push's strength, to be above
 10.[^6]
 
 {{% lectures/code %}}
@@ -694,14 +689,14 @@ ggplot(sim, aes(mid, moved)) +
 ## When the letter does something else
 
 Now suppose the letter also advises less salt, and that this alone lowers
-pressure by 2 mm Hg: a second road from the lot to the outcome.
+pressure by 2 mm Hg. The lot then has a second road to the outcome.
 
 {{% lectures/walkthrough id="3" %}}
 How far does a leak of 2 mm Hg move the answer?
 <!--slot-->
 
 1.  The letter moves 40 in 100. Compared with the others, its group's pressure
-    falls by 0.40 × 10 from the medicine and 2 from the salt:
+    falls by 0.40 × 10 from the medicine and 2 from the salt, which is
     6.0 mm Hg.
 
     6.0 / 0.40 =
@@ -748,15 +743,9 @@ rbind(moved, by_offer_bp, answer = by_offer_bp / moved)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The lower panel of the figure agrees, roughly so for the weakest push. A bigger
-study only gives the wrong answer more firmly.
+A bigger study only gives the wrong answer more firmly. The smaller the share,
+the more the division magnifies chance and anything else the offer does.
 
-{{% lectures/takeaway %}}
-
-The smaller the share that the offer moves, the more the division magnifies
-chance, and anything else that the offer does.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Checking a weak or leaky instrument
 <!--slot-->
@@ -832,9 +821,9 @@ round(apply(turned[c("right", "wrong"), ], 1, median), 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Is there a lottery that needs no letters?
-
 ## A lot drawn at conception
+
+The health officer knows of a lottery that needs no letters at all.
 
 Each of us got one of each parent's two copies of most genes by something close
 to a draw, before any habit began. Suppose one version of a gene raises a
@@ -842,8 +831,9 @@ substance in the blood a little. Compare those who carry it with those who do
 not, and divide by how much it raises the substance. This Wald estimate is
 called **Mendelian randomisation**.[^7]
 
-It has its own doubts. A gene may act on other things too, called
-**pleiotropy**: the letter about salt. Each gene is a weak push. A gene travels
+The method has doubts. A gene may act on other things too, which is called
+**pleiotropy** and is the salt advice over again. Each gene is a weak push. A
+gene travels
 with its neighbours, and people of different ancestry differ in genes and in
 lives. A small difference over a whole life is not a tablet started at sixty.
 
@@ -856,8 +846,8 @@ raises both, and three variants touch the harm directly.
 <figcaption>Figure 4: Simulated. Each row asks one invented gene what the substance does. The truth is nothing, the dashed line. Simply relating the two gives the solid line.</figcaption>
 </figure>
 
-In <a href="#fig-genes" class="quarto-xref">Figure 4</a> the genes disagree, and that is the warning. We know which three
-leak only because we made them.
+In <a href="#fig-genes" class="quarto-xref">Figure 4</a> the genes disagree, and with real genes such disagreement would be
+the warning. We know which three leak only because we made them.
 
 {{% lectures/deeper %}}
 Putting genes together, and what to report
@@ -952,7 +942,9 @@ Putting genes together, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the director
+## What the health officer may say
+
+You write the answer under the three groups.
 
 > In a trial in Aceh, villages were drawn by lot to be offered vitamin A. In
 > those villages 2.6 fewer children in 1,000 died
@@ -962,13 +954,10 @@ Putting genes together, and what to report
 > have done for the children who were missed.
 
 This is one old trial in one place, and no guide to what any child should be
-given today. For the clinic: a programme is judged by what offering does, while
-a patient wants to hear what taking does, and may not be a complier.
-
-"Our medicines were never drawn by lot," says the director. "Then we look for a
-lot that is already there," says the health officer. A lottery drew the
-villages. Sometimes a birthday does it. Can a birthday be an experiment? That is
-the question of [The Sixty-Fifth Birthday](/lectures/causal-inference/threshold/).
+given today. At the clinic the two kinds of number answer two different people.
+The director, paying for a programme, should judge it by what offering does. A
+patient in the chair asks what taking does, and may not be one of those whom an
+offer moves.
 
 [^1]: Sommer, A., Tarwotjo, I., Djunaedi, E., West, K. P., Loeden, A. A.,
     Tilden, R., & Mele, L. (1986). Impact of vitamin A supplementation on

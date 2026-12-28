@@ -4,8 +4,8 @@ subtitle: What if today's treatment depends on yesterday's result?
 slides:
   - layout: statement
     body: |
-      "A high reading brings the medicine, and the medicine lowers the next
-      reading."
+      "It is high, I start the medicine, it comes down, and what I read next
+      decides what I do."
 
       "Do you hold the pressure still, or not?"
     notes: |
@@ -132,14 +132,15 @@ slides:
     heading: Three years, twice
     chunk: fig-forward
     notes: |
-      Simulated. Solid: played forward from the file. Dotted: the truth.
+      Simulated. Solid: played forward from the file. Dotted: a mark to compare
+      with, explained at the end.
 
   - layout: figure
-    heading: Against the truth
+    heading: Three answers
     chunk: fig-result
     notes: |
       Simulated. Events spared in 100: pressure left alone 2.2, weights 5.5 (1.9
-      to 9.0), played forward 6.1 (2.8 to 9.0), truth 8.4.
+      to 9.0), played forward 6.1 (2.8 to 9.0), dashed mark 8.4.
 
   - layout: content
     heading: Why the director saw nothing
@@ -157,7 +158,7 @@ slides:
     chunk: fig-strict
     notes: |
       Simulated clinics. A strict doctor leaves almost nobody with high pressure
-      untreated. Weights average 4.6 against a truth of 8.4. Playing forward holds
+      untreated. Weights average 4.6 against 8.4 at the dashed line. Playing forward holds
       at 8.3, only because its model is close to the rules.
 
   - layout: content
@@ -171,12 +172,13 @@ slides:
       an assumption that the data cannot test.
 
   - layout: statement
-    heading: "For whom?"
+    heading: Under the six lines
     body: |
-      In the simulated clinic the medicine spares about **8 in 100** over three
-      years.
+      The file gives **5.5 in 100** spared (95% interval 1.9 to 9.0).
 
-      It works on average.
+      The program says **8.4**.
+
+      The director signs the medicine's line.
     notes: |
-      Next: Better for Whom? And go back to the show of hands from the first
-      slide.
+      Simulated patients. This shows a method and is no reason to start or stop a
+      medicine. Go back to the show of hands from the first slide.

@@ -19,16 +19,19 @@ params:
 ---
 
 
-[A birthday](/lectures/causal-inference/threshold/) drew a line through age. "A new law
-draws one through time," says the health officer, and has an example. In most
-US states, getting a driving licence includes a chance to sign up as an organ
-donor. In California you could tick a box, or leave it. From July 2011 you were
-asked to answer, yes or no.[^1] The first is called **opt-in**, the second
-**active choice**.
+A letter to the licence office lies on the director's desk, and the signature
+line is still empty. The district's health officer has drafted it. The director of
+[the heart clinic](/lectures/causal-inference/question/) wants a view before
+signing from you, who look after its numbers.
 
-"Nobody can slip past a direct question. More people will say yes, and I want
-our licence office to do the same." The director, who would have to sign that,
-asks one thing. "Did it work there?"
+The letter would change one question on a form. In most US states, getting a
+driving licence includes a chance to sign up as an organ donor. In California
+you could tick a box or leave it, which is called **opt-in**. From July 2011 you
+were asked to answer yes or no, which is called **active choice**.[^1]
+
+"Nobody can slip past a direct question," says the health officer. "More people
+will say yes, and our office should ask the same way." The director has one
+question before anything is signed. "Did it work there?"
 
 Whether to be a donor is each person's own decision, and nothing here argues for
 either answer. We ask what a change of form did to the share who say yes.
@@ -56,20 +59,14 @@ will call them all states.
 Table 1: Sign-ups per 100 people: averages of the three quarters before July 2011 and of the three from then on. Changes use unrounded figures.
 {{% /lectures/table %}}
 
-Read across California's row in <a href="#tbl-cells" class="quarto-xref">Table 1</a>: sign-ups went from
+California's row in <a href="#tbl-cells" class="quarto-xref">Table 1</a> shows sign-ups going from
 27.1 to 26.3 in every 100 people. That
-comparison of **before with after** cannot say what else moved in those months,
-and these shares drift in every state.
+comparison of **before with after** cannot say what else changed in those
+months, and these shares drift in every state.
 
-Read down the second column: afterwards California had 26.3
-and the others 45.9. That compares **here with there**, and
-California was far lower before anybody changed anything.
-
-[Before and After the Rule](/lectures/community-epidemiology/evaluation/) judged a city's
-smoking ban against one neighbour, and [The Seat Belt
-Law](/lectures/time-series/intervention/) has no neighbour at all. We now have
-26, and will ask what such a comparison takes for granted and how
-sure one changed state can make us.
+Afterwards California had 26.3 and the others
+45.9. That compares **here with there**, but California was
+far lower before anybody changed anything.
 
 {{% lectures/code %}}
 
@@ -121,10 +118,9 @@ round(cells, 2)
 
 Picture two boats in a harbour, one riding high and one low. The tide comes in
 and lifts both. If one boat rises less than the other, something has happened to
-that boat. We need not care how high each one floats, nor how far the tide came.
-We need only that it is the same tide.
-
-California is the low boat. The other states show the tide.
+that boat. How high each one floats does not matter, as long as the same tide is
+under both. California is the low boat, and the other states show us how far the
+tide came in.
 
 {{% lectures/walkthrough id="1" %}}
 What did the new question do to California's sign-ups?
@@ -134,7 +130,7 @@ What did the new question do to California's sign-ups?
 
     26.28 − 27.13 = −0.85
 
-2.  How much did the tide change? Do the same for the others.
+2.  How far did the tide move? Do the same for the others.
 
     45.89 − 44.49 = +1.40
 
@@ -176,18 +172,19 @@ round(change[["California"]] - change[["Others"]], 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The name says what we did, **difference-in-differences**: a change over time in
-each place, then the difference between the two changes.
+This is called **difference-in-differences** because we take a change over time
+in each place and then the difference between the two changes.
 
-It also tells the director what we think would have happened anyway. California
-stood at 27.1. Rising with the others, it would have reached
-about 28.5. It reached 26.3. The
-28.5 is the **counterfactual**, the unseen world with the old
-form ([What If We Did?](/lectures/causal-inference/question/)).
+It also gives the director a figure for what would have happened without the
+question. California stood at 27.1, and rising with the
+others it would have reached about 28.5. It reached
+26.3. The 28.5 is the **counterfactual**, the
+unseen world with the old form
+([What If We Did?](/lectures/causal-inference/question/)).
 
 An analyst would usually fit a regression that gives every state its own height,
 every quarter its own tide and the new question one number. It is called
-**two-way fixed effects**, and here it says the same: 2.2 fewer.
+**two-way fixed effects**, and here it also gives 2.2 fewer.
 
 {{% lectures/keynumber %}}
 2.2
@@ -198,7 +195,7 @@ with the other states. How sure we can be of that is a separate matter.
 
 {{% /lectures/keynumber %}}
 
-Written out, the model also shows what it assumes.
+The regression, written out, shows what the figure rests on.
 
 {{% lectures/deeper %}}
 The sum as a regression, and what it takes for granted
@@ -249,12 +246,11 @@ director.
 
 ## The part nobody can see
 
-We do not know it. The assumption is that without the question, California's
-distance from the others would have stayed as it was. This is **parallel
-trends**, and it is about a California that never happened.
-
-What we can see is the time before. If the distance held steady then, it is
-easier to believe that it would have held a little longer.
+We do not know it. We assume that without the question, California's distance
+from the others would have stayed as it was. This assumption is called
+**parallel trends**, and it concerns a California that never happened. What we
+can see is the time before July. If the distance held steady then, it is easier
+to believe that it would have held a little longer.
 
 <figure id="fig-kept">
 <img src="figures/fig-kept-1.svg" alt="Two lines over six quarters, in sign-ups per 100 people. Before July 2011 California and the dashed line cross and stay close, between about 26.5 and 27.5. From July 2011 California lies near 26 while the dashed line is near 28.5." loading="lazy">
@@ -266,16 +262,16 @@ In <a href="#fig-kept" class="quarto-xref">Figure 1</a> the two lines before Ju
 lies 2.1 to 2.3 points
 below, in every quarter. The fall came at once and stayed.
 
-We can also lie to the method. Use only the quarters before July 2011, pretend
-the question began earlier that year, and run the sum again. There should be
-nothing to find. A false start in January gives
+We can also give the method a false date. Use only the quarters before July
+2011, pretend that the question began earlier that year, and run the sum again.
+There should be nothing to find. A false start in January gives
 +0.6
 points, one in April
 −0.2.
 
-That is reassuring, and thin. A check on three quarters that finds nothing may
-simply be too weak to find anything.[^4] Nor can a graph rule out that
-something else changed in California that July.
+Both are small. A check on only three quarters that finds nothing may still be
+too weak to find anything.[^4] A graph also cannot rule out that something
+else changed in California that July.
 
 {{% lectures/deeper %}}
 Quarter by quarter, and a fake date
@@ -324,8 +320,7 @@ season
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So far California looks as if it lost something. Now comes the doubt that
-matters most.
+The largest doubt is still to come, because only one state changed.
 
 {{% lectures/code %}}
 
@@ -360,20 +355,17 @@ Quarter by quarter, and a fake date
 
 ## Only one state changed
 
-How far does this sum move when nothing at all has happened?
-
-A regression answers at once. With its usual repair for states measured again
+A sum like ours moves a little even when nothing happens, and a regression will
+say how far. With its usual repair for states measured again
 and again, called **clustering by state**, it puts the plausible values of the
-effect between 3.5 and 1.0 fewer. It
-looks settled.
-
-We can test that answer. Take California out, hand each of the 26 other states
-an imaginary new question in July 2011, and ask the regression about it.
-
-It announces an effect in 10 of the
-26. A method that is right 95 times in 100 should do that
-once or twice. With a single changed state it cannot learn how lucky or unlucky
-such a state may be, so it claims far too much.
+effect between 3.5 and 1.0 fewer
+sign-ups. The director could sign on that, so we check it. We take California
+out, give each of the 26 other states an imaginary new question in
+July 2011, and ask the regression about it. It announces an effect in
+10 of the 26. A method that is right
+95 times in 100 should do that once or twice. With a single changed state it
+cannot learn how lucky or unlucky such a state may be, so it claims far too
+much.
 
 So we ask the other states directly. A heart rate that jumps twenty beats after
 a pill means little if it often jumps that far without one. We give every
@@ -385,9 +377,8 @@ Is a gap of 2.2 points unusual?
 <!--slot-->
 
 1.  Count the states that changed nothing but moved at least as far from zero as
-    California's 2.2 points. There are 4:
-
-    Michigan +12.4, the District of Columbia +6.6, New Hampshire −4.8, South Carolina −2.7
+    California's 2.2 points. There are 4, namely
+    Michigan +12.4, the District of Columbia +6.6, New Hampshire −4.8, South Carolina −2.7.
 
 2.  Put California among them, and count it too.
 
@@ -437,35 +428,31 @@ c(real = real, p = (far + 1) / (length(placebo) + 1))
 {{% /lectures/walkthrough %}}
 
 Counting only falls, it is 3 in 27. California's gap
-is larger than most, and not beyond what happens by itself, as <a href="#fig-event" class="quarto-xref">Figure 2</a> shows.
+is larger than most states show, but some unchanged states go further by
+themselves, as <a href="#fig-event" class="quarto-xref">Figure 2</a> shows.
 
 <figure id="fig-event">
 <img src="figures/fig-event-1.svg" alt="Lines for 27 states over six quarters, around zero. Before July 2011 California stays within one point of zero. From then on it lies near minus 2, below most states. A few grey lines go lower or far higher, and one leaves the top of the picture in the last quarter." loading="lazy">
 <figcaption>Figure 2: Each state’s gap to the unchanged states, measured from April to June 2011. California (dark) lies below most grey lines after the change, but not below all. Michigan’s last point is off the top.</figcaption>
 </figure>
 
-This is **not** a finding that the question did nothing. The best single guess
-is still 2.2 fewer. The data just cannot rule out luck.
+None of this shows that the question did nothing. The best single guess is
+still 2.2 fewer, but the figures cannot rule out luck.
 
-Turned round, the same states give plausible values: the effects which, taken
-back out of California, would leave it inside the crowd. They run from
-15 points fewer to 2.6 more (a
-93% interval). The far end of the fall comes from Michigan,
-whose share suddenly jumped, for reasons these figures do not tell.
+The same states also give a range of plausible effects. An effect is plausible
+if, after we take it back out of California, California still sits among the
+other states. The range runs from 15 points fewer to
+2.6 more (a 93% interval). The far end of the
+fall comes from Michigan, whose share suddenly jumped, for reasons these figures
+do not tell.
 
-The other end matters more to the director. Had the question **added** more than
-2.6 points, then without them California would have stood below all
-26 other states. A large gain is hard to square with these figures.
+The other end matters more to the director. Suppose the question had **added**
+more than 2.6 points. Then California without the question would
+have done worse than every one of the 26 other states. A large gain
+is hard to square with these figures.
 
-{{% lectures/takeaway %}}
-
-With one changed state, more arithmetic on that state cannot say how sure we
-are. The unchanged states can, and they say: less sure than the regression.
-
-{{% /lectures/takeaway %}}
-
-This reading has its own assumption: that California's luck is of the same kind
-as anybody's.[^5]
+All of this assumes that California's luck is of the same kind as any other
+state's.[^5]
 
 {{% lectures/deeper %}}
 How unsure, and what other yardsticks say
@@ -551,9 +538,6 @@ round(yard, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-There is one more choice that we made without saying so.
-
 {{% lectures/code %}}
 
 ``` r
@@ -630,16 +614,16 @@ How unsure, and what other yardsticks say
 
 ## Points or per cent?
 
-The others rose by 1.4 points, which is also
-3 per cent. Which of the two was
-California going to follow?
+When we subtracted, we made a choice without saying so. The others rose by 1.4 points, which is also
+3 per cent. California might have
+followed either one.
 
 Adding the same points, we expected 28.5. Growing in the same
 proportion from its lower start, California would have reached
 28.0, and the gap shrinks to 1.7 points, or
-6% fewer. Both say fewer. They cannot both keep
-step exactly.[^7] Say which you used, and choose before you see which answer
-you like.
+6% fewer. Both ways say fewer. Parallel trends
+cannot hold exactly for points and for per cent at once,[^7] so say which one
+you used, and choose it before you see which answer you like.
 
 {{% lectures/code %}}
 
@@ -658,18 +642,18 @@ round(c(points = seen - add, ratio = seen - times,
 
 ## When states start one after another
 
-"Other states will change too, in one year or another," says the officer. "Put
-them all in the regression."
+"Other states will change too, in one year or another," says the health officer.
+"Put them all in the regression."
 
-That can go badly wrong, and a made-up country shows how. It is **simulated**:
-20 states and 12 quarters, with a new question that 10 states bring in at
-quarter 3 and 10 at quarter 7. It works better the longer it is in place: 1 more
-sign-up per 100 in its first quarter, 2 in its second, and so on. So it helps,
-everywhere and always.
+That can go badly wrong. To see how, we let the computer make a **simulated**
+country of 20 states over 12 quarters. 10 of the states bring in a new question
+at quarter 3 and the other 10 at quarter 7. The question works better the longer
+it is in place, giving 1 more sign-up per 100 in its first quarter, 2 in its
+second, and so on. So in this country it helps every state that has it.
 
 Over all the quarters in which a state had the question, the true gain averages
 4.75 points. The two-way regression reports
-−0.6. It has the **sign** wrong.
+−0.6, so it has even the **sign** wrong.
 
 <figure id="fig-stagger">
 <img src="figures/fig-stagger-1.svg" alt="Two simulated lines over twelve quarters. The early group bends upwards from quarter 3, the late group from quarter 7. Both keep rising, and the early group stays ahead." loading="lazy">
@@ -684,13 +668,13 @@ Where does the wrong sign come from? (simulated data)
 <!--slot-->
 
 1.  The early states start. The late ones are still waiting and make the
-    yardstick. From quarters 1 and 2 to quarters 3 to 6:
+    yardstick. Compare quarters 1 and 2 with quarters 3 to 6.
 
     3.2 − 0.6 =
     +2.6
 
 2.  The late states start. Now the early ones, **already asking**, are the
-    yardstick. From quarters 3 to 6 to quarters 7 to 12:
+    yardstick. Compare quarters 3 to 6 with quarters 7 to 12.
 
     4.4 − 6.0 =
     −1.6
@@ -733,9 +717,9 @@ round(rbind(good, bad), 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-We judged one boat against another that was still being loaded. One repair is
-simple: compare each state that starts **only with states that have not started
-yet**, from the last quarter before its own start.
+We used the early states as the tide while they were still rising for a reason
+of their own. A simple repair is to compare each state that starts **only with
+states that have not started yet**, from the last quarter before its own start.
 
 For the early states in quarters 3 to 6 this finds
 1.1, 1.9, 3.3 and 3.7
@@ -864,27 +848,27 @@ The weights, and the repair with states that never start
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the director
+## The letter stays unsigned
 
-Would it have happened anyway? Going by the other states, California's sign-ups
-should have risen. Instead they fell, ending 2.2 per 100 below
-expectation. One changed state cannot show that this was more than luck, since
-4 of 26 unchanged states moved as far on their own.
+{{% lectures/takeaway %}}
 
-Nothing here suggests that the direct question brought more sign-ups, and a
-large gain looks unlikely. Kessler and Roth conclude that the change lowered
-registration, and report an experiment on real registration decisions in which a
-forced yes or no brought no increase. Our check on the state figures alone is
-more cautious about the fall.
+California's sign-ups ended 2.2 per 100 below what the other
+states led us to expect, but 4 of 26 unchanged states moved as
+far on their own.
+
+{{% /lectures/takeaway %}}
+
+So we cannot tell the fall apart from one state's luck. A large gain looks
+unlikely, and nothing here suggests that the direct question brought more
+sign-ups. Kessler and Roth conclude that the change lowered registration. They
+also report an experiment on real registration decisions in which a forced yes
+or no brought no increase. Our check on the state figures alone is more cautious
+about the fall.
 
 A sign-up at a licence counter is not a donated organ, so none of this counts
-lives. It also speaks for California in those months, not for our own licence
-office.
-
-"You had 26 states to compare with," says the director, "and you gave each the
-same say. What if none of them is like the one that changed?" Then we would have
-to build the comparison ourselves. That is
-[The California That Never Was](/lectures/causal-inference/synthetic/).
+lives. It speaks for California in those months and leaves open what our own
+licence office would see. The letter asks for the new question in order to get
+more sign-ups. On this evidence the director does not sign it.
 
 [^1]: Huntington-Klein, N. *The Effect*, chapter on
     difference-in-differences, which works through these figures.

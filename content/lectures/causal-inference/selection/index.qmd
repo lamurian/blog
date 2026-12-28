@@ -27,13 +27,16 @@ in100 <- function(x, d = 0) num(100 * x, d)
 span <- function(r) paste(num(r$low, 2), "to", num(r$high, 2))
 ```
 
-Leaving a column alone is easy. A row that never reached the file is harder.
+Between two patients, the doctor at the heart clinic puts down a sheaf of
+American health records and calls you over, since you look after the numbers.
+"Among people with heart disease, the heavier ones die *less* often," says the
+doctor, who has been asking heavier patients to lose weight. "Have I been
+worrying them for nothing?"
 
-The doctor has been reading the American health records that the statistician
-brought. "Among people with heart disease, the heavier ones die *less* often.
-Have I been worrying them for nothing?"
-
-The statistician asks something else. "Who is in your table?"
+The statistician from the office upstairs, who brought the records and who joined
+the argument over a medicine's budget line in
+[What If We Did?](/lectures/causal-inference/question/), asks something else.
+"Who is in your table?"
 
 ## The heavier patients died less
 
@@ -48,7 +51,7 @@ cohort$dead <- cohort$died == 1 & cohort$months <= 108
 c(people = nrow(cohort), heart_disease = sum(cohort$heart))
 ```
 
-These are real people, not our clinic's patients:
+The people in it are real, and none of them is a patient of ours. They are
 `r num(nrow(cohort))` adults in the United States, aged 40 to 79, examined in a
 national health survey from 2005 to 2010. Public death records, with a few
 details altered to protect people, say who had died by the end of 2019. At the
@@ -121,7 +124,7 @@ The heavier patients died less often (@tbl-patients). For equal age and sex,
 the pace of dying was `r in100(1 - plain$ratio[1])`% lower with overweight and
 `r in100(1 - plain$ratio[2])`% lower with obesity.
 
-Now read the intervals. For obesity, plausible values run from
+For obesity, plausible values run from
 `r num(plain$low[2], 2)` to `r num(plain$high[2], 2)` (a 95% confidence
 interval), and both intervals include 1. The file shows neither that heavier
 patients die less nor, as the doctor had taken for granted, that they die more.
@@ -144,8 +147,9 @@ p_obese <- summary(coxph(Surv(months, died) ~ size + age + sex,
 
 If there were no difference at all, a gap as large as the one for obesity would
 turn up in about `r in100(p_obese)` studies in 100
-(p = `r num(p_obese, 2)`). So why call it a riddle? Look at people in the same
-file who had no heart disease and had never smoked. There obesity goes with
+(p = `r num(p_obese, 2)`). It is still worth a second look, because of the people
+in the same file who had no heart disease and had never smoked. There obesity goes
+with
 **more** deaths, a ratio of `r num(clean$ratio[2], 2)`
 (`r span(clean[2, ])`). With smokers, past and present, left in, it does not (@fig-three).
 
@@ -194,8 +198,8 @@ In a causal diagram, heart disease is here a **collider**, a thing that two
 arrows point into ([Reading the Arrows](/lectures/causal-inference/diagrams/)). Keeping
 only heart patients holds it still, which ties its causes together. This is one
 kind of **selection bias**.[^structure]
-[The People Who Never Came](/lectures/community-epidemiology/population/) met its cousin in
-hospital records.
+[The People Who Never Came](/lectures/community-epidemiology/population/) met a
+similar bias in hospital records.
 
 ```{r}
 #| label: fig-door
@@ -223,8 +227,8 @@ ggplot(node, aes(x, y)) +
         panel.grid.major = element_blank())
 ```
 
-Can a door really turn a harm into a seeming benefit? Real records cannot say,
-so we **invent a town** and set the truth ourselves. Extra weight does harm
+Real records cannot tell us whether such a door can turn a harm into a seeming
+benefit, so we **invent a town** and set the truth ourselves. Extra weight does harm
 there, and half the people carry it. One in ten, without regard to weight, has a
 fault in the arteries that no file records. It makes heart disease both far more
 likely and far more deadly. We made it strong on purpose.
@@ -352,12 +356,8 @@ to `r in100(found["patients", "1"])` against
 `r in100(found["patients", "0"])`. Split the patients by the fault, and extra
 weight does harm again in both halves.
 
-::: {.takeaway}
-Choose your rows by an illness, and the causes of that illness are no longer
-strangers to each other.
-:::
-
-With the fault written down, comparing within its halves sets us right. Without
+Once the rows are chosen by an illness, the causes of that illness become linked
+among the people who are kept. With the fault written down, comparing within its halves sets us right. Without
 it, a table of patients shows nothing amiss.
 
 ::: {.deeper title="Why the door ties weight to the fault, and how hard it pulls"}
@@ -419,8 +419,6 @@ and the study asks what brings the second.
 :::
 
 ## Three suspects in the real file
-
-Back to the real records.
 
 **Smoking** raises the risk of heart disease and of death, and smokers tend to be
 lighter. It is one of the other causes, and it is written down.
@@ -505,15 +503,17 @@ Met](/lectures/survival-analysis/truncation/)).
 
 : What these records can and cannot decide.
 
-Researchers disagree too. Preston and Stokes, using the same national survey in
+Researchers disagree. Preston and Stokes, using the same national survey in
 people with diabetes or blood sugar close to it, found no paradox among those who
 never smoked, and put it down to smoking. Others, from a model with
 realistic numbers, judged that choosing by disease can explain part of the
 paradox but is unlikely to be the main reason a harm looks reversed.[^sperrin]
 
 ::: {.takeaway}
-Nothing here shows that extra weight protects anybody, or says what anybody
-should weigh.
+Obese heart patients died at `r num(plain$ratio[2], 2)` times the pace of those
+of normal weight of the same age and sex (95% interval
+`r num(plain$low[2], 2)` to `r num(plain$high[2], 2)`). Nothing here shows that
+extra weight protects anybody, or says what anybody should weigh.
 :::
 
 ::: {.deeper title="The models behind the ratios, and their limits"}
@@ -573,9 +573,9 @@ before the illness, which this file lacks.
 
 ## Rows also go missing along the way
 
-"Fine," says the doctor. "I will follow my own patients from the start and
-choose nobody." That closes the front door. There is one at the back, because
-patients stop coming. For times until an event,
+"Fine," says the doctor. "I will follow my own patients from the start and choose
+nobody." That keeps the first door shut, but patients can still stop coming, and
+their rows go missing along the way. For times until an event,
 [When Does the Clock Start?](/lectures/survival-analysis/time-zero/) calls the trouble
 **informative censoring**.
 
@@ -584,8 +584,8 @@ patients by lot. It does nothing at all. Within a year, 10 in 100 mildly ill
 patients and 40 in 100 severely ill ones are back in hospital, with it or
 without. But weekly visits are hard on the very ill. Only half of them stay in
 the programme, while 9 in 10 of everybody else stay in touch, and we learn what
-happened only to those who stayed. The lot made the groups alike, and leaving
-unmakes them. Being still on the books is a collider of programme and illness.
+happened only to those who stayed. The lot made the groups alike at the start,
+and leaving undid that. Being still on the books is a collider of programme and illness.
 
 The repair is to let those who stayed speak for those like them who left. If only
 half of a kind remain, each of them counts twice.
@@ -778,23 +778,12 @@ several guesses and see which would change the decision, as
 [What the Blanks Know](/lectures/statistics/missing/) does for missing values.
 :::
 
-## What we tell the doctor
+"So every row can be true, and the table can still mislead," says the doctor.
+"How did each person get into it," asks the statistician, "and how could they
+have got out?"
 
-> In these records, heart patients who were overweight or obese died no more
-> often than those of normal weight, and perhaps less, a gap that chance alone
-> could give. Smoking may explain part. Keeping only heart patients can create
-> such a pattern, and the file cannot say how much. None of this changes what a
-> patient should be told about weight. In our own follow-up, we will record who
-> stops coming, and why.
-
-"So every row can be true," says the doctor, "and the table can still mislead."
-"Ask how a person got into it," says the statistician, "and how one could get
-out."
-
-The rows are honest, the groups still differ, and the doctor has one more wish.
-"For each treated patient, find me an untreated one who is the same in all we
-know." Can we find each patient's double? That is
-[Twins on Paper](/lectures/causal-inference/matching/).[^book]
+With no protection shown, the doctor's advice to patients stays as it was.[^book] The clinic's follow-up gets one new
+line. From now on it records who stops coming, and why.
 
 [^preston]: Preston, S. H., & Stokes, A. (2014). Obesity paradox: conditioning on
     disease enhances biases in estimating the mortality risks of obesity.

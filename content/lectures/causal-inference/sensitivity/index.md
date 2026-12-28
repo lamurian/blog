@@ -20,17 +20,19 @@ params:
 ---
 
 
-"So we have an answer for everybody," says the director. "Tomorrow I sign
-something. Before I do, tell me how this could be wrong."
+The director has a pen out over the page on the desk and has not yet signed.
+"Before I do," says the director, "tell me how this could be wrong."
 
-The page on the desk adds a visit about weight to the clinic's course for
-stopping smoking. The director will pay for it if stopping adds 2 kg or
-more to a person's weight, on average, a line that we invented for our story.
-Stopping is worth far more than some kilos, and nobody questions that.
+Ever since the director of this heart clinic
+[first asked about a medicine](/lectures/causal-inference/question/), every
+number that you bring has had to say what it rests on. The page would add a visit about
+weight to the clinic's course for stopping smoking. The director will pay for it
+if stopping adds 2 kg or more to a person's weight on average. That line
+is the director's own and comes from no study.
 
-Our evidence is real, and old. A national health survey examined US smokers aged
-25 to 74 between 1971 and 1975, and again in 1982. Nobody drew lots for who
-stopped.
+Our evidence on smokers is real and old. A national health survey examined US
+smokers aged 25 to 74 between 1971 and 1975, and again in 1982. Nobody drew lots
+for who stopped.
 
 Of 1,566 smokers weighed both times, 403 had stopped. We weight both
 groups to be [alike in nine measured things](/lectures/statistics/causal/). Had all of them
@@ -38,9 +40,9 @@ stopped rather than none, we estimate that they would have gained
 3.4 kg more (95% confidence interval 2.4 to
 4.5). [Machines](/lectures/causal-inference/robust/) said much the same.
 
-That interval allows for the play of chance and nothing else. To turn the
-director's decision, the answer would have to be wrong by
-1.4 kg. Could it be?
+That interval allows only for the play of chance. The director's
+decision would change if our answer were too high by more than
+1.4 kg.
 
 {{% lectures/code %}}
 
@@ -81,25 +83,21 @@ round(c(effect = kg, low = ci[1], high = ci[2]), 2)
 
 ## Weigh the empty bowl
 
-A cook puts an empty bowl on the scales and sets them to zero. If they then read
-200 grams, every recipe that day is in doubt.
+A cook sets the kitchen scales to zero with an empty bowl on them. If they then
+read 200 grams, every recipe that day is in doubt.
 
-Our comparison can be tried the same way, on a question with a known answer.
-Stopping smoking after 1971 cannot change how tall somebody was in 1971, and we
-did not use height in the weighting. A difference in height between the weighted
-groups, beyond chance, would mean that something besides stopping tells them
-apart.
+We can try our comparison the same way. Stopping smoking after 1971 cannot change how tall somebody was in 1971, and we
+did not weight on height. A gap in height between the weighted groups, beyond
+chance, would mean that something besides stopping tells them apart.
 
 A result that the treatment cannot have touched is a **negative control
 outcome**.[^1] Before weighting, those who stopped were
 1.1 cm taller. After weighting the gap is 0.3 cm
-(95% confidence interval −0.8 to 1.4). The scales read close to nothing.
+(95% confidence interval −0.8 to 1.4). The
+empty bowl reads close to zero.
 
-That is only a little reassurance: a bad knee after 1971 has nothing to do with
-height and would pass. Such a test can also
-fail: [Twins on Paper](/lectures/causal-inference/matching/) hid pay in 1975, before the
-job programme, and the trainees had earned 1,245 dollars less that year than
-their supposed doubles.
+That is only a little reassurance, since a bad knee after 1971 has nothing to do
+with height and would pass the test.
 
 {{% lectures/code %}}
 
@@ -118,10 +116,10 @@ round(c(as_they_come = tall_crude, weighted = tall,
 
 ## A tonic that does nothing
 
-To see what such tests catch, we invent a clinic, wholly **simulated**:
-100,000 older people and a
-winter tonic that, by our rule, does nothing. Frail people buy it less often and
-catch more chest infections, and nobody writes down who is frail.
+To see what such tests can catch we need a place where we know the truth, so we
+let a computer make up a clinic of 100,000 older people and a winter
+tonic that does nothing. Frail people buy it less often and catch more chest
+infections, and nobody writes down who is frail.
 
 {{% lectures/table id="tbl-tonic" %}}
 
@@ -136,29 +134,21 @@ catch more chest infections, and nobody writes down who is frail.
 </div>
 
 <!--slot-->
-Table 1: A simulated clinic. The truth in all three rows is 1: neither the tonic nor the eye test does anything.
+Table 1: Simulated clinic. The truth in all three rows is 1, since neither the tonic nor the eye test does anything.
 {{% /lectures/table %}}
 
-The first row of <a href="#tbl-tonic" class="quarto-xref">Table 1</a> looks like good news. The other two spoil it, since
-no tonic keeps a wrist whole and no eye test stops a cough. The third is a **negative control
-exposure**: something that cannot matter, which frail people skip just as they
-skip the tonic.
+The first row of <a href="#tbl-tonic" class="quarto-xref">Table 1</a> looks like good news for the tonic. The other two
+spoil it, since no tonic keeps a wrist whole and no eye test stops a cough. The
+eye test is a **negative control exposure**, which cannot affect the outcome and
+which frail people skip just as they skip the tonic.
 
 Now add a second hidden cause. In homes where somebody smokes, fewer buy the
 tonic and more catch chest infections, while wrists break as before. The tonic
 now seems to do even better, at 0.60, and the wrists
 still say 0.73. Dividing one by the other, which would
-have put the first clinic right, gives 0.82, when the truth is 1. The
-wrists know nothing about smoke at home.
-
-{{% lectures/takeaway %}}
-
-A failed negative control says that something is wrong. A passed one says only
-that this one test found nothing.
-
-{{% /lectures/takeaway %}}
-
-What makes a test fair comes next.
+have put the first clinic right, gives 0.82 when the
+truth is 1. A failed negative control says that something is wrong, and a passed
+one says only that this test found nothing.
 
 {{% lectures/deeper %}}
 What a negative control must share, and correcting with one
@@ -184,7 +174,10 @@ In a real study, choose the controls and say what you expect of them before
 looking. Give their estimates with intervals, as for height. A wide interval
 around no difference is a test that could hardly have failed.
 
-The check from the matching chapter, in short: each trainee takes the survey
+Such a test can also fail.
+[Twins on Paper](/lectures/causal-inference/matching/) left pay in 1975, from
+before the job programme, out of the matching, and the trainees had earned 1,245
+dollars less that year than their supposed doubles. In short, each trainee takes the survey
 person with the nearest estimated chance of being a trainee, with pay in 1975
 left out of the model.
 
@@ -260,13 +253,12 @@ What a negative control must share, and correcting with one
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How big would a hidden cause have to be?
+## Give the hidden cause a size
 
-Nobody can prove that there is no hidden cause. We can ask how big one would
-need to be. Suppose that after 1971 some smokers had a health scare, stopped
-smoking and also gave up heavy work. We would put their extra weight down to
-stopping. Such a cause raises our answer because it
-is more common among those who stopped and also adds weight.
+Nobody can prove that there is no hidden cause. The statistician from upstairs asks how big one would need to be. Suppose some smokers had a
+health scare, stopped smoking and also gave up heavy work. A doctor might have
+seen it in a worried face, but the survey wrote down no such thing. It raises
+our answer if it is more common among those who stopped and also adds weight.
 
 {{% lectures/walkthrough id="1" %}}
 What hidden cause would bring 3.4 kg down to the line?
@@ -314,34 +306,32 @@ c(to_explain = short, kg_needed = short / share,
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-Compare that with what we measured.
-
 <figure id="fig-hidden">
 <img src="figures/fig-hidden-1.svg" alt="Two falling curves over how much more common a cause is in one group, up to 50 in 100, and the kilograms of weight change that go with it. The lower curve is where 1.4 kg is explained, the upper where 3.4 kg is. All measured things lie well below both: the furthest out are being 50 or older, with 13 in 100 and 3.7 kg, and smoking under 15 a day." loading="lazy">
 <figcaption>Figure 1: A hidden cause on the lower curve would bring our answer down to the director’s line, and on the upper curve to nothing. Each dot is something that we did measure, whichever way it pushes.</figcaption>
 </figure>
 
-No dot in <a href="#fig-hidden" class="quarto-xref">Figure 1</a> comes near. Age, the strongest, is worth about
-0.5 kg by the same product. All nine measured
-things together moved the answer up by 0.9 kg. To reach the
-line, something unmeasured would have to account for 1.4 kg of
-the answer.
-But to bring even the low end of the interval, 2.4 kg, to the
-line, 0.4 kg would do, about the size of age.
+No dot in <a href="#fig-hidden" class="quarto-xref">Figure 1</a>, each a thing that the survey did record, comes near. Age, the strongest, is worth about
+0.5 kg by the same product, and all nine together
+moved the answer up by 0.9 kg. An unmeasured cause would have
+to account for 1.4 kg. To bring the low end of the interval,
+2.4 kg, to the line, 0.4 kg would do, about
+the size of age.
 
-Such a thing can happen. In **simulated** smokers we let stopping add
-1.5 kg, below the line, and hid a health scare from ourselves. The
-comparison showed 3.1 kg. That we doubt so large a cause here is
-our judgement. Take gaining more than 10 kg, yes
-or no. After weighting, those who stopped ran 2.9 times the risk, and
-[If They Had Not Quit](/lectures/statistics/causal/) gave the **E-value**: to
-explain it all away, a hidden cause tied equally to stopping and to the gain
-would need ties of at least 5.2 times.
+Such a thing can happen. To show it, we let a computer make up smokers for whom
+stopping adds 1.5 kg, below the line, and hid a health scare from
+the comparison, which then showed 3.1 kg. That we doubt so large
+a cause in the real survey is our own judgement.
 
 {{% lectures/deeper %}}
 The formula, its conditions and a fair yardstick
 <!--slot-->
+
+The question can also be put for a yes or no, such as gaining more than 10 kg.
+After weighting, those who stopped ran 2.9 times the risk of that. The
+**E-value** from [If They Had Not Quit](/lectures/statistics/causal/) says that
+to explain it all away, a hidden cause tied equally to stopping and to the gain
+would need ties of at least 5.2 times.
 
 Let \(U\) be a hidden yes or no that, among people alike in what was measured,
 adds \(g\) kg whether or not they stop. If it is found in a share \(p_1\) of
@@ -492,10 +482,10 @@ The formula, its conditions and a fair yardstick
 
 ## Some who stopped may not have
 
-The file's "stopped" is only what people said. A review that set self-reports of
-smoking against chemical tests found them accurate in most studies, though not
-in all.[^4] For a sum by hand, take a yes or no: who gained more than
-10 kg?
+The survey's "stopped" is only what people said. A review that set self-reports
+of smoking against chemical tests found them accurate in most studies, though
+not in all.[^4] For a sum by hand we again take a yes or no, who gained
+more than 10 kg.
 
 {{% lectures/walkthrough id="2" %}}
 What if some who still smoked said they had stopped?
@@ -508,8 +498,8 @@ What if some who still smoked said they had stopped?
     14.4 in 100
 
 2.  Say that 5 in 100 of the real smokers said "stopped". The
-    recorded smokers are the rest, so divide to find them all: among those who
-    gained, and among those who did not.
+    recorded smokers are the rest, so divide to find them all, first among those
+    who gained and then among those who did not.
 
     113 / 0.95 = 118.9
 
@@ -581,7 +571,7 @@ errors [differ between groups](/lectures/community-epidemiology/measurement/), n
 can be promised.
 
 Nobody knows the true error rate, so we let it be uncertain. We draw a rate
-from a range that we find believable, correct the answer in kilograms, add the
+from a believable range, correct the answer in kilograms, add the
 play of chance, and do it 10,000 times. This is **probabilistic bias
 analysis**.[^5] Then we add a hidden cause, once mild and once gloomy.
 
@@ -593,8 +583,9 @@ analysis**.[^5] Then we add a hidden cause, once mild and once gloomy.
 Allow for misreports and the typical answer in <a href="#fig-draws" class="quarto-xref">Figure 2</a> rises to
 4.0 kg, with 95 in 100 of the draws between
 2.8 and 5.5. A mild hidden
-cause, pushing either way, hardly moves it. The gloomy one can only flatter us,
-and may be large.
+cause, pushing either way, hardly moves it. The gloomy one assumes that a hidden
+cause has only ever inflated our answer, by as much as
+3 kg.
 
 {{% lectures/keynumber %}}
 9 in 100
@@ -605,8 +596,8 @@ assumptions.
 
 {{% /lectures/keynumber %}}
 
-That is no measured risk of being wrong. It is our own assumptions, passed
-through arithmetic, so the ranges belong on the page beside it.
+This share is our assumptions passed through arithmetic and measures no real
+risk of being wrong, so the ranges belong beside it.
 
 {{% lectures/deeper %}}
 The bias analysis: model, choices and a check
@@ -734,10 +725,11 @@ The bias analysis: model, choices and a check
 
 ## Ask again, another way
 
-Witnesses who stood in different places are
-unlikely to err in the same way, so we ask studies whose faults differ. This is
-**triangulation**.[^6] Our other file holds US adults examined once,
-between 2005 and 2010.
+Witnesses who stood in different places are unlikely to err in the same way, so
+the health officer looks for studies with other faults. This is
+**triangulation**.[^6] One uses the health records, on US adults examined
+from 2005 to 2010 and followed for deaths to 2019, of which we need only the
+examination.
 
 {{% lectures/table id="tbl-ways" %}}
 
@@ -757,10 +749,9 @@ Table 2: Four ways in, each with its own weak spot.
 {{% /lectures/table %}}
 
 The second row of <a href="#tbl-ways" class="quarto-xref">Table 2</a> compares former with current smokers of the same age
-and sex. Nobody was followed:
-illness that makes people stop could hide weight, and death removes some from
-view. The third row follows people who stayed off cigarettes for a year, as a
-test confirmed, but sets nobody beside them who carried on.[^7]
+and sex, so illness that makes people stop could hide weight. The third follows
+people who stayed off cigarettes for a year, as a test confirmed, with no group
+who carried on.[^7]
 
 The fourth uses a [lottery at conception](/lectures/causal-inference/instruments/). A
 common gene variant makes smokers smoke more. Among current smokers, each copy
@@ -770,9 +761,9 @@ went with a body mass index (weight for height) lower by
 who never smoked there was no clear difference, a negative control built into the
 design.[^8]
 
-All four point the same way, and the three in kilograms lie above the line. They
-do not measure the same thing, so we do not average them. What counts is that we know
-of no one fault that would produce all four.
+All four point the same way, and the three given in kilograms lie above the
+line. They measure different things, so we do not average them. We know of no
+single fault that would produce all four.
 
 {{% lectures/deeper %}}
 What the other studies can and cannot carry
@@ -781,7 +772,7 @@ What the other studies can and cannot carry
 The comparison in the second row is a straight-line model for body mass index
 with age, age squared and sex, on 4,700 current and former
 smokers, without the survey's weights. It describes these people and is no
-effect of stopping. Its interval, 5.2 to
+effect of stopping. Nobody was followed, and death removes some from view. Its interval, 5.2 to
 7.5 kg, allows for chance alone. It was turned into kilograms
 with the mean height of the 1971 smokers.
 
@@ -843,41 +834,13 @@ never_smokers <- c(0.05, -0.05, 0.18)
 
 {{% /lectures/code %}}
 
-## One page
-
-> **Question.** How much more would these smokers have gained, over about ten
-> years, had all stopped rather than none?
->
-> **Answer.** About 3.4 kg (95% confidence interval
-> 2.4 to 4.5). Our line is 2 kg.
->
-> **It leans on** nine measured things being enough, on people's own word, and on
-> who was weighed again (counting the 63 who were not:
-> 3.5 kg).
->
-> **We tried to break it.** Height passed. Misreports unrelated to weight would
-> raise the figure. Age, our strongest measured cause, is worth
-> 0.5 kg of the 1.4 a hidden one
-> would need. Assuming a large, one-sided one,
-> 9 in 100 corrected answers fall below the
-> line. Other kinds of study point the same way.
->
-> **What would change our mind.** A hidden cause worth 1.4 kg, or a
-> better study of people like ours finding less than the line.
->
-> **Decision.** Offer the weight visit. Record weight, check stopping by a test,
-> and look again after a year.
->
-> **Limits.** US smokers of the 1970s, not our patients. No reason to keep
-> smoking.
-
-"I can sign that," says the director.
-
 ## Which question, which design
 
-That ends the course on finding a believable comparison when nobody tossed a
-coin. Always start with [what you ask](/lectures/causal-inference/question/) and with
-[a drawing of what causes what](/lectures/causal-inference/diagrams/). Then see <a href="#tbl-map" class="quarto-xref">Table 3</a>.
+Before writing, the statistician asks what kind of question this was. After
+[the question](/lectures/causal-inference/question/) and
+[a drawing of causes](/lectures/causal-inference/diagrams/), the design depends
+on how people came to be treated (<a href="#tbl-map" class="quarto-xref">Table 3</a>). Our smokers are in the first row,
+and the director's medicine, given visit by visit, is in the fifth.
 
 {{% lectures/table id="tbl-map" %}}
 <div class="table-scroll">
@@ -896,15 +859,42 @@ coin. Always start with [what you ask](/lectures/causal-inference/question/) and
 Table 3: A map of the course.
 {{% /lectures/table %}}
 
-Whichever you choose, finish as we did: test it on a known answer, size the
-doubts, and ask another way.
+## One page
 
-On the way out the director stops. "You doubt that there is a large hidden
-cause. How much? Would you bet on it?" The doctor has an opinion, which changes
-with each patient. The statistician would write it down first. A doubt is a
-belief with a size. May we calculate with it? The course on Bayesian statistics
-begins there, with
-[One Patient at a Time](/lectures/bayesian-statistics/updating/).
+> **Question.** How much more would these smokers have gained, over about ten
+> years, had all stopped rather than none?
+>
+> **Answer.** About 3.4 kg (95% confidence interval
+> 2.4 to 4.5). Our line is 2 kg.
+>
+> **It leans on** nine measured things being enough, on people's own word, and on
+> who was weighed again. Counting the 63 who were not, the figure is
+> 3.5 kg.
+>
+> **We tried to break it.** Height passed. Misreports unrelated to weight would
+> raise the figure. Age, the strongest cause we measured, is worth
+> 0.5 kg, and a hidden one would need
+> 1.4. If we assume a large one that only ever inflates the figure,
+> 9 in 100 corrected answers fall below the line.
+> Other kinds of study point the same way.
+>
+> **What would change our mind.** A hidden cause worth 1.4 kg, or a
+> better study of people like ours finding less than the line.
+>
+> **Decision.** Offer the weight visit. Record weight, check stopping by a test,
+> and look again after a year.
+>
+> **Limits.** These were US smokers of the 1970s, and our patients are others.
+> Stopping does far more good than these kilos do harm, so nothing here is a
+> reason to keep smoking.
+
+The director says "I can sign that," and does. Then out of the drawer comes the
+sheet with the six lines, and under them what the clinic's file gave. "Now the same page for the medicine," says the director.
+
+The doctor has gone back to the consulting room. There the doctor finishes a
+prescription and, before handing it over, writes beside it why it was given.
+What the doctor sees in a patient and nobody records is the doubt that our old
+file can never test, and from today some of it is written down.
 
 [^1]: Lipsitch, M., Tchetgen Tchetgen, E., & Cohen, T. (2010). Negative
     controls: a tool for detecting confounding and bias in observational

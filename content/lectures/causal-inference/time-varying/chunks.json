@@ -10,14 +10,14 @@
     },
     "fig-around": {
       "alt": "A line over nine visits, from four before the start to four after. Average pressure climbs slowly from 151 to 158 mm Hg at the visit where the medicine starts, drops to 142 at the next visit and stays near there.",
-      "caption": "Simulated patients who started the medicine: average upper blood pressure. The reading at visit 0 is taken before the first tablet.",
+      "caption": "Simulated patients who started the medicine, average upper blood pressure. The reading at visit 0 is taken before the first tablet.",
       "code": "library(ggplot2)\nbrown <- \"#8a4b00\"\nteal <- \"#0f7981\"\nline <- data.frame(visit = -4:4, mmhg = as.vector(around))\nggplot(line, aes(visit, mmhg)) +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_line(colour = teal, linewidth = 0.9) +\n  geom_point(size = 3) +\n  geom_text(data = line[line$visit %in% c(-4, 0, 1, 4), ],\n            aes(label = sprintf(\"%.0f\", mmhg),\n                hjust = ifelse(visit == 1, -0.3, 0.5),\n                vjust = ifelse(visit == 1, -0.6, -1))) +\n  annotate(\"text\", x = 0.7, y = 137, hjust = 0,\n           label = \"on it\") +\n  annotate(\"text\", x = 0.3, y = 137, hjust = 1,\n           label = \"not yet\") +\n  scale_x_continuous(breaks = -4:4) +\n  scale_y_continuous(limits = c(135, 165)) +\n  labs(x = \"Visits since the first prescription\",\n       y = \"Pressure (mm Hg)\")",
       "figure": "figures/fig-around-1.svg",
       "output": ""
     },
     "fig-forward": {
-      "alt": "Two panels over 36 months. Top, average pressure: with the medicine it drops after the first visit to about 138 mm Hg, without it stays about 151. Bottom, share with a heart attack or stroke so far: both lines rise from zero, ending at 9 in 100 with the medicine and 15 without. Dotted lines show the truth: close to the solid ones, except that without the medicine it ends higher, near 17.",
-      "caption": "Simulated patients under two rules. Solid: played forward from the file. Dotted: the truth.",
+      "alt": "Two panels over 36 months. Top, average pressure: with the medicine it drops after the first visit to about 138 mm Hg, without it stays about 151. Bottom, share with a heart attack or stroke so far: both lines rise from zero, ending at 9 in 100 with the medicine and 15 without. Dotted reference lines lie close to the solid ones, except that without the medicine the dotted one ends higher, near 17.",
+      "caption": "Simulated patients under two rules. Solid: played forward from the file. Dotted: marks to measure against.",
       "code": "panel <- c(\"Average pressure (mm Hg)\",\n           \"Heart attack or stroke so far (in 100)\")\nrules <- c(\"Medicine from the start\", \"Never\")\nlines <- function(values, k, rule, what) {\n  month <- if (k == 1) 3 * (0:11) else 3 * (0:12)\n  data.frame(month = month, y = values, panel = panel[k],\n             rule = rules[rule], what = what)\n}\nboth <- rbind(\n  lines(by_play$pressure[\"with\", ], 1, 1, \"played\"),\n  lines(by_play$pressure[\"never\", ], 1, 2, \"played\"),\n  lines(true_with[\"pressure\", ], 1, 1, \"truth\"),\n  lines(true_never[\"pressure\", ], 1, 2, \"truth\"),\n  lines(c(0, 100 * by_play$risk[\"with\", ]), 2, 1, \"played\"),\n  lines(c(0, 100 * by_play$risk[\"never\", ]), 2, 2, \"played\"),\n  lines(c(0, 100 * true_with[\"risk\", ]), 2, 1, \"truth\"),\n  lines(c(0, 100 * true_never[\"risk\", ]), 2, 2, \"truth\"))\nboth$panel <- factor(both$panel, panel)\nboth$rule <- factor(both$rule, rules)\nggplot(both, aes(month, y, colour = rule,\n                 group = paste(rule, what))) +\n  geom_line(data = both[both$what == \"played\", ], linewidth = 0.9) +\n  geom_point(data = both[both$what == \"played\" &\n               both$month %% 6 == 0, ], aes(shape = rule),\n             size = 2.5) +\n  geom_line(data = both[both$what == \"truth\", ], linewidth = 0.9,\n            linetype = \"dotted\", colour = \"#161c26\") +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(breaks = seq(0, 36, 6)) +\n  labs(x = \"Months from the first visit\", y = NULL,\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-forward-1.svg",
       "output": ""
@@ -30,15 +30,15 @@
       "output": ""
     },
     "fig-result": {
-      "alt": "Three rows of two points with intervals. Pressure left alone: 10 with the medicine and 12 without, close together. Weights: 9 and 14. Played forward: 9 and 15. The truth, dashed lines, is at 9 and 17.",
-      "caption": "Simulated patients: events in 100 within three years, with 95% intervals. Dashed lines are the truth for each rule.",
+      "alt": "Three rows of two points with intervals. Pressure left alone: 10 with the medicine and 12 without, close together. Weights: 9 and 14. Played forward: 9 and 15. Dashed lines stand at 9 and 17.",
+      "caption": "Simulated patients. Events in 100 within three years, with 95% intervals. Each dashed line is a mark to measure one rule against.",
       "code": "ways <- c(\"Pressure\\nleft alone\", \"Weights\", \"Played\\nforward\")\nres <- data.frame(\n  way = factor(rep(ways, each = 2), rev(ways)),\n  rule = factor(rep(rules, 3), rules),\n  y = 100 * c(est$plain, est$weights, est$play),\n  low = 100 * c(limits[1, ]), high = 100 * c(limits[2, ]))\nres$row <- as.numeric(res$way) +\n  ifelse(res$rule == \"Never\", -0.17, 0.17)\nggplot(res, aes(y, row, colour = rule, shape = rule)) +\n  geom_vline(xintercept = 100 * truth, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.14,\n                orientation = \"y\", linewidth = 0.8) +\n  geom_point(size = 3.5) +\n  scale_colour_manual(values = c(teal, brown)) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_y_continuous(breaks = 1:3, labels = rev(ways)) +\n  labs(x = \"Events in 100 within three years\", y = NULL,\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-result-1.svg",
       "output": ""
     },
     "fig-strict": {
-      "alt": "Four rows of dots, events spared in 100. With the usual doctor, weights and playing forward scatter around the truth of 8. With the strict doctor, playing forward stays near it, while the weights scatter very widely, some below zero, and average 5.",
-      "caption": "Simulated clinics, 40 for each doctor. Dot: one clinic. Bar: average. Dashed: truth.",
+      "alt": "Four rows of dots, events spared in 100. With the usual doctor, weights and playing forward scatter around the dashed line at 8. With the strict doctor, playing forward stays near it, while the weights scatter very widely, some below zero, and average 5.",
+      "caption": "Simulated clinics, 40 for each doctor. Dot: one clinic. Bar: average. Dashed: the same mark as before.",
       "code": "groups <- c(\"Usual doctor,\\nweights\", \"Usual doctor,\\nforward\",\n            \"Strict doctor,\\nweights\", \"Strict doctor,\\nforward\")\ndots <- data.frame(\n  who = factor(rep(groups, each = 40), rev(groups)),\n  y = 100 * c(usual[\"weights\", ], usual[\"play\", ],\n              firm[\"weights\", ], firm[\"play\", ]))\nmeans <- aggregate(y ~ who, dots, mean)\nset.seed(3)\nggplot(dots, aes(y, who)) +\n  geom_vline(xintercept = 100 * true_fewer, linetype = \"dashed\") +\n  geom_vline(xintercept = 0, colour = \"#b4b7ba\") +\n  geom_jitter(height = 0.18, width = 0, alpha = 0.45,\n              colour = teal) +\n  geom_point(data = means, shape = \"|\", size = 10, colour = brown) +\n  labs(x = \"Events spared in 100\", y = NULL)",
       "figure": "figures/fig-strict-1.svg",
       "output": ""
@@ -111,8 +111,8 @@
     "content/lectures/causal-inference/time-varying/figures/fig-loop-1.svg": "f602c3925a18fba85362f85e39553f811bd1dba542e068254862f52b26638ad7",
     "content/lectures/causal-inference/time-varying/figures/fig-result-1.svg": "f272a18124a072d2e77b0dfa21cc9b01bf05839414598270e999ef0496706cec",
     "content/lectures/causal-inference/time-varying/figures/fig-strict-1.svg": "fdb4ec14797e2f27484c78b0c662261d341c23d7961e2ba6df6f3820b4f91da7",
-    "content/lectures/causal-inference/time-varying/index.md": "87f8086560712fd25e38a16ce7a2fa958dd3e1d2cf07d12ac599670f66dc795e",
-    "content/lectures/causal-inference/time-varying/index.qmd": "1ad5f1a36ff5ae370bc24afada4bc9f8d4daf8256963ed2fe1f1078db21774aa",
+    "content/lectures/causal-inference/time-varying/index.md": "80445f895bbf4eff7b831ed6fd44a30dca0c6fc13b966cb507de8326eab82b51",
+    "content/lectures/causal-inference/time-varying/index.qmd": "d3cfcb8b880537ad1fa52207a62943fe0089c328330a52397ab10db5af9ab825",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

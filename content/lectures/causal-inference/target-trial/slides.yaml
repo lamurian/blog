@@ -207,8 +207,12 @@ slides:
       strength of records like these.
 
   - layout: statement
-    heading: '"I decide again at every visit"'
+    heading: What the director is told
     body: |
-      What if today's treatment depends on yesterday's result?
+      Fix the strategy and the clock on the first day.
+
+      This file is **too small** to say whether starting by the second visit helps.
     notes: |
-      Next chapter: The Doctor Reacts.
+      37 fewer in 1,000, 95% interval 14 more to 84 fewer. The director's 78 came
+      close by accident. The trial fixes a rule on day one; the doctor decides
+      again at every visit.

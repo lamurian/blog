@@ -19,15 +19,18 @@ params:
 ---
 
 
-"Those on the medicine have just as many heart attacks," says the director, who
-holds the budget. "So why do we pay for it?"
+The director holds a pencil over the line of next year's budget that pays for a
+blood pressure medicine. You look after the numbers at this heart clinic, and the
+director has read a sum from its file.
 
-The clinic's records follow 2,500 patients with high blood pressure,
-and they are **simulated**: a computer made up every patient, so nothing here
-says anything about a real medicine. All began without treatment and were seen
-every three months for up to three years. At any visit the doctor could start a
-certain medicine, which nobody then stopped. The file notes whether a heart
-attack or a stroke came before the next visit.
+"Heart attacks and strokes come after visits with the medicine about as often as
+after visits without it," says the director, who signs for the money. "So why do
+we pay for it?"
+
+The file follows 2,500 patients with high blood pressure, seen
+every three months for up to three years. None was treated at first. At any visit
+the doctor could start a certain medicine, which has no name here and which nobody then stopped. A program made these patients, so nothing in
+the file says anything about a real medicine.
 
 {{% lectures/walkthrough id="1" %}}
 How often did a heart attack or stroke follow a visit?
@@ -39,7 +42,8 @@ How often did a heart attack or stroke follow a visit?
     108 / 11,278 × 1,000 =
     9.6
 
-2.  Without it: 152 of 14,812 visits.
+2.  Without it there were 14,812 visits and
+    152 such events.
 
     152 / 14,812 × 1,000 =
     10.3
@@ -47,8 +51,7 @@ How often did a heart attack or stroke follow a visit?
 {{% lectures/result %}}
 
 In every 1,000 visits, 9.6 with the medicine and
-10.3 without it were followed by one. The director's "just as
-many" is about right.
+10.3 without it were followed by one.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -86,31 +89,33 @@ round(rate, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-"I have watched that medicine work," says the doctor. "You may both be right,"
-says the statistician. "You are answering different questions."
+"I have watched that medicine work," says the doctor, who sees these patients. The statistician from the office
+upstairs, who tends to ask a question where others give an opinion, has come in
+too. "You may both be right," says the statistician. "Are you sure you are asking
+the same thing?"
 
 ## Three questions that sound alike
 
-When a barometer's needle drops, rain is likely. Pushing the needle back up
-keeps nobody dry. A thing can tell you what is coming without being a handle on
-it.
+A falling barometer predicts rain, yet pushing its needle back up keeps nobody
+dry.
 
-Questions about patients come in three kinds.[^1] We can **describe**: what
-followed the visits with the medicine? The sum above does that, correctly.
+Questions about patients come in three kinds.[^1] The first is to
+**describe** what has happened, such as what followed the visits with the
+medicine. The sum above does that correctly.
 
-We can **predict**: after which visits is one likely? Age helps a lot.
+The second is to **predict** after which visits a heart attack or stroke is
+likely, and age helps a lot.
 
 After a visit by somebody aged 65 or more it happened
 16 times in 1,000, under 55 only
 6 times. That tells us whom to watch. It offers
 nothing to do, since nobody can be made younger.
 
-Or we can ask **what would happen if** we did something: how many heart attacks
-and strokes with the medicine, and how many without? This **causal question** is
-the director's, because paying for a medicine is doing something.
-
-The three use one file and often the same arithmetic, so one is easily passed
-off as another. What exactly would answer the third?
+The third is to ask **what would happen if** we did something, here how many
+heart attacks and strokes there would be with the medicine and how many without.
+This **causal question** is the director's, because paying for a medicine is
+doing something.[^2] All three use one file and often the same arithmetic,
+so an answer to one is easily passed off as an answer to another.
 
 {{% lectures/code %}}
 
@@ -128,10 +133,10 @@ round(by_age, 1)
 
 ## Run the three years twice
 
-Picture a film of our patients, and shoot it twice. In one version everybody starts the medicine at the first visit. In the
-other, nobody ever does. The people, their ages and their habits are the same in
-both. Apart from the play of chance, whatever ends differently is the
-medicine's doing.
+Picture a film of our patients, shot twice. In one version everybody starts the
+medicine at the first visit, and in the other nobody ever does. The people, their
+ages and their habits are the same in both. Apart from the play of chance,
+whatever ends differently is the medicine's doing.
 
 <figure id="fig-worlds">
 <img src="figures/fig-worlds-1.svg" alt="Two panels of dots, each dot a person. Top, the question: two full blocks of the same 30 people, all taking the medicine on the left, none on the right. Bottom, the records: on the left only those who took it, mostly from the upper rows, on the right only the others. Each block has empty places where the other block has a person." loading="lazy">
@@ -141,12 +146,12 @@ medicine's doing.
 A version that did not happen is **counterfactual**, "counter to the facts".
 What would happen to one person with the medicine, and without, are their two
 **potential outcomes**; [If They Had Not Quit](/lectures/statistics/causal/)
-shows them with a question mark for each life not lived.[^2] A **causal
-effect** is the difference between the two. For a crowd it sets a world against
-a world: the same people, the same years, one thing changed.
+shows them with a question mark for each life not lived.[^3] A **causal
+effect** is the difference between the two. For a crowd it sets one world against
+another, with the same people over the same years and one thing changed.
 
-Real life is filmed once. Our patients are invented, so the program that made
-them can shoot both, here for half a million people like ours to keep luck out
+Real life is filmed once. The program that made our patients can shoot both
+films, here for half a million people like ours to keep luck out
 of the count.
 
 Of every 1,000 who take the medicine from the first visit, 89 have a
@@ -162,7 +167,7 @@ the medicine from the first visit. True of the simulated clinic only.
 
 {{% /lectures/keynumber %}}
 
-Here, then, the doctor is right. Still, this average does not say which
+The doctor is right. Still, this average does not say which
 84 people were spared.
 
 {{% lectures/deeper %}}
@@ -212,9 +217,6 @@ round(1000 * two / n_sim, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Why, then, do the director's records show next to nothing?
-
 {{% lectures/code %}}
 
 ``` r
@@ -278,8 +280,7 @@ Look at the bottom of <a href="#fig-worlds" class="quarto-xref">Figure 1</a>. V
 it are different visits, of different people or of one person at different
 times. No lot decided which was which. Somebody did, visit by visit.
 
-To set the records beside the two worlds, we count the worlds in the director's
-way, per 1,000 visits.
+To set the records beside the two worlds, we count the worlds per 1,000 visits.
 
 <figure id="fig-riddle">
 <img src="figures/fig-riddle-1.svg" alt="Heart attacks or strokes per 1,000 visits, in two rows. Records: 9.6 with the medicine and 10.3 without, with wide overlapping intervals. Two worlds: 7.8 if all take it and 15.7 if none does, far apart." loading="lazy">
@@ -293,18 +294,9 @@ outside that range, so bad luck is a poor excuse.
 
 The director's sum is correct. It says what followed the visits that happened to
 be with the medicine, and without. It does not say what would happen if we gave
-it, or did not. Real records would not warn you, since nobody can draw the lower
-half of that figure for them. Why the halves differ here, and how to get from
-one to the other, we leave open until
-[The Doctor Reacts](/lectures/causal-inference/time-varying/). Meanwhile, records like
-these are no reason for anybody to stop a medicine.
-
-{{% lectures/takeaway %}}
-
-A difference between two groups is a fact about the records. A causal effect is
-a difference between two worlds that hold the same people.
-
-{{% /lectures/takeaway %}}
+it, or did not. With real records nobody could draw the lower row to warn you. Why the two rows
+disagree, this chapter leaves open. Records like these are no reason for
+anybody to stop a medicine.
 
 A group can stand in for a whole world when a lot decides who joins it. Such
 groups are **exchangeable**: had they swapped treatments, we would expect the
@@ -403,16 +395,13 @@ Why a lot works, and the interval for the records
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Fewer by how much?
+## A trial with the question filled in
 
-A real trial, this time. In the 1980s, 17,187 patients in hospital with a
-suspected heart attack drew lots, for aspirin, for a drug that dissolves clots,
-for both or for neither.[^3] We look at aspirin, 160 mg a day for a month,
-against dummy tablets. The question is all there: these people, that tablet
-or a dummy, death from disease of heart or blood vessels, within five weeks.
-
-"A fifth off" in a shop window does not say what you save until you know the
-price. Risk is the same.
+In the 1980s, 17,187 patients in
+hospital with a suspected heart attack drew lots for aspirin, for a drug that
+dissolves clots, for both or for neither.[^4] We look at aspirin, 160 mg a day
+for a month, against dummy tablets. Its question names the patients, the tablet, the dummy, the outcome (death from
+disease of the heart or blood vessels) and the five weeks.
 
 {{% lectures/walkthrough id="2" %}}
 How many fewer deaths with aspirin?
@@ -421,9 +410,9 @@ How many fewer deaths with aspirin?
 1.  On dummy tablets 1,016 of 8,600 died, on aspirin
     804 of 8,587.
 
-    dummy: 11.81 in 100
+    11.81 in 100 on dummy tablets
 
-    aspirin: 9.36 in 100
+    9.36 in 100 on aspirin
 
 2.  Subtract.
 
@@ -484,9 +473,9 @@ c(100 * p, fewer_per_100 = 100 * difference,
 {{% /lectures/walkthrough %}}
 
 That is a **risk difference**, a **risk ratio** and a **number needed to
-treat**. The ratio is silent about how many, and the difference is what a budget
-buys, so a question should say which it wants. The trial says nothing about who
-should take aspirin on an ordinary day.
+treat**. The director's budget pays for people spared, which the ratio does not count, so
+a question should say which measure it wants. The trial says nothing about who should take aspirin on an ordinary
+day.
 
 {{% lectures/deeper %}}
 Intervals for a difference, a ratio and a number to treat
@@ -549,30 +538,31 @@ round(with(isis, tapply(100 * deaths / patients,
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-That gain holds for people like those. What about others?
-
 ## Whose average?
 
-An average depends on who is in the room. Split the invented patients into
-those who smoke or have diabetes, and the rest.
+The figure of 84 in 1,000 is an average, and it depends on who is
+averaged. We split our patients into those who smoke or
+have diabetes, and the rest.
 
 {{% lectures/walkthrough id="3" %}}
 How many fewer in 1,000, for two kinds of patient?
 <!--slot-->
 
-1.  Neither smoker nor diabetic: 124 without the medicine,
-    61 with it.
+1.  Among those who neither smoke nor have diabetes there are
+    124 without the medicine and 61 with
+    it.
 
     63 fewer in 1,000, ratio
     0.49
 
-2.  Smoker, diabetic or both: without it 245, and with it
-    only 130.
+2.  Among smokers, diabetics and those who are both there are
+    245 without it and only 130 with it.
 
     115 fewer, ratio
     0.53
 
-3.  Everybody: 40 in 100 are of the second kind. Mix the two in those shares.
+3.  For everybody, mix the two. Of all patients, 40 in 100 are of the second
+    kind.
 
     0.60 × 63 +
     0.40 × 115 = 84
@@ -614,16 +604,17 @@ round(kinds, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-There is no "the effect" until we say in whom. Three choices come up again and
-again:
+So the director has to say in whom.
 
-- **Everybody.** What if a rule reached all of them?
-- **Those who did it.** What if they had not?
-- **Those who could go either way.** These are the people a nudge might tip.
+- **Everybody**, for a rule that would reach all of them.
+- **Those who did it**, and what would have happened had they not.
+- **Those who could go either way**, whom a nudge might tip.
 
-To see all three, take real records of US smokers, some of whom had stopped by a
-second examination years later. How much weight did stopping add? We weight them
-as [If They Had Not Quit](/lectures/statistics/causal/) does.
+To see all three we take real records of US smokers aged 25 to 74, examined
+between 1971 and 1975 and again in 1982. Of the 1,566 weighed
+both times, 403 had stopped in between. We ask how much weight
+stopping added, weighting them as
+[If They Had Not Quit](/lectures/statistics/causal/) does.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -639,12 +630,12 @@ as [If They Had Not Quit](/lectures/statistics/causal/) does.
 US smokers: weight gained because of stopping, for three crowds, if the nine things measured account for who stopped.
 {{% /lectures/table %}}
 
-Here the three answers are nearly the same. They need not be,
-when an effect differs much between people and those who choose it are unusual.
-And stopping smoking is worth far more than some kilos.
+Here the three answers are nearly the same. They can differ when an effect
+varies much between people and those who choose it are unusual. None of these
+kilos is a reason to go on smoking, which costs far more than they do.
 
-For people who would always do a thing, or never, records cannot show the other
-road. That everybody we ask about had some chance of either is called
+Records cannot show the other road for people who would always do a thing, or
+never. That everybody we ask about had some chance of either is called
 **positivity**.
 
 {{% lectures/deeper %}}
@@ -714,9 +705,6 @@ range(e)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Averaged over whom is settled. Over how long?
-
 {{% lectures/code %}}
 
 ``` r
@@ -756,10 +744,10 @@ Naming the crowd: three estimands
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## By when?
+## Every question needs a closing date
 
 Count deaths over a hundred years and no medicine saves anybody, since in both
-worlds everybody is dead. A causal question needs a closing date.
+worlds everybody is dead. So a causal question has to say by when.
 
 <figure id="fig-time">
 <img src="figures/fig-time-1.svg" alt="Two rising lines from month 0 to month 36. When nobody takes the medicine the count reaches 173 per 1,000, when all take it 89. The lines start together and draw apart." loading="lazy">
@@ -770,8 +758,7 @@ In <a href="#fig-time" class="quarto-xref">Figure 3</a>, after three months the
 1,000. After a year it is 28, and after three years 84.
 Even the ratio moves, from 0.79 to
 0.55 to 0.52, because in this invented
-world the medicine needs until the next visit to do most of its work. So say which
-date you mean. Our file stops at three years.
+world the medicine needs until the next visit to do most of its work. So the question names a date, and our file stops at three years.
 
 {{% lectures/code %}}
 
@@ -802,12 +789,13 @@ ggplot(curve, aes(month, y, colour = who)) +
 
 ## "Lose weight" is not something you can do to people
 
-"Our patients should weigh less," says the health officer. "How many heart
-attacks would that save?"
+The health officer of the district, who answers for the people who never come to
+the clinic, has a wish. "Our patients should weigh less," says the
+health officer. "How many heart attacks would that save?"
 
 "Weigh less how?" asks the statistician. Eating less, surgery, illness and
 taking up smoking all move the scales, and each makes a second film with its own
-ending.[^4] A causal question needs an **action**, something a person could
+ending.[^5] A causal question needs an **action**, something a person could
 carry out or a trial could order.
 
 {{% lectures/table %}}
@@ -827,7 +815,7 @@ A result on the left, something to do on the right.
 The records must match the action too: what we saw in those who did it has to be
 what would happen if we had them do it. This is **consistency**, and it means
 little when "it" was ten different things. No rule says how exact is exact
-enough; that takes people who know the subject.[^5] In our clinic, "start
+enough, and it takes people who know the subject to judge.[^6] In our clinic, "start
 at the first visit" is one action and "start when the doctor sees fit" another.
 
 ## When your treatment is my business
@@ -835,13 +823,13 @@ at the first visit" is one action and "start when the doctor sees fit" another.
 Whether a child catches measles depends on the child's own vaccination and
 [on how many others had theirs](/lectures/community-epidemiology/transmission/). This is
 **interference**, and then a question has to say what everybody else
-gets.[^6] At our clinic we assume none: one patient's tablets do
+gets.[^7] At our clinic we assume none: one patient's tablets do
 nothing to another's arteries.
 
 ## The question, written down
 
-Before choosing any method, it pays to say exactly which action, in which
-people.[^7]
+Before anybody chooses a method, the statistician takes a clean sheet and writes
+the director's question on it in six lines.[^8]
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -859,49 +847,49 @@ people.[^7]
 <!--slot-->
 Six lines that turn "does it work?" into something that has an answer.
 {{% /lectures/table %}}
+{{% lectures/takeaway %}}
 
-In the invented clinic the answer is 84 fewer in 1,000. Subtracting in
-the records does not give it.
+The program that made the patients answers all six lines with 84 fewer in
+1,000. Subtracting in
+the file set 9.6 against 10.3 in 1,000 visits and answered
+something else.
 
-The director reads the table twice. "Fine. Now get me that number from the
-files, without your second take."
+{{% /lectures/takeaway %}}
 
-For that we must compare people who are alike in what matters. Taking everything
-in the file into account is tempting, and
-[it can do harm](/lectures/community-epidemiology/confounding/). We know what we ask. What
-must we hold still to answer it? We begin by
-[drawing what leads to what](/lectures/causal-inference/diagrams/).[^8]
+The director reads the sheet twice and keeps it. "Fine. Now get me that figure
+from the file," says the director, and puts the pencil down. The budget line for
+the medicine stays blank.
 
 [^1]: Hernán, M. A., Hsu, J., & Healy, B. (2019). A second chance to get
     causal inference right: a classification of data science tasks. *CHANCE*,
     32(1), 42-49. <https://doi.org/10.1080/09332480.2019.1579578>
 
-[^2]: Rubin, D. B. (1974). Estimating causal effects of treatments in
+[^2]: Further reading, with R: Barrett, M., D'Agostino McGowan, L., &
+    Gerke, T. *Causal Inference in R*. <https://www.r-causal.org/>
+
+[^3]: Rubin, D. B. (1974). Estimating causal effects of treatments in
     randomized and nonrandomized studies. *Journal of Educational Psychology*,
     66(5), 688-701. <https://doi.org/10.1037/h0037350>
 
-[^3]: ISIS-2 Collaborative Group (1988). Randomised trial of intravenous
+[^4]: ISIS-2 Collaborative Group (1988). Randomised trial of intravenous
     streptokinase, oral aspirin, both, or neither among 17,187 cases of
     suspected acute myocardial infarction: ISIS-2. *The Lancet*, 332(8607),
     349-360. <https://doi.org/10.1016/S0140-6736(88)92833-4>
 
-[^4]: Hernán, M. A., & Taubman, S. L. (2008). Does obesity shorten life?
+[^5]: Hernán, M. A., & Taubman, S. L. (2008). Does obesity shorten life?
     The importance of well-defined interventions to answer causal questions.
     *International Journal of Obesity*, 32(S3), S8-S14.
     <https://doi.org/10.1038/ijo.2008.82>
 
-[^5]: Hernán, M. A., & Robins, J. M. *Causal Inference: What If*, chapters
+[^6]: Hernán, M. A., & Robins, J. M. *Causal Inference: What If*, chapters
     1 and 3, free at <https://miguelhernan.org/whatifbook>.
 
-[^6]: Hudgens, M. G., & Halloran, M. E. (2008). Toward causal
+[^7]: Hudgens, M. G., & Halloran, M. E. (2008). Toward causal
     inference with interference. *Journal of the American Statistical
     Association*, 103(482), 832-842.
     <https://doi.org/10.1198/016214508000000292>
 
-[^7]: Goetghebeur, E., le Cessie, S., De Stavola, B., Moodie, E. E., &
+[^8]: Goetghebeur, E., le Cessie, S., De Stavola, B., Moodie, E. E., &
     Waernbaum, I. (2020). Formulating causal questions and principled
     statistical answers. *Statistics in Medicine*, 39(30), 4922-4948.
     <https://doi.org/10.1002/sim.8741>
-
-[^8]: Further reading, with R: Barrett, M., D'Agostino McGowan, L., &
-    Gerke, T. *Causal Inference in R*. <https://www.r-causal.org/>

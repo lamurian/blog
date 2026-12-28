@@ -10,7 +10,7 @@
     },
     "fig-coverage": {
       "alt": "Three panels of 100 short horizontal lines each, with an upright line at the truth, 2. Plug-in: nearly all lines lie to the right of 2, and 12 cross it. Corrected on the same people: very narrow lines, again to the right, 6 cross it. Cross-fitted: wider lines centred on 2, and 98 cross it.",
-      "caption": "SIMULATED: the interval of each of 100 studies, for three methods. The upright line is the truth, 2.",
+      "caption": "Simulated. The interval of each of 100 studies, for three methods. The upright line is the truth, 2.",
       "code": "method <- c(\"Plug-in\", \"Same people\", \"Cross-fitted\")\nlines <- do.call(rbind, lapply(1:3, function(k) {\n  r <- results[[k + 1]]\n  data.frame(method = factor(method[k], method), study = 1:100,\n             low = r[\"low\", ], high = r[\"high\", ])\n}))\nlines$truth <- ifelse(lines$low <= 2 & lines$high >= 2,\n                      \"Holds 2\", \"Misses 2\")\nggplot(lines, aes(y = study, colour = truth)) +\n  geom_vline(xintercept = 2, linewidth = 0.4) +\n  geom_segment(aes(x = low, xend = high, yend = study),\n               linewidth = 0.7) +\n  facet_wrap(~method, ncol = 3) +\n  scale_colour_manual(values = c(\"Holds 2\" = teal,\n                                 \"Misses 2\" = brown)) +\n  scale_x_continuous(breaks = c(2, 2.4)) +\n  labs(x = \"Effect (points)\", y = \"Study\", colour = NULL) +\n  theme(legend.position = \"top\", axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-coverage-1.svg",
       "output": ""
@@ -24,7 +24,7 @@
     },
     "fig-shape": {
       "alt": "Two panels against the first number, from minus 2 to 2. Top, the result without treatment: the truth is a deep U, the straight line is almost flat, and the forest follows the U but cuts off its ends. Bottom, the chance of being treated: again the truth is a U, the straight line is flat, and the forest is a jagged U.",
-      "caption": "SIMULATED people. The truth (dark line) bends along the first number. A straight line lies flat across it, and a forest follows it, roughly.",
+      "caption": "Simulated people. The truth (dark line) bends along the first number. A straight line lies flat across it, and a forest follows it, roughly.",
       "code": "library(ggplot2)\nlibrary(randomForest)\nx <- study$x\nno <- study$a == 0\nset.seed(1)\nforest_y <- randomForest(x[no, ], study$y[no], ntree = 200,\n                         nodesize = 5, mtry = 3)\nforest_a <- suppressWarnings(\n  randomForest(x, study$a, ntree = 200, nodesize = 50, mtry = 3))\nline_y <- lm(study$y[no] ~ ., data.frame(x[no, ]))\nline_a <- glm(study$a ~ ., binomial, data.frame(x))\n# set everybody's first number to g, then average\nalong <- function(predictor) {\n  sapply(seq(-2, 2, 0.1), function(g) {\n    z <- x\n    z[, 1] <- g\n    mean(predictor(z))\n  })\n}\ngrid <- seq(-2, 2, 0.1)\njump <- x[, 2] > 0\npanel <- c(\"Result without treatment\", \"Chance of being treated\")\nwho <- c(\"Truth\", \"Straight line\", \"Forest\")\ncurves <- data.frame(\n  first = grid,\n  panel = factor(rep(panel, each = 3 * length(grid)), panel),\n  who = factor(rep(who, each = length(grid), times = 2), who),\n  value = c(\n    sapply(grid, function(g) 1.5 * g^2 + mean(2 * jump + x[, 3])),\n    along(function(z) predict(line_y, data.frame(z))),\n    along(function(z) predict(forest_y, z)),\n    sapply(grid, function(g) {\n      mean(plogis(-1.2 + 0.6 * g^2 + jump))\n    }),\n    along(function(z) predict(line_a, data.frame(z),\n                              type = \"response\")),\n    along(function(z) predict(forest_a, z))))\nggplot(curves, aes(first, value, colour = who, linetype = who)) +\n  geom_line(linewidth = 1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(\"grey20\", brown, teal)) +\n  scale_linetype_manual(values = c(\"solid\", \"22\", \"solid\")) +\n  labs(x = \"The first number\", y = NULL,\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-shape-1.svg",
       "output": ""
@@ -87,8 +87,8 @@
     "content/lectures/causal-inference/robust/figures/fig-folds-1.svg": "387cf0d57b6f98077fbb30e952936500296d5bdcfc3d5636f62b25b13d7dbc45",
     "content/lectures/causal-inference/robust/figures/fig-shape-1.svg": "ca799ac499fe89785fcbf2613a23a194c385c003ccbd1178d15d9f8c7856e640",
     "content/lectures/causal-inference/robust/figures/fig-smokers-1.svg": "32ff692531667ee38e06d0b952848cbfb15d1b6bd1927249f5dd85da1f8aac3c",
-    "content/lectures/causal-inference/robust/index.md": "666517ac5cb400645ae554cdf714657aea20066a7deff74a5e504a147a683e81",
-    "content/lectures/causal-inference/robust/index.qmd": "b1342b96a425430368f563ea2c1a4240ae5bb73c52933a0bc9d7ee5f5c0b3139",
+    "content/lectures/causal-inference/robust/index.md": "ad982a2300f762592d7f3ccaa752ebf1b5e4fcf679782e0b9e8fdf58e19dbfca",
+    "content/lectures/causal-inference/robust/index.qmd": "b48f0a6a003d800fd58110ca0f1eae22bca16c8ff38c8ea124f8e86756334bc5",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

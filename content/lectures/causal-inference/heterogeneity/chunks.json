@@ -14,21 +14,21 @@
     },
     "fig-check": {
       "alt": "A histogram of 200 differences in mm Hg between the top and bottom half of the ranking, spread on both sides of zero, mostly from -10 to 6, centred near -1. A dashed line far to the right, at 10, marks what the forests promised.",
-      "caption": "The real trial, halved 200 ways: extra gain of the top half over the bottom half, in fresh centres.",
+      "caption": "The real trial, halved 200 ways. Extra gain of the top half over the bottom half, in fresh centres.",
       "code": "promised <- median(halves[\"promised\", ])\nfound <- data.frame(gap = halves[\"found\", ])\nggplot(found, aes(gap)) +\n  geom_histogram(binwidth = 2, boundary = 0, fill = teal,\n                 colour = \"white\") +\n  geom_vline(xintercept = 0, linewidth = 0.8) +\n  geom_vline(xintercept = promised, linetype = \"dashed\",\n             colour = brown, linewidth = 1) +\n  annotate(\"text\", x = promised + 0.6, y = 30, hjust = 0,\n           label = \"promised\", colour = brown) +\n  scale_x_continuous(limits = c(-18, 18),\n                     breaks = seq(-15, 15, 5)) +\n  labs(x = \"Extra gain of the top half (mm Hg)\",\n       y = \"Halvings\")",
       "figure": "figures/fig-check-1.svg",
       "output": ""
     },
     "fig-learners": {
       "alt": "Two histograms of predicted benefit per 100, one above the other, both centred near zero. With two forests the bars reach from about -29 to 27. With one forest they are narrower, from about -8 to 11. The truth is a single line at zero.",
-      "caption": "SIMULATED: a tablet that does nothing. Zero is the truth for everybody.",
+      "caption": "Simulated trial of a tablet that does nothing. Zero is the truth for everybody.",
       "code": "recipes <- c(\"One forest\", \"Two forests\")\ntold <- data.frame(\n  recipe = rep(recipes, each = 6000),\n  benefit = 100 * c(idle_one, idle_two))\nggplot(told, aes(benefit)) +\n  geom_histogram(binwidth = 2, boundary = 0, fill = teal,\n                 colour = \"white\") +\n  geom_vline(xintercept = 0, colour = brown, linewidth = 1) +\n  facet_wrap(~recipe, ncol = 1) +\n  labs(x = \"Predicted to be spared, per 100\", y = \"People\")",
       "figure": "figures/fig-learners-1.svg",
       "output": ""
     },
     "fig-risk": {
       "alt": "Events spared per 100 people in four parts of the simulated trial, from lowest to highest risk, with intervals: 1.4, 2.1, 6.0 and 12.4. The true values, marked with crosses, are 1.8, 3.7, 6.3 and 11.7.",
-      "caption": "SIMULATED trial in four equal parts by forecast risk. Higher risk, more events spared.",
+      "caption": "Simulated trial, in four equal parts by forecast risk. Higher risk, more events spared.",
       "code": "kinds <- c(\"Trial\", \"Truth\")\nq <- data.frame(\n  quarter = factor(1:4, labels = c(\"Lowest\\nrisk\", \"Second\",\n                                   \"Third\", \"Highest\\nrisk\")),\n  quarters)\nggplot(q, aes(quarter, 100 * est)) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_errorbar(aes(ymin = 100 * (est - 1.96 * se),\n                    ymax = 100 * (est + 1.96 * se)),\n                width = 0.2, colour = teal, linewidth = 0.8) +\n  geom_point(aes(shape = kinds[1]), size = 3, colour = teal) +\n  geom_point(aes(y = 100 * truth, shape = kinds[2]), size = 3.5,\n             colour = brown,\n             position = position_nudge(x = 0.2)) +\n  scale_shape_manual(values = c(Trial = 16, Truth = 4)) +\n  labs(x = NULL, y = \"Spared per 100\", shape = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-risk-1.svg",
       "output": ""
@@ -99,8 +99,8 @@
     "content/lectures/causal-inference/heterogeneity/figures/fig-learners-1.svg": "da27a5ee813f1152852276dc1f740394251210de866566baeb0c42a33f1ef9b9",
     "content/lectures/causal-inference/heterogeneity/figures/fig-risk-1.svg": "bedfadf7c6b8af7a5312f792375d88ada263a6cf3caff81579253f3d9aa85eb3",
     "content/lectures/causal-inference/heterogeneity/figures/fig-subgroups-1.svg": "7c74a7ca21725856a8a8d5da1beaac9e9996a6c723deba08b6d0e7cd18b5f855",
-    "content/lectures/causal-inference/heterogeneity/index.md": "72f20065de35f0fb873965714e0fb4ead827c257945d6b8627b9a4b6cbb44d4c",
-    "content/lectures/causal-inference/heterogeneity/index.qmd": "cb48f998ce191ed1080456d8c7ac9310fb7a94b5ece6cbf2a9af9ab2e91cd768",
+    "content/lectures/causal-inference/heterogeneity/index.md": "3bfb76c9d2f99bf22d3fc8bf33551236ce1bba60bafab2ffadadc0a2a65f3270",
+    "content/lectures/causal-inference/heterogeneity/index.qmd": "b03b9eef53d90fc865b8ec11f4e569e8adb59c71e9db0f600be7f60634028c3e",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

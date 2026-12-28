@@ -4,11 +4,12 @@ subtitle: Which columns to hold still, and which to leave alone
 slides:
   - layout: statement
     body: |
-      "I adjusted for everything in the file, **to be safe**."
+      "I put every column of the file into the model, **to be safe**."
 
-      "Joining the walking group does nothing."
+      The health officer's habit.
     notes: |
-      We know the question: what would joining do to blood pressure a year later?
+      The question is what joining the walking group would do to blood pressure a
+      year later. The director wants to know before paying for a second group.
       Ask the room: is adjusting for more always safer? Take a show of hands and
       come back to it.
 
@@ -176,10 +177,10 @@ slides:
       no column shuts.
 
   - layout: statement
-    heading: And if the file has already chosen?
+    heading: What the drawing is for
     body: |
-      Leaving a column alone is easy.
+      In the practice world, holding age alone finds **5.0** where the truth is 5.
 
-      A table of clinic attenders already holds "attends" still.
+      For real walkers, every arrow and every gap needs defending.
     notes: |
-      Next: The Missing Rows. Who is in the table can change the answer.
+      The health officer keeps the drawing to argue over.

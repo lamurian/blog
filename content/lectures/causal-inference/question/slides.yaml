@@ -4,7 +4,7 @@ subtitle: What exactly are we asking when we ask why?
 slides:
   - layout: statement
     body: |
-      "Those on the medicine have just as many heart attacks.
+      "Heart attacks come after visits with the medicine about as often.
 
       So why do we pay for it?"
     notes: |
@@ -212,10 +212,11 @@ slides:
       not give it.
 
   - layout: statement
-    heading: What next?
+    heading: The budget line stays blank
     body: |
-      We know what we ask.
+      The program's answer is **84 fewer** in 1,000.
 
-      What must we hold still to answer it?
+      The director asks for that figure **from the file**.
     notes: |
-      The next chapter, Reading the Arrows, draws what leads to what.
+      The director keeps the sheet with the six lines. Subtracting in the file
+      gives 9.6 against 10.3 per 1,000 visits, which answers something else.

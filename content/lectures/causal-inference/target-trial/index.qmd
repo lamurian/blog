@@ -37,12 +37,17 @@ with_col <- "#8a4b00"  # start by the second visit
 never_col <- "#0f7981" # never start
 ```
 
-The director means to have the answer this afternoon: take the patients who got
-the medicine, take those who never did, and count the heart attacks.
+The clinic's file is back on the director's desk, and next to it the budget line
+for the blood pressure medicine is still blank. The director wants a figure this
+afternoon. At [the heart clinic](/lectures/causal-inference/question/), where you look
+after the numbers, that sounds like five minutes' work.
+Take the patients who got the medicine, take those who never did, and count the
+heart attacks and strokes.
 
-"Which trial are you copying?" asks the statistician.
+The statistician, down from the office upstairs, asks "Which trial are you
+copying?"
 
-"None. We have the data."
+"None," says the director. "We have the data."
 
 ```{r}
 #| chunk: read
@@ -51,16 +56,13 @@ people <- max(clinic$patient)
 head(clinic, 3)
 ```
 
-The clinic's file holds `r num(people)` patients with high blood
-pressure. It is **simulated**: a computer made up every patient, so nothing
-here says anything about a real medicine. All began without treatment and were
-seen every three months for up to three years. At any visit the doctor could
-start a certain medicine, and in this file nobody stops it. Each patient is
-watched until a heart attack or stroke, until they stop coming, or to the end.
+The clinic's file holds `r num(people)` patients with high blood pressure, seen
+every three months for up to three years. All were untreated at first. At any
+visit the doctor could start the medicine, and nobody who started it stopped.
+Each patient is watched until a heart attack or stroke, until they stop coming,
+or to the end.
 
 ## Counting, then counting carefully
-
-The director's plan takes five minutes.
 
 ::: {.walkthrough title="How often did takers and others have a heart attack or stroke?"}
 ```{r}
@@ -96,11 +98,13 @@ $$\text{per 1,000} = \frac{\text{events}}{\text{patients}} \times 1000$$
 :::
 :::
 
+The director's first sum counted visits, and this one counts patients.
+
 "You gave it to the people with high pressure," says the statistician to the
-doctor. That is **confounding**: the groups differed before the medicine did
-anything. A familiar remedy is to [weight people until the two groups look
-alike](/lectures/statistics/causal/). We do that for pressure, diabetes, age,
-sex and smoking at the first visit.
+doctor. The two groups already differed before the medicine did anything, which
+is called **confounding**. A familiar remedy is to [weight people until the two
+groups look alike](/lectures/statistics/causal/). We do that for pressure,
+diabetes, age, sex and smoking at the first visit.
 
 ```{r}
 #| chunk: held
@@ -135,14 +139,16 @@ held_fewer <- held[["without"]] - held[["with"]]
 
 The director's `r per1000(share[["0"]] - share[["1"]])` becomes
 `r per1000(held_fewer)` fewer in 1,000. More care gave more than twice the
-answer. Something else is wrong, and we have not yet said what we are trying to
-measure.
+answer, so something else is wrong, and we have not yet said what we are trying
+to measure.
 
 ## Write the trial down first
 
 So we describe the trial we would run if we could, called the **target trial**.
-Working it out from records is **emulating** it.[^hr] Each row of its
-**protocol** is written twice: for the trial, and for the records.
+Working it out from records is **emulating** it.[^hr] The six lines on the
+director's sheet (who, the action, against what, the outcome, by when and the
+measure) give most of its **protocol**. Each row is written once for the trial
+and once for the records.
 
 | Part | The trial | The copy |
 |:--|:--|:--|
@@ -155,13 +161,13 @@ Working it out from records is **emulating** it.[^hr] Each row of its
 
 : The trial we could not run, and its copy.
 
-"By the second visit" means at the first visit or three months later. No clinic
-can start everybody the day they walk in, so a trial would allow some time, a
-**grace period**. That makes this strategy a little different from starting
-everybody at once, as in [What If We Did?](/lectures/causal-inference/question/).
+We change one of the six lines. The sheet compared starting at the first visit
+with never starting, but no clinic can start everybody the day they walk in. A
+trial would allow some time, called a **grace period**, so ours says "start by
+the second visit", meaning at the first visit or three months later.
 
-We invented the patients, so we can run this trial inside the computer, on half
-a million people like ours under each strategy.
+A program made these patients, so we can also run this trial inside the
+computer, on half a million people like ours under each strategy.
 
 ```{r}
 #| chunk: truth
@@ -205,12 +211,16 @@ true_late <- later(true_never) - later(true_with)
 
 Under "never", `r per1000(truth[["never"]])` in 1,000 have a heart attack or
 stroke within three years. Under "start by the second visit" it is
-`r per1000(truth[["with"]])`, so the trial would find
-`r per1000(true_fewer)` fewer. The director's
-`r per1000(share[["0"]] - share[["1"]])` was close by accident. Two errors
+`r per1000(truth[["with"]])`, so the trial would find `r per1000(true_fewer)`
+fewer. Two errors in the director's `r per1000(share[["0"]] - share[["1"]])`
 happened to cancel, and holding pressure equal mended only one.
 
 ::: {.deeper title="Where the truth comes from, and what the comparison assumes"}
+Late starts and prior users can mislead badly. On the health records of British
+adults, earlier ways of analysis made statins, cholesterol drugs, look strongly
+protective against cancer. An emulated trial on the same records found almost no
+difference.[^dickerman]
+
 The step from the director's `r per1000(share[["0"]] - share[["1"]])` to
 `r per1000(held_fewer)` has two parts. From the second count on we go visit by
 visit, so that people who stopped coming count for as long as they came. That
@@ -247,13 +257,11 @@ could emulate a new trial at each of those visits and pool them. That uses more
 of the data. We keep to the first visit.
 :::
 
-One row of the protocol is easy to get wrong: the clock.
-
 ## The clock starts once
 
 In a trial, the clock starts when the lot is drawn. Records are already
-complete, so [where it starts](/lectures/survival-analysis/time-zero/) is our choice. Two
-choices are tempting.
+complete, so [where it starts](/lectures/survival-analysis/time-zero/) is our
+choice, and two of the choices are tempting.
 
 ```{r}
 #| chunk: tools
@@ -376,24 +384,19 @@ round(1000 * usual, 1)
 
 **Start late.** Suppose the clinic began to record heart attacks and strokes
 only after a year. We still know who started when, and count from the one-year
-visit. Gone is
-everybody who had a heart attack or stroke in the first year. Our file then
-gives `r per1000(fewer[["late"]])` fewer in 1,000, and the 200 clinics
+visit. Everybody who had a heart attack or stroke in the first year is gone. Our
+file then gives `r per1000(fewer[["late"]])` fewer in 1,000, and the 200 clinics
 `r per1000(usual[["late"]])`. That answers another question, about two years in
 people who got through one, where the truth is `r per1000(true_late)`. A
 medicine that does its harm in the first months would look safe.
 
 **Count those already on it.** At the one-year visit, compare everybody then on
 the medicine with everybody else, holding that day's pressure equal. Most of the
-treated have a pressure that the medicine has already lowered. Holding it equal sets
-them beside people who needed no help to reach it, and removes much of what the
-medicine did. Our file gives `r per1000(fewer[["already"]])` fewer, the 200
-clinics `r per1000(usual[["already"]])`, far short of
+treated have a pressure that the medicine has already lowered. Holding it equal
+sets them beside people who needed no help to reach it, and removes much of what
+the medicine did. Our file gives `r per1000(fewer[["already"]])` fewer and the
+200 clinics `r per1000(usual[["already"]])`, both far short of
 `r per1000(true_late)`.
-
-On the health records of British adults, earlier ways of analysis made statins,
-cholesterol drugs, look strongly protective against cancer. An emulated trial on
-the same records found almost no difference.[^dickerman]
 
 The director's count did something else again.
 
@@ -435,17 +438,18 @@ So holding five things equal gave `r per1000(fewer[["ever"]])` fewer in 1,000
 `r per1000(true_fewer)`. An interval measures the play of chance and knows
 nothing about a wrong design.
 
-So groups must be fixed on the first day. On that day, who belongs to which?
+So groups must be fixed on the first day, although on that day many patients
+could still end up in either.
 
 ## One person, two copies
 
-A patient leaves the first visit without the medicine. "Never", or "start by
-the second visit" with three months still to go? We cannot tell, and we may not
-wait to find out.
+A patient who leaves the first visit without the medicine may never start it, or
+may start at the second visit with three months still to go. We cannot tell
+which, and we may not wait to find out.
 
-So we make two copies of every patient, one for each strategy. This is
-**cloning**. When the patient's records stop agreeing with a copy's strategy,
-the copy is **censored**: we stop watching it.
+So we make two copies of every patient, one for each strategy, which is called
+**cloning**. When the patient's records stop agreeing with a copy's strategy, we
+stop watching that copy, and say that it is **censored**.
 
 ::: {.walkthrough title="What happens to the copies of three patients?"}
 ```{r}
@@ -540,14 +544,15 @@ The cuts, though, are not made by lot.
 ## Those who stay count for more
 
 The doctor starts the medicine when the pressure is high. So "never" copies are
-cut mostly in people with high pressure, and those left are a calmer crowd.
+cut mostly in people with high pressure, and the people left in that group have
+lower pressure than those who were cut.
 
-So the copies that stay must stand for those that were cut. If only one in five
-like this one would still be there, this one counts for five. It is the
-[weighting](/lectures/statistics/causal/) that [The Missing
-Rows](/lectures/causal-inference/selection/) used for people who left. A [logistic
-regression](/lectures/biostatistics/glm/) gives each chance of starting, from
-the same five things.
+The copies that stay must therefore stand for those that were cut. If only one
+in five copies like this one would still be there, this one counts for five.
+This is the [weighting](/lectures/statistics/causal/) that [The Missing
+Rows](/lectures/causal-inference/selection/) used for people who left. A
+[logistic regression](/lectures/biostatistics/glm/) gives each chance of
+starting, from the same five things.
 
 ::: {.walkthrough title="How many people does a copy stand for?"}
 ```{r}
@@ -575,8 +580,8 @@ round(exact, 2)
    `r num(1 / prod(1 - p_c), 2)`
 
 ::: {.result}
-A's copy stands for `r num(exact[["A_start"]], 1)` people: A and others like A
-who did not start. C's stands for `r num(exact[["C_never"]], 2)`.
+A's copy stands for `r num(exact[["A_start"]], 1)` people, who are A and others
+like A who did not start. C's stands for `r num(exact[["C_never"]], 2)`.
 :::
 
 ::: {.formula}
@@ -586,7 +591,8 @@ For the "never" copy, \(p_j\) is the chance of starting at visit \(j\).
 :::
 :::
 
-A second, small weight does the same for patients who stopped coming.
+The clinic now records who stops coming, and a second, small weight does the
+same for those patients.
 
 ```{r}
 #| include: false
@@ -693,16 +699,15 @@ fewer in 1,000 over three years with the medicine, in our copy of the trial. The
 
 The interval comes from resampling patients: we draw `r num(people)` of them
 again and again, each with all visits and both copies, and redo the whole sum.
-The truth, `r per1000(true_fewer)`, lies inside. So does no difference at all.
-Our `r num(people)` patients are too few to settle whether starting the medicine
-helps.
+The truth, `r per1000(true_fewer)`, lies inside, and so does no difference at
+all.
 
-Is the copy at fault? Over the 200 clinics it averages
-`r per1000(usual[["copy"]])`, near `r per1000(true_fewer)`. But one clinic can
-land far from that: the middle 95 in 100 of them run from
-`r span(quantile(many["copy", ], c(0.025, 0.975)))`. A few copies weigh very
-much, and what happened to them steers the result. @tbl-ways puts the
-ways of counting side by side.
+The method itself does well on average. Over the 200 clinics it averages
+`r per1000(usual[["copy"]])`, near `r per1000(true_fewer)`, but one clinic can
+land far from that. The middle 95 in 100 of them run from
+`r span(quantile(many["copy", ], c(0.025, 0.975)))`, because a few copies weigh
+very much and what happened to them steers the result. @tbl-ways puts the ways
+of counting side by side.
 
 ```{r}
 #| label: tbl-ways
@@ -721,17 +726,6 @@ knitr::kable(
                 "200 clinics"),
   align = "lrr", row.names = FALSE)
 ```
-
-In the average clinic the copy comes near the truth. The late clock answers a
-smaller question, and counting those already on it answers that one badly.
-Sorting by the future gives more than twice the truth.
-
-::: {.takeaway}
-Fix each strategy and start each clock with what is known on that day, and never
-with what comes later.
-:::
-
-How far to trust the interval is a question for the analyst.
 
 ::: {.deeper title="Resampling, capping the weights, and what to expect"}
 Resample **patients**, not visits or copies, and refit both models every time,
@@ -760,7 +754,8 @@ In our file the cap changes little:
 deviation) from `r per1000(spread[["copy"]])` to
 `r per1000(spread[["capped"]])`, and moves the average from
 `r per1000(usual[["copy"]])` to `r per1000(usual[["capped"]])`, further from the
-truth of `r per1000(true_fewer)`. Steadiness is bought with bias. Report both.
+truth of `r per1000(true_fewer)`. The cap buys a smaller spread with some bias, so report
+both.
 
 Is the average over the clinics, `r per1000(usual[["copy"]])`, truly short of
 `r per1000(true_fewer)`? With a spread this wide, 200 clinics cannot place it
@@ -772,6 +767,12 @@ while the middle 95 in 100 of the clinics span
 `r per1000(diff(middle95))`. A file that happens to hold few of the rare, heavy
 patients cannot show how much they would matter.
 
+**What to report.** A copied trial can only be judged beside its original. The
+**TARGET** guideline of 2025 asks authors to report both, row by row,[^target]
+and to say that nobody was allocated by lot, how many patients and copies there
+were, why copies were censored and how precise the result is. Following it lets
+a reader see what was done, though it cannot make the study right.
+
 **For a paper.** "We emulated a trial of starting the medicine by the second
 visit against never starting, by cloning, censoring and inverse probability
 weighting for pressure, diabetes, age, sex and smoking. Over three years the
@@ -780,29 +781,35 @@ risk of heart attack or stroke was `r per1000(fewer[["copy"]])` in 1,000 lower
 `r per1000(-limits[1, "copy"])` higher; percentiles of 500 resamples of
 patients). Nobody was allocated by lot."
 :::
-## What to write down
-
-A copied trial can only be judged beside its original. The **TARGET** guideline
-of 2025 asks authors to report both, row by row.[^target] It also asks them to
-say that nobody was allocated by lot, how many patients and copies there were,
-why copies were censored, and how precise the result is. A checklist makes a
-study readable. It cannot make it right.
-
-What no copy supplies is the lot. Holding five things equal is enough here,
-because we wrote the program and know that nothing else moves both the doctor
-and the patient's risk. A real doctor also sees a worried face, and may not
-write it down. [What Would Change Our Mind?](/lectures/causal-inference/sensitivity/) asks
-how far such things could move an answer. Records like these are no reason for
-anybody to start or stop a medicine.
 
 The doctor reads the protocol twice. "Your rule is set at the first visit, and
 then you watch who keeps it. I decide again at every visit. A high reading
 brings the medicine, the medicine lowers the next reading, and that reading
-decides what I do next."
+decides what I do next." We used the later readings only to make up for the
+copies we cut, so our trial describes a rule fixed on the first day and leaves
+the doctor's habit out.
 
-We used the later readings only to make up for the copies we cut. What if
-today's treatment depends on yesterday's result, and we want to know what it does
-along the way? That is [The Doctor Reacts](/lectures/causal-inference/time-varying/).
+## The figure that goes to the director
+
+No copy supplies the lot. Holding five things equal is enough here because we
+wrote the program and know that nothing else moves both the doctor and the
+patient's risk. A real doctor also sees a worried face, and may not write it
+down. [What Would Change Our
+Mind?](/lectures/causal-inference/sensitivity/) asks how far such things could
+move an answer. This shows a method and is no reason to start or stop a
+medicine.
+
+::: {.takeaway}
+With strategy and clock fixed on the first day, the copy gives
+`r per1000(fewer[['copy']])` fewer heart attacks or strokes in 1,000 over three
+years, with a 95% interval from `r span(limits[, "copy"])`.
+:::
+
+So you tell the director that fixing the strategy and the clock on the first day
+is the right way to count, and that this file is too small to say whether
+starting by the second visit helps. The director's
+`r per1000(share[["0"]] - share[["1"]])` came close to the truth by
+accident.
 
 [^hr]: Hernán, M. A., & Robins, J. M. (2016). Using big data to emulate a target
     trial when a randomized trial is not available. *American Journal of
