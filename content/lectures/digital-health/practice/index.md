@@ -392,6 +392,11 @@ Over the two simulated years, places that pass our two tests sent
 trained staff and a technician all count, and a real province would show its own mixture. The two
 tests are a floor, chosen because somebody can check them on a visit in an hour.
 
+Our line for a pause, three visits in four, is stricter than the example of 70 in
+100 in [The Pilot That Never Grew Up](/lectures/digital-health/scale/). That one
+would have let the third wave start and held back the fourth. Neither number comes
+from evidence. What matters is that it is written down first.
+
 {{% lectures/code %}}
 
 ``` r
@@ -651,7 +656,7 @@ Building it:
   [Ninety-Nine Per Cent](/lectures/digital-health/reliability/)
 - "It wants money."
   [The Day the Screens Went Black](/lectures/digital-health/security/)
-- "Her allergies vanished."
+- "The allergies vanished."
   [A Small Update on Tuesday](/lectures/digital-health/safety/)
 
 Reaching people:
