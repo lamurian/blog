@@ -1,4 +1,248 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A very good mark, turned into hours
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      The contract promises **99%**.
+
+      The director is pleased. The engineer reaches for a calculator.
+    notes: |
+      Ask who would sign. Then ask what the 99 is a share of, and when the
+      other 1 may happen.
+
+  - layout: content
+    heading: A year of stops, simulated
+    body: |
+      - An invented province, one **platform** of shared computers
+      - 44 stops in 2023, all **simulated**
+      - For each: day, hour, minutes, cause, time until the team knew
+    notes: |
+      Say it clearly: the list was made by rules we chose. It shows how to read
+      such a list, and nothing about any real system.
+
+  - layout: content
+    heading: 99% in hours
+    body: |
+      | A year | Hours |
+      |---|--:|
+      | All of it | 8,760 |
+      | Allowed down at 99% | 87.6 |
+      | Down, our simulated year | 73.7 |
+
+      Up **99.16%**. The promise was kept.
+    notes: |
+      365 times 24, then one hundredth. 87.6 hours are 3.65 days. Our stops add
+      up to 4,422 minutes.
+
+  - layout: content
+    heading: Count the nines
+    body: |
+      | Promise | Down in a year |
+      |---|--:|
+      | 99% | 3.65 days |
+      | 99.9% | 8.8 hours |
+      | 99.99% | 53 minutes |
+
+      Each nine costs more than the one before.
+    notes: |
+      The share of time a service works is its availability. Google's engineers
+      write that one more step may cost a hundred times more. At the desk, power,
+      line and platform multiply: three at 99% give about 97%.
+
+  - layout: content
+    heading: One per cent, three shapes
+    body: |
+      The same 99.16% can be
+
+      - one stop of just over 3 days
+      - 44 stops of about 100 minutes
+      - 12 minutes every single day
+    notes: |
+      A daily stop teaches people to keep private notes. Three days in one piece
+      piles up results and hides yesterday's patients.
+
+  - layout: figure
+    heading: When the stops came
+    chunk: fig-year
+    body: |
+      Simulated.
+    notes: |
+      Simulated, invented province. Half the stops were over within 66 minutes.
+      The ten longest made 58% of all the stopped time.
+
+  - layout: statement
+    heading: The longest stop
+    body: |
+      **640 minutes**: an expired certificate.
+
+      *Simulated.*
+    notes: |
+      A certificate is an electronic pass that lets two computers trust each
+      other. It has a last valid day. This stop's date was known in advance.
+
+  - layout: statement
+    heading: Three at night, ten in the morning
+    body: |
+      **36** requests an hour, or **3,293**.
+
+      *Simulated.*
+    notes: |
+      A second simulated file: requests to the platform, every hour of 2023.
+      A request is opening a record or saving a visit. These are averages over
+      all days.
+
+  - layout: content
+    heading: Weigh each stop by who would have come
+    chunk: weigh
+    show: [code]
+    notes: |
+      For each stop, add the requests of the hours it covered, and only the
+      share of an hour that it covered. The file is read as what would have come.
+
+  - layout: content
+    heading: Two stops
+    body: |
+      | Simulated | Certificate | Overload |
+      |---|--:|--:|
+      | Began | 20:00 | 9:00 |
+      | Minutes | 640 | 115 |
+      | Requests met | 749 | 25,160 |
+    notes: |
+      Ask which was worse before showing the last row. The night stop was 5.6
+      times as long; the morning stop met 34 times as many requests.
+
+  - layout: statement
+    heading: Kept, and broken
+    body: |
+      By the clock: **99.16%**
+
+      By requests: **98.6%**
+
+      *Simulated.*
+    notes: |
+      The same year, the same stops. A promise of 99% is kept by one count and
+      broken by the other. An agreement has to say which.
+
+  - layout: figure
+    heading: The worst cause depends on the count
+    chunk: fig-cause
+    body: |
+      Simulated.
+    notes: |
+      By minutes, updates: 1,495 minutes in 13 stops; the chapter on safety asks
+      why. By requests, overload, with only 3 stops.
+
+  - layout: statement
+    heading: Somebody has to find out
+    body: |
+      **1,491** of 4,422 minutes passed before the team knew.
+
+      A caller told them 26 times, an alarm 18.
+
+      *Simulated.*
+    notes: |
+      Until somebody knows, nothing is being repaired. Our alarms were hardly
+      quicker than callers, so test them too. Ask who is woken, and whether that
+      person can get in.
+
+  - layout: figure
+    heading: Two questions on one day
+    chunk: fig-recover
+    body: |
+      The times are invented.
+    notes: |
+      A copy at one, a disk dies at eleven, back at three. Ten hours of typing
+      are not in the copy, and four hours pass without a record.
+
+  - layout: content
+    heading: Their names
+    body: |
+      - How long without? **Recovery time objective**
+      - How much lost? **Recovery point objective**
+
+      Neither is real until a restore has been tried.
+    notes: |
+      Contracts shorten them to RTO and RPO. A nightly copy means up to a day of
+      work can vanish.
+
+  - layout: content
+    heading: Before anybody signs
+    body: |
+      1. What counts as down?
+      2. For whom, and who measures?
+      3. Over a month or a year?
+      4. Of time or of requests?
+      5. How soon answered, and back?
+      6. How much may be lost?
+    notes: |
+      This written promise is a service agreement. Ask also what happens when it
+      is missed. A refunded fee does nothing for the patient at the desk.
+
+  - layout: statement
+    heading: A good year, three bad months
+    body: |
+      Below 99% in March, April and August.
+
+      April: **97.3%**
+
+      *Simulated.*
+    notes: |
+      The year as a whole was 99.16%. The period in the agreement decides whether
+      anybody hears of April.
+
+  - layout: statement
+    heading: When the screens are off
+    body: |
+      **76** safety reports about downtime.
+
+      In **35**, the procedure was not followed or did not exist.
+    notes: |
+      Larsen and others, 2017: 80,381 reports from one American health system.
+      Laboratory orders and results came up most, 37; medicines 11. Reports show
+      where to look, not how often harm happens.
+
+  - layout: content
+    heading: A drawer
+    body: |
+      - Blank forms, made for paper
+      - Temporary patient numbers on labels
+      - Telephone numbers, and who says "paper now"
+      - Who types it all back, and by when
+    notes: |
+      Our own list for an invented desk. Knowing which patient is which was a
+      recurring trouble in the safety reports.
+
+  - layout: content
+    heading: And a drill
+    steps: true
+    body: |
+      1. A quiet hour, everybody warned
+      2. One desk without the screen
+      3. Three invented patients, to a laboratory result
+      4. Type them in, and time it
+      5. Fix the drawer, set the next date
+    notes: |
+      Invented patients, so that no real one waits for the exercise. A paper plan
+      counts once somebody has tried it.
+
+  - layout: statement
+    heading: The worst day is a busy day
+    body: |
+      Three overload stops: **7%** of the minutes, **41%** of the requests.
+
+      *Simulated.*
+    notes: |
+      We built the year so that they fall on report days, so it proves nothing.
+      An outbreak brings load and sick staff together. A disaster can take the
+      drawer too; keep a copy far away.
+
+  - layout: statement
+    heading: Is 99% good enough?
+    body: |
+      Ask for hours, a period, a count, two recovery figures and a drill.
+
+      Next: what if somebody wants the platform to stop?
+    notes: |
+      The number alone cannot say. These stops were accidents. The next chapter
+      is about attacks.
