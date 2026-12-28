@@ -1,12 +1,733 @@
 ---
 title: "They Talk to Each Other"
 description: >-
-  What if people change each other?
+  Measles in a German village in 1861, where each child's illness changed the
+  chances of others. Three boxes, then 188 simulated children with homes and
+  school classes, and what closing the classes does to the wave and what it
+  does not.
 date: 2024-11-30
 weight: 170
 tags: ["health-policy", "r"]
+math: true
 params:
   kind: lecture
 ---
 
-This chapter is being written.
+```{r}
+#| include: false
+day <- function(d) trimws(format(d, "%e %B"))
+mid <- function(x) round(median(x))
+two <- function(x) formatC(x, format = "f", digits = 2)
+```
+
+```{r}
+#| chunk: load
+measles <- read.csv("../../data/measles.csv")  # real, 1861
+n <- nrow(measles)
+measles$ill <- as.Date(measles$prodrome)       # first symptoms
+first_day <- min(measles$ill)
+start <- which.min(measles$ill)         # the child ill first
+home <- as.integer(factor(measles$family))  # who lives together
+# 1 first class, 2 second class, 3 too young for school
+school <- match(measles$class,
+                c("first", "second", "preschool"))
+```
+
+```{r}
+#| include: false
+died <- measles$death != ""
+stopifnot(sum(died) == 12, !anyNA(measles$ill))
+```
+
+"Everybody lived alone in that computer," says the health officer. In the
+[last model](/lectures/health-system/microsimulation/) what happened to one
+simulated adult changed nothing for the next. "My villages are not like that. A
+family eats from one pot. News walks. Some things pass from child to child."
+
+"Then learn about contact where it is easiest to see," says the statistician, and
+opens a record from 1861.
+
+Late that year measles went through Hagelloch, a village in Germany. The record has
+**real** children, `r n` of them: each child's family, school class and house, and
+the day each first felt ill.[^data] Among them `r sum(died)` died. Each row was
+somebody's child.
+
+**What if people change each other?**
+
+## Lives lived alone make no wave
+
+We count a child as ill for six days from the first symptoms. First we try what
+worked last time: every child on their own, with the same small chance of falling
+ill each day, set so that half are ill by the same day as in 1861.
+
+```{r}
+#| chunk: alone
+days <- 0:200                    # days after the first child
+# children ill on each day, from the day each one fell ill
+ill_each_day <- function(onset) {
+  sapply(days, function(k)
+    sum(onset >= k - 5 & onset <= k, na.rm = TRUE))
+}
+real_onset <- as.numeric(measles$ill - first_day)
+real_ill <- ill_each_day(real_onset)
+# everybody alone: one fixed chance a day
+q <- 1 - 0.5^(1 / median(real_onset))
+new_alone <- n * q * (1 - q)^days
+# the same count, from expected numbers of new cases
+ill_from_new <- function(new) {
+  sapply(days, function(k)
+    sum(new[days >= k - 5 & days <= k]))
+}
+alone_ill <- ill_from_new(new_alone)
+```
+
+```{r}
+#| label: fig-wave
+#| fig-cap: !expr 'sprintf("Children ill on each day: Hagelloch in 1861 (bars, real), and %d children each on their own (dashed, computed). One child, ill in January, is off the picture.", n)'
+#| fig-alt: !expr 'sprintf("Bars show few children ill through early November, then a steep rise to %d at the start of December and a fall to almost none by the middle of the month. A dashed line for children living alone rises in the first few days to about %d and then sinks slowly, with no peak.", max(real_ill), round(max(alone_ill)))'
+#| fig-height: 3.4
+library(ggplot2)
+date_axis <- scale_x_date(date_breaks = "2 weeks",
+                          date_labels = "%e %b")
+wave <- data.frame(date = first_day + days, real = real_ill,
+                   alone = alone_ill)[days <= 55, ]
+ggplot(wave, aes(date)) +
+  geom_col(aes(y = real), width = 0.8) +
+  geom_line(aes(y = alone), linetype = "dashed",
+            colour = "#8a4b00", linewidth = 1.1) +
+  annotate("text", x = first_day + 2, y = max(alone_ill) + 13,
+           label = "each child alone", hjust = 0,
+           colour = "#8a4b00") +
+  annotate("text", x = first_day + 29, y = 76, hjust = 1,
+           label = "1861", colour = "#0f7981") +
+  date_axis +
+  labs(x = NULL, y = "Children ill")
+```
+
+The real epidemic creeps, then leaps, then stops (@fig-wave). Lives lived alone
+do nothing of the kind. We could bend the chance up and down until the line fitted
+the bars, but then we would have drawn the wave ourselves, and closing a school
+would change nothing in a model that knows of no school. The chance must depend
+on **how many others are ill today**.
+
+## Three boxes
+
+The classic answer sorts people into three boxes: **susceptible** (can still
+catch it), **infected** (has it) and **recovered** (cannot catch it again). A
+model that counts people in boxes and moves them on is a **compartment model**.
+This one, **SIR** after its boxes, grew from work published in 1927.[^kermack] Our
+clock is rough: a child infected today shows nothing for a week, is ill and
+catching from day 8 to day 13, and is then immune.
+
+The point is the link between boxes. Say ten children are ill, and each gives
+a well child a chance of 1 in 100 today. The well child escapes all ten with 0.99
+multiplied ten times, `r two(0.99^10)`, so about 1 in
+`r round(1 / (1 - 0.99^10))` of the well is infected today. Soon they are ill too,
+and the chance for the rest goes up. It is a
+[reinforcing loop](/lectures/health-system/feedback/), which stops when the first
+box runs low.
+
+But in these boxes every child meets every other alike. Did they, in Hagelloch?
+
+```{r}
+#| chunk: sources
+i <- which(!is.na(measles$infector))  # has a likely source
+j <- measles$infector[i]
+together <- home[i] == home[j] |
+  (school[i] == school[j] & school[i] < 3)
+same_home <- outer(home, home, "==")
+same_class <- outer(school, school, "==") & school < 3
+of_pairs <- mean((same_home | same_class)[upper.tri(same_home)])
+c(lines = length(i), together = sum(together),
+  of_pairs = of_pairs)
+# days from the source's first symptoms to the child's
+gap <- as.numeric(measles$ill[i] - measles$ill[j])
+mean(gap)
+```
+
+For `r length(i)` children somebody has since worked out who probably gave it to
+them, and in `r sum(together)` of these lines the two shared a home or a class. Of
+all pairs of children only about `r round(100 * of_pairs)` in 100 do. The lines
+are guesses, and homes and classes may well have guided them, so do not lean on
+the exact figure.[^groendyke] The two in a line fell ill `r round(mean(gap), 1)`
+days apart on average, inside the 8 to 13 days our clock allows.
+
+## Give every child a home and a class
+
+So we stop counting boxes and build the children, each with a family, a class if
+old enough, and a day of infection that may never come. This is an **agent-based
+model**: each agent, here a simulated child, has its own features and acts on
+others by set rules.[^tracy]
+
+The rules need three numbers, the chance that one ill child infects a well one in
+a day:
+
+- at home, 25 in 100;
+- in the same class, 5 in 100;
+- anywhere in the village, home and class included, 8 in 10,000.
+
+**We chose these numbers.** Nobody estimated them. Fitting them to the record is
+the work of [The Forecast and the Facts](/lectures/health-system/trust/).
+
+```{r}
+#| chunk: circles
+me <- 116  # a pupil of the first class with three at home
+circle <- ifelse(home == home[me], "at home",
+  ifelse(school == school[me], "in the class",
+         "elsewhere in the village"))
+circle[me] <- "this child"
+in_circle <- table(circle)
+in_circle
+```
+
+```{r}
+#| label: fig-circles
+#| fig-cap: !expr 'sprintf("Around one child: %d others at home, %d in the class (lines) and %d elsewhere. Real families, classes and house positions of 1861.", in_circle[["at home"]], in_circle[["in the class"]], in_circle[["elsewhere in the village"]])'
+#| fig-alt: "A map of the village with a dot for each child, clustered at their houses. One child is marked with a large black dot. Squares mark the few children of the same family at the same house. Triangles, scattered all over the village and joined to the child by thin lines, mark the classmates. All other children are small grey dots."
+#| fig-height: 5.6
+# spread the children of one house in a small ring
+at <- paste(measles$x, measles$y)
+k <- ave(seq_len(n), at, FUN = seq_along)
+of <- ave(seq_len(n), at, FUN = length)
+ring <- ifelse(of > 1, 4.5, 0)
+map <- data.frame(
+  x = measles$x + ring * cos(2 * pi * k / of),
+  y = measles$y + ring * sin(2 * pi * k / of),
+  circle = factor(circle, c("this child", "at home",
+    "in the class", "elsewhere in the village")))
+links <- map[map$circle == "in the class", ]
+links$x0 <- map$x[me]
+links$y0 <- map$y[me]
+map <- map[order(map$circle, decreasing = TRUE), ]
+ggplot(map, aes(x, y)) +
+  geom_segment(data = links, aes(x0, y0, xend = x, yend = y),
+               colour = "#0f7981", alpha = 0.35) +
+  geom_point(aes(colour = circle, shape = circle,
+                 size = circle)) +
+  scale_colour_manual(values = c("#161c26", "#8a4b00",
+                                 "#0f7981", "#a7abb0")) +
+  scale_shape_manual(values = c(16, 15, 17, 16)) +
+  scale_size_manual(values = c(5, 3, 2.6, 1.6)) +
+  coord_equal() +
+  guides(colour = guide_legend(ncol = 2)) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL,
+       size = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+@fig-circles shows what one child meets. The program ignores distance: the
+village chance is the same next door and across the fields.
+
+```{r}
+#| chunk: rule
+chance <- c(home = 0.25, school = 0.05, village = 0.0008)
+# h ill at home, s ill in class, v ill in the village
+one_child <- function(h, s, v, p = chance) {
+  1 - (1 - p[["home"]])^h * (1 - p[["school"]])^s *
+    (1 - p[["village"]])^v
+}
+today <- one_child(h = 2, s = 1, v = 3)
+today
+```
+
+Suppose that today two children are ill in this child's home and one in the
+class, and nobody else. Adding the chances is tempting, but among twenty ill
+classmates the sum already reaches 100 in 100. Count the escapes instead.
+
+::: {.walkthrough title="What is one child's chance of being infected today?"}
+1. Escape the first ill child at home, and then the second.
+
+   0.75 × 0.75 = `r two(0.75^2)`
+
+2. Escape the one ill classmate.
+
+   0.95
+
+3. All three also count as villagers.
+
+   0.9992 × 0.9992 × 0.9992 = `r formatC(0.9992^3, format = "f", digits = 3)`
+
+4. To stay well the child must escape all of it, so multiply.
+
+   `r two(0.75^2)` × 0.95 × `r formatC(0.9992^3, format = "f", digits = 3)` =
+   `r two(1 - today)`
+
+::: {.result}
+The chance of being infected today is 1 − `r two(1 - today)` =
+`r two(today)`, about `r round(100 * today)` in 100.
+:::
+
+::: {.formula}
+$$\begin{aligned} P = 1 &- (1 - p_h)^{h} \\
+&\times (1 - p_s)^{s} \\
+&\times (1 - p_v)^{v} \end{aligned}$$
+
+\(h\), \(s\) and \(v\) are the numbers ill at home, in the class and in the
+village, and \(p_h\), \(p_s\) and \(p_v\) the three daily chances.
+:::
+:::
+
+```{r}
+#| chunk: six
+six <- 1 - (1 - c(one_child(1, 0, 1), one_child(0, 1, 1),
+                  one_child(0, 0, 1)))^6
+others <- as.vector(in_circle[c("at home", "in the class",
+                              "elsewhere in the village")])
+data.frame(chance = six, children = others,
+           expected = six * others)
+```
+
+Each day the program draws a number between 0 and 1 for every well child, and a
+number below the child's chance means infection. Over the six days of
+one illness, with everybody else still able to catch it, such a child would
+infect about `r round(sum(others * six))` others, most of them classmates. That
+is a [reproduction number](/lectures/comm-epid/transmission/), and the school
+looms large in it because we put it there.
+
+::: {.deeper title="Where that number comes from"}
+Over six days a child at home is infected with chance `r two(six[1])`, a
+classmate with `r two(six[2])` and anybody else with
+`r formatC(six[3], format = "f", digits = 3)`. Multiply each by the number of
+such children and add:
+
+`r others[1]` × `r two(six[1])` + `r others[2]` × `r two(six[2])` +
+`r others[3]` × `r formatC(six[3], format = "f", digits = 3)`, about
+`r round(sum(others * six))`.
+:::
+
+## Let the village run
+
+One child is infected, the one who in 1861 fell ill first, and the computer goes
+on day by day until nobody is ill. That is one **run**.
+
+```{r}
+#| chunk: village
+village <- function(run, p = chance, close_at = Inf,
+                    after = p[["village"]], first = start) {
+  set.seed(run)                      # this run's own luck
+  luck <- matrix(runif(n * 300), n)  # a number, child and day
+  got <- rep(NA, n)     # the day each child is infected
+  got[first] <- 0
+  closed <- FALSE
+  for (day in 1:300) {
+    ill <- !is.na(got) & got >= day - 13 & got <= day - 8
+    h <- tabulate(home[ill], max(home))[home]    # at home
+    s <- c(tabulate(school[ill], 2), 0)[school]  # in class
+    if (sum(ill) >= close_at) closed <- TRUE
+    now <- p
+    if (closed) now[c("school", "village")] <- c(0, after)
+    new <- is.na(got) &
+      luck[, day] < one_child(h, s, sum(ill), now)
+    got[new] <- day
+  }
+  got   # also the days from the first child's illness to theirs
+}
+```
+
+```{r}
+#| chunk: runs
+runs <- sapply(1:200, village)     # one column a run
+curves <- apply(runs, 2, ill_each_day)
+cases <- colSums(!is.na(runs))
+peak <- apply(curves, 2, max)      # most ill on one day
+last <- apply(runs, 2, max, na.rm = TRUE)
+round(sapply(list(cases = cases, peak = peak, last = last),
+             quantile, c(0.05, 0.5, 0.95)))
+```
+
+```{r}
+#| include: false
+low <- function(x) round(quantile(x, 0.05))
+high <- function(x) round(quantile(x, 0.95))
+from_little <- sapply(1:200, village, first = which(
+  measles$class == "preschool")[which.min(
+    measles$ill[measles$class == "preschool"])])
+died_out <- sum(colSums(!is.na(from_little)) < 10)
+as_high <- sum(peak >= max(real_ill))
+# the day of the top, in the middle run and in 1861
+later_by <- days[which.max(real_ill)] -
+  median(days[apply(curves, 2, which.max)])
+# classmates of the first child: ours, and in the record
+mates <- school == school[start] & seq_len(n) != start
+ours <- round(sum(mates) * (1 - (0.95 * 0.9992)^6))
+theirs <- sum(measles$infector[mates] == start, na.rm = TRUE)
+# who never falls ill, and how many of them are little
+little <- sum(is.na(runs) & school == 3) / sum(is.na(runs))
+```
+
+```{r}
+#| label: fig-runs
+#| fig-cap: "200 simulated runs (thin lines) and the real epidemic of 1861 (thick line). Same rules in every run, different luck."
+#| fig-alt: !expr 'sprintf("A bundle of thin grey humps, all rising in November and falling in December, their tops mostly between %d and %d children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches %d about two weeks after the runs reach their top.", low(peak), high(peak), max(real_ill))'
+#| fig-height: 3.8
+show <- days <= 70
+bundle <- data.frame(date = first_day + days[show],
+  ill = as.vector(curves[show, ]),
+  run = rep(1:200, each = sum(show)))
+real <- data.frame(date = first_day + days, ill = real_ill)[show, ]
+ggplot(bundle, aes(date, ill)) +
+  geom_line(aes(group = run), colour = "#0f7981",
+            alpha = 0.12) +
+  geom_line(data = real, colour = "#8a4b00", linewidth = 1.2) +
+  annotate("text", x = first_day + 37, y = max(real_ill),
+           label = "1861", hjust = 0, colour = "#8a4b00") +
+  annotate("text", x = first_day + 42, y = 55,
+           label = "200 runs", hjust = 0, colour = "#0f7981") +
+  date_axis +
+  labs(x = NULL, y = "Children ill")
+```
+
+Every thin line in @fig-runs is a wave, though no rule mentions a wave, a peak or
+a week. A pattern of the whole that no single rule contains is called **emergence**.
+In an early model of this kind, Thomas Schelling's households on a checkerboard,
+each wanting only some neighbours of its own colour, ended far more divided than that wish seemed to call for.[^schelling]
+
+No two runs are alike. In 9 of 10, between `r low(cases)` and `r high(cases)`
+children fall ill, and the most ill on one day is `r low(peak)` to
+`r high(peak)`. Start instead with the first child too young for school, and
+`r died_out` of 200 runs end with fewer than ten cases: such a child has no class
+to give it to. So show the bundle, not one story.
+
+The real line agrees at first and then parts from them. Both have two humps, but
+ours are early and in the wrong order. In the program the first child, in the
+second class, infects about `r ours` classmates. The record traces only
+`r theirs` of them to that child, and its first great outbreak was in the other class. Only
+`r as_high` runs reach the real top of `r max(real_ill)`, which comes
+`r round(later_by)` days after ours. A picture can look right and be wrong inside.
+
+## Shake everybody together
+
+A program that draws waves may still be wrong. In one case we know the answer.
+Switch off homes and classes and give every pair of children the same daily
+chance, the average of what the pairs had before. Then the agents are the three
+boxes again, only with luck, and their average should come close.
+
+```{r}
+#| chunk: even
+pair <- one_child(same_home, same_class, 1)
+p_mean <- mean(pair[upper.tri(pair)])
+boxes <- function(p) {
+  new <- numeric(length(days))  # infected on each day
+  new[1] <- 1                   # the first child
+  for (day in 1:200) {
+    back <- day - 8:13          # infected 8 to 13 days ago
+    infectious <- sum(new[back[back >= 0] + 1])
+    new[day + 1] <- (n - sum(new)) * (1 - (1 - p)^infectious)
+  }
+  new
+}
+box_new <- boxes(p_mean)
+box_ill <- ill_from_new(box_new)
+even <- c(home = 0, school = 0, village = p_mean)
+shaken <- sapply(1:200, village, p = even)
+shaken_ill <- rowMeans(apply(shaken, 2, ill_each_day))
+c(p_mean = p_mean, boxes = max(box_ill),
+  agents = max(shaken_ill))
+```
+
+```{r}
+#| label: fig-even
+#| fig-cap: "Evenly mixed agents (points) follow the three boxes (solid). With homes and classes (dashed) the wave is lower. Averages of 200 runs, computed."
+#| fig-alt: !expr 'sprintf("Three curves of children ill on each day. A solid line, the three boxes, peaks near %d. Points, the agents mixed evenly, follow it closely and peak near %d. A dashed line, the agents with homes and classes, rises earlier and peaks lower, near %d.", round(max(box_ill)), round(max(shaken_ill)), round(max(rowMeans(curves))))'
+#| fig-height: 3.8
+what <- c("three boxes", "agents, mixed evenly",
+          "agents with homes and classes")
+show <- days <= 60
+three <- data.frame(
+  day = rep(days[show], 3),
+  ill = c(box_ill[show], shaken_ill[show],
+          rowMeans(curves)[show]),
+  what = factor(rep(what, each = sum(show)), what))
+ggplot(three, aes(day, ill, colour = what)) +
+  geom_line(data = three[three$what != what[2], ],
+            aes(linetype = what), linewidth = 1) +
+  geom_point(data = three[three$what == what[2] &
+                            three$day %% 2 == 0, ], size = 2) +
+  scale_colour_manual(limits = what,
+    values = c("#0f7981", "#161c26", "#8a4b00")) +
+  scale_linetype_manual(limits = what,
+    values = c("solid", "blank", "dashed")) +
+  guides(colour = guide_legend(ncol = 1,
+    override.aes = list(linetype = c("solid", "blank", "dashed"),
+                        shape = c(NA, 16, NA))),
+    linetype = "none") +
+  labs(x = "Days after the first child fell ill",
+       y = "Children ill, average", colour = NULL)
+```
+
+They do, nearly (@fig-even): at the top the boxes have `r round(max(box_ill))`
+children ill and the shaken agents `r round(max(shaken_ill))`. Checking that a
+program does what we meant is called **verification**.
+
+The dashed line shows what homes and classes change. With the same average chance
+the wave is lower, partly because a child's contact goes to the same few people,
+who are soon ill already. Some children now escape, and
+`r if (little == 1) "all" else paste(round(100 * little), "in 100")` of them are
+too young for school.
+
+::: {.deeper title="How the check was set up, and why it is not exact"}
+The boxes carry fractions of children and no luck. The classic form has rates for
+moving on, not fixed days. Ours keeps count of the day each child was infected,
+as the 1927 work allows: the chance of passing it on may depend on the stage of
+the illness. So boxes and agents share one clock, and any gap comes from luck.
+
+The daily chance in the even mixing is the average over all pairs,
+`r formatC(p_mean, format = "f", digits = 4)`. With one first child, luck in the
+first weeks moves a whole run a few days earlier or later. An average of shifted
+curves is a little flatter than each of them, which is a good part of the
+remaining gap. So the average of many runs need not look like any one of them.
+:::
+
+## Close the classes
+
+"Shut the school," says the director. From the day five children are ill, both
+classes close and stay closed to the end. Home and village go on as before. Each run has the same
+luck in both worlds, as in the
+[last model](/lectures/health-system/microsimulation/).
+
+```{r}
+#| chunk: close
+shut <- sapply(1:200, village, close_at = 5)
+shut_curves <- apply(shut, 2, ill_each_day)
+# cases, most ill on a day, most homes with illness, last day
+summary_of <- function(got) {
+  homes <- sapply(days, function(k) length(unique(
+    home[which(got >= k - 5 & got <= k)])))
+  c(cases = sum(!is.na(got)), peak = max(ill_each_day(got)),
+    homes = max(homes), last = max(got, na.rm = TRUE))
+}
+both <- rbind(open = apply(apply(runs, 2, summary_of), 1, median),
+              closed = apply(apply(shut, 2, summary_of), 1, median))
+both
+# days the classes stay shut: from five ill to the last one ill
+days_shut <- apply(shut, 2, function(got)
+  max(got, na.rm = TRUE) + 5 -
+    days[which(ill_each_day(got) >= 5)[1]])
+median(days_shut)
+```
+
+```{r}
+#| include: false
+a <- both["open", ]
+b <- both["closed", ]
+shut_peak <- apply(shut_curves, 2, max)
+lower <- sum(shut_peak < peak)
+```
+
+```{r}
+#| label: fig-closure
+#| fig-cap: !expr 'sprintf("Lower and longer. 200 simulated runs each; dashed, the most ill on one day in the middle run, %d open and %d closed.", round(a[["peak"]]), round(b[["peak"]]))'
+#| fig-alt: !expr 'sprintf("Two panels of thin lines over the same days, one for each run. With classes open the humps are tall, around %d children ill, and over by about day %d. With classes closed they are much lower, around %d, flatter, and stretch to about day %d or later.", round(a[["peak"]]), round(a[["last"]]), round(b[["peak"]]), round(b[["last"]]))'
+#| fig-height: 5.2
+worlds <- c("Classes open", "Classes closed")
+show <- days <= 110
+policy <- data.frame(
+  day = days[show],
+  ill = c(curves[show, ], shut_curves[show, ]),
+  run = rep(1:400, each = sum(show)),
+  world = factor(rep(worlds, each = 200 * sum(show)), worlds))
+tops <- data.frame(world = factor(worlds, worlds),
+                   y = c(a[["peak"]], b[["peak"]]))
+ggplot(policy, aes(day, ill)) +
+  geom_line(aes(group = run, colour = world), alpha = 0.12) +
+  geom_hline(data = tops, aes(yintercept = y),
+             linetype = "dashed") +
+  facet_wrap(~world, ncol = 1) +
+  scale_colour_manual(values = c("#0f7981", "#8a4b00"),
+                      guide = "none") +
+  labs(x = "Days after the first child fell ill",
+       y = "Children ill")
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(
+    c("Children who fall ill", "Most ill on one day",
+      "Homes with illness, worst day",
+      "Days until the last one falls ill"),
+    round(as.vector(a[c("cases", "peak", "homes", "last")])),
+    round(as.vector(b[c("cases", "peak", "homes", "last")]))),
+  col.names = c("The middle run of 200", "Open", "Closed"),
+  align = "lrr",
+  caption = "Simulated: what closing the classes changes.")
+```
+
+Nearly as many children fall ill, `r round(b[["cases"]])` against
+`r round(a[["cases"]])` in the middle run. What changes is when. The most ill on
+one day falls from `r round(a[["peak"]])` to `r round(b[["peak"]])`, lower with
+the same luck in `r lower` of 200 runs, and the epidemic takes
+`r round(b[["last"]] / a[["last"]], 1)` times as long.
+
+::: {.keynumber value="`r round(b[['peak']])`, not `r round(a[['peak']])`"}
+children ill on the worst day when the simulated classes close. Nearly as many
+catch measles in the end.
+:::
+
+So "closing did nothing" is wrong, and so is "closing halved the epidemic". It
+nearly halved the worst day. To a doctor that means fewer beds needed at once and more time for
+each child, to a family less chance of nursing several together, and to a health
+office weeks in which to act.
+
+The children pay for it. Our classes stay shut for about `r mid(days_shut)` days.
+After eight weeks of closed schools in the Netherlands in 2020, primary pupils had
+made little or no progress at home, and those from less educated homes lost
+more.[^engzell] Schools may give meals. Parents miss work, health workers among
+them, who are needed at those very beds.[^cauchemez] None of this judges any real
+closure. And the protection against measles is
+[enough children vaccinated](/lectures/comm-epid/transmission/) beforehand.
+
+```{r}
+#| chunk: other
+middle <- function(p = chance, close_at = 5,
+                   after = p[["village"]]) {
+  one <- function(got) c(sum(!is.na(got)),
+    max(ill_each_day(got)), max(got, na.rm = TRUE))
+  m <- function(...) apply(apply(
+    sapply(1:200, village, p = p, ...), 2, one), 1, median)
+  list(open = m(), closed = m(close_at = close_at,
+                              after = after))
+}
+lowered <- c(home = 0.15, school = 0.03, village = 0.0005)
+cases_of <- list(
+  as_above = middle(),
+  meet_more = middle(after = 2 * chance[["village"]]),
+  fewer = middle(p = lowered),
+  later = middle(close_at = 20))
+```
+
+The answer also hangs on our choices. If children shut out of school meet more,
+and the village chance doubles, the worst day falls only to
+`r round(cases_of$meet_more$closed[2])`. With all three chances lower, closing
+does spare children: `r round(cases_of$fewer$closed[1])` fall ill instead of
+`r round(cases_of$fewer$open[1])`. Closing late, once twenty are ill, leaves the
+worst day at `r round(cases_of$later$closed[2])`, hardly below
+`r round(cases_of$later$open[2])`.
+
+::: {.deeper title="Four ways of closing"}
+```{r}
+#| chunk: table
+show <- function(x, k) paste(round(x$open[k]), "to",
+                             round(x$closed[k]))
+knitr::kable(
+  data.frame(
+    c("As above", "Meet more outside", "All chances lower",
+      "Close at 20 ill"),
+    sapply(cases_of, show, 1), sapply(cases_of, show, 2),
+    sapply(cases_of, show, 3)),
+  col.names = c("Simulated, open to closed", "Fall ill",
+                "Worst day", "Days"),
+  row.names = FALSE, align = "lrrr")
+```
+
+Meet more outside: the village chance doubles from the day of closing. All chances
+lower: 0.15 at home, 0.03 in class, 0.0005 in the village. Each figure is the
+middle of 200 runs.
+
+A study that fitted its own model of contacts to the Hagelloch record also
+switched off the classes in simulation. The epidemic slowed considerably and its
+final size hardly changed. Its authors call the trial overly simple, since
+children would meet differently once shut out.[^groendyke2]
+:::
+
+## Write it down so that somebody can break it
+
+"What exactly did you assume?" asks the doctor. A program answers only those who
+can read it. For the rest there is a fixed order of description, **ODD**
+(overview, design concepts, details).[^odd]
+
+| Heading | Our village |
+|:--|:--|
+| Purpose and patterns | What homes and classes do to a wave |
+| Entities, variables, scales | 188 children; family, class, day infected; daily steps |
+| Process and scheduling | Each day: count the ill, close or not, draw lots |
+| Design concepts | The wave emerges; chance; nobody decides |
+| Initialization | One child infected; families and classes real |
+| Input data | Nothing comes in while it runs |
+| Submodels | Chance of infection; closing |
+
+: The model on seven lines.
+
+The gaps now show. No child stays in bed, no adult catches it, and nobody
+dies, although twelve did. The model says nothing about saving lives.
+
+## Salt does not cough
+
+"Fine for measles," says the adviser. "Do people catch salty food?"
+
+Perhaps. Agents can copy habits. In a large American study, a person whose
+husband or wife stopped smoking was much less likely to smoke.[^christakis] But
+people may be alike because one copied the other, because they chose each other,
+or because they buy at the same shop, and watching alone cannot generally tell
+these apart.[^shalizi] For measles we know how it passes. For a habit we would
+have to invent much of the rule that makes agents interesting. A review of such
+models in public health finds that there is often "little to no empiric data" on
+influence between people and its strength.[^tracy2]
+
+Such models are worth the trouble when one person's state changes another's
+chances, **who** meets whom matters for the choice, and we can defend the rules of
+meeting. Otherwise [simpler models](/lectures/health-system/simulation/) are
+easier to check.
+
+The adviser is looking at @fig-runs. "Two humps, like 1861. I will take that
+picture upstairs."
+
+"In the wrong order," says the statistician. "And we chose the numbers. Others
+would draw a picture just as handsome."
+
+It looks so real. That is the danger. How would a minister know whether to
+believe it? [The Forecast and the Facts](/lectures/health-system/trust/).
+
+[^data]: Pfeilsticker, A. (1863), and Oesterle, H. (1992), doctoral theses,
+    University of Tübingen. The file is `measles_hagelloch_1861` from the R
+    package `outbreaks` (GPL); you can
+    [download it](/lectures/data/measles.csv).
+
+[^kermack]: Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the
+    mathematical theory of epidemics. *Proceedings of the Royal Society of London.
+    Series A*, 115, 700-721. <https://doi.org/10.1098/rspa.1927.0118>
+
+[^groendyke]: The likely sources are Oesterle's of 1992, described by Groendyke,
+    C., Welch, D., & Hunter, D. R. (2012). A network-based analysis of the 1861
+    Hagelloch measles data. *Biometrics*, 68(3), 755-765.
+    <https://doi.org/10.1111/j.1541-0420.2012.01748.x>
+
+[^tracy]: Tracy, M., Cerdá, M., & Keyes, K. M. (2018). Agent-based modeling in
+    public health: current applications and future directions. *Annual Review of
+    Public Health*, 39, 77-94.
+    <https://doi.org/10.1146/annurev-publhealth-040617-014317>
+
+[^schelling]: Schelling, T. C. (1971). Dynamic models of segregation. *Journal of
+    Mathematical Sociology*, 1(2), 143-186.
+    <https://doi.org/10.1080/0022250X.1971.9989794>
+
+[^engzell]: Engzell, P., Frey, A., & Verhagen, M. D. (2021). Learning loss due to
+    school closures during the COVID-19 pandemic. *Proceedings of the National
+    Academy of Sciences*, 118(17), e2022376118.
+    <https://doi.org/10.1073/pnas.2022376118>
+
+[^cauchemez]: Cauchemez, S., Ferguson, N. M., Wachtel, C., and others (2009).
+    Closure of schools during an influenza pandemic. *The Lancet Infectious
+    Diseases*, 9(8), 473-481. <https://doi.org/10.1016/S1473-3099(09)70176-8>.
+    A review about influenza, not measles.
+
+[^groendyke2]: Groendyke, Welch and Hunter (2012), section 3.7, the paper cited
+    above for the likely sources.
+
+[^odd]: Grimm, V., Railsback, S. F., Vincenot, C. E., and others (2020). The ODD
+    protocol for describing agent-based and other simulation models: a second
+    update to improve clarity, replication, and structural realism. *Journal of
+    Artificial Societies and Social Simulation*, 23(2), 7.
+    <https://doi.org/10.18564/jasss.4259>
+
+[^christakis]: Christakis, N. A., & Fowler, J. H. (2008). The collective dynamics
+    of smoking in a large social network. *New England Journal of Medicine*, 358,
+    2249-2258. <https://doi.org/10.1056/NEJMsa0706154>
+
+[^shalizi]: Shalizi, C. R., & Thomas, A. C. (2011). Homophily and contagion are
+    generically confounded in observational social network studies.
+    *Sociological Methods & Research*, 40(2), 211-239.
+    <https://doi.org/10.1177/0049124111404820>
+
+[^tracy2]: Tracy, Cerdá and Keyes (2018), as above, on the data such models need.

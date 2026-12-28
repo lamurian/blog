@@ -1,4 +1,222 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What if people change each other?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"Everybody lived alone in that computer"'
+    body: |
+      People do not.
+    notes: |
+      The last model gave each simulated adult a life, one at a time. What
+      happened to one changed nothing for the next. To learn about contact we
+      take the plainest case: something that passes from child to child.
+
+  - layout: statement
+    heading: Hagelloch, 1861
+    body: |
+      **188** children had measles. **12** died.
+
+      Family, school class, house and first day of illness.
+
+      *A real record.*
+    notes: |
+      Real children. Nine of the twelve were too young for school. Say it once,
+      plainly, and go on with care. The record comes from Pfeilsticker, 1863, and
+      Oesterle, 1992.
+
+  - layout: figure
+    heading: Alone, there is no wave
+    chunk: fig-wave
+    body: |
+      Bars: real. Dashed: computed.
+    notes: |
+      A child counts as ill for six days from the first symptoms. Dashed: every
+      child has the same small chance each day, on their own. The chance must
+      depend on how many others are ill.
+
+  - layout: content
+    heading: Three boxes
+    body: |
+      - **Susceptible**: can still catch it
+      - **Infected**: has it
+      - **Recovered**: cannot catch it again
+
+      The more are ill, the higher the chance for the well.
+    notes: |
+      A compartment model, called SIR, grown from work of 1927. Everybody meets
+      everybody alike. Our clock: ill and catching from day 8 to day 13 after
+      infection.
+
+  - layout: statement
+    heading: But they did not meet alike
+    body: |
+      **145** of 184 likely lines join children of one home or one class.
+
+      Of all pairs, **17 in 100** share either.
+    notes: |
+      The likely sources were worked out long afterwards, and whoever guesses
+      looks at homes and classes. So do not lean on the exact figure.
+
+  - layout: content
+    heading: Give every child a home and a class
+    body: |
+      Chance, a day, that one ill child infects a well one:
+
+      - at home: **0.25**
+      - in the class: **0.05**
+      - anywhere in the village: **0.0008**
+
+      *We chose them. Nobody estimated them.*
+    notes: |
+      This is an agent-based model: each agent is a simulated child with a family,
+      a class and a day of infection. Fitting the three numbers is the next
+      chapter's work.
+
+  - layout: figure
+    heading: One child's three circles
+    chunk: fig-circles
+    notes: |
+      Real families, classes and house positions. 3 at home, 29 in the class,
+      155 elsewhere in the village. Distance plays no part in the program.
+
+  - layout: content
+    heading: One child, one day
+    body: |
+      Two ill at home, one in the class.
+
+      Escape all three:
+
+      $$0.75^2 \times 0.95 \times 0.9992^3 = 0.53$$
+
+      Chance of infection: **47 in 100**.
+    notes: |
+      Do not add the chances: with enough ill classmates the sum passes one.
+      Multiply the escapes. The computer then draws a number for this child.
+
+  - layout: content
+    heading: The whole rule
+    chunk: rule
+    show: [code]
+    notes: |
+      h, s and v are the numbers ill at home, in the class and in the village.
+      The same function, one draw a child and a loop over days make the whole
+      village.
+
+  - layout: figure
+    heading: 200 runs
+    chunk: fig-runs
+    body: |
+      Thin: simulated. Thick: real.
+    notes: |
+      Same rules, different luck. 9 runs in 10 infect 176 to 185. Both have two
+      humps, but ours are early and in the wrong order: the first child infects
+      about 18 classmates in the program and 2 in the record. The real top, 85,
+      is reached by 2 runs of 200.
+
+  - layout: statement
+    heading: Emergence
+    body: |
+      No rule mentions a wave.
+
+      Nobody was told to make one.
+    notes: |
+      A pattern of the whole that no single rule contains. Schelling's households
+      on a checkerboard are the old example.
+
+  - layout: figure
+    heading: The check
+    chunk: fig-even
+    body: |
+      All computed.
+    notes: |
+      Switch off homes and classes, give every pair the same chance: the agents
+      give back the three boxes on average, 77 against 80 at the top. This is
+      verification. Dashed: what homes and classes change.
+
+  - layout: content
+    heading: Close the classes
+    body: |
+      From the day **five** children are ill.
+
+      - Homes and village as before
+      - Each run has the same luck in both worlds
+    notes: |
+      Classes stay shut to the end, about 68 days in the middle run.
+
+  - layout: figure
+    heading: Lower and longer
+    chunk: fig-closure
+    body: |
+      Simulated.
+    notes: |
+      Middle run of 200. Children who fall ill: 182 open, 171 closed. Most ill on
+      one day: 70, 38. Days until the last falls ill: 52, 72.
+
+  - layout: content
+    heading: Worth what, and to whom?
+    body: |
+      - Fewer sick on the same morning
+      - Fewer beds, more time for each
+      - Fewer nursed together at home
+
+      And the children pay: lessons, meals, parents off work.
+    notes: |
+      No verdict on any real closure. Health workers are parents too. For measles
+      the protection is enough children vaccinated beforehand.
+
+  - layout: content
+    heading: It hangs on our choices
+    body: |
+      | Most ill on one day | Open | Closed |
+      |---|--:|--:|
+      | As chosen | 70 | 38 |
+      | They meet more outside | 70 | 50 |
+      | All chances lower | 55 | 25 |
+      | Closed at 20 ill | 70 | 69 |
+
+      *Simulated.*
+    notes: |
+      With lower chances closing also spares children: 138 fall ill instead of 172.
+      Close late and the worst day hardly changes.
+
+  - layout: content
+    heading: Write it down (ODD)
+    body: |
+      - Purpose and patterns
+      - Entities, state variables, scales
+      - Process and scheduling
+      - Design concepts
+      - Initialization
+      - Input data
+      - Submodels
+    notes: |
+      Overview, design concepts, details, after Grimm and others, 2020. Written
+      this way the gaps show: nobody stays in bed, no adult catches it, nobody
+      dies.
+
+  - layout: statement
+    heading: Salt does not cough
+    body: |
+      Friends alike may have **copied**, **chosen** each other, or shop at the
+      **same shop**.
+    notes: |
+      From watching alone these cannot generally be told apart. For measles we
+      know how it passes. For a habit we would invent the rule.
+
+  - layout: content
+    heading: Worth the trouble?
+    body: |
+      - One changes the chances of another
+      - **Who** meets whom matters for the choice
+      - We can defend the rules of meeting
+    notes: |
+      Only the first: boxes will do. None: the earlier kinds of model are cheaper
+      and easier to check.
+
+  - layout: statement
+    heading: It looks so real
+    body: |
+      That is the danger.
+    notes: |
+      Two humps, like 1861, in the wrong order. We chose the three numbers. Next:
+      should a minister believe a model?
