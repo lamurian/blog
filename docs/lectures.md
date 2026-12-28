@@ -1557,7 +1557,7 @@ and judge a model. The papers are in [digital-health-references.md](digital-heal
 | 80 | `security` | The Day the Screens Went Black | 2024-02-24 | A Friday in May 2017, hospitals in England | We can keep strangers out. No cause cost more minutes than our own changes |
 | 90 | `safety` | A Small Update on Tuesday | 2024-03-02 | One line changed, and a list of allergies looks empty | The machine is safe enough. Now, whom does it reach? |
 | 100 | `telehealth` | The Doctor on the Telephone | 2024-03-09 | A patient travels four hours for four minutes | He can hear us from home. Can he also see what we wrote? |
-| 110 | `portal` | My Own Folder | 2024-03-16 | "May I see that?" The patient turns the screen round | Seven in ten in one country look. And the other three? |
+| 110 | `portal` | My Own Folder | 2024-03-16 | "May I see that?" The patient turns the screen round | Eight in ten in one country look. And the other two? |
 | 120 | `divide` | Who Is Left Outside? | 2024-03-23 | The desk closes, booking is online now, and the queue is gone. So are some patients | We can open the door wider. Is it worth going through? |
 | 130 | `evidence` | Does the App Work? | 2024-03-30 | "Forty-eight thousand downloads!" | We can tell good from popular. Who decides what the province gets? |
 | 140 | `governance` | Who Decides? | 2024-04-06 | Everybody at the table wants a standard. Each has brought one | It is decided. And who pays? |
