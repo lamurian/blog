@@ -18,18 +18,22 @@ params:
 ---
 
 
-The director has our answer from [the last chapter](/lectures/health-economics/comparison/):
-about US\$ 5,050 for each extra quality-adjusted life year,
-or QALY: a year of life in full health. "One trial, 302 people,"
-says the director. "How sure are you?"
+The director, who decides what our heart clinic pays for, has kept the napkin
+from lunch. Under the doctor's two numbers there is now a third, and the director
+reads it out. "About US\$ 5,050 for one more year in full health.
+One trial, 302 people. How sure are you?"
 
 "It is a randomised trial," says the doctor. "We subtracted two averages and
 divided."
 
-"Then tell me," says the director, "what happens if you run it again."
+"Then tell me what happens if you run it again," says the director.
 
-We cannot. But we can look much harder at the one run we have, at the costs and
-health of its own patients. This is a **within-trial analysis**.
+You look after the clinic's numbers, and the one trial is all you have. Its
+patients come from our folder of 303 rows and 302 patients, heart
+patients examined at the Cleveland Clinic in the 1980s, which
+[the first chapter](/lectures/health-economics/scarcity/) introduces.[^1]
+Running it again is out of reach. We can look much harder at the costs and
+health of the patients it has, which is called a **within-trial analysis**.
 
 {{% lectures/code %}}
 
@@ -59,19 +63,19 @@ trial$cost <- with(trial, 4 * sessions + 15 * visits + 60 * nights)
 
 ## A tidy file with three problems
 
-The trial is **simulated**. Age, sex and diagnosis come from the
-302 different patients of our folder,[^1] but nobody was ever
-randomised to anything, and nothing here says whether exercise works. Half are in
-the exercise programme and half in usual care, the two **arms** of the trial.
+In the simulated trial, half the patients are in the exercise programme and half
+in usual care, its two **arms**. Nothing here says whether exercise works,
+because nobody exercised.
 
 Patients answered questions about their health at the start, at six months and
 at twelve. The answers become a **utility**, a score on which 1 is full health
 and 0 is as good as dead, as in
-[How Much Is a Better Year?](/lectures/health-economics/outcomes/) A year's QALYs add
-these scores up over time. What patients used becomes a cost. The prices are
-**illustrative**, which means we invented them: US\$ 4 an exercise session, 15 a
-clinic visit, 60 a night in hospital. We count only what falls on whoever pays
-for the care, in US dollars of 2022, and leave out lost working days.
+[How Much Is a Better Year?](/lectures/health-economics/outcomes/) Adding these
+scores over a year gives quality-adjusted life years, or **QALYs**, and one QALY
+is one year lived in full health. What patients used becomes a cost, at invented
+prices of US\$ 4 an exercise session, 15 a clinic visit and 60 a night in
+hospital. We count only what falls on whoever pays for the care, in US dollars of
+2022, and leave out lost working days.
 
 <figure id="fig-costs">
 <img src="figures/fig-costs-1.svg" alt="Two histograms of first-year cost, one above the other. In usual care most patients cost under US$ 100, with a long thin tail of single patients beyond 3,000. In the programme arm the bulk lies between 200 and 500, with a similar tail. In both arms the average lies well to the right of the middle patient." loading="lazy">
@@ -89,8 +93,8 @@ The second problem is empty cells. Cost is unknown for
 27
 (18%) in usual care, and QALYs
 for 33 and
-32. The third cannot be seen yet:
-cost and health belong to the same people.
+32. The third problem does not
+show yet. Each patient's cost and health belong together.
 
 {{% lectures/code %}}
 
@@ -144,10 +148,9 @@ ggplot(known, aes(cost, fill = arm)) +
 
 ## The budget is paid in means
 
-Which single number should stand for a lopsided cost? A statistics course might
-offer the **median**, the cost of the patient in the middle. But the director
-does not pay for the patient in the middle. The director pays every bill, the
-large ones too.
+One number has to stand for a lopsided cost. A statistics course might offer the
+**median**, the cost of the patient in the middle. The director, though, pays
+every bill, the large ones too.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -164,23 +167,16 @@ The middle patient costs less than the average one.
 
 Treat 1,000 patients in the programme. The bill is the **mean** cost, the
 average, times 1,000. Use the median instead and you fall short by about
-US\$ 92,000. Thompson and
-Barber put it plainly in 2000: a decision about money needs the
+US\$ 92,000. In 2000
+Thompson and Barber wrote that a decision about money needs the
 mean.[^2]
-
-{{% lectures/takeaway %}}
-
-A budget is paid in means: the average cost times the number of patients is the
-bill.
-
-{{% /lectures/takeaway %}}
 
 So we keep the mean, tail and all. The programme cost US\$ 253
 more per patient than usual care. Plausible values for the true difference run
 from US\$ 148 to 357 (a 95% **confidence interval**).
 The range takes for granted that the *average* of each arm behaves like a bell
-curve; a later check without that assumption agrees. It also leaves out every
-patient with an unknown cost. We will come back for them.
+curve, and a later check without that assumption agrees. It also leaves out every
+patient with an unknown cost, for now.
 
 {{% lectures/deeper %}}
 Logarithms, and what the interval assumes
@@ -255,11 +251,12 @@ round(ci)
 ## They did not start level
 
 A patient who *begins* in better health collects more QALYs, whatever the
-programme does, and chance need not hand out equal starts. It is like a race in
-which one runner starts a step behind: judge by the finish alone and you blame
-the runner for the start.
+programme does, and chance need not hand out equal starts. In a race where one
+runner starts a step behind, judging by the finish alone blames the runner for the
+start.
 
-Here the programme patients started behind, by
+Taking everybody who answered at the start, the programme patients began behind,
+by
 0.017 of utility. So the plain
 difference, 0.037 QALYs, is unfair to the programme.
 
@@ -273,13 +270,13 @@ How much health did the unequal start hide?
     0.8247 − 0.7875 =
     0.0373
 
-2.  See how far behind the programme patients started.
+2.  Among the same patients, see how far behind the programme group started.
 
     0.8162 − 0.8001 =
     0.0161
 
 3.  In these data, each full point of utility at the start goes with
-    0.789 of a QALY over the year. So the head start was worth:
+    0.789 of a QALY over the year. The head start is usual care's lead, and this gives its worth.
 
     0.789 × 0.0161 =
     0.0127
@@ -342,6 +339,13 @@ Manca, Hawkins and Sculpher showed that ignoring an unequal start gives wrong
 QALY differences, whether or not the gap at the start is "statistically
 significant".[^3]
 
+{{% lectures/takeaway %}}
+
+Allowing for the unequal start raises the programme's gain in the first year from
+0.037 to 0.050 QALYs a patient, among those with
+every answer.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -376,13 +380,14 @@ How much health did the unequal start hide?
 
 ## Keep the pairs together
 
-Now the ratio itself: 252.50 divided by
+The ratio itself is 252.50 divided by
 0.050, about
-US\$ 5,050 a QALY. The top and the bottom
-are not two separate facts, since one person supplies both.
+US\$ 5,050 a QALY. One patient supplies both
+the cost on top and the QALYs underneath, so they cannot be treated as separate
+facts.
 
-Patients who cost more tended to have somewhat fewer QALYs: a bad year brings both nights
-in hospital and poor health.
+Patients who cost more tended to have somewhat fewer QALYs, since a bad year
+brings both nights in hospital and poor health.
 
 So to run the trial again, imagine each patient written on a card, with their
 cost *and* their QALYs on it. Here are five from the programme.
@@ -430,7 +435,7 @@ luck in one trial.
 {{% /lectures/walkthrough %}}
 
 For the whole trial we draw from each arm as many cards as it holds, and write
-down two differences: extra cost and extra QALYs. Then we do it all again, 2,000
+down the differences in cost and in QALYs. Then we do it all again, 2,000
 times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 <figure id="fig-cloud">
@@ -438,18 +443,18 @@ times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 <figcaption>Figure 2: Each dot is one redrawn trial, the cross is our own. Dashed: thresholds in US$ per QALY. Simulated trial, illustrative unit costs, US$ of 2022.</figcaption>
 </figure>
 
-<a href="#fig-cloud" class="quarto-xref">Figure 2</a> is the **cost-effectiveness plane**: extra QALYs across, extra cost
-up. A **threshold**, the most we would pay for a
+<a href="#fig-cloud" class="quarto-xref">Figure 2</a> is the **cost-effectiveness plane**, with extra QALYs across and extra
+cost up. A **threshold**, the most we would pay for a
 QALY, is a straight line through the zero point. A dot below the line is worth it
 at that price. The four lines come from
-[Is It Worth It?](/lectures/health-economics/comparison/): 14%, 51%, one and three
-times Indonesia's GDP per person, the country's yearly output shared among its
-people. The two lower ones estimate what its health system gives up to pay for
+[Is It Worth It?](/lectures/health-economics/comparison/) They are 14%, 51%, one
+and three times Indonesia's GDP per person, the country's yearly output shared
+among its people. The two lower ones estimate what its health system gives up to pay for
 something new.
 
 Count the dots below each line, with the gaps still left out. At the two lowest
 thresholds there are hardly any, or none. At US\$ 4,731 it is
-44% of the dots: close to a coin toss. At
+44% of the dots, which is close to a coin toss. At
 US\$ 14,192 it is 97%.
 
 {{% lectures/deeper %}}
@@ -635,19 +640,20 @@ ggplot(as.data.frame(boot), aes(qaly, cost)) +
 
 {{% /lectures/code %}}
 
-## Who is missing?
+## The patients with empty cells
 
-If a clerk had spilled coffee on some pages, the lost patients would be like all
-the others. If the patients who felt worst stopped sending forms, they would not.
+Pages spoilt by a clerk's spilled coffee would lose patients like all the others.
+Forms that stop arriving because a patient feels worst would not.
 
 In both arms those with a gap had felt worse at the start. In the programme their
 utility then was 0.721, against
 0.800 for the others. So the gaps did not
-fall like spilled coffee: they are not **missing completely at random**.
-The most we can hope for is **missing at random**: among patients who look alike
-in what we *did* record, those with gaps are like those without. No test can show
-this, because the evidence would be in the empty cells.[^5] In our simulated
-file we made it so. With real patients, nobody knows.
+fall like spilled coffee. Statisticians would say they are not **missing
+completely at random**. The most we can hope for is that they are **missing at
+random**, meaning that among patients who look alike in what we *did* record,
+those with gaps are like those without. No test can show this, because the
+evidence would be in the empty cells.[^5] In our simulated file we made it so.
+With real patients, nobody knows.
 
 The simplest repair is to delete everybody with a gap, a **complete case
 analysis**. It keeps 237 of 302 patients. It throws away
@@ -720,15 +726,8 @@ US\$ 250 more (95% confidence interval
 (0.020 to 0.076). Everybody is counted in the arm
 they were assigned to, as experts on trials advise.[^6]
 
-{{% lectures/takeaway %}}
-
-Filling a gap many times keeps the doubt. It cannot tell you why the cell was
-empty.
-
-{{% /lectures/takeaway %}}
-
-Imputation does not find the truth. It is the right arithmetic *if* missing at
-random holds.
+Filling a gap many times keeps our doubt about its value. It cannot say why the
+cell was empty, and its sums are right only *if* missing at random holds.
 
 {{% lectures/deeper %}}
 The empty cells: odds, borrowing and Rubin's rules
@@ -888,8 +887,8 @@ f3 <- function(x) sprintf("%.3f", x)
 
 ## What if the missing were worse off?
 
-Before you trust a bridge, you load it more heavily than you expect to. So
-suppose the patients with missing answers in the programme were worse off than
+A new bridge is loaded more heavily than anyone expects it to carry. In the same
+spirit, suppose the patients with missing answers in the programme were worse off than
 those who look like them. We take some utility off their filled-in values and
 analyse again. This is a **sensitivity analysis**.
 
@@ -952,14 +951,14 @@ ggplot(line, aes(delta, estimate)) +
 
 {{% /lectures/code %}}
 
-## What we can say
+## What one year can tell
 
 {{% lectures/keynumber %}}
 39%
 <!--slot-->
 
 of the redrawn trials, after filling the gaps, find the programme worth it at
-US\$ 4,731 a QALY, one GDP per person.
+US\$ 4,731 a QALY, one GDP a head.
 
 {{% /lectures/keynumber %}}
 
@@ -985,7 +984,7 @@ In this simulated trial, over one year, the programme cost about
 US\$ 250 more per patient and gave about
 0.048 more QALYs. Leaving gaps out or filling them keeps the
 ratio between about US\$ 4,900 and
-5,200 here. Another trial may not be so kind.
+5,200 here. In another trial the choice could matter more.
 
 {{% lectures/deeper %}}
 For a paper: the curve and the tables
@@ -1055,9 +1054,9 @@ Four ways with the empty cells. Simulated trial, illustrative unit costs, US\$ o
 The first three rows agree closely. A trial with many gaps, or with gaps tied to
 how patients fared, can change its answer with its method.
 
-Now a luxury that no real trial has. We made this one from a process whose
-average effect we know: about 0.051 QALYs and US\$ 245 a patient in the first
-year. We even picked a draw that lands near it, so that the chapter is about
+No real trial lets us check against the truth, but we made this one from a
+process with a known average effect, about 0.051 QALYs and US\$ 245 a patient in
+the first year. We even picked a draw that lands near it, so that the chapter is about
 method. All our estimates are close, which proves none of the methods right.
 One sample cannot.
 
@@ -1087,16 +1086,14 @@ ggplot(curve, aes(lambda, share)) +
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-We cannot say that exercise works, because nobody exercised. With a real trial we
-could not say why the gaps are there. We have counted nothing past month 12. And a good
-ratio would not tell the director whether the money is there.
+The sessions in this trial never took place, so the answer is practice. With a
+real trial we
+also could not say why the gaps are there, and nothing past month 12 has been
+counted. A good ratio would not tell the director whether the money is there.
 
-The director turns the table over, as if there might be more on the back. "A
-year. Your patients are about 54. What happens to them
-in month thirteen?"
-
-The patients will outlive the trial. To follow them we need a model, and that is
-[A Thousand Patients Who Do Not Exist](/lectures/health-economics/model/).
+The director gets a short answer. At one GDP a head, 39% of the redrawn
+trials found the programme worth it, so at that price we cannot tell from one
+year.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

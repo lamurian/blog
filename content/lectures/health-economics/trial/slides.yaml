@@ -222,7 +222,7 @@ slides:
       picked a draw near it. No real trial offers that.
 
   - layout: statement
-    heading: What we can say
+    heading: What one year can tell
     body: |
       In this **simulated** trial: about US$ 250 and 0.048 QALYs more in a year.
 
@@ -230,12 +230,3 @@ slides:
     notes: |
       At 662 to 2,413 very unlikely to be worth it, at 14,192 very likely. It does
       not show that exercise works, nothing about year two, nothing about the budget.
-
-  - layout: statement
-    heading: '"What happens in month thirteen?"'
-    body: |
-      The trial counted costs for a year.
-
-      The patients will live longer than that.
-    notes: |
-      The next chapter: A Thousand Patients Who Do Not Exist, a model.

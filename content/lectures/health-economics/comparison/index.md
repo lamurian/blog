@@ -18,29 +18,27 @@ params:
 ---
 
 
-We have the costs of the patients in our **simulated** trial, and their
-QALYs. A QALY, or quality-adjusted life-year, is one year lived in full health.
-Two years in health that counts for half make one QALY too. We built them in
-[How Much Is a Better Year?](/lectures/health-economics/outcomes/)
-
-At lunch the doctor, who wants the exercise programme for everybody, writes on a
-napkin what one QALY costs in each group, and slides it to the director, who
-holds the budget.
+At lunch the doctor writes two numbers on a napkin and slides it to the director,
+who holds the budget. Each is what one QALY costs in a group of patients.
 
 "Both are tiny," says the doctor. "Fund it."
 
 "The programme's number is more than twice the other," says the director. "Why
 would I buy the expensive one?"
 
-One napkin, two readers, opposite answers. Both are reading numbers that cannot
-settle the question.
+The two have read the same napkin and reached opposite answers, and neither number
+on it can settle the question. You look after the numbers at this heart clinic, where the argument is still over
+[the doctor's page](/lectures/health-economics/scarcity/) and its exercise
+programme for every heart patient. A QALY, or
+quality-adjusted life-year, is one year lived in full health, so two years at half
+health make one QALY too, as in
+[How Much Is a Better Year?](/lectures/health-economics/outcomes/)
 
 ## Two numbers on a napkin
 
-The numbers come from our trial of the exercise programme against usual care.
-Nobody was ever randomised, and nothing here shows that exercise works. Only the
-age, sex and diagnosis of the patients are real, and we **invented** the prices
-of a session, a clinic visit and a night in hospital. You can
+The numbers come from the simulated trial of the programme against usual care, at
+invented prices for sessions, visits and nights in hospital, so nothing here shows
+that exercise works. You can
 [download the file](/lectures/data/trial.csv). Money is in US dollars of 2022,
 and we count only what the payer of the care pays, as in
 [What Does It Cost?](/lectures/health-economics/costs/) That is our own choice.
@@ -71,8 +69,8 @@ Suppose you hold a plane ticket and the airline offers a roomier seat. You
 weigh the extra fare against the extra room. The price per centimetre of a whole
 seat does not help, because flying with no seat was never on offer.
 
-An average ratio makes that mistake. It compares a group with nothing: no money
-spent and no QALYs lived. Nobody in this clinic can choose that. Without the
+An average ratio makes that mistake. It compares a group with nothing, meaning no
+money spent and no QALYs lived. Nobody in this clinic can choose that. Without the
 programme our patients still get usual care, with about
 0.78 QALYs and US\$ 177 in the year. What
 we can buy, or not buy, is only the step from there.
@@ -83,13 +81,9 @@ we can buy, or not buy, is only the step from there.
 </figure>
 
 The napkin described the dashed lines in <a href="#fig-napkin" class="quarto-xref">Figure 1</a>. The decision is about the
-much steeper solid one.
+much steeper solid one. So we divide what the programme costs *more* by what it
+gives *more*.
 
-{{% lectures/takeaway %}}
-
-To judge a new choice, divide what it costs *more* by what it gives *more*.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -217,12 +211,12 @@ programme's number on the napkin.
 18
 <!--slot-->
 
-days in full health: that is the size of the extra
+days in full health is the size of the extra
 0.050 QALYs, on average per patient.
 
 {{% /lectures/keynumber %}}
 
-The ratio hides two things. Without the fair start, the raw means would give a
+Two things are out of sight behind the ratio. Without the fair start, the raw means would give a
 gain of only
 0.037 QALYs, and a
 ratio of about US\$
@@ -238,7 +232,7 @@ US\$ 148 to
 357.
 
 Counting health in QALYs makes this a **cost-utility analysis**, though many
-call it cost-effectiveness analysis. There are other kinds.
+call it cost-effectiveness analysis, which is one of several kinds.
 
 {{% lectures/deeper %}}
 Four ways to count health
@@ -305,8 +299,8 @@ centre. Every new option lands in one of four corners of this
 </figure>
 
 Two corners of <a href="#fig-plane" class="quarto-xref">Figure 2</a> need no arithmetic. More health for less money is an
-easy yes: the new option **dominates** the old one. Less health for more money is
-an easy no: the new option is **dominated**. In the other two corners health is
+easy yes, because the new option **dominates** the old one. Less health for more
+money is an easy no, because the new option is **dominated**. In the other two corners health is
 traded against money, and somebody has to say at what price. Our programme is top
 right, like many new things in medicine.
 
@@ -391,8 +385,9 @@ invented**, for one patient and one year.
 The napkin method would pick usual care, which has the lowest average, US\$
 228 a QALY, whatever a QALY is worth to us.
 With several options we step from each one to the next instead. First, line them
-up by cost. Second, throw out every option that is **dominated**: the app costs
-more than the group and gives less health. Third, work out the ICER of each step.
+up by cost. Second, throw out every option that is **dominated**, as the app is,
+since it costs more than the group and gives less health. Third, work out the ICER
+of each step.
 
 {{% lectures/table id="tbl-steps" %}}
 
@@ -455,24 +450,25 @@ c(share_in_group = share,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The phone coach is **extendedly dominated**: a mix of its two neighbours does
-better. A clinic may refuse to treat equal patients unequally, and that is a fair
+The phone coach is **extendedly dominated**, which means that a mix of its two
+neighbours does better. A clinic may refuse to treat equal patients unequally, and that is a fair
 objection. It is one of fairness, though, and arithmetic cannot raise it.
 
 So we drop the phone coach and work out the steps again, until each step costs
-more per QALY than the one before. What is left is the **efficiency frontier**:
+more per QALY than the one before. What is left is the **efficiency frontier**,
 the options that are the best buy at some price of a QALY.
 
 <figure id="fig-frontier">
 <img src="figures/fig-frontier-1.svg" alt="Cost against QALYs for six options. A rising line joins usual care, leaflet, group and one to one, growing steeper at each step: 2,000, 6,000 and 22,000 dollars per QALY. The phone coach lies above the line, beaten by a mix of its neighbours. The app lies above and to the left of the group, dominated." loading="lazy">
-<figcaption>Figure 3: Six invented ways to deliver rehabilitation. The line is the efficiency frontier: the best buys. The number on each step is its ICER, in US$ per extra QALY.</figcaption>
+<figcaption>Figure 3: Six invented ways to deliver rehabilitation. The line is the efficiency frontier of best buys. The number on each step is its ICER, in US$ per extra QALY.</figcaption>
 </figure>
 
-Read <a href="#fig-frontier" class="quarto-xref">Figure 3</a> as a price list: each step further up is dearer. The last one
-worth taking depends on the price of a QALY.[^3]
+<a href="#fig-frontier" class="quarto-xref">Figure 3</a> reads like a price list, with each step further up dearer than the
+last. Which step is the last one worth taking depends on the price of a
+QALY.[^3]
 
-There is also a way to choose with no division at all: give a QALY a price, turn
-health into money, and take away the cost.
+There is also a way to choose with no division at all. Give a QALY a price, turn
+health into money and take away the cost.
 
 {{% lectures/deeper %}}
 A rule without division: net benefit
@@ -484,8 +480,8 @@ benefit** of an option is what its health is worth, minus what it costs:
 $$\text{NMB} = k \times E - C$$
 
 \(E\) is the option's QALYs and \(C\) its cost. The largest one wins, with no
-division and no neighbour to find. A common choice for \(k\) is one GDP per
-person, the value of what a country produces in a year, shared out among its
+division and no neighbour to find. A common choice for \(k\) is one GDP a
+head, the value of what a country produces in a year, shared out among its
 people. For Indonesia in 2022 that was US\$ 4,731, by the World Bank's
 figures.[^4]
 
@@ -684,18 +680,18 @@ A rule without division: net benefit
 
 The price of a QALY that we are prepared to pay is called the **threshold**. It
 can mean what people would be willing to pay. For somebody with a fixed budget it
-means something harder: what is [given up](/lectures/health-economics/scarcity/).
+means something harder, which is what is [given up](/lectures/health-economics/scarcity/).
 Money spent on our programme is not spent on other care, and that care would have
 produced health.
 
 No law of nature gives the number. A much used rule, which grew from work for the
 World Health Organization (WHO), counts in multiples of a country's **gross
-domestic product (GDP)** per person: the value of what it produces in a year,
-shared out among its people. For Indonesia in 2022 that was
+domestic product (GDP)** per person, the value of what it produces in a year
+shared out among its people. One GDP a head for Indonesia in 2022 was
 US\$ 4,731.
 
 The Indonesian guideline of 2022, cited above,
-calls an ICER of up to one GDP per person very cost-effective, and one between one
+calls an ICER of up to one GDP a head very cost-effective, and one between one
 and three times GDP cost-effective. A threshold worked out for Indonesia may be
 used once there is one. Authors from WHO have since warned that a fixed threshold
 should never be the only basis for a decision, least of all the common three
@@ -728,8 +724,8 @@ Table 4: What the extra cost, per patient, would buy elsewhere. Simulated trial
 
 At the lowest threshold in <a href="#tbl-thresholds" class="quarto-xref">Table 4</a> the money would have bought
 0.38 QALYs elsewhere, several times what the
-programme gives, and at 51% of GDP still more than twice as much. Even at one GDP per person the programme loses narrowly: valued
-at that price, its health is worth US\$
+programme gives, and at 51% of GDP still more than twice as much. Even at one GDP
+a head the programme loses narrowly. Valued at that price, its health is worth US\$
 16 a patient less than it
 costs. It passes only at three times GDP, if we take the estimate at its word.
 In the words of the Indonesian
@@ -742,8 +738,8 @@ Where the thresholds come from
 
 The multiples of GDP grew from the work of a commission on health and the economy
 that reported to WHO in 2001. In 2005 authors writing for a WHO project called an
-intervention very cost-effective if it averted a DALY for less than one GDP per
-person, and cost-effective below three. A DALY, or disability-adjusted life-year,
+intervention very cost-effective if it averted a DALY for less than one GDP a
+head, and cost-effective below three. A DALY, or disability-adjusted life-year,
 is a year of healthy life lost, a cousin of the QALY.
 
 Woods and colleagues started from an estimate for the English health service and
@@ -763,13 +759,9 @@ highest, it is US\$ -219,
 <img src="figures/fig-thresholds-1.svg" alt="Four lines of different steepness from the origin, for 662, 2,413, 4,731 and 14,192 dollars per QALY. The point at 0.05 QALYs and 253 dollars lies above the three flatter lines, only just above the 4,731 line, and well below the 14,192 line. A wide horizontal bar runs from 0.017 to 0.083 QALYs, and a shorter vertical one from about 150 to 360 dollars." loading="lazy">
 <figcaption>Figure 5: Our result against four thresholds, in US$ per QALY. A dot below a line is good value there. Bars: 95% confidence intervals. Simulated data, invented unit costs.</figcaption>
 </figure>
-{{% lectures/takeaway %}}
 
-"Is it worth it?" has no answer until somebody says at which threshold.
-
-{{% /lectures/takeaway %}}
-
-Look at the flat bar in
+So whether it is worth it has no answer until somebody names a threshold. Look at
+the flat bar in
 <a href="#fig-thresholds" class="quarto-xref">Figure 5</a> too. With the true gain at the lower end of its interval, the same
 extra cost would mean about US\$
 15,000 per QALY, above three times GDP.
@@ -820,24 +812,23 @@ ggplot(ends) +
 
 {{% /lectures/code %}}
 
-## What we can say
+## One number, two rulings
 
-In this simulated trial, over one year, at invented prices and counting what the
-payer of care pays, the programme costs US\$ 252.50 more per
-patient and adds about 0.050 QALYs: about US\$
-5,050 per QALY. By Indonesia's current rule
-it would pass, and by the estimates of what is given up it would not.
+In the simulated trial, over one year, at invented prices and counting what the payer
+of care pays, the programme costs US\$ 252.50 more per patient and
+adds about 0.050 QALYs. Nobody was treated, so we have learned nothing about exercise itself. We have counted one year, and the patients will live longer than
+that. Whether the clinic can pay for everybody is a separate matter.
 
-We cannot say that exercise works, because nobody was treated. We have counted one
-year, and the patients will live longer than that. Nor can we say whether the
-clinic can pay for everybody.
+{{% lectures/takeaway %}}
 
-The director folds the napkin and puts it away. "So it is US\$
-5,050 a QALY, from one trial of
-302 people, with gaps in it. How sure are you?"
+At about US\$ 5,050 a QALY the programme passes
+the guideline's rule, which allows up to three times GDP a head
+(US\$ 14,192), and fails the estimates of what is given up
+(US\$ 662 to 2,413).
 
-That is the question of
-[The Trial with a Price Tag](/lectures/health-economics/trial/).
+{{% /lectures/takeaway %}}
+
+The director reads the napkin once more and keeps it.
 
 [^1]: Suryawati, S., Nadjib, M., Hidayat, B., et al. (2022).
     [*Pedoman Umum Penilaian Teknologi Kesehatan di Indonesia*](https://repository.badankebijakan.kemkes.go.id/id/eprint/5670/1/PEDOMAN%20UMUM%20PENILAIAN%20TEKNOLOGI%20KESEHATAN%20DI%20INDONESIA.pdf).

@@ -28,7 +28,7 @@ slides:
       in each arm.
 
   - layout: content
-    heading: Two averages, both wrong
+    heading: Averages that come out too short
     chunk: naive
     show: [code, output]
     notes: |
@@ -103,7 +103,7 @@ slides:
       - So use it **with its spread**
     notes: |
       The model draws the ratio from a range around 0.72. In about 9 draws of 100
-      the programme raises the risk of a heart attack. The next chapter uses this.
+      the programme raises the risk of a heart attack.
 
   - layout: figure
     heading: Does one ratio fit all three years?
@@ -238,8 +238,8 @@ slides:
       measured.
 
   - layout: statement
-    heading: '"How wrong could we be?"'
+    heading: Where the forty years came from
     body: |
-      The curve was a choice. So was the floor. So was how long it works.
+      A **formula**, a **floor** and a view about **how long it works**.
     notes: |
-      The next chapter: How Wrong Could We Be?
+      Each can be defended, and none was measured.

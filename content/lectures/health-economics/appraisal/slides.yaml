@@ -56,7 +56,7 @@ slides:
     notes: |
       The paper's own results figure converts at Rp 16,401.5, dated 31 March 2020,
       and gets US$ 1,942; the methods name 31 March 2022. CHEERS item 15.
-      Thresholds: the national guideline of 2022 calls up to one GDP per head
+      Thresholds: the national guideline of 2022 calls up to one GDP a head
       (US$ 4,731) very cost-effective; this course also uses US$ 662 to 2,413.
       The paper takes the payer's view, the guideline asks for society's.
 
@@ -115,7 +115,7 @@ slides:
       Rp 81 to 585 million per QALY, against 31.8 million in print.
     notes: |
       Every combination of start age, end age, hazard ratios and population deaths.
-      The lowest is 2.5 times the printed figure and above one GDP per head (Rp 70
+      The lowest is 2.5 times the printed figure and above one GDP a head (Rp 70
       million). 11 of the 24 are under the authors' bar of Rp 193 million.
 
   - layout: content
@@ -192,7 +192,7 @@ slides:
       ratio both ways, in two of three tries above US$ 2,413.
 
   - layout: content
-    heading: Who can come to every session?
+    heading: Who could come to the sessions
     body: |
       In the **simulated** trial: 70 supervised sessions a year on average, each a
       journey. No column for income, work or distance.
@@ -205,7 +205,7 @@ slides:
       | those who give up care | US$ 3,193 per QALY |
     notes: |
       Plain ratio: US$ 2,128. Ask who gains and who bears what is given up to pay
-      (Cookson and others, 2021). Same programme, same data.
+      (Cookson and others, 2021). The programme and data are the same in both rows.
 
   - layout: content
     heading: How likely is it to be worth its cost?
@@ -216,8 +216,8 @@ slides:
     notes: |
       The mean of the draws is US$ 2,259 per QALY, the base case US$ 2,128.
       Thresholds per QALY: US$ 662 and 2,413 (14% and 51% of GDP per head) and
-      4,731 (one GDP per head). The national guideline would call a ratio below
-      one GDP per head very cost-effective.
+      4,731 (one GDP a head). The national guideline would call a ratio below
+      one GDP a head very cost-effective.
 
   - layout: content
     heading: '100 patients: QALYs gained and given up'
@@ -238,7 +238,7 @@ slides:
     heading: What the doctor and the director agree
     steps: true
     body: |
-      - **Not for everybody yet**
+      - **Not yet for all who could benefit**
       - **100 places drawn by lot**, the others a year later
       - **A named sum**, about US$ 22,500 in the first year
       - **Count from day one:** who comes, who stops, quality of life, events,
@@ -272,17 +272,14 @@ slides:
       We cannot say that exercise works, or which threshold is right.
     notes: |
       Nor whether the high dose is good value in Indonesia, and our own model does
-      not match our own trial. The method does not make the decision. It shows what
-      the decision rests on.
+      not match our own trial. Neither report is enough on its own. The year is
+      there to find out the numbers.
 
   - layout: statement
-    heading: The folder on the desk
+    heading: A year, and a date
     body: |
-      303 rows, 302 patients.
+      One year and **100 places**, drawn by lot, counting from the first day.
 
-      "So do we fund it?"
-
-      For one year and a hundred places. The next meeting is on the page.
+      The director signs, and puts the date of the next meeting on the page.
     notes: |
-      The end of the course. All chapters are on the course page,
-      /lectures/health-economics/.
+      A reader who takes the threshold at its lower end could reasonably say no.

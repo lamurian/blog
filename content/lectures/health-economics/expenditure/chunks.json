@@ -33,7 +33,7 @@
     },
     "fig-lorenz": {
       "alt": "A curve that stays almost flat along the bottom for the first half of adults, then bends upwards ever more steeply and shoots up at the right edge. It lies far below the diagonal line of equal spending.",
-      "caption": "The money waits at the far end of the queue. MEPS 2022, weighted.",
+      "caption": "Most of the money is at the high end of the queue. MEPS 2022, weighted.",
       "code": "half <- paste0(\"half the adults,\\n\", round(100 * (1 - top(0.5))),\n               \"% of the money\")\nggplot(sorted, aes(100 * people, 100 * money)) +\n  geom_abline(linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.2) +\n  annotate(\"point\", x = 50, y = 100 * (1 - top(0.5)), size = 3) +\n  annotate(\"segment\", x = 50, xend = 53, y = 6, yend = 18) +\n  annotate(\"text\", x = 56, y = 26, label = half) +\n  annotate(\"text\", x = 52, y = 59, angle = 45,\n           label = \"if all spent the same\") +\n  coord_equal() +\n  labs(x = \"Adults, lowest spenders first (%)\",\n       y = \"Share of all spending (%)\")",
       "figure": "figures/fig-lorenz-1.svg",
       "output": ""
@@ -171,8 +171,8 @@
     "content/lectures/health-economics/expenditure/figures/fig-spread-1.svg": "1ff7aa6fabe0cc9d2e9af5bc2af5964de63d0d0bd5fa23393dcbfceeb62a6495",
     "content/lectures/health-economics/expenditure/figures/fig-tail-1.svg": "5b71c3f24fa1402fdaa330a746b7234632e56cdce968413e4bdac5c15d3afd91",
     "content/lectures/health-economics/expenditure/figures/fig-tenths-1.svg": "54355c0922bd5a8ba9165a0c7cbb291331a4d5e0e0bc808dc7d39f23062ec108",
-    "content/lectures/health-economics/expenditure/index.md": "cd51c08c8b1771b7e9f6d6d7d531b0c037f18c3ad1225b094862615b371020a2",
-    "content/lectures/health-economics/expenditure/index.qmd": "b2dffa989708653591c3ba4621ba38f8dc323b2249e97b139e7f016a64d930b8",
+    "content/lectures/health-economics/expenditure/index.md": "1e316fe543c9600a63702267d17f041e339ab2007d4c8b3f90dff50aeeab121d",
+    "content/lectures/health-economics/expenditure/index.qmd": "e05a3179b224caeede7c43e3593731440d875c0204432235cf4829b3307e6f62",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

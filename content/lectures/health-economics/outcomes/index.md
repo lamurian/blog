@@ -18,36 +18,39 @@ params:
 ---
 
 
-"They feel better," says the doctor. The director, who holds the budget, waits
-for more, and then asks. "How much better?"
+"They feel better," says the doctor, of the exercise patients.
+The director, who holds the budget, waits for more and then asks, "How much
+better?"
 
 "Much better. Ask them."
 
 "I also pay for the eye ward, the kidney ward and the vaccines. They all tell me
 that their patients are better. By how much?"
 
-Both of them look at you.
+Both of them look at you, who look after the clinic's numbers. Until somebody can
+say what the exercise programme buys, the director will not sign the doctor's
+page ([Nothing Is Free](/lectures/health-economics/scarcity/)).
 
 ## Every ward counts in its own units
 
-We have a trial that compares the exercise programme with usual care. It is
-**simulated**. The age, sex and diagnosis of its 302 patients are real
-records,[^1] but nobody was ever put into a group by lot, and we invented
-everything that happens to them afterwards. It can teach the method. It cannot
+The simulated trial compares the exercise programme with usual care. Its patients
+carry the age, sex and diagnosis of the 302 people in our folder of 303 rows, heart
+patients examined at the Cleveland Clinic in the 1980s.[^1] Everything that
+happens to them afterwards is invented, so the trial can teach the method and cannot
 say whether exercise works.
 
-The obvious answer to the director is to report what a ward already counts:
-sessions attended, attacks of chest pain avoided, millimetres of blood pressure.
-These are **natural units**. Sessions are what we put in, not what patients get
-out. And the eye ward counts letters read on a chart. No director can add a
-letter to a millimetre of mercury, or say which is worth more.
+The obvious answer to the director is to report what a ward already counts, such as
+sessions attended, attacks of chest pain avoided or millimetres of blood pressure.
+These are **natural units**. Sessions count what the clinic puts in, and the eye ward
+counts letters read on a chart. No director can add a letter to a millimetre of
+mercury, or say which is worth more.
 
-A unit for every ward needs the two things that all of them produce: time alive,
+A unit for every ward needs the two things that all of them produce, which are time alive
 and how good that time is. Time we can count. For "how good" we need a number,
 which economists call a **utility**, as they do
 [the worth of money](/lectures/health-economics/insurance/). Full health is 1 and dead is 0. It says how
-much a state of health is preferred, not merely what it is like. Nobody has a
-meter for that. So we ask.
+much a state of health is preferred, which is more than describing what it is like.
+Nobody has a meter for that, so we ask people.
 
 ## Would you give up some years?
 
@@ -57,7 +60,7 @@ change the offer until you cannot choose between the two. This is the **time
 trade-off**.
 
 Suppose you stop at seven. Ten years like this are worth seven healthy ones to
-you, so each is worth 0.7 of a healthy year. That is its utility.
+you, so each is worth 0.7 of a healthy year, which is its utility.
 
 <figure id="fig-tto">
 <img src="figures/fig-tto-1.svg" alt="Two shaded rectangles. The left one is ten years long and 0.7 high, the right one seven years long and 1 high. Each is labelled with an area of 7 healthy years." loading="lazy">
@@ -65,11 +68,10 @@ you, so each is worth 0.7 of a healthy year. That is its utility.
 </figure>
 
 In <a href="#fig-tto" class="quarto-xref">Figure 1</a>, length is years, height is utility, and area is what those years
-are worth. The two areas are equal. Keep that picture.
+are worth. The two areas are equal.
 
 A second way asks how big a risk of sudden death you would accept for a
-treatment that would otherwise restore your health. Neither way is a
-thermometer. Some
+treatment that would otherwise restore your health. Some
 states are judged so bad that people would rather die than spend years in them.
 Their utility is below zero, which means **worse than dead**.
 
@@ -126,7 +128,7 @@ ggplot(same) +
 
 ## Five questions, 3,125 answers
 
-We cannot interview every patient in a trial like this. So the job is split in
+We cannot interview every patient. So the job is split in
 two. Patients only **describe** their health. How much each description
 is worth has been asked before, of other people.
 
@@ -159,8 +161,8 @@ head(trial[c("patient", "arm", "eq_0", "eq_6", "eq_12")], 4)
 
 ## What each answer takes off
 
-To turn five digits into a utility we need a **value set**: a number for every
-possible answer. Purba and colleagues made one for Indonesia.[^2] They
+To turn five digits into a utility we need a **value set**, which gives a number to
+every possible answer. Purba and colleagues made one for Indonesia.[^2] They
 interviewed 1,054 members of the public aged 17 or over, chosen to resemble the
 country, who made time trade-offs and judged which of two states of health was
 better. A statistical model joined both kinds of answer and filled in the states
@@ -276,9 +278,9 @@ A sum treats every question and every step as equal, and has no place for dead.
 
 The worst answer, 55555, is worth -0.865. In all,
 1,108 of the 3,125 possible answers, or
-35%, lie below zero. Read that with care. It is a
-judgement by the public about states that they imagined. It is not a verdict on
-any patient, and nobody was asked whether their own life was worth living.
+35%, lie below zero. That is a judgement by the public
+about states that they imagined. It is no verdict on any patient, and nobody was
+asked whether their own life was worth living.
 
 {{% lectures/code %}}
 
@@ -351,7 +353,7 @@ How many QALYs did the first patient have in the year?
 
 {{% lectures/result %}}
 
-The first patient had 0.668 QALYs: a year as good as about
+The first patient had 0.668 QALYs, a year as good as about
 8 months in full health.
 
 {{% /lectures/result %}}
@@ -365,7 +367,7 @@ month 12.
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-Somebody who dies counts as 0 from then on. The dead are counted, not dropped.
+Somebody who dies counts as 0 from then on, so the dead stay in the sum.
 
 {{% lectures/code %}}
 
@@ -419,8 +421,8 @@ A QALY needs all three utilities, and people skip questionnaires. In the
 programme group
 33 patients have no QALY, and in
 usual care 32. Here we use only the
-237 with complete answers. That is safe only if those who stayed
-silent are like those who answered, which is doubtful.
+237 with complete answers. That is safe only if the silent ones are
+like the rest, which is doubtful.
 [The Trial with a Price Tag](/lectures/health-economics/trial/) deals with it.
 
 <figure id="fig-all">
@@ -548,7 +550,7 @@ start, and \(\beta_1\) is the gain we want.
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-Days are easier to picture than thousandths of a year.
+Days are easier to picture.
 
 {{% lectures/keynumber %}}
 18 days
@@ -719,8 +721,8 @@ ggplot() +
 
 ## What the number leaves out
 
-A QALY is a QALY, whoever gets it. That is its strength, and the complaint
-against it.
+A QALY is a QALY, whoever gets it. That is why it can compare wards, and it is also
+the complaint against it.
 
 - **Severity.** Lifting somebody from 0.3 to 0.5 for a year, or from 0.7 to 0.9,
   gives the same 0.2 QALYs. Many people would help the first one first.
@@ -733,16 +735,10 @@ against it.
 - **Everything not asked.** Sight, hearing, a family's money and the people a
   patient looks after are not among the five questions.
 
-{{% lectures/takeaway %}}
-
-A QALY counts how much health is gained, not who gains it.
-
-{{% /lectures/takeaway %}}
-
 Still, the director must choose between the eye ward and the heart ward, with or
-without a common unit. Without one the weights are hidden. With one you can
-dispute them and change them. Experts have also drawn up a checklist to read
-beside the cost per QALY.
+without a common unit. Without one the weights behind the choice are hidden, while
+a QALY puts them where they can be disputed and changed. Experts have also drawn up
+a checklist to read beside the cost per QALY.
 
 {{% lectures/deeper %}}
 Whose values, and a checklist beside the QALY
@@ -768,28 +764,24 @@ basics"[^7] and "QALYs: some challenges".[^8]
 
 {{% /lectures/deeper %}}
 
-## What we can say
+## Better by about 18 days
 
-In a simulated trial, among patients with complete answers, the programme group
-had 0.050 more QALYs in the first year
-(0.017 to 0.083), after allowing for
-where they started and using Indonesian values.
-
-We cannot say that exercise works, because nobody exercised. Nor can we say what
+The director has an answer to "how much better?". In the simulated trial the
+programme cost about
+US\$ 250 more per patient in the first year, among
+patients whose costs are known, in US dollars of 2022 and at invented prices. We
+cannot say that exercise works, because nobody exercised. We also cannot say what
 happened to those who did not answer, what happens after the year, or whether the
 five questions caught what patients care about.
 
-"So, 18 days," says the director. "And what do
-I pay for them?"
+{{% lectures/takeaway %}}
 
-The programme costs about US\$ 250 more per patient in
-the first year, among patients whose costs are known, in US dollars of 2022 and
-at prices that we invented for sessions, visits and nights in hospital. So the
-director has two numbers, about
-US\$ 250 against
-0.050 QALYs. Is that a good exchange? That is the question of
-[Is It Worth It?](/lectures/health-economics/comparison/)
+In the simulated trial the programme group had 0.050 more QALYs
+in the first year (95% interval 0.017 to
+0.083), about 18 days in full
+health on average, and a QALY counts them the same whoever gains them.
 
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r

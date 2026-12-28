@@ -18,11 +18,15 @@ params:
 ---
 
 
-[How Wrong Could We Be?](/lectures/health-economics/uncertainty/) ended on a careful yes:
-probably worth it. The director, who holds the budget, lets that sink in, and
-says: "Good value. And next January?"
+The doctor is still saying "probably worth it" when the director, who has to pay,
+takes the doctor's page out of a drawer. "Good value," says the director. "And next January?"
 
-The doctor, who wants the programme for everybody, looks at you.
+The page asks for the exercise programme, supervised sessions for every heart
+patient. You look after the numbers at this heart clinic, and the patients you have
+to count are in a folder of 303 rows and 302 patients, heart patients examined at
+the Cleveland Clinic in the 1980s.
+[Nothing Is Free](/lectures/health-economics/scarcity/) tells how the page reached
+the desk.
 
 ## What we bring to the meeting
 
@@ -33,16 +37,12 @@ programme adds US\$ 602 (of 2022) and 0.283
 are **discounted**, so what comes later counts a little less. Together they give US\$
 2,128 per QALY.
 
-A **threshold** is the most we are prepared to pay for a QALY. Our figure is below a
-threshold of one Indonesian GDP a head, the economy's yearly output for each person:
-US\$ 4,731 in 2022. It is near the top of another range, US\$
-662 to 2,413, an estimate of what a health
-system gives up per QALY when it pays for something new.
-[Is It Worth It?](/lectures/health-economics/comparison/) explains both.
-
-Remember what is underneath: much of the model's input comes from a **simulated**
-trial of 302 patients, in which only age, sex and diagnosis are real. It lets us
-practise the method and does not show that exercise works.
+A **threshold** is the most we are prepared to pay for a QALY. Our figure is below
+one Indonesian GDP a head, US\$ 4,731 in 2022, and near the top of an
+estimate of what a health system
+[gives up per QALY](/lectures/health-economics/comparison/), US\$
+662 to 2,413. Much of the model comes
+from the simulated trial, so these figures are no evidence that exercise works.
 
 {{% lectures/code %}}
 
@@ -66,12 +66,12 @@ round(ratio)
 
 ## A sum that looks right
 
-We have money per patient. Suppose 1,000 patients a year could have the programme.
-Multiply, and you get about US\$
+Suppose 1,000 patients a year could have the programme. Multiply the money per
+patient by 1,000 and you get about US\$
 602,000.
 
-That is not next January's bill. The US\$ 602 is spread over a whole
-life and shrunk by discounting, and not everybody joins at once.
+January's bill will be smaller. The US\$ 602 is spread over a whole
+life and discounted, and not everybody joins at once.
 
 {{% lectures/code %}}
 
@@ -105,8 +105,8 @@ adopting something does to the spending of one particular payer.
 
 </div>
 
-It counts only what the **payer** of the care spends, not lost paid work, and it does
-not replace the first sum.
+It counts only what the **payer** of the care spends, leaving out lost paid work,
+and the first sum is still needed.
 
 {{% lectures/deeper %}}
 What goes into a budget impact analysis
@@ -142,7 +142,7 @@ articles.
 
 ## From people to patients
 
-How many patients are there? Pour an invented district through three invented
+We need a number of patients, so we pour the invented district through three
 sieves.
 
 {{% lectures/table %}}
@@ -160,10 +160,9 @@ sieves.
 An invented district, in one year.
 {{% /lectures/table %}}
 
-**Every number here is invented**, and says nothing about how common heart disease is.
-Those left at the end are **eligible**: they may be offered the programme,
-1,000 new ones a year. People already
-living with heart disease form a waiting list, for later.
+These numbers say nothing about how common heart disease is. Those left at the end
+are **eligible** to be offered the programme, 1,000 new ones a
+year. People already living with heart disease form a waiting list, for later.
 
 {{% lectures/code %}}
 
@@ -186,23 +185,23 @@ funnel
 
 {{% /lectures/code %}}
 
-## The classes pile up
+## Patients pile up
 
 **Uptake** is the share of the eligible who join. We invent a slow
-start: 20% in year one, then 40%, 60%, 80% and 80%.
+start, with 20% in year one, then 40%, 60%, 80% and 80%.
 
-Those who join stay for three years, like classes in a school that takes one a year:
-by year three it holds three. Each year's class of patients is a **cohort**.
+Those who join stay for three years, so the programme fills like a school that takes
+in a new year group each autumn. Each year's intake is a **cohort**.
 
 <figure id="fig-places">
-<img src="figures/fig-places-1.svg" alt="Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the classes still on the programme, at most three of them." loading="lazy">
+<img src="figures/fig-places-1.svg" alt="Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the cohorts still on the programme, at most three of them." loading="lazy">
 <figcaption>Figure 1: Places needed, one shade for each year’s newcomers, before anybody dies. District and uptake are invented.</figcaption>
 </figure>
 
-Now the money, not discounted this time. In the model, where every newcomer is 55,
-each patient adds about US\$ 220 a year while on the programme:
-what we **spend**, less what we **save** on other care. Then the spending stops, and
-for some years fewer heart attacks leave a small saving.
+Now the money, without discounting. In the model, where every newcomer is 55, each
+patient on the programme adds about US\$ 220 a year, what we
+**spend** less what we **save** on other care. Afterwards fewer heart attacks leave a
+small saving for some years.
 
 {{% lectures/walkthrough id="1" %}}
 What does the programme add in year two?
@@ -310,7 +309,7 @@ round(first)
 
 ## The bill grows
 
-Now all five years: the director's bill.
+Carried over all five years, the sum gives the director's bill.
 
 <figure id="fig-budget">
 <img src="figures/fig-budget-1.svg" alt="Bars for five budget years. Spending above zero rises from 50 to 539 thousand dollars. Savings below zero are small, growing from 5 to 66 thousand. The net, marked with dots, rises from 45 to 473 thousand." loading="lazy">
@@ -319,11 +318,11 @@ Now all five years: the director's bill.
 
 The programme adds US\$ 45,000 in year one and US\$
 473,000 in year five, US\$
-1,307,000 over the five: spending of US\$
+1,307,000 over the five. That is spending of US\$
 1,475,000 less savings of US\$
 168,000. The quick sum was far too high
-for year one and less than half of the five-year bill. Approve the small first year, and you have approved
-the fifth.
+for year one and less than half of the five-year bill. Approving the small first
+year means approving the fifth.
 
 Nor does the bill go away. If 800 keep joining each year, then from year five to year
 fifteen it stays between about US\$
@@ -378,7 +377,7 @@ round(by_year(net, later)[c(5, 6, 10, 15)] / 1000)
 
 {{% /lectures/code %}}
 
-## Is that a lot?
+## Beside what we already spend
 
 Set US\$ 473,000 beside what we would spend on the same
 patients anyway.
@@ -398,7 +397,7 @@ Against all health spending it is small. In 2022 Indonesia spent US\$
 0.7% of that. But the
 director holds only part of that money, all of it promised.
 
-And what does it buy? On the model's assumptions, the 2,800 who join
+In return, on the model's assumptions, the 2,800 who join
 gain about 792 QALYs over their lives, at a lifetime
 extra cost of about US\$ 1,690,000. Both are
 discounted, unlike the bill.
@@ -421,10 +420,10 @@ round(100 * budget["net", ] / usual)        # extra, in percent
 
 {{% /lectures/code %}}
 
-## A freed bed is not a refund
+## What a freed bed is worth
 
-Are the savings real money? Some are fewer heart attacks. Others hide inside the US\$
-252 for a year of the programme: in the simulated trial, fewer
+Part of the saving comes from fewer heart attacks. Another part hides inside the US\$
+252 for a year of the programme. In the simulated trial, fewer
 clinic visits and hospital nights pay back a little of the US\$
 278 that the sessions cost, at invented prices.
 
@@ -432,7 +431,7 @@ The programme group had 0.27 fewer nights in hospital a patient.
 Plausible values run from 1.44 more nights to
 1.99 fewer (a 95% confidence interval, which takes each
 patient's nights to be independent of the others'). We cannot tell whether nights are
-saved. That is not the same as knowing that none are.
+saved, though some may well be.
 
 {{% lectures/deeper %}}
 Inside the US\$ 252, and how sure we are of the nights
@@ -501,10 +500,11 @@ round(quantile(again, c(0.025, 0.975)), 2)
 {{% /lectures/deeper %}}
 
 Even if the estimate is right, and holds each programme year, year five frees about
-600 nights: 1.7 beds kept full all year,
-spread over many wards. No money comes back for that. The next patient lies down in the bed, and the nurses are paid as before. That
-is worth having, since somebody else gets care, but it is **capacity**, not **cash**. Cash appears when you stop buying something, such as a
-ward or a shift. A careful director asks for the bill with no saving at all.
+600 nights, which is 1.7 beds kept full all year,
+spread over many wards. The next patient takes the bed and the nurses are paid as
+before. That gain is **capacity**, room to care for somebody else. **Cash** appears
+only when you stop buying something, such as a ward or a shift, so a careful director
+asks for the bill with no saving at all.
 
 {{% lectures/code %}}
 
@@ -676,9 +676,9 @@ sapply(c(full = 252, quarter_less = 189, half = 126),
 ## Good value, and still too big
 
 "If each patient is good value," says the doctor, "then more patients are more good
-value. What is the problem?"
+value. So where is the problem?"
 
-The problem is where the money comes from. A fixed budget pays for something new by
+It lies in where the money comes from. A fixed budget pays for something new by
 stopping something old. At home you first cancel what you would miss least, and so does
 a budget. Those least missed services are at its **margin**, and a threshold
 describes what is lost there. A small programme pushes
@@ -695,8 +695,11 @@ money, so such a service goes first.
 
 To keep it simple, we charge each patient's lifetime US\$ 602 at once.
 For 100 patients that is US\$ 60,200, all taken from service A.
-The district gives up 13 QALYs and gains
-28. A good swap. Now try everybody.
+At service A's US\$ 4,500 for each QALY, the district gives up
+13 QALYs and gains
+28, which is a good exchange. Service A is the weakest, the first a small programme would push out,
+so its price is the yardstick. Serving all
+2,800 reaches further down the list.
 
 {{% lectures/walkthrough id="2" %}}
 What does the district give up to serve all 2,800?
@@ -727,8 +730,7 @@ What does the district give up to serve all 2,800?
 
 {{% lectures/result %}}
 
-The district loses health:
-614
+The district loses health, because 614
 more QALYs are given up than gained.
 
 {{% /lectures/result %}}
@@ -740,13 +742,18 @@ a step below it, less.
 
 {{% lectures/takeaway %}}
 
-Cost per QALY tells us whether something is worth buying. It does not tell us whether
-we can pay for it.
+The cost per QALY, US\$ 2,128, can say that the programme is worth buying at
+one GDP a head, but not whether we can pay for it. In the invented district, 100
+patients take 13 QALYs from elsewhere and gain
+28, while all
+2,800 take 1,406 and gain
+792.
 
 {{% /lectures/takeaway %}}
 
-The ladder is made up, the point is not: Bilinski and colleagues argue that health
-budgets are often too small for all that passes a threshold.
+With made-up services, 1,406 is no finding about any
+district. Bilinski and colleagues do argue that health budgets are often too small
+for all that passes a threshold.
 
 {{% lectures/code %}}
 
@@ -799,9 +806,6 @@ ggplot(services) +
 
 ## Three ways to make it fit
 
-Can we shrink the bill? We could phase the programme in, pay less for it, or offer it
-only to the half of patients at higher risk.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -817,11 +821,12 @@ only to the half of patients at higher risk.
 US\$ of 2022, on invented guesses and the model.
 {{% /lectures/table %}}
 
-Phasing in buys time to hire and train, not better value, and those left out gain nothing. Paying half assumes
-that larger groups or fewer sessions do the same good, which nobody has tested.
-Choosing by risk halves the bill mostly by helping half as many, and improves value
-only a little. A risk score makes
-mistakes, and somebody has to explain the line to the patient just below it.
+Phasing in buys time to hire and train, but it leaves the cost per QALY as it was,
+and those left out gain nothing. Paying half assumes that the groups of eight that a
+nurse once suggested, or fewer sessions, would do the same good, which nobody has
+tested. Choosing by risk halves the bill mostly by helping half as many, and
+improves value only a little. A risk score also makes mistakes, and somebody has to
+explain the line to the patient just below it.
 
 {{% lectures/deeper %}}
 Choosing patients by risk
@@ -865,7 +870,7 @@ t(halves)
 
 Indonesia's national health insurance has a committee that advises on what to pay for.
 Its guideline of 2022 asks every economic evaluation for a budget impact
-analysis.[^3] Our sum has one large gap: the guideline also wants patients
+analysis.[^3] Our sum has one large gap, because the guideline also wants patients
 who already live with the disease. With 1,000 of them waiting, a number we made up, five
 years cost US\$
 1,938,000.
@@ -921,25 +926,20 @@ not guess.
 
 {{% /lectures/deeper %}}
 
-## What we can say, and what we cannot
+## The doctor takes out a pen
 
 On our assumptions, the programme adds about US\$
 1,307,000 over five years and buys about
-792 QALYs over the lifetimes of those who join. The
-bill grows for years after a modest start, and the cost per QALY says nothing about its
-size.
+792 QALYs over the lifetimes of those who join. We
+cannot say that the district can afford it, or that the savings will arrive as money.
+District, uptake and services are invented, the effect comes from the simulated
+trial, and we left out what families spend or lose.
 
-We cannot say that the district can afford it, or that the savings will arrive as
-money. District, uptake and other services are invented, the effect comes
-from a simulated trial, and
-we ignored what families spend or lose.
-
-The director reads to the last line. "So you can say what it costs and what it buys," says the
-director, and pushes the page back across the table. "Now tell me why I should believe
-you."
-
-A fair question for any economic study, ours included:
-[Would You Fund It?](/lectures/health-economics/appraisal/)
+The director turns the doctor's page round and pushes it across the desk. The doctor
+reads the sum for all 2,800, with its
+1,406 QALYs given up for
+792 gained, then finds the word "everybody" on
+the page and draws a line through it.
 
 [^1]: Sullivan, S. D., Mauskopf, J. A., Augustovski, F., Caro, J. J., Lee, K. M.,
     Minchin, M., Orlewska, E., Penna, P., Rodriguez Barrios, J. M., & Shau, W. Y.

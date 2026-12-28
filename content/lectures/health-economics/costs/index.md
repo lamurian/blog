@@ -20,9 +20,10 @@ params:
 
 "Four dollars a session," says the doctor, as though that settles it.
 
-The director holds the clinic's budget. Every dollar that goes to the exercise
-programme is a dollar that somebody else does not get. The director waits for more.
-There is no more.
+You look after the numbers at a heart clinic. The doctor's page asks for supervised
+exercise for every heart patient, and it lies on the desk of the director, who holds
+the budget ([Nothing Is Free](/lectures/health-economics/scarcity/)). The director
+waits for more, and there is no more.
 
 "Four dollars to whom?" says the director at last. "Four dollars if how many turn
 up? And what else happens to a patient on your programme that I end up paying for?"
@@ -31,12 +32,13 @@ The doctor looks at you.
 
 ## Multiply and hope
 
-The quickest answer is to count the sessions and multiply by four. We have a trial
-of 302 patients: half are offered a programme of supervised exercise, and
-half get usual care, the care they would have had anyway. We count one year. **The
-trial is simulated.** Nobody was ever put into either group. Only the patients' age,
-sex and diagnosis are real, from the clinic's folder,[^1] and nothing in the
-trial can show whether exercise works. It shows how to count.
+The quickest answer is to count the sessions and multiply by four. The clinic has
+never run a trial of the programme, so we rehearse one on the computer with our
+patients' ages, sexes and diagnoses. They come from the folder of 303 rows and 302
+heart patients, examined at the Cleveland Clinic in the 1980s.[^1] In this
+simulated trial half are offered the exercise programme and half get usual care, the
+care they would have had anyway. We count one year, and nothing in it can show
+whether exercise works.
 
 The 151 patients offered the programme went to
 70 sessions each, on average. At four dollars a
@@ -92,26 +94,27 @@ to count is your **perspective**.
 The same events, three sets of books.
 {{% /lectures/table %}}
 
-The last line catches many people. A fee only moves money from one hand to another,
-a **transfer**. It uses up no room, nurse or hour, so society does not count it again.
+A fee, in the last line, is easy to count twice. It only moves money from one hand
+to another, which is called a **transfer**. It uses up no room, nurse or hour, so
+society does not count it again.
 
-So one programme can have three costs, all of them correct. Never report one without
-saying which. The director asks what comes out of the budget, so our main analysis,
+So one programme can have three costs that are all correct, and a report has to say
+which one it gives. The director asks what comes out of the budget, so our main analysis,
 the **base case**, takes the payer's view. That is our choice.
 Indonesia's guideline asks for society's view in the main analysis,[^2] one
 reason to show the wider view as well.[^3]
 
 ## Count it, then price it
 
-A costing is a shopping receipt written afterwards. You **identify** what was used,
-**measure** how much for each patient, and **value** each item at the price of one,
-its **unit cost**.
+Costing is like writing out the receipt after the shopping. You **identify** what was
+used, **measure** how much for each patient, and **value** each item at the price of
+one, its **unit cost**.[^4]
 
 A session costs US\$ 4, a visit without an appointment
-US\$ 15 and a night in hospital US\$ 60. The file
-calls these prices *illustrative*, a polite word for **invented by us**. Do not quote
-them to anybody. Real prices come from tariffs, accounts or a stopwatch, and are
-often where the argument is.
+US\$ 15 and a night in hospital US\$ 60. These are
+**invented prices**, marked *illustrative* in the file, so do not quote them to
+anybody. Real prices come from tariffs, accounts or a stopwatch, and they are often
+where the argument is.
 
 At those prices one simulated patient, with 73 sessions,
 1 visit and 3 nights in hospital, cost US\$ 487.
@@ -185,10 +188,10 @@ round(t.test(cost ~ arm, data = known)$conf.int[1:2])
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-In this invented trial, plausible values for the extra cost run from
+In the simulated trial, plausible values for the extra cost run from
 US\$ 148 to 357 (a 95% confidence interval). The method assumes
 that over many such trials this difference would scatter in a bell shape. With costs
-this lopsided, the trial chapter looks again. But where does the money go?
+this lopsided, [the trial chapter](/lectures/health-economics/trial/) looks again.
 
 <figure id="fig-parts">
 <img src="figures/fig-parts-1.svg" alt="Two panels of horizontal bars, one above the other. With the exercise programme, sessions cost about 278 dollars, nights in hospital about 120 and clinic visits about 31. With usual care there are no sessions, nights cost about 137 and visits about 40." loading="lazy">
@@ -196,12 +199,14 @@ this lopsided, the trial chapter looks again. But where does the money go?
 </figure>
 
 In <a href="#fig-parts" class="quarto-xref">Figure 1</a> the sessions make the whole difference and a little more. The
-programme group spends less on visits and nights because we built the simulation that
-way. It is no discovery.
+programme group spends less on visits and nights only because we built the simulation
+that way, so that is no finding.
 
 {{% lectures/takeaway %}}
 
-The price of a programme and its extra cost are different numbers.
+At invented prices the programme's sessions cost about US\$
+278 a patient in the first year, more than the whole extra
+cost of US\$ 253.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -266,17 +271,16 @@ The extra cost goes from US\$ 252.50 to
 US\$ 246.47. Both groups cost more, and the
 difference hardly moves.
 
-Before we report that the view makes no difference, look inside it. In these
-invented data nobody aged 60 or older loses a paid day, so this way of counting
-gives their time no value at all. That is an ethical choice dressed as arithmetic.
+The view seems to make no difference, but look at why. In these invented data nobody
+aged 60 or older loses a paid day, so this way of counting gives their time no value
+at all. That is an ethical choice, although it looks like arithmetic.
 
-Worse, a patient on the programme went to about
+There is also what nobody recorded. A patient on the programme went to about
 70 sessions, and nobody wrote down the
-fares or the hours. Suppose that each session cost the patient just one dollar, fare
-and time together. Society's extra cost would rise by about
+fares or the hours. Suppose that each session cost the patient one dollar, fare and
+time together. Society's extra cost would rise by about
 US\$ 70, and each further dollar a
-session would add as much again. Society's view is only as wide as what somebody
-thought to record.
+session would add as much again.
 
 {{% lectures/code %}}
 
@@ -353,7 +357,7 @@ data.frame(patients = n, total = room + each * n,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So four dollars can be true, and true only for a session with 20 people in it. The
+So four dollars is true only when 20 people are in the session. The
 total shared out per head is the **average cost**. What one more patient adds is the
 **marginal cost**, here always US\$ 1.
 
@@ -364,9 +368,9 @@ total shared out per head is the **average cost**. What one more patient adds is
 
 Which number the director needs depends on the decision. To fill an empty place in a
 session that meets anyway, take the marginal cost. To start a new one, take the whole
-cost, room included. Patient number 51 is very expensive: that one needs a second
-room. Even an empty room has a price if something else could use it, because
-[nothing is free](/lectures/health-economics/scarcity/).
+cost, room included. Patient number 51 is very expensive, because that patient needs
+a second room. An empty room also has a price if something else could use it, as
+[Nothing Is Free](/lectures/health-economics/scarcity/) shows.
 
 {{% lectures/code %}}
 
@@ -407,7 +411,7 @@ An old price in new money
 A **consumer price index** (CPI) follows the price of a fixed basket of what
 households buy. To move an amount from one year to another, multiply by the ratio of
 the two indices. These indices and exchange rates are real, from the World
-Bank.[^4]
+Bank.[^5]
 
 <div class="table-scroll">
 
@@ -429,15 +433,15 @@ Neither is a slip in arithmetic. They assume different things about which prices
 the cost. Best is to treat what is local and what is traded across borders
 separately. When that cannot be done, a review of the methods recommends the first
 road if most of what is used is local, such as staff and rooms, and the second if
-most of it is traded, such as imported drugs and equipment.[^5] Exercise
+most of it is traded, such as imported drugs and equipment.[^6] Exercise
 sessions are mostly people and rooms, so we take the first. A CPI is also about
 household shopping, not hospital care, so treat the result as an estimate.
 
 {{% /lectures/deeper %}}
 
-Countries bring another catch. An Indonesian study of stronger cholesterol drugs
+An Indonesian study of stronger cholesterol drugs
 reports a cost of Rp 31.8 million, in money of 2022, for each year of good health
-gained.[^6]
+gained.[^7]
 
 At the **market exchange rate**, what a bank uses, that is about
 US\$ 2,144. Counted by what it buys at home, a rate called
@@ -527,13 +531,12 @@ round(c(US_dollars = amount / now$rate,
 A programme that protects hearts, if it does, would pay off for years. Would you
 rather have US\$ 100 today, or in 20 years at unchanged prices? Take it today. Money
 can be put to work meanwhile, people like good things sooner, and we may well be
-richer later. So we make future amounts smaller, which is called **discounting**. It is not the
-correction for inflation.
+richer later. So we make future amounts smaller, which is called **discounting**. It
+is a separate step from correcting for inflation.
 
 Indonesia's guideline of 2017 asked for a **discount rate** of 3% a year, and the
-revision of 2022 kept it.[^7] At that rate, US\$ 100 due in 20 years counts as
-about US\$ 55 today. The further we look, the more the
-rate matters.
+revision of 2022 kept it.[^8] At that rate, US\$ 100 due in 20 years counts as
+about US\$ 55 today.
 
 <figure id="fig-discount">
 <img src="figures/fig-discount-1.svg" alt="Three lines start at 100. At 0 per cent the line stays at 100. At 3 per cent it falls to about 31 after 40 years, and at 5 per cent to about 14." loading="lazy">
@@ -566,7 +569,7 @@ Should a year of health in the future shrink in the same way? The Indonesian
 guideline says yes. Others argue for a lower rate for health, for instance because
 people may value health more as they grow richer, and in 2018 the national guidelines
 of Belgium, the Netherlands, Poland and Russia recommended different
-rates.[^8] The question is open, and it matters for prevention, which spends now
+rates.[^9] The question is open, and it matters for prevention, which spends now
 and gains later.
 
 {{% /lectures/deeper %}}
@@ -607,9 +610,10 @@ argument."
 
 In a real survey of US households, adults told that they have coronary heart disease
 had about US\$ 281 billion spent on their care in
-2022, broken wrists and bad teeth included. And even a perfect total would not help
-the director. It does not say what an action would take off it, what the action
-costs, or what patients get. A large total can sit beside a useless programme.
+2022, broken wrists and bad teeth included. Even a perfect total would not help the
+director, because it does not say what an action would take off it, what the action
+costs or what patients get. A disease can cost a fortune while a given programme
+against it does nothing.
 
 {{% lectures/deeper %}}
 Adding up what a disease costs
@@ -617,7 +621,7 @@ Adding up what a disease costs
 
 A study that adds up everything a disease costs a population is called a
 **cost-of-illness** study. Ours uses a survey of people in households, in which each
-person stands for many others by their **weight**.[^9]
+person stands for many others by their **weight**.[^10]
 
 The US\$ 281 billion is all care of those with heart
 disease. Subtract what other adults cost on average, head for head, and
@@ -628,7 +632,7 @@ of 70 against
 costs.
 
 A guide to such studies notes that inconsistent methods and thin reporting make them
-hard to interpret.[^10]
+hard to interpret.[^11]
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -651,23 +655,10 @@ c(all = billion * per_head[["chd"]],
 
 {{% /lectures/code %}}
 
-## What we can tell the director
-
-> In a **simulated** trial, at **invented** unit costs, a patient offered the
-> programme cost the payer on average US\$ 252.50 (2022) more in the first
-> year than one given usual care, with plausible values from 148 to
-> 357. This rests on the 252 of 302 patients with
-> known costs. Adding lost days of work barely changes it. Fares and patients' time
-> are not counted.
-
-We can say what was counted, from whose view, at what prices and in which year's
-money. We cannot say whether the extra money is worth it, what happens after the first
-year, or whether exercise does anything at all.
-
 ## The usual patient costs less
 
-The director reads it and circles two words. "*On average*. What does the usual
-patient cost?"
+The director has read the result of our sum and picked out two words. "*On average*,"
+says the director. "What does the usual patient cost?"
 
 Line the patients up from cheapest to dearest and point at the one in the middle.
 That cost is the **median**, as in [Meet the Patients](/lectures/biostatistics/intro/).
@@ -690,12 +681,8 @@ or **mean**, of US\$ 305.
 <figcaption>Figure 4: A few very costly patients stretch the tail. First-year cost per patient, simulated trial, invented prices.</figcaption>
 </figure>
 
-The budget still needs the mean, because mean times patients gives the total. It
-just says little about any one patient. In <a href="#fig-spread" class="quarto-xref">Figure 4</a> most cost little and a few a
-fortune, and no tidy bell curve describes that. How to model such costs is the
-business of [Most Patients Cost Nothing](/lectures/health-economics/expenditure/).
-
-For more on every step here, see the textbook by Drummond and colleagues.[^11]
+In <a href="#fig-spread" class="quarto-xref">Figure 4</a> most cost little and a few a fortune, and no tidy bell curve describes
+that. Yet mean times patients is what gives the budget its total.
 
 {{% lectures/code %}}
 
@@ -735,6 +722,21 @@ ggplot(known, aes(cost, fill = arm)) +
 
 {{% /lectures/code %}}
 
+## A note that says what it left out
+
+The note to the director says what was counted, from whose view, at what prices and in
+which year's money. It cannot say whether the extra money is worth it, what happens
+after the first year, or whether exercise does anything at all.
+
+> In a **simulated** trial, at **invented** unit costs, a patient offered the exercise
+> programme cost the payer on average US\$ 252.50 (2022) more in the first
+> year than one given usual care, with plausible values from 148 to
+> 357. This rests on the 252 of 302 patients with
+> known costs. Adding lost days of work barely changes it. Fares and patients' time
+> are not counted. For the budget, use the average. A patient in usual care cost
+> US\$ 177 on average, although the middle patient cost
+> US\$ 45.
+
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.
     <https://doi.org/10.24432/C52P4X>. Licensed under
@@ -758,39 +760,39 @@ ggplot(known, aes(cost, fill = arm)) +
     Second Panel on Cost-Effectiveness in Health and Medicine. *JAMA*, 316(10),
     1093--1103. <https://doi.org/10.1001/jama.2016.12195>. Guidance.
 
-[^4]: World Bank, World Development Indicators,
+[^4]: This textbook goes through every step of the chapter. Drummond, M. F., Sculpher, M. J., Claxton, K., Stoddart, G. L., &
+    Torrance, G. W. (2015). *Methods for the Economic Evaluation of Health Care
+    Programmes* (4th ed.). Oxford University Press.
+
+[^5]: World Bank, World Development Indicators,
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as collected in
     [spending.csv](/lectures/data/spending.csv).
 
-[^5]: Turner, H. C., Lauer, J. A., Tran, B. X., Teerawattananon, Y., & Jit, M.
+[^6]: Turner, H. C., Lauer, J. A., Tran, B. X., Teerawattananon, Y., & Jit, M.
     (2019). Adjusting for inflation and currency changes within health economic
     studies. *Value in Health*, 22(9), 1026--1032.
     <https://doi.org/10.1016/j.jval.2019.03.021>
 
-[^6]: Dewi, P. E. N., Thavorncharoensap, M., & Rahajeng, B. (2024). Cost--utility
+[^7]: Dewi, P. E. N., Thavorncharoensap, M., & Rahajeng, B. (2024). Cost--utility
     analysis of using high-intensity statin among post-hospitalized acute coronary
     syndrome patients. *The Egyptian Heart Journal*, 76, 47.
     <https://doi.org/10.1186/s43044-024-00478-2>
 
-[^7]: Chavarina, K. K., Faradiba, D., Sari, E. N., Wang, Y., & Teerawattananon, Y.
+[^8]: Chavarina, K. K., Faradiba, D., Sari, E. N., Wang, Y., & Teerawattananon, Y.
     (2023). Health economic evaluations for Indonesia: a systematic review assessing
     evidence quality and adherence to the Indonesian Health Technology Assessment (HTA)
     Guideline. *The Lancet Regional Health - Southeast Asia*, 13, 100184.
     <https://doi.org/10.1016/j.lansea.2023.100184>
 
-[^8]: Attema, A. E., Brouwer, W. B. F., & Claxton, K. (2018). Discounting in
+[^9]: Attema, A. E., Brouwer, W. B. F., & Claxton, K. (2018). Discounting in
     economic evaluations. *PharmacoEconomics*, 36(7), 745--758.
     <https://doi.org/10.1007/s40273-018-0672-z>
 
-[^9]: Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey,
+[^10]: Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey,
     2022 full year file (HC-243), as collected in
     [meps.csv](/lectures/data/meps.csv). For statistical use only. The survey covers
     people in households, not those in institutions.
 
-[^10]: Larg, A., & Moss, J. R. (2011). Cost-of-illness studies: a guide to critical
+[^11]: Larg, A., & Moss, J. R. (2011). Cost-of-illness studies: a guide to critical
     evaluation. *PharmacoEconomics*, 29(8), 653--671.
     <https://doi.org/10.2165/11588380-000000000-00000>
-
-[^11]: Drummond, M. F., Sculpher, M. J., Claxton, K., Stoddart, G. L., &
-    Torrance, G. W. (2015). *Methods for the Economic Evaluation of Health Care
-    Programmes* (4th ed.). Oxford University Press.

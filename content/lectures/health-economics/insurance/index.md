@@ -18,18 +18,19 @@ params:
 ---
 
 
-The last chapter ended badly for the small fee: [a price keeps patients
-away](/lectures/health-economics/demand/), also those who need care. The director, who
-holds the budget, asks: "Then who pays when somebody falls ill?"
+One night an invented patient's chest hurts. By morning they are alive, on a ward
+and in debt. The patient earns US\$ 6,000 a year and has savings of US\$
+4,000. The bill is US\$ 8,400, which is
+1.4 years of wages, in US dollars of 2022. After paying it
+they have US\$ 1,600 to live on.
 
-Think of an invented patient, with a wage and some savings. One night their chest
-hurts, and by morning they are alive, on a ward and in debt. The amounts are made
-up, in US dollars of 2022.
+"Who is supposed to pay for that?" asks the director of our heart clinic, where
+you look after the numbers and the budget
+[cannot cover everything](/lectures/health-economics/scarcity/). The doctor, who
+wants the exercise programme for every heart patient, says that the patient
+should have saved.
 
-Their wage is US\$ 6,000 a year, their savings US\$ 4,000 and the
-bill US\$ 8,400: 1.4 years of wages. After paying it
-they have US\$ 1,600 to live on. The obvious advice is to
-save for such a night. How large can it be?
+Saving is the obvious advice, so we need to know how large such a bill can be.
 
 {{% lectures/code %}}
 
@@ -46,10 +47,12 @@ bill / wage
 
 ## A few people spend most of the money
 
-The Medical Expenditure Panel Survey, MEPS, follows households in the United
-States. For 2022 it records what was spent on each person's care, by insurer,
-government and family together.[^1] People in institutions, such as nursing
-homes, are not in it.
+We have no figures of our own on what people's care costs, so we turn to the
+Medical Expenditure Panel Survey, MEPS, which follows households in the United
+States.
+For 2022 it records what was spent on each person's care, by insurer, government
+and family together.[^1] People in institutions, such as nursing homes, are
+not in it.
 
 It is a sample, so each record has a **weight**, the number of people it stands
 for. On average US\$ 6,765 was spent on each of
@@ -149,9 +152,9 @@ ggplot(curve, aes(people, money)) +
 
 The top 1% begins at US\$ 80,990 in one year. Putting aside the whole
 average, US\$ 6,765, every year would take 12
-years to reach that. The bad year does not wait for the account to fill: it may be this one, or never
-come. We can say fairly well how often expensive years happen, and hardly at all whose they
-will be.
+years to reach that. The bad year does not wait for the account to fill, and it
+may be this one or never come. We can say fairly well how often expensive years
+happen, and hardly at all whose they will be.
 
 ## A group can carry what one person cannot
 
@@ -164,8 +167,8 @@ one paying US\$ 8,400. But in about
 7 years in 100, three or more have
 it. Ten people are still gambling.
 
-How large a group is safe? We draw 2,000 simulated groups of each size from the
-real spending in MEPS and see what each costs per member.
+To see how large a group is safe, we draw 2,000 simulated groups of each size
+from the real spending in MEPS and look at what each costs per member.
 
 <figure id="fig-pool">
 <img src="figures/fig-pool-1.svg" alt="Four horizontal lines, one for each group size. For one person the line runs from 0 to about 55,000 dollars. For ten it ends near 23,000, for a hundred near 12,000, and for a thousand it is short, from about 5,600 to 8,300, around the average." loading="lazy">
@@ -176,18 +179,15 @@ Here a group of ten still has a 9% chance of
 costing more than twice the average. With a thousand members, 95 groups in 100
 cost between US\$ 5,600 and
 8,300 a head (<a href="#fig-pool" class="quarto-xref">Figure 2</a>). This is the **law of large
-numbers**: the average of many independent draws settles near the average of
-all, as when [averages behaved better than single
+numbers**, by which the average of many independent draws settles near the average
+of all, as when [averages behaved better than single
 patients](/lectures/biostatistics/data/#averages-behave). The catch is the word
-*independent*: an epidemic strikes many at once, and then a large pool is not
+*independent*. An epidemic strikes many at once, and then a large pool is not
 much safer.
 
-{{% lectures/takeaway %}}
+Pooling leaves the total cost of care where it was. It swaps a small chance of a
+ruinous bill for a sure and modest one.
 
-Pooling does not make care cheaper. It swaps a small chance of a ruinous bill for
-a sure, modest one.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -230,17 +230,17 @@ ggplot(ranges, aes(y = size)) +
 
 ## Why pay more than you expect to lose?
 
-The **expected loss** is the chance times the loss: one in ten times
+The **expected loss** is the chance times the loss, here one in ten times
 US\$ 8,400, or US\$ 840.
-An insurer must charge at least that, and more to run its office. Why buy
-something that costs more than it pays back on average?
+An insurer must charge at least that, and more to run its office, so a buyer pays
+more on average than comes back.
 
-Because a dollar is not always worth the same. The dollar that buys
-this month's rice matters more than the one that buys a second pair of shoes.
-Economists call what money is worth to a person its **utility**, and assume that
-each extra dollar adds less than the one before. For an example we take the square
-root of the money, the number that times itself gives the sum. That is our choice,
-not a measurement of anybody.
+A buyer may still be right to pay, because a dollar is not always worth the same.
+The dollar that buys this month's rice matters more than the one that buys a
+second pair of shoes. Economists call what money is worth to a person its
+**utility**, and assume that each extra dollar adds less than the one before. For
+an example we take the square root of the money, the number that times itself
+gives the sum. That is our choice and nobody's measured utility.
 
 {{% lectures/walkthrough id="1" %}}
 What would our patient pay to be certain?
@@ -249,11 +249,11 @@ What would our patient pay to be certain?
 1.  Without insurance a year ends one of two ways, good nine times in ten and bad
     once. Left to live on:
 
-    good: 10,000, bad: 1,600
+    good 10,000, bad 1,600
 
-2.  Count what each is worth to them: its square root.
+2.  Count what each is worth to them, which is its square root.
 
-    good: 100, bad: 40
+    good 100, bad 40
 
 3.  Average the two, each by its chance.
 
@@ -301,7 +301,8 @@ c(expected_loss = expected_loss, expected_utility = eu,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The curve is what a sure sum is worth, the straight line what a gamble is worth.
+The curve shows what a sure sum is worth to them, and the straight line what a
+gamble is worth.
 
 <figure id="fig-utility">
 <img src="figures/fig-utility-1.svg" alt="A rising curve that bends over, with a straight dashed line beneath it from the bad year at 1,600 dollars to the good year at 10,000. At utility 94 a short orange bar joins a circle on the curve at 8,836 dollars to a triangle on the straight line at 9,160." loading="lazy">
@@ -348,10 +349,11 @@ ggplot(shape, aes(money, utility)) +
 
 ## The healthy walk out
 
-So let us sell insurance at one price, as an insurer that cannot, or may not, ask
-about health. Picture a buffet with a single price: the hungriest come, and as the price rises to cover them, light eaters
-stay home. Buyers know their health better than the seller, so the most expensive
-to insure are the keenest to buy. This is **adverse selection**.
+So suppose we sell insurance at one price, as an insurer that cannot, or may not,
+ask about health. At a buffet with a single price the hungriest come, and as the
+price rises to cover them, light eaters stay home. Buyers know their health better
+than the seller, so the most expensive to insure are the keenest to buy. This is
+**adverse selection**.
 
 {{% lectures/walkthrough id="2" %}}
 Who is left when five people can leave?
@@ -398,14 +400,14 @@ c(price1, price2, price3)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Does this happen with real spending? We expect each person in MEPS to cost the
-average for their age and self-rated health, from US\$
+To see whether this happens with real spending, we expect each person in MEPS to
+cost the average for their age and self-rated health, from US\$
 1,780 for a child in excellent health to US\$ 34,329 for
 someone of 65 or more in poor health.
 
-Our simulated market is only as good as its assumptions. There is one price, the buyers' average expected cost,
-with no office costs or profit. You buy if it is at most your own expected cost.
-Insurance does not change spending.
+Our simulated market is only as good as its assumptions. There is one price, the
+buyers' average expected cost, with no office costs or profit. You buy if it is at
+most your own expected cost. Insurance does not change spending.
 
 With everybody in, the price is US\$ 6,554. After one round only
 47% remain, and the price rises to US\$ 10,318. By
@@ -419,10 +421,10 @@ is a **death spiral**.
 </figure>
 
 Let people pay more than they expect to cost, and the spiral slows but does not
-stop: in <a href="#fig-spiral" class="quarto-xref">Figure 4</a>,
+stop. In <a href="#fig-spiral" class="quarto-xref">Figure 4</a>,
 12% stay at 1.25 times their expected cost and
-49% at twice. This is no forecast for a real market.
-The mechanism is the lesson, not the numbers.
+49% at twice. This shows how the mechanism works and
+is no forecast for a real market.
 
 {{% lectures/deeper %}}
 Who worked this out, and what our market leaves out
@@ -517,20 +519,20 @@ ggplot(long, aes(round, value, colour = pays, linetype = pays,
 
 ## Make everybody join
 
-One answer is to close the door: cover is **compulsory**, so the healthy cannot
+One answer is to close the door. Cover is **compulsory**, so the healthy cannot
 leave.
 
 The price then stays at US\$ 6,554, and
 53% pay more than they
 expect to cost this year. Certainty is worth something to them, and many will be
-old or ill one day, but the healthy are helping to pay for the sick. A premium set by
-income also asks the better off to help the poorer. Arithmetic cannot make that
-choice.
+old or ill one day, but the healthy are helping to pay for the sick. A premium set
+by income also asks the better off to help the poorer. No sum can decide whether
+they should.
 
 Indonesia's national insurance, JKN, is compulsory, and the state pays for the
 poor and near-poor. Some 30 million others without a salaried job should pay for
-themselves, and many do not, a 2021 study reports.[^4]
-A rule to join is only as strong as the way the money is collected.
+themselves, and many do not, a 2021 study reports.[^4] So the rule to join
+has not by itself brought everybody's money in.
 
 {{% lectures/code %}}
 
@@ -552,7 +554,7 @@ sum(people_in[cost < everyone]) / sum(people_in)
 ## Once insured, we use more care
 
 "Everybody is in," says the director. "Will they use the same amount of care as
-before?" MEPS, people under 65:
+before?" MEPS can compare people under 65 with and without cover.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -568,9 +570,9 @@ before?" MEPS, people under 65:
 Averages for a year, people under 65. The table cannot say why they differ.
 {{% /lectures/table %}}
 
-The insured have far more spent on them. We cannot call that the effect of insurance:
-the groups differ in age, income and health, and people who expect to need care
-have a reason to get covered. An association is not a cause.
+The insured have far more spent on them. We cannot call that the effect of
+insurance, since the groups differ in age, income and health, and people who
+expect to need care have a reason to get covered. An association is not a cause.
 
 A lottery settles more, because chance makes winners and losers alike on average.
 In 2008 Oregon drew names to decide which uninsured low-income adults might apply
@@ -581,13 +583,14 @@ health.[^5]
 
 That extra care is **moral hazard**, which sounds like an accusation and need not
 be one. Some of it people needed and could not afford. Some may be of little
-value, taken because somebody else pays. The number alone does not say which.
+value, taken because somebody else pays. The number of admissions does not say
+which.
 
-The usual remedy is **cost sharing**: the patient pays part of the bill, often up
-to a cap. In our
-patient's sum, with the bill unchanged, paying a fifth takes away little
-protection, and having no insurance takes away a lot. But for somebody with less money the same fifth is a bigger bite, and
-cost sharing may keep away needed care too.
+The usual remedy is **cost sharing**, in which the patient pays part of the bill,
+often up to a cap. In our patient's sum, with the bill unchanged, paying a fifth
+takes away little protection, and having no insurance takes away a lot. For
+somebody with less money the same fifth is a bigger bite, and cost sharing may
+keep away needed care too.
 
 {{% lectures/deeper %}}
 How much protection does a share of the bill take away?
@@ -598,9 +601,6 @@ care](/lectures/health-economics/demand/), found that people who paid a larger s
 spent less.[^6] Cost sharing saves the pool money and takes away some
 protection. A **deductible** means that you pay the first so much of a bill yourself. With a
 **co-insurance** you pay a share of it. A **co-payment** is a fixed fee per visit.
-
-Here is a co-insurance for our patient, with an insurer that has no office costs
-and a bill that stays the same whatever they pay.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -618,13 +618,14 @@ US\$ a year. Worth is the sure sum that is as good to them as that way of paying
 {{% /lectures/table %}}
 
 Paying a fifth of the bill lowers the worth by only US\$
-8: the US\$
+8, because the US\$
 168 saved on the premium nearly makes up for
 the larger bill in a bad year. Going without insurance lowers it by US\$
 324. Small risks hardly matter to a curve like
 this, and large ones matter a lot. So a modest share with a cap has a case. The
-sum leaves the bill unchanged, which is not why cost sharing is used: when it does
-reduce care, it may reduce the needed kind, as the last chapter showed.
+sum leaves the bill unchanged, although cost sharing is used in order to reduce
+care, and when it does, the care given up may be the needed kind, as the RAND
+experiment showed.
 
 {{% lectures/code %}}
 
@@ -684,9 +685,9 @@ treat them, and there the incentives run the other way.
 Three ways of paying.
 {{% /lectures/table %}}
 
-These are pulls, not what every clinician does. In our programme, paid per
-session, a clinic gains by offering more; paid per patient, by offering
-fewer.
+These are pulls, not what every clinician does. A clinic paid per session of our
+programme gains by offering more sessions, and one paid per patient gains by
+offering fewer.
 
 {{% lectures/deeper %}}
 Who carries the risk, and what gets written down
@@ -707,32 +708,23 @@ prices. They had no comparison group, and the effect was small.
 
 {{% /lectures/deeper %}}
 
-## What we tell the director
+## Who paid for the night
 
-Who pays when somebody falls ill? With insurance, everybody who pays into the
-pool, and the patient for any share of their own. Where the state pays premiums,
-taxpayers pay too.
+The invented patient's bill would be paid by everybody in the pool, by the patient
+for any share of it and, where the state pays premiums, by taxpayers.
 
 {{% lectures/takeaway %}}
 
-The bill for one bad night is paid mostly by the many who did not have one.
+The bill for one bad night is paid mostly by people who did not have one. If one
+of ten has a night that costs US\$ 8,400 and all ten split it, US\$
+7,560 comes from the other nine.
 
 {{% /lectures/takeaway %}}
 
-A voluntary pool at one price can lose its healthy members, and compulsion stops
-that by making some pay more than they expect to cost. Cover changes how much care
-is used, and the way of paying changes what clinics are rewarded for.
-
-We cannot say how risk averse real people are, or what a real market would do: our
-spiral rests on assumptions we chose. MEPS describes one country in one year. Nor
-can we say that extra care is waste, or that less care is harmless.
-
-"Good," says the director. "Insurance spreads the risk. Now tell me about the
-people it does not cover, or covers badly. Two households get the same bill. Do
-they feel the same thing?"
-
-They do not, and measuring the difference is the work of
-[Who Pays?](/lectures/health-economics/equity/)
+We cannot say how risk averse real people are, or what a real market would do,
+since our spiral rests on assumptions we chose and MEPS describes one country in
+one year. Nor can we say how much of the extra care that insured people use is
+waste, or that doing without it would do no harm.
 
 [^1]: Agency for Healthcare Research and Quality. *Medical Expenditure Panel
     Survey, HC-243: 2022 Full Year Consolidated Data File*.

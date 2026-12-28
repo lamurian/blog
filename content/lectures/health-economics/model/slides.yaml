@@ -240,13 +240,12 @@ slides:
       Each is a choice. A reader who disagrees can change the line of code and look.
 
   - layout: statement
-    heading: '"Where do the later numbers come from?"'
+    heading: Under the four words
     body: |
-      An attack rate of 0.1 a year, at 55 and at 80. The trial stops at three years.
+      **US$ 2,128** per QALY over a life, under one GDP a head.
 
-      The answer is a **curve** drawn past the end of the data.
+      One check failed: the model lets **too few patients die**.
     notes: |
-      We can say what the model gives under its assumptions, on simulated data, and that
-      it has too few deaths. We cannot say that exercise works, nor yet how sure we
-      are. Next lecture: After
-      the Trial Ends.
+      The price holds if attacks are prevented and decades are counted. It rests on
+      a simulated trial and assumptions, so we cannot say that exercise works, nor
+      how sure we are.

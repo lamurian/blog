@@ -22,7 +22,7 @@ slides:
       Every number here is made up so that it can be checked by hand. We also assume
       that the classes work; nobody at the clinic knows that yet. A healthy year is
       one year of life in full health. 302 is the number of different patients in the
-      folder. The three rows above Exercise are what the clinic does today.
+      folder, examined in the 1980s elsewhere. We count them as if they were ours. The three rows above Exercise are what the clinic does today.
 
   - layout: content
     heading: Today, every dollar is spent
@@ -208,8 +208,10 @@ slides:
   - layout: statement
     heading: '"Now we can choose on purpose"'
     body: |
-      Countries choose too.
+      Every yes is paid for by a no.
 
-      But what do patients do when care has a price?
+      "We never could" have everything.
     notes: |
-      The next chapter: What a Price Does to a Patient.
+      The doctor says that we cannot have everything, and the director agrees that
+      we never could. What the numbers leave open is whether the programme works,
+      what it costs, and whom to serve first.

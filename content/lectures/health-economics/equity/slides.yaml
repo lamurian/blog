@@ -231,10 +231,12 @@ slides:
       all spending, about 7% above 40% of non-food spending.
 
   - layout: statement
-    heading: '"And what does it cost?"'
+    heading: A flat fee
     body: |
-      We know who pays.
+      The same money from everybody, a larger share from the household with less.
 
-      Nobody has yet said what the programme costs.
+      One kept away would show as paying **nothing**.
     notes: |
-      The next chapter: What Does It Cost?
+      A flat fee for the exercise programme would be regressive. If it keeps the
+      poorer household away, a count of payments would call that household
+      protected.

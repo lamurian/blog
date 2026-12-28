@@ -20,11 +20,15 @@ params:
 n0 <- function(x) formatC(x, format = "f", digits = 0, big.mark = ",")
 ```
 
-[How Wrong Could We Be?](/lectures/health-economics/uncertainty/) ended on a careful yes:
-probably worth it. The director, who holds the budget, lets that sink in, and
-says: "Good value. And next January?"
+The doctor is still saying "probably worth it" when the director, who has to pay,
+takes the doctor's page out of a drawer. "Good value," says the director. "And next January?"
 
-The doctor, who wants the programme for everybody, looks at you.
+The page asks for the exercise programme, supervised sessions for every heart
+patient. You look after the numbers at this heart clinic, and the patients you have
+to count are in a folder of 303 rows and 302 patients, heart patients examined at
+the Cleveland Clinic in the 1980s.
+[Nothing Is Free](/lectures/health-economics/scarcity/) tells how the page reached
+the desk.
 
 ## What we bring to the meeting
 
@@ -50,16 +54,12 @@ programme adds US$ `r n0(one[["cost"]])` (of 2022) and `r round(one[["qaly"]], 3
 are **discounted**, so what comes later counts a little less. Together they give US$
 `r n0(ratio)` per QALY.
 
-A **threshold** is the most we are prepared to pay for a QALY. Our figure is below a
-threshold of one Indonesian GDP a head, the economy's yearly output for each person:
-US$ `r n0(idn$gdp_usd)` in 2022. It is near the top of another range, US$
-`r n0(0.14 * idn$gdp_usd)` to `r n0(0.51 * idn$gdp_usd)`, an estimate of what a health
-system gives up per QALY when it pays for something new.
-[Is It Worth It?](/lectures/health-economics/comparison/) explains both.
-
-Remember what is underneath: much of the model's input comes from a **simulated**
-trial of 302 patients, in which only age, sex and diagnosis are real. It lets us
-practise the method and does not show that exercise works.
+A **threshold** is the most we are prepared to pay for a QALY. Our figure is below
+one Indonesian GDP a head, US$ `r n0(idn$gdp_usd)` in 2022, and near the top of an
+estimate of what a health system
+[gives up per QALY](/lectures/health-economics/comparison/), US$
+`r n0(0.14 * idn$gdp_usd)` to `r n0(0.51 * idn$gdp_usd)`. Much of the model comes
+from the simulated trial, so these figures are no evidence that exercise works.
 
 ## A sum that looks right
 
@@ -68,12 +68,12 @@ practise the method and does not show that exercise works.
 1000 * one[["cost"]]
 ```
 
-We have money per patient. Suppose 1,000 patients a year could have the programme.
-Multiply, and you get about US$
+Suppose 1,000 patients a year could have the programme. Multiply the money per
+patient by 1,000 and you get about US$
 `r n0(round(1000 * one[["cost"]], -3))`.
 
-That is not next January's bill. The US$ `r n0(one[["cost"]])` is spread over a whole
-life and shrunk by discounting, and not everybody joins at once.
+January's bill will be smaller. The US$ `r n0(one[["cost"]])` is spread over a whole
+life and discounted, and not everybody joins at once.
 
 ## Two questions, two sums
 
@@ -93,8 +93,8 @@ adopting something does to the spending of one particular payer.
 | Health | counted | not counted |
 | Result | cost per QALY | money per year |
 
-It counts only what the **payer** of the care spends, not lost paid work, and it does
-not replace the first sum.
+It counts only what the **payer** of the care spends, leaving out lost paid work,
+and the first sum is still needed.
 
 ::: {.deeper title="What goes into a budget impact analysis"}
 A task force of ISPOR, the society for health economics and outcomes research, lists
@@ -138,7 +138,7 @@ funnel$people_a_year <- as.integer(500000 * cumprod(funnel$share))
 funnel
 ```
 
-How many patients are there? Pour an invented district through three invented
+We need a number of patients, so we pour the invented district through three
 sieves.
 
 ```{r}
@@ -155,12 +155,11 @@ knitr::kable(
   caption = "An invented district, in one year.")
 ```
 
-**Every number here is invented**, and says nothing about how common heart disease is.
-Those left at the end are **eligible**: they may be offered the programme,
-`r n0(funnel$people_a_year[4])` new ones a year. People already
-living with heart disease form a waiting list, for later.
+These numbers say nothing about how common heart disease is. Those left at the end
+are **eligible** to be offered the programme, `r n0(funnel$people_a_year[4])` new ones a
+year. People already living with heart disease form a waiting list, for later.
 
-## The classes pile up
+## Patients pile up
 
 ```{r}
 #| chunk: cohorts
@@ -176,15 +175,15 @@ colSums(places)
 ```
 
 **Uptake** is the share of the eligible who join. We invent a slow
-start: 20% in year one, then 40%, 60%, 80% and 80%.
+start, with 20% in year one, then 40%, 60%, 80% and 80%.
 
-Those who join stay for three years, like classes in a school that takes one a year:
-by year three it holds three. Each year's class of patients is a **cohort**.
+Those who join stay for three years, so the programme fills like a school that takes
+in a new year group each autumn. Each year's intake is a **cohort**.
 
 ```{r}
 #| label: fig-places
 #| fig-cap: "Places needed, one shade for each year's newcomers, before anybody dies. District and uptake are invented."
-#| fig-alt: "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the classes still on the programme, at most three of them."
+#| fig-alt: "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the cohorts still on the programme, at most three of them."
 library(ggplot2)
 classes <- data.frame(year = rep(years, each = 5),
                       joined = factor(rep(years, 5)),
@@ -222,10 +221,10 @@ colnames(first) <- paste0("y", 1:6)               # since joining
 round(first)
 ```
 
-Now the money, not discounted this time. In the model, where every newcomer is 55,
-each patient adds about US$ `r n0(round(net[2], -1))` a year while on the programme:
-what we **spend**, less what we **save** on other care. Then the spending stops, and
-for some years fewer heart attacks leave a small saving.
+Now the money, without discounting. In the model, where every newcomer is 55, each
+patient on the programme adds about US$ `r n0(round(net[2], -1))` a year, what we
+**spend** less what we **save** on other care. Afterwards fewer heart attacks leave a
+small saving for some years.
 
 ::: {.walkthrough title="What does the programme add in year two?"}
 1. Last year's `r n0(joiners[1])` are in their second year, at US$ `r n0(net[2])` each.
@@ -269,7 +268,7 @@ colnames(budget) <- paste("year", years)
 round(budget / 1000)                        # thousand US$
 ```
 
-Now all five years: the director's bill.
+Carried over all five years, the sum gives the director's bill.
 
 ```{r}
 #| label: fig-budget
@@ -303,18 +302,18 @@ round(by_year(net, later)[c(5, 6, 10, 15)] / 1000)
 
 The programme adds US$ `r n0(round(budget["net", 1], -3))` in year one and US$
 `r n0(round(budget["net", 5], -3))` in year five, US$
-`r n0(round(sum(budget["net", ]), -3))` over the five: spending of US$
+`r n0(round(sum(budget["net", ]), -3))` over the five. That is spending of US$
 `r n0(round(sum(budget["spent", ]), -3))` less savings of US$
 `r n0(round(-sum(budget["saved", ]), -3))`. The quick sum was far too high
-for year one and less than half of the five-year bill. Approve the small first year, and you have approved
-the fifth.
+for year one and less than half of the five-year bill. Approving the small first
+year means approving the fifth.
 
 Nor does the bill go away. If 800 keep joining each year, then from year five to year
 fifteen it stays between about US$
 `r n0(round(min(by_year(net, later)[5:15]), -4))` and
 `r n0(round(max(by_year(net, later)[5:15]), -4))` a year.
 
-## Is that a lot?
+## Beside what we already spend
 
 ```{r}
 #| chunk: share
@@ -342,12 +341,12 @@ Against all health spending it is small. In 2022 Indonesia spent US$
 `r round(100 * budget["net", 5] / (500000 * idn$health_usd), 1)`% of that. But the
 director holds only part of that money, all of it promised.
 
-And what does it buy? On the model's assumptions, the `r n0(sum(joiners))` who join
+In return, on the model's assumptions, the `r n0(sum(joiners))` who join
 gain about `r n0(sum(joiners) * one[["qaly"]])` QALYs over their lives, at a lifetime
 extra cost of about US$ `r n0(round(sum(joiners) * one[["cost"]], -4))`. Both are
 discounted, unlike the bill.
 
-## A freed bed is not a refund
+## What a freed bed is worth
 
 ```{r}
 #| chunk: trial
@@ -383,8 +382,8 @@ round(extra)
 round(sum(extra), 1)
 ```
 
-Are the savings real money? Some are fewer heart attacks. Others hide inside the US$
-`r n0(base$c_programme)` for a year of the programme: in the simulated trial, fewer
+Part of the saving comes from fewer heart attacks. Another part hides inside the US$
+`r n0(base$c_programme)` for a year of the programme. In the simulated trial, fewer
 clinic visits and hospital nights pay back a little of the US$
 `r n0(extra[["sessions"]])` that the sessions cost, at invented prices.
 
@@ -406,7 +405,7 @@ The programme group had `r round(fewer, 2)` fewer nights in hospital a patient.
 Plausible values run from `r round(-test$conf.int[1], 2)` more nights to
 `r round(test$conf.int[2], 2)` fewer (a 95% confidence interval, which takes each
 patient's nights to be independent of the others'). We cannot tell whether nights are
-saved. That is not the same as knowing that none are.
+saved, though some may well be.
 
 ::: {.deeper title="Inside the US$ 252, and how sure we are of the nights"}
 ```{r}
@@ -462,10 +461,11 @@ Neither can mend missing answers. For `r sum(is.na(trial$nights))` of the
 :::
 
 Even if the estimate is right, and holds each programme year, year five frees about
-`r n0(round(freed, -1))` nights: `r round(freed / 365, 1)` beds kept full all year,
-spread over many wards. No money comes back for that. The next patient lies down in the bed, and the nurses are paid as before. That
-is worth having, since somebody else gets care, but it is **capacity**, not **cash**. Cash appears when you stop buying something, such as a
-ward or a shift. A careful director asks for the bill with no saving at all.
+`r n0(round(freed, -1))` nights, which is `r round(freed / 365, 1)` beds kept full all year,
+spread over many wards. The next patient takes the bed and the nurses are paid as
+before. That gain is **capacity**, room to care for somebody else. **Cash** appears
+only when you stop buying something, such as a ward or a shift, so a careful director
+asks for the bill with no saving at all.
 
 ## Change the guesses
 
@@ -559,9 +559,9 @@ and as well as patient one.
 ## Good value, and still too big
 
 "If each patient is good value," says the doctor, "then more patients are more good
-value. What is the problem?"
+value. So where is the problem?"
 
-The problem is where the money comes from. A fixed budget pays for something new by
+It lies in where the money comes from. A fixed budget pays for something new by
 stopping something old. At home you first cancel what you would miss least, and so does
 a budget. Those least missed services are at its **margin**, and a threshold
 describes what is lost there. A small programme pushes
@@ -619,8 +619,11 @@ ggplot(services) +
 
 To keep it simple, we charge each patient's lifetime US$ `r n0(one[["cost"]])` at once.
 For 100 patients that is US$ `r n0(round(money[["small"]], -2))`, all taken from service A.
-The district gives up `r n0(given_up(money[["small"]]))` QALYs and gains
-`r n0(patients[["small"]] * one[["qaly"]])`. A good swap. Now try everybody.
+At service A's US$ `r n0(services$per_qaly[1])` for each QALY, the district gives up
+`r n0(given_up(money[["small"]]))` QALYs and gains
+`r n0(patients[["small"]] * one[["qaly"]])`, which is a good exchange. Service A is the weakest, the first a small programme would push out,
+so its price is the yardstick. Serving all
+`r n0(patients[["all"]])` reaches further down the list.
 
 ::: {.walkthrough title="What does the district give up to serve all 2,800?"}
 1. Find the money.
@@ -647,8 +650,7 @@ The district gives up `r n0(given_up(money[["small"]]))` QALYs and gains
    `r n0(patients[["all"]] * one[["qaly"]])`
 
 ::: {.result}
-The district loses health:
-`r n0(round(given_up(money[["all"]])) - round(patients[["all"]] * one[["qaly"]]))`
+The district loses health, because `r n0(round(given_up(money[["all"]])) - round(patients[["all"]] * one[["qaly"]]))`
 more QALYs are given up than gained.
 :::
 :::
@@ -658,12 +660,17 @@ Only the size has changed. Price, cost per QALY and threshold are as before. In
 a step below it, less.
 
 ::: {.takeaway}
-Cost per QALY tells us whether something is worth buying. It does not tell us whether
-we can pay for it.
+The cost per QALY, US$ `r n0(ratio)`, can say that the programme is worth buying at
+one GDP a head, but not whether we can pay for it. In the invented district, 100
+patients take `r n0(given_up(money[["small"]]))` QALYs from elsewhere and gain
+`r n0(patients[["small"]] * one[["qaly"]])`, while all
+`r n0(patients[["all"]])` take `r n0(given_up(money[["all"]]))` and gain
+`r n0(patients[["all"]] * one[["qaly"]])`.
 :::
 
-The ladder is made up, the point is not: Bilinski and colleagues argue that health
-budgets are often too small for all that passes a threshold.
+With made-up services, `r n0(given_up(money[["all"]]))` is no finding about any
+district. Bilinski and colleagues do argue that health budgets are often too small
+for all that passes a threshold.
 
 ## Three ways to make it fit
 
@@ -689,8 +696,7 @@ quiet$u_gain <- 0
 from_feeling <- 1 - compare(quiet)[["qaly"]] / one[["qaly"]]
 ```
 
-Can we shrink the bill? We could phase the programme in, pay less for it, or offer it
-only to the half of patients at higher risk.
+
 
 ```{r}
 #| echo: false
@@ -708,11 +714,12 @@ knitr::kable(
   caption = "US$ of 2022, on invented guesses and the model.")
 ```
 
-Phasing in buys time to hire and train, not better value, and those left out gain nothing. Paying half assumes
-that larger groups or fewer sessions do the same good, which nobody has tested.
-Choosing by risk halves the bill mostly by helping half as many, and improves value
-only a little. A risk score makes
-mistakes, and somebody has to explain the line to the patient just below it.
+Phasing in buys time to hire and train, but it leaves the cost per QALY as it was,
+and those left out gain nothing. Paying half assumes that the groups of eight that a
+nurse once suggested, or fewer sessions, would do the same good, which nobody has
+tested. Choosing by risk halves the bill mostly by helping half as many, and
+improves value only a little. A risk score also makes mistakes, and somebody has to
+explain the line to the patient just below it.
 
 ::: {.deeper title="Choosing patients by risk"}
 Suppose we could split the patients into two equal halves, with 6 and 14 heart attacks
@@ -731,7 +738,7 @@ QALYs, against `r round(halves["qaly_each", "higher"], 3)` for those let in.
 
 Indonesia's national health insurance has a committee that advises on what to pay for.
 Its guideline of 2022 asks every economic evaluation for a budget impact
-analysis.[^guideline] Our sum has one large gap: the guideline also wants patients
+analysis.[^guideline] Our sum has one large gap, because the guideline also wants patients
 who already live with the disease. With 1,000 of them waiting, a number we made up, five
 years cost US$
 `r n0(round(result["plus 1,000 waiting", "five_years"], -3))`.
@@ -777,25 +784,20 @@ team.[^comment] None of this tells us how often a study changed a decision, so w
 not guess.
 :::
 
-## What we can say, and what we cannot
+## The doctor takes out a pen
 
 On our assumptions, the programme adds about US$
 `r n0(round(sum(budget["net", ]), -3))` over five years and buys about
-`r n0(sum(joiners) * one[["qaly"]])` QALYs over the lifetimes of those who join. The
-bill grows for years after a modest start, and the cost per QALY says nothing about its
-size.
+`r n0(sum(joiners) * one[["qaly"]])` QALYs over the lifetimes of those who join. We
+cannot say that the district can afford it, or that the savings will arrive as money.
+District, uptake and services are invented, the effect comes from the simulated
+trial, and we left out what families spend or lose.
 
-We cannot say that the district can afford it, or that the savings will arrive as
-money. District, uptake and other services are invented, the effect comes
-from a simulated trial, and
-we ignored what families spend or lose.
-
-The director reads to the last line. "So you can say what it costs and what it buys," says the
-director, and pushes the page back across the table. "Now tell me why I should believe
-you."
-
-A fair question for any economic study, ours included:
-[Would You Fund It?](/lectures/health-economics/appraisal/)
+The director turns the doctor's page round and pushes it across the desk. The doctor
+reads the sum for all `r n0(patients[["all"]])`, with its
+`r n0(given_up(money[["all"]]))` QALYs given up for
+`r n0(patients[["all"]] * one[["qaly"]])` gained, then finds the word "everybody" on
+the page and draws a line through it.
 
 [^sullivan]: Sullivan, S. D., Mauskopf, J. A., Augustovski, F., Caro, J. J., Lee, K. M.,
     Minchin, M., Orlewska, E., Penna, P., Rodriguez Barrios, J. M., & Shau, W. Y.

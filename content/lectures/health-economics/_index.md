@@ -22,7 +22,7 @@ params:
         - dir: insurance
           question: "Who pays when one bad night costs more than a year's wages?"
           data: [meps]
-          invented: "a patient with a wage and some savings"
+          invented: "a patient with a wage and some savings, and five buyers of insurance"
         - dir: equity
           question: "Two families get the same bill. Why does it hurt one far more?"
           data: [spending, kenya]
@@ -32,6 +32,7 @@ params:
         - dir: costs
           question: "What does an exercise programme really cost, and who pays?"
           data: [trial, unit-costs, spending, meps]
+          invented: "the cost of a room and materials for a session, and of a course of rehabilitation in rupiah"
         - dir: expenditure
           question: "Why does the average cost of a patient describe almost nobody?"
           data: [meps]
@@ -39,11 +40,13 @@ params:
         - dir: outcomes
           question: "Patients say they feel better. Can we say how much better?"
           data: [trial, eq5d]
+          invented: "a man with angina whose lost years are counted"
     - title: "Weighing one against the other"
       chapters:
         - dir: comparison
           question: "How do we decide if the extra health justifies the extra money?"
           data: [trial, eq5d, spending]
+          invented: "six ways to deliver rehabilitation, and two more options to compare by hand"
         - dir: trial
           question: "One study gave us one number. How far can we trust it?"
           data: [trial, eq5d, spending]
@@ -54,19 +57,22 @@ params:
           data: [trial, eq5d, model-inputs, lifetable, spending]
         - dir: survival
           question: "How do we guess the years that nobody has seen yet?"
-          data: [model-inputs, trial]
+          data: [model-inputs, trial, lifetable]
         - dir: uncertainty
           question: "Our answer rests on many guesses. How wrong could it be?"
-          data: [trial, model-inputs, unit-costs, spending]
+          data: [trial, model-inputs, lifetable, unit-costs, spending]
+          simulated: "the waits of eight patients for a heart attack"
+          invented: "how many patients a decision would cover"
     - title: "Making the call"
       chapters:
         - dir: budget
           question: "It may be good value, but can the clinic afford it?"
-          data: [model-inputs, spending, trial, eq5d]
-          invented: "a district, and how fast it takes up the programme"
+          data: [model-inputs, lifetable, spending, trial, eq5d]
+          invented: "a district and how fast it takes up the programme, four services it pays for now, two groups at different risk and a waiting list"
         - dir: appraisal
           question: "Which of two reports would you trust enough to spend money on?"
           data: [spending, model-inputs, statin-model, lifetable, trial, eq5d]
+          invented: "an extra weight for health that goes to the worse off"
 ---
 
 The doctor wants the exercise programme for everybody, and the director, who

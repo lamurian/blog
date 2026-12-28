@@ -4,9 +4,9 @@ subtitle: Good value, times every patient who could have it
 slides:
   - layout: statement
     body: |
-      The programme is probably worth it.
+      The director takes out the doctor's page.
 
-      The director lets that sink in.
+      The programme is probably worth it.
 
       **"Good value. And next January?"**
     notes: |
@@ -140,7 +140,7 @@ slides:
       savings are already inside the price of a programme year.
 
   - layout: statement
-    heading: A freed bed is not a refund
+    heading: What a freed bed is worth
     body: |
       0.27 fewer nights a patient (95% CI: **1.44 more** to **1.99 fewer**)
 
@@ -261,10 +261,12 @@ slides:
       only at the payer's account.
 
   - layout: statement
-    heading: '"Now tell me why I should believe you"'
+    heading: The doctor takes out a pen
     body: |
-      We can say what it costs and what it buys.
+      For all 2,800: **1,406** QALYs given up, **792** gained.
 
-      Would you believe us?
+      The doctor draws a line through **"everybody"**.
     notes: |
-      The next chapter: Would You Fund It?
+      The cost per QALY says whether something is worth buying. Whether we can pay is
+      another sum. The four services are invented, so 1,406 is no finding about any
+      district.

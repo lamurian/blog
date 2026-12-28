@@ -17,34 +17,40 @@ params:
 ---
 
 
-"Put everybody on the programme," says the doctor.
+The doctor's page asks for supervised exercise classes for everybody with heart
+disease. It is lying on the director's desk, and you have been called in because
+you look after the numbers at this heart clinic.
 
-You have been at this heart clinic for a while. A senior doctor keeps asking
-questions about one folder of patients, and now wants supervised exercise classes
-for every one of them.
+The director, who holds the budget, reads to the end and asks, "And whom do I
+send home?"
 
-The director holds the budget, reads the plan to the end and asks one thing. "And
-whom do I send home?" Every no from that office protects somebody who is not in
-the room, and the plan did not mention them. Health economics starts there.
+"Nobody," says the doctor. "Put everybody on the programme."
+
+The page does not mention anybody who would lose by it. The director will not
+sign until somebody can say what the exercise programme buys, who goes without
+and what it costs next year. Answering that kind of question is the work of
+health economics.
 
 ## It is good, so do it
 
-The folder holds the records of real heart patients, collected in the
-1980s.[^1] It has 303 rows, but one patient appears twice, so
-302 people could join the classes.
+To count who would come you have a folder of 303 rows and
+302 patients, heart patients examined at the Cleveland
+Clinic in the 1980s.[^1] One of them appears twice. We count them as if
+they were our own list, although none of them can ever join a class.
 
-Nobody knows yet whether the programme works. Let us be generous and
-assume that it does. **We invented the budget that follows**, with its prices,
-hours and health gains, so that you can check every step by hand. Money is in US
-dollars of 2022.
+Nobody knows yet whether the programme works. We are generous and assume that it
+does. We also invent a clinic, with its prices, hours and health gains, so that
+you can check every step by hand. Money is in US dollars of 2022.
 
-We count health in **healthy years**, years of life lived in full health. A gain of 0.03 healthy years is worth about
-11 such days for one patient. It is a rough ruler; [How Much Is a Better Year?](/lectures/health-economics/outcomes/) builds a better
-one.
+We count health in **healthy years**, which are years lived in full health. A
+gain of 0.03 healthy years is worth about
+11 such days for one patient. It is a rough ruler,
+and [How Much Is a Better Year?](/lectures/health-economics/outcomes/) builds a
+better one.
 
-The clinic can direct US\$ 60,000 and 2,000 nurse hours a
-year. Today that buys blood pressure checks and pills, help to stop smoking, and
-visits to patients too frail to travel. Remember them.
+The invented clinic can spend US\$ 60,000 and 2,000 nurse
+hours a year. Today that buys blood pressure checks and pills, help to stop
+smoking, and visits to patients too frail to travel.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -58,7 +64,7 @@ visits to patients too frail to travel. Remember them.
 
 </div>
 <!--slot-->
-Today, in the invented clinic: every dollar is spent.
+What the invented clinic buys today, with every dollar spent.
 {{% /lectures/table %}}
 
 A place in the classes costs US\$ 200 and
@@ -108,15 +114,15 @@ need(4)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The clinic would be busy with good work, and its patients would be less healthy.
-"It helps" is a statement about the programme alone.
+The clinic would be busy with good work, and its patients would be less healthy
+than before.
 
-"Then find more money," says the doctor. Suppose the director did. Money is one
-limit and nurse time another. All four services need 3,430 nurse hours, there are
-2,000, and nurses are not hired by Monday.
+"Then find more money," says the doctor. Suppose the director did. Nurse time
+runs out as well, since all four services need 3,430
+nurse hours, there are 2,000, and nurses are not hired by Monday.
 
-This is **scarcity**: there is never enough money, time and people for all the good
-they could do. A rich clinic has it too, with a longer list of good uses.
+This is **scarcity**. There is never enough money, time and people for all the
+good they could do. A rich clinic has it too, with a longer list of good uses.
 
 {{% lectures/code %}}
 
@@ -166,7 +172,7 @@ Can the clinic put everybody on the programme?
 
 ## The price is what you give up
 
-"Fine," says the director. "Show me what you would stop." We ask what each
+"Fine," says the director. "Show me what you would stop." So we ask what each
 service gives for the same money, here US\$ 1,000.
 
 {{% lectures/table %}}
@@ -184,7 +190,7 @@ service gives for the same money, here US\$ 1,000.
 Home visits give the least for the money. All invented.
 {{% /lectures/table %}}
 
-The home visits are the weakest, so try moving their money.
+So we try moving the home visit money.
 
 {{% lectures/walkthrough id="2" %}}
 What do classes cost, if home visits pay for them?
@@ -232,18 +238,15 @@ c(money = freed, join_classes = join,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Spend Saturday painting the fence, and the price is not only the paint. It is also
-the day at the sea that you did not have. Those
-2.4 healthy years are the **opportunity cost**
-of the classes: what we lose by not using the same resources for the next best
-thing.[^2] The US\$ 27,000 is only how the loss travels. Even a donated exercise bike has an opportunity cost,
-because the nurse who watches the rider is not watching anybody else.
+Painting the fence on Saturday costs you the paint, and it also costs the day at
+the sea that you did not have. Here the
+2.4 healthy years of home visits are the
+**opportunity cost** of the classes, which is what we lose by not using the same
+resources for the next best thing.[^2] The US\$ 27,000 is only
+how the loss travels. Even a donated exercise bike has an opportunity cost,
+because the nurse who watches the rider is not watching anybody else. So before
+we agree to anything, we ask what it would be instead of.
 
-{{% lectures/takeaway %}}
-
-Before you say yes to anything, ask: instead of what?
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -267,10 +270,10 @@ What do classes cost, if home visits pay for them?
 A nurse has an idea: teach the classes in groups of eight instead of four.
 Suppose, and again we invent it, that patients gain just as much.
 
-A place then costs US\$ 160 and 3 nurse hours, not US\$
-200 and 5. That gives four plans, all keeping
-blood pressure care and help to stop smoking, and all within the money and the
-hours.
+A place then costs US\$ 160 and 3 nurse hours, down from US\$
+200 and 5. That gives four plans. All of them
+keep blood pressure care and help to stop smoking, and all stay within the money
+and the hours.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -291,21 +294,20 @@ Four plans for one budget, all invented.
 <figcaption>Figure 1: Left: healthy years for all patients. Right: the part that goes to those who cannot travel. All invented.</figcaption>
 </figure>
 
-<a href="#fig-choices" class="quarto-xref">Figure 1</a> answers three questions. Think of a cook. Is food being wasted? Is
-this the dish people needed? And who gets to eat?
+<a href="#fig-choices" class="quarto-xref">Figure 1</a> shows what each plan gives, and we can put three questions to it.
 
-**Are we doing the thing right?** Compare the group sizes. Groups of eight reach
-168 patients instead of 135, and give
-23.04 healthy years instead of 22.05. This is
-**technical efficiency**: getting the most from what you use, with nothing wasted.
-It holds only if the large group really does as much good, which a real clinic
-would need to check.
+**Are we doing the thing right?** Groups of eight reach 168
+patients where groups of four reach 135, and give
+23.04 healthy years against 22.05. This is
+**technical efficiency**, getting the most from what you use with nothing
+wasted. It holds only if the large group really does as much good, which a real
+clinic would need to check.
 
-**Are we doing the right thing?** Compare today with groups of four. Moving the
-money from home visits to classes gives 22.05 healthy years against
-20.4. This is **allocative efficiency**: dividing resources among
-different uses so that together they give the most.[^3] A clinic can run
-every service without waste and still run the wrong services.
+**Are we doing the right thing?** Moving the money from home visits to classes
+of four gives 22.05 healthy years, against
+20.4 today. This is **allocative efficiency**, dividing resources
+among different uses so that together they give the most.[^3] A clinic
+can run every service without waste and still run the wrong services.
 
 {{% lectures/code %}}
 
@@ -360,14 +362,14 @@ ggplot(bars, aes(years, name, fill = who)) +
 
 ## Who gets it?
 
-Now look at the right side of <a href="#fig-choices" class="quarto-xref">Figure 1</a>. Groups of eight give the most health,
-and none of it to the 60 patients who cannot travel. The shared
-plan keeps half of the visits. It gives 21.72 healthy years, of which
+On the right side of <a href="#fig-choices" class="quarto-xref">Figure 1</a>, groups of eight give the most health and none
+of it to the 60 patients who cannot travel. The shared plan
+keeps half of the visits. It gives 21.72 healthy years, of which
 1.2 go to the frail.
 
-This third question is about **equity**, or fairness. Efficiency
-counts how much health there is. Equity asks whose it is. Fairness has an
-opportunity cost too.
+This third question is about **equity**, or fairness. Efficiency counts how much
+health there is, and equity asks whose it is. Fairness has an opportunity cost
+too.
 
 {{% lectures/keynumber %}}
 1.32
@@ -378,7 +380,7 @@ eight, so that patients who cannot travel keep 1.2.
 
 {{% /lectures/keynumber %}}
 
-Even "fair" has more than one meaning.
+People also disagree about what fair means.
 
 {{% lectures/deeper %}}
 Four meanings of fair
@@ -412,21 +414,17 @@ rests on values.
 
 </div>
 
-Positive does not mean true: the first two hold here only because we invented the
-clinic that way. And the last one has already slipped past us. When we added
-healthy years into one total, a frail patient's year weighed as much as anybody
-else's. That was a value judgement, made with a plus sign.
-
-{{% lectures/takeaway %}}
-
-Economics does not say whom to send home. It says what follows from each answer.
-
-{{% /lectures/takeaway %}}
+Positive does not mean true. The first two hold here only because we invented the
+clinic that way. The last sentence in the table has already slipped into our
+sums. When we added healthy years into one total, a frail patient's year weighed
+as much as anybody else's, and that was a value judgement made with a plus sign.
+Economics can say what follows from each answer to the director's question, and
+the choice among the answers is left to people.
 
 ## Care is not bread
 
-A bakery needs nobody to decide which customers may have a loaf. Why does a clinic
-need a director? In 1963 the economist Kenneth Arrow asked how medical care differs
+A bakery needs nobody to decide which customers may have a loaf, and a clinic has
+a director. In 1963 the economist Kenneth Arrow asked how medical care differs
 from the market in a textbook.[^5]
 
 - **You cannot plan to be ill.** The need, and the bill, come unpredictably.
@@ -453,17 +451,18 @@ overlook that medical resources are already scarce.
 
 ## Countries choose too
 
-A country has the clinic's problem with more zeros. The World Bank publishes what
-each one spends on health for each person, and its life expectancy at birth: the
-years a newborn would live, on average, if today's death rates stayed as they
-are.[^6]
+A country faces the same choice with far larger sums. The World Bank publishes
+what each one spends on health for each person, and its life expectancy at birth,
+which is the number of years a newborn would live, on average, if today's death
+rates stayed as they are.[^6]
 
 In 2023, Indonesia spent US\$ 132 on health for each
-person, which was 2.7% of everything the country produced.
-The middle country of the 191 in our file spent
+person, which was 2.7% of everything the country
+produced. The middle country of the 191 in our file spent
 6.3%. Households in Indonesia paid
-31% of the health spending directly, out of pocket. What that does
-to a family is the subject of [Who Pays?](/lectures/health-economics/equity/).
+31% of the health spending directly, out of pocket, and
+[Who Pays?](/lectures/health-economics/equity/) looks at what that does to a
+family.
 
 {{% lectures/deeper %}}
 Indonesia among others, in two kinds of dollar
@@ -537,8 +536,8 @@ Indonesia among others, in two kinds of dollar
 
 ## The curve that flattens
 
-Do people live longer where more is spent? We draw each country once,
-large or small.
+To see whether people live longer where more is spent, we draw each country
+once, large or small.
 
 <figure id="fig-linear">
 <img src="figures/fig-linear-1.svg" alt="Scatter plot of 191 countries. Most are crowded at the left edge, below 1,000 dollars, where life expectancy rises steeply from about 55 to 75 years. Further right the dots are few and the rise is slow. The United States stands alone at the far right, near 13,500 dollars and 78 years. Indonesia is at the far left, near 71 years." loading="lazy">
@@ -677,21 +676,22 @@ The curve up close: five groups, another ruler, older work
 
 "There you are," says the doctor. "Money buys years. Spend more."
 
-The figure does not say that. It compares countries, and does not show what happens
-when one country spends more. A family that earns more may see the doctor more often, and it also eats better and
-lives in a drier house. So do countries: the big spenders are richer, with better
-food, cleaner water and more schooling.
+Our figure compares countries and cannot show what happens when one country
+spends more. A family that earns more may see the doctor
+more often, and it also eats better and lives in a drier house. The big spenders
+among countries are likewise richer, with better food, cleaner water and more
+schooling.
 
-In our file, health spending and income per person move almost in step. Counted
-in multiples, not dollars, their **correlation**, where 1 means perfectly in step, is
-0.96,
-so a picture like ours can hardly tell the two apart. The arrow may also point the
-other way, since healthier people can work and earn more.
+In our file, health spending and income per person move almost in step. Their
+**correlation**, where 1 means perfectly in step, is
+0.96
+when counted in multiples, so a picture like ours can hardly tell the two apart.
+The arrow may also point the other way, since healthier people can work and earn
+more.
 
-Nor do people live longest in the country that spends the most. None of this shows
-that money is useless, only that a chart of countries cannot tell what the next
-dollar buys. That needs a study of particular care against what would be done
-instead. The rest of this course does that, with our exercise classes.
+Money may well be useful, but a chart of countries cannot tell what the next dollar buys. That
+needs a study of particular care against what would be done instead, and the rest
+of this course does that for the exercise programme.
 
 {{% lectures/code %}}
 
@@ -704,26 +704,30 @@ cor(log(latest$health_usd), log(latest$gdp_usd),
 
 {{% /lectures/code %}}
 
-## What we can tell the director
+## Back to the doctor's page
 
-So if we offer the new programme to everybody, who goes without? Whoever would
-have had the money and the nurse hours it takes: in our invented clinic, the
-patients of the other services. Every yes is paid for by a no, and the plan with
-the most health need not be the fairest. People in countries that spend more on
-health tend to live longer, by less with each extra dollar. We cannot say:
+Offering the programme to everybody takes money and nurse hours from the patients
+of the other services. Every yes is paid for by a no, and the plan with the most
+health gives the frail nothing.
 
-- whether the exercise programme works, or what it costs or gains, because we
-  assumed and invented those;
-- whom to serve first, because that takes a value;
-- that spending more would by itself make people live longer.
+{{% lectures/takeaway %}}
+
+In the invented clinic, classes for all 302 patients would
+cost US\$ 60,400 a year against a budget of US\$
+60,000, and paying for classes out of home visits gains
+4.05 healthy years while the frail give up
+2.4.
+
+{{% /lectures/takeaway %}}
+
+You tell them what you cannot say. We assumed that the programme works and
+invented what it costs and gains. Whom to serve first takes a value that no sum
+holds. And we do not know that spending more would by itself make people live
+longer.
 
 The doctor is not pleased. "So we cannot have everything."
 
 "We never could," says the director. "Now we can choose on purpose."
-
-Countries choose too. But what do patients do when care
-has a price? That is the question of
-[What a Price Does to a Patient](/lectures/health-economics/demand/).
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

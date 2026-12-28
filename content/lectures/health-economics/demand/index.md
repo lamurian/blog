@@ -18,23 +18,27 @@ params:
 ---
 
 
-The doctor wants an exercise programme for every heart patient. The director,
-who holds the budget, has found a way to have it and pay for it too. "Charge a
-small fee for each session," says the director, "and we break even."
+The director arrives at your desk looking pleased. The doctor's page asks for
+supervised exercise classes for every heart patient, and the director, who holds
+the budget, has found a way to have them and pay for them too. "Charge a small
+fee for each session," says the director, "and we break even."
 
-It is a tempting sum, and it leaves out one question: would a small fee keep away
-the patients who need care most?
+You look after the numbers at this heart clinic, where
+[no budget covers everything](/lectures/health-economics/scarcity/). Before
+anybody agrees to the fee, you want to know whether it would keep away the
+patients who need care most.
 
 ## The sum that breaks even
 
-We make up a small clinic. Its weekly exercise class has 50 places, full
-while free, and costs the same full or empty. A place costs US\$ 4 in dollars of 2022, the price of one supervised
-session in the course's list, a number that we **invented**.
+To try the scheme we set up an invented clinic with one weekly exercise class of
+50 places. The class is full while it is free and costs the same full or
+empty. A place costs US\$ 4 in dollars of 2022, which is what our invented
+prices give for one supervised session.
 
 So the class costs US\$ 200 a week, and a fee of US\$ 4 from
-50 patients brings in US\$ 200. Done? The sum hides an
-assumption: all who come for nothing will come for US\$ 4. For one patient
-that is small change. For another it is the bus home.
+50 patients brings in US\$ 200. The sum assumes that everybody
+who comes for nothing will also come for US\$ 4. For one patient that is
+small change, and for another it is the bus home.
 
 {{% lectures/code %}}
 
@@ -54,27 +58,28 @@ c(cost = week_cost, income = week_income)
 
 ## Some stay away
 
-Picture the patients at the door, each with a private limit: the most they would
-pay for one session. Put up a fee, and those whose limit is lower turn back. How
-many are left at each price is the **demand**, and its drawing is a
+Picture the patients at the door, each with a private limit on what they would pay
+for one session. Put up a fee, and those whose limit is lower turn back. The
+number left at each price is the **demand**, and its drawing is a
 **demand curve**. We do not know ours, so we invent one.
 
 <figure id="fig-demand">
 <img src="figures/fig-demand-1.svg" alt="A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it." loading="lazy">
-<figcaption>Figure 1: An invented demand curve: no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).</figcaption>
+<figcaption>Figure 1: An invented demand curve, on which no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).</figcaption>
 </figure>
 
 In <a href="#fig-demand" class="quarto-xref">Figure 1</a>, go from a price across to the solid line, then down. At nothing,
-all 50 come. At US\$ 4, only 20.
+all 50 come. At US\$ 4, only 20
+do.
 
-The shaded rectangle, fee times patients, is the income: US\$
-80 of the US\$ 200 needed. The demand
-curve never reaches the dashed line, where the income would be US\$ 200:
-on this invented curve no fee pays for the class.
+The shaded rectangle, fee times patients, is the income. It comes to US\$
+80 of the US\$ 200 needed. The curve
+never reaches the dashed line, where the income would be US\$ 200, so on
+this invented curve no fee pays for the class.
 
 Had the clinic paid only for each patient who attends,
 20 patients would balance the books as well
-as 50. Breaking even is easy if you do not mind who comes.
+as 50. The books do not show who has stopped coming.
 
 {{% lectures/code %}}
 
@@ -119,15 +124,15 @@ ggplot(demand, aes(patients, fee)) +
 
 ## How much is "some"?
 
-How fast does the curve fall? "Three patients per dollar" depends on the size of
-the clinic, so economists compare percentages. The
+A loss of three patients per dollar means one thing in a small clinic and another
+in a large one, so economists compare percentages. The
 **price elasticity of demand** is the percentage change in patients for each 1%
-change in price. At -0.5, a price 10% higher goes with about 5% fewer patients;
-the minus sign says that one goes up as the other goes down.
+change in price. At -0.5, a price 10% higher goes with about 5% fewer patients,
+and the minus sign says that one goes up as the other goes down.
 
-Count the percentages from where you start, and a fee raised from US\$ 2 to US\$ 4
-gives -0.39, while lowering it back gives -1.3. Same two
-points, two answers. The repair is to start in the middle.
+Counted from where you start, a fee raised from US\$ 2 to US\$ 4 gives
+-0.39, while lowering it back gives -1.3. The same two
+points give two answers, and the repair is to start in the middle.
 
 {{% lectures/walkthrough id="1" %}}
 How strongly does the class react when the fee doubles?
@@ -182,9 +187,9 @@ round(c(up = arc(33, 20, 2, 4), down = arc(20, 33, 4, 2)), 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Between 0 and -1, demand is **inelastic**: a higher fee loses some patients and
-still raises more money. Below -1 it is **elastic**, and a higher fee loses money.
-One catch: from a price of nothing, which our patients pay today, this number
+Between 0 and -1, demand is **inelastic**, so a higher fee loses some patients
+and still raises more money. Below -1 it is **elastic**, and a higher fee loses
+money. Our patients pay nothing today, and from a price of nothing this number
 cannot tell a small fee from a huge one.
 
 {{% lectures/deeper %}}
@@ -243,9 +248,10 @@ What if the price starts at nothing?
 
 ## The easy comparison fails
 
-Do real people take less care when it costs more? Insurance lowers the price a
-patient pays, so compare people with and without it. A large US survey, MEPS,
-recorded the care of 21,747 real people in 2022.[^1]
+To see whether real people take less care when it costs more, we can compare
+people with and without insurance, which lowers the price a patient pays. We
+have no data of our own on prices, so we turn to MEPS, a large US survey that
+recorded the care of 21,747 people in 2022.[^1]
 
 {{% lectures/table id="tbl-cover" %}}
 
@@ -263,13 +269,14 @@ recorded the care of 21,747 real people in 2022.[^1]
 Table 1: The uninsured used less care, and their families paid a larger share (US, 2022, MEPS).
 {{% /lectures/table %}}
 
-It looks like an answer. But people who expect rain carry umbrellas, and people
-who expect to be ill look for insurance.
+The table looks like an answer. But people who expect rain carry umbrellas, and
+people who expect to be ill look for insurance.
 
 Only 1% of the uninsured were 65 or older,
-since nearly all Americans of that age have public insurance. And "insured" is two
-crowds: those with public insurance only are far more often old, unwell and poor
-than those with private insurance. So compare people of the same age.
+since nearly all Americans of that age have public insurance. The insured are
+also two different crowds. Those with public insurance only are far more often
+old, unwell and poor than those with private insurance. So we compare people of
+the same age.
 
 <figure id="fig-age">
 <img src="figures/fig-age-1.svg" alt="Two lines across five age groups. The insured line runs from about 78 to 97 percent, the uninsured line from about 34 to 72 percent. Both rise from young adulthood to old age, and the insured are far higher in every group." loading="lazy">
@@ -281,9 +288,9 @@ age, sex, income and how they rated their health moves it only from
 40 to 36 people in every
 100.
 
-Is the rest the price? We cannot know. Falling ill can be what gets somebody
-signed up, so the arrow also runs backwards. And adjusting handles only what was
-recorded, which trust in doctors, or a clinic round the corner, was not.
+We cannot know whether the rest is the price. Falling ill can be what gets
+somebody signed up, so the arrow also runs backwards. Adjusting also handles only
+what was recorded, and trust in doctors or a clinic round the corner was not.
 
 {{% lectures/deeper %}}
 The survey and the adjustment, in detail
@@ -291,7 +298,7 @@ The survey and the adjustment, in detail
 
 In our file, spending is everything paid for a person's care, by anybody, apart
 from drugs bought without a prescription. Care that nobody paid for is mostly not
-counted. Each person has a weight, the number of residents that he or she stands
+counted. Each person has a weight, the number of residents that the person stands
 for, so that our averages describe the US population outside institutions.
 Counted this way, 15% had no
 spending at all.
@@ -407,9 +414,9 @@ round(gap)
 
 ## An experiment that set the price by lot
 
-The way out is to stop people choosing their price: shuffle the families like
-cards and deal them into piles. From 1974 to 1981 the RAND Health Insurance Experiment did
-this with about 2,000 American families, more than 5,800 people.[^2]
+The way out is to stop people choosing their price. From 1974 to 1981 the RAND
+Health Insurance Experiment shuffled about 2,000 American families, more than
+5,800 people, like cards and dealt them into insurance plans.[^2]
 
 Families on **free care** paid nothing. Others paid a share of each bill, the
 **coinsurance rate**, from 25% to 95%, up to a yearly limit set by family income.
@@ -496,19 +503,21 @@ ggplot(subset(both, plan != "Free care"), aes(diff, plan)) +
 
 ## What the experiment does not settle
 
-Not everybody stayed. Of those offered free care, 12% refused or left early; on the
-95% plan, 37%. A plan that pays little is easy to turn down. If families
-who expected large bills turned it down more often, those who stayed were
-healthier, and the plan looks thriftier than it is. There is also less reason to
-send in a claim that will not be paid.
+Some families did not stay. Of those offered free care, 12%
+refused or left early, and on the 95% plan 37% did. A plan that
+pays little is easy to turn down. If families who expected large bills turned it
+down more often, those who stayed were healthier, and the plan looks thriftier
+than it is. There is also less reason to send in a claim that will not be paid.
 
-The economists who re-analysed it pushed both problems to a worst case. The gap of 17 in 100 then
-shrinks to 8, and the gap in dollars does not survive. Their verdict: price does
-affect spending, but the published sizes could be a good deal too large.
+The economists who re-analysed it pushed both problems to a worst case. The gap
+of 17 in 100 then shrinks to 8, and the gap in dollars does not survive. Their
+verdict was that price does affect spending, but that the published sizes could
+be a good deal too large.
 
 You will meet "the RAND elasticity of -0.2" everywhere. Other fair ways of
 summing up the same plans give from -0.04 to -0.6. These were families with adults
-under 62, about fifty years ago. Ours are heart patients, many older, who live somewhere else.
+under 62, about fifty years ago. Ours are heart patients, many of them older, who
+live somewhere else.
 
 {{% lectures/deeper %}}
 The plans, and can we get the published numbers back?
@@ -551,12 +560,12 @@ The paper reports -0.234 and -0.180. We get
 -0.242 and
 -0.176. Close, because from zero the price drops
 out. (With the yearly limit, people on the 95% plan paid 76% of their bills on
-average; that would change nothing.) Not exact, though. Could rounding of the
-printed averages explain it?
+average; that would change nothing.) The match is not exact, though, and rounding
+of the printed averages might explain the gap, so we try that.
 
-No. Their number rests on something that the printed table does not show. Our
-guess, and only a guess, is that they compared each pair of plans in a separate
-adjusted analysis.
+It cannot. Their number rests on something that the printed table does not show.
+Our guess, and only a guess, is that they compared each pair of plans in a
+separate adjusted analysis.
 
 {{% lectures/code %}}
 
@@ -579,12 +588,12 @@ round(range(with(ends, arc(free, free - less, 0, 0.95))), 4)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## Nobody wants an injection
+## Want, need and demand
 
 A **want** is something a person would like to have. A **need**, as health
-economists often use the word, is care that the person could benefit from. What they
-demand also depends on what is in their pocket. A man with high blood pressure and no
-complaints may need treatment that he neither wants nor demands.
+economists often use the word, is care that the person could benefit from. What
+people demand also depends on what is in their pocket. Somebody with high blood
+pressure and no complaints may need treatment that they neither want nor demand.
 
 {{% lectures/deeper %}}
 Why want care at all, and is more of it wasted?
@@ -604,15 +613,14 @@ medical debt than the losers.
 {{% /lectures/deeper %}}
 
 A fee would be a fine filter if people gave up only the care that would not help
-them. Do they?
+them.
 
 ## A price does not read the diagnosis
 
-RAND asked. Two doctors who did not know the plan read the records of 1,132
-adults admitted to hospital. They judged 22% of admissions inappropriate on plans
-where every service cost something and 24% on free care, a difference that could
-well be chance. Paying a share did not pick out the needless ones.[^4] A fee is a doorman
-who checks your wallet and does not read your chart.
+RAND looked at this. Two doctors who did not know the plan read the records of
+1,132 adults admitted to hospital. They judged 22% of admissions inappropriate on
+plans where every service cost something and 24% on free care, a difference that
+could well be chance. Paying a share did not pick out the needless ones.[^4]
 
 For the average participant, free care made no detectable difference to eight
 measures of health and health habits. It did help people with poor eyesight to see
@@ -630,13 +638,6 @@ people at low risk.[^6] This was not an experiment, though it comes close.
 Lower prices have effects too. In 2008 Oregon drew lots among uninsured people
 with low incomes for the chance to apply for public insurance. In the first year
 the winners used more care and reported better health.[^7]
-
-{{% lectures/takeaway %}}
-
-A price keeps patients away, and it does not reliably spare those who need the
-care.
-
-{{% /lectures/takeaway %}}
 
 ## Back to the fee
 
@@ -696,29 +697,31 @@ The same rule with the mildest reaction, -0.04, leaves the class about US\$
 US\$ 150 short and has lost most of its patients.
 
 These are not forecasts. From free, the size of the fee drops out, so the same
-patient numbers would come out for a fee of US\$ 400, which nobody believes. And
-they were measured on other people, for other care, under yearly limits.
+patient numbers would come out for a fee of US\$ 400, which nobody believes. They
+were also measured on other people, for other care, under yearly limits.
 
 One conclusion needs no elasticity at all. At a fee equal to the cost of a place,
 the class breaks even only if **not one patient** stays away. A higher fee needs
-fewer patients, at US\$ 8 only 25, but asks more of each. If the clinic tries a fee, it should count
-who stops coming, and find out who they are.
+fewer patients, at US\$ 8 only 25, but asks more of each.
 
-## What we can say
+## At the door
 
-So would a small fee keep away the patients who need care most? It may. The
+You report to the director that a fee may keep away patients who need care. The
 lottery found less care where families paid a share, though it is less sure how
-much less. Comparing the insured with the uninsured cannot measure that,
-however we adjust. We cannot say how many
-of our patients a fee would keep away, whether they needed the class, or whether
-the class does anybody good.
+much less. Comparing the insured with the uninsured cannot measure that, however
+we adjust. We cannot say how many of our patients a fee would keep away, whether
+they needed the class, or whether the class does anybody good.
 
-The director reads this twice. "So the fee may not pay for the class, and it may
-send away the very people it is for." A long look out of the window. "Somebody has
-to pay, though. When a person falls ill, who should it be?"
+{{% lectures/takeaway %}}
 
-That is the question of
-[Paying for Bad Luck](/lectures/health-economics/insurance/).
+A price keeps patients away and does not reliably spare those who need the care.
+A fee of US\$ 4 covers our invented class only if all 50 patients
+still come.
+
+{{% /lectures/takeaway %}}
+
+The director reads this twice. "If we try a fee, then," says the director,
+"somebody counts who stops coming, and we find out who they are."
 
 [^1]: Agency for Healthcare Research and Quality. (2024). *Medical Expenditure
     Panel Survey, HC-243: 2022 full year consolidated data file* &#91;Dataset&#93;.

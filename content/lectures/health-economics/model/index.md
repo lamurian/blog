@@ -18,9 +18,10 @@ params:
 ---
 
 
-Your report of the trial lies on the director's desk. In the first year the
+Your report on the trial is back on your desk. It said that in the first year the
 exercise programme cost more for each patient and gave a little more health. The
-director has underlined four words: *in the first year*.
+director, who has to find the money for whatever our heart clinic buys, has
+underlined four words, *in the first year*.
 
 "What happens in year two?" asks the director. "And in year twenty?"
 
@@ -28,30 +29,34 @@ director has underlined four words: *in the first year*.
 
 "How many? How much better?"
 
+You look after the clinic's numbers. Behind the report are the simulated trial
+and, under it, our folder of 303 rows and 302 patients, heart patients examined
+at the Cleveland Clinic in the 1980s
+([Nothing Is Free](/lectures/health-economics/scarcity/)).
+
 ## Two easy answers, twenty times apart
 
-The trial is **simulated**: only the patients' age, sex and diagnosis are real,
-and nothing here says that exercise works. The prices behind its costs are
-**invented by us**. All money is in US dollars of 2022.
+Nothing in that trial says that exercise works. Its costs use prices **invented by
+us**, and all money is in US dollars of 2022.
 
 [The Trial with a Price Tag](/lectures/health-economics/trial/) gave us the first
-year: US\$ 253 more for each patient, and
-0.050 more **QALYs** (quality-adjusted life years; one
-is a year in full health). That makes about
-US\$ 5,050 for one QALY.
+year. Each patient cost US\$ 253 more and gained
+0.050 more **QALYs** (quality-adjusted life years, each
+a year lived in full health), or about
+US\$ 5,050 for one.
 
-Two quick answers come to mind. Let every later year look like this one, and a
-QALY always costs about US\$ 5,040: we pay
-for life, for nothing but feeling better. Or, as the doctor suggests, pay for one
-year, US\$ 252 in the model, and gain
-0.050 QALYs a year for twenty years. That is one whole
-QALY for US\$ 252, if nobody dies and the good feeling outlives the
-exercise.
+If every later year looks like this one and the
+clinic goes on paying, a QALY always costs about
+US\$ 5,040, and the only return is feeling
+better. The doctor suggests paying for one year, US\$ 252
+in the model, and gaining 0.050 QALYs a year for
+twenty years. That gives one whole QALY for US\$ 252, if nobody dies
+and the good feeling outlives the exercise.
 
-Twenty times apart, and neither follows from the data. The trial counted costs
-for one year and followed people for three at most. What we need is a **model**:
-a set of assumptions, written so precisely that a computer can follow them and a
-colleague can quarrel with them.
+The two answers are twenty times apart and neither follows from the data, because
+the trial counted costs for one year and followed people for three at most. We
+need a **model**, a set of assumptions written so precisely that a computer can
+follow them and a colleague can quarrel with them.
 
 {{% lectures/code %}}
 
@@ -92,11 +97,11 @@ round(c(cost = extra_cost, qaly = extra_qaly,
 
 ## A tree is enough for one year
 
-Over one year, a patient has a heart attack or does not. Picture a
-road that forks: at a square we choose the way, at a circle chance chooses, and
-each road ends in a bill. This drawing is a **decision tree**.
+Over one year, a patient has a heart attack or does not. Picture a road that
+forks. At a square we choose the way and at a circle chance chooses, and each road
+ends in a bill. This drawing is a **decision tree**.
 
-From the simulated trial, the chance of an attack within a year is
+The chance of an attack within a year is
 9.5% without the programme and
 6.9% with it.
 
@@ -199,9 +204,9 @@ ggplot() +
 
 ## Three states and no memory
 
-Picture a board game with three squares instead. Each patient is a piece on
-one of them: stable, alive after a heart attack, or dead. Once a year dice are
-thrown and some pieces move.
+Picture a board game with three squares instead, one for stable, one for alive
+after a heart attack and one for dead. Each patient is a piece on one of them. Once
+a year dice are thrown and some pieces move.
 
 <figure id="fig-states">
 <img src="figures/fig-states-1.svg" alt="Three boxes. Stable has an arrow to After a heart attack and an arrow to Dead. After a heart attack has an arrow to Dead. Each living state also has a loop for staying. No arrow leads back." loading="lazy">
@@ -212,19 +217,19 @@ Each square is a **state**, and the game is a **Markov model**.[^1] A
 **cohort**, a group who start together, plays it, and we work out what share
 stands on each square. So the thousand patients of the title do not exist.
 
-The model has **no memory**: an attack last month and one ten years ago are the
-same to it. That is wrong in medicine, and it is the price of a model that fits
+The model has **no memory**, so an attack last month and one ten years ago are
+the same to it. That is wrong in medicine, and it is the price of a model that fits
 on a page. The dice do change, as everybody gets older and when the programme
 stops.
 
-The dice need numbers, and here lies a trap. A **rate** counts events for each
-unit of time watched. Ours, 0.1 a year, means
-10 attacks in every 100 years of watching patients. At that
-rate the chance of an attack is 9.5% within one
-year, not 10%, and
-25.9% within three, not
-30%, because whoever has had a first attack is no longer
-waiting for one.
+The dice need numbers, and it is easy to get them wrong. A **rate** counts events
+for each unit of time watched. Ours, 0.1 a year,
+means 10 attacks in every 100 years of watching patients.
+At that rate the chance of an attack within one year is
+9.5%, a little under
+10%. Within three years it is
+25.9%, well under 30%,
+because whoever has had a first attack is no longer waiting for one.
 
 {{% lectures/deeper %}}
 A rate is not a chance, and two ways to leave
@@ -250,8 +255,8 @@ $$p = 1 - e^{-rt}$$
 Never multiply or divide a chance to change the length of a period. Go through
 the rate.[^2]
 
-A second trap waits. A stable patient can also die of something else first, and
-then never has the attack: the two **compete**. So we add the two rates, turn the
+There is also competition from other causes of death. A stable patient who dies
+of something else first never has the attack, so the two **compete**. So we add the two rates, turn the
 sum into the chance of leaving at all, and share that chance out in proportion to
 the rates. This holds while both rates stay the same through the year.
 
@@ -542,7 +547,7 @@ all.equal(compare(years = 5), shared$compare(years = 5))
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-We run the model twice from age 55: without the programme, and with three years of
+We run the model twice from age 55, without the programme and with three years of
 it, after which its effect stops. Three years in,
 774 of 1,000 are still stable with the
 programme and 712 without.
@@ -552,21 +557,22 @@ programme and 712 without.
 <figcaption>Figure 3: Where 1,000 people aged 55 end up, year by year. Dotted: the programme ends. Model; inputs partly from a simulated trial.</figcaption>
 </figure>
 
-The lines in <a href="#fig-trace" class="quarto-xref">Figure 3</a> nearly lie on each other. That is the honest size of the
-effect. To see it, draw the difference.
+The lines in <a href="#fig-trace" class="quarto-xref">Figure 3</a> nearly lie on each other, because the effect is small. The
+gap between them shows more.
 
 <figure id="fig-gap">
 <img src="figures/fig-gap-1.svg" alt="Over 45 years, the difference in stable people climbs to about 60 more by year 3 and then shrinks towards zero. The difference in people after an attack mirrors it below zero. The difference in deaths stays small and negative." loading="lazy">
 <figcaption>Figure 4: Programme minus usual care: the lead melts. Model, inputs partly from a simulated trial.</figcaption>
 </figure>
 
-The programme's lead is largest when it stops, and then melts. In three years it
-prevents 64 attacks among the thousand, over the whole life only
-16: those spared run the usual risk again.
+The programme's lead is largest when it stops, and then melts. Most of what we buy is delay, which is
+still worth something.
 
 {{% lectures/takeaway %}}
 
-Most of what we buy is delay, and delay is worth something.
+In three years the programme prevents 64 attacks among the thousand,
+and over the whole life only 16, because those spared run the usual
+risk again.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -697,7 +703,7 @@ ggplot(gap, aes(year, people, colour = state,
 ## The answer for a whole life
 
 Now each year in each state gets its cost and its utility. What comes later,
-money or health, counts for less today: 3% a year, as Indonesia's guideline of
+money or health, counts for less today, by 3% a year, as Indonesia's guideline of
 2017 asks.[^6] This is **discounting**
 ([What Does It Cost?](/lectures/health-economics/costs/)).
 
@@ -726,10 +732,11 @@ for one more QALY over a whole life.
 
 {{% /lectures/keynumber %}}
 
-Good value? It depends on what a QALY may cost. One yardstick is Indonesia's
-gross domestic product (GDP) a head, US\$ 4,731: what the
-country produces in a year, per person. Another is what
-Woods and others estimate the health system gives up elsewhere when it spends:
+Whether that is good value depends on what a QALY may cost. One yardstick is
+Indonesia's gross domestic product (GDP) a head, US\$ 4,731,
+which is what the country produces in a year for each person. Another is what
+Woods and others estimate the health system gives up elsewhere when it spends,
+at
 US\$ 662 to 2,413 a QALY, a
 rough figure carried over from a British estimate.[^7] Our price is well
 under the first and near the top of the second
@@ -766,7 +773,8 @@ round(c(one_gdp_a_head = idn$gdp_usd,
 
 ## Year two, year twenty
 
-The director asked about year twenty. What if we had stopped counting early?
+The director asked about year twenty, so we see what stopping the count early
+does to the price.
 
 <figure id="fig-horizon">
 <img src="figures/fig-horizon-1.svg" alt="A falling curve. Counting 3 years the ratio is about US$ 4,000 per QALY, at 10 years about 2,700, and it levels off near 2,100 by 30 years. A dashed line lies at 4,731, and a shaded band runs from 662 to 2,413." loading="lazy">
@@ -818,7 +826,7 @@ ggplot(by_horizon, aes(years, per_qaly)) +
 
 {{% /lectures/code %}}
 
-## Why so much better than the first year?
+## Where the gain comes from
 
 Now switch one effect off and run it all again.
 
@@ -841,7 +849,7 @@ With feeling better alone, we are back at the trial's first year. Avoided attack
 and take US\$ 98 off
 the bill, much of it long after the paying has stopped.
 
-How well do we know the effect on attacks? Not well. The hazard ratio is
+We know the effect on attacks poorly. The hazard ratio is
 0.72, with plausible values from
 0.45 to 1.14 (a 95%
 confidence interval). That includes 1, no effect on attacks, and then a QALY costs
@@ -849,10 +857,10 @@ US\$ 5,040, above both yardsticks.
 
 "Three years," says the doctor. "Why not for life?"
 
-A longer programme buys more QALYs, each dearer than the last:
-US\$ 2,036 a QALY for one year, 2,692 for
-life, as older patients have less life ahead. And nobody has watched decades of
-exercise.
+A longer programme buys more QALYs, each dearer than the last, from
+US\$ 2,036 a QALY for one year to 2,692
+for life, because older patients have less life ahead. Nobody has watched decades
+of exercise.
 
 {{% lectures/code %}}
 
@@ -902,14 +910,14 @@ round(data.frame(years = lengths, cost = by_length["cost", ],
 
 {{% /lectures/code %}}
 
-## Does it work?
+## Trying to catch the model out
 
 A model can run without error and still be nonsense. Ours passes three easy
-tests: everybody is somewhere every year, a programme with no effect costs money
+tests. Everybody is somewhere every year, a programme with no effect costs money
 for nothing, and without heart disease people live as long as other Indonesians.
 
-The hardest test is against people: how many in the trial had an attack or died
-by year three, allowing for those not watched that long
+The hardest test is against people, and asks how many in the trial had an attack
+or died by year three, allowing for those not watched that long
 ([After the Trial Ends](/lectures/health-economics/survival/)).
 
 {{% lectures/table %}}
@@ -930,15 +938,15 @@ real test, and **the model fails it**: in usual care it has
 6.7% dead, below the whole interval around the trial's
 13.5%.
 
-Does it matter? We assumed that heart patients die 1.3 times as
-fast as others their age, which may be too low. Triple it, and the model's deaths
-come close to the trial's. A QALY then costs
-US\$ 3,049, because someone who dies of
-something else cannot be spared an attack. Double the assumption for after an
-attack as well, and it is 2,467. Both lie above
-the range of Woods and under one GDP a head.
+The failure may matter. We assumed that heart patients die
+1.3 times as fast as others their age, which may be too low. With
+that figure tripled the model's deaths come close to the trial's, and a QALY then
+costs US\$ 3,049, because someone who
+dies of something else cannot be spared an attack. Doubling the assumption for
+after an attack as well gives 2,467. Both prices
+lie above the range of Woods and under one GDP a head.
 
-This is crude. A serious analyst would **recalibrate** the inputs until the model
+A serious analyst would **recalibrate** the inputs until the model
 matches what was seen. We leave it as built, because the course uses it, and
 report the failure.
 
@@ -1121,23 +1129,18 @@ The easy tests, and why too few die
   part of what avoided attacks give and save.
 - **One kind of patient.** Everybody starts at 55, men and women together.
 
-## What goes back to the director
+## Under the four words
 
-In a model built on a **simulated** trial, assumptions and a
-published tariff, three years of the programme cost US\$ 602
-more per patient over a lifetime and gain 0.283
-QALYs: US\$ 2,128 of 2022 for each, under one GDP a head and
-near the top of the range of Woods. That depends on attacks being prevented and
-on decades of counting. The model has too few deaths, and a quick repair lifts
-the price above that range. We cannot say that exercise works, since the data are
-invented, nor how sure we are, since every input was taken as exact.
+In a model built on a **simulated** trial, assumptions and a published tariff,
+three years of the programme cost US\$ 602 more per patient
+over a lifetime and gain 0.283 QALYs. That is
+US\$ 2,128 of 2022 for each, under one GDP a head and near the
+top of the range of Woods, provided that attacks are prevented and decades are
+counted. The trial is make-believe and every input was taken as exact, so we cannot say
+how sure we are.
 
-The director puts a finger on the first input. "A heart attack rate of 0.1 a year. The
-same at 55 and at 80? Your trial stops at three years. Where do the later numbers
-come from?"
-
-From a curve, drawn past the end of the data. That is the subject of
-[After the Trial Ends](/lectures/health-economics/survival/).
+One check failed, and the reply says so. The model lets too few patients die, and a
+quick repair lifts the price above the range of Woods.
 
 [^1]: Siebert, U., Alagoz, O., Bayoumi, A. M., Jahn, B., Owens, D. K., Cohen,
     D. J., & Kuntz, K. M. (2012). State-transition modeling: a report of the

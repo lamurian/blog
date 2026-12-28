@@ -33,7 +33,7 @@
     },
     "fig-demand": {
       "alt": "A line falls from 50 patients at no fee to 11 patients at a fee of 6 dollars. A shaded rectangle under the point at 4 dollars and 20 patients stands for an income of 80 dollars. A dashed curve of all fees and patient numbers that would bring in 200 dollars lies above and to the right of the demand line and never meets it.",
-      "caption": "An invented demand curve: no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).",
+      "caption": "An invented demand curve, on which no fee brings in the US$ 200 that the class costs. Shaded: the income at a fee of US$ 4 (US$ of 2022).",
       "code": "library(ggplot2)\neven <- data.frame(patients = 25:50)\neven$fee <- week_cost / even$patients\nggplot(demand, aes(patients, fee)) +\n  annotate(\"rect\", xmin = 0, xmax = 20, ymin = 0, ymax = 4,\n           fill = \"#0f7981\", alpha = 0.15) +\n  geom_path(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  geom_line(data = even, colour = \"#8a4b00\", linetype = \"42\",\n            linewidth = 1) +\n  annotate(\"text\", x = 10, y = 2, label = \"income\\nUS$ 80\") +\n  annotate(\"text\", x = 31, y = 7, hjust = 0,\n           label = \"income of US$ 200\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 31, y = 1.4, label = \"demand\",\n           colour = \"#0f7981\") +\n  scale_y_continuous(breaks = 0:8) +\n  labs(x = \"Patients who come\",\n       y = \"Fee per session (US$, 2022)\")",
       "figure": "figures/fig-demand-1.svg",
       "output": ""
@@ -135,8 +135,8 @@
     "content/lectures/health-economics/demand/figures/fig-age-1.svg": "c6ce48f90a081be2e7bc6e4d21ded13418585df0e0f3ee37517f00520eb92bc4",
     "content/lectures/health-economics/demand/figures/fig-demand-1.svg": "2151e2d03213f6f867ec11845e2ed65e284f95ec1a020dca0b5c8e86b5ddc1b2",
     "content/lectures/health-economics/demand/figures/fig-rand-1.svg": "38f6b6eca750e130badd0af3e2039799a8270ce33832b3c90023fc1158b57a98",
-    "content/lectures/health-economics/demand/index.md": "5419d23e7526d3e632d4e16ff21c4a7b02dbf77b92313a686919f0619c9ad211",
-    "content/lectures/health-economics/demand/index.qmd": "7bd8efc5c516fcfa7b6c9ca31e9af025c4d9643ecf5c235495072765bb7545f9",
+    "content/lectures/health-economics/demand/index.md": "66867b45803f9e3e00df972165022fa08104290875e79056b6a6bbddaeb8ffe1",
+    "content/lectures/health-economics/demand/index.qmd": "f5f550ec5d317d0b6171108bdd5014f722c32779f890912f5aa0714a94301dd3",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

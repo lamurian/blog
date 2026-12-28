@@ -140,7 +140,7 @@ slides:
       The largest wins. No division, no neighbours.
     notes: |
       Net monetary benefit. In health units it is E minus C over k, the net health
-      benefit of Stinnett and Mullahy. At US$ 4,731, one GDP per person of
+      benefit of Stinnett and Mullahy. At US$ 4,731, one GDP a head of
       Indonesia in 2022, the leaflet wins among the invented options.
 
   - layout: figure
@@ -200,11 +200,12 @@ slides:
       works, what happens after a year, or whether the clinic can pay.
 
   - layout: statement
-    heading: '"How sure are you?"'
+    heading: One number, two rulings
     body: |
-      The gain could be 0.017 or 0.083 QALYs (simulated trial).
+      US$ 5,050 a QALY (simulated trial) passes the guideline's rule.
 
-      The ratio: about 15,000, or about 3,000.
+      It fails the estimates of what is given up.
     notes: |
-      The ends of the 95% interval of the gain, with the extra cost held fixed; the
-      costs are uncertain too. The next chapter: The Trial with a Price Tag.
+      The gain could be 0.017 or 0.083 QALYs (95% interval), which would put the
+      ratio at about 15,000 or about 3,000, with the extra cost held fixed. The
+      costs are uncertain too. The director keeps the napkin.

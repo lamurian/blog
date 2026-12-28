@@ -27,7 +27,7 @@
       "output": ""
     },
     "fig-places": {
-      "alt": "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the classes still on the programme, at most three of them.",
+      "alt": "Stacked bars of places for five budget years: 200, 600, 1,200, 1,800 and 2,200. Each bar stacks the cohorts still on the programme, at most three of them.",
       "caption": "Places needed, one shade for each year’s newcomers, before anybody dies. District and uptake are invented.",
       "code": "library(ggplot2)\nclasses <- data.frame(year = rep(years, each = 5),\n                      joined = factor(rep(years, 5)),\n                      n = as.vector(places))\nclasses <- subset(classes, n > 0)\nclasses$ink <- ifelse(classes$joined %in% 1:2, \"white\", \"#161c26\")\ntall <- data.frame(year = years, n = colSums(places))\nggplot(classes, aes(year, n, fill = joined)) +\n  geom_col(width = 0.75, position = position_stack(reverse = TRUE)) +\n  geom_text(aes(label = n, colour = ink, group = joined),\n            position = position_stack(vjust = 0.5, reverse = TRUE)) +\n  geom_text(data = tall, aes(year, n, label = format(n, big.mark = \",\",\n            trim = TRUE)), inherit.aes = FALSE, vjust = -0.5,\n            fontface = \"bold\") +\n  scale_fill_manual(values = c(\"#0a4b50\", \"#0f7981\", \"#5fb0b5\",\n                               \"#9fd0d3\", \"#d3ebec\")) +\n  scale_colour_identity() +\n  expand_limits(y = 2450) +\n  labs(x = \"Budget year\", y = \"Places on the programme\",\n       fill = \"Joined in year\")",
       "figure": "figures/fig-places-1.svg",
@@ -163,8 +163,8 @@
     "content/lectures/health-economics/budget/figures/fig-margin-1.svg": "f07fb52319c55b00ca080c40a33e138b48dffe6e68f8b2a3006409596e3c3aba",
     "content/lectures/health-economics/budget/figures/fig-places-1.svg": "7e3c82528c37066db37ab3d758de06ec42bbf87d1c581142f4e9fb3b7bdad837",
     "content/lectures/health-economics/budget/figures/fig-scenarios-1.svg": "4d92ad6d12dd9f55f4320897e043cc4f749261378d4d74dd8bdc15b335be541e",
-    "content/lectures/health-economics/budget/index.md": "7a76b6b7ccd02018bb24566ae856cfbde77a068e08234ee16ef8dc680452673d",
-    "content/lectures/health-economics/budget/index.qmd": "6b45e83068e5c43862e94455a175b9206f0b7fbc280b825022b43a1e5ab1e987",
+    "content/lectures/health-economics/budget/index.md": "ee0c5fc39483c4ebbbf5bd843e91e96e464adc99fe5fcbbbeef6448c75a7a1fd",
+    "content/lectures/health-economics/budget/index.qmd": "1d835a908bcae9fb6601209e9dd802140c02522525f34642c4e61051fe653358",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -1,9 +1,9 @@
 ---
 title: Most Patients Cost Nothing
 description: >-
-  The director asks what a patient costs, and the honest average describes
-  hardly anybody. Many people spend nothing or little, a few spend a fortune,
-  and a model that asks two questions predicts what groups of people will cost.
+  The director proposes to budget on the middle patient, which would miss most
+  of the money. Many people spend nothing or little, a few spend a fortune, and
+  a model that asks two questions predicts what groups of people will cost.
 date: 2024-08-10T00:00:00.000Z
 weight: 60
 tags:
@@ -18,23 +18,24 @@ params:
 ---
 
 
-The director has read our costing and stops at the word "average". "Good," says
-the director. "So that is what a patient costs. I multiply by the number of
-patients and I have my budget."
+The director has a proposal for next year's budget. "Build it on the middle
+patient," says the director. "A few huge bills drag your average up. The one in the
+middle sounds like my patients."
 
-"Yes to the budget," we answer. "No to the first sentence."
-
-Behind that average, most patients [cost little and a few cost a
-fortune](/lectures/health-economics/costs/). To see how, we need more people than a
-clinic has: the Medical Expenditure Panel Survey (MEPS), which records what
-people in US households spent on health care in 2022.[^1] The data are real,
-in US dollars of 2022 at US prices, so take the shapes home, not the levels.
+At our heart clinic the doctor still wants supervised exercise for every heart
+patient, and the director would be the one paying for it
+([Nothing Is Free](/lectures/health-economics/scarcity/)). You look after the
+numbers. The clinic's folder of 303 rows and 302 heart patients, examined at the Cleveland Clinic
+in the 1980s, records nothing about money. To learn which number a budget should use
+we need many more people. The Medical Expenditure Panel Survey (MEPS) records what
+people in US households spent on health care in 2022.[^1] The data are real, in
+US dollars of 2022 at US prices, so only the shape of the spending carries over to
+clinics elsewhere.
 
 ## The average that fits nobody
 
-Nine friends pay US\$ 10 each for lunch, and a tenth pays US\$ 910 for hers. The
-average lunch cost US\$ 100, and nobody ate one. Health care bills behave
-the same way.
+Nine friends pay US\$ 10 each for lunch, and a tenth pays US\$ 910. The average
+lunch cost US\$ 100, which nobody paid. Health care bills behave the same way.
 
 We take 17,181 adults. Spending means every payment for their
 care, by family, insurer or public programme, without premiums or medicines
@@ -45,8 +46,8 @@ The **mean**, all the spending shared out equally, is US\$
 7,694 a person. The **median**, what the person in the middle spent
 in a queue ordered by spending, is US\$ 1,799. About
 15 in 100 adults spent nothing at all. So the title of this chapter
-exaggerates, and we own up to it: most people did spend something. What is true
-is nearly as odd.
+exaggerates, because most people did spend something. What is true is nearly as
+odd.
 
 {{% lectures/keynumber %}}
 77
@@ -57,15 +58,15 @@ end, came to US\$ 1,338,276.
 
 {{% /lectures/keynumber %}}
 
-The reason is in the shape.
+<a href="#fig-tail" class="quarto-xref">Figure 1</a> shows why.
 
 <figure id="fig-tail">
 <img src="figures/fig-tail-1.svg" alt="Histogram with a very tall first stretch. A separate orange bar at zero holds about 15 percent of adults. The bars are highest just above zero and fall away into a long thin tail to 40,000 dollars. The median line stands near 1,800 and the mean line far to its right, near 7,700." loading="lazy">
 <figcaption>Figure 1: A crowd near zero and a long tail: US adults by spending in 2022, up to US$ 40,000. MEPS, weighted.</figcaption>
 </figure>
 
-A shape like the one in <a href="#fig-tail" class="quarto-xref">Figure 1</a> is called **skewed**: it piles up on one side
-and trails off on the other. The picture leaves out the
+A shape like this is called **skewed**, because it piles up on one side and trails
+off on the other. The picture leaves out the
 4 in 100 adults
 who spent more than US\$ 40,000.
 
@@ -74,13 +75,14 @@ we walk along the line.
 
 <figure id="fig-lorenz">
 <img src="figures/fig-lorenz-1.svg" alt="A curve that stays almost flat along the bottom for the first half of adults, then bends upwards ever more steeply and shoots up at the right edge. It lies far below the diagonal line of equal spending." loading="lazy">
-<figcaption>Figure 2: The money waits at the far end of the queue. MEPS 2022, weighted.</figcaption>
+<figcaption>Figure 2: Most of the money is at the high end of the queue. MEPS 2022, weighted.</figcaption>
 </figure>
 
 The half who spent least account for 3% of the money, the 5
 in 100 who spent most for 46%, and the top 1 in 100 for
-19%. Such a line is called a Lorenz curve; Lorenz drew them for wealth. That is why the average describes almost nobody: a few
-very large bills pull it far above what most people spend.
+19%. It is called a Lorenz curve, after Lorenz, who drew such curves
+for wealth. A few very large bills pull the average far above what most people
+spend, and so it describes almost nobody.
 
 {{% lectures/code %}}
 
@@ -167,9 +169,8 @@ ggplot(sorted, aes(100 * people, 100 * money)) +
 
 ## The director buys totals
 
-"Then give me the median," says the director. "It sounds like my patients."
-
-It does, and it would sink the department.
+The director pays for all the patients together, so what counts is the total. A
+budget built on the median would sink the department.
 
 {{% lectures/walkthrough id="1" %}}
 What would a budget built on the median cover?
@@ -215,17 +216,19 @@ c(mean_times_1000 = 1000 * mean_spend,
 {{% /lectures/walkthrough %}}
 
 Only the mean gives the total back. Thompson and Barber made this point for costs
-in medical trials: a decision about budgets needs the mean, even when the data
-are badly skewed.[^2]
+in medical trials, where budget decisions need the mean however skewed the
+data are.[^2]
 
 {{% lectures/takeaway %}}
 
-A budget needs the mean, even when the mean describes almost nobody.
+A budget needs the mean. In MEPS one built on the median of US\$ 1,799
+a person would have covered only 23% of the bill,
+against a mean of US\$ 7,694.
 
 {{% /lectures/takeaway %}}
 
-So the mean is the right target, and a hard one to hit: after weighting, a single
-one of our adults accounts for
+The mean is the right target and a hard one to hit. After weighting, a single one of
+our adults accounts for
 0.9%
 of all the money. And the director wants to know what *this* kind of patient will
 cost, such as an adult with heart disease.
@@ -313,8 +316,8 @@ Why does the way back from the logarithm lose money?
 
     (100 + 1,000 + 10,000) / 3 = 3,700
 
-2.  On the ruler they stand at 2, 3 and 4: that many tens multiplied together.
-    Average those.
+2.  On the ruler they stand at 2, 3 and 4, the number of tens multiplied
+    together. Average those.
 
     (2 + 3 + 4) / 3 = 3
 
@@ -358,7 +361,7 @@ exp(mean(log(bills)))
 
 The turned-back number is the **geometric mean**, and a budget built on it would
 miss most of the money. A repair called **smearing** scales it up by how far real
-bills tend to lie from it.[^3] It needs care: with one correction for
+bills tend to lie from it.[^3] It needs care, because with one correction for
 everybody, the forecast for adults with heart disease comes out far too high.
 
 {{% lectures/deeper %}}
@@ -508,7 +511,7 @@ Smearing, and why one correction is not enough
 The trouble came from averaging logarithms and then wanting the average bill. So
 we model the average bill directly, with a **gamma model**. Where the straight
 line adds dollars, this one multiplies, as a tip adds a share of a restaurant
-bill and not a fixed sum.
+bill.
 
 Nothing needs turning back, and no expected bill comes out below zero.
 It takes for granted that each thing we know multiplies the bill by the same
@@ -537,7 +540,7 @@ round(exp(coef(amount)), 2)
 ## First whether, then how much
 
 We still have the people who spent nothing, and a gamma model cannot take a zero.
-So we ask two questions: did this person spend anything, and if so, how much?
+So we ask two questions, whether this person spent anything and, if so, how much.
 Try it first on what was actually spent.
 
 {{% lectures/walkthrough id="3" %}}
@@ -677,8 +680,8 @@ round(exp(coef(whether))["heart"], 2)
 
 ## Ask about everybody twice
 
-The director wants dollars, not ratios. So we ask the model about every adult
-twice: what would it expect if this person had heart disease, and if not? Then we
+A budget is in dollars, and a ratio is no help with it. So we ask the model about every adult
+twice, once as if the person had heart disease and once as if not. Then we
 average the differences, which is called the **average marginal effect**.
 
 With the diagnosis given to everybody, the model expects US\$
@@ -724,7 +727,7 @@ years on average against
 47.
 It shrinks again when we compare people who rate their health alike. But heart
 disease makes people feel worse, so that last step may remove part of what we are
-after. None of the three is "the cost of heart disease". Each answers its own
+after. None of the three is "the cost of heart disease", since each answers its own
 question.
 
 {{% lectures/code %}}
@@ -785,13 +788,14 @@ round(c(raw = unname(raw[2] - raw[1]),
 
 ## Ask the model to prove it
 
-A student who has seen the exam paper proves nothing. So we fit each model on
+A model that has already seen a person has an unfair start, like a student who has
+seen the exam paper. So we fit each model on
 nine tenths of the people, let it forecast the hidden tenth, and repeat until
 everybody has been forecast once. This is **cross-validation**. The candidates
 are the straight line, a two-part model on the logarithm with one correction for
 all, and our two-part gamma model.
 
-For single people all three fail: their misses are almost as large as when
+For single people all three fail, because their misses are almost as large as when
 everybody gets the same average. A budget, though, needs groups to come out right. So we sort
 people by each model's forecast, cut them into ten equal groups, and compare
 forecast with spending in each.
@@ -810,7 +814,7 @@ US\$ 20,872. The two-part gamma is never more than
 The straight line is not hopeless. For adults with heart disease as a group it
 lands close, and a review of methods for costs finds simple ones often good enough
 for means in large samples.[^7] We choose the two-part gamma because it
-never bills anybody below zero and keeps the groups honest.
+expects no bill below zero and keeps every group close.
 
 {{% lectures/deeper %}}
 How the models were scored
@@ -918,13 +922,8 @@ ggplot(tenths, aes(tenth, 100 * predicted / observed,
 
 It does not know how the sample was drawn. MEPS picked areas, then households,
 while our bootstrap treats each person as picked alone. So those intervals are
-probably too narrow.
-
-It does not know about cause either. People with a diagnosis differ from others in
-ways we did not record, and to be told you have heart disease you must have seen a
-doctor, which costs money. So our figure is what goes with a diagnosis, not what
-we would save by preventing a case. The survey also leaves out nursing homes,
-where some of the most expensive people live.
+probably too narrow. It also leaves out nursing homes, where some of the most
+expensive people live.
 
 {{% lectures/deeper %}}
 Weights, design and who is left out
@@ -968,22 +967,19 @@ c(plain_zero = mean(adults$spending == 0), weighted_zero = zero)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## What we can say now
+## What the director can budget on
 
 Spending is mostly small and sometimes huge, and a budget needs the mean. A
-two-part model forecasts groups well, even people it has not seen. By our model,
-adults with heart disease spent about US\$
-6,036 more a year than others alike in age,
-sex, insurance and self-rated health.
+two-part model forecasts groups well, even groups of people it has not seen, but it
+cannot say what one person will spend. By our model, adults with heart disease spent
+about US\$ 6,036 more a year than others alike
+in age, sex, insurance and self-rated health.
 
-We cannot say what one person will spend, or that heart disease caused the whole
-difference, or what these bills would be in another country.
-
-The director takes this calmly. "Fine. You can tell me what people will cost. You
-keep telling me what I pay." A pause. "What do I get for it?"
-
-Money cannot answer that. We need a measure of what a year of life is like, and
-that is [How Much Is a Better Year?](/lectures/health-economics/outcomes/)
+Nothing here says that the diagnosis causes that difference. People with a diagnosis
+differ from others in ways we did not record, and to be told you have heart disease
+you must have seen a doctor, which costs money. So the figure is what goes with a
+diagnosis. It is no measure of what preventing a case would save, and in another
+country the bills would be different numbers.
 
 [^1]: Agency for Healthcare Research and Quality. (2024). *MEPS HC-243: 2022
     Full Year Consolidated Data File*.

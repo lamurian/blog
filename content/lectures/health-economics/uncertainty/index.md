@@ -19,30 +19,33 @@ params:
 ---
 
 
-The director holds the clinic's budget, and has our report open at the page with
-the one number on it. The exercise programme for our heart patients, it says,
-costs a little over two thousand US dollars of 2022 for each extra year of good
-life.
+Your report is open on the director's desk at the page with one number on it. The
+director is the one at our heart clinic who has to pay. The exercise programme for our heart patients, it
+says, costs a little over two thousand US dollars of 2022 for each extra year of
+good life.
 
 "Two thousand dollars a QALY," says the director. "Exactly?"
 
-A **QALY**, a quality-adjusted life year, is one year of life
+A **QALY**, a quality-adjusted life year, is one year lived
 [in full health](/lectures/health-economics/outcomes/). The number on the page is the
 [incremental cost-effectiveness ratio](/lectures/health-economics/comparison/), or
-ICER: the extra cost over usual care, divided by the extra QALYs. It comes from [a model](/lectures/health-economics/model/) that follows heart patients
-from middle age, year by year, as they stay stable, have a heart attack or die.
+ICER, which is the extra cost over usual care divided by the extra QALYs. It comes
+from [a model](/lectures/health-economics/model/) that follows heart patients from
+middle age, year by year, as they stay stable, have a heart attack or die.
 
-Part of what goes into the model comes from our trial of
-302 patients, and that trial is
-**simulated**. Their ages and sexes are real, but the exercise and the heart
-attacks never happened. Nothing here shows that exercise works.
+You look after the clinic's numbers, so you have to say how far this one can be
+trusted. Behind it is [our folder](/lectures/health-economics/scarcity/) of 303 rows and
+302 patients, heart patients examined at
+the Cleveland Clinic in the 1980s. The model
+takes part of what it knows from our simulated trial of those patients, and
+nothing here shows that exercise works.
 
 ## One number stands on twelve others
 
 We run the model once with our best guess for everything, the **base case**. For each patient the programme adds US\$
 602 of cost and 0.283 QALYs, which is
-US\$ 2,128 per QALY. Run it again and we get the same digits. A computer
-is very consistent. That is not the same as being sure.
+US\$ 2,128 per QALY. Running it again gives the same digits, which says
+nothing about how sure we can be.
 
 The model had to be told 12 numbers, its
 **inputs**. Of these,
@@ -62,7 +65,6 @@ a health system should pay for one QALY. Indonesia has several, all shares of
 US\$ 662 and 2,413 are a low and a high estimate of what the health
 system gives up elsewhere when it spends money here.[^1] US\$ 4,731 and 14,192,
 one and three times GDP a head, are limits in the Indonesian guideline of 2022.
-How far could our answer move?
 
 {{% lectures/code %}}
 
@@ -99,9 +101,9 @@ usd <- format(lim, big.mark = ",", trim = TRUE)
 
 ## Three ways of not knowing
 
-Think of a game of dice. Even with a fair die, nobody can name the next roll.
-Whether the die is fair is a second doubt, and whether the game is played with
-dice at all is a third. Our report has all three.[^2]
+In a game of dice nobody can name the next roll, even with a fair die. Whether the
+die is fair is a second doubt, and whether the game is played with dice at all is
+a third. Our report has all three.[^2]
 
 The first is **chance between patients**. Take eight identical patients, each with
 the model's rate of heart attacks, 0.1 a year, and let a computer
@@ -113,15 +115,11 @@ the hundreds of patients that the director pays for, such luck largely evens out
 The second is **doubt about the inputs**. Is the rate really
 0.1, or 0.08? Only better evidence shrinks this doubt.
 
-The third is **doubt about the structure**: whether three states (stable, after a
-heart attack, dead) and our rules for moving between them are a fair picture at
-all. No range on an input measures that.
+The third is **doubt about the structure**, meaning whether three states (stable,
+after a heart attack, dead) and our rules for moving between them are a fair
+picture at all. No range on an input measures that. More patients would even out
+the first doubt but leave the other two where they are.
 
-{{% lectures/takeaway %}}
-
-Chance evens out over many patients. Doubt about an input does not.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -136,9 +134,9 @@ round(sort(wait), 1)
 
 ## One doubt at a time
 
-Think of the model as a machine with 12 dials, one for each input.
-The simplest test turns one dial to the low end of what we believe, then to the
-high end, and leaves the others alone: a **one-way sensitivity analysis**. Each
+The model is like a machine with 12 dials, one for each input. The
+simplest test turns one dial to the low end of what we believe, then to the high
+end, and leaves the others alone. This is a **one-way sensitivity analysis**. Each
 dial gets its own range, because we know some inputs far better than others. The
 range holds the middle 95% of what we believe.
 
@@ -153,7 +151,9 @@ diagram**.
 One bar in <a href="#fig-tornado" class="quarto-xref">Figure 1</a> dwarfs the rest: the programme's effect on heart
 attacks. It is a [**hazard ratio**](/lectures/statistics/survival/), the rate of attacks with the programme against the
 rate without. Our guess, 0.72, means
-28% fewer. Its range runs from
+28% fewer. Its range, a shade wider at the top than the trial's
+[interval of 0.45 to 1.14](/lectures/health-economics/survival/) because we
+rounded its spread, runs from
 0.45, far fewer attacks, to
 1.15, somewhat more. That alone moves the cost of a QALY
 from US\$ 1,155 to 11,522. No other input
@@ -455,11 +455,11 @@ c(costs_more = sum(results$cost > 0),
 
 {{% /lectures/code %}}
 
-## How often would we be right?
+## Counting the worlds that favour it
 
-A cloud is hard to hand over in a meeting. But for a given threshold we can turn
-each dot into money: what its extra QALYs are worth, minus its extra cost. This is
-the **net monetary benefit**. Above zero, that world favours the programme.
+A cloud is hard to hand over in a meeting. For a given threshold, though, we can
+turn each dot into money by taking what its extra QALYs are worth and subtracting
+its extra cost. This is the **net monetary benefit**. Above zero, that world favours the programme.
 
 {{% lectures/walkthrough id="1" %}}
 Is the programme good value in one possible world?
@@ -474,7 +474,7 @@ Is the programme good value in one possible world?
 
     591 - 787 = -196
 
-3.  Below zero: not worth it there. The second draw, 0.406 QALYs for
+3.  The result is below zero, so that world is against it. The second draw, 0.406 QALYs for
     US\$ 578, does better.
 
     980 - 578 = 402
@@ -525,7 +525,7 @@ acceptability curve**.
 
 Read <a href="#fig-ceac" class="quarto-xref">Figure 4</a> upwards from a threshold. At US\$ 662 the programme is good
 value in 11 of the 2,000 draws, as good as never. At US\$
-2,413 it is close to a coin toss. The curve never reaches 100%, because no price rescues a
+2,413 it is close to a toss-up. The curve never reaches 100%, because no price rescues a
 draw that loses QALYs.
 
 {{% lectures/keynumber %}}
@@ -537,7 +537,7 @@ head.
 
 {{% /lectures/keynumber %}}
 
-It is just as important to know what the curve does *not* say.[^3]
+What the curve does *not* say matters as much.[^3]
 
 - It is not a [p-value](/lectures/biostatistics/hypothesis/), the chance of data
   at least this extreme if there were no effect. The curve gives the chance that
@@ -545,7 +545,7 @@ It is just as important to know what the curve does *not* say.[^3]
 - It is not the size of a mistake. A 45% chance of
   being wrong could mean wrong by a few dollars or by thousands.
 - It does not choose for us. A decision due now should follow the net benefit
-  averaged over all draws, not wait for 95%.[^4]
+  averaged over all draws, even when we are far from 95% sure.[^4]
 
 On today's evidence, at US\$ 2,413 that average is US\$ 42 per patient, so
 the programme is the better choice. At US\$ 1,500 it is minus US\$
@@ -631,25 +631,32 @@ When the likeliest winner is not the best on average
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Should we study it more?
+## What more research would be worth
 
 "Fifty-five per cent," says the director. "Should we study it more?"
 
-A study is worth something only if it could change what we do. Think of an
-umbrella. Without a forecast you choose once for all days; with a perfect one, day
-by day. Our possible worlds are the days, and what knowing the real one would gain
-is the **expected value of perfect information**.
+A study is worth something only if it could change what we do. Somebody with no
+weather forecast decides once, for all days, whether to take an umbrella, and
+somebody with a perfect forecast decides day by day. Our possible worlds are the
+days, and what knowing the real one would gain is the **expected value of perfect
+information**.
 
 At US\$ 2,413 a QALY it is worth US\$ 115 per patient.
 Suppose the decision will cover 10,000 patients, a number we have **invented** to
 show the sum. Then knowing every input exactly would be worth about US\$
 1,200,000. No real study tells us everything, so
-this is a ceiling: a study that costs more is not worth doing, and one that costs
-less may be.[^6]
+this is a ceiling, since a study that costs more is not worth doing, while one
+that costs less may be.[^6]
 
-And what should we study? Learning only the programme's effect on heart attacks
-would be worth US\$ 96 of the
-US\$ 115. So study whether the programme prevents
+{{% lectures/takeaway %}}
+
+Learning only the programme's effect on heart attacks would be worth US\$
+96 of the US\$ 115 a patient that knowing
+every input is worth.
+
+{{% /lectures/takeaway %}}
+
+So study whether the programme prevents
 heart attacks, and follow people long enough to
 [see them](/lectures/health-economics/survival/). The cost of a
 programme year we can pin down far more cheaply, with a price list and an
@@ -814,12 +821,13 @@ One assumption has already failed a test. In three years the model lets
 [fewer patients die](/lectures/health-economics/model/) than died in the simulated
 trial.
 
-These are only the assumptions that we could switch. What if the
-rate of attacks rises with age instead of staying constant, a choice of
-[curve](/lectures/health-economics/survival/) our data cannot settle? What if people
-stop coming, the benefit fades slowly, a second attack matters, or exercise
-changes who dies of other causes? No number of draws will say. All we can do is list such assumptions, test those we can, and
-admit that their doubt may be at least as large as the doubt we measured.
+These are only the assumptions that we could switch. The rate of attacks might
+rise with age instead of staying constant, which is a choice of
+[curve](/lectures/health-economics/survival/) our data cannot settle. People might
+stop coming, the benefit might fade slowly, a second attack might matter, and
+exercise might change who dies of other causes. No number of draws will say. All
+we can do is list such assumptions, test those we can, and admit that their doubt
+may be at least as large as the doubt we measured.
 
 {{% lectures/code %}}
 
@@ -857,30 +865,21 @@ c(no_effect_on_attacks = scenario(no_effect))
 
 {{% /lectures/code %}}
 
-## What we can tell the director
+## The answer to "exactly"
 
-"So, exactly?" No. Here is what we can say, all of it about a model fed partly by
-a simulated trial.
+Exactly? No. What we can say comes from a model fed partly by a simulated trial.
+Our best estimate is between US\$ 2,128 and 2,259 per
+QALY. At US\$ 4,731, one GDP a head, the programme is probably worth it, with a
+chance of 88%. At US\$ 2,413 it is close to a
+toss-up and leans to yes, at 55%. At US\$ 662 it
+is not worth it. The doubt that matters most is whether the programme prevents
+heart attacks.
 
-- Our best estimate is between US\$ 2,128 and 2,259 per
-  QALY.
-- At US\$ 4,731, one GDP a head, the programme is probably worth it: the
-  chance is 88%.
-- At US\$ 2,413 it is close to a toss-up, leaning to yes. At US\$ 662
-  it is not worth it.
-- The doubt that matters most is whether the programme prevents heart attacks.
+All of it is practice on a trial that never happened. We also
+cannot say that the 95% ranges are right, since we chose some widths ourselves,
+or how likely it is that the model is the right kind of model.
 
-We cannot say whether exercise works: our trial never happened. Nor that the 95%
-ranges are right, since we chose some widths ourselves, nor how likely it is that
-the model is the right kind of model.
-
-The director thinks about it. "Probably worth it, at the higher threshold. I can
-work with probably." Then the director turns to the last page, which is empty.
-"*Worth it* is one thing. I have to pay for it this year, for everybody who walks
-in. What does that come to?"
-
-Good value can still be too expensive. That is
-[Worth It, but Can We Pay?](/lectures/health-economics/budget/)
+The doctor hears "probably worth it" and is delighted.
 
 [^1]: Woods, B., Revill, P., Sculpher, M., & Claxton, K. (2016).
     Country-level cost-effectiveness thresholds: initial estimates and the need

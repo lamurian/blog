@@ -196,13 +196,12 @@ slides:
       same QALY gain, and why.
 
   - layout: statement
-    heading: Cost on one side, health on the other
+    heading: Better by about 18 days
     body: |
-      About **US$ 250** more per patient (2022, invented prices).
+      **0.050** more QALYs (simulated trial), about **US$ 250** more per patient
+      (2022, invented prices).
 
-      **0.050** more QALYs (simulated trial).
-
-      Is it worth it?
+      A QALY counts how much health, whoever gains it.
     notes: |
-      Cost and effect, first year only. The next chapter divides them, and asks by
-      what to judge the answer: Is It Worth It?
+      Cost and effect, first year only. The number is an average, and the trial is
+      simulated, so it cannot show that exercise works.

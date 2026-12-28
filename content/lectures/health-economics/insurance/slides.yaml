@@ -4,7 +4,7 @@ subtitle: One bad night, and who pays for it
 slides:
   - layout: statement
     body: |
-      "Then who pays when somebody falls ill?"
+      "Who is supposed to pay for that?"
 
       An **invented** patient: a year's wage of US$&nbsp;6,000, savings of US$&nbsp;4,000,
       and one night that costs **US$ 8,400**.
@@ -220,11 +220,12 @@ slides:
       Chalkley and others, 2022.
 
   - layout: statement
-    heading: '"Now tell me about the people it does not cover"'
+    heading: Who paid for the night
     body: |
-      Two households get the same bill.
+      Mostly people who **did not** have one.
 
-      Do they feel the same thing?
+      How much of the extra care is waste, we cannot say.
     notes: |
       What we can say: pooling protects, voluntary pools can shrink, cover changes
-      use, payment changes incentives. The next chapter: Who Pays?
+      use, payment changes incentives. One in ten with a US$ 8,400 night, split
+      among ten: US$ 7,560 comes from the other nine.

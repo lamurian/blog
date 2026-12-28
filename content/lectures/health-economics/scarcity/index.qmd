@@ -14,15 +14,19 @@ params:
   kind: lecture
 ---
 
-"Put everybody on the programme," says the doctor.
+The doctor's page asks for supervised exercise classes for everybody with heart
+disease. It is lying on the director's desk, and you have been called in because
+you look after the numbers at this heart clinic.
 
-You have been at this heart clinic for a while. A senior doctor keeps asking
-questions about one folder of patients, and now wants supervised exercise classes
-for every one of them.
+The director, who holds the budget, reads to the end and asks, "And whom do I
+send home?"
 
-The director holds the budget, reads the plan to the end and asks one thing. "And
-whom do I send home?" Every no from that office protects somebody who is not in
-the room, and the plan did not mention them. Health economics starts there.
+"Nobody," says the doctor. "Put everybody on the programme."
+
+The page does not mention anybody who would lose by it. The director will not
+sign until somebody can say what the exercise programme buys, who goes without
+and what it costs next year. Answering that kind of question is the work of
+health economics.
 
 ## It is good, so do it
 
@@ -32,14 +36,14 @@ heart <- read.csv("../../data/heart.csv")
 c(rows = nrow(heart), patients = nrow(unique(heart)))
 ```
 
-The folder holds the records of real heart patients, collected in the
-1980s.[^source] It has `r nrow(heart)` rows, but one patient appears twice, so
-`r nrow(unique(heart))` people could join the classes.
+To count who would come you have a folder of `r nrow(heart)` rows and
+`r nrow(unique(heart))` patients, heart patients examined at the Cleveland
+Clinic in the 1980s.[^source] One of them appears twice. We count them as if
+they were our own list, although none of them can ever join a class.
 
-Nobody knows yet whether the programme works. Let us be generous and
-assume that it does. **We invented the budget that follows**, with its prices,
-hours and health gains, so that you can check every step by hand. Money is in US
-dollars of 2022.
+Nobody knows yet whether the programme works. We are generous and assume that it
+does. We also invent a clinic, with its prices, hours and health gains, so that
+you can check every step by hand. Money is in US dollars of 2022.
 
 ```{r}
 #| chunk: menu
@@ -56,9 +60,11 @@ nurse_hours <- 2000                 # a year
 clinic
 ```
 
-We count health in **healthy years**, years of life lived in full health. A gain of `r sprintf("%.2f", clinic$gain[4])` healthy years is worth about
-`r round(365 * clinic$gain[4])` such days for one patient. It is a rough ruler; [How Much Is a Better Year?](/lectures/health-economics/outcomes/) builds a better
-one.
+We count health in **healthy years**, which are years lived in full health. A
+gain of `r sprintf("%.2f", clinic$gain[4])` healthy years is worth about
+`r round(365 * clinic$gain[4])` such days for one patient. It is a rough ruler,
+and [How Much Is a Better Year?](/lectures/health-economics/outcomes/) builds a
+better one.
 
 ```{r}
 #| chunk: now
@@ -76,9 +82,9 @@ all_in <- need(4)
 usd <- function(x) format(round(x), big.mark = ",", trim = TRUE)
 ```
 
-The clinic can direct US$ `r usd(budget)` and `r usd(nurse_hours)` nurse hours a
-year. Today that buys blood pressure checks and pills, help to stop smoking, and
-visits to patients too frail to travel. Remember them.
+The invented clinic can spend US$ `r usd(budget)` and `r usd(nurse_hours)` nurse
+hours a year. Today that buys blood pressure checks and pills, help to stop
+smoking, and visits to patients too frail to travel.
 
 ```{r}
 #| echo: false
@@ -96,7 +102,7 @@ knitr::kable(
   col.names = c("Service today", "US$ a year", "Nurse hours",
                 "Healthy years"),
   align = "lrrr", row.names = FALSE,
-  caption = "Today, in the invented clinic: every dollar is spent.")
+  caption = "What the invented clinic buys today, with every dollar spent.")
 ```
 
 A place in the classes costs US$ `r clinic$cost[4]` and
@@ -136,19 +142,19 @@ heart patients miss out, all the other services stop, and the clinic gives
 :::
 :::
 
-The clinic would be busy with good work, and its patients would be less healthy.
-"It helps" is a statement about the programme alone.
+The clinic would be busy with good work, and its patients would be less healthy
+than before.
 
-"Then find more money," says the doctor. Suppose the director did. Money is one
-limit and nurse time another. All four services need `r usd(need(1:4)[["hours"]])` nurse hours, there are
-`r usd(nurse_hours)`, and nurses are not hired by Monday.
+"Then find more money," says the doctor. Suppose the director did. Nurse time
+runs out as well, since all four services need `r usd(need(1:4)[["hours"]])`
+nurse hours, there are `r usd(nurse_hours)`, and nurses are not hired by Monday.
 
-This is **scarcity**: there is never enough money, time and people for all the good
-they could do. A rich clinic has it too, with a longer list of good uses.
+This is **scarcity**. There is never enough money, time and people for all the
+good they could do. A rich clinic has it too, with a longer list of good uses.
 
 ## The price is what you give up
 
-"Fine," says the director. "Show me what you would stop." We ask what each
+"Fine," says the director. "Show me what you would stop." So we ask what each
 service gives for the same money, here US$ 1,000.
 
 ```{r}
@@ -172,7 +178,7 @@ knitr::kable(
   caption = "Home visits give the least for the money. All invented.")
 ```
 
-The home visits are the weakest, so try moving their money.
+So we try moving the home visit money.
 
 ::: {.walkthrough title="What do classes cost, if home visits pay for them?"}
 ```{r}
@@ -210,16 +216,14 @@ are the frail.
 :::
 :::
 
-Spend Saturday painting the fence, and the price is not only the paint. It is also
-the day at the sea that you did not have. Those
-`r clinic$patients[3] * clinic$gain[3]` healthy years are the **opportunity cost**
-of the classes: what we lose by not using the same resources for the next best
-thing.[^opportunity] The US$ `r usd(freed)` is only how the loss travels. Even a donated exercise bike has an opportunity cost,
-because the nurse who watches the rider is not watching anybody else.
-
-::: {.takeaway}
-Before you say yes to anything, ask: instead of what?
-:::
+Painting the fence on Saturday costs you the paint, and it also costs the day at
+the sea that you did not have. Here the
+`r clinic$patients[3] * clinic$gain[3]` healthy years of home visits are the
+**opportunity cost** of the classes, which is what we lose by not using the same
+resources for the next best thing.[^opportunity] The US$ `r usd(freed)` is only
+how the loss travels. Even a donated exercise bike has an opportunity cost,
+because the nurse who watches the rider is not watching anybody else. So before
+we agree to anything, we ask what it would be instead of.
 
 ## Do it well, and do the right thing
 
@@ -252,10 +256,10 @@ choice <- within(choice, {
 choice[c("name", "cost", "hours", "years", "frail")]
 ```
 
-A place then costs US$ `r big_cost` and `r big_hours` nurse hours, not US$
-`r clinic$cost[4]` and `r clinic$hours[4]`. That gives four plans, all keeping
-blood pressure care and help to stop smoking, and all within the money and the
-hours.
+A place then costs US$ `r big_cost` and `r big_hours` nurse hours, down from US$
+`r clinic$cost[4]` and `r clinic$hours[4]`. That gives four plans. All of them
+keep blood pressure care and help to stop smoking, and all stay within the money
+and the hours.
 
 ```{r}
 #| echo: false
@@ -292,39 +296,38 @@ ggplot(bars, aes(years, name, fill = who)) +
   theme(legend.position = "none")
 ```
 
-@fig-choices answers three questions. Think of a cook. Is food being wasted? Is
-this the dish people needed? And who gets to eat?
+@fig-choices shows what each plan gives, and we can put three questions to it.
 
-**Are we doing the thing right?** Compare the group sizes. Groups of eight reach
-`r choice$eight[3]` patients instead of `r choice$four[2]`, and give
-`r choice$years[3]` healthy years instead of `r choice$years[2]`. This is
-**technical efficiency**: getting the most from what you use, with nothing wasted.
-It holds only if the large group really does as much good, which a real clinic
-would need to check.
+**Are we doing the thing right?** Groups of eight reach `r choice$eight[3]`
+patients where groups of four reach `r choice$four[2]`, and give
+`r choice$years[3]` healthy years against `r choice$years[2]`. This is
+**technical efficiency**, getting the most from what you use with nothing
+wasted. It holds only if the large group really does as much good, which a real
+clinic would need to check.
 
-**Are we doing the right thing?** Compare today with groups of four. Moving the
-money from home visits to classes gives `r choice$years[2]` healthy years against
-`r choice$years[1]`. This is **allocative efficiency**: dividing resources among
-different uses so that together they give the most.[^efficiency] A clinic can run
-every service without waste and still run the wrong services.
+**Are we doing the right thing?** Moving the money from home visits to classes
+of four gives `r choice$years[2]` healthy years, against
+`r choice$years[1]` today. This is **allocative efficiency**, dividing resources
+among different uses so that together they give the most.[^efficiency] A clinic
+can run every service without waste and still run the wrong services.
 
 ## Who gets it?
 
-Now look at the right side of @fig-choices. Groups of eight give the most health,
-and none of it to the `r choice$home[1]` patients who cannot travel. The shared
-plan keeps half of the visits. It gives `r choice$years[4]` healthy years, of which
+On the right side of @fig-choices, groups of eight give the most health and none
+of it to the `r choice$home[1]` patients who cannot travel. The shared plan
+keeps half of the visits. It gives `r choice$years[4]` healthy years, of which
 `r choice$frail[4]` go to the frail.
 
-This third question is about **equity**, or fairness. Efficiency
-counts how much health there is. Equity asks whose it is. Fairness has an
-opportunity cost too.
+This third question is about **equity**, or fairness. Efficiency counts how much
+health there is, and equity asks whose it is. Fairness has an opportunity cost
+too.
 
 ::: {.keynumber value="`r round(choice$years[3] - choice$years[4], 2)`"}
 healthy years is what the shared plan gives up in total, compared with groups of
 eight, so that patients who cannot travel keep `r choice$frail[4]`.
 :::
 
-Even "fair" has more than one meaning.
+People also disagree about what fair means.
 
 ::: {.deeper title="Four meanings of fair"}
 Culyer and Wagstaff compared four: equal use of care, care according to need,
@@ -350,19 +353,17 @@ rests on values.
 | The frailest patients should come first | normative |
 | A healthy year counts the same, whoever gets it | normative |
 
-Positive does not mean true: the first two hold here only because we invented the
-clinic that way. And the last one has already slipped past us. When we added
-healthy years into one total, a frail patient's year weighed as much as anybody
-else's. That was a value judgement, made with a plus sign.
-
-::: {.takeaway}
-Economics does not say whom to send home. It says what follows from each answer.
-:::
+Positive does not mean true. The first two hold here only because we invented the
+clinic that way. The last sentence in the table has already slipped into our
+sums. When we added healthy years into one total, a frail patient's year weighed
+as much as anybody else's, and that was a value judgement made with a plus sign.
+Economics can say what follows from each answer to the director's question, and
+the choice among the answers is left to people.
 
 ## Care is not bread
 
-A bakery needs nobody to decide which customers may have a loaf. Why does a clinic
-need a director? In 1963 the economist Kenneth Arrow asked how medical care differs
+A bakery needs nobody to decide which customers may have a loaf, and a clinic has
+a director. In 1963 the economist Kenneth Arrow asked how medical care differs
 from the market in a textbook.[^arrow]
 
 - **You cannot plan to be ill.** The need, and the bill, come unpredictably.
@@ -385,10 +386,10 @@ overlook that medical resources are already scarce.
 
 ## Countries choose too
 
-A country has the clinic's problem with more zeros. The World Bank publishes what
-each one spends on health for each person, and its life expectancy at birth: the
-years a newborn would live, on average, if today's death rates stayed as they
-are.[^worldbank]
+A country faces the same choice with far larger sums. The World Bank publishes
+what each one spends on health for each person, and its life expectancy at birth,
+which is the number of years a newborn would live, on average, if today's death
+rates stayed as they are.[^worldbank]
 
 ```{r}
 #| chunk: spending
@@ -404,11 +405,12 @@ usa <- latest[latest$code == "USA", ]
 ```
 
 In `r idn$year`, Indonesia spent US$ `r round(idn$health_usd)` on health for each
-person, which was `r round(idn$health_gdp, 1)`% of everything the country produced.
-The middle country of the `r nrow(latest)` in our file spent
+person, which was `r round(idn$health_gdp, 1)`% of everything the country
+produced. The middle country of the `r nrow(latest)` in our file spent
 `r round(median(latest$health_gdp), 1)`%. Households in Indonesia paid
-`r round(idn$oop)`% of the health spending directly, out of pocket. What that does
-to a family is the subject of [Who Pays?](/lectures/health-economics/equity/).
+`r round(idn$oop)`% of the health spending directly, out of pocket, and
+[Who Pays?](/lectures/health-economics/equity/) looks at what that does to a
+family.
 
 ::: {.deeper title="Indonesia among others, in two kinds of dollar"}
 ```{r}
@@ -449,8 +451,8 @@ national health insurance that aims to cover everybody.[^jkn]
 
 ## The curve that flattens
 
-Do people live longer where more is spent? We draw each country once,
-large or small.
+To see whether people live longer where more is spent, we draw each country
+once, large or small.
 
 ```{r}
 #| label: fig-linear
@@ -575,10 +577,11 @@ On plain dollars it is `r round(together(latest$health_usd, latest$gdp_usd), 2)`
 
 "There you are," says the doctor. "Money buys years. Spend more."
 
-The figure does not say that. It compares countries, and does not show what happens
-when one country spends more. A family that earns more may see the doctor more often, and it also eats better and
-lives in a drier house. So do countries: the big spenders are richer, with better
-food, cleaner water and more schooling.
+Our figure compares countries and cannot show what happens when one country
+spends more. A family that earns more may see the doctor
+more often, and it also eats better and lives in a drier house. The big spenders
+among countries are likewise richer, with better food, cleaner water and more
+schooling.
 
 ```{r}
 #| chunk: together
@@ -586,37 +589,39 @@ cor(log(latest$health_usd), log(latest$gdp_usd),
     use = "complete.obs")
 ```
 
-In our file, health spending and income per person move almost in step. Counted
-in multiples, not dollars, their **correlation**, where 1 means perfectly in step, is
-`r round(cor(log(latest$health_usd), log(latest$gdp_usd), use = "complete.obs"), 2)`,
-so a picture like ours can hardly tell the two apart. The arrow may also point the
-other way, since healthier people can work and earn more.
+In our file, health spending and income per person move almost in step. Their
+**correlation**, where 1 means perfectly in step, is
+`r round(cor(log(latest$health_usd), log(latest$gdp_usd), use = "complete.obs"), 2)`
+when counted in multiples, so a picture like ours can hardly tell the two apart.
+The arrow may also point the other way, since healthier people can work and earn
+more.
 
-Nor do people live longest in the country that spends the most. None of this shows
-that money is useless, only that a chart of countries cannot tell what the next
-dollar buys. That needs a study of particular care against what would be done
-instead. The rest of this course does that, with our exercise classes.
+Money may well be useful, but a chart of countries cannot tell what the next dollar buys. That
+needs a study of particular care against what would be done instead, and the rest
+of this course does that for the exercise programme.
 
-## What we can tell the director
+## Back to the doctor's page
 
-So if we offer the new programme to everybody, who goes without? Whoever would
-have had the money and the nurse hours it takes: in our invented clinic, the
-patients of the other services. Every yes is paid for by a no, and the plan with
-the most health need not be the fairest. People in countries that spend more on
-health tend to live longer, by less with each extra dollar. We cannot say:
+Offering the programme to everybody takes money and nurse hours from the patients
+of the other services. Every yes is paid for by a no, and the plan with the most
+health gives the frail nothing.
 
-- whether the exercise programme works, or what it costs or gains, because we
-  assumed and invented those;
-- whom to serve first, because that takes a value;
-- that spending more would by itself make people live longer.
+::: {.takeaway}
+In the invented clinic, classes for all `r clinic$patients[4]` patients would
+cost US$ `r usd(all_in[["cost"]])` a year against a budget of US$
+`r usd(budget)`, and paying for classes out of home visits gains
+`r join * clinic$gain[4]` healthy years while the frail give up
+`r clinic$patients[3] * clinic$gain[3]`.
+:::
+
+You tell them what you cannot say. We assumed that the programme works and
+invented what it costs and gains. Whom to serve first takes a value that no sum
+holds. And we do not know that spending more would by itself make people live
+longer.
 
 The doctor is not pleased. "So we cannot have everything."
 
 "We never could," says the director. "Now we can choose on purpose."
-
-Countries choose too. But what do patients do when care
-has a price? That is the question of
-[What a Price Does to a Patient](/lectures/health-economics/demand/).
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

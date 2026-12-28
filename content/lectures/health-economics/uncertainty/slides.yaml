@@ -226,7 +226,7 @@ slides:
       doubt may be at least as large as the one we measured.
 
   - layout: content
-    heading: What we can tell the director
+    heading: 'Exactly? No, but probably'
     body: |
       | Threshold | The programme |
       |---:|:--|
@@ -238,12 +238,3 @@ slides:
     notes: |
       We cannot say that exercise works, that our assumed ranges are right, or
       that the model is the right kind of model.
-
-  - layout: statement
-    heading: '"I can work with probably"'
-    body: |
-      "But I have to pay for it **this year**, for everybody who walks in."
-
-      What does that come to?
-    notes: |
-      The next chapter: Worth It, but Can We Pay?

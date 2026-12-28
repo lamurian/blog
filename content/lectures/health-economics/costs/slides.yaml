@@ -216,10 +216,13 @@ slides:
       costs. The mean is still what a budget needs: mean times patients.
 
   - layout: statement
-    heading: The average hides something
+    heading: A note that says what it left out
     body: |
-      Most patients cost little. A few cost a fortune.
+      Extra cost to the payer: **US$ 252.50** (2022) in the first year (simulated
+      trial, invented prices).
 
-      How do we model that?
+      Fares and patients' time are not counted.
     notes: |
-      The next chapter: Most Patients Cost Nothing.
+      For the budget, use the average. A patient in usual care cost US$ 177 on
+      average, although the middle patient cost US$ 45. The note cannot say whether
+      the money is worth it, or whether exercise does anything.

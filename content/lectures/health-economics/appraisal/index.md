@@ -18,18 +18,20 @@ params:
 ---
 
 
-The director, who holds the budget, puts two reports on your desk. One is a paper from a journal, on a
-higher against a lower dose of a statin, a drug that lowers cholesterol, after a
-heart emergency in Indonesia. The other is ours, on the exercise programme, and
-it rests on a **simulated** trial.
+Two reports land on your desk, put there by the director, who holds the budget.
+"Which of these may I believe," the director asks, "and is either a reason to spend money?"
 
-"The doctor wants me to sign the second," the director says. "The first says that
-its treatment is good value. Which of these may I believe, and is either a reason
-to spend money?"
+One is a journal paper on a higher against a lower dose of a statin, a drug that
+lowers cholesterol, after a heart emergency in Indonesia. The other is ours, on the
+exercise programme of supervised sessions, and it rests on the simulated trial. You
+look after the numbers at this heart clinic, with a folder of 303 rows and 302
+patients, heart patients examined at the Cleveland Clinic in the 1980s. The doctor
+[asked for the programme](/lectures/health-economics/scarcity/), has since struck the
+word "everybody" from the page.
 
-The doctor has followed you in. "Ours comes with a probability. Surely that
-settles it." It settles less than it seems. To **appraise** a study is to read it
-as somebody who has to act on it, as we did in
+"Ours comes with a probability," says the doctor. A probability is only as good as
+its model, so we first **appraise** both reports, which means reading them as
+somebody who has to act on them, as in
 [Would You Believe This Study?](/lectures/biostatistics/appraisal/)
 
 ## Two reports, one number
@@ -43,12 +45,12 @@ do for health. A **QALY** is one year lived in full health. Each report ends on 
 <figcaption>Figure 1: Almost the same claim. Ours rests on a simulated trial.</figcaption>
 </figure>
 
-The paper's Rp 31,843,492 is about US\$ 2,144 by our
-conversion, at the 2022 rate. Ours is US\$ 2,128.
-The two are twins (<a href="#fig-headline" class="quarto-xref">Figure 1</a>).
+By our conversion at the 2022 rate, the paper's Rp 31,843,492 is about US\$
+2,144, and ours is US\$
+2,128 (<a href="#fig-headline" class="quarto-xref">Figure 1</a>).
 
-Is that good value? It depends on the **threshold**, the most we are prepared to
-pay for one QALY. Indonesia's guideline calls a cost up to one GDP per head (the
+Whether that is good value depends on the **threshold**, the most we are prepared to
+pay for one QALY. Indonesia's guideline calls a cost up to one GDP a head (the
 economy's output per person, US\$ 4,731 in 2022) very
 cost-effective.[^1] A stricter estimate asks what health the system gives up
 to pay for something new, and puts a QALY at US\$ 662 to
@@ -117,7 +119,7 @@ ggplot(claims, aes(ratio, report)) +
 
 ## Ten questions for any report
 
-A pilot checks the same list before every flight. Ours follows the course.
+Like a pilot's checklist, ten questions from the course go to each report.
 
 1.  What is the choice, and against what?
 2.  Will a price or a journey keep patients away?
@@ -130,7 +132,7 @@ A pilot checks the same list before every flight. Ours follows the course.
 9.  Could you rebuild what happens later?
 10. How wrong could it be, and can we pay?
 
-A report can answer every question and still be wrong.
+A report that answers all ten can still be wrong, so we check the sums as well.
 
 {{% lectures/deeper %}}
 The ten questions: chapters and the CHEERS list
@@ -168,9 +170,9 @@ no patient what to study or what the results mean (items 21 and 25).
 
 ## The row that lets nobody die
 
-To check a bill, add it up again. The paper uses a **Markov model**: it sorts
-patients into states such as "recovered" or "dead", and once a year moves them
-between states with fixed chances. Take one row of them.
+The quickest check on a published model is to add it up again, as you would a bill.
+The paper uses a **Markov model**, which sorts patients into states such as
+"recovered" or "dead" and once a year moves them between states with fixed chances.
 
 {{% lectures/walkthrough id="1" %}}
 Where can a recovered patient be a year later?
@@ -223,8 +225,7 @@ model from the table.
 
 By the printed table, 70% of patients
 aged 30 are still alive at 85, against 25% of
-Indonesians in general (<a href="#fig-alive" class="quarto-xref">Figure 2</a>). A reader can find the cause with no
-software, by adding up one row.
+Indonesians in general (<a href="#fig-alive" class="quarto-xref">Figure 2</a>).
 
 {{% lectures/code %}}
 
@@ -306,8 +307,8 @@ ggplot(curves, aes(age, alive, colour = who, linetype = who)) +
 ## Every reading, and the one in print
 
 A recipe without an oven temperature can be cooked in several ways, and a model
-has such gaps. At what age do patients start and stop? Does the high dose act on
-later attacks? Do recovered people die like others?
+has such gaps. The paper does not say at what age patients start and stop, whether
+the high dose acts on later attacks, or whether recovered people die like others.
 
 Our plainest rebuild gives Rp 265 million per QALY, not
 the 31.8 million in print. So we tried every
@@ -321,7 +322,7 @@ combination.
 The 24 readings run from Rp 81 million
 to Rp 585 million per QALY. Even the lowest is
 2.5 times the printed figure,
-and above one GDP per head, Rp 70 million. Under the authors' own,
+and above one GDP a head, Rp 70 million. Under the authors' own,
 higher bar of Rp 193 million, 11 of them would still pass.
 
 {{% lectures/deeper %}}
@@ -340,10 +341,10 @@ Rp 4,919 for an international dollar in 2022, it is Int\$ (PPP)
 Rp 16,401.5, dated 31 March 2020, and gets US\$ 1,942, while its methods name 31
 March 2022 (CHEERS item 15).
 
-The authors note that their result is below one GDP per head, and draw their
+The authors note that their result is below one GDP a head, and draw their
 probability curve against higher bars: Rp 193 million, from a survey of
-willingness to pay, and Rp 206 million, three times GDP per head. The guideline
-calls a ratio up to three times GDP per head cost-effective.
+willingness to pay, and Rp 206 million, three times GDP a head. The guideline
+calls a ratio up to three times GDP a head cost-effective.
 
 The paper does much that we ask. It says who decides and whose money is spent,
 draws its model, prints each input with an error and a source, and **discounts**
@@ -394,15 +395,10 @@ while its scatter plot, as we see it, shows many losses.
 
 {{% /lectures/deeper %}}
 
-**This is not proof of a mistake.** The authors may have used inputs that the
-paper does not show, or we misread it. Their model would settle it, and we have
-not yet asked for it.
+This is no proof of a mistake. The authors may have used inputs that the paper does
+not show, or we may have misread it. Their model would settle the matter, and we have
+not yet asked for it, so for now the published result is unchecked.
 
-{{% lectures/takeaway %}}
-
-A result that we cannot rebuild is not proven wrong. It is unchecked.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -479,9 +475,9 @@ ggplot(every, aes(qaly, cost_m)) +
 
 "Now ours," says the director.
 
-**The trial behind our report is simulated.** Only the patients' ages, sexes and
-diagnoses are real. It says nothing about whether exercise works. For a real
-decision the appraisal would end here. We practise the rest as if the numbers had
+Our report stands on the simulated trial, in which only the patients' ages, sexes and
+diagnoses are real, so it says nothing about whether exercise works. For a real
+decision the appraisal would end here. We carry on as practice, as if the numbers had
 been measured.
 
 In [our own model](/lectures/health-economics/model/) the programme costs, over a
@@ -564,8 +560,6 @@ round(hazard, 2)
 
 ## Our model misses our own trial
 
-A weather forecast is checked against the weather. So is a model.
-
 <figure id="fig-check">
 <img src="figures/fig-check-1.svg" alt="Two points on a scale of percent dead. The simulated trial is at 13.5, with a line from 7.8 to 18.9. Our model is at 6.7, to the left of that line." loading="lazy">
 <figcaption>Figure 4: Dead after three years of usual care. Our model is below the simulated trial’s whole 95% interval.</figcaption>
@@ -630,17 +624,15 @@ ggplot(seen, aes(dead, who)) +
 
 {{% /lectures/code %}}
 
-## Who can come to every session?
+## Who could come to the sessions
 
-"Everybody," says the doctor, "should have it."
+"If we begin with a first group," the doctor asks, "what would it look like?" In the simulated trial, those offered the programme
+attended on average 70 supervised
+sessions in the year, each one a journey. Somebody paid by the day, or caring for a
+parent, may not manage it, and we have no data on income or distance to say who.
 
-In our simulated trial, those offered the programme attended on average
-70 supervised sessions in the year,
-each a journey. Somebody paid by the day, or caring for a parent, may not manage
-it. We have no data on income or distance to say who.
-
-Should a QALY count for more when it goes to somebody worse off? No data can say.
-It is a choice about fairness, and it moves the answer either way.
+Whether a QALY should count for more when it goes to somebody worse off is a choice
+about fairness that no data can make, and it moves the answer either way.
 
 {{% lectures/deeper %}}
 A weight for the worse off, worked out
@@ -654,7 +646,7 @@ sum.
 If those who gain are the worse off, the programme behaves as if it cost US\$
 1,419 per QALY. If they are the better off, and the worse off
 give up the care that the money would have bought, it behaves like US\$
-3,193. Same programme, same data.
+3,193. The programme and the data are the same in both.
 
 {{% lectures/code %}}
 
@@ -671,9 +663,9 @@ round(c(gainers_worse_off = ratio / weight,
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## The decision
+## What the doctor's probability covers
 
-Now the doctor's probability. We ran the model 2,000 times, each time drawing every
+We ran the model 2,000 times, each time drawing every
 input afresh ([How Wrong Could We Be?](/lectures/health-economics/uncertainty/)).
 
 {{% lectures/keynumber %}}
@@ -685,20 +677,15 @@ of the runs found the programme worth its cost at US\$
 
 {{% /lectures/keynumber %}}
 
-At US\$ 662 hardly any run did, and at one GDP per head
+At US\$ 662 hardly any run did, and at one GDP a head
 88% did. All of this holds only inside our
-model, the one that has just failed a check.
-
-{{% lectures/takeaway %}}
-
-A model's probability counts the doubt about its numbers, not the doubt about
-the model.
-
-{{% /lectures/takeaway %}}
+model, which has just failed a check, and no number of runs tests whether the model
+itself is right.
 
 The director turns the threshold round. If a QALY can be had elsewhere for that
-sum, money spent here is health not bought there. Take 100 patients, our
-example.
+sum, money spent here is health not bought there, so we try 100 patients. We take the top of the range, the kinder end to the
+programme. [The budget sum](/lectures/health-economics/budget/) lost less because
+it used an invented service at US\$ 4,500.
 
 {{% lectures/walkthrough id="2" %}}
 Does a place for 100 patients give more health than it takes away?
@@ -725,7 +712,7 @@ Does a place for 100 patients give more health than it takes away?
 
 {{% lectures/result %}}
 
-At the top of the stricter range, just: about
+Only just, at the top of the stricter range, where it gives about
 3 QALYs more than it takes. At US\$
 662 it would take 91 QALYs from
 others and give 28.
@@ -736,7 +723,7 @@ others and give 28.
 $$\text{net} = n\,\Delta E - \frac{n\,\Delta C}{k}$$
 
 \(n\) is the number of patients, \(\Delta E\) the extra QALYs and \(\Delta C\)
-the extra cost of each, and \(k\) the threshold. At one GDP per head, 100
+the extra cost of each, and \(k\) the threshold. At one GDP a head, 100
 patients would gain 28 QALYs and take 13
 from others.
 
@@ -767,28 +754,13 @@ round(by_year)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-"Ours is below one GDP per head," says the doctor. "The national guideline would
+"Ours is below one GDP a head," says the doctor. "The national guideline would
 call it very cost-effective."
 
 "That guideline asks for society's view, which we have not taken," says the
 director. "And at the bottom of your range the programme takes more health from
 other patients than it gives to ours." The doctor answers that at the top it gives
 a little more than it takes, and that in a year we could know whether people come.
-
-They agree, by judgement and not by formula.
-
-- **Not for everybody yet.** At the top of the stricter range the odds are close
-  to even, the first year alone is poor value, and our model misses the trial's
-  deaths.
-- **A first group.** Places for 100 are drawn by lot among those who qualify and
-  want one. The rest get theirs a year later: even-handed, and a fair comparison
-  for that year.
-- **A sum that can be named.** About US\$ 22,500 extra in
-  the first year, after savings, and nearly as much in each of the next two if it
-  goes on.
-- **Counting from day one.** Who comes and stops, and why; travel and time;
-  quality of life at 0, 6 and 12 months; visits, nights, heart attacks, deaths,
-  injuries and real costs. The model's death rates get checked before reuse.
 
 {{% lectures/code %}}
 
@@ -824,13 +796,12 @@ The model can say what would turn the answer at US\$
 252, or a gain in quality of life under
 0.038, where the trial found
 0.050 (full health is 1). With no effect on heart attacks, a QALY would
-cost US\$ 5,040, above even one GDP per head.
+cost US\$ 5,040, above even one GDP a head.
 
 A hundred patients cannot settle that last point, which takes well over a
-thousand followed for three years. They can tell us about attendance, cost and
-quality of life, only roughly. So the doctor and the director will look again
-after a year, and stop if the cost or the gain is on the wrong side. A director
-who reads the threshold at its lower end could reasonably say no today.
+thousand followed for three years. They can tell us, though only roughly, about
+attendance, cost and quality of life. That is enough to look again after a year and
+to stop if the cost or the gain is on the wrong side.
 
 {{% lectures/deeper %}}
 The average of the runs, and what 100 patients can show
@@ -911,32 +882,42 @@ The average of the runs, and what 100 patients can show
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we can now say, and what we cannot
+## A year, and a date
 
-We can say that a published cost per QALY did not follow from its printed inputs
-in our hands, and that our own model does not match our own trial. We cannot say
-that exercise works: our trial is simulated, so no real clinic should fund
-anything on our numbers. Nor can we say whether the high dose is good value in Indonesia,
-which threshold is right, or who would be left out. The method does not make the
-decision. It shows what the decision rests on.
+We cannot say that exercise works, because our trial is simulated, and no real
+clinic should fund anything on our numbers. Nor can we say whether the high dose is
+good value in Indonesia, which threshold is right, or who would be left out. The
+doctor and the director therefore agree, as a matter of judgement, to spend one year
+finding out the numbers. Had they already been measured, they would support a step
+as small as this, one that can be taken back.
 
-So which report would you trust enough to spend money on? Neither as it stands:
-one cannot yet be checked, and the other is practice. Had our numbers been
-measured, they would support a small step that can be taken back.
+- **Not yet for all who could benefit.** At the top of the stricter range the odds
+  are close to even, the first year alone is poor value, and our model misses the
+  trial's deaths.
+- **A first group.** Places for 100 are drawn by lot among those who qualify and
+  want one. The rest get theirs a year later, which is even-handed and gives a fair
+  comparison for that year.
+- **The money.** About US\$ 22,500 extra in the first year,
+  after savings, and nearly as much in each of the next two if it goes on.
+- **Counting from the first day.** We record who comes, who stops and why, travel and
+  time, quality of life at 0, 6 and 12 months, visits, nights, heart attacks, deaths,
+  injuries and real costs. The model's death rates are checked before reuse.
 
-## The folder on the desk
+{{% lectures/takeaway %}}
 
-The folder still holds 303 rows and 302 patients. We began by asking
-[what a typical one looks like](/lectures/biostatistics/intro/), then
-[whether a machine could tell them apart](/lectures/artificial-intelligence/introduction/),
-[how to draw them honestly](/lectures/data-visualization/purpose/), and
-[who goes without](/lectures/health-economics/scarcity/).
+Neither report is enough on its own. The published US\$
+2,144 per QALY could not be rebuilt in
+24 readings, and our model has
+6.7% dead after three years against
+13.5% in the simulated trial. The year and the
+100 places are there to measure.
 
-"So do we fund it?" the doctor asks. The director signs for one year and a hundred
-places, and puts the date of the next meeting on the page.
+{{% /lectures/takeaway %}}
 
-This course ends here, and all its chapters are on
-[the course page](/lectures/health-economics/).
+The director writes those terms on the doctor's page, under the line through
+"everybody". "Somebody who reads the threshold at its lower end could reasonably say
+no," the director says, writing that down too. Then the director signs, and puts
+the date of the next meeting on the page.
 
 [^1]: Suryawati, S., Nadjib, M., Hidayat, B., et al. (2022). *Pedoman Umum
     Penilaian Teknologi Kesehatan di Indonesia* &#91;General guideline for health

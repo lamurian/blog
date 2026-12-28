@@ -54,34 +54,38 @@ f3 <- function(x) sprintf("%.3f", x)
 pc <- function(x) paste0(round(100 * x), "%")
 ```
 
-The director has our answer from [the last chapter](/lectures/health-economics/comparison/):
-about US$ `r usd(round(napkin, -1))` for each extra quality-adjusted life year,
-or QALY: a year of life in full health. "One trial, `r nrow(trial)` people,"
-says the director. "How sure are you?"
+The director, who decides what our heart clinic pays for, has kept the napkin
+from lunch. Under the doctor's two numbers there is now a third, and the director
+reads it out. "About US$ `r usd(round(napkin, -1))` for one more year in full health.
+One trial, `r nrow(trial)` people. How sure are you?"
 
 "It is a randomised trial," says the doctor. "We subtracted two averages and
 divided."
 
-"Then tell me," says the director, "what happens if you run it again."
+"Then tell me what happens if you run it again," says the director.
 
-We cannot. But we can look much harder at the one run we have, at the costs and
-health of its own patients. This is a **within-trial analysis**.
+You look after the clinic's numbers, and the one trial is all you have. Its
+patients come from our folder of 303 rows and `r nrow(trial)` patients, heart
+patients examined at the Cleveland Clinic in the 1980s, which
+[the first chapter](/lectures/health-economics/scarcity/) introduces.[^source]
+Running it again is out of reach. We can look much harder at the costs and
+health of the patients it has, which is called a **within-trial analysis**.
 
 ## A tidy file with three problems
 
-The trial is **simulated**. Age, sex and diagnosis come from the
-`r nrow(trial)` different patients of our folder,[^source] but nobody was ever
-randomised to anything, and nothing here says whether exercise works. Half are in
-the exercise programme and half in usual care, the two **arms** of the trial.
+In the simulated trial, half the patients are in the exercise programme and half
+in usual care, its two **arms**. Nothing here says whether exercise works,
+because nobody exercised.
 
 Patients answered questions about their health at the start, at six months and
 at twelve. The answers become a **utility**, a score on which 1 is full health
 and 0 is as good as dead, as in
-[How Much Is a Better Year?](/lectures/health-economics/outcomes/) A year's QALYs add
-these scores up over time. What patients used becomes a cost. The prices are
-**illustrative**, which means we invented them: US$ 4 an exercise session, 15 a
-clinic visit, 60 a night in hospital. We count only what falls on whoever pays
-for the care, in US dollars of 2022, and leave out lost working days.
+[How Much Is a Better Year?](/lectures/health-economics/outcomes/) Adding these
+scores over a year gives quality-adjusted life years, or **QALYs**, and one QALY
+is one year lived in full health. What patients used becomes a cost, at invented
+prices of US$ 4 an exercise session, 15 a clinic visit and 60 a night in
+hospital. We count only what falls on whoever pays for the care, in US dollars of
+2022, and leave out lost working days.
 
 ```{r}
 #| chunk: look
@@ -135,15 +139,14 @@ The second problem is empty cells. Cost is unknown for
 `r sum(is.na(trial$cost[trial$arm == "usual"]))`
 (`r pc(mean(is.na(trial$cost[trial$arm == "usual"])))`) in usual care, and QALYs
 for `r sum(is.na(trial$qaly[trial$arm == "programme"]))` and
-`r sum(is.na(trial$qaly[trial$arm == "usual"]))`. The third cannot be seen yet:
-cost and health belong to the same people.
+`r sum(is.na(trial$qaly[trial$arm == "usual"]))`. The third problem does not
+show yet. Each patient's cost and health belong together.
 
 ## The budget is paid in means
 
-Which single number should stand for a lopsided cost? A statistics course might
-offer the **median**, the cost of the patient in the middle. But the director
-does not pay for the patient in the middle. The director pays every bill, the
-large ones too.
+One number has to stand for a lopsided cost. A statistics course might offer the
+**median**, the cost of the patient in the middle. The director, though, pays
+every bill, the large ones too.
 
 ```{r}
 #| chunk: summaries
@@ -167,14 +170,9 @@ knitr::kable(
 
 Treat 1,000 patients in the programme. The bill is the **mean** cost, the
 average, times 1,000. Use the median instead and you fall short by about
-US$ `r usd(round(1000 * (centre$mean[2] - centre$median[2]), -3))`. Thompson and
-Barber put it plainly in 2000: a decision about money needs the
+US$ `r usd(round(1000 * (centre$mean[2] - centre$median[2]), -3))`. In 2000
+Thompson and Barber wrote that a decision about money needs the
 mean.[^thompson]
-
-::: {.takeaway}
-A budget is paid in means: the average cost times the number of patients is the
-bill.
-:::
 
 ```{r}
 #| chunk: extra-cost
@@ -189,8 +187,8 @@ So we keep the mean, tail and all. The programme cost US$ `r usd(extra[[1]])`
 more per patient than usual care. Plausible values for the true difference run
 from US$ `r usd(ci[[1]])` to `r usd(ci[[2]])` (a 95% **confidence interval**).
 The range takes for granted that the *average* of each arm behaves like a bell
-curve; a later check without that assumption agrees. It also leaves out every
-patient with an unknown cost. We will come back for them.
+curve, and a later check without that assumption agrees. It also leaves out every
+patient with an unknown cost, for now.
 
 ::: {.deeper title="Logarithms, and what the interval assumes"}
 A second cure for a long tail is to take logarithms, which pull the large values
@@ -227,9 +225,9 @@ whose cost is missing.
 ## They did not start level
 
 A patient who *begins* in better health collects more QALYs, whatever the
-programme does, and chance need not hand out equal starts. It is like a race in
-which one runner starts a step behind: judge by the finish alone and you blame
-the runner for the start.
+programme does, and chance need not hand out equal starts. In a race where one
+runner starts a step behind, judging by the finish alone blames the runner for the
+start.
 
 ```{r}
 #| chunk: baseline
@@ -242,7 +240,8 @@ effect <- coef(summary(adjusted))["armprogramme", 1:2]
 round(effect, 3)
 ```
 
-Here the programme patients started behind, by
+Taking everybody who answered at the start, the programme patients began behind,
+by
 `r f3(-diff(tapply(trial$u_0, trial$arm, mean))[[1]])` of utility. So the plain
 difference, `r f3(coef(raw)[[2]])` QALYs, is unfair to the programme.
 
@@ -269,13 +268,13 @@ f4 <- function(x) sprintf("%.4f", x)
    `r f4(year[["programme"]])` − `r f4(year[["usual"]])` =
    `r f4(diff(year)[[1]])`
 
-2. See how far behind the programme patients started.
+2. Among the same patients, see how far behind the programme group started.
 
    `r f4(start[["usual"]])` − `r f4(start[["programme"]])` =
    `r f4(-diff(start)[[1]])`
 
 3. In these data, each full point of utility at the start goes with
-   `r f3(slope)` of a QALY over the year. So the head start was worth:
+   `r f3(slope)` of a QALY over the year. The head start is usual care's lead, and this gives its worth.
 
    `r f3(slope)` × `r f4(-diff(start)[[1]])` =
    `r f4(-slope * diff(start)[[1]])`
@@ -311,12 +310,19 @@ Manca, Hawkins and Sculpher showed that ignoring an unequal start gives wrong
 QALY differences, whether or not the gap at the start is "statistically
 significant".[^manca]
 
+::: {.takeaway}
+Allowing for the unequal start raises the programme's gain in the first year from
+`r f3(diff(year)[[1]])` to `r f3(effect[[1]])` QALYs a patient, among those with
+every answer.
+:::
+
 ## Keep the pairs together
 
-Now the ratio itself: `r sprintf("%.2f", extra[[1]])` divided by
+The ratio itself is `r sprintf("%.2f", extra[[1]])` divided by
 `r f3(effect[[1]])`, about
-US$ `r usd(round(extra[[1]] / effect[[1]], -1))` a QALY. The top and the bottom
-are not two separate facts, since one person supplies both.
+US$ `r usd(round(extra[[1]] / effect[[1]], -1))` a QALY. One patient supplies both
+the cost on top and the QALYs underneath, so they cannot be treated as separate
+facts.
 
 ```{r}
 #| chunk: together
@@ -325,8 +331,8 @@ nrow(both)
 round(cor(both$cost, both$qaly), 2)
 ```
 
-Patients who cost more tended to have somewhat fewer QALYs: a bad year brings both nights
-in hospital and poor health.
+Patients who cost more tended to have somewhat fewer QALYs, since a bad year
+brings both nights in hospital and poor health.
 
 So to run the trial again, imagine each patient written on a card, with their
 cost *and* their QALYs on it. Here are five from the programme.
@@ -375,7 +381,7 @@ luck in one trial.
 :::
 
 For the whole trial we draw from each arm as many cards as it holds, and write
-down two differences: extra cost and extra QALYs. Then we do it all again, 2,000
+down the differences in cost and in QALYs. Then we do it all again, 2,000
 times. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 ```{r}
@@ -445,18 +451,18 @@ ggplot(as.data.frame(boot), aes(qaly, cost)) +
   labs(x = "Extra QALYs", y = "Extra cost (US$)")
 ```
 
-@fig-cloud is the **cost-effectiveness plane**: extra QALYs across, extra cost
-up. A **threshold**, the most we would pay for a
+@fig-cloud is the **cost-effectiveness plane**, with extra QALYs across and extra
+cost up. A **threshold**, the most we would pay for a
 QALY, is a straight line through the zero point. A dot below the line is worth it
 at that price. The four lines come from
-[Is It Worth It?](/lectures/health-economics/comparison/): 14%, 51%, one and three
-times Indonesia's GDP per person, the country's yearly output shared among its
-people. The two lower ones estimate what its health system gives up to pay for
+[Is It Worth It?](/lectures/health-economics/comparison/) They are 14%, 51%, one
+and three times Indonesia's GDP per person, the country's yearly output shared
+among its people. The two lower ones estimate what its health system gives up to pay for
 something new.
 
 Count the dots below each line, with the gaps still left out. At the two lowest
 thresholds there are hardly any, or none. At US$ `r usd(threshold[3])` it is
-`r pc(chance(boot, threshold)[3])` of the dots: close to a coin toss. At
+`r pc(chance(boot, threshold)[3])` of the dots, which is close to a coin toss. At
 US$ `r usd(threshold[4])` it is `r pc(chance(boot, threshold)[4])`.
 
 ::: {.deeper title="The ratio, two equations and the curve"}
@@ -507,10 +513,10 @@ only by the utility at the start. A tutorial by Ben and others combines it with
 the bootstrap.[^ben]
 :::
 
-## Who is missing?
+## The patients with empty cells
 
-If a clerk had spilled coffee on some pages, the lost patients would be like all
-the others. If the patients who felt worst stopped sending forms, they would not.
+Pages spoilt by a clerk's spilled coffee would lose patients like all the others.
+Forms that stop arriving because a patient feels worst would not.
 
 ```{r}
 #| chunk: who
@@ -531,11 +537,12 @@ u <- tapply(trial$u_0, list(trial$arm, trial$gap), mean)
 In both arms those with a gap had felt worse at the start. In the programme their
 utility then was `r f3(u["programme", "TRUE"])`, against
 `r f3(u["programme", "FALSE"])` for the others. So the gaps did not
-fall like spilled coffee: they are not **missing completely at random**.
-The most we can hope for is **missing at random**: among patients who look alike
-in what we *did* record, those with gaps are like those without. No test can show
-this, because the evidence would be in the empty cells.[^faria] In our simulated
-file we made it so. With real patients, nobody knows.
+fall like spilled coffee. Statisticians would say they are not **missing
+completely at random**. The most we can hope for is that they are **missing at
+random**, meaning that among patients who look alike in what we *did* record,
+those with gaps are like those without. No test can show this, because the
+evidence would be in the empty cells.[^faria] In our simulated file we made it so.
+With real patients, nobody knows.
 
 ```{r}
 #| chunk: complete
@@ -662,13 +669,8 @@ US$ `r usd(dc[["estimate"]])` more (95% confidence interval
 (`r f3(dq[["low"]])` to `r f3(dq[["high"]])`). Everybody is counted in the arm
 they were assigned to, as experts on trials advise.[^ramsey]
 
-::: {.takeaway}
-Filling a gap many times keeps the doubt. It cannot tell you why the cell was
-empty.
-:::
-
-Imputation does not find the truth. It is the right arithmetic *if* missing at
-random holds.
+Filling a gap many times keeps our doubt about its value. It cannot say why the
+cell was empty, and its sums are right only *if* missing at random holds.
 
 ::: {.deeper title="The empty cells: odds, borrowing and Rubin's rules"}
 **Who has a gap.** A **logistic regression** for the chance of having a gap
@@ -724,8 +726,8 @@ the `r format(nrow(boot_mi), big.mark = ",")` draws.
 
 ## What if the missing were worse off?
 
-Before you trust a bridge, you load it more heavily than you expect to. So
-suppose the patients with missing answers in the programme were worse off than
+A new bridge is loaded more heavily than anyone expects it to carry. In the same
+spirit, suppose the patients with missing answers in the programme were worse off than
 those who look like them. We take some utility off their filled-in values and
 analyse again. This is a **sensitivity analysis**.
 
@@ -777,11 +779,11 @@ with 0.2 taken off, the estimate is still enough at
 US$ `r usd(threshold[4])`, though its interval then reaches zero. At
 US$ `r usd(threshold[3])` the question was never settled.
 
-## What we can say
+## What one year can tell
 
 ::: {.keynumber value="`r pc(p_mi[[3]])`"}
 of the redrawn trials, after filling the gaps, find the programme worth it at
-US$ `r usd(threshold[3])` a QALY, one GDP per person.
+US$ `r usd(threshold[3])` a QALY, one GDP a head.
 :::
 
 So at that price we cannot tell. At the two lower thresholds it is very unlikely
@@ -804,7 +806,7 @@ In this simulated trial, over one year, the programme cost about
 US$ `r usd(dc[["estimate"]])` more per patient and gave about
 `r f3(dq[["estimate"]])` more QALYs. Leaving gaps out or filling them keeps the
 ratio between about US$ `r usd(round(cc[["cost"]] / cc[["qaly"]], -2))` and
-`r usd(round(icer, -2))` here. Another trial may not be so kind.
+`r usd(round(icer, -2))` here. In another trial the choice could matter more.
 
 ::: {.deeper title="For a paper: the curve and the tables"}
 Drawn for every threshold at once, the share of redraws above zero is the
@@ -889,23 +891,21 @@ knitr::kable(
 The first three rows agree closely. A trial with many gaps, or with gaps tied to
 how patients fared, can change its answer with its method.
 
-Now a luxury that no real trial has. We made this one from a process whose
-average effect we know: about 0.051 QALYs and US$ 245 a patient in the first
-year. We even picked a draw that lands near it, so that the chapter is about
+No real trial lets us check against the truth, but we made this one from a
+process with a known average effect, about 0.051 QALYs and US$ 245 a patient in
+the first year. We even picked a draw that lands near it, so that the chapter is about
 method. All our estimates are close, which proves none of the methods right.
 One sample cannot.
 :::
 
-We cannot say that exercise works, because nobody exercised. With a real trial we
-could not say why the gaps are there. We have counted nothing past month 12. And a good
-ratio would not tell the director whether the money is there.
+The sessions in this trial never took place, so the answer is practice. With a
+real trial we
+also could not say why the gaps are there, and nothing past month 12 has been
+counted. A good ratio would not tell the director whether the money is there.
 
-The director turns the table over, as if there might be more on the back. "A
-year. Your patients are about `r round(mean(trial$age))`. What happens to them
-in month thirteen?"
-
-The patients will outlive the trial. To follow them we need a model, and that is
-[A Thousand Patients Who Do Not Exist](/lectures/health-economics/model/).
+The director gets a short answer. At one GDP a head, `r pc(p_mi[[3]])` of the redrawn
+trials found the programme worth it, so at that price we cannot tell from one
+year.
 
 [^source]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [Dataset]. UCI Machine Learning Repository.

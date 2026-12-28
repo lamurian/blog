@@ -4,12 +4,12 @@ subtitle: Zeros, a long tail, and a model in two parts
 slides:
   - layout: statement
     body: |
-      "So that is what a patient costs."
+      "Build the budget on the middle patient."
 
-      Yes to the budget. No to that sentence.
+      It would miss most of the money.
     notes: |
-      The director has read the costing and takes the average for a typical patient.
-      Ask the room what they think an average cost describes.
+      The director thinks the middle patient sounds like the clinic's own. Ask the
+      room which number a budget should use, and what each one describes.
 
   - layout: content
     heading: People enough to see the shape
@@ -212,10 +212,12 @@ slides:
       For more on these models: Deb and Norton 2018.
 
   - layout: statement
-    heading: '"What do I get for it?"'
+    heading: What the director can budget on
     body: |
-      We can predict what groups will cost.
+      We can forecast groups, not single people.
 
-      Money cannot say what it buys.
+      Nothing shows the diagnosis causes the difference.
     notes: |
-      The next chapter: How Much Is a Better Year?
+      Adults with heart disease spent about US$ 6,036 more a year than others alike in
+      age, sex, insurance and self-rated health. That is what goes with a diagnosis,
+      which is no measure of what preventing a case would save.

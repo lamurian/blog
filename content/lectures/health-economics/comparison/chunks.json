@@ -6,7 +6,7 @@
     },
     "fig-frontier": {
       "alt": "Cost against QALYs for six options. A rising line joins usual care, leaflet, group and one to one, growing steeper at each step: 2,000, 6,000 and 22,000 dollars per QALY. The phone coach lies above the line, beaten by a mix of its neighbours. The app lies above and to the left of the group, dominated.",
-      "caption": "Six invented ways to deliver rehabilitation. The line is the efficiency frontier: the best buys. The number on each step is its ICER, in US$ per extra QALY.",
+      "caption": "Six invented ways to deliver rehabilitation. The line is the efficiency frontier of best buys. The number on each step is its ICER, in US$ per extra QALY.",
       "code": "rehab$on <- rehab$option %in% efficient$option\nrehab$label <- rehab$option\nrehab$label[3] <- \"Phone coach\\n(beaten by a mix)\"\nrehab$label[5] <- \"App\\n(dominated)\"\n# where each name sits beside its point\nrehab$x <- rehab$qaly + c(0, 0.0012, -0.0012, 0.0012, -0.0012, 0)\nrehab$y <- rehab$cost + c(-30, -22, 28, -20, 14, 30)\nggplot(rehab, aes(qaly, cost)) +\n  geom_line(data = efficient, linewidth = 1, colour = \"#0f7981\") +\n  geom_point(aes(colour = on, shape = on), size = 3.5) +\n  geom_text(aes(x, y, label = label),\n            hjust = c(0.3, 0, 1, 0, 1, 1), lineheight = 0.95) +\n  annotate(\"text\", x = c(0.7945, 0.8185, 0.8352),\n           y = c(218, 290, 520), hjust = c(1, 0, 1),\n           colour = \"#0f7981\",\n           label = format(efficient$icer[-1], big.mark = \",\",\n                          trim = TRUE)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  coord_cartesian(xlim = c(0.782, 0.846), ylim = c(130, 640)) +\n  labs(x = \"QALYs per patient\",\n       y = \"Cost per patient (US$, 2022)\") +\n  theme(legend.position = \"none\")",
       "figure": "figures/fig-frontier-1.svg",
       "output": ""
@@ -147,8 +147,8 @@
     "content/lectures/health-economics/comparison/figures/fig-napkin-1.svg": "b61693937f12f70fde5c5a1c69dc3c8f5997352e61c15f064e8a8a1b34185dee",
     "content/lectures/health-economics/comparison/figures/fig-plane-1.svg": "c9c46adf6a25654a96dc7cabd71607b9d1137eca901ce7f95f8dc5a37044e9da",
     "content/lectures/health-economics/comparison/figures/fig-thresholds-1.svg": "3ac7d8c17445c4473f81c044a81efbacff53dd7e7805c35f2639b25696e7fdaf",
-    "content/lectures/health-economics/comparison/index.md": "5dcbe9523738be9508a8c9253e9b300b139b3ef644c3fb7284c96a7d7e92c042",
-    "content/lectures/health-economics/comparison/index.qmd": "eda03f4ddf13c11d668832ce1e3e4515f7618326de70cff188d3803d61c9c75d",
+    "content/lectures/health-economics/comparison/index.md": "41d94da8228b2261e7c32a81021b0477288c219fc8a8436eb8dd09d9b4c9b5bf",
+    "content/lectures/health-economics/comparison/index.qmd": "ea2fa650e6dfb17c960bb4a178c363c62ce73156547d5ed35ef6d700f0b505d7",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

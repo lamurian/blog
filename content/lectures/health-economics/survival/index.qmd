@@ -26,24 +26,25 @@ used <- setNames(inputs$value, inputs$name)
 spread <- setNames(inputs$se, inputs$name)
 ```
 
-The director lays two sheets side by side. On the first is a **survival curve**
-from the simulated trial: month by month, the share of patients to whom nothing
-bad has happened yet. It stops at three years, far above zero. On the second, your model runs until they are a hundred. "Where," asks the director,
-"did the other forty years come from?"
+The director of our heart clinic lays two sheets side by side. On the first is a **survival curve** from the simulated trial, showing month
+by month the share of patients to whom nothing bad has happened yet. It stops at
+three years, far above zero. On the second, your model runs until they are a
+hundred. "Where," asks the director, whose budget has to carry the answer, "did the other
+forty years come from?"
 
-[The model](/lectures/health-economics/model/) follows invented patients year by year
-from age 55. From the trial it took, among other things, a rate of
-`r three(used[["rate_event"]])` heart attacks a year for each patient, and used it year after year.
-What can a trial tell us about time, and what takes over when it stops telling?
+You made both sheets.
+[The model](/lectures/health-economics/model/) follows invented patients year by
+year from age 55. From the trial it took, among other things, a rate of
+`r three(used[["rate_event"]])` heart attacks a year for each patient, and used it
+year after year. The patients' ages come from our folder of 303 rows and 302
+patients, heart patients examined at the Cleveland Clinic in the 1980s, the same folder
+that lay behind [the doctor's page](/lectures/health-economics/scarcity/).
 
 ## Most of them are still there
 
-The trial is **simulated**. Only the patients' age, sex and diagnosis come from our
-folder. Nobody was randomised, a script made up every month of follow-up, and it
-says nothing about whether exercise works.
-
-For each patient it records the months until a first heart attack or death, and
-separately the months until death. Each time comes with a note: it happened, or
+The simulated trial says nothing about whether exercise works. For each patient it
+records the months until a first heart attack or death, and separately the months
+until death. Each time comes with a note that says whether the event happened or
 we stopped watching first.
 
 ```{r}
@@ -65,13 +66,14 @@ knitr::kable(
     as.vector(tapply(trial$died, trial$arm, sum))
   ),
   col.names = c("Group", "Patients", "Attack or death", "Died"),
-  caption = "Simulated trial: what happened in three years."
+  caption = "What happened in three years. Simulated trial."
 )
 ```
 
-Most had no heart attack and did not die: good news for them, a nuisance for us.
+Most had no heart attack and did not die, which is good news for them and a
+nuisance for us.
 
-## Two averages, both wrong
+## Averages that come out too short
 
 "How long until something happens?" asks the doctor. "Take the average." A heart
 attack or death we call an **event**. We try two obvious averages on usual care.
@@ -92,18 +94,20 @@ Average everybody, as if the last day of watching were an event, and you get
 `r one(mean(usual$event_month))` months, after stopping the clocks of people who
 were still well. Both are too short.
 
-Think of a film stopped before the end: we know the hero was still alive, and
-nothing about what came next. A patient's time that stops like this is
-[**censored**](/lectures/statistics/survival/). The record is not missing. It is half an answer, and we must use the half we have.
+A film stopped before the end tells us that the hero was still alive and nothing
+about what came next. A patient's time that stops like this is
+[**censored**](/lectures/statistics/survival/). The record is half an answer, and
+we must use the half we have.
 
-One condition: the patients we lose sight of must be like those we still watch. Here the watching stops only because the study did. A patient who
+Using it has one condition. The patients we lose sight of must be like those we
+still watch. Here the watching stops only because the study did. A patient who
 stops coming because of feeling worse would break the method, and no formula
 repairs that.
 
 ## Count only those you can still see
 
-Think of two exams in a row. If 5 students in 6 pass the first, and 4
-in 5 of those pass the second, we multiply the shares to find who passed both. Here every
+With two exams in a row, if 5 students in 6 pass the first and 4 in 5 of those
+pass the second, we multiply the shares to find who passed both. Here every
 event is an exam, sat by those *still watched*, and the curve we get is named
 after Kaplan and Meier.[^kaplan] We try it on six patients of usual care, some of each kind.
 
@@ -145,18 +149,19 @@ ggplot(lines_six, aes(month, who)) +
 ::: {.walkthrough title="What share of the six gets through without a heart attack or death?"}
 1. At month `r few$event_month[1]` six are watched, and one has an event.
 
-   share through: 5/6
+   5/6 get through.
 
 2. At month `r few$event_month[2]` five are watched, and one more has an event.
 
-   share through: 4/5
+   4/5 get through.
 
 3. At month `r few$event_month[3]` we stop seeing one patient, who was fine. The
    share stays put, but one patient fewer is there to be counted.
 
-4. So at month `r few$event_month[4]` the event is one in three, not one in four.
+4. So at month `r few$event_month[4]` the event is one in three of those still
+   watched.
 
-   share through: 2/3
+   2/3 get through.
 
 5. Multiply the shares.
 
@@ -240,9 +245,10 @@ side.
 ## One ratio for the whole gap
 
 "Give me one number for the gap," says the director. The usual one starts from
-the **hazard**: the speed at which events happen now, among those still free of one, like a
-speedometer for bad news. Cox's model takes the hazard with the programme to be
-the hazard with usual care times one fixed number, the **hazard ratio**.[^cox]
+the **hazard**, which is the speed at which events happen now among those still
+free of one, like a speedometer for bad news. Cox's model takes the hazard with
+the programme to be the hazard with usual care times one fixed number, the
+**hazard ratio**.[^cox]
 
 ```{r}
 #| chunk: cox
@@ -256,7 +262,7 @@ rownames(ratios) <- c("hazard ratio", "lower 95%", "upper 95%")
 round(ratios, 2)
 ```
 
-For attack or death it is `r two(ratios[1, 1])`: events come
+For attack or death it is `r two(ratios[1, 1])`, so events come
 `r pct(1 - ratios[1, 1])`% more slowly with the programme. But plausible values
 run from `r two(ratios[2, 1])` to `r two(ratios[3, 1])` (a 95% confidence
 interval), from `r pct(1 - ratios[2, 1])`% slower to `r pct(ratios[3, 1] - 1)`%
@@ -326,11 +332,11 @@ with their script.
 
 ## The average life is an area
 
-"And how much longer are they well?" A ratio of speeds cannot say. The area under
-the curve can. Each month, the height of the curve is the share of patients who
+"And how much longer are they well?" asks the doctor. A ratio of speeds cannot
+say, but the area under the curve can. Each month, the height of the curve is the share of patients who
 have that month, alive and without an attack. Add up the shares and you have the
 average months per patient.
-Our curve stops at three years, so we add only that far: the
+Our curve stops at three years, so we add only that far and call the result the
 **restricted mean**.[^royston]
 
 ```{r}
@@ -349,8 +355,6 @@ attack with the programme and `r one(area36[2, 1])` with usual care. The gain is
 `r one(abs(gain - 1.96 * sqrt(sum(area36[, 2]^2))))` to a gain of
 `r one(gain + 1.96 * sqrt(sum(area36[, 2]^2)))` (a 95% confidence interval).
 Nothing here assumes anything about month 37.
-
-Here is life itself, for usual care.
 
 ```{r}
 #| label: fig-area
@@ -374,7 +378,7 @@ The shaded area is `r one(summary(alive, rmean = 36)$table[["rmean"]])` months.
 A whole life, on average, is the area under the *whole* curve. For people in their fifties, nearly all of it lies where the
 question mark is.
 
-## Give the curve a formula
+## A formula for the rest
 
 To cross the empty part we need a curve that goes on. We pick
 the shape of its hazard, and the data set its size. Such curves are called
@@ -526,10 +530,10 @@ patients alive at 100. A formula does not know that people are mortal.
 
 ## Nobody outlives the life table
 
-How do we choose? A score of how closely a curve follows the data cannot tell,
-because it looks only where there are data.[^coyle] So we ask what each curve *claims*, and set its hazard beside a
-country's **life table**: the death rate at each age in Indonesia in 2019, from
-the World Health Organization.
+A score of how closely a curve follows the data cannot choose between the five,
+because it looks only where there are data.[^coyle] So we ask what each curve
+*claims*, and set its hazard beside a country's **life table**, here the death
+rate at each age in Indonesia in 2019 from the World Health Organization.
 
 ```{r}
 #| label: fig-hazard
@@ -555,11 +559,11 @@ ggplot(hazard, aes(years, alive)) +
        colour = NULL, linetype = NULL)
 ```
 
-Older people die faster. None of the five knows it. At 55 the curves have our
-heart patients dying several times as fast as others of their age. By 80 every
-curve has them dying more slowly than everybody else. That cannot be. So we set a
-floor: at every age the hazard is the curve's or the population's, whichever is
-**larger**.
+Older people die faster, and none of the five curves knows it. At 55 they have our
+heart patients dying several times as fast as others of their age, and by 80 every
+curve has them dying more slowly than everybody else, which cannot happen. So we
+set a floor, so that at every age the hazard is the curve's or the population's,
+whichever is **larger**.
 
 ```{r}
 #| chunk: floor
@@ -592,7 +596,8 @@ ggplot(curves(grid, safe), aes(years, alive)) +
 Now the answers run from `r one(min(kept))` to `r one(max(kept))` years, against
 `r one(people)` for the general population. The gap between curves has shrunk from
 `r one(max(plain) - min(plain))` years to `r one(max(kept) - min(kept))`, but it has not gone. And the floor is
-generous: heart patients should die faster than average, not merely as fast.
+generous, because heart patients should die faster than average and the floor only
+makes them die as fast.
 
 ```{r}
 #| chunk: flat
@@ -604,7 +609,7 @@ round(rates, 3)
 
 We take the **exponential**. It scores best on fit, though hardly. It is the
 simplest, and with the floor it promises the fewest years. Its flat hazard also
-suits the trial: `r one(100 * rates[1])`, `r one(100 * rates[2])` and
+suits the trial, which had `r one(100 * rates[1])`, `r one(100 * rates[2])` and
 `r one(100 * rates[3])` deaths a year in every 100 patients, in years one to
 three. Somebody else could defend the Weibull. Say which you took, why, and what
 the others give.
@@ -634,16 +639,18 @@ of a month. Our model adds
 because it works through heart attacks only and lets the effect stop when the
 programme does.
 
-No data chose between lasting for life and stopping. Think of a new walking
-habit: kept for life, or gone the day the sessions end.
-Whether an effect lasts, fades or stops after the data end is called **treatment
-waning**, and it can move an answer more than anything else does. Of those
-`r one(diff(lived))` years nearly all lie beyond the data, and the hazard ratio for
-death might not even be below 1.
+No data chose between lasting for life and stopping. A new walking habit may be
+kept for life or dropped the day the sessions end. Whether an effect lasts, fades
+or stops after the data end is called **treatment waning**, and it can move an
+answer more than anything else does.
 
 ::: {.takeaway}
-What happens after the last patient is seen is chosen, not measured.
+If the effect on deaths lasts for life, the programme adds
+`r one(diff(lived))` years, nearly all of them after month 36, where no patient
+was seen.
 :::
+
+The hazard ratio for death might not even be below 1.
 
 ## Check the model where you still can
 
@@ -669,10 +676,10 @@ round(100 * c(trial = 1 - seen$surv, low = 1 - seen$upper,
   partitioned = 1 - S$exponential(3)), 1)
 ```
 
-The trial cannot test year 20. It can test year 3. By then `r pct(1 - seen$surv, 1)`% of the usual-care patients had died (95%
+The trial can test year 3, though it says nothing about year 20. By then `r pct(1 - seen$surv, 1)`% of the usual-care patients had died (95%
 confidence interval `r pct(1 - seen$upper, 1)` to `r pct(1 - seen$lower, 1)`%).
 The model says `r pct(trace[[4, "dead"]], 1)`%, below the interval. Its death
-rates were assumed, not taken from the trial, and they are kinder than these
+rates were assumed without using the trial, and they are kinder than these
 simulated patients turned out. That is a failed check, and we should say so.
 
 ::: {.deeper title="Partitioned survival: two curves make three states"}
@@ -774,7 +781,7 @@ fatal attacks, and the flat rate. The model also applies the ratio for attack *o
 death*, `r two(used[["hr_event"]])`, to attacks alone.
 :::
 
-## What we can say, and what we cannot
+## Where the forty years came from
 
 In this simulated trial `r pct(summary(fit, times = 33)$surv[1])`% with the programme and
 `r pct(summary(fit, times = 33)$surv[2])`% without were alive and free of attack at month 33, and the
@@ -782,15 +789,9 @@ gain within three years was `r one(gain)` months. The hazard ratio,
 `r two(ratios[1, 1])`, has an interval that contains 1.
 
 We cannot say how long these patients will live, or that the programme lengthens
-their lives. Everything after month 36 comes from a formula, a floor and a view
-about waning. Each can be defended. None was measured.
-
-"So the curve was a choice," says the director. "And the floor. And how long it
-works. And your `r two(used[["hr_event"]])` might be 1." The director closes the
-laptop. "How wrong could we be?"
-
-That is the next chapter,
-[How Wrong Could We Be?](/lectures/health-economics/uncertainty/)
+their lives. So you answer the director. The other forty years came from a
+formula, a floor and a view about how long the programme works. Each can be
+defended, and none was measured.
 
 [^kaplan]: Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
     incomplete observations. *Journal of the American Statistical Association*,

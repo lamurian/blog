@@ -18,14 +18,16 @@ params:
 ---
 
 
-The director, who holds the budget, has read about
-[insurance](/lectures/health-economics/insurance/) and is still not satisfied. "Suppose
-some of our patients pay part of their care themselves. Two households get the same
-bill. One shrugs. The other sells the goat. Have they paid the same?"
+"Two households get the same bill," says the director. "One shrugs. The other
+sells the goat. Have they paid the same?"
 
-Money paid at the moment of care, and not paid back by anybody, is called paid
-**out of pocket**. We invent two households and hand each a health bill of US\$ 200.
-Their amounts are made up, in US dollars of 2013.
+You hear this at the heart clinic where you look after the numbers. The
+director's budget
+[does not stretch to everything](/lectures/health-economics/scarcity/), and the
+question now is about patients who might pay part of their care themselves. Money paid at
+the moment of care, and not paid back by anybody, is called paid
+**out of pocket**. To see what the director means we take two invented households
+and hand each a health bill of US\$ 200, in US dollars of 2013.
 
 {{% lectures/walkthrough id="1" %}}
 How heavy is the same bill?
@@ -75,13 +77,13 @@ print(homes, digits = 2, row.names = FALSE)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The goat is not coming back. A payment means something only when we set it against
+B cannot get the goat back. A payment means something only when we set it against
 what the household has.
 
 ## Indonesia pays less out of its pocket than it did
 
-Across whole countries, what share of all health spending do patients pay
-themselves?[^1]
+Before looking inside households we can compare whole countries, by the share of
+all health spending that patients pay themselves.[^1]
 
 <figure id="fig-countries">
 <img src="figures/fig-countries-1.svg" alt="Three lines. Indonesia, solid, falls from about 61% in 2010 to about 31% in 2023. Kenya, dashed, moves between about 23% and 32%. The median country, dotted, stays near 30%." loading="lazy">
@@ -94,7 +96,8 @@ the world stood at 28%. Indonesia's national health insurance,
 JKN, began in 2014, but the share was already down to
 51% in 2013. The figure cannot say what JKN did.
 
-A national total cannot say who pays. For that we need households.
+A national total cannot say who pays. For that we need households, and we have no
+record of what our own patients paid.
 
 {{% lectures/code %}}
 
@@ -132,23 +135,24 @@ ggplot(shares, aes(year, oop, colour = country,
 
 ## Look before you divide
 
-Our households come from a real survey in Kenya in 2013, in a file prepared by Njagi
-and colleagues.[^2] Its amounts are per year, in US dollars of 2013. The file is not a picture of
-all of Kenya: it holds households that sought care when somebody was ill, or needed a
-hospital bed.
+Our households come from a real survey in Kenya in 2013, in a file prepared by
+Njagi and colleagues.[^2] Its amounts are per year, in US dollars of 2013. The
+file is not a picture of all of Kenya, since it holds households that sought care
+when somebody was ill, or needed a hospital bed.
 
-First, how large are the payments? Half of the households in the file show
-less than US\$ 97 paid out of pocket. Yet
-19 appear to have paid more than a million dollars. In
-Kenyan shillings, each of these amounts holds 99,999,999 twelve times over, once or
-more, plus a modest sum. A string of nines is a common code for "no answer", and here
-it seems to have been added up as money. That is our
-reading, and we cannot check it.
+The first thing to ask is how large the payments are. Half of the households in
+the file show less than US\$ 97 paid out of pocket.
+Yet 19 appear to have paid more than a million dollars.
+In Kenyan shillings, each of these amounts holds 99,999,999 twelve times over,
+once or more, plus a modest sum. A string of nines is a common code for "no
+answer", and here it seems to have been added up as money. That is our reading,
+and we cannot check it.
 
 We leave out those 19 of
 16,526 households. The average payment falls from
 US\$ 32,681 to US\$
-396: a handful of impossible values had ruled it.
+396. A handful of impossible values had ruled
+it.
 
 {{% lectures/deeper %}}
 The survey, its weights and a string of nines
@@ -263,9 +267,10 @@ The survey, its weights and a string of nines
 
 ## How much is too much?
 
-A health payment is called **catastrophic** when it is larger than a chosen share of
-what the household has. The word is about the household, not the disease: a small
-bill can be catastrophic for a poor family.[^3] One common line is a tenth of all that the household spends.
+A health payment is called **catastrophic** when it is larger than a chosen share
+of what the household has. The word is about the household and its means, so a
+small bill can be catastrophic for a poor family whatever the disease.[^3]
+One common line is a tenth of all that the household spends.
 
 {{% lectures/keynumber %}}
 20%
@@ -276,30 +281,25 @@ of their own pocket.
 
 {{% /lectures/keynumber %}}
 
-That took two choices. The first is what "has" means: all spending, or only what is
-left after basic needs, called the **capacity to pay**. Xu and colleagues at the
-World Health Organization proposed a line of 40% of that.[^4] Our simple version
-counts all food as the basic need. Then 7% of households
-are above 40%. The second choice is the line itself. No law of nature says 10 or 40, so we draw the answer for every
-line.
+That took two choices. The first is what "has" means, either all spending or only
+what is left after basic needs, which is called the **capacity to pay**. Xu and
+colleagues at the World Health Organization proposed a line of 40% of that.[^4]
+Our simple version counts all food as the basic need. Then
+7% of households are above 40%. The
+second choice is the line itself. No law of nature says 10 or 40, so we draw the
+answer for every line.
 
 <figure id="fig-threshold">
 <img src="figures/fig-threshold-1.svg" alt="Two falling curves. For payments as a share of all spending, about 39% of households are above 5%, 20% above 10% and almost none above 50%. The curve for spending other than food lies higher everywhere, with about 7% above 40%." loading="lazy">
 <figcaption>Figure 2: Move the line and the count moves with it. Points: the two common lines. Kenya, 2013, cleaned file, weighted.</figcaption>
 </figure>
 
-On all spending, the share of households above the line in <a href="#fig-threshold" class="quarto-xref">Figure 2</a> slides from
-39% at a line of 5% to almost nothing at 60%. There is
-no step or dip where catastrophe begins.
-
-{{% lectures/takeaway %}}
-
-"Catastrophic" means little until you know the line, and what it is a share of.
-
-{{% /lectures/takeaway %}}
-
-Those two choices can also change who appears to be hit. To see that, we must say
-who is poor.
+On all spending, the share of households above the line in <a href="#fig-threshold" class="quarto-xref">Figure 2</a> slides
+from 39% at a line of 5% to almost nothing at 60%.
+There is no step or dip where catastrophe begins. So a count of catastrophic
+payments has to come with its line and with what the line is a share of. Those two
+choices can also change who appears to be hit, and to see that we must say who is
+poor.
 
 {{% lectures/deeper %}}
 Other rules, other answers
@@ -362,11 +362,11 @@ ggplot(curves, aes(line, households, colour = of,
 
 ## Line them up from poor to rich
 
-The file has no income or wealth, so we use spending in their place. A household of
-five does not need five times what one person needs, so the file counts it as a
-smaller number of **equivalent adults**. We divide each household's spending by that number,
-line the households up from lowest to highest, and cut the line into fifths. We call
-this line the ladder.
+The file has no income or wealth, so we use spending in their place. A household
+of five does not need five times what one person needs, so the file counts it as a
+smaller number of **equivalent adults**. We divide each household's spending by
+that number, line the households up from lowest to highest, and cut the line into
+fifths. We call this line the ladder.
 
 {{% lectures/table id="tbl-fifths" %}}
 
@@ -390,8 +390,8 @@ Look inside the poorest fifth in <a href="#tbl-fifths" class="quarto-xref">Table
 25 in 100 of its households paid more than a
 tenth of all they spent, and the others did not. They stand close together on the
 ladder, and their bills are far apart. Economists call fairness between people in
-the same position **horizontal equity**, and between rich and poor **vertical
-equity**.
+the same position **horizontal equity**, and between rich and poor
+**vertical equity**.
 
 {{% lectures/code %}}
 
@@ -423,9 +423,9 @@ round(by_fifth, 3)
 ## A curve for rich and poor
 
 For vertical equity we ask how much of all the money paid for care came from the
-poorer households. Picture everybody queuing up the ladder, poorest first, each
-household dropping what it paid into one jar, counted per equivalent adult. After
-each fifth of the queue we check the jar.
+poorer households. Picture everybody queuing up the ladder, poorest first, and
+each household dropping what it paid, counted per equivalent adult, into one jar.
+After each fifth of the queue we check the jar.
 
 {{% lectures/walkthrough id="2" %}}
 How much of the money came from the poorer households?
@@ -481,15 +481,14 @@ between, and you have the **concentration curve**.
 Had every fifth paid an equal share, the curve would follow the straight diagonal.
 Ours sags far below, and so does the curve for spending itself.
 
-A payment is **progressive** if it takes a larger
-share of what the better-off have than of what the poor have, and **regressive** if
-it is the other way round. The poorer 60% made
-25% of all spending and paid only
-21% of the money for care, so on this ladder payments are
-slightly progressive.
+A payment is **progressive** if it takes a larger share of what the better-off have
+than of what the poor have, and **regressive** if it is the other way round. The
+poorer 60% made 25% of all spending and paid
+only 21% of the money for care, so on this
+ladder payments are slightly progressive.
 
-One score compares the two curves along their whole length, the **Kakwani index**:
-above zero is progressive, below zero regressive. Here it is
+One score compares the two curves along their whole length, the
+**Kakwani index**. Above zero is progressive and below zero regressive. Here it is
 +0.04.
 
 {{% lectures/code %}}
@@ -564,11 +563,11 @@ ggplot(rbind(thin(paid), thin(spent)),
 
 ## Move the ladder and the answer turns
 
-Now a doubt. Our ladder is built from all spending, and the health bill is part of
-it. A household that pays a large
-bill by borrowing, or by selling a goat, spends more that year, and so climbs the
-ladder. It looks richer because it was ill. Flores and colleagues showed with Indian
-data how such money inflates spending and hides poverty.[^6]
+Our ladder is built from all spending, and the health bill is part of that
+spending. A household that pays a large bill by borrowing, or by selling a goat,
+spends more that year and so climbs the ladder. It looks richer because it was
+ill. Flores and colleagues showed with Indian data how such money inflates
+spending and hides poverty.[^6]
 
 So we build a second ladder, from spending on everything except health. On each
 ladder, we set what a fifth paid against the spending that ranks it.
@@ -583,17 +582,19 @@ The verdict has turned. On the first ladder the shares stay between
 8%. On the second, the poorest fifth paid an
 amount equal to 18% of its other spending, and the
 richest 6%. The Kakwani index is
--0.17: regressive.
+-0.17, which is regressive.
 
-Neither ladder is clean. The first lifts a household that borrowed to pay. The second
-drops a household that paid by giving up other things, so that it looks poorer
-because it was ill. Our file is likely to hold both kinds, and nothing in it tells
-them apart.
+Neither ladder is clean. The first lifts a household that borrowed to pay. The
+second drops a household that paid by giving up other things, so that it looks
+poorer because it was ill. Our file is likely to hold both kinds, and nothing in
+it tells them apart.
 
 {{% lectures/takeaway %}}
 
-Here the ranking decides the answer: the same bills look progressive on one ladder
-and regressive on the other.
+The same bills look slightly progressive when households are ranked by all they
+spend (Kakwani index +0.04) and regressive when
+they are ranked without health spending
+(-0.17).
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -648,9 +649,10 @@ move, we draw new samples from our own file, again and again, and work out the s
 each time. This is the [**bootstrap**](/lectures/statistics/bootstrap/).
 
 Plausible values of the Kakwani index, its 95% confidence interval, run from
-+0.01 to +0.08 on the first ladder, and from
--0.21 to -0.13 on the second. Neither includes zero,
-though the first only just misses it.
++0.01 to +0.08 on the
+first ladder, and from -0.21 to
+-0.13 on the second. Neither includes zero, though
+the first only just misses it.
 
 Both ranges are too narrow. The survey chose clusters of neighbours, who resemble
 each other, and the clusters are not in our file. With them counted, the range for
@@ -718,19 +720,19 @@ round(limits, 2)
 
 A household that paid nothing counts as perfectly protected. There are
 250 of them in the file,
-1.3% when weighted, more often
-poor ones. Some may have had free care.
+1.3% when weighted,
+more often poor ones. Some may have had free care.
 
 The larger problem is who is not in the file. A household that is ill and stays at
-home pays nothing, and here it was mostly left out before we began. The same authors
-studied this in the whole 2013 survey. Of the people who needed care, 8.3% did not seek it, and
-3.2% did not because of cost. Of those kept away by cost, 38% lived in the poorest
-fifth of households and 5% in the richest.[^8]
+home pays nothing, and here it was mostly left out before we began. The same
+authors studied this in the whole 2013 survey. Of the people who needed care,
+8.3% did not seek it, and 3.2% did not because of cost. Of those kept away by
+cost, 38% lived in the poorest fifth of households and 5% in the richest.[^8]
 
-So few catastrophic payments can mean good protection, or that people never reached
-the counter, since [a price keeps some patients
-away](/lectures/health-economics/demand/). To judge a health system we need both what
-people paid and what they went without.
+So few catastrophic payments can mean good protection, or that people never
+reached the counter, since
+[a price keeps some patients away](/lectures/health-economics/demand/). To judge a
+health system we need both what people paid and what they went without.
 
 {{% lectures/code %}}
 
@@ -755,11 +757,11 @@ round(100 * zero, 1)
 
 The director looks for the bright side. "At least the insured are protected."
 
-Not by this count: 31% of insured households
-were over the 10% line, against 17% of the
-others, and the gap stays when we compare rich with rich and poor with poor. This is
-an association, not the effect of insurance, since people who expect large bills are
-more likely to buy cover.
+The count says otherwise. 31% of insured
+households were over the 10% line, against
+17% of the others, and the gap stays when we
+compare rich with rich and poor with poor. This is an association and no effect of
+insurance, since people who expect large bills are more likely to buy cover.
 
 {{% lectures/deeper %}}
 The insured and the rest, fifth by fifth
@@ -844,29 +846,26 @@ The insured and the rest, fifth by fifth
 
 "So what is fair?" asks the director. "Tell me, and I will pay for it."
 
-The data can say who paid, not who should. One common view asks for **equal treatment
-for equal need**: two patients with the same illness get the same care, whatever they
-earn: horizontal equity in care. Many add that payment should follow ability
-to pay, others that people pay for what they use. No index chooses between these values.
+The data say who paid and cannot say who should. One common view asks for
+**equal treatment for equal need**, which means that two patients with the same
+illness get the same care, whatever they earn. This is horizontal equity in care.
+Many add that payment should follow ability to pay, others that people pay for
+what they use. No index chooses between these values.
 
-The director wonders about a small flat fee for the exercise programme. It is equal
-in money, but takes a larger share from the household that has less, so it is
-regressive. It may also keep that household away, and our figures would then show it
-paying nothing.
+## A flat fee and the two households
 
-## What we can now say
+You can tell the director that about
+20% of the Kenyan households that
+reached care paid more than a tenth of all they spent out of pocket, and that
+whether the payments as a whole look progressive depends on the ladder.
 
-Among these Kenyan households that reached care, about
-20% paid more than a tenth of all they spent
-out of pocket, and about 7% more than 40% of
-what was left after food. The count depends on the line, and on what it is a share of. Most of the money came from the better-off, but whether
-the payments are progressive depends on how the ladder is built. The insured paid
-more, and that is an association. We cannot say what these households went without,
-what insurance did for them, or what would be fair.
+The director then wonders about a small flat fee for the exercise programme. It
+is the same money from everybody, but it takes a larger share from the household
+that has less, so it is regressive.
 
-The director writes "who pays" on the board and ticks it. Then they stop at the empty
-space beside it. "We know who pays. Nobody has yet told me what the programme costs."
-That is the question of [What Does It Cost?](/lectures/health-economics/costs/).
+"And if the poorer household stops coming because of the fee?" asks the doctor.
+
+Then it pays nothing, you say, and our figures would count it as protected.
 
 [^1]: World Bank. *World Development Indicators*. CC BY 4.0. The columns we use
     are in [spending.csv](/lectures/data/spending.csv).
