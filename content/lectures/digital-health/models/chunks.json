@@ -1,5 +1,51 @@
 {
-  "chunks": {},
+  "chunks": {
+    "changes": {
+      "code": "changed <- list(\n  \"As it was\" = test,\n  \"Cholesterol 10% higher\" = transform(test, chol = 1.1 * chol),\n  \"No cholesterol, filled with 0\" = transform(test, chol = 0),\n  \"No exercise pain, filled with 0\" = transform(test, exang = 0),\n  \"No top heart rate, filled with 0\" =\n    transform(test, thalach = 0))\nbefore <- alarm(test)\ncount <- function(patients) {\n  after <- alarm(patients)\n  c(alarms = sum(after), new = sum(after & !before),\n    lost = sum(before & !after), missed = sum(!after & ill))\n}\ncounts <- t(sapply(changed, count))\ncounts",
+      "output": "                                 alarms new lost missed\nAs it was                            38   0    0      8\nCholesterol 10% higher               40   2    0      8\nNo cholesterol, filled with 0        19   0   19     19\nNo exercise pain, filled with 0      27   0   11     16\nNo top heart rate, filled with 0     89  51    0      0"
+    },
+    "door": {
+      "code": "# limits we chose for the example, not clinical advice\nlimits <- list(trestbps = c(60, 260), chol = c(80, 700),\n               thalach = c(40, 230), exang = c(0, 1))\nstopped <- function(patients) {\n  bad <- mapply(function(x, lim) x < lim[1] | x > lim[2],\n                patients[names(limits)], limits)\n  sum(rowSums(bad) > 0)\n}\ndoor <- sapply(changed, stopped)\ndoor",
+      "output": "                       As it was           Cholesterol 10% higher \n                               0                                0 \n   No cholesterol, filled with 0  No exercise pain, filled with 0 \n                              90                                0 \nNo top heart rate, filled with 0 \n                              90 "
+    },
+    "fig-around": {
+      "alt": "A flow from top to bottom: values arrive from the record, a check at the door, the model with its version, a person who sees the answer and decides, and watching afterwards. Beside the check is a box saying no score and why. Beside the person is a box saying switched off, work the old way. Under everything lies the log.",
+      "caption": "Our drawing: the model is one box. The others are what a service has to add.",
+      "code": "",
+      "figure": "figures/fig-around-1.svg",
+      "output": ""
+    },
+    "fig-changes": {
+      "alt": "Four panels plotting each patient's risk after a change against the risk before, with dashed lines at 50 percent. With cholesterol 10 percent higher the marks hug the diagonal. With no cholesterol or no exercise pain answer many marks fall below it, some crossing into the lower right. With no heart rate nearly all marks jump to the top.",
+      "caption": "Each mark is a test patient; the changes are ours. Marks in the lower right lost their alarm, marks in the upper left gained one.",
+      "code": "library(ggplot2)\nrisk <- function(d) predict(model, d, type = \"response\")\nshort <- c(\"Cholesterol +10%\", \"No cholesterol\",\n           \"No exercise pain\", \"No heart rate\")\nmoved <- do.call(rbind, lapply(1:4, function(i) {\n  data.frame(change = short[i], before = risk(test),\n             after = risk(changed[[i + 1]]))\n}))\nmoved$change <- factor(moved$change, short)\nmoved$alarm <- with(moved, ifelse(before < 0.5 & after >= 0.5,\n  \"gained\", ifelse(before >= 0.5 & after < 0.5, \"lost\", \"same\")))\nhalf <- function(x) paste0(100 * x, \"%\")\nggplot(moved, aes(before, after, colour = alarm, shape = alarm)) +\n  geom_hline(yintercept = 0.5, linetype = \"dashed\") +\n  geom_vline(xintercept = 0.5, linetype = \"dashed\") +\n  geom_point(size = 1.8) +\n  facet_wrap(~change, ncol = 2) +\n  scale_colour_manual(values = c(gained = \"#8a4b00\",\n    lost = \"#161c26\", same = \"#0f7981\")) +\n  scale_shape_manual(values = c(gained = 17, lost = 4, same = 1)) +\n  scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = half) +\n  scale_y_continuous(limits = c(0, 1), breaks = c(0, 0.5, 1),\n                     labels = half) +\n  labs(x = \"Risk before\", y = \"Risk after\", colour = \"Alarm\",\n       shape = \"Alarm\") +\n  theme(panel.spacing.x = unit(1.6, \"lines\"))",
+      "figure": "figures/fig-changes-1.svg",
+      "output": ""
+    },
+    "fig-watch": {
+      "alt": "Two panels over 24 months. In the upper panel the share of patients with an alarm scatters between its two dashed lines before and after month 13, with one later month just above. In the lower panel the median cholesterol stays inside its lines for twelve months and then lies clearly above them every month.",
+      "caption": "Simulated months: from month 13 (upright line) we raise cholesterol by 10%. Dashed lines hold the middle 95 of 100 unchanged months.",
+      "code": "set.seed(232)\nmonths <- sapply(1:24, function(m) {\n  one_month(if (m > 12) 1.1 else 1)\n})\nwhat <- c(\"Patients with an alarm (%)\", \"Median cholesterol\")\nshown <- function(m) {\n  data.frame(month = rep(seq_len(ncol(m)), each = 2),\n             what = factor(what, what),\n             value = c(rbind(100 * m[1, ], m[2, ])))\n}\nlines_at <- shown(t(band))\nggplot(shown(months), aes(month, value)) +\n  geom_hline(data = lines_at, aes(yintercept = value),\n             linetype = \"dashed\") +\n  geom_vline(xintercept = 12.5, colour = \"grey60\") +\n  geom_point(size = 2, colour = \"#0f7981\") +\n  facet_wrap(~what, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = c(1, 6, 12, 18, 24)) +\n  labs(x = \"Month (simulated)\", y = NULL)",
+      "figure": "figures/fig-watch-1.svg",
+      "output": ""
+    },
+    "more": {
+      "code": "others <- list(\n  \"Blood pressure 10 higher\" =\n    transform(test, trestbps = trestbps + 10),\n  \"Cholesterol in mmol/L\" = transform(test, chol = chol / 38.67),\n  \"Men and women swapped\" = transform(test, sex = 1 - sex))\nmore <- t(sapply(others, count))\nmore",
+      "output": "                         alarms new lost missed\nBlood pressure 10 higher     43   5    0      7\nCholesterol in mmol/L        20   0   18     18\nMen and women swapped        29  10   19     19"
+    },
+    "split": {
+      "code": "heart <- unique(read.csv(\"../../data/heart.csv\"))\n# the label is reversed, see the biostatistics course\nheart$disease <- factor(heart$target == 0,\n                        labels = c(\"no\", \"yes\"))\nheart <- heart[, c(\"disease\", \"age\", \"sex\", \"trestbps\", \"chol\",\n                   \"thalach\", \"exang\", \"oldpeak\")]\nset.seed(2020)\ntest_rows <- sample(nrow(heart), 90)\ntrain <- heart[-test_rows, ]\ntest <- heart[test_rows, ]\n\nmodel <- glm(disease ~ ., binomial, train)\nill <- test$disease == \"yes\"\nalarm <- function(patients) {\n  predict(model, patients, type = \"response\") >= 0.5\n}",
+      "output": ""
+    },
+    "watch": {
+      "code": "one_month <- function(extra = 1) {\n  d <- test[sample(nrow(test), 100, replace = TRUE), ]\n  d$chol <- extra * d$chol\n  c(alarms = mean(alarm(d)), chol = median(d$chol))\n}\nset.seed(230)\nusual <- replicate(2000, one_month())\nband <- apply(usual, 1, quantile, c(0.025, 0.975))\nlater <- replicate(2000, one_month(extra = 1.1))\noutside <- rowMeans(later < band[1, ] | later > band[2, ])\nband\nround(outside, 2)",
+      "output": "      alarms chol\n2.5%    0.32  233\n97.5%   0.52  249\nalarms   chol \n  0.06   1.00 "
+    },
+    "weights": {
+      "code": "round(coef(model), 4)",
+      "output": "(Intercept)         age         sex    trestbps        chol     thalach \n    -5.1887      0.0285      1.5157      0.0267      0.0057     -0.0236 \n      exang     oldpeak \n     1.3174      0.6552 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +118,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/models/index.md": "1d49a5e6384a496b48ce83181fe154e035fa8d95819442d36cee2d31e359f190",
-    "content/lectures/digital-health/models/index.qmd": "ed28ab473b2a071c4f251f09f3ca7494c4904f6550de78390c043059c2586702",
+    "content/lectures/digital-health/models/figures/fig-around-1.svg": "5a17a53cfc678d4d10d09ed19e897ed754fc31f20fd7d59f0a8e65849bb60c18",
+    "content/lectures/digital-health/models/figures/fig-changes-1.svg": "da38a2d6d285582472fbf3eacee543de9e14e268dfd228418887904c019eb8dc",
+    "content/lectures/digital-health/models/figures/fig-watch-1.svg": "19ba156d271b842403a4d0e289c6c772cf9a479ca016c267b04889b7e0f34de8",
+    "content/lectures/digital-health/models/index.md": "6191ae8100e476239d70a90e91018aa2b0580dadaab85000c5ac927ffb6600e3",
+    "content/lectures/digital-health/models/index.qmd": "82f7fb31f469eb40ab394f90604065e8498796c65e90bdf48ff8bbbef14f1f04",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
