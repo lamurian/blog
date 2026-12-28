@@ -1,5 +1,40 @@
 {
-  "chunks": {},
+  "chunks": {
+    "data": {
+      "code": "# both files are made up: apps by hand, facilities simulated\napps <- read.csv(\"../files/apps.csv\")\nplaces <- read.csv(\"../files/facilities.csv\")",
+      "output": ""
+    },
+    "ending": {
+      "code": "# own patient list, and money that ends in 2024 or before\nending <- apps$own_list == 1 & !is.na(apps$until) &\n  apps$until <= 2024\nsum(ending)\ndesk[ending[desk]]  # which of the seven at the desk",
+      "output": "[1] 8\n[1] 17"
+    },
+    "fig-mess": {
+      "alt": "A grid. Seven rows name programs: health centre record, booking, pregnancy follow-up, laboratory orders, vaccinations, referral letters and insurer claims. Five columns name parts: patient list, clinic list, code list, permission and sign-in. Every one of the thirty-five cells is filled: each program has its own copy of each part.",
+      "caption": "Seven invented programs at one desk, each with its own of everything. Solid: the invented list says it keeps its own patient list. Dashed: we assume it.",
+      "code": "library(ggplot2)\n# the seven programs of the desk, by their number on the list\ndesk <- c(13, 6, 17, 24, 19, 26, 32)\nstopifnot(apps$own_list[desk] == 1)\nshort <- c(\"Health centre\\nrecord\", \"Booking\", \"Pregnancy\\nfollow-up\",\n           \"Laboratory\\norders\", \"Vaccinations\", \"Referral\\nletters\",\n           \"Insurer\\nclaims\")\npart <- c(\"patient\\nlist\", \"clinic\\nlist\", \"code\\nlist\",\n          \"permis-\\nsion\", \"sign-\\nin\")\nmess <- expand.grid(program = 1:7, part = 1:5)\nmess$known <- mess$part == 1\nggplot(mess, aes(part, program)) +\n  geom_tile(data = mess[mess$known, ], width = 0.84,\n            height = 0.74, fill = \"#8a4b00\") +\n  geom_tile(data = mess[!mess$known, ], width = 0.84,\n            height = 0.74, fill = \"#f1e6d8\", colour = \"#8a4b00\",\n            linetype = \"dashed\", linewidth = 0.6) +\n  scale_x_continuous(breaks = 1:5, labels = part, position = \"top\",\n                     expand = expansion(add = 0.1)) +\n  scale_y_reverse(breaks = 1:7, labels = short,\n                  expand = expansion(add = 0.1)) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank(),\n        axis.ticks = element_blank())",
+      "figure": "figures/fig-mess-1.svg",
+      "output": ""
+    },
+    "fig-plan": {
+      "alt": "A drawn scheme in three layers. Top: seven programs as separate boxes, health centre record, booking, pregnancy, laboratory, vaccinations, referrals and claims, and an eighth dashed box for the next one. Middle: one long bar, the exchange layer. Bottom: six shared services, patients, health workers, places, codes, permission and sign-in.",
+      "caption": "A plan for the invented desk. Programs above may differ and be replaced. The exchange layer and the shared services below are built once.",
+      "code": "name <- c(\"Health centre\", \"Booking\", \"Pregnancy\", \"Laboratory\",\n          \"Vaccinations\", \"Referrals\", \"Claims\", \"the next one\")\nabove <- data.frame(x = rep(c(2.5, 7.5), 4),\n                    y = rep(c(12.1, 10.7, 9.3, 7.9), each = 2),\n                    name)\nbelow <- data.frame(x = rep(c(2.5, 7.5), 3),\n                    y = rep(c(3.9, 2.5, 1.1), each = 2),\n                    name = c(\"Patients\", \"Health workers\", \"Places\",\n                             \"Codes\", \"Permission\", \"Sign-in\"))\nbox <- function(data, ...) {\n  geom_rect(data = data, aes(xmin = x - 2.35, xmax = x + 2.35,\n            ymin = y - 0.55, ymax = y + 0.55), ...)\n}\nggplot(mapping = aes(x, y)) +\n  box(above[1:7, ], fill = NA, colour = \"#8a4b00\",\n      linewidth = 0.8) +\n  box(above[8, ], fill = NA, colour = \"#8a4b00\",\n      linetype = \"dashed\", linewidth = 0.8) +\n  box(below, fill = \"#0f7981\", colour = NA) +\n  geom_text(data = above, aes(label = name)) +\n  geom_text(data = below, aes(label = name), colour = \"white\") +\n  annotate(\"rect\", xmin = 0.15, xmax = 9.85, ymin = 5.75,\n           ymax = 6.85, fill = \"#161c26\") +\n  annotate(\"text\", x = 5, y = 6.3, label = \"Exchange layer\",\n           colour = \"white\") +\n  annotate(\"text\", x = 5, y = 13.2, fontface = \"bold\",\n           label = \"Programs: free to differ\") +\n  annotate(\"text\", x = 5, y = 5.1, fontface = \"bold\",\n           label = \"Shared: built once\") +\n  coord_cartesian(xlim = c(0, 10), ylim = c(0.4, 13.6),\n                  expand = FALSE) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-plan-1.svg",
+      "output": ""
+    },
+    "lists": {
+      "code": "sum(apps$own_list)               # programs with their own patient list\ntable(apps$user, apps$own_list)  # by who uses the program",
+      "output": "[1] 24\n                \n                  0  1\n  data services   4  2\n  health workers  3 12\n  managers        6  2\n  people          3  8"
+    },
+    "masters": {
+      "code": "table(places$reports)     # places by number of programs\nmedian(places$reports)\nsum(places$reports >= 7)  # seven or more\nsum(places$reports)       # pairs of one place and one program",
+      "output": "\n 1  2  3  4  5  6  7  8  9 \n 4  8 19 11 29 28 13  6  2 \n[1] 5\n[1] 21\n[1] 591"
+    },
+    "parts": {
+      "code": "# what three programs need: our own, invented shopping lists\ncommon <- c(\"patient list\", \"clinic list\", \"codes\", \"sign-in\")\nneeds <- list(pregnancy  = c(common, \"week-by-week chart\"),\n              laboratory = c(common, \"sample tracking\"),\n              claims     = c(common, \"price list\"))\nused <- table(unlist(needs))\nused\nshared <- sum(used > 1)\nalone <- sum(used == 1)\nc(as_silos = sum(used), with_sharing = shared + alone)",
+      "output": "\n       clinic list              codes       patient list         price list \n                 3                  3                  3                  1 \n   sample tracking            sign-in week-by-week chart \n                 1                  3                  1 \n    as_silos with_sharing \n          15            7 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,8 +93,10 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/digital-health/architecture/index.md": "06c22539cdd3cba7a9a825791a9eeffedb1ee5117852fbc4c59d1f123d1c2ada",
-    "content/lectures/digital-health/architecture/index.qmd": "5d2dfba1b7fcc7e71d1072aea43e68b350acf619001477e9be6190ed6402e4d3",
+    "content/lectures/digital-health/architecture/figures/fig-mess-1.svg": "051f0ff90f104306c8afb7d125f7a0dfe867c852053c34f25f0c9db3335fd6b4",
+    "content/lectures/digital-health/architecture/figures/fig-plan-1.svg": "c749c2daf3025f60fffb5d594ae9a4d45ce8e0d3fb0cee9939e5e271a56c2dbc",
+    "content/lectures/digital-health/architecture/index.md": "bf09622969db9e6cb0ec1f565537f98adb41900750bfce440e23b57a1ca2d998",
+    "content/lectures/digital-health/architecture/index.qmd": "ba15ca1610458f9d2034cd420026b374c4a9afacebfd8ca9efc4c2202c704a70",
     "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
     "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
     "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
