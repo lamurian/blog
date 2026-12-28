@@ -1,0 +1,31 @@
+extract,source,kind,year,text,reader_a,reader_b
+1,Provincial health plan,plan,2021,"High blood pressure is a priority of this province.",promise,promise
+2,Provincial health plan,plan,2021,"Every health centre will visit patients at home.",promise,promise
+3,Provincial health plan,plan,2021,"Costs will be met from existing budgets.",money,money
+4,Budget law of the province,law,2022,"No line is included for home visits.",money,money
+5,Budget law of the province,law,2022,"The hospital receives a new wing.",money,power
+6,Letter of the finance office,letter,2022,"We cannot commit to salaries that return every year.",money,money
+7,Minutes of the health committee,minutes,2022,"The committee asked who would do the visits. No answer was recorded.",staff,staff
+8,Minutes of the health committee,minutes,2022,"The food makers asked for more time and were given a year.",power,power
+9,Minutes of the health committee,minutes,2023,"The village heads were not invited.",power,fairness
+10,Statement of the food makers,statement,2023,"Our customers choose what they like to eat.",blame,power
+11,Statement of the food makers,statement,2023,"A rule on salt would cost jobs.",power,money
+12,Interview with a nurse,interview,2023,"I have a plan on the wall and nobody to send.",staff,staff
+13,Interview with a nurse,interview,2023,"On Tuesdays I go. The other days the queue wins.",staff,staff
+14,Interview with a nurse,interview,2023,"They count the forms and not the people.",trust,trust
+15,Interview with a volunteer,interview,2023,"I pay for my own petrol.",money,money
+16,Interview with a volunteer,interview,2023,"People open the door for me because they know my mother.",trust,trust
+17,Interview with a volunteer,interview,2023,"The far houses are the ones I do not reach.",fairness,fairness
+18,Interview with a head of centre,interview,2023,"We were told about the plan after it was signed.",power,power
+19,Interview with a head of centre,interview,2023,"Two of my nurses left and one post is still empty.",staff,staff
+20,Interview with a head of centre,interview,2023,"I report that visits are done. Some are.",trust,promise
+21,Interview with an official,interview,2023,"A new wing can be opened with a ribbon. A visit cannot.",power,power
+22,Interview with an official,interview,2023,"If the numbers are bad we are asked why. So the numbers are good.",trust,trust
+23,Interview with an official,interview,2023,"The money came in October and had to be spent by December.",money,money
+24,Interview with a patient,interview,2023,"The tablets are free. The bus is not.",fairness,money
+25,Interview with a patient,interview,2023,"Nobody told me before I fell.",fairness,trust
+26,Interview with a patient,interview,2023,"They tell me to eat less salt. I buy what there is.",blame,fairness
+27,Newspaper,article,2023,"Province to visit every patient at home.",promise,promise
+28,Newspaper,article,2023,"Patients must take care of themselves says official.",blame,blame
+29,Report to the ministry,report,2023,"Nine in ten health centres carry out home visits.",promise,promise
+30,Report to the ministry,report,2023,"Staff are motivated and the community is involved.",promise,promise

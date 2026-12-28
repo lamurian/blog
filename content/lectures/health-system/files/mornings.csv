@@ -1,0 +1,1115 @@
+morning,patient,kind,arrived,began,minutes
+1,1,new complaint,-39.6,0,5.2
+1,2,new complaint,-39.3,0,14.7
+1,3,blood pressure,-34.9,5.2,4.3
+1,4,child,-30.8,9.5,3.8
+1,5,child,-30.5,13.3,3.2
+1,6,blood pressure,-26,14.7,3.3
+1,7,blood pressure,-24.9,16.5,3.6
+1,8,new complaint,-22.8,18,13
+1,9,blood pressure,-21.5,20.1,2.6
+1,10,blood pressure,-18.1,22.7,4.1
+1,11,blood pressure,-17.9,26.8,5.6
+1,12,blood pressure,-16.7,31,11.3
+1,13,child,-15.7,32.4,10.2
+1,14,blood pressure,-14.5,42.3,2.4
+1,15,child,-12,42.6,4.5
+1,16,new complaint,-9.9,44.7,13.3
+1,17,new complaint,-8.9,47.1,2.8
+1,18,child,-7.9,49.9,6.8
+1,19,blood pressure,-6.6,56.7,4.9
+1,20,blood pressure,-5.2,58,6.5
+1,21,child,-5,61.6,5.3
+1,22,new complaint,-4.7,64.5,4.2
+1,23,new complaint,-2.2,66.9,16.1
+1,24,blood pressure,-1.3,68.7,6.6
+1,25,new complaint,1.4,75.3,2.5
+1,26,blood pressure,1.9,77.8,7.2
+1,27,new complaint,2.2,83,3.6
+1,28,child,3,85,3.7
+1,29,blood pressure,4.3,86.6,4.2
+1,30,child,4.3,88.7,17.1
+1,31,blood pressure,7.3,90.8,7.1
+1,32,blood pressure,10.4,97.9,9.3
+1,33,new complaint,13.5,105.8,18.1
+1,34,new complaint,16.8,107.2,5.5
+1,35,blood pressure,19,112.7,5.4
+1,36,blood pressure,22.7,118.1,4.7
+1,37,child,22.8,122.8,10.4
+1,38,child,23.2,123.9,10.7
+1,39,blood pressure,24.6,133.2,9.7
+1,40,new complaint,24.7,134.6,3.4
+1,41,new complaint,26.8,138,17.7
+1,42,blood pressure,40.7,142.9,7.5
+1,43,child,41.6,150.4,9.4
+1,44,new complaint,62.1,155.7,8.4
+1,45,child,68.9,159.8,7.5
+1,46,child,70.9,164.1,3.7
+1,47,blood pressure,72.9,167.3,7.4
+1,48,new complaint,77.4,167.8,6
+1,49,new complaint,78.7,173.8,5.7
+1,50,new complaint,82.1,174.7,8.7
+1,51,child,96.5,179.5,14.1
+1,52,child,96.8,183.4,9.6
+1,53,new complaint,120.3,193,6.2
+1,54,child,123.1,193.6,6.4
+1,55,blood pressure,126.9,199.2,3.7
+1,56,new complaint,128.3,200,22.6
+1,57,new complaint,129.5,202.9,13.3
+1,58,new complaint,132.4,216.2,8
+1,59,child,146.9,222.6,1.7
+1,60,new complaint,158,224.2,12.6
+1,61,child,182.4,224.3,7.6
+1,62,new complaint,195.9,231.9,11.1
+1,63,new complaint,196,236.8,20
+1,64,blood pressure,198.8,243,2.8
+1,65,new complaint,205.3,245.8,4.7
+2,1,blood pressure,-32.1,0,3.5
+2,2,child,-31.3,0,5.6
+2,3,child,-30.8,3.5,6.5
+2,4,blood pressure,-28.9,5.6,4.3
+2,5,new complaint,-27.9,9.9,5.4
+2,6,blood pressure,-26.3,10,3.7
+2,7,blood pressure,-24.5,13.7,5.1
+2,8,new complaint,-23.7,15.3,12.2
+2,9,blood pressure,-23.2,18.8,8.2
+2,10,new complaint,-23,27,2.5
+2,11,blood pressure,-21.6,27.5,6.8
+2,12,child,-20.2,29.5,12.2
+2,13,new complaint,-18.1,34.3,4.7
+2,14,child,-16.7,39,11.1
+2,15,child,-16,41.7,10.6
+2,16,child,-14.6,50.1,7.5
+2,17,blood pressure,-12.6,52.3,3.4
+2,18,child,-12.2,55.7,7.4
+2,19,blood pressure,-11.1,57.6,4.9
+2,20,new complaint,-10.1,62.5,6.3
+2,21,blood pressure,-9.2,63.1,2.3
+2,22,blood pressure,-8,65.4,5.2
+2,23,blood pressure,-7.8,68.8,3.4
+2,24,child,-6.3,70.6,3
+2,25,blood pressure,-5.3,72.2,5
+2,26,new complaint,-5.1,73.6,7.3
+2,27,child,-4.6,77.2,9.6
+2,28,child,-2.3,80.9,9.7
+2,29,new complaint,-1.7,86.8,3.8
+2,30,new complaint,-1.4,90.6,12.1
+2,31,blood pressure,-0.7,90.6,3.5
+2,32,blood pressure,0.2,94.1,1
+2,33,blood pressure,4.6,95.1,3.8
+2,34,new complaint,6.9,98.9,5
+2,35,blood pressure,7.3,102.7,4.4
+2,36,new complaint,14.4,103.9,8.3
+2,37,new complaint,27,107.1,13.4
+2,38,child,32.6,112.2,4.1
+2,39,blood pressure,42.2,116.3,6.8
+2,40,new complaint,44.2,120.5,15.8
+2,41,new complaint,45.4,123.1,10.3
+2,42,child,63.8,133.4,3.8
+2,43,new complaint,65.6,136.3,4.9
+2,44,new complaint,71.9,137.2,4.6
+2,45,new complaint,76,141.2,12.8
+2,46,child,81.7,141.8,15.9
+2,47,blood pressure,83.4,154,2
+2,48,child,83.6,156,4.1
+2,49,blood pressure,85.8,157.7,3.6
+2,50,blood pressure,98.3,160.1,10.8
+2,51,child,104.7,161.3,15.1
+2,52,child,105.5,170.9,3.5
+2,53,new complaint,110.2,174.4,5.2
+2,54,new complaint,111.3,176.4,6.2
+2,55,new complaint,140,179.6,5.1
+2,56,blood pressure,165.9,182.6,7.4
+2,57,child,172.8,184.7,12.8
+2,58,child,173,190,11.5
+2,59,new complaint,183.2,197.5,3.5
+2,60,blood pressure,201,201,9.9
+2,61,new complaint,202.2,202.2,18.1
+2,62,child,209,210.9,17.4
+3,1,new complaint,-40.6,0,24.8
+3,2,child,-36.1,0,7.6
+3,3,new complaint,-21.2,7.6,12
+3,4,blood pressure,-18.7,19.6,2.4
+3,5,blood pressure,-18.1,22,6.9
+3,6,new complaint,-14.4,24.8,10.4
+3,7,new complaint,-12.4,28.9,13.5
+3,8,new complaint,-12,35.2,19.9
+3,9,new complaint,-10.5,42.4,6.4
+3,10,blood pressure,-6.9,48.8,2.8
+3,11,child,-2.6,51.6,7.5
+3,12,blood pressure,-2.6,55.1,9.5
+3,13,new complaint,-1,59.1,18.1
+3,14,child,-1,64.6,6.5
+3,15,child,-0.8,71.1,7.2
+3,16,new complaint,1.8,77.2,9.5
+3,17,blood pressure,2.3,78.3,4.5
+3,18,child,4,82.8,6.9
+3,19,new complaint,4.5,86.7,12.8
+3,20,child,5.4,89.7,11.8
+3,21,new complaint,6.2,99.5,6.1
+3,22,blood pressure,9.5,101.5,4.9
+3,23,child,10.4,105.6,10.5
+3,24,child,12.2,106.4,11.7
+3,25,blood pressure,25.1,116.1,1.6
+3,26,new complaint,35,117.7,6.9
+3,27,new complaint,40.9,118.1,1.8
+3,28,child,41.8,119.9,6.3
+3,29,new complaint,49.8,124.6,11.5
+3,30,new complaint,62.6,126.2,1.5
+3,31,new complaint,63.8,127.7,2.7
+3,32,blood pressure,64.7,130.4,8
+3,33,blood pressure,69,136.1,2.7
+3,34,child,69.8,138.4,3.5
+3,35,child,75.3,138.8,6.9
+3,36,new complaint,89.8,141.9,4.8
+3,37,new complaint,94.8,145.7,2.8
+3,38,new complaint,98.2,146.7,11.4
+3,39,new complaint,100.5,148.5,7.4
+3,40,new complaint,120.8,155.9,12.6
+3,41,new complaint,124.1,158.1,18.4
+3,42,child,133.5,168.5,7.7
+3,43,blood pressure,135.4,176.2,4.7
+3,44,child,144,176.5,3.4
+3,45,new complaint,152.1,179.9,16.6
+3,46,new complaint,166,180.9,6.2
+3,47,blood pressure,172.6,187.1,5.9
+3,48,blood pressure,190.3,193,11.7
+3,49,new complaint,193.8,196.5,21.4
+4,1,new complaint,-42.1,0,7.1
+4,2,blood pressure,-26.9,0,6.5
+4,3,new complaint,-26,6.5,3.8
+4,4,new complaint,-26,7.1,14.4
+4,5,blood pressure,-22,10.3,4.9
+4,6,blood pressure,-21.5,15.2,6.8
+4,7,new complaint,-21.3,21.5,11.4
+4,8,child,-20.1,22,10.1
+4,9,blood pressure,-19.9,32.1,18.5
+4,10,blood pressure,-19,32.9,6
+4,11,new complaint,-19,38.9,17.3
+4,12,new complaint,-18.9,50.6,9.1
+4,13,child,-16.4,56.2,6.8
+4,14,blood pressure,-15,59.7,6.8
+4,15,blood pressure,-14.6,63,3.4
+4,16,blood pressure,-14.3,66.4,5.4
+4,17,new complaint,-12.4,66.5,6.1
+4,18,new complaint,-9.8,71.8,7.3
+4,19,blood pressure,-6.5,72.6,6.9
+4,20,child,-6.1,79.1,8.4
+4,21,blood pressure,-5.1,79.5,1.5
+4,22,child,-4,81,5.8
+4,23,new complaint,-3.4,86.8,10.7
+4,24,new complaint,-1.7,87.5,8
+4,25,new complaint,0.2,95.5,13.1
+4,26,child,3.3,97.5,2.9
+4,27,blood pressure,4.3,100.4,6.9
+4,28,child,4.4,107.3,12.8
+4,29,new complaint,8.6,108.6,11.9
+4,30,new complaint,33,120.1,24
+4,31,new complaint,43.1,120.5,6.8
+4,32,blood pressure,46.8,127.3,3.8
+4,33,new complaint,53.1,131.1,12
+4,34,new complaint,58.4,143.1,19.8
+4,35,blood pressure,58.5,144.1,5.2
+4,36,new complaint,59.6,149.3,5.9
+4,37,blood pressure,61.3,155.2,4.3
+4,38,blood pressure,62.7,159.5,4.8
+4,39,new complaint,64.1,162.9,6.6
+4,40,new complaint,65.8,164.3,12.8
+4,41,blood pressure,71.4,169.5,5.2
+4,42,new complaint,74,174.7,7
+4,43,blood pressure,88.9,177.1,11.5
+4,44,new complaint,93.7,181.7,7.4
+4,45,new complaint,98.4,188.6,13.5
+4,46,new complaint,99.1,189.1,3.7
+4,47,blood pressure,107.2,192.8,4.4
+4,48,new complaint,112.1,197.2,5.3
+4,49,new complaint,133.1,202.1,9.1
+4,50,blood pressure,139.9,202.5,1.9
+4,51,child,150.5,204.4,11.9
+4,52,blood pressure,154.2,211.2,1.9
+4,53,new complaint,154.6,213.1,8.6
+4,54,new complaint,161.9,216.3,9.8
+4,55,blood pressure,166.1,221.7,4.6
+4,56,child,192.1,226.1,4.2
+4,57,new complaint,195.2,226.3,17.9
+4,58,blood pressure,197.5,230.3,2.7
+4,59,new complaint,203.7,233,11.1
+5,1,new complaint,-32.6,0,2.2
+5,2,new complaint,-31.4,0,11
+5,3,child,-30.1,2.2,2.7
+5,4,new complaint,-29.7,4.9,6.9
+5,5,new complaint,-29.7,11,9.9
+5,6,blood pressure,-23.1,11.8,8.9
+5,7,blood pressure,-22.5,20.7,3
+5,8,new complaint,-22.2,20.9,4.9
+5,9,new complaint,-19.7,23.7,16.6
+5,10,new complaint,-19.6,25.8,3.1
+5,11,blood pressure,-14.6,28.9,1.8
+5,12,new complaint,-12.8,30.7,23.8
+5,13,blood pressure,-12.7,40.3,9.6
+5,14,child,-11.2,49.9,9.8
+5,15,blood pressure,-11.2,54.5,4.6
+5,16,blood pressure,-10.5,59.1,6
+5,17,blood pressure,-6.5,59.7,4.4
+5,18,blood pressure,-4.7,64.1,4.4
+5,19,child,-4.5,65.1,8.9
+5,20,blood pressure,-4.4,68.5,3.4
+5,21,child,-3.3,71.9,7.5
+5,22,child,-2.3,74,7.5
+5,23,new complaint,-2,79.4,7
+5,24,new complaint,-0.7,81.5,19.4
+5,25,new complaint,-0.4,86.4,8.2
+5,26,new complaint,1.5,94.6,4.3
+5,27,new complaint,1.8,98.9,16
+5,28,blood pressure,2.6,100.9,7
+5,29,blood pressure,3.7,107.9,2.4
+5,30,blood pressure,5,110.3,15.1
+5,31,child,7.1,114.9,9.9
+5,32,new complaint,15.1,124.8,14.5
+5,33,new complaint,21.2,125.4,7.6
+5,34,new complaint,25,133,11
+5,35,new complaint,30.9,139.3,8.2
+5,36,blood pressure,45.3,144,2.8
+5,37,new complaint,50.4,146.8,18.4
+5,38,blood pressure,52.4,147.5,3.8
+5,39,new complaint,59.3,151.3,12.4
+5,40,new complaint,77.7,163.7,12.1
+5,41,child,81.4,165.2,17.3
+5,42,child,92.8,175.8,3.9
+5,43,new complaint,112.7,179.7,5
+5,44,child,113.1,182.5,2.9
+5,45,child,115.9,184.7,5.2
+5,46,child,137.7,185.4,15.8
+5,47,blood pressure,139.5,189.9,6.1
+5,48,child,142,196,9
+5,49,new complaint,143.8,201.2,8
+5,50,new complaint,151.7,205,10.7
+5,51,new complaint,156.2,209.2,3.8
+5,52,new complaint,170.6,213,12
+5,53,new complaint,185.3,215.7,2.9
+5,54,new complaint,187,218.6,8.3
+5,55,new complaint,189.2,225,2.4
+5,56,new complaint,203.2,226.9,13
+5,57,new complaint,205.3,227.4,3.6
+6,1,child,-43.1,0,6.5
+6,2,blood pressure,-37.1,0,7.1
+6,3,new complaint,-34.5,6.5,18.4
+6,4,new complaint,-29.2,7.1,13.9
+6,5,new complaint,-28.9,21,5.1
+6,6,new complaint,-28.1,24.9,6.5
+6,7,new complaint,-27.8,26.1,18.1
+6,8,new complaint,-25.3,31.4,4.3
+6,9,new complaint,-22.3,35.7,14
+6,10,blood pressure,-21,44.2,4.1
+6,11,child,-19.7,48.3,6.1
+6,12,new complaint,-19.5,49.7,3.9
+6,13,child,-19.3,53.6,5.5
+6,14,child,-18.5,54.4,8.4
+6,15,blood pressure,-17.3,59.1,8
+6,16,new complaint,-15.5,62.8,8.6
+6,17,new complaint,-15,67.1,4.7
+6,18,new complaint,-14.1,71.4,10.4
+6,19,child,-13.5,71.8,3.2
+6,20,new complaint,-11.1,75,16.9
+6,21,child,-11,81.8,7.6
+6,22,child,-10.4,89.4,14.2
+6,23,new complaint,-10.1,91.9,5.7
+6,24,new complaint,-9.4,97.6,4.3
+6,25,blood pressure,-8.8,101.9,4
+6,26,blood pressure,-8.4,103.6,9.1
+6,27,child,-7.2,105.9,11.9
+6,28,new complaint,-3.5,112.7,9.1
+6,29,blood pressure,-3.3,117.8,4.8
+6,30,blood pressure,-1.9,121.8,4.4
+6,31,child,1.2,122.6,3.9
+6,32,new complaint,2.3,126.2,9.1
+6,33,new complaint,2.6,126.5,10.2
+6,34,new complaint,4.1,135.3,5.1
+6,35,new complaint,8.7,136.7,11.6
+6,36,new complaint,10,140.4,9.8
+6,37,child,19.2,148.3,7.1
+6,38,blood pressure,21.9,150.2,4.6
+6,39,blood pressure,30.4,154.8,4.2
+6,40,new complaint,34.6,155.4,4.1
+6,41,blood pressure,37.7,159,3.1
+6,42,child,37.8,159.5,17.5
+6,43,blood pressure,42.1,162.1,2.4
+6,44,new complaint,59.8,164.5,8.4
+6,45,new complaint,66.3,172.9,10.7
+6,46,child,86.5,177,7.3
+6,47,new complaint,91.6,183.6,5.4
+6,48,child,113.1,184.3,11.9
+6,49,new complaint,113.6,189,11.8
+6,50,blood pressure,115.5,196.2,5.2
+6,51,new complaint,116.4,200.8,5.9
+6,52,blood pressure,130.5,201.4,3.4
+6,53,blood pressure,130.6,204.8,6.2
+6,54,new complaint,136.2,206.7,6.8
+6,55,blood pressure,145.1,211,5.6
+6,56,new complaint,145.1,213.5,6.2
+6,57,new complaint,156.7,216.6,12.4
+6,58,new complaint,161.2,219.7,19.4
+6,59,new complaint,169.7,229,13.9
+6,60,new complaint,170.3,239.1,4.8
+6,61,child,181.3,242.9,6.8
+6,62,blood pressure,192,243.9,6.6
+6,63,blood pressure,198.2,249.7,7.5
+6,64,new complaint,199.7,250.5,15.3
+6,65,new complaint,203.7,257.2,7.1
+6,66,blood pressure,204.1,264.3,5.6
+6,67,new complaint,208.1,265.8,8.6
+7,1,child,-46.4,0,4.6
+7,2,blood pressure,-31.3,0,3.8
+7,3,child,-24.5,3.8,2.4
+7,4,blood pressure,-24.3,4.6,7.6
+7,5,new complaint,-23.3,6.2,16.3
+7,6,child,-23.2,12.2,9.3
+7,7,child,-22.9,21.5,3.9
+7,8,new complaint,-21.9,22.5,7.1
+7,9,child,-21.7,25.4,8.2
+7,10,child,-18.9,29.6,6.7
+7,11,blood pressure,-18.3,33.6,4.3
+7,12,new complaint,-15.1,36.3,11.2
+7,13,child,-14.7,37.9,3.6
+7,14,new complaint,-14.2,41.5,13.3
+7,15,blood pressure,-12.7,47.5,6.3
+7,16,child,-10,53.8,17.7
+7,17,new complaint,-7.5,54.8,1.4
+7,18,blood pressure,-5.6,56.2,5.7
+7,19,new complaint,-4.4,61.9,11
+7,20,new complaint,-4.2,71.5,7.6
+7,21,new complaint,-3.6,72.9,2.4
+7,22,blood pressure,-2.5,75.3,10.1
+7,23,new complaint,-1.2,79.1,6.9
+7,24,new complaint,-0.3,85.4,15.8
+7,25,blood pressure,-0.3,86,8.5
+7,26,blood pressure,0.8,94.5,5.9
+7,27,blood pressure,9.5,100.4,5.5
+7,28,child,10.1,101.2,6.6
+7,29,new complaint,13.7,105.9,5.8
+7,30,blood pressure,16.1,107.8,7.7
+7,31,new complaint,19.2,111.7,18.5
+7,32,new complaint,37.3,115.5,9.5
+7,33,new complaint,40.1,125,13.3
+7,34,blood pressure,40.6,130.2,5.1
+7,35,blood pressure,41.2,135.3,3.7
+7,36,child,52.3,138.3,9.3
+7,37,new complaint,56.9,139,7.3
+7,38,new complaint,61.4,146.3,10
+7,39,blood pressure,70.2,147.6,4.4
+7,40,child,73.9,152,10.1
+7,41,new complaint,76.6,156.3,20
+7,42,new complaint,81.5,162.1,6
+7,43,blood pressure,85.1,168.1,2.4
+7,44,child,87.4,170.5,7.7
+7,45,blood pressure,98.7,176.3,5.6
+7,46,blood pressure,128.5,178.2,12.9
+7,47,new complaint,157.1,181.9,5.5
+7,48,new complaint,158.1,187.4,18.2
+7,49,blood pressure,158.4,191.1,6.5
+7,50,blood pressure,161,197.6,8.1
+7,51,new complaint,165.1,205.6,10.5
+7,52,new complaint,165.1,205.7,5.2
+7,53,new complaint,172.2,210.9,7.9
+7,54,new complaint,178.3,216.1,7.8
+7,55,child,184.9,218.8,5.2
+7,56,new complaint,187.4,223.9,6.3
+7,57,new complaint,207.4,224,15.8
+7,58,blood pressure,208.5,230.2,4.4
+8,1,new complaint,-36.5,0,12.8
+8,2,blood pressure,-32.5,0,5.5
+8,3,child,-32.3,5.5,13.8
+8,4,blood pressure,-32,12.8,1.5
+8,5,child,-30.5,14.3,3.7
+8,6,new complaint,-27.3,18,12.9
+8,7,child,-26.7,19.3,6.8
+8,8,new complaint,-24.8,26.1,11.9
+8,9,blood pressure,-24.4,30.9,7.2
+8,10,new complaint,-21.9,38,3.6
+8,11,child,-19.9,38.1,6.2
+8,12,new complaint,-19.8,41.6,12.7
+8,13,new complaint,-19.3,44.3,13.7
+8,14,new complaint,-18.7,54.3,7.7
+8,15,new complaint,-16.3,58,2.9
+8,16,blood pressure,-13.5,60.9,7.7
+8,17,child,-13.4,62,22
+8,18,blood pressure,-11.5,68.6,7.3
+8,19,new complaint,-11,75.9,4.4
+8,20,blood pressure,-10.3,80.3,6.4
+8,21,new complaint,-9.9,84,15.7
+8,22,blood pressure,-9.7,86.7,8
+8,23,child,-8.5,94.7,7.5
+8,24,new complaint,-8.4,99.7,11.1
+8,25,blood pressure,-7.9,102.2,2.8
+8,26,new complaint,-6.6,105,3
+8,27,blood pressure,-4.8,108,5.6
+8,28,blood pressure,-4.7,110.8,6.1
+8,29,blood pressure,-3.6,113.6,2.5
+8,30,new complaint,-1.4,116.1,12
+8,31,new complaint,5.2,116.9,5.9
+8,32,blood pressure,6.3,122.8,12.5
+8,33,new complaint,7.6,128.1,11.4
+8,34,blood pressure,11,135.3,6.9
+8,35,child,11.4,139.5,4.3
+8,36,blood pressure,14.5,142.2,4.6
+8,37,new complaint,26.5,143.8,10.7
+8,38,new complaint,26.7,146.8,15.8
+8,39,new complaint,27.7,154.5,16.4
+8,40,child,29.5,162.6,20.4
+8,41,child,38.8,170.9,3.4
+8,42,new complaint,47.1,174.3,5
+8,43,blood pressure,65.9,179.3,7
+8,44,new complaint,69.3,183,8.3
+8,45,new complaint,70.5,186.3,8.9
+8,46,child,81.3,191.3,9.8
+8,47,blood pressure,98.6,195.2,6.8
+8,48,blood pressure,105.7,201.1,9
+8,49,blood pressure,115.2,202,7
+8,50,new complaint,119.8,209,6.9
+8,51,new complaint,125.3,210.1,3.1
+8,52,child,130.9,213.2,9.4
+8,53,blood pressure,131.5,215.9,9.2
+8,54,child,133.8,222.6,10.3
+8,55,new complaint,135.7,225.1,8
+8,56,blood pressure,146.8,232.9,9.9
+8,57,new complaint,149.5,233.1,14.6
+8,58,blood pressure,171.8,242.8,11.3
+8,59,new complaint,184.1,247.7,10
+8,60,new complaint,184.4,254.1,8.8
+8,61,child,186.5,257.7,4.6
+8,62,new complaint,192.2,262.3,6.5
+8,63,new complaint,207.1,262.9,24.7
+8,64,new complaint,207.6,268.8,10.5
+8,65,blood pressure,207.7,279.3,6.8
+8,66,child,208.4,286.1,5.6
+8,67,child,208.5,287.6,8.1
+9,1,new complaint,-42.2,0,13.9
+9,2,child,-38.1,0,2.1
+9,3,new complaint,-37.9,2.1,3.1
+9,4,child,-35.7,5.2,8.2
+9,5,blood pressure,-29.6,13.4,2.5
+9,6,child,-29.6,13.9,14
+9,7,new complaint,-29.3,15.9,9.8
+9,8,blood pressure,-20.9,25.7,3.5
+9,9,blood pressure,-19.6,27.9,2.6
+9,10,child,-15.6,29.2,8.5
+9,11,new complaint,-14.1,30.5,18.6
+9,12,child,-13.7,37.7,2.4
+9,13,blood pressure,-13.3,40.1,10.2
+9,14,new complaint,-12.9,49.1,7.8
+9,15,new complaint,-12.1,50.3,14.3
+9,16,child,-10.7,56.9,5.4
+9,17,new complaint,-9.8,62.3,16.2
+9,18,new complaint,-7.4,64.6,20.6
+9,19,new complaint,-1.2,78.5,7.9
+9,20,new complaint,0.2,85.2,12.9
+9,21,new complaint,5.3,86.4,10.3
+9,22,child,10.8,96.7,5.6
+9,23,new complaint,11.2,98.1,9.8
+9,24,new complaint,11.5,102.3,6.8
+9,25,blood pressure,16.9,107.9,5.3
+9,26,new complaint,19.5,109.1,7.4
+9,27,new complaint,20.3,113.2,4.9
+9,28,child,26.4,116.5,7.3
+9,29,new complaint,32.9,118.1,2.8
+9,30,new complaint,35.3,120.9,13.7
+9,31,child,39.9,123.8,7.9
+9,32,new complaint,48.6,131.7,2.4
+9,33,new complaint,54.2,134.1,10
+9,34,child,60.5,134.6,7.5
+9,35,new complaint,60.6,142.1,8.1
+9,36,new complaint,61.2,144.1,2.9
+9,37,new complaint,65.4,147,8.1
+9,38,blood pressure,70.2,150.2,3.5
+9,39,blood pressure,81.2,153.7,3.3
+9,40,new complaint,91.7,155.1,5.6
+9,41,new complaint,106,157,22.9
+9,42,new complaint,112.1,160.7,6.4
+9,43,new complaint,112.4,167.1,11.6
+9,44,child,171.7,178.7,8
+9,45,blood pressure,190.2,190.2,13.7
+9,46,child,195.9,195.9,6.5
+9,47,child,200.5,202.4,7.5
+10,1,new complaint,-39.9,0,4
+10,2,new complaint,-31.7,0,10
+10,3,child,-27.9,4,8.8
+10,4,child,-27.1,10,6.3
+10,5,new complaint,-21.2,12.8,5.6
+10,6,blood pressure,-17.7,16.3,1
+10,7,blood pressure,-17.5,17.3,2.2
+10,8,blood pressure,-17.1,18.4,6.2
+10,9,blood pressure,-16.2,19.5,3.1
+10,10,blood pressure,-16.1,22.6,4.8
+10,11,child,-14.1,24.6,8.9
+10,12,new complaint,-10.7,27.4,11
+10,13,new complaint,-9.4,33.5,9.5
+10,14,new complaint,-9.2,38.4,4.4
+10,15,new complaint,-8.6,42.8,10.4
+10,16,new complaint,-6.7,43,4
+10,17,child,-6.6,47,5.7
+10,18,new complaint,-4.8,52.7,21.5
+10,19,new complaint,-3,53.2,16.2
+10,20,child,3.1,69.4,5.4
+10,21,new complaint,6.3,74.2,25
+10,22,blood pressure,6.4,74.8,4.8
+10,23,child,7.2,79.6,4.3
+10,24,new complaint,10,83.9,8.9
+10,25,new complaint,10.2,92.8,6.7
+10,26,blood pressure,15.5,99.2,15
+10,27,new complaint,15.5,99.5,2.8
+10,28,new complaint,30.5,102.3,12.5
+10,29,child,49.7,114.2,11.8
+10,30,new complaint,51.7,114.8,7.9
+10,31,blood pressure,57.8,122.7,4.6
+10,32,new complaint,60.6,126,10.2
+10,33,blood pressure,81,127.3,6.9
+10,34,blood pressure,94.5,134.2,5.1
+10,35,new complaint,115.6,136.2,8.1
+10,36,blood pressure,117.9,139.3,3.9
+10,37,blood pressure,129.7,143.2,5.1
+10,38,blood pressure,137.9,144.3,6.9
+10,39,blood pressure,157.5,157.5,7.4
+10,40,blood pressure,163.5,163.5,2.2
+10,41,child,168.6,168.6,13.6
+10,42,new complaint,175.6,175.6,3.4
+10,43,new complaint,179,179,7.3
+10,44,child,181.7,182.2,7.4
+10,45,child,182.3,186.3,13.3
+10,46,child,190.7,190.7,7.1
+10,47,new complaint,192.7,197.8,7.4
+10,48,new complaint,199.4,199.6,22.4
+10,49,blood pressure,203.1,205.2,12.3
+10,50,new complaint,207.7,217.5,9
+11,1,new complaint,-34.4,0,15
+11,2,child,-33.1,0,7.3
+11,3,new complaint,-32.6,7.3,12.5
+11,4,new complaint,-22.8,15,8
+11,5,new complaint,-21.1,19.8,24.6
+11,6,child,-20.4,23,3.2
+11,7,new complaint,-19.8,26.2,9.7
+11,8,blood pressure,-18.9,35.9,6
+11,9,blood pressure,-17.7,41.9,6.7
+11,10,new complaint,-17.5,44.4,8.4
+11,11,blood pressure,-16.9,48.6,13.3
+11,12,blood pressure,-14.9,52.8,7.6
+11,13,new complaint,-13.7,60.4,14.8
+11,14,new complaint,-10.9,61.9,7.7
+11,15,new complaint,-10.8,69.6,3.3
+11,16,blood pressure,-10.2,72.9,3.3
+11,17,child,-10,75.2,11.3
+11,18,child,-9.4,76.2,6.1
+11,19,child,-4.4,82.3,13.6
+11,20,new complaint,-4.2,86.5,9.6
+11,21,new complaint,-2.2,95.9,7.4
+11,22,blood pressure,-2,96.1,13.4
+11,23,blood pressure,-1.1,103.3,7
+11,24,new complaint,-1,109.5,2.4
+11,25,blood pressure,-0.1,110.3,6
+11,26,blood pressure,2.2,111.9,3.7
+11,27,blood pressure,17,115.6,11.6
+11,28,new complaint,17.7,116.3,8.3
+11,29,blood pressure,23.7,124.6,2.6
+11,30,blood pressure,32,127.2,17
+11,31,blood pressure,42.5,127.2,7.4
+11,32,new complaint,42.8,134.6,5.8
+11,33,blood pressure,43.2,140.4,8.8
+11,34,new complaint,46.5,144.2,4.2
+11,35,child,48.6,148.4,8.2
+11,36,blood pressure,52.1,149.2,4.2
+11,37,blood pressure,55.8,153.4,5.8
+11,38,new complaint,64.1,156.6,3.6
+11,39,new complaint,66.5,159.2,7.6
+11,40,blood pressure,67.8,160.2,3.4
+11,41,child,70.2,163.6,5.9
+11,42,new complaint,85,166.8,7.1
+11,43,new complaint,86.5,169.5,15.3
+11,44,new complaint,89.4,173.9,12.1
+11,45,blood pressure,116,184.8,5
+11,46,child,120.2,186,7.6
+11,47,blood pressure,120.5,189.8,2.2
+11,48,blood pressure,136,192,8.3
+11,49,new complaint,141.8,193.6,9.3
+11,50,new complaint,145.2,200.3,9
+11,51,new complaint,166.9,202.9,6.1
+11,52,blood pressure,168.7,209,5.6
+11,53,child,178.8,209.3,9.2
+11,54,new complaint,193.5,214.6,8.1
+11,55,new complaint,194,218.5,4
+11,56,child,205.3,222.5,0.8
+12,1,blood pressure,-45,0,8.8
+12,2,new complaint,-43.3,0,8
+12,3,blood pressure,-41.3,8,15.7
+12,4,new complaint,-34.5,8.8,8
+12,5,child,-31.3,16.8,10
+12,6,new complaint,-29.3,23.7,4.5
+12,7,new complaint,-28.5,26.8,10.8
+12,8,child,-27.3,28.2,5.8
+12,9,new complaint,-26.2,34,9
+12,10,new complaint,-21.9,37.6,11
+12,11,new complaint,-18.7,43,15.8
+12,12,new complaint,-16.7,48.6,11.4
+12,13,new complaint,-14.9,58.8,6.1
+12,14,new complaint,-13.7,60,11.4
+12,15,blood pressure,-13.7,64.9,7.5
+12,16,blood pressure,-13.4,71.4,2.9
+12,17,blood pressure,-11,72.4,1.8
+12,18,new complaint,-10.5,74.2,8
+12,19,child,-9.7,74.3,8.7
+12,20,new complaint,-9.7,82.2,11.1
+12,21,new complaint,-9.7,83,9
+12,22,blood pressure,-9.1,92,11.3
+12,23,blood pressure,-8.3,93.3,5.7
+12,24,new complaint,-7.3,99,13.1
+12,25,blood pressure,-5.4,103.3,8.8
+12,26,new complaint,-1.8,112.1,4
+12,27,child,0.3,112.1,13.5
+12,28,new complaint,4.3,116.1,14.2
+12,29,new complaint,4.6,125.6,7.2
+12,30,blood pressure,5.7,130.3,10.4
+12,31,new complaint,6,132.8,8.1
+12,32,new complaint,6.9,140.7,3.8
+12,33,blood pressure,7.1,140.9,5.9
+12,34,new complaint,12.4,144.5,22
+12,35,new complaint,17.7,146.8,12.4
+12,36,blood pressure,18.4,159.2,1.9
+12,37,blood pressure,20.9,161.1,4.4
+12,38,child,25.5,165.5,1.1
+12,39,blood pressure,27.1,166.5,6
+12,40,new complaint,30,166.6,21.4
+12,41,new complaint,34.1,172.5,8.6
+12,42,new complaint,41.9,181.1,12.9
+12,43,child,43.8,188,8
+12,44,new complaint,45.6,194,5.5
+12,45,new complaint,51.9,196,11.7
+12,46,blood pressure,53.8,199.5,2.8
+12,47,blood pressure,68,202.3,3
+12,48,child,77,205.3,30.9
+12,49,new complaint,78.3,207.7,3
+12,50,new complaint,87.7,210.7,14
+12,51,blood pressure,90.4,224.7,5.9
+12,52,new complaint,93.6,230.6,8.9
+12,53,new complaint,97.7,236.2,12.5
+12,54,new complaint,107.6,239.5,9
+12,55,blood pressure,112.4,248.5,1.4
+12,56,blood pressure,124,248.7,6
+12,57,new complaint,133.7,249.9,10.6
+12,58,blood pressure,152.2,254.7,8.7
+12,59,blood pressure,158.6,260.5,7.3
+12,60,new complaint,163.1,263.4,12
+12,61,blood pressure,179.9,267.8,4.4
+12,62,new complaint,184,272.2,9.9
+12,63,new complaint,188.9,275.4,6.9
+12,64,new complaint,199.7,282.1,9.7
+12,65,blood pressure,200.3,282.3,5.5
+12,66,child,206.2,287.8,3.9
+12,67,blood pressure,208.3,291.7,3.5
+13,1,new complaint,-33.5,0,3.4
+13,2,new complaint,-30.9,0,9.4
+13,3,new complaint,-28.5,3.4,12.2
+13,4,new complaint,-24.5,9.4,6.3
+13,5,new complaint,-22,15.6,11
+13,6,new complaint,-19.7,15.7,4.3
+13,7,blood pressure,-18.9,20,4.2
+13,8,child,-12.8,24.2,6
+13,9,new complaint,-12.5,26.6,7.2
+13,10,blood pressure,-10.8,30.2,8.6
+13,11,new complaint,-10.5,33.8,17.4
+13,12,new complaint,-10.3,38.8,2.9
+13,13,new complaint,-8.3,41.7,15.8
+13,14,blood pressure,-7.4,51.2,3.2
+13,15,new complaint,-6.1,54.4,5.7
+13,16,blood pressure,-5.9,57.5,3.7
+13,17,child,-3.2,60.1,4.7
+13,18,new complaint,-1.8,61.2,15
+13,19,child,3.6,64.8,3.9
+13,20,blood pressure,4,68.7,8.1
+13,21,child,5.8,76.2,4.1
+13,22,new complaint,11.2,76.8,17
+13,23,blood pressure,13.5,80.3,4.8
+13,24,new complaint,14.2,85.1,3.9
+13,25,new complaint,21.7,89,14.9
+13,26,new complaint,24,93.8,26.5
+13,27,new complaint,28,103.9,10.4
+13,28,blood pressure,37.8,114.3,12.2
+13,29,new complaint,50.6,120.3,9.1
+13,30,new complaint,55.4,126.5,8.6
+13,31,new complaint,57.3,129.4,10
+13,32,blood pressure,64.5,135.1,7
+13,33,new complaint,66.4,139.4,8.5
+13,34,new complaint,79.1,142.1,12.3
+13,35,blood pressure,81.3,147.9,5.4
+13,36,new complaint,86.4,153.3,14.8
+13,37,new complaint,98.2,154.4,7.3
+13,38,new complaint,109.8,161.7,15
+13,39,new complaint,110.5,168.1,6.9
+13,40,child,117.7,175,2.7
+13,41,blood pressure,124.3,176.7,3.4
+13,42,new complaint,125.3,177.7,16.9
+13,43,blood pressure,125.9,180.1,7.7
+13,44,new complaint,128.5,187.8,9.1
+13,45,blood pressure,140.2,194.6,10.2
+13,46,child,149.7,196.9,8.7
+13,47,child,152.8,204.8,6
+13,48,new complaint,155.9,205.6,8.9
+13,49,new complaint,160,210.8,6.7
+13,50,new complaint,172.1,214.5,9.1
+13,51,new complaint,182.7,217.5,20
+13,52,child,187.1,223.6,2.8
+13,53,new complaint,190.5,226.4,9.6
+13,54,new complaint,199.4,236,7.6
+13,55,new complaint,205.1,237.5,13.9
+13,56,blood pressure,209.2,243.6,2.9
+14,1,new complaint,-32.8,0,3.1
+14,2,new complaint,-32.3,0,4.6
+14,3,blood pressure,-29.8,3.1,7.6
+14,4,blood pressure,-26.8,4.6,4.1
+14,5,blood pressure,-24.7,8.7,6.3
+14,6,child,-23.7,10.7,9
+14,7,new complaint,-21.8,15,2.8
+14,8,new complaint,-20.3,17.8,5.6
+14,9,new complaint,-17.8,19.7,6.3
+14,10,blood pressure,-15.2,23.4,8.1
+14,11,new complaint,-13.7,26,10.6
+14,12,new complaint,-13.4,31.5,9.4
+14,13,new complaint,-13.1,36.6,10.2
+14,14,child,-13,40.9,2.5
+14,15,new complaint,-9.5,43.4,9.8
+14,16,blood pressure,-9,46.8,2.9
+14,17,new complaint,-7.4,49.7,6.7
+14,18,blood pressure,-6.5,53.2,4.8
+14,19,blood pressure,-3.4,56.4,15.3
+14,20,blood pressure,-3.1,58,3.9
+14,21,new complaint,-3,61.9,20.3
+14,22,blood pressure,-2.9,71.7,8.3
+14,23,blood pressure,-2.8,80,4.2
+14,24,new complaint,-2,82.2,12
+14,25,blood pressure,4,84.2,3.5
+14,26,new complaint,9.4,87.7,8.6
+14,27,new complaint,10.9,94.2,9.4
+14,28,new complaint,21.4,96.3,13.6
+14,29,blood pressure,38.7,103.6,4.2
+14,30,child,41.6,107.8,14.8
+14,31,blood pressure,47.6,109.9,8.7
+14,32,blood pressure,56.6,118.6,12.5
+14,33,new complaint,67.1,122.6,13.6
+14,34,blood pressure,78.9,131.1,11.5
+14,35,new complaint,80.1,136.2,8.2
+14,36,new complaint,93.3,142.6,18.2
+14,37,new complaint,107.4,144.4,14.5
+14,38,child,117.4,158.9,6.8
+14,39,child,122.8,160.8,14.1
+14,40,new complaint,125.3,165.7,6.7
+14,41,new complaint,130,172.4,1.7
+14,42,blood pressure,136.6,174.1,2.5
+14,43,new complaint,138.7,174.9,7.7
+14,44,blood pressure,145.3,176.6,6.1
+14,45,new complaint,147.6,182.6,9.4
+14,46,new complaint,150.1,182.7,4.9
+14,47,child,158.8,187.6,4.8
+14,48,new complaint,161.5,192,6.7
+14,49,new complaint,166.6,192.4,6.6
+14,50,new complaint,166.6,198.7,9.5
+14,51,new complaint,171.7,199,9.3
+14,52,child,181.6,208.2,3.1
+14,53,new complaint,196.2,208.3,7.5
+15,1,new complaint,-30.9,0,7
+15,2,blood pressure,-30.3,0,3.4
+15,3,new complaint,-28.8,3.4,5.3
+15,4,blood pressure,-25.9,7,8.9
+15,5,new complaint,-23.9,8.7,10.7
+15,6,new complaint,-21.8,15.9,14.2
+15,7,blood pressure,-21.1,19.4,14.2
+15,8,blood pressure,-20.7,30.1,10.3
+15,9,child,-19.2,33.6,5.3
+15,10,blood pressure,-18.3,38.9,3.9
+15,11,new complaint,-16.6,40.4,8.5
+15,12,new complaint,-16,42.8,13.6
+15,13,new complaint,-14.4,48.9,5.5
+15,14,new complaint,-13.6,54.4,11.3
+15,15,new complaint,-12.2,56.4,10
+15,16,blood pressure,-11.1,65.7,3.8
+15,17,new complaint,-10.9,66.4,6.6
+15,18,blood pressure,-10.1,69.5,9.2
+15,19,new complaint,-9,73,9.8
+15,20,blood pressure,-9,78.7,5.7
+15,21,blood pressure,-7.9,82.8,2.3
+15,22,blood pressure,-6.6,84.4,4.5
+15,23,new complaint,-6.1,85.1,9
+15,24,new complaint,-3.3,88.9,2.3
+15,25,blood pressure,-1.1,91.2,1.7
+15,26,child,1.6,92.9,10
+15,27,blood pressure,4.3,94.1,5.3
+15,28,blood pressure,5.2,99.4,2.1
+15,29,new complaint,7.6,101.5,21.4
+15,30,child,13.1,102.9,13.3
+15,31,blood pressure,13.2,116.2,5
+15,32,new complaint,21.7,121.2,5.6
+15,33,new complaint,30.7,122.9,5.3
+15,34,child,33.1,126.8,12.9
+15,35,new complaint,37.2,128.2,8.9
+15,36,new complaint,40.3,137.1,7.9
+15,37,new complaint,48.2,139.7,10.3
+15,38,blood pressure,49.7,145,4.4
+15,39,new complaint,56.2,149.4,12.9
+15,40,child,60.9,150,7.9
+15,41,new complaint,85.8,157.9,10.7
+15,42,new complaint,98.8,162.3,19.3
+15,43,new complaint,106,168.6,9.4
+15,44,child,112.3,178,7
+15,45,blood pressure,115.7,181.6,7.3
+15,46,blood pressure,123.6,185,2.3
+15,47,new complaint,128,187.3,16.7
+15,48,blood pressure,133.1,188.9,5.2
+15,49,child,135.7,194.1,4.5
+15,50,blood pressure,149.9,198.6,7.3
+15,51,new complaint,156.4,204,8.9
+15,52,blood pressure,166.9,205.9,9.1
+15,53,new complaint,172.4,212.9,9.4
+15,54,child,188,215,15.3
+15,55,blood pressure,190.6,222.3,3.1
+15,56,child,203.2,225.4,2.6
+16,1,child,-45.2,0,11.2
+16,2,child,-38,0,15.7
+16,3,new complaint,-33.9,11.2,7
+16,4,blood pressure,-33.3,15.7,4.1
+16,5,child,-31.7,18.2,3.4
+16,6,child,-25.7,19.8,4.9
+16,7,blood pressure,-23.5,21.6,7.5
+16,8,child,-22.3,24.7,12.3
+16,9,child,-21.7,29.1,11.5
+16,10,new complaint,-20.3,37,8.6
+16,11,child,-18.4,40.6,2.2
+16,12,new complaint,-17.5,42.8,3.3
+16,13,new complaint,-15,45.6,6.1
+16,14,blood pressure,-14.6,46.1,2.2
+16,15,child,-14.4,48.3,6.8
+16,16,new complaint,-13.2,51.7,2
+16,17,new complaint,-12.8,53.7,16.7
+16,18,blood pressure,-12.3,55.1,3
+16,19,new complaint,-12.1,58.1,4.3
+16,20,blood pressure,-11.2,62.4,8.3
+16,21,child,-6.6,70.4,8.9
+16,22,new complaint,-6.2,70.7,10.1
+16,23,blood pressure,-3,79.3,5
+16,24,child,-0.8,80.8,5.7
+16,25,child,0.3,84.3,7.6
+16,26,blood pressure,0.9,86.5,6.2
+16,27,new complaint,2.5,91.9,3.9
+16,28,new complaint,10.1,92.7,15.4
+16,29,blood pressure,15.9,95.8,7.7
+16,30,new complaint,17.9,103.5,12.8
+16,31,child,19.2,108.1,7.7
+16,32,blood pressure,25.7,115.8,3.4
+16,33,child,30.2,116.3,7.1
+16,34,blood pressure,37.3,119.2,3.5
+16,35,new complaint,38.6,122.7,14.9
+16,36,blood pressure,40.8,123.4,3.5
+16,37,blood pressure,45.3,126.9,2.7
+16,38,child,54.6,129.6,14.2
+16,39,new complaint,55.7,137.6,5.8
+16,40,blood pressure,60,143.4,6.7
+16,41,new complaint,95.9,143.8,9.7
+16,42,blood pressure,117.6,150.1,5.6
+16,43,new complaint,118,153.5,13.5
+16,44,new complaint,130.2,155.7,11
+16,45,blood pressure,132.1,166.7,5.5
+16,46,child,135.7,167,3.5
+16,47,child,136,170.5,10.9
+16,48,new complaint,153.4,172.2,10.9
+16,49,new complaint,153.9,181.4,2.5
+16,50,child,154.6,183.1,13.9
+16,51,child,157.8,183.9,7.2
+16,52,blood pressure,167.9,191.1,2.4
+16,53,blood pressure,168.2,193.5,3.1
+16,54,blood pressure,179.1,196.6,2.8
+16,55,new complaint,205.5,205.5,8
+17,1,new complaint,-29.9,0,18.9
+17,2,child,-26.3,0,11.9
+17,3,child,-24.8,11.9,5.6
+17,4,new complaint,-22.4,17.5,21.2
+17,5,new complaint,-18,18.9,9.1
+17,6,blood pressure,-17.8,28,4.6
+17,7,new complaint,-16.1,32.6,4.4
+17,8,new complaint,-15,37,5.1
+17,9,new complaint,-14.3,38.7,15.9
+17,10,child,-14,42.1,8.8
+17,11,blood pressure,-13.9,50.9,2.5
+17,12,new complaint,-8.5,53.4,6.1
+17,13,new complaint,-7.7,54.6,6.1
+17,14,new complaint,-7.1,59.5,7.1
+17,15,child,-1.5,60.7,8.8
+17,16,blood pressure,1.1,66.6,6.8
+17,17,child,4.5,69.5,18.2
+17,18,blood pressure,19.2,73.4,7
+17,19,child,22.6,80.4,8.3
+17,20,child,27.4,87.7,3.3
+17,21,new complaint,58.9,88.7,9.8
+17,22,new complaint,66.2,91,5.4
+17,23,new complaint,95.1,96.4,12.9
+17,24,child,96.5,98.5,5
+17,25,child,98,103.5,4.1
+17,26,blood pressure,100.6,107.6,3.6
+17,27,new complaint,105.2,109.3,6.2
+17,28,blood pressure,106.7,111.2,1.4
+17,29,new complaint,109.5,112.6,8.9
+17,30,new complaint,153.3,153.3,5.2
+17,31,child,171.6,171.6,12.8
+17,32,new complaint,176.4,176.4,9.5
+17,33,new complaint,181.5,184.4,16.4
+17,34,new complaint,192.2,192.2,11.8
+18,1,child,-60.5,0,2.2
+18,2,new complaint,-34.6,0,5.1
+18,3,new complaint,-33.5,2.2,10.3
+18,4,blood pressure,-29.8,5.1,2.1
+18,5,child,-28.6,7.2,3.5
+18,6,blood pressure,-27.1,10.7,2.8
+18,7,new complaint,-25.3,12.5,6
+18,8,child,-24.9,13.5,7.5
+18,9,new complaint,-24.6,18.5,5.3
+18,10,blood pressure,-22.8,21,3.1
+18,11,blood pressure,-18.8,23.8,6.6
+18,12,blood pressure,-17.5,24.1,2.1
+18,13,blood pressure,-13.1,26.2,3.5
+18,14,new complaint,-13,29.7,11.7
+18,15,child,-12.1,30.4,6.4
+18,16,new complaint,-10.8,36.8,8.2
+18,17,new complaint,-10.3,41.4,3.4
+18,18,child,-10.2,44.8,2.7
+18,19,child,-9.9,45,8.9
+18,20,blood pressure,-6.7,47.5,7
+18,21,new complaint,-6.3,53.9,9.1
+18,22,blood pressure,-3.2,54.5,2.4
+18,23,new complaint,-2,56.9,12.9
+18,24,blood pressure,-1.7,63,15.2
+18,25,blood pressure,-1.6,69.8,4.3
+18,26,blood pressure,6.6,74.1,4.8
+18,27,blood pressure,16.3,78.2,5.3
+18,28,child,21.1,78.9,9.4
+18,29,new complaint,38.2,83.5,8.7
+18,30,new complaint,63,88.3,19.3
+18,31,new complaint,75.6,92.2,8.3
+18,32,blood pressure,84.4,100.5,12.6
+18,33,blood pressure,85,107.6,5.8
+18,34,new complaint,96.3,113.1,12.9
+18,35,blood pressure,104,113.4,5.1
+18,36,new complaint,123.4,123.4,6.6
+18,37,new complaint,127.7,127.7,6.4
+18,38,blood pressure,146.8,146.8,3.1
+18,39,blood pressure,156.1,156.1,9
+18,40,blood pressure,167.5,167.5,4.4
+18,41,child,173.7,173.7,5.3
+18,42,new complaint,183.4,183.4,22.9
+18,43,child,184.2,184.2,12.6
+18,44,new complaint,184.3,196.8,6.8
+18,45,new complaint,186.8,203.6,11.1
+18,46,blood pressure,191.9,206.3,11.3
+18,47,child,192.4,214.7,1.9
+18,48,new complaint,200.4,216.6,3
+18,49,child,200.6,217.6,7
+18,50,child,202.8,219.6,15.7
+18,51,blood pressure,206.6,224.6,8.8
+19,1,blood pressure,-34.2,0,8.6
+19,2,blood pressure,-32.8,0,8.3
+19,3,child,-30.8,8.3,5.5
+19,4,blood pressure,-26.3,8.6,3.2
+19,5,new complaint,-24.1,11.8,7.8
+19,6,new complaint,-23.6,13.8,19.3
+19,7,child,-21.9,19.6,31.3
+19,8,blood pressure,-21.8,33.1,3.9
+19,9,new complaint,-20.5,37,5.5
+19,10,child,-20.4,42.5,4.3
+19,11,child,-18,46.8,4.9
+19,12,new complaint,-17.2,50.9,3.1
+19,13,new complaint,-16.8,51.7,5.2
+19,14,child,-15.3,54,1.8
+19,15,new complaint,-12.7,55.8,6.1
+19,16,new complaint,-12.3,56.9,5.4
+19,17,child,-11.1,61.9,6.1
+19,18,child,-10.4,62.3,13
+19,19,new complaint,-10,68,15.9
+19,20,new complaint,-4.5,75.3,3.3
+19,21,blood pressure,-3.2,78.6,2.1
+19,22,child,-0.3,80.7,5.7
+19,23,new complaint,-0.2,83.9,4.7
+19,24,new complaint,3.3,86.4,17.5
+19,25,blood pressure,10.2,88.6,5.3
+19,26,new complaint,33.5,93.9,6.4
+19,27,new complaint,39,100.3,16.8
+19,28,new complaint,64.5,103.9,9.9
+19,29,child,70.8,113.8,9.4
+19,30,new complaint,76,117.1,4
+19,31,child,77.9,121.1,15.7
+19,32,new complaint,92.4,123.2,13.3
+19,33,new complaint,101.3,136.5,6.1
+19,34,blood pressure,117.6,136.8,1.8
+19,35,new complaint,121.1,138.6,30.5
+19,36,child,128.7,142.6,5.6
+19,37,new complaint,130.4,148.2,7.1
+19,38,child,144.9,155.3,6.6
+19,39,new complaint,148.3,161.9,6.9
+19,40,blood pressure,149.8,168.8,7.1
+19,41,child,160.7,169.1,8.7
+19,42,blood pressure,198.6,198.6,4.7
+19,43,new complaint,201.2,201.2,9.8
+19,44,new complaint,204.6,204.6,22.5
+20,1,new complaint,-29.2,0,10.2
+20,2,new complaint,-27.8,0,18.3
+20,3,child,-27.8,10.2,6.9
+20,4,new complaint,-26.9,17.1,7.8
+20,5,new complaint,-25.9,18.3,5.4
+20,6,new complaint,-25.8,23.7,4.9
+20,7,new complaint,-21.6,24.9,4.5
+20,8,new complaint,-17.7,28.6,13.9
+20,9,child,-17,29.4,8.4
+20,10,blood pressure,-16.7,37.8,11.1
+20,11,child,-14.9,42.5,17.5
+20,12,new complaint,-14.7,48.9,16.5
+20,13,child,-14.1,60,3.4
+20,14,new complaint,-10.7,63.4,19.6
+20,15,blood pressure,-10.3,65.4,9.1
+20,16,child,-7.8,74.5,13.9
+20,17,new complaint,-7.8,83,7.1
+20,18,new complaint,-5.5,88.4,5
+20,19,blood pressure,-3.5,90.1,9.5
+20,20,blood pressure,-2.1,93.4,7.9
+20,21,blood pressure,0.8,99.6,10.2
+20,22,child,1.3,101.3,10.1
+20,23,blood pressure,3.3,109.8,6.1
+20,24,blood pressure,5.4,111.4,9.9
+20,25,child,5.9,115.9,7
+20,26,child,5.9,121.3,15
+20,27,new complaint,6.2,122.9,6.4
+20,28,new complaint,15.5,129.3,6.4
+20,29,blood pressure,17.2,135.7,13.4
+20,30,blood pressure,17.4,136.3,3.8
+20,31,new complaint,17.8,140.1,6.6
+20,32,new complaint,20.4,146.7,17.8
+20,33,new complaint,32.1,149.1,8.8
+20,34,new complaint,39.5,157.9,7.2
+20,35,child,44,164.5,11.3
+20,36,child,47.3,165.1,4.7
+20,37,blood pressure,53,169.8,5.2
+20,38,blood pressure,58.9,175,4.7
+20,39,new complaint,63.8,175.8,16
+20,40,blood pressure,70.9,179.7,9
+20,41,new complaint,74.8,188.7,20.7
+20,42,blood pressure,75,191.8,4.7
+20,43,new complaint,77,196.5,6.1
+20,44,child,77.5,202.6,5.3
+20,45,new complaint,92.6,207.9,5.7
+20,46,child,98.2,209.4,12.5
+20,47,blood pressure,102.4,213.6,7.1
+20,48,new complaint,104.2,220.7,10.1
+20,49,new complaint,113.5,221.9,14.1
+20,50,blood pressure,123,230.8,9
+20,51,blood pressure,138.1,236,6.3
+20,52,blood pressure,140.4,239.8,0.9
+20,53,blood pressure,143.5,240.7,9.5
+20,54,blood pressure,163.4,242.3,4
+20,55,blood pressure,170.6,246.3,6
+20,56,new complaint,172.6,250.2,12.4
+20,57,new complaint,173.5,252.3,19.2
+20,58,new complaint,180.7,262.6,6.9
+20,59,blood pressure,188.2,269.5,2.1
+20,60,new complaint,191.9,271.5,17.8
+20,61,new complaint,198.3,271.6,8.5

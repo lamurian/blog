@@ -1,4 +1,4 @@
-# Draws the covers of the thirteen courses, assets/illustrations/<course>.svg,
+# Draws the covers of the fourteen courses, assets/illustrations/<course>.svg,
 # most of them from the data of the lectures. Run from the root of the
 # repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
@@ -489,3 +489,22 @@ draw("digital-health",
   lapply(setdiff(seq_len(nrow(pulse)), fullest), function(i)
     dots(pulse[i, ], pulse$shade[i], pulse$size[i])),
   dots(pulse[fullest, ], accent, pulse$size[fullest]))
+
+# Health systems and policy analysis ---------------------------------------
+# The SIMULATED district: its 96 villages, the poorest at the bottom, each as
+# large as its number of adults with high blood pressure. The villages that
+# the visits of policy.R reach are picked out.
+home <- setwd(file.path("content", "lectures", "health-system", "files"))
+source("policy.R")
+visited <- unique(people$village[reach_of("visits")$helped])
+wealth <- read_villages(people)$wealth
+setwd(home)
+sick <- tabulate(people$village[people$high], 96)
+spot <- data.frame(village = order(wealth))
+spot$x <- left + 14 + ((seq_len(96) - 1) %% 12) / 11 * (right - left - 28)
+spot$y <- bottom + 14 + ((seq_len(96) - 1) %/% 12) / 7 * (top - bottom - 28)
+spot$size <- 5 + 21 * sqrt(sick[spot$village] / max(sick))
+reached <- spot$village %in% visited
+draw("health-system",
+  dots(spot[!reached, ], muted, spot$size[!reached]),
+  dots(spot[reached, ], accent, spot$size[reached]))

@@ -572,6 +572,15 @@ Where the spec is silent, the simplest option was chosen.
     Digital Health Monitor (its export held four countries) and a World Bank file on Kenyan
     facilities (travel times, not equipment). Dates: Saturdays from 2024-01-06 to 04-27; from
     `borders` on 2025-06-07 to 07-12, after the regulation was published; the last chapter 2026-12-28.
+40. **A course on health systems and policy analysis**, at the owner's request, in
+    `content/lectures/health-system/`: twenty-two chapters from what a health system is to a vote on one
+    policy, with system dynamics, discrete-event simulation, microsimulation and an agent-based model. It is
+    the last course; the farewell to all courses moved to it from `digital-health/practice`. The outline and
+    the data are in `docs/lectures.md`, the references in `docs/health-system-references.md`. Its files are in
+    its own directory `files/`, so no other chapter had to be rendered again; no R package was added. Left out:
+    WHO's index of service coverage (its terms of use are narrower than an open licence). Dates: Saturdays
+    from 2024-05-04 to 06-29 and from 2024-10-12 to 2025-01-04, so that it pauses for health economics; the last
+    shares its Saturday with the first of community epidemiology.
 
 ## Risks
 
