@@ -308,7 +308,7 @@ else gets a role.
 | 80 | `design` | Two Questions, One Trial | A doubt answered by experiment | Two drugs and money for one trial. Lots redrawn, ISIS-2, pairs, crossover, concealment | The doctor agrees to the whole plan and asks to see the results monthly |
 | 90 | `multiplicity` | Looking Too Often | A rule to be made before a date | The first monthly meeting is in the calendar. Looks, boundaries, false discovery, star signs | The meeting may stay without the results, and the doctor signs the half page before anyone opens them |
 | 100 | `linear-model` | One Model Underneath | A list struck through | The sheet of tests on the doctor's door and the red pen. Switches, ANCOVA, interaction | The sheet comes off the door. The 16 beats are a gap between patients and say nothing about what walking would do |
-| 110 | `diagnostics` | The Country That Bends the Line | A suspect on trial | The doctor has already deleted the United States and likes the slope. Line-up, influence, robust lines | Both slopes are reported, with what a line across countries cannot say |
+| 110 | `diagnostics` | The Country That Bends the Line | A suspect on trial | The doctor, thumb on one dot, likes the line better without the United States. Line-up, influence, robust lines | Both slopes are reported, with what a line across countries cannot say |
 | 120 | `curves` | The Line That Saw Nothing | Something odd to explain | "Age has nothing to do with it." Cuts, splines, body mass index | Keep a measurement as a number and let the line bend; the shape of a curve depends on who is in the sample |
 | 130 | `counts` | One Child, Thirty Others | A sentence corrected | "Each sick child infected about one other." Poisson, negative binomial, hurdle | The sentence rewritten, with the many who infected nobody and the one with 30, and no blame on a child |
 | 140 | `selection` | Does It Work in Budapest? | A thing sent out comes back (the turn) | The doctor offers our formula to three hospitals. Stepwise on noise, optimism, external validation | The doctor asks what was in the Swiss file, where every cholesterol reads 0 |
@@ -928,8 +928,9 @@ turn without signalling it.
   matched on sex and age to as many without, so it gives no population shares.
 - "Depression score (PHQ-9, 0 to 27)" is screening and no diagnosis. Higher means more
   symptoms.
-- Each gap in the practice trial is named by how it was worked out. 2.75 (ANCOVA) is the
-  main one, 2.5 is week 12 alone and 2.77 is the path model on 232. "About three points" is
+- Each gap in the practice trial is named by how it was worked out. `replication` gives the
+  change since week 0 (2.9 points) as the planned result and puts the adjusted 2.75
+  (ANCOVA) beside it. 2.5 is week 12 alone and 2.77 is the path model on 232. "About three points" is
   the headline.
 - 232 patients have all three visits and 70 left.
 - "Poor sleep" never "amplifies" stress.
@@ -952,8 +953,8 @@ turn without signalling it.
 | 120 | `glmer` | Who Comes Back Next Week? | A practical request | An empty chair at three o'clock, the planner, words as a sample | No promise that counselling fills chairs |
 | 130 | `path` | What Carries the Effect? | A page drafted, then taken back (the turn) | "It works." "Through what?" Paths, bootstrap, the script | The cheaper programme is an idea to test and nothing anyone should pay for yet |
 | 140 | `sem` | Arrows Between Things Unseen | Rival drawings on a napkin | Three people draw different arrows. Measurement error, equivalent models, growth curve | One sitting cannot say whether poor sleep or low mood comes first |
-| 150 | `meta` | One Study Is an Anecdote | One afternoon, 167 trials | The director asks about a therapy for insomnia. Weights, prediction interval, funnel | A gain on the sleep scale that could be about nothing in one more setting, mostly from people without heart disease |
-| 160 | `replication` | Would It Happen Again? | A draft attacked | Forking paths, 36 analyses, winner's curse, planning the next trial | The note, and the blank PHQ-9 with who will read question nine |
+| 150 | `meta` | One Study Is an Anecdote | By this evening, 167 trials | The director asks about a therapy for insomnia. Weights, prediction interval, funnel | A gain on the sleep scale that could be about nothing in one more setting, mostly from people without heart disease |
+| 160 | `replication` | Would It Happen Again? | A draft attacked | Forking paths, 36 analyses with the planned one marked, winner's curse, planning the next trial | The note, and the blank PHQ-9 with who will read question nine |
 
 **Anchors to keep.**
 
@@ -1723,7 +1724,8 @@ from records, handle treatment that reacts, and say what would overturn the answ
 - **Turn**, `time-varying`. The six lines are answered at last. The medicine spares 5.5 in 100
   over three years by weighting (95% interval 1.9 to 9.0), where the truth is 8.4. The
   director's sum was right and answered another question. The doctor was right that the
-  medicine works. The director signs the medicine's line, and then the program is opened.
+  medicine works. The director asks to see the program, and its rules and the meaning of
+  the dashed lines, held back until then, are shown. The director signs the medicine's line.
 - **After the turn** nobody asks only for the number. The doctor, shown a gain in women, asks
   whether anybody named women before looking. The director asks how an answer could be wrong
   before signing.
@@ -1791,7 +1793,7 @@ draw, a birthday or a law, and 11 and 12 return to the six lines.
 | 90 | `differences` | The State That Asked Again | A letter waiting for a signature | A change at the licence office. Subtract twice, placebo states | The director does not sign on this evidence |
 | 100 | `synthetic` | The California That Never Was | A thing to be built | A tax on tobacco. A California mixed from other states | Sales probably fell because of the law, and no promise that a tax here would do the same |
 | 110 | `target-trial` | The Trial We Could Not Run | A quick count taken apart | The director's quick sum, the six lines as a protocol, late clocks, clones and weights | The right way to count, and a file too small to say whether starting by the second visit helps |
-| 120 | `time-varying` | The Doctor Reacts | A riddle solved, then a box opened (the turn) | Pressure before and after the first prescription. Weights, the g-formula, the director's sum | The director writes what the file found under the six lines and signs the medicine's line |
+| 120 | `time-varying` | The Doctor Reacts | A riddle solved, with the program shown last (the turn) | Pressure before and after the first prescription. Weights, the g-formula, the director's sum | The director writes what the file found under the six lines and signs the medicine's line |
 | 130 | `heterogeneity` | Better for Whom? | A claim comes out smaller | A patient waiting. The Ghana trial, subgroups, forests | No difference between kinds of patient can be trusted, and nurses are not given to women and kept from men |
 | 140 | `sensitivity` | What Would Change Our Mind? | A page reviewed before signing | Negative controls, hidden causes, misreports, other studies, which design for which question | The signed page, and the doctor writing why beside a prescription |
 
@@ -1809,8 +1811,8 @@ differ:
   could go either way), which contrast (difference or ratio), by when; an action defined well
   enough to be carried out ("losing weight" is not one); interference. The crude look at
   `clinic` finds no benefit (events after 9.6 and 10.3 in 1,000 visits with and without the
-  medicine), though the script that made it says the medicine nearly halves the risk: a riddle
-  to be solved in `time-varying`, **do not solve it here**.
+  medicine), though the program's own answer to the six lines, told at the end, is 84 fewer in
+  1,000: how to get that from the file is for `time-varying`, **do not solve it here**.
 - `diagrams` (simulation, **say so**; `cohort`): paths, chains, forks and colliders; which
   paths are open; the **back door**; d-separation by hand on a small diagram; adjusting for a
   consequence, an M-shaped trap; good, bad and useless controls; why the other rows of a
@@ -1876,7 +1878,8 @@ differ:
   simulating visit after visit; both near the truth of 8.9 against 17.3% where the crude
   comparison sees nothing (weights give 8.7 and 14.1, the g-formula 8.7 and 14.8: this file is a quiet draw;
   over fresh clinics both average close to the truth); patients who left. It solves the
-  riddle of `question`, and opens `clinic.R` at its end.
+  riddle of `question`, and opens `clinic.R` at its end. Until then it holds back the
+  program's rules and what the dashed lines mean.
 - `heterogeneity` (`ghana`, a **real** trial with 32 centres; simulation, **say so**): the
   scale decides (a constant ratio is not a constant difference); one factor at a time and its
   false finds; risk-based subgroups; learners with two models and with one, trees that ask
@@ -1984,7 +1987,7 @@ groups, compare models, monitor a trial, pool evidence, and turn a belief into a
 | 30 | `priors` | Where Beliefs Come From | An interview | The director's middle and limits, flat priors, three priors on a gap | All three put the gap above zero and differ about its size; the director signs under the rule |
 | 40 | `computation` | From a Grid to a Skateboard | A tool built and tested | A grid that would run for millions of years, then Hamiltonian moves | Why the oldest are less often ill stays open |
 | 50 | `regression` | A Line with a Doubt | A forecast before a measurement | A woman of sixty waits, and the reading is to be written down first | To know her pressure, measure it. The doctor picks up the cuff |
-| 60 | `outcomes` | Yes, No, How Many | A fault found and held | "Need not fear heart disease", since none of 4 had it. Counts and tiredness | The doctor strikes it out and writes a share with its range |
+| 60 | `outcomes` | Yes, No, How Many | A fault found and held | "Need not fear heart disease", since none of 4 had it. Counts and tiredness | Under "What the page may say", the doctor copies the answer onto the page, the part about the prior too |
 | 70 | `hierarchies` | Borrowing, Done Properly | A claim comes out smaller | Copy the centre with four patients? | "Copy nothing yet. Count the next patients" |
 | 80 | `checking` | Can the Model Fake Our Data? | A game, then an inspection | Six bar charts, one real; the model invents epidemics | The program passed its test, so the faults belong to the model |
 | 90 | `comparison` | Which Model Deserves the Vote? | A contest with two judges | Three forecasts disagree; leave-one-out, Bayes factors | A yes or no depends on what one thought possible, so we give the size |
