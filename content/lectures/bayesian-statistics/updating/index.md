@@ -19,28 +19,27 @@ params:
 ---
 
 
-It is Monday at the heart clinic, and you are new. The doctor is going through
-our patients one by one. The first has heart disease. "Everybody who comes here
-is ill," says the doctor. The second does not. "Half of them, then." By the fifth
-patient it is four in five.
+It is Monday, your first at the heart clinic, where you have been hired to look
+after the numbers. A senior doctor is leafing through a folder of records and
+calls out a share after each one. The first patient has heart disease. "They are
+all ill, then," says the doctor. The second does not. "Half of them." By the
+fifth it is four in five, and the doctor writes that down.
 
-**The statistician** has been listening. "How much should one more patient change
-our mind?"
+**The statistician**, who likes a belief to be written down and dated before the
+data come in, reaches over and writes beside the figure, "How do you know?"
 
-That question opens a course about numbers that change what we believe. You can
-start here. [What We Believed Before](/lectures/statistics/bayes/) is the short
-tour.
+The doctor wants to start an exercise programme for heart patients, and the
+director, who would have to pay for it, has not said yes. There are no figures on
+any programme. There is the folder, and sooner or later the clinic will have to
+act on a number like the doctor's.
 
-The folder holds 303 records from the Cleveland Clinic, collected in the
-1980s.[^1] One is in it twice, which leaves 302 people. All were
-having angiography, an X-ray of the arteries of the heart. "Heart disease" means
-that at least one artery was narrowed by more than half.[^2] Our copy had
-the diagnosis written backwards
-([The Label That Lied](/lectures/biostatistics/independence/) found out), so we
-use the repaired one. In all, 138 of the 302 are ill.
-
-The doctor is after the share of patients like these who have heart disease.
-Nobody tells us that share. We learn it a patient at a time.
+The folder holds 303 records of patients examined at the Cleveland Clinic
+in the 1980s.[^1] One is in it twice, which leaves 302 patients.
+All had an X-ray of the arteries of the heart, called angiography, and "heart
+disease" means that at least one artery was narrowed by more than
+half.[^2] Our copy had the diagnosis written backwards, and we use the
+repaired column. In all, 138 of the 302 are ill,
+46 in 100.
 
 {{% lectures/code %}}
 
@@ -74,8 +73,8 @@ data.frame(patient = 1:6, disease = ill[1:6],
 
 ## The first guess says everybody is ill
 
-The doctor takes the share among those seen so far. We meet our patients in a
-shuffled order.
+The doctor takes the share among the records seen so far. We go through the
+folder in a shuffled order.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -94,7 +93,7 @@ shuffled order.
 The doctor's opinion swings with every patient.
 {{% /lectures/table %}}
 
-After one patient this method is certain, and one person cannot tell us that.
+After one patient this method is certain, which one person cannot justify.
 It assumes we knew nothing before we started, not even that some people are ill
 and some are not.
 
@@ -108,9 +107,10 @@ both answers are possible.
 What you believe before seeing the data is called the **prior**, and what you
 believe afterwards the **posterior**.
 
-Down the corridor sits the director. "Where I worked before, about one in five
-was ill," says the director, and is very sure of it. We invented that memory. The
-director's pocket holds 100 cards before we start, 20 of them "ill".
+The director has a prior already. "Where I worked before, about one in five was
+ill," says the director, who is very sure of it. We have made up that memory for
+the story. So the director's pocket holds 100 cards before we start, 20 of them
+"ill".
 
 {{% lectures/walkthrough id="1" %}}
 How far does one ill patient move each of them?
@@ -163,31 +163,30 @@ round(100 * moved, 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-There is the answer in its simplest form. An ill patient counts as 100 in 100,
-so the gap between this patient and the doctor's guess is 50.
-Share that gap among all the cards you now hold, the new one included.
+Both sums follow one rule. An ill patient counts as 100 in 100, so for the
+doctor the gap between this patient and the old guess is
+50. Share that gap among all the cards you now hold, the
+new one included.
 
 {{% lectures/takeaway %}}
 
 One more patient moves you by their surprise, shared among all the patients you
-now hold.
+then hold, which is 16.7 in 100 with the doctor's two
+cards and 0.8 with the director's hundred.
 
 {{% /lectures/takeaway %}}
 
-A weak belief has few cards, so each patient shakes it. Every belief grows
-stronger as patients arrive.
+A belief held on few cards is shaken by every patient, and every belief grows
+heavier as patients arrive.
 
 {{% lectures/keynumber %}}
 0.2
 <!--slot-->
 
 in 100 is the furthest that one more patient can move the doctor's guess after
-all 302 patients. The first one moved it by 17.
+all 302 patients. The first one moved it by 16.7.
 
 {{% /lectures/keynumber %}}
-
-But a single guess cannot say how firmly it is held.
-
 {{% lectures/code %}}
 
 ``` r
@@ -206,8 +205,9 @@ round(100 * c(guess = final, step), 2)
 
 ## A belief is a curve
 
-Two cards split one and one, and a thousand split in half, both say 50. They are
-very different beliefs. So draw the belief. Put every possible share along a
+A single guess does not say how firmly it is held. Two cards split one and one,
+and a thousand split in half, both say 50, although the second belief is far
+harder to shift. So we draw the belief. Put every possible share along a
 line, and above each a height that says how believable it is. With the doctor's
 two cards the line is level.
 
@@ -238,8 +238,6 @@ After all 302 we may say it plainly. Given our start and our assumptions, the
 share lies between 40 and 51 in 100 with a
 probability of 95%, and 46 is our best single guess.
 
-The cards and the curve are the same thing seen twice.
-
 {{% lectures/deeper %}}
 Bayes' rule for a share, and why counting is enough
 <!--slot-->
@@ -262,8 +260,8 @@ One patient has the likelihood <span class="lc-nowrap">\(\theta^{y} (1-\theta)^{
 $$\theta^{a+y-1}(1-\theta)^{b+(1-y)-1}$$
 
 This is again a beta, with \(a+y\) and <span class="lc-nowrap">\(b+1-y\).</span> So \(a\) and \(b\) are the "ill"
-and "not ill" cards, and a flat prior is <span class="lc-nowrap">\(a = b = 1\).</span> Why such a happy
-coincidence happens, and for which other kinds of data, is the next chapter.
+and "not ill" cards, and a flat prior is <span class="lc-nowrap">\(a = b = 1\).</span> Some other kinds of data
+have a matching curve of their own.
 
 The best guess used here is the mean of the curve, <span class="lc-nowrap">\(a/(a+b)\).</span> With
 \(m = a + b\) cards before, the step is
@@ -295,9 +293,6 @@ max(abs(height - dbeta(grid, 1 + k, 1 + n - k)))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-All this came from one particular order of patients. That should worry us.
-
 {{% lectures/code %}}
 
 ``` r
@@ -358,21 +353,21 @@ Bayes' rule for a share, and why counting is enough
 
 ## The same patients in any order
 
-Would another morning have ended somewhere else? The pocket does not remember
-which card went in first. <a href="#fig-order" class="quarto-xref">Figure 3</a> shows the doctor's guess along three
-shuffled orders, and along the order in which the folder is filed. The folder is
-sorted by diagnosis: its first 164 patients are all
-free of disease.
+Another morning would have brought the records in another order. The pocket does
+not remember which card went in first, and <a href="#fig-order" class="quarto-xref">Figure 3</a> shows the doctor's guess
+along three shuffled orders and along the order in which the folder is filed. As
+filed it is sorted by diagnosis, and its first
+164 patients are all free of disease.
 
 <figure id="fig-order">
 <img src="figures/fig-order-1.svg" alt="The best guess against the number of patients seen, from 0 to 302. Three solid lines start at 50, jump about, and draw close together near 46 after about 150 patients. A dashed line drops to almost zero, stays there until patient 164, then climbs steeply. All four meet at 46 at the end." loading="lazy">
 <figcaption>Figure 3: Four orders, one end. The dashed line reads the folder as filed, sorted by diagnosis.</figcaption>
 </figure>
 
-All four end at 46, on the same curve. One at a time or all at once,
-the answer is the same.
+All four end at 46, on the same curve, whether the patients are taken
+one at a time or all at once.
 
-The road there is another matter. A doctor who reads the folder from the top
+The road there is another matter. Somebody who reads the folder from the top
 would say after 164 patients that under 1 in 100 are ill, with
 an interval that stops near 2. That is confident and very wrong.
 Our sum takes for granted that each patient is a fresh draw from the same share,
@@ -413,9 +408,6 @@ c(shuffled = sum(diff(ill) != 0),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So the order is harmless once everybody is in. The starting cards are not.
-
 {{% lectures/code %}}
 
 ``` r
@@ -461,8 +453,6 @@ Why the order cannot matter, and when it would
 {{% /lectures/code %}}
 
 ## Two colleagues, one folder
-
-The doctor and the director now both read the whole folder.
 
 {{% lectures/walkthrough id="2" %}}
 Where does each of them stand after everybody?
@@ -512,14 +502,11 @@ bring two such people together, but slowly if a starting pocket is heavy. If the
 share held steady, these two would come within 1 in 100 only after about
 2,500 patients.
 
-Is the director wrong? That depends on whether those earlier patients were like
-ours. If they came from a clinic for milder complaints, they should count for far
-less. A prior is a claim about the world and needs a reason that others can
-check, so the statistician writes it down before the data arrive. Where good ones
-come from is the subject of
-[Where Beliefs Come From](/lectures/bayesian-statistics/priors/).
-
-An analyst asks two things of any start.
+The director is not simply wrong. How much those earlier patients should count
+depends on whether they were like these. If they came from a clinic for milder
+complaints, they should count for far less. A prior is a claim about the world
+and needs a reason that others can check, which is why the statistician wants it
+written down and dated before the data arrive.
 
 {{% lectures/deeper %}}
 How far the answer depends on the start, and does it find the truth?
@@ -550,8 +537,8 @@ outnumber the imagined ones.
 Table 1: The same patients, different starting pockets.
 {{% /lectures/table %}}
 
-**A known truth.** Here all patients are **simulated**. We pick a share, draw
-302 invented patients from it, form the 95% interval, and see whether it holds the
+**A known truth.** To know the truth we let the computer make the patients. We
+pick a share, draw 302 of them from it, form the 95% interval, and see whether it holds the
 share we picked. We repeat this 10,000 times. When the shares themselves are drawn
 from the flat prior, the interval should succeed in 95 of 100 cases, and it does.
 When the truth is fixed at 46 in 100 and we start from the director's cards, it
@@ -599,9 +586,6 @@ c(flat = flat_any, director = director_46)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A heavy start is slow to move. There is one kind that never moves.
-
 {{% lectures/code %}}
 
 ``` r
@@ -637,8 +621,9 @@ How far the answer depends on the start, and does it find the truth?
 
 ## A belief that cannot move
 
-The director is irritated. "It is never above 40 in 100." Put that into the
-curve, level up to 40 and a height of exactly zero above, and show it everybody.
+The director does not care for the way the guess drifts upwards. "It is never
+above 40 in 100." We can put exactly that into a curve, level up to 40 and a
+height of zero above, and show it the whole folder.
 
 <figure id="fig-never">
 <img src="figures/fig-never-1.svg" alt="Two panels of curves. Above, with a level start, a symmetric hill centred near 46. Below, with nothing allowed above 40, the curve rises steeply to a sharp peak just under 40 and is zero beyond it. A dotted line marks 40 in both." loading="lazy">
@@ -649,11 +634,12 @@ With a level start, the chance that the share is above 40 is now 98 in
 100. In the director's curve it is zero, and the belief is pushed up against the
 wall, with a best guess of 39. Imagine ten times as many
 patients, ill in the same proportion: the guess creeps to 39.9
-and still cannot pass 40. Zero times anything is zero.
+and still cannot pass 40, because a height of zero multiplied by any likelihood
+stays zero.
 
 Had the director kept just 1 part in 100 of belief above 40, our 302 patients
 would have raised it to 23 in 100. Four times as many, ill in the same
-proportion, would take it past 99.[^6] Slow, but it gets there. Give
+proportion, would take it past 99.[^6] The climb is slow, but it happens. So give
 nothing a height of zero unless it cannot happen.
 
 {{% lectures/code %}}
@@ -720,7 +706,8 @@ the next patient is ill comes out as our best guess, 46 in 100. It
 knows nothing of this person's age or pain, and holds only for people who reach a
 clinic the way ours did.
 
-Two patients at once hold a surprise. Go back to the start of the morning.
+With two patients at once something else happens. Go back to the morning, before
+any record was read.
 
 {{% lectures/walkthrough id="3" %}}
 Before seeing anybody, how likely are two ill patients in a row?
@@ -785,8 +772,8 @@ of the next ten patients will have heart disease, with a probability of
 We had pinned the share down to 40 to 51 in 100. For
 ten patients the range is far wider, 20 to
 80 in 100. More patients in the folder shrink our doubt about
-the share. They cannot shrink the luck of which ten walk in next. Whoever
-prepares for exactly 5 ill patients has misread us.
+the share. They cannot shrink the luck of which ten walk in next, so the clinic
+should not prepare for exactly 5 ill patients among them.
 
 {{% lectures/deeper %}}
 The formula for the next ten, and a check
@@ -807,7 +794,7 @@ The last factor tends to 1 as the cards pile up.
 
 The same forecast can be simulated, which works for models with no formula: draw a
 share from the posterior, then draw ten patients with that share, and repeat.
-These patients are **simulated**. In our run no chance differs from the formula's
+In our run no chance differs from the formula's
 by more than 0.2 in 100.
 
 Plugging the best guess straight into the binomial, the rings in the figure, leaves
@@ -891,22 +878,20 @@ The formula for the next ten, and a check
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we can tell the doctor
+## A note in place of four in five
 
-One more patient should move us by their surprise, shared among all the patients
-we then hold, real and imagined. Early on that is a lot, and after 302 it is
-under 0.2 in 100. The share with heart disease is
-about 46 in 100, plausibly 40 to 51. Of
-the next ten, expect 2 to 8.
+The doctor asks for something to put where the four in five stood. You write it,
+and the statistician has you date it.
 
-None of this says why anybody is ill, or what to do for the one in front of you.
-It describes who came to one clinic, decades ago.
+> About 46 in 100 patients like those in the folder have heart disease
+> (95% credible interval 40 to 51). Of the next ten
+> like them, expect 2 to 8 to be ill. They had all
+> come to one clinic in the 1980s to have the arteries of their hearts X-rayed.
 
-"Yes or no, I follow," says the doctor. "Now do dengue cases, a count for each
-province. And blood pressure." We have one curve for one kind of question. What
-about counts and pressures?
-
-Next: [Curves That Stay in the Family](/lectures/bayesian-statistics/families/).
+The doctor strikes out the four in five and pins the note beside the
+statistician's question. "Patients like those," says the doctor, reading the last
+line again. "Not everybody who comes through our door." The note does not say why
+anybody is ill, or what to do for the person in front of you.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;dataset&#93;. UCI Machine Learning Repository.

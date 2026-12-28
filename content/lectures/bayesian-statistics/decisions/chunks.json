@@ -25,14 +25,14 @@
     },
     "fig-trial": {
       "alt": "Three lines over patients per group from 50 to 1,600. The sceptic's value rises steeply and then flattens towards a thin line near 5,100, the value of knowing everything. The enthusiast's value stays low, at most about 750. The cost rises straight, from 600 to 3,700, between the two curves.",
-      "caption": "What a further trial is worth to each of the two, and what it costs, all in invented points. Made by simulation from the beliefs after the simulated trial.",
+      "caption": "Simulated trial. What a further trial is worth to each of the two, and what it costs, all in invented points.",
       "code": "kinds <- c(\"Worth, sceptic\", \"Worth, enthusiast\", \"Cost\")\nlines3 <- data.frame(\n  n = rep(sizes, 3),\n  points = c(value[, \"sceptic\"], value[, \"enthusiast\"], cost),\n  kind = factor(rep(kinds, each = length(sizes)), kinds))\nggplot(lines3, aes(n, points, colour = kind, linetype = kind)) +\n  geom_hline(yintercept = future * worth[[\"sceptic\"]],\n             linewidth = 0.4) +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 50, y = future * worth[[\"sceptic\"]] + 450,\n           hjust = 0, label = \"Perfect knowledge, sceptic\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\", \"#161c26\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\", \"dotted\")) +\n  scale_x_continuous(breaks = c(100, 500, 1000, 1500)) +\n  scale_y_continuous(labels = function(y) format(y,\n    big.mark = \",\", trim = TRUE), limits = c(0, 6000)) +\n  labs(x = \"New patients in each group\", y = \"Points\",\n       colour = NULL, linetype = NULL) +\n  theme(legend.position = \"top\") +\n  guides(colour = guide_legend(nrow = 2))",
       "figure": "figures/fig-trial-1.svg",
       "output": ""
     },
     "fig-two": {
       "alt": "Two overlapping hills over events prevented per 100, from about minus 8 to 17. The sceptic's hill has its average at 3.2, left of a dashed line at 4. The enthusiast's hill has its average at 7.7, right of it.",
-      "caption": "Events prevented per 100 patients, as two people believe after the same simulated trial. Dots mark their averages. The dashed line is the price, 4.",
+      "caption": "Simulated trial. Events prevented per 100 patients, as two people believe afterwards. Dots mark their averages. The dashed line is the price, 4.",
       "code": "names2 <- c(\"Sceptic\", \"Enthusiast\")\ndens <- do.call(rbind, lapply(1:2, function(i) {\n  d <- density(gain[[i]], from = -9, to = 18, n = 300)\n  data.frame(x = d$x, y = d$y, who = names2[i])\n}))\ndens$who <- factor(dens$who, names2)\ndots <- data.frame(x = avg, y = 0, who = factor(names2, names2))\nggplot(dens, aes(x, y, colour = who, linetype = who)) +\n  geom_vline(xintercept = price, linetype = \"dashed\") +\n  geom_line(linewidth = 1) +\n  geom_point(data = dots, aes(x, y, shape = who), size = 4) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  scale_y_continuous(breaks = NULL) +\n  labs(x = \"Events prevented per 100 patients\", y = \"Belief\",\n       colour = NULL, linetype = NULL, shape = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-two-1.svg",
       "output": ""
@@ -87,8 +87,8 @@
     "content/lectures/bayesian-statistics/decisions/figures/fig-line-1.svg": "7890c2a0c83f9ff362137f9542656e425897808712ff347156cd6be3f08333d4",
     "content/lectures/bayesian-statistics/decisions/figures/fig-trial-1.svg": "86a2363347c3271b137fa05555ed082653648c9fa3765cbdf23eb5cd908b1403",
     "content/lectures/bayesian-statistics/decisions/figures/fig-two-1.svg": "76828d52cf1b5e20782a9a9bfbe60556b1af84e5b06e26081bc53d7f031e8581",
-    "content/lectures/bayesian-statistics/decisions/index.md": "e8dc74724ea308721d25642ab7bc64b8bcc980deaa0a9d0cd574cc8baf484294",
-    "content/lectures/bayesian-statistics/decisions/index.qmd": "27dc78362f2a005efb5ffaba93e89e563ab28820a1e519e47878680d37966bb5",
+    "content/lectures/bayesian-statistics/decisions/index.md": "bc07d7a8cc589984d343190d17d9fa364347f12d69f0907ad285abf3d0631064",
+    "content/lectures/bayesian-statistics/decisions/index.qmd": "9cb80a6c2f74d074754a10f30bc9aa1cdb89e94701f88b54fd29cf49f057f21b",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

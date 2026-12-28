@@ -8,8 +8,8 @@ slides:
 
       Which do I believe?"
     notes: |
-      The last chapter could sink a model, never crown one. Now we put models
-      side by side.
+      A check of whether a model can fake the data can sink it, but cannot
+      say which of the survivors is best. So we put them side by side.
 
   - layout: content
     heading: Three models of blood pressure
@@ -180,7 +180,7 @@ slides:
       the gain is 9 points, give or take 9. With two against four it is 31.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: The note for the doctor
     body: |
       Let the scatter grow with age.
 
@@ -189,12 +189,3 @@ slides:
     notes: |
       Neither judge says whether 3 mm Hg matters to anybody's health, or who needs
       treatment.
-
-  - layout: statement
-    heading: '"Now judge a treatment"'
-    body: |
-      The clinic's exercise trial is **simulated**, and six months in.
-
-      May we stop?
-    notes: |
-      The next chapter: May We Stop Now?

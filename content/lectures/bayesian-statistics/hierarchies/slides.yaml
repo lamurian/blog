@@ -38,7 +38,7 @@ slides:
       usual of an insurance-only centre is 16.7.
 
   - layout: statement
-    heading: So much for the miracle
+    heading: Centre 8 after borrowing
     body: |
       16.7 + 0.13 × (40.1 − 16.7) = **19.8 mm Hg**
 
@@ -154,19 +154,11 @@ slides:
       brms writes models this way by itself.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What goes back on the sheet
     body: |
-      Probably a little above the usual: about **20 mm Hg**, nothing like 40.
+      About **20 mm Hg**, where four patients showed 40.
 
       Copy nothing yet. Count the next patients.
     notes: |
       A centre borrows more when it has fewer patients and when centres are
       more alike.
-
-  - layout: statement
-    heading: Next
-    body: |
-      "The models grow. Would we notice if one were nonsense?"
-    notes: |
-      The engine warns when it has lost its way, not when the model is wrong.
-      Next: Can the Model Fake Our Data?

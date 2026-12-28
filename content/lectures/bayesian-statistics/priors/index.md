@@ -19,19 +19,20 @@ params:
 ---
 
 
-[Curves That Stay in the Family](/lectures/bayesian-statistics/families/) made the sums easy,
-and then the doctor confessed. "Six cases a month, and 130 give or take 5: I
-made those up while you waited. Where is the first curve supposed to come from?"
+**The statistician** has drawn a chair up to the director in your office at the
+heart clinic. "Give me a middle value for the share of
+patients who have heart disease, and two limits that you would be very surprised
+to see crossed."
 
-The director has a pen ready. "So I can write down anything?"
+"About 20 in 100," says the director. "Below 10 or above 30 would surprise me very
+much." Both of these answers are invented.
 
-"No," says **the statistician**.
-
-In [One Patient at a Time](/lectures/bayesian-statistics/updating/) the director's belief,
-that one patient in five sent here has heart disease, was a pocket of 100 cards:
-20 "ill" and 80 not. Such a **prior**, what we believe before seeing the data,
-needs a reason that others can check. Where does a good one come from, and how
-do we notice a bad one before any data arrive?
+The patients in question are like those in our folder of 303 records of patients
+examined at the Cleveland Clinic in the 1980s. "Heart disease" means an artery
+narrowed by more than half, and our copy had the diagnosis backwards, so we use
+the repaired one. In [One Patient at a Time](/lectures/bayesian-statistics/updating/)
+the director's belief was a pocket of 100 cards, 20 "ill" and 80 not. Such a **prior**, what we
+believe before seeing the data, needs a reason that others can check.
 
 {{% lectures/code %}}
 
@@ -50,26 +51,19 @@ c(heart_patients = nrow(heart),
 
 {{% /lectures/code %}}
 
-## Ask for a range, not for a curve
+## Ask for a range
 
-Ask how long the drive to the airport takes, and you hear "about forty
-minutes, surely under an hour": a middle and a limit, not a curve. So the
-statistician asks that way.
-
-"Give me a middle value for the share, and two limits that you would be very
-surprised to see crossed."
-
-"About 20 in 100. Below 10 or above 30 would surprise me very much."
-
-These people and answers are invented.
+Ask how long the drive to the airport takes, and you hear "about forty minutes,
+surely under an hour". So the statistician asks for a middle and limits, and
+draws the curve afterwards.
 
 {{% lectures/walkthrough id="1" %}}
 How many cards is the director's answer worth?
 <!--slot-->
 
-1.  Read "very surprised" as: 95 times in 100 the share is between the limits.
-    For a hump-shaped curve that is about two **standard deviations**, the "give
-    or take" of the last chapter, on each side.
+1.  Take "very surprised" to mean that 95 times in 100 the share is between the
+    limits. For a hump-shaped curve that is about two **standard deviations**,
+    typical distances from the middle, on each side.
 
     (30 − 10) / 4 = 5 in 100
 
@@ -115,26 +109,27 @@ c(spread = spread, cards = cards,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So the words have a size, as "give or take 5" was worth 16 women. The pocket of
-100 cards, read back as words, says "very surprised below
-13 or above 28". That is surer
-than the director turns out to be (<a href="#fig-words" class="quarto-xref">Figure 1</a>).
+The words have a size, counted in patients. The pocket of 100 cards, read back
+as words, says "very surprised below 13 or above
+28". That is surer than the director turns out to be
+(<a href="#fig-words" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-words">
 <img src="figures/fig-words-1.svg" alt="Two hump-shaped curves over the share with heart disease, both with their top near 20 in 100. The dashed curve for 100 cards is taller and narrower. The solid curve for 63 cards is lower and wider, and nearly fills the space between two dotted lines at 10 and 30." loading="lazy">
 <figcaption>Figure 1: The director’s own limits, dotted, give a wider curve (solid) than the pocket of 100 cards (dashed). The answers are invented.</figcaption>
 </figure>
 
-Before accepting the curve, the statistician says it back differently. "So
+The statistician says the curve back differently. "So
 of your next ten patients, five or more would be ill only 5 times
-in 100?" The director agrees.
+in 100?" The director agrees, and the statistician writes the curve down with the
+date. Unlike the director's earlier "never above 40 in 100", it gives no share a
+height of zero, so patients can still move it.
 
 Be generous with limits. In experiments, the ranges people gave for numbers
-were systematically too narrow.[^1] So ask: "If a trusted colleague said the
+were systematically too narrow.[^1] So ask, "If a trusted colleague said the
 truth lies outside, would that be absurd?" If not, move the limit.
 Structured ways of questioning experts exist to curb such habits.[^2] And if the old clinic was unlike ours, its patients should
-count for less. The same questions settle how many months the doctor's memory of
-dengue deserves.
+count for less.
 
 {{% lectures/deeper %}}
 Fitting a curve to the answers exactly
@@ -256,7 +251,7 @@ Fitting a curve to the answers exactly
 
 ## Two people who know nothing
 
-A colleague wants no opinion at all: "Every share equally believable." That is
+A colleague wants no opinion at all. "Every share equally believable." That is
 a **flat prior**.
 
 Spread sand evenly along a rubber strip, then stretch one end. The sand is no
@@ -316,7 +311,8 @@ is the belief that the wide bell puts on shares below 1 or above 99 in 100.
 {{% /lectures/keynumber %}}
 
 It holds that a disease strikes nearly nobody or nearly everybody. A bell with a
-standard deviation of 1.5 does so only 0.2 times in 100.
+standard deviation of 1.5 does so only 0.2 times in 100. A
+prior that is flat on one scale says something definite on another.
 
 {{% lectures/deeper %}}
 Why the scale changes the shape
@@ -341,14 +337,6 @@ then using a mild bell-like prior with long tails that expects moderate
 effects.[^3]
 
 {{% /lectures/deeper %}}
-
-So the colleague cannot escape having an opinion.
-
-{{% lectures/takeaway %}}
-
-No prior knows nothing. Flat on one scale is an opinion on another.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -396,21 +384,23 @@ ggplot(bars, aes(share, belief)) +
 
 ## Let the prior invent patients
 
-Now a doubt about pressure. We describe blood pressure by a straight line over
-age, with three unknown numbers: the average at age 50, what ten more years add
-(the **tilt**), and how far people of one age lie from that average. Each gets
-a prior. What the three claim together is hard to see.
+Blood pressure raises a harder case. We describe it by a straight line over age
+with three unknown numbers, which are the average at age 50, what ten more years
+add (the **tilt**) and how far people of one age lie from that average. Each gets
+a prior, and what the three claim together is hard to see.
 
-[The last chapter](/lectures/bayesian-statistics/families/) asked what a memory expects a
-month to look like, its **prior predictive** forecast. Do that here: draw three
-numbers from the priors, then a person of some age from that line, and repeat.
-These people are **simulated**. Only their ages come from real adults,
-5,250 examined in the United States in 2017 and 2018.[^4]
+What a prior expects to see, before any data, is its **prior predictive**
+forecast, as for [the dengue counts](/lectures/bayesian-statistics/families/). So
+we draw three numbers from the priors, then a person of some age from that line,
+and repeat. The computer makes these people, and only their ages come from real
+ones, namely the 5,250 US adults with a blood pressure reading,
+among 5,533 examined in 2017 and 2018 for the health survey NHANES,
+whose survey weights we ignore.[^4]
 
-The first prior "knows nothing": the average at 50 may be anything from 400
+The first prior "knows nothing". Its average at 50 may be anything from 400
 below zero to 400 above, ten years may add or take off 200, and people may
-typically lie up to 200 from the line. The second is what a doctor might say
-(we invented it). The doctor would be very surprised if
+typically lie up to 200 from the line. The second is what a doctor might say, and
+we made it up. The doctor would be very surprised if
 
 - the average at 50 were below 105 or above 145 mm Hg;
 - ten years more added or took off more than 10 mm Hg;
@@ -431,23 +421,18 @@ The mild prior invents 2 in 100 people below 70
 and almost none above 250. About 16 in
 100,000 are below zero, so it is not perfect.
 
-Such a look at made-up data, before any real data are used, is a **prior
+Such a look at made-up data before the real ones is a **prior
 predictive check**.[^5] A prior like the mild one, which rules out the
 absurd and little else, is called **weakly informative**.
 
-{{% lectures/takeaway %}}
-
-Judge a prior by the patients it makes up.
-
-{{% /lectures/takeaway %}}
-
-Units are where priors go wrong. "At most 10" was meant for ten years. Typed in
+A prior can also go wrong in its units. "At most 10" was meant for ten years. Typed in
 as "for every year", it lets an 80-year-old's pressure be
 600 mm Hg above or below a 20-year-old's.
 
-With all the real adults, both priors give the same line. A wide prior bites where data are thin or a model has many parts: an
+With all the real adults, both priors give the same line. A wide prior bites
+where data are thin or a model has many parts, as with an
 [estimate that runs away](/lectures/bayesian-statistics/outcomes/), a
-[spread between a few centres](/lectures/bayesian-statistics/hierarchies/), a
+[spread between a few centres](/lectures/bayesian-statistics/hierarchies/) or a
 [test of no effect](/lectures/bayesian-statistics/comparison/).
 
 {{% lectures/deeper %}}
@@ -558,9 +543,9 @@ The check in code, scaling, and software
 
 ## A sceptic and an enthusiast
 
-Is resting blood pressure higher in patients with heart disease, meaning an
-artery of the heart narrowed by more than half? Before anybody computes the gap,
-three colleagues, all invented, say what they expect.
+The next question is whether resting blood pressure is higher in the folder's
+patients with heart disease. Before anybody computes the gap, three colleagues say
+what they expect. These answers are invented too.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -580,18 +565,18 @@ The director holds a **sceptical prior**, centred on "no difference" and hard to
 move. The doctor's is an **enthusiastic prior**, centred on a hoped-for
 difference, and the statistician's is weakly informative. For two real
 radiotherapy trials, clinicians' expectations were turned into a sceptical and
-an enthusiastic prior.[^6] For watching a running trial, see [May We Stop Now?](/lectures/bayesian-statistics/trials/).
+an enthusiastic prior.[^6]
 
-Now, among all 302 patients, the 138 with
+Among all 302 patients, the 138 with
 heart disease have a pressure 5.1 mm Hg higher on average,
 with a 95% confidence interval from
 1.2 to
 9.1. The **standard error**, the
 typical miss of such a figure, is 2.0.
 
-To combine a belief with it,
-[the last chapter](/lectures/bayesian-statistics/families/) gave the rule: a weighted average,
-where the surer side weighs more.
+To combine a belief with it we use the same rule as for
+[the pressures of women](/lectures/bayesian-statistics/families/), a weighted
+average in which the surer side weighs more.
 
 {{% lectures/walkthrough id="3" %}}
 What does the sceptical director believe after all patients?
@@ -604,9 +589,9 @@ What does the sceptical director believe after all patients?
 
 2.  The weight of a side is one over its standard deviation squared.
 
-    director: 1 / 2.5² = 0.16
+    for the director 1 / 2.5² = 0.16
 
-    patients: 1 / 2.04² = 0.24
+    for the patients 1 / 2.04² = 0.24
 
 3.  Take the weighted average of 0 and 5.1.
 
@@ -639,26 +624,25 @@ arrive in a shuffled order.
 
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Four panels of horizontal intervals for the director, statistician and doctor. Before any patient, the doctor sits far to the right of the other two. After 20 patients the three still differ widely. After 100 they are closer. After all 302 they are near 3, 5 and 7 mm Hg, with overlapping intervals." loading="lazy">
-<figcaption>Figure 4: Three priors, then the same patients. Dots: middle values; lines: 95% credible intervals; cross: the patients’ own gap.</figcaption>
+<figcaption>Figure 4: Three priors, then the same patients, with dots for middle values, lines for 95% credible intervals and a cross for the patients’ own gap.</figcaption>
 </figure>
 
 After 20 patients the gap in the data is −2.3 mm Hg,
 and the doctor still believes in 10: the prior does
 the talking. Counted in patients, the director's prior is worth about
 200, the doctor's 50 and the
-statistician's 13. After all 302 the three stand at
-3.1, 4.9 and
-6.5 mm Hg. All three now think that the gap is very
-probably above zero (97 in 100 or more). They disagree about
-its size. That the gap is above 5 mm Hg gets 11 in 100 from the
-director and 79 in 100 from the doctor.
+statistician's 13. After all 302, each puts the
+chance of a gap above zero at
+97 in 100 or more. A gap above 5 mm Hg gets
+11 in 100 from the director and 79 in 100 from the
+doctor.
 
 302 patients do not settle the size. If the gap stayed the same, the
 sceptic and the enthusiast would be within 1 mm Hg of each other only after
-about 1,400 patients. Nor does any of it say why. The ill are
+about 1,400 patients. Nor do they say why. The ill are
 older, 57 years against
-53, and all were sent for an X-ray. The
-gap describes who came, not what heart disease does.
+53, and all were sent for an X-ray, so the
+gap does not show what heart disease does.
 
 {{% lectures/deeper %}}
 The sums, a check, and the sentence for a paper
@@ -868,23 +852,11 @@ The sums, a check, and the sentence for a paper
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Write it down before you look
-
-A prior chosen after seeing the data counts the data twice. So:
-
-1.  write each prior and its reason, with a date, before opening the data;
-2.  let it invent patients, and fix it while that is still allowed;
-3.  after the data, show what other reasonable priors give;
-4.  if you changed a prior after looking, say so.
-
-Reporting guidelines ask for the same.[^7] We have handled this folder
-for several chapters, so our three priors are only for practice.
-
 ## Two unknowns make a map
 
-Back to the line for pressure. For a pair of numbers, here the average
-at 50 and the tilt, belief is a hill on a flat map. Here are our mild prior and what 20 real adults, picked at
-random, make of it.
+For two unknowns, here the average at 50 and the tilt of the pressure line,
+belief is a hill on a flat map. We let 20 real adults, picked at random, reshape
+our mild prior.
 
 <figure id="fig-map">
 <img src="figures/fig-map-1.svg" alt="A map with the average pressure at 50 across and the change per ten years upwards. A large dashed oval marks the prior, from about 100 to 150 across and minus 12 to 12 up. Inside it a much smaller dark hill with a solid ring lies above zero tilt." loading="lazy">
@@ -895,16 +867,6 @@ In <a href="#fig-map" class="quarto-xref">Figure 5</a> the wide ring of the pri
 127 mm Hg at 50 and a tilt of
 3 per ten years. All 5,250 adults give
 126 and 5.
-
-So the director may not write down just anything. A prior answers a question
-that a person can understand, is said back to them, invents patients who could
-exist, and is written before the answer is known. The report shows what other
-priors give.
-
-"Lovely map," says the doctor. "Now add sex, chest pain, cholesterol." Two
-unknowns we can draw. What about ten, or two hundred?
-
-Next: [From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/).
 
 {{% lectures/code %}}
 
@@ -968,6 +930,32 @@ ggplot(after20, aes(level, tilt)) +
 ```
 
 {{% /lectures/code %}}
+
+## The clinic's rule for priors
+
+The statistician writes the rule on one sheet, and it binds the director as much
+as anybody. A prior answers a question that a person can understand, is said back
+to them and invents patients who could exist. Because a prior chosen after seeing
+the data counts the data twice, the sheet then asks four things.
+
+1.  Write each prior and its reason, with a date, before opening the data.
+2.  Let it invent patients, and fix it while that is still allowed.
+3.  After the data, show what other reasonable priors give.
+4.  If you changed a prior after looking, say so.
+
+Reporting guidelines ask for the same.[^7] We had handled this folder
+before, so our three priors on the gap are only practice.
+
+{{% lectures/takeaway %}}
+
+The gap in resting pressure comes out at 3.1 mm Hg for
+the sceptical director, 4.9 for the statistician and
+6.5 for the enthusiastic doctor. All three now put it
+very probably above zero, and they still differ about its size.
+
+{{% /lectures/takeaway %}}
+
+The director signs under the rule and keeps the 3.1.
 
 [^1]: Soll, J. B., & Klayman, J. (2004). Overconfidence in interval
     estimates. *Journal of Experimental Psychology: Learning, Memory, and

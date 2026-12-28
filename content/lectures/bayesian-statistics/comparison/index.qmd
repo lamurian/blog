@@ -94,31 +94,38 @@ for (a in c(25, 50, 75)) {
 mids <- function(age) sapply(names(models), at, age, "mid")
 ```
 
+Three forecasts of one blood pressure are on your screen at the heart clinic,
+where the [numbers are your job](/lectures/bayesian-statistics/updating/). All are for a woman of 75.
+One model expects her reading between `r num(at("straight", 75, "low"))` and
+`r num(at("straight", 75, "high"))` mm Hg, another between
+`r num(at("trumpet", 75, "low"))` and `r num(at("trumpet", 75, "high"))`.
+
 "Suppose two models can both invent data like ours," says the doctor. "Which do
 I believe?"
 
-[Can the Model Fake Our Data?](/lectures/bayesian-statistics/checking/) could sink a model,
-never crown one. Now we put models side by side.
+A [check against made-up data](/lectures/bayesian-statistics/checking/) can
+sink a model but cannot pick the best survivor.
 
 ## Three models, one curve
 
-We go back to the `r num(nrow(d))` US adults of
-[A Line with a Doubt](/lectures/bayesian-statistics/regression/), examined in 2017 and 2018
-for the health survey NHANES.[^nhanes] They are not our patients, and we ignore
-the survey's weights. We model the **systolic** pressure (the upper number, in
-mm Hg) from age, sex and body mass index, in three ways:
+The forecasts were learned from US adults examined in 2017 and 2018 for the
+health survey NHANES.[^nhanes] They are not our patients, but our folder has no
+height or weight. We leave the survey's weights out. Each model predicts the
+**systolic** pressure (the upper number) from age, sex and body mass index, for
+the `r num(nrow(d))` adults with a reading and an index recorded.
 
-- **Straight**: a straight line with age, and people scatter around it as widely
-  at 25 as at 75.
-- **Bent**: the line may curve.
-- **Trumpet**: a straight line, and the scatter may change with age.
+- The **Straight** model is a straight line with age, and people scatter around
+  it as widely at 25 as at 75.
+- The **Bent** model lets the line curve.
+- The **Trumpet** model keeps the line straight and lets the scatter change with
+  age.
 
-Each goes from a **prior**, what we believed beforehand, to a **posterior**,
-what to believe after the data.
+Each goes from a **prior** (belief before the data) to a **posterior** (belief
+after).
 
 ```{r}
 #| label: fig-three
-#| fig-cap: "Women with body mass index 30: similar middles, different ranges for the next woman."
+#| fig-cap: "Women with body mass index 30. The middles are similar and the ranges for the next woman differ."
 #| fig-alt: "Three panels of systolic pressure against age, for the straight, bent and trumpet models, over dots for women with a body mass index near 30. The middle line rises in much the same way in all three. In the straight and bent panels the 95% range is a band of constant width. In the trumpet panel it is narrow at 18 and opens steadily to a wide band at 80."
 #| fig-height: 6.4
 library(ggplot2)
@@ -138,32 +145,28 @@ ggplot(lines3, aes(age)) +
   labs(x = "Age (years)", y = "Pressure (mm Hg)")
 ```
 
-In @fig-three the middle lines are hard to tell apart: for a woman of 50 they
-put the average at `r num(min(mids(50)))` to `r num(max(mids(50)))` mm Hg. But
-at 75 the straight model expects the next woman between
-`r num(at("straight", 75, "low"))` and `r num(at("straight", 75, "high"))`, the
-trumpet between `r num(at("trumpet", 75, "low"))` and
-`r num(at("trumpet", 75, "high"))`. Which should we quote?
+In @fig-three the middle lines are hard to tell apart, with the average for a
+woman of 50 at `r num(min(mids(50)))` to `r num(max(mids(50)))` mm Hg. The
+disagreement is about the next woman, and it grows with age.
 
 ## The closest fit is the wrong prize
 
-Picking the model that sits closest to the people it learned from is rigged: a bent line
-can follow their luck as well.
-[Does It Work in Budapest?](/lectures/statistics/selection/) calls such flattery
+A bent line can follow the luck of the people it learned from as well as their
+trend. So a model marked on its own lessons looks better than it is, which
+[Does It Work in Budapest?](/lectures/statistics/selection/) calls
 **optimism**.
 
 To mark a forecast we take the probability the model gave to what did happen,
 and its **logarithm**, the "ln" key of a calculator. A certainty that came true
 scores 0, a less probable truth scores further below 0, and higher totals are
-better. [Seventy Per Cent Sure](/lectures/time-series/scoring/) met this
-**logarithmic score** with the sign turned round.
+better. This is the **logarithmic score**, met
+[elsewhere](/lectures/time-series/scoring/) with its sign turned.
 
-A yes or no is easiest to score. A record of measles in
-Hagelloch, a German village, in 1861, names for nearly every child the one who
-probably passed it on.[^measles] We take the first five children of the first
-school class and the first five of the second. In the first, 4 of the 5 passed
-it on to somebody, in the second 3. **All alike** gives every child the same
-chance of that. **By class** gives each class its own.
+A yes or no is easiest to mark. A measles record from Hagelloch, a German
+village, in 1861, names the probable source of nearly every case, worked out
+later.[^measles] We take the first five children of the first two school
+classes. In the first class 4 of the 5 passed it on, in the second 3. **All alike** gives every child the same chance of that, and **By class**
+gives each class its own.
 
 ```{r}
 #| chunk: ten
@@ -186,14 +189,14 @@ stopifnot(sum(passed[first]) == 4, sum(passed[!first]) == 3)
 ```
 
 Marked on the ten children that taught them, "all alike" scores
-`r num(own_alike, 2)` and "by class" `r num(own_class, 2)`. The freer model
+`r num(own_alike, 2)` and "by class" `r num(own_class, 2)`, so the freer model
 wins.
 
 ## Hide one child
 
-The repair: hide one child, learn from the other nine, and mark the forecast for the
-hidden one. Repeat until each has been hidden once. This is **leave-one-out
-cross-validation**, a cousin of the groups hidden in turn in
+The repair is to hide one child, learn from the other nine and mark the forecast
+for the hidden one. This is **leave-one-out
+cross-validation**, a cousin of the hidden groups in
 [Before the Machine Starts](/lectures/artificial-intelligence/workflow/).
 
 ::: {.walkthrough title="Which model forecasts a hidden child better?"}
@@ -211,26 +214,26 @@ loo_class <- hidden_score(passed[first]) +
 c(alike = loo_alike, by_class = loo_class)
 ```
 
-1. Forecast a "yes" as in [One Patient at a Time](/lectures/bayesian-statistics/updating/):
-   the yeses seen plus one, divided by all seen plus two.
+1. Forecast a "yes" as in [One Patient at a Time](/lectures/bayesian-statistics/updating/),
+   with the yeses seen plus one, divided by all seen plus two.
 
-2. All alike. Hide a child who passed it on: 6 of the other 9 did, so "yes" got
-   7/11. Hide one who did not, and "no" got 3/11.
+2. Take all alike first. Hide a child who passed it on. Of the other 9, 6 did,
+   so "yes" got 7/11. Hide one who did not, and "no" got 3/11.
 
 3. Add the ten logarithms.
 
    7 × ln(7/11) + 3 × ln(3/11) = `r num(loo_alike, 2)`
 
-4. By class, the first class: four children get 4/6, one gets 1/6.
+4. Now by class. In the first class four children get 4/6 and one gets 1/6.
 
    4 × ln(4/6) + ln(1/6) = `r num(hidden_score(passed[first]), 2)`
 
-5. The second class: three get 3/6, two get 2/6.
+5. In the second class three get 3/6 and two get 2/6.
 
    3 × ln(3/6) + 2 × ln(2/6) = `r num(hidden_score(passed[!first]), 2)`
 
 ::: {.result}
-All alike scores `r num(loo_alike, 2)`, by class `r num(loo_class, 2)`. On
+All alike scores `r num(loo_alike, 2)` and by class `r num(loo_class, 2)`. On
 children it has not seen, the simpler model does better.
 :::
 :::
@@ -247,24 +250,20 @@ all_class <- hidden_score(yes[one]) + hidden_score(yes[!one])
 c(children = nrow(two), alike = all_alike, by_class = all_class)
 ```
 
-With all `r nrow(two)` children of both classes the order turns back: "by
-class" scores `r num(all_class)`, "all alike" `r num(all_alike)`.
-
-::: {.takeaway}
-Judge a model by what it says about people it has not seen.
-:::
+With all `r nrow(two)` children of both classes the order turns back, with
+`r num(all_class)` for "by class" and `r num(all_alike)` for "all alike". So we
+judge a model by what it says about people it has not seen.
 
 ## Thousands of refits for the price of one
 
-For the pressures, that is `r num(nrow(d))` fits of each model. There is a
-shortcut. The posterior is a crowd of thousands of believable versions of a
-model. To forget one person, we listen less to the versions that person had
-pulled their way: a version counts less the more probable it made that reading.
-With the most extreme weights smoothed, this is **Pareto smoothed importance
-sampling**.[^vehtari]
+Hiding each adult in turn would mean `r num(nrow(d))` fits of each model. A
+shortcut avoids them. The posterior is thousands of believable versions of a
+model. To forget one person, we count each version less the more probable it
+made that person's reading. With the most extreme weights smoothed, this is
+**Pareto smoothed importance sampling**.[^vehtari]
 
-A warning light goes on for anybody who changes the posterior so much that
-reweighting cannot imitate their absence. In our three models it stayed off.
+A warning light marks anybody whose absence reweighting cannot imitate, and in
+these three models none lit.
 
 ```{r}
 #| chunk: loo
@@ -303,23 +302,18 @@ knitr::kable(
 )
 ```
 
-The **standard error**, the give or take,
-says how far a difference could move with other people.
-
-The trumpet leads by about `r num(tg[1] / tg[2])` times its standard error.
-Letting the scatter change with age forecasts new people far better. The bend's
-lead is a hint at most, and tiny: it raises the probability given to a typical
-reading by about `r pc(exp(bs[1] / nrow(d)) - 1, 1)` in 100, the trumpet by
-`r pc(exp(tg[1] / nrow(d)) - 1)` in 100. A rough guide: a total difference below
-about 4 is small, and then its standard error is unreliable too.[^sivula]
+The **standard error**, the give or take, says how far a difference could move
+with other people. The trumpet leads by about `r num(tg[1] / tg[2])` of them, so
+it forecasts new people far better. The bend's lead is a hint at most and tiny. It raises the probability given to a typical
+reading by about `r pc(exp(bs[1] / nrow(d)) - 1, 1)` in 100, where the trumpet
+raises it by `r pc(exp(tg[1] / nrow(d)) - 1)` in 100. As a rough guide, a total
+difference below about 4 is small, and then its standard error is unreliable
+too.[^sivula]
 
 ::: {.keynumber value="`r num(tg[1])` ± `r num(tg[2])`"}
 is how far the trumpet leads the straight line in the score for people left
 out. The bend is worth `r num(bs[1])` ± `r num(bs[2])`.
 :::
-
-Here are the sums.
-
 ::: {.deeper title="The score, its standard error and the shortcut's weights"}
 For person \(i\), \(p(y_i \mid y_{-i})\) is the probability (for a pressure, the
 density) of their reading under the posterior from everybody else. The score of
@@ -386,9 +380,10 @@ Divergences: `r sum(checks[, "diverged"])`. The largest R-hat is
 
 [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/) counted how many others each of
 the 188 children infected, class by class, in two ways. The **Poisson** model
-knows only a class's average. The **negative binomial** also learns how uneven
-its children are. Checking found no child as busy as the record's busiest in any of its
-Poisson epidemics. Which model forecasts a hidden child better?
+knows only a class's average, and the **negative binomial** also learns how
+uneven its children are. The Poisson's made-up epidemics
+never had a child as busy as the record's busiest. Now both forecast each hidden
+child.
 
 ```{r}
 #| chunk: grid
@@ -462,8 +457,8 @@ source of `r measles$infected[big]` others. Without that child the class looks
 far less uneven, and reweighting cannot imitate that. For the negative binomial
 the shortcut scored the child at
 `r num(short_nb$pointwise[big, "elpd_loo"], 1)`. Fitting again without the child
-gives `r num(exact[big, "negbin"], 1)`: the shortcut had flattered the model.
-The honest sum is cheap, so we do it for every child.
+gives `r num(exact[big, "negbin"], 1)`, so the shortcut had flattered the model.
+The honest sum is cheap, so we do it for all.
 
 ```{r}
 #| chunk: ahead
@@ -490,9 +485,9 @@ ggplot(who, aes(infected, ahead, shape = big)) +
 The negative binomial leads by `r num(sum(ahead))`, give or take
 `r num(se_of(ahead))`, and `r num(ahead[big])` of that comes from the one child
 (@fig-child). The other children alone give a lead of
-`r num(sum(ahead[-big]))`, give or take `r num(se_of(ahead[-big]))`. With one extreme child and one model plainly
-wrong, even the standard error is shaky. The failed check counts as
-much as this sum.
+`r num(sum(ahead[-big]))`, give or take `r num(se_of(ahead[-big]))`. With one
+extreme child and one model plainly wrong, even the standard error is shaky. So
+the check that the Poisson failed weighs as much with us as this sum does.
 
 ::: {.deeper title="Leave-one-out from a grid"}
 Within a class, child \(i\) infects \(y_i\) others. The models and priors are
@@ -528,9 +523,9 @@ warns about. The exact sum does not move.
 
 ## Let them share the vote
 
-Must one model take everything? A forecast can be a **blend**, so much of the
-belief from one and the rest from the other. We choose the shares that score best on the hidden
-people. This is called **stacking**.[^yao] Try it on the
+No model has to take everything. A forecast can be a **blend**, so much of the
+belief from one and the rest from the other. We choose the shares that score
+best on the hidden people, which is called **stacking**.[^yao] Try it on the
 `r sum(measles$class == "first")` children of the first class.
 
 ```{r}
@@ -549,7 +544,7 @@ stacking_weights(exact[one, ])
 
 ```{r}
 #| label: fig-blend
-#| fig-cap: "First class: the best blend (triangle) lies between the two models."
+#| fig-cap: "In the first class the best blend (triangle) lies between the two models."
 #| fig-alt: "A curve of the score for hidden children against the share given to the negative binomial, from 0 to 100 in 100. It starts far below the panel, climbs steeply, tops out a little above the middle, and falls gently to the right-hand end, which stays well above the left."
 #| fig-height: 3.4
 shares <- seq(0, 1, 0.005)
@@ -570,8 +565,9 @@ ggplot(curve1, aes(share, score)) +
 Alone, the Poisson scores `r num(blend(0))`, far off the bottom of @fig-blend,
 and the negative binomial `r num(blend(1))`. The best blend,
 `r pc(best$maximum)` in 100 of the negative binomial, scores
-`r num(best$objective)`. The loser earns a large share: it crowds its belief on
-ordinary counts, the winner spreads it to leave room for wild ones.
+`r num(best$objective)`. The Poisson loses on its own and still earns a large
+share, because it crowds its belief on ordinary counts, while the negative
+binomial spreads its belief to leave room for wild ones.
 
 ```{r}
 #| chunk: weights
@@ -583,17 +579,15 @@ round(100 * c(share3), 1)
 round(100 * c(share2), 1)
 ```
 
-Among the three pressure models the trumpet gets `r pc(share3[1])` in 100, the
-bent line `r pc(share3[2])` and the straight one `r pc(share3[3])`. But leave
-out the trumpet, and the bent line takes `r pc(share2[1])` in 100, although we
+Among the pressure models the bent line gets `r pc(share3[2])` in 100 and the
+straight one `r pc(share3[3])`. But leave out the trumpet, and the bent line
+takes `r pc(share2[1])` in 100, although we
 could not be sure that it is better at all.
 
 ::: {.takeaway}
-A share of the vote says how much a model helps the forecast. It is not the
-chance that the model is true.
+The trumpet takes `r pc(share3[1])` in 100 of the vote. A share measures how much a model
+helps the forecast and is no probability that the model is true.
 :::
-
-Stacking is not the only way to share.
 
 ::: {.deeper title="Stacking, and other ways to average"}
 Stacking picks the shares \(w_m\), none below zero and summing to 1, that
@@ -614,8 +608,9 @@ true.
 "I did not ask for forecasts," says the doctor. "Do men and women in their
 forties differ in blood pressure, yes or no?"
 
-Here each model says, before seeing any data, what it expects. The **Bayes factor** is how many times
-more probable the data are under one model than under the other.[^kass]
+Here a model with a difference and one without each say, before seeing the data,
+what they expect. The **Bayes factor** is how many times more probable the data
+are under one than under the other.[^kass]
 
 ::: {.walkthrough title="Is there a difference? Weigh two forecasts of the gap."}
 ```{r}
@@ -643,17 +638,17 @@ c(women = sum(!man), men = sum(man), gap = gap_sex, se = se,
 
    gap `r num(gap_sex, 2)`, give or take `r num(se, 2)`
 
-2. **No difference** expects a gap near 0, off only by luck: a bell curve of
-   width `r num(se, 2)`. Its height at the gap we saw:
+2. **No difference** expects a gap near 0, off only by luck, which is a bell
+   curve of width `r num(se, 2)`. Its height at the gap we saw is
 
    `r num(dnorm(gap_sex, 0, se), 4)`
 
 3. **A difference** says beforehand that the true gap is probably within 10
-   mm Hg of 0: a bell of width 5. Add the luck.
+   mm Hg of 0, a bell of width 5. We add the luck and read the height.
 
-   width: √(5² + `r num(se, 2)`²) = `r num(sqrt(25 + se^2), 2)`
+   √(5² + `r num(se, 2)`²) = `r num(sqrt(25 + se^2), 2)`
 
-   height: `r num(dnorm(gap_sex, 0, sqrt(25 + se^2)), 4)`
+   height `r num(dnorm(gap_sex, 0, sqrt(25 + se^2)), 4)`
 
 4. Divide one height by the other.
 
@@ -676,12 +671,12 @@ prior, of width 5.
 :::
 :::
 
-The usual test says: if there were no difference at all, a gap this large in
-either direction would turn up about `r pc(p_value)` times in 100
+With the usual test, a gap this large in either direction would turn up about
+`r pc(p_value)` times in 100 if there were no difference at all
 (p = `r num(p_value, 2)`).
 
-Now someone objects. "Why 5? I know nothing about this gap. Give it a width of
-100, or 1,000." That sounds modest.
+"Why 5?" says the doctor. "Nobody knows anything about this gap. Give it a
+width of 100, or 1,000." 
 
 ```{r}
 #| chunk: widths
@@ -717,7 +712,7 @@ round(loo_widths, 2)
 
 ```{r}
 #| label: fig-width
-#| fig-cap: "Wider priors: the estimate holds, the Bayes factor collapses, leaving one out hardly notices."
+#| fig-cap: "A wider prior leaves the estimate in place and collapses the Bayes factor, while leaving one out hardly notices."
 #| fig-alt: "Three panels against the width of the prior, from 5 to 1,000 mm Hg. Top: the estimated gap between men and women stays between about 2.6 and 2.8 with a 95% interval from about 0.4 to 5.1. Middle: the Bayes factor for a difference falls steadily on a logarithmic scale, from 3 through 1 at a width near 20 to about 0.02. Bottom: the lead of the model with a difference in leave-one-out score is a flat line a little under 2."
 #| fig-height: 6.4
 widths <- exp(seq(log(5), log(1000), length.out = 40))
@@ -758,10 +753,11 @@ ggplot(three, aes(width, value)) +
 The estimate hardly cares (@fig-width): at width 100 the gap lies between
 `r num(posterior(100)[["low"]], 1)` and `r num(posterior(100)[["high"]], 1)`
 mm Hg with a probability of 95% (a **credible interval**). The Bayes factor
-cares enormously: there it is `r num(1 / bf(100))` to 1 *against* a difference.
+cares enormously, and at that width it is `r num(1 / bf(100))` to 1 *against* a
+difference.
 
 ::: {.keynumber value="`r num(1 / bf(1000))` to 1"}
-against a difference: the Bayes factor with a prior of width 1,000 mm Hg,
+against a difference is the Bayes factor with a prior of width 1,000 mm Hg,
 from data that lean the other way at width 5.
 :::
 
@@ -771,15 +767,12 @@ paradox**.[^lindley]
 
 ## Why the two judges disagree
 
-Leave-one-out, asked the same question, gives the model with a difference a lead
-of `r num(loo_widths["diff", 1], 1)`, give or take
-`r num(loo_widths["se", 1], 1)`, much the same at every width: too small to
-matter.
-
-It asks: **after** learning from the others, which model forecasts the next
-person better? By then the prior's width is forgotten. The Bayes factor asks:
-**before** any data, which model had bet more on what then happened? There the
-prior is the bet.
+Leave-one-out gives the model with a difference a lead of
+`r num(loo_widths["diff", 1], 1)`, give or take
+`r num(loo_widths["se", 1], 1)`, at every width, too small to matter. It asks
+which model forecasts the next person better **after** learning from the others,
+when the prior's width is forgotten. The Bayes factor asks which had bet more on
+what happened **before** any data, so the prior is the bet.
 
 To forecast, hide people. To weigh a claim of exactly no difference, use a Bayes
 factor, say beforehand how large a difference you would believe, and show what
@@ -843,8 +836,7 @@ factor, give both priors and the factor over a range of widths.
 
 ## Neighbours who give it away
 
-Hiding one supposes that the hidden one is like the next case you will be asked
-about. With data in time order, that can fail.
+Hiding one supposes that the hidden case is like the next one. Data in time order can break this.
 
 ```{r}
 #| chunk: days
@@ -886,25 +878,19 @@ Groups leak too. The 188 children come from
 sisters stay. For a new household, hide whole households. Our pressure scores
 speak of another person from the places the survey visited.
 
-## What we tell the doctor
+## The note on blood pressure
 
-Models a few points apart need no winner: keep the one you can explain, or
-build one that holds both. If all fail a check, repair before ranking. The best
-forecaster may be wrong for a
-[question of cause](/lectures/statistics/selection/).
+Keep the model you can explain when two are a few points apart, and repair
+models that fail a check before ranking them. The best forecaster may be wrong
+for a [question of cause](/lectures/statistics/selection/), and no mark says
+what pressure is healthy. Your note to the doctor follows.
 
 > To forecast pressure, let the scatter grow with age. Whether the line also
 > bends hardly matters. Men in their forties had about `r num(gap_sex)` mm Hg
 > more than women, plausibly `r num(posterior(100)[["low"]], 1)` to
-> `r num(posterior(100)[["high"]], 1)`. A yes or no depends on what one thought
-> possible beforehand, so we would rather give you the size.
-
-None of this says what pressure is healthy, or who needs treatment.
-
-The doctor pushes a sheet across the desk. The clinic's exercise trial, which is
-**simulated**, is six months in. We can judge models. Can we judge a treatment
-while the trial is still running? That is
-[May We Stop Now?](/lectures/bayesian-statistics/trials/).
+> `r num(posterior(100)[["high"]], 1)` (a 95% credible interval). A yes or no
+> depends on what one thought possible beforehand, so we would rather give you
+> the size.
 
 [^nhanes]: National Center for Health Statistics. *National Health and
     Nutrition Examination Survey*, 2017-2018.

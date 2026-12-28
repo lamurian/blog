@@ -6,11 +6,11 @@ slides:
     body: |
       "Four cases, or four thousand, and next month another number.
 
-      Do I have to start again every month?"
+      Do I have to do the sum from the start every month?"
     notes: |
-      The doctor turns from our patients to reported dengue, by province and
-      month. Last time a pocket of cards did the sums. Ask: what would go into
-      the pocket now?
+      The clinic is asked to help read reported dengue, by province and month.
+      The folder of heart patients cannot help. For a share, a pocket of cards
+      did the sums. Ask: what would go into the pocket for counts?
 
   - layout: content
     heading: A year in North Maluku
@@ -50,7 +50,7 @@ slides:
       Such a prior is called **conjugate**.
     notes: |
       The Poisson likelihood is built from the same pieces as the gamma curve.
-      The cards of the last chapter were the beta curve and yes-or-no data.
+      The cards for ill and not ill were the beta curve.
 
   - layout: statement
     heading: What the data hand over
@@ -60,7 +60,6 @@ slides:
       A **sufficient summary**.
     notes: |
       All 37 cases in January and none afterwards would give the same curve.
-      Ask them to remember this.
 
   - layout: content
     heading: Between memory and reports
@@ -70,7 +69,7 @@ slides:
       $$6 \times \tfrac{1}{13} + 3.1 \times \tfrac{12}{13} = 3.3$$
     notes: |
       A weighted average, counted in months. A memory worth a year would give
-      4.5. How much it deserves is the next chapter's question.
+      4.5.
 
   - layout: figure
     heading: Next month
@@ -160,18 +159,18 @@ slides:
       model is wrong. In 2018 North Maluku had up to 31 cases in a month.
 
   - layout: statement
-    heading: What we may say
+    heading: What we may not say
     body: |
-      A family makes the sums easy. It does not make the model right.
+      No causes, and no advice about anybody's pressure.
     notes: |
       Reported cases are not all cases, and some zeros may be unsent reports.
-      No causes, and no advice about anybody's pressure.
 
   - layout: statement
-    heading: Next
+    heading: What goes back
     body: |
-      "Six a month, and 130 give or take 5: I made those up while you waited.
+      North Maluku: **3.3** cases a month (2.4 to 4.4).
 
-      Where is the first curve supposed to come from?"
+      West Java: a narrow interval that we do not use.
     notes: |
-      The next chapter: Where Beliefs Come From.
+      Only one of West Java's twelve months fits the model. The sums are easy
+      either way, so look at the months before trusting them.

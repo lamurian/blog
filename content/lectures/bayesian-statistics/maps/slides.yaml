@@ -4,12 +4,12 @@ subtitle: Does the province next door tell us anything?
 slides:
   - layout: statement
     body: |
-      "Nearly four times the typical province. The year before, it was below it.
+      "Nearly four times the typical province, and the year before it was below it.
 
-      Which do I believe?"
+      I am not sending a team anywhere on one red square."
     notes: |
-      The doctor has a map of dengue, and taps the reddest square: Central
-      Kalimantan, 2023.
+      The clinic is asked where one team should go to help with dengue in
+      Indonesia. The doctor taps the reddest square: Central Kalimantan, 2023.
 
   - layout: figure
     heading: The map of 2023
@@ -140,9 +140,10 @@ slides:
 
   - layout: statement
     body: |
-      Borrow, but check what the lender knows.
+      Guessing 2024, typical miss by a factor of **1.62** from the country,
+      **1.71** from next door, **1.46** from a province's own past.
     notes: |
-      Here the whole country was as good a lender as the neighbours, or better.
+      The whole country was at least as good a lender as the neighbours.
 
   - layout: content
     heading: What the neighbours do know
@@ -222,7 +223,7 @@ slides:
       Weather, travel or shared habits of reporting would draw the same picture.
 
   - layout: content
-    heading: What we tell the doctor
+    heading: Back to the red square
     body: |
       - Keep a little over half the distance from typical: **2.1 times** (1.1 to 4.2)
       - Part of it was a wave across Kalimantan
@@ -231,10 +232,3 @@ slides:
     notes: |
       In 2024 Central Kalimantan reported 1.7 times the typical rate. One
       province in one year.
-
-  - layout: statement
-    heading: We know what to believe
-    body: |
-      What do we do?
-    notes: |
-      The last chapter: From Belief to Action.

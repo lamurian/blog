@@ -30,7 +30,7 @@
     },
     "fig-blend": {
       "alt": "A curve of the score for hidden children against the share given to the negative binomial, from 0 to 100 in 100. It starts far below the panel, climbs steeply, tops out a little above the middle, and falls gently to the right-hand end, which stays well above the left.",
-      "caption": "First class: the best blend (triangle) lies between the two models.",
+      "caption": "In the first class the best blend (triangle) lies between the two models.",
       "code": "shares <- seq(0, 1, 0.005)\ncurve1 <- data.frame(share = 100 * shares,\n                     score = sapply(shares, blend))\npeak <- data.frame(share = 100 * best$maximum,\n                   score = best$objective)\nggplot(curve1, aes(share, score)) +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  geom_point(data = peak, shape = 17, size = 4,\n             colour = \"#8a4b00\") +\n  coord_cartesian(ylim = c(best$objective - 12,\n                           best$objective + 1)) +\n  labs(x = \"Share of the negative binomial, in 100\",\n       y = \"Score of the blend\")",
       "figure": "figures/fig-blend-1.svg",
       "output": ""
@@ -44,14 +44,14 @@
     },
     "fig-three": {
       "alt": "Three panels of systolic pressure against age, for the straight, bent and trumpet models, over dots for women with a body mass index near 30. The middle line rises in much the same way in all three. In the straight and bent panels the 95% range is a band of constant width. In the trumpet panel it is narrow at 18 and opens steadily to a wide band at 80.",
-      "caption": "Women with body mass index 30: similar middles, different ranges for the next woman.",
+      "caption": "Women with body mass index 30. The middles are similar and the ranges for the next woman differ.",
       "code": "library(ggplot2)\nkinds <- c(\"Straight\", \"Bent\", \"Trumpet\")\nlines3 <- do.call(rbind, lapply(1:3, function(i) {\n  cbind(bands[[i]], model = factor(kinds[i], kinds))\n}))\nwomen <- d[d$male == 0 & abs(d$bmi - 30) <= 2, c(\"age\", \"sbp\")]\nggplot(lines3, aes(age)) +\n  geom_point(data = women, aes(age, sbp), size = 0.6,\n             alpha = 0.25) +\n  geom_line(aes(y = mid), linewidth = 1) +\n  geom_line(aes(y = low), colour = \"#8a4b00\", linewidth = 0.9) +\n  geom_line(aes(y = high), colour = \"#8a4b00\", linewidth = 0.9) +\n  facet_wrap(~model, ncol = 1) +\n  coord_cartesian(ylim = c(70, 190)) +\n  labs(x = \"Age (years)\", y = \"Pressure (mm Hg)\")",
       "figure": "figures/fig-three-1.svg",
       "output": ""
     },
     "fig-width": {
       "alt": "Three panels against the width of the prior, from 5 to 1,000 mm Hg. Top: the estimated gap between men and women stays between about 2.6 and 2.8 with a 95% interval from about 0.4 to 5.1. Middle: the Bayes factor for a difference falls steadily on a logarithmic scale, from 3 through 1 at a width near 20 to about 0.02. Bottom: the lead of the model with a difference in leave-one-out score is a flat line a little under 2.",
-      "caption": "Wider priors: the estimate holds, the Bayes factor collapses, leaving one out hardly notices.",
+      "caption": "A wider prior leaves the estimate in place and collapses the Bayes factor, while leaving one out hardly notices.",
       "code": "widths <- exp(seq(log(5), log(1000), length.out = 40))\npost <- as.data.frame(t(sapply(widths, posterior)))\nlooed <- sapply(widths, function(w) loo_gap(w)[[\"diff\"]])\npanels <- c(\"Estimated gap (mm Hg)\", \"Bayes factor for a gap\",\n            \"Lead when left out\")\nlong <- function(value, i, low = NA, high = NA) {\n  data.frame(width = widths, value = value, low = low,\n             high = high, panel = factor(panels[i], panels))\n}\nthree <- rbind(long(post$gap, 1, post$low, post$high),\n               long(log10(post$bf), 2), long(looed, 3))\n# the middle panel holds logarithms: label it with the factors\nticks <- function(lim) {\n  if (lim[1] >= -1) return(pretty(lim, 4))\n  log10(c(0.03, 0.1, 0.3, 1, 3))\n}\nfactors <- function(at) {\n  if (any(at < -1, na.rm = TRUE)) signif(10^at, 1) else at\n}\nlevel <- data.frame(panel = factor(panels, panels),\n                    at = c(0, 0, 0))\nggplot(three, aes(width, value)) +\n  geom_hline(data = level, aes(yintercept = at),\n             linetype = \"dashed\") +\n  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.2,\n              fill = \"#0f7981\",\n              data = three[!is.na(three$low), ]) +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_x_log10(breaks = c(5, 20, 100, 1000),\n                labels = c(\"5\", \"20\", \"100\", \"1,000\")) +\n  scale_y_continuous(breaks = ticks, labels = factors) +\n  labs(x = \"Width of the prior for the gap\", y = NULL)",
       "figure": "figures/fig-width-1.svg",
       "output": ""
@@ -115,8 +115,8 @@
     "content/lectures/bayesian-statistics/comparison/figures/fig-child-1.svg": "860771ffd3ac23a9ff8d8393daa8db86fd5f2fbb2ec0c85a69348a73ccec0f65",
     "content/lectures/bayesian-statistics/comparison/figures/fig-three-1.svg": "0d6375a4a39d906e80d4d1fbffa0f1cc06e645867158ff8609c8aeaaebe3c120",
     "content/lectures/bayesian-statistics/comparison/figures/fig-width-1.svg": "4afded91c3e3dc00fce26d4a3b690a798336a970418add6bfcbe29e12da6cca0",
-    "content/lectures/bayesian-statistics/comparison/index.md": "8c91488f969e91d50c1a3620f20d35207de1e231307fa65f3291c87fa9561500",
-    "content/lectures/bayesian-statistics/comparison/index.qmd": "c06e32676ca13f1e0baa25e37088ad271f48fc8dc76b3ad5e258d05237a76359",
+    "content/lectures/bayesian-statistics/comparison/index.md": "47971e390c020fdab2c0dec3c6e0792187ca5c84faa96605b0c327af013735ee",
+    "content/lectures/bayesian-statistics/comparison/index.qmd": "920ccaa1f19d1ec0eefacbc979355ae908e8bbdceb31dab197c1e4de0b855352",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

@@ -20,16 +20,14 @@ params:
 ---
 
 
-"Pressure can be nearly any number," says the doctor. "Most of what I write down
-cannot. Ill or not. How many others a child infected. 'Several days'."
+The doctor is writing a page of advice at the heart clinic and reads you one line
+of it. "Women with typical angina need not fear heart disease." Typical angina is
+the textbook pain of a heart short of blood. "Not one woman in the folder who had
+it was ill," says the doctor, with the pen still moving.
 
-In [A Line with a Doubt](/lectures/bayesian-statistics/regression/) a line said what to expect.
-What has to change when the answer is a yes or no, a count, or a step on a scale?
-And what can a **prior**, what we believed before the data, rescue?
-
-The doctor starts with a case. "Our women with typical angina, the textbook pain
-of a heart short of blood. Not one of them had heart disease. So what has the
-next one to fear?"
+A line like that passes [your desk](/lectures/bayesian-statistics/updating/) first. The
+folder holds 303 records of patients examined at the Cleveland Clinic in the
+1980s, and you ask the doctor to wait.
 
 {{% lectures/code %}}
 
@@ -52,8 +50,11 @@ tab
 
 ## The line stays, the last step changes
 
-What we know about a person still moves something along a line. What changes is
-how the line turns into an answer.
+Much of what a clinic writes down is a yes or no, a count or a phrase such as
+"several days". As with the
+[blood pressures](/lectures/bayesian-statistics/regression/), what we know about
+a person still moves something along a line. What changes is how the line turns
+into an answer.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -70,14 +71,16 @@ how the line turns into an answer.
 Four kinds of answer, four last steps.
 {{% /lectures/table %}}
 
-The rest is as before. The prior and the **likelihood**, how well each value
-explains the data, combine into the **posterior**, what to believe now.
+The rest is as before. The **prior**, what we believed before the data, combines
+with the **likelihood**, which is how well each value explains the data, into the
+**posterior**, what to believe now.
 
 ## Four women, and a model that is sure
 
-We take the 302 different patients of the folder, 96 of
-them women, with the [backwards label](/lectures/biostatistics/independence/)
-repaired.[^1]
+One record is in the folder twice, which leaves 302 patients, and
+96 of them are women. All had an X-ray of the arteries of the heart,
+and "heart disease" means at least one artery narrowed by more than half. Our
+copy had the diagnosis written backwards, and we use the repaired one.[^1]
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -101,15 +104,15 @@ which these 96 women are most probable.
 It finds no such number. With nobody ill among the 4, multiplying the odds by
 one in a thousand explains them better than by one in a hundred, one in a million
 better still, and so on without end. The software counts in units that each
-divide the odds by about 2.7. It stops when told to: it reports
+divide the odds by about 2.7. It stops only because it is told to, reporting
 −5.5 after 5 steps and
 −25.5 after 25, with an error bar
 that runs from "never" to "always".
 
-This is **separation**: a group in which every answer is the same.[^2] Taken
-at its word, the model says that a woman with typical angina cannot have heart
-disease. Four women cannot show that, and no doctor should act
-on it.
+This is called **separation**, meaning a group in which every answer is the
+same.[^2] Taken at its word, the model says that a woman with typical angina
+cannot have heart disease. The doctor's sentence says the same, and
+four women cannot show it, so no advice should rest on it.
 
 {{% lectures/code %}}
 
@@ -137,10 +140,11 @@ Picture a landscape whose height says how well each multiplier fits. From the da
 alone it climbs towards "never" and then runs flat, with no top. A prior that
 calls wild multipliers unlikely pulls the flat part down.
 
-Ours says: most likely typical angina changes little, a multiplier of 10 either
-way is quite possible, and beyond about 130 times
-up or down we would be surprised. For the other women's level we expect anything
-from about 5 to 95 in 100.[^3]
+Ours says that typical angina most likely changes little, that a multiplier of 10
+either way is quite possible, and that beyond about
+130 times up or down we would be surprised. For
+the other women's level we expect anything from about
+5 to 95 in 100.[^3]
 
 <figure id="fig-hill">
 <img src="figures/fig-hill-1.svg" alt="Three stacked curves over the odds multiplier, from far below one in 10,000 to above 100. The curve of the data alone is flat at its highest on the whole left side and falls to nothing to the right of one. The prior is a wide bell centred at one. The posterior, both together, is a hill with its top below one and a long tail to the left that sinks to nothing." loading="lazy">
@@ -155,13 +159,12 @@ explains the women only about 30% as well as "never" does.
 <!--slot-->
 
 is the chance of heart disease we now give the next woman with typical angina.
-The share among such women plausibly lies between nearly none and
-39 in 100 (a 95% credible interval).
+Given this model and prior, the share among such women lies between nearly none
+and 39 in 100 with 95% probability (a credible interval).
 
 {{% /lectures/keynumber %}}
 
-Given this model and this prior, the share lies in that range with a probability
-of 95%. For the 92 other women the answer is 26 in 100
+For the 92 other women the answer is 26 in 100
 (18 to 35), about what plain counting
 gives.
 
@@ -315,9 +318,9 @@ The model, the grid and Stan
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## How much of the answer did we bring?
+## Part of the answer we brought ourselves
 
-Try it by hand first, with the pocket of cards from
+Try it first with the pocket of cards from
 [One Patient at a Time](/lectures/bayesian-statistics/updating/).
 
 {{% lectures/walkthrough id="1" %}}
@@ -345,7 +348,8 @@ it above zero comes from the prior.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-We ran the full model again with a narrower prior and with a far wider one.
+We ran the full model again with narrower and far wider
+priors.
 
 <figure id="fig-priors">
 <img src="figures/fig-priors-1.svg" alt="Two panels of three intervals each, for a narrow, our and a very wide prior. For the four women with typical angina the dots fall from about 17 through 9 to 2 in 100, and the upper ends from about 45 to 21. For the 92 other women the three intervals are the same, around 26 in 100." loading="lazy">
@@ -358,31 +362,24 @@ the data drown them. For the 4 women the chance moves from
 9 to
 2 in 100.
 
-The wide prior sounds modest, as if it let the data speak. It does the opposite.
-It holds it quite possible that a chest pain multiplies the odds by a million, or
-divides them by a million. The data rule out the first, so it leans towards
-"never". A prior that is
-[flat is not neutral](/lectures/bayesian-statistics/priors/).
+The wide prior sounds modest, but it holds it quite possible that a chest pain multiplies the odds by a million, or divides them
+by a million. The data rule out the first, so it leans towards "never".
+[Where Beliefs Come From](/lectures/bayesian-statistics/priors/) met the same
+trouble with flat priors.
 
-All three agree that the share is not high: below
+All three agree that the share is below
 45 in 100. The four
-women on their own could not promise that much. The usual exact calculation for
-none out of four, which knows nothing of the others, allows anything from 0 to
-60 in 100.
+women on their own could not promise that much, because the usual exact
+calculation for none out of four, which knows nothing of the others, allows
+anything from 0 to 60 in 100. So data about
+something never seen can show that it is uncommon, while how rare it is comes
+largely from the prior.
 
-{{% lectures/takeaway %}}
-
-When something has never been seen, the data can say that it is not common. How
-rare it is comes largely from the prior.
-
-{{% /lectures/takeaway %}}
-
-"Never" can be tested too, on three other hospitals in the same collection of
-records.
+Three other hospitals in the same records can test "never".
 
 Among their 6 women with typical angina,
 1 had heart disease. The hospitals differ too much
-to settle the share. They do settle "never".
+to settle the share, but a single ill woman is enough to end "never".
 
 None of this makes typical angina reassuring. These women were all sent for an
 X-ray of the arteries, and why each was sent shapes who is in the folder.
@@ -460,9 +457,6 @@ round(100 * half)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Does a prior rescue the doctor's counts too?
-
 {{% lectures/code %}}
 
 ``` r
@@ -525,11 +519,12 @@ Other priors, and other ways out
 
 ## Counts need a second knob
 
-The measles record of Hagelloch, a German village, from 1861 lists 188 children,
-and for nearly every one the child who probably passed it on. A researcher worked
-that out long afterwards.[^6]
+While the page waits, the doctor brings a count. The measles record of Hagelloch,
+a German village, from 1861 lists 188 children, and for nearly every
+one the child who probably passed it on. A researcher worked that out long
+afterwards.[^6]
 [One Child, Thirty Others](/lectures/statistics/counts/) told the story. The
-doctor now asks which school class spread it most.
+doctor wants to know which school class spread it most.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -546,8 +541,8 @@ First-class children are few and account for much.
 {{% /lectures/table %}}
 
 A count cannot fall below zero, so the line now multiplies an **average count**.
-For the luck around it the first choice is the **Poisson** distribution, what
-many small, separate chances produce. It has one knob, the average, and its
+For the luck around it the first choice is the **Poisson** distribution, which is
+what many small, separate chances produce. It has one knob, the average, and its
 scatter follows from that.
 
 [Curves That Stay in the Family](/lectures/bayesian-statistics/families/) showed counts far more
@@ -555,8 +550,9 @@ spread than that allows. The repair is the **negative binomial** distribution,
 with a second knob, **k**, for the scatter. A large k gives the Poisson again. A
 small k means that most children pass it to nobody and a few to many.
 
-We fit both to each class, with the same mild prior: on average a sick child
-infects somewhere between 0.14 and 7 others.
+We fit both to each class with the same mild prior, under which a sick child
+infects on average somewhere between 0.14 and
+7 others.
 
 <figure id="fig-counts">
 <img src="figures/fig-counts-1.svg" alt="Two panels. In the first, the average number of others infected is about 0.4 for preschool, 2.8 for first class and 0.9 for second class under both models, but the negative binomial intervals are much wider. In the second, the number of children in 100 who infect nobody, the Poisson puts first class near 6 and second class near 40, far from the crosses of the record at 23 and 72, while the negative binomial intervals lie around the crosses." loading="lazy">
@@ -571,21 +567,21 @@ which to trust: of 100 sick second-class children the Poisson expects
 70, and in the record it was
 72.
 
-Now the doctor's question. A first-class child is the likely source of about
+A first-class child is the likely source of about
 2.9 others, a second-class child of
-1.0: about
+1.0. That is about
 3 times as many, though anything from
 1.4 to 6 times is
 plausible (a 95% credible interval).
 
-Do not read that as something about the class. One first-class child is the likely
-source for 30 of the class's 87 infections. First-class
+One first-class child is the
+likely source for 30 of the class's 87 infections. First-class
 children also fell ill early, when nearly everybody around them could still catch
 it. And every source is a reconstruction.
 
-What did the prior rescue here? Almost nothing. With 30 to
+Here the prior rescued almost nothing. With 30 to
 90 children a class, no average is more than
-0.1 from plain division. It was the second knob that changed the answer.
+0.1 from plain division.
 
 {{% lectures/deeper %}}
 Counts: the model, and what to check
@@ -795,10 +791,10 @@ Counts: the model, and what to check
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## "Several days" is not a two
+## An answer such as "several days"
 
-A national survey asked US adults how often in two weeks they had felt tired or
-had little energy.[^7] The four answers, from "not at all" to "nearly every
+A US health survey, NHANES, asked adults, who are not our patients, how often in
+two weeks they had felt tired or had little energy.[^7] The four answers, from "not at all" to "nearly every
 day", have an order but no known distance, as
 [How Far Is "Often" from "Always"?](/lectures/psychological-statistics/ordinal/) explains.
 (Its form also asks about thoughts of self-harm. We do not use that question. In
@@ -865,10 +861,11 @@ Table 1: What the model expects of 100 women aged 65, with 95% credible interva
 With a heart condition, about 17 more women in 100
 (14 to 19) are tired at least several days, and
 9 more (8 to 11) nearly every day. These
-are people matched on sex and age, so no share here is a share of the population,
-and nothing here says that the heart causes the tiredness.
+are all in those surveys told of coronary heart disease or a
+heart attack, and as many others of the same sex and age. So no share here is a
+share of the population, and none shows that the heart causes the tiredness.
 
-With 5,054 people the prior is a formality: fitted without one,
+With 5,054 people the prior hardly matters, and fitted without one
 the model gives the same odds ratio, 2.0. But cut the file small
 and the empty corner returns. Of the 6 women under 30 with a heart
 condition, not one answered "not at all". Counting alone says that such a woman
@@ -990,24 +987,25 @@ Ordered answers: the model, the checks and a report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What the page may say
 
-> The line stays, and the last step changes: a coin for a yes or no, a count with
-> a second knob for its scatter, fences for ordered answers. For a woman with
-> typical angina I would not say "never". I would say about
-> 9 in 100, perhaps as much as
-> 39, and that the low end is more our prior than our
-> patients.
+Our prior mattered for the four women, about whom
+the data say very little, and hardly at all for the measles classes, where the
+second knob did the work.
 
-The prior earns its keep where the data fall silent. It does not repair a model
-of the wrong kind.
+"So what do I write instead?" asks the doctor.
 
-"One line for everybody," says the doctor, who has been thinking about the women
-under 30. "But my patients come from health centres, and no two centres are
-alike. How much should one learn from another?"
+{{% lectures/takeaway %}}
 
-That is the next chapter,
-[Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/).
+"Never" cannot stand. For the next woman with typical angina we say about
+9 in 100, perhaps as much as
+39, and the low end rests more on our prior than on our
+patients.
+
+{{% /lectures/takeaway %}}
+
+The doctor copies all of it onto the page, the part about the prior too, where
+"need not fear heart disease" had been.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989). *Heart
     Disease* &#91;dataset&#93;. UCI Machine Learning Repository.

@@ -35,7 +35,7 @@
     },
     "fig-three": {
       "alt": "Four panels of horizontal intervals for the director, statistician and doctor. Before any patient, the doctor sits far to the right of the other two. After 20 patients the three still differ widely. After 100 they are closer. After all 302 they are near 3, 5 and 7 mm Hg, with overlapping intervals.",
-      "caption": "Three priors, then the same patients. Dots: middle values; lines: 95% credible intervals; cross: the patients’ own gap.",
+      "caption": "Three priors, then the same patients, with dots for middle values, lines for 95% credible intervals and a cross for the patients’ own gap.",
       "code": "stages <- names(rows)\ndots <- do.call(rbind, lapply(1:4, function(j) {\n  data.frame(who = factor(who, rev(who)), rows[[j]],\n             stage = factor(stages[j], stages))\n}))\ncrosses <- data.frame(gap = data[\"gap\", ],\n                      stage = factor(stages[2:4], stages))\nggplot(dots, aes(mean, who)) +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = who),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3) +\n  geom_point(data = crosses, aes(gap, y = 2), shape = 4,\n             size = 4, stroke = 1.3, colour = \"#8a4b00\") +\n  facet_wrap(~stage, ncol = 1) +\n  labs(x = \"Gap in resting pressure, mm Hg\", y = NULL)",
       "figure": "figures/fig-three-1.svg",
       "output": ""
@@ -111,8 +111,8 @@
     "content/lectures/bayesian-statistics/priors/figures/fig-map-1.svg": "b17b0e9d6643eb958cf20a52b0751103cd7137b2799baca97720d98996068b91",
     "content/lectures/bayesian-statistics/priors/figures/fig-three-1.svg": "66db61c6872fc9a3a96e3b99faf8dda8f478f94fd8945ad6c5a8fd38b7edd11b",
     "content/lectures/bayesian-statistics/priors/figures/fig-words-1.svg": "7f1bcd41200ec298930e95ed15cc1145fac62bfa279214f5af5252ce33199317",
-    "content/lectures/bayesian-statistics/priors/index.md": "593ac5db919fbf873f434d818aa9972619fe1add04731556c370af2d92c07cc1",
-    "content/lectures/bayesian-statistics/priors/index.qmd": "217ad7889d3f306073232c219a7448eadce89820b1fc3b20f72a8a8cece8a4b1",
+    "content/lectures/bayesian-statistics/priors/index.md": "34ac25d1e3166736444835169b3b99bacd7a14b3f166aa653f04f45b456ee342",
+    "content/lectures/bayesian-statistics/priors/index.qmd": "234958dbb3bcabd5cef248325601f144b38c890934b54f955620ee031380df71",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

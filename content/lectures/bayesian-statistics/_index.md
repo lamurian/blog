@@ -13,7 +13,7 @@ params:
         - dir: updating
           question: "How much should one more patient change our mind?"
           data: [heart]
-          invented: "what the doctor believed at the start"
+          invented: "what the director remembers from an earlier post"
         - dir: families
           question: "Is there a shortcut for the sums?"
           data: [dengue, bp]
@@ -28,9 +28,11 @@ params:
         - dir: computation
           question: "How do you explore a landscape you cannot see?"
           data: [heart]
+          simulated: "a ridge with a known answer, to test a sampler"
         - dir: regression
           question: "How sure is a line, and how sure is a forecast for one patient?"
           data: [bp]
+          invented: "the woman of sixty who is waiting"
         - dir: outcomes
           question: "What if the answer is yes, a count or \"several days\"?"
           data: [heart, hospitals, measles, nhanes]
@@ -43,7 +45,7 @@ params:
         - dir: checking
           question: "Could our model have made the data we saw?"
           data: [measles]
-          simulated: "epidemics that the model makes up"
+          simulated: "epidemics that the model makes up, and worlds with a known truth that test the program"
         - dir: comparison
           question: "How do we choose between two models that both fit?"
           data: [bp, measles]
@@ -52,7 +54,7 @@ params:
         - dir: trials
           question: "May we look at the results before the end?"
           data: [trial, heart, isis2]
-          simulated: "100,000 trials of a programme that does nothing"
+          simulated: "thousands of further trials of programmes whose effect we set"
         - dir: evidence
           question: "How sceptical should we have been?"
           data: [dat-li2007]
@@ -60,7 +62,7 @@ params:
         - dir: unknowns
           question: "Can we treat a blank as one more thing we do not know?"
           data: [hospitals, cohort]
-          simulated: "600 patients, with a third of their cholesterol hidden"
+          simulated: "600 patients with a third of their cholesterol hidden, and noise added to real blood pressures"
         - dir: maps
           question: "Does the province next door tell us anything?"
           data: [dengue]
@@ -70,7 +72,7 @@ params:
         - dir: decisions
           question: "When is it right to act without being sure?"
           data: [trial, heart]
-          invented: "the points that each outcome costs"
+          invented: "the points that each outcome costs, and the price of a further trial"
 ---
 
 Everybody at the clinic already believes something before the first number arrives.

@@ -4,11 +4,13 @@ subtitle: When is it right to act without being sure?
 slides:
   - layout: statement
     body: |
-      "Is it more likely than not? Then **why do you hesitate**?"
+      "Even the sceptic said 82 in 100."
+
+      "And what does a **wrong yes** cost me?"
     notes: |
-      The clinic's trial is simulated: nobody was ever randomised. Even the
-      sceptic ended at 82 chances in 100 that the programme helps. The director,
-      who pays, still hesitates. We have a belief with its doubt. What do we do?
+      The doctor and the director, after the practice trial (simulated). The
+      director is the sceptic and would pay for the programme. Both yes and
+      waiting can be wrong.
 
   - layout: content
     heading: Start with one patient
@@ -174,20 +176,21 @@ slides:
       The value of perfect information is a ceiling on what any study is worth.
 
   - layout: content
-    heading: On Monday
+    heading: The page for Monday
     steps: true
     body: |
       - Write down the losses with those who bear them
       - Say what we believe, and how surely
       - Take the act that loses least on average
-      - Ask what more data could change
+      - The director pays for a trial of about 500 a group
     notes: |
-      The chapter's page has a map from problems to chapters.
+      The page also says what was counted and what was assumed. The chapter's
+      page has a list from problems to chapters.
 
   - layout: statement
     body: |
       "How do you **know**?"
     notes: |
-      A report on 303 patients once came back with these words in the margin. The
-      end of this course. Then the telephone rings: the next course, on health
-      informatics, begins with What the Folder Does Not Say.
+      The statistician wrote these words on the first morning. Now the doctor
+      writes them on the page for Monday, and the statistician pulls up a
+      chair.

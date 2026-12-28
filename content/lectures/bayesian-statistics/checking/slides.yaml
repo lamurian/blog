@@ -171,10 +171,12 @@ slides:
       Hagelloch.
 
   - layout: statement
-    heading: Which one do we believe?
+    heading: The verdict for the doctor
     body: |
-      A check can sink a model and never crown one.
+      The negative binomial serves for **averages**, and not for who spreads how
+      far.
 
-      Suppose two models both pass.
+      The program passed, so the sums are right.
     notes: |
-      The next chapter: Which Model Deserves the Vote?
+      The two faults belong to the model: too many middling spreaders in the
+      first class, and more infections than there are children.

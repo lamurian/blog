@@ -19,23 +19,25 @@ params:
 ---
 
 
-We can [compare models](/lectures/bayesian-statistics/comparison/) now. "Good," says the
-doctor. "Now judge a treatment, while the trial is still running."
+The doctor hands you a page asking the director to pay for the exercise
+programme, since at this [heart clinic](/lectures/bayesian-statistics/updating/)
+every number crosses your desk. After six
+months of a trial, it says, the odds ratio is 0.38
+and the chance that the programme helps is
+98
+in 100.
 
-The clinic's trial is **simulated**: we made it up on a computer from our
-302 patients, and nobody was ever randomised.[^1] In it, a lottery gave
-151 of them an exercise programme and
-151 usual care. We count who has a first heart attack or dies.
-All joined on one day.
+The page rests on our practice trial, a rehearsal of the real one. No real person was ever randomised. A lottery on the computer gave 151 of our
+302 patients an exercise programme and 151 usual
+care, and it counts a first heart attack or death.[^1] The patients come from
+the folder of 303 records of people examined at the Cleveland Clinic in the
+1980s, one of whom is in it twice. All join on one day.
 
-After six months the count is 7 in the programme and
-17 with usual care.
-
-"It is working," says the doctor. "Why go on tossing coins?"
-
-If it is, waiting keeps the programme from half of the patients. If it is not,
-stopping now teaches the clinic something false. May we stop, and what does a
-stop do to our conclusions and to our errors?
+After six months there are 7 events in the programme and
+17 with usual care. "It is working," says the doctor. "Why go
+on tossing coins?" If it is, waiting keeps the programme from half of the patients. If it is not,
+stopping now teaches the clinic something false. Before the page goes upstairs
+we need to know what stopping does to conclusions and errors.
 
 {{% lectures/code %}}
 
@@ -71,7 +73,7 @@ plain_low <- 0.10  # give up: the trial's own chance of enough
 
 ## Seven against seventeen
 
-To weigh this result we need it as one number with a doubt. The **odds** of an
+We need this result as one number with a doubt. The **odds** of an
 event are those who had it divided by those who did not. The **odds ratio**
 divides the odds with the programme by the odds with usual care. At 1 there is
 no difference, and below 1 the programme does better.
@@ -123,28 +125,28 @@ round(c(early, odds_ratio = exp(early[["lor"]])), 3)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The first idea is to read this as it stands. That is what a **flat prior** does:
-it takes every log odds ratio as equally believable beforehand. Then the best
-guess is an odds ratio of 0.38, and the chance that the
+The doctor's page takes this as it stands, as a **flat prior** does by holding
+every log odds ratio equally believable beforehand. Its best guess is an odds ratio of 0.38, and the chance that the
 programme helps at all, meaning an odds ratio below 1, is
 98 in 100.
 
-**The statistician** asks: "A week ago,
-would you have believed that exercise cuts the odds to a tenth? Your flat prior
-did, as readily as a small gain."
+The statistician, who wants beliefs written down before the data, asks one
+question. "A week ago, would you have believed that exercise cuts the odds to a
+tenth?" The flat prior did, as readily as it believed a small gain.
 
 ## Put the doubt on the scales
 
-The repair is to write down what we believed before, the **prior**, and give it
-a weight like any other evidence.
+The repair is to write down what we believed before, the **prior**, and weigh it
+like any other evidence.
 [Where Beliefs Come From](/lectures/bayesian-statistics/priors/) built two kinds for this: a
 **sceptical prior**, centred on no difference, and an **enthusiastic** one,
 centred on the hoped-for gain.
 
-Say the trial's planners hoped for an odds ratio of 0.6 (we invented
-that too). The director, our sceptic, starts at 1 and gives only 2.5 chances in
-100 to a gain that large or larger. The doctor starts at 0.6 and
-gives only 2.5 in 100 to no gain or worse. Both are equally sure.
+Say the planners hoped for an odds ratio of 0.6. The director, our
+sceptic, starts at 1 and gives only
+2.5 chances in 100 to a gain that large or larger. The doctor starts
+at 0.6 and gives only 2.5 in 100 to no gain or worse. Both
+are equally sure.
 
 {{% lectures/walkthrough id="2" %}}
 What does the sceptic believe after six months?
@@ -197,7 +199,7 @@ events. Ours has 24, so the answer stays nearer to the sceptic
 <figcaption>Figure 1: After six months of the simulated trial: the sceptic’s belief before (dashed), what the trial alone says (dotted), and the belief after (solid).</figcaption>
 </figure>
 
-The doctor's enthusiasm, put through the same sum, gives an odds ratio of
+The doctor's prior gives an odds ratio of
 0.54 and a chance of more than 99 in 100 that the
 programme helps.
 
@@ -279,9 +281,6 @@ truth
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Which of the two decides?
-
 {{% lectures/code %}}
 
 ``` r
@@ -342,33 +341,34 @@ The bell, the weight in events, and a check
 
 ## Convince the one who doubts
 
-To stop because the programme works, convince the sceptic. To
-give up because it does not, convince the enthusiast.
+The statistician's advice is that a stop for success should convince the sceptic,
+and giving up should convince the enthusiast.
 
-Two real trials of radiotherapy for cancer were watched this way. Neither side
-was ever persuaded enough to stop, though a rule based on p-values would
-probably have stopped one of them.[^3]
+Two real radiotherapy trials were watched this way. Neither stopped early,
+though a rule based on p-values would probably have stopped one.[^3]
 
-The statistician writes down a bar: success when the chance that the programme
-helps passes 97.5 in 100. Then we look every six months (<a href="#fig-looks" class="quarto-xref">Figure 2</a>).
+The statistician writes down a bar, which is a chance of help above
+97.5 in 100. Then we look every six months (<a href="#fig-looks" class="quarto-xref">Figure 2</a>).
 
 <figure id="fig-looks">
 <img src="figures/fig-looks-1.svg" alt="Three lines over five looks from 6 months to the end. The enthusiast stays near the top, above the bar at 97.5. The trial alone starts just above the bar at 98 and then falls to between 87 and 93. The sceptic stays between 78 and 84, always below the bar." loading="lazy">
-<figcaption>Figure 2: The chance that the programme helps, at five looks into the simulated trial. The thin line is the bar at 97.5.</figcaption>
+<figcaption>Figure 2: Simulated trial. The chance that the programme helps at five looks, with the bar at 97.5 as a thin line.</figcaption>
 </figure>
 
-With a flat prior, the trial would have stopped at six months and reported an
+With a flat prior the trial would have stopped at six months and reported an
 odds ratio of 0.38. By the end it says
 0.70, from 32 events against
-42. We made the trial, so we know the truth: about
-0.74. The six months were luck.
+42. We made the trial and know the truth, about 0.74. The six months were
+luck. On your first morning five patients had
+seemed to show that four in five are ill
+([One Patient at a Time](/lectures/bayesian-statistics/updating/)), and the
+doctor has made the same move again.
 
-The sceptic never reaches the bar, and ends at 82 in
-100. This trial is too small to persuade a doubter: see
-[Counting Events, Not Patients](/lectures/survival-analysis/planning/), where the doctor
-asks to peek halfway.
+The sceptic never reaches the bar and ends at 82 in
+100. The trial is too small to persuade a doubter.
 
-"Helps" is a low hurdle. Would a tiny gain be worth a year of exercise classes?
+"Helps by how much?" asks the director, who will not pay for a year of classes
+to get a tiny gain.
 
 {{% lectures/code %}}
 
@@ -422,12 +422,10 @@ ggplot(long, aes(look, chance, group = who, colour = who,
 
 ## Help at all, or help enough
 
-Draw a band of odds ratios that the clinic would treat as no difference. Ours
-runs from 0.9 to 1.11, a
+The clinic treats a band of odds ratios as no difference. Ours runs from 0.9 to 1.11, a
 **region of practical equivalence**. With 28 events in 100 under usual
 care, 0.9 means about 2
-fewer in 100. A real trial writes its band, its priors and its bar before the
-first patient. Ours came late, for practice.
+fewer in 100. A real trial fixes it before the first patient, and ours came late.
 
 The chance that the programme helps **enough** is the belief below the band. At
 the end the sceptic has 64 in 100 there,
@@ -436,8 +434,8 @@ inside the band and 7 on the side
 of harm.
 
 A simple rule reads the 95% interval against the band.[^4] Wholly below it,
-the gain is large enough to matter. Wholly inside, the two treatments are as
-good as equal. Anything else is undecided.
+the gain matters, wholly inside, the treatments are as good as equal, and
+otherwise it is undecided.
 
 Now a **real** trial. ISIS-2 reported in
 1988 on 17,187 patients with a suspected heart attack.
@@ -447,14 +445,14 @@ aspirin had died of heart or vessel disease, against
 
 <figure id="fig-band">
 <img src="figures/fig-band-1.svg" alt="Five horizontal intervals on a log odds ratio scale with a grey band from 0.9 to 1.11. The four from the simulated trial, at six months and at the end, for sceptic and enthusiast, are wide, and the sceptic's cross the band. The aspirin interval, from 0.71 to 0.86, is narrow and lies wholly left of the band." loading="lazy">
-<figcaption>Figure 3: 95% intervals against the band of no practical difference (grey). Above the gap, our simulated trial; below it, the real trial of aspirin.</figcaption>
+<figcaption>Figure 3: 95% intervals against the band of no practical difference (grey). Our simulated trial is above the gap and the real trial of aspirin below it.</figcaption>
 </figure>
 
-Even the director is convinced: 0.78
-(0.71 to 0.86), against
-0.77 from the trial alone (<a href="#fig-band" class="quarto-xref">Figure 3</a>). Imagined events
-hardly count beside 1,820 real deaths. An old trial is
-no advice on who should take aspirin today.
+Even the director is convinced, at
+0.78 (0.71 to
+0.86), close to the 0.77 from the
+trial alone (<a href="#fig-band" class="quarto-xref">Figure 3</a>). Imagined events hardly count beside 1,820 real deaths. A
+trial from 1988 is no advice on who should take aspirin today.
 
 {{% lectures/code %}}
 
@@ -515,12 +513,11 @@ ggplot(bars, aes(m, what, colour = set)) +
 
 "I looked at six months," says the doctor. "Does that spoil it?"
 
-The statistician gives two answers, and both are right. The first: the sceptic's
-84 in 100 comes from the prior and the patients seen. Our
-plans to look, or not, appear nowhere in the sum.
+Both of the statistician's answers are right. The first is that the sceptic's 84 in 100 comes from the
+prior and the patients, with no place for our plans to look.
 
-The second: a rule that may stop at any look gets many tries to be fooled. We
-**simulate** 100,000 trials of a
+The second is that a rule that may stop at any look gets many tries to be
+fooled. We **simulate** 100,000 trials of a
 programme that does nothing, with up to 800 patients each, 28 events
 in 100 in both groups, and every outcome known at once. Each stops as soon as
 the chance of help passes 97.5 in 100.
@@ -540,9 +537,8 @@ asked 20 times. Asked once, it is 2.5.
 
 The sceptical prior raises fewer false alarms, yet they rise too (<a href="#fig-alarms" class="quarto-xref">Figure 4</a>).
 
-So what is the first answer worth? Draw each trial's true effect from the
-sceptic's own belief, so that most programmes do little. Stop by the same rule,
-and count how many of the stopped programmes truly help.
+To test the first answer, we draw each trial's true effect from the sceptic's
+belief, stop by the same rule and count how many stopped programmes truly help.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -556,20 +552,18 @@ and count how many of the stopped programmes truly help.
 <!--slot-->
 Simulated trials stopped for success, with 20 looks: the chance claimed and the share that helped, in 100.
 {{% /lectures/table %}}
-
-The sceptic's claims come true as often as they say, looks or no looks. The
-flat prior's do not.
-
 {{% lectures/takeaway %}}
 
-A posterior keeps its meaning however often you look, if you mean the prior.
-The false alarms of the rule rise all the same.
+The sceptic's claims of 98 in 100 came true
+98 times in 100 with 20 looks, while the same
+rule's false alarms rose from 1.1 to
+2.5 in 100.
 
 {{% /lectures/takeaway %}}
 
-Regulators ask about that second number, also for Bayesian trials.[^6] How
-to set bars for planned looks is in
-[Looking Too Often](/lectures/statistics/multiplicity/).
+So a posterior keeps its meaning however often you look, provided you mean the
+prior, which the flat one does not. Regulators ask about the false alarms,
+also for Bayesian trials.[^6]
 
 {{% lectures/deeper %}}
 Why the plan is not in the posterior
@@ -709,15 +703,13 @@ Trials that stop at the first look report 0.39 on average,
 much as our six months did (<a href="#fig-early" class="quarto-xref">Figure 5</a>). With few patients, only a lucky, large
 difference clears the bar.
 
-The sceptical prior pulls an early winner back towards 1, hardest when patients
-are few. Here it lands near the truth, partly by our choice of truth. When the
-true odds ratio is 0.6, early winners read about
+The sceptical prior pulls an early winner back towards 1, and lands near the
+truth partly by our choice of truth. When the true odds ratio is 0.6, early winners read about
 0.49 with a flat prior and
 0.73 with the sceptical one, which now pulls too far.
 
-Real trials stopped early for benefit reported
-larger effects than trials of the same questions that were not stopped, most of
-all when they had counted few events.[^7]
+Real trials stopped early for benefit reported larger effects than unstopped
+trials of the same questions, most of all with few events.[^7]
 
 {{% lectures/code %}}
 
@@ -779,10 +771,9 @@ ggplot(wins, aes(look, or, colour = prior, linetype = prior,
 
 ## Write the rule before the first patient
 
-A rule chosen after a peek can be bent to give the wanted answer. So it is
-fixed first and tried on invented trials. Its false alarms, its chance of
-finding a real effect and the patients it uses are its
-**operating characteristics**.
+A rule chosen after a peek can be bent, so it is fixed first and tried on
+invented trials. Its false alarms, chance of finding a real effect and patients
+used are its **operating characteristics**.
 
 The clinic plans a larger trial: up to 800 patients, a look
 after every 160, and
@@ -803,26 +794,20 @@ the same hope of an odds ratio of 0.6.
 Four designs, simulated. False alarms in 100 when the programme does nothing. Found in 100, and average patients, when its odds ratio is 0.6.
 {{% /lectures/table %}}
 
-No rule wins on everything. Five looks at the same bar find the most and save
-many patients, at 7 false alarms in 100. The sceptic
-and a stricter bar of 99.2 buy the alarms back, and find the effect less often.
-The clinic takes the sceptic, whose yes should persuade a doubter. The
-stricter bar would be a fair choice too, with fewer patients.
+Five looks at the same bar find the most and save many patients, at
+7 false alarms in 100. The sceptic and a stricter
+bar of 99.2 cut the false alarms and find less. The clinic takes the
+sceptic, whose yes should persuade a doubter, though the stricter bar would use
+fewer patients.
 
-A trial should also be able to give up.
-
-Our first idea was to give up when the enthusiast's chance of helping enough
+A trial should also be able to give up. Our first idea was to do so when the enthusiast's chance of helping enough
 falls below 5 in 100. In simulated useless trials that almost never happened:
 0.8 in 100. A plainer rule asks the trial alone, and gives up below 10 in 100.
 It ends 39 useless trials in 100 early, and still
 finds a working programme in 78 in 100.
 
-The statistician writes down both rules, the five looks and these numbers. The
-looking is done by people who treat nobody in the trial, usually a **data monitoring committee**. Harm to
+The looking is done by people who treat nobody in the trial, usually a **data monitoring committee**. Harm to
 patients can stop a trial on weaker evidence than benefit.
-
-None of these rules weighs what the programme costs against what it saves. That
-is [From Belief to Action](/lectures/bayesian-statistics/decisions/).
 
 {{% lectures/deeper %}}
 For the protocol and the report
@@ -900,17 +885,6 @@ chosen_alarm <- mean(full$none$win)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So may we stop now? Not on the six months. The sceptic is not convinced, and a
-rule that stops there raises more false alarms and reports winners that are too
-good. The trial is invented, and says nothing about whether exercise works.
-
-The director puts another pile on the desk: twenty-two trials of one cheap drug
-after a heart attack. One trial at a time, we can manage. What do we do with
-twenty-two?
-
-Next: [The Magnesium Affair](/lectures/bayesian-statistics/evidence/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -962,6 +936,18 @@ rbind(keen_none, plain_none, plain_works)
 For the protocol and the report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## The page is torn up
+
+We may not stop yet. The sceptic is not convinced, and a rule that
+stops there raises more false alarms and reports winners that are too good. The
+doctor reads the page once more and tears it in two.
+
+The next trial's rule is written before any patient joins. It sets five looks.
+Success needs the sceptic's chance of
+help to pass 97.5 in 100, and the trial is given up when its own chance
+of helping enough falls below 10 in 100. All of this was rehearsed on an invented trial, and none of it says whether
+exercise works.
 
 [^1]: The trial is simulated, by us; only the patients' age, sex and
     diagnosis are real: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano,

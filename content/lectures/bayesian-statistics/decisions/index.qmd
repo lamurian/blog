@@ -48,19 +48,18 @@ helps <- sapply(who, function(q)
 round(helps, 2)
 ```
 
-The doctor folds up the [map](/lectures/bayesian-statistics/maps/). "Several may be high,
-nobody is certain, and I have one team." We know what to believe. What do we do?
+The doctor has [the practice
+trial](/lectures/bayesian-statistics/trials/#seven-against-seventeen) on the
+desk again. "Even the sceptic said `r pc(helps[["sceptic"]])` in 100 that the
+programme helps," says the doctor. "That is more likely than not. Why are we
+still not offering it?"
 
-The chance that a province is high cannot settle that alone: it also matters
-what a wrong choice would cost. The doctor has a smaller case ready. The
-clinic's trial of an exercise programme is **simulated**: we made it up on a
-computer, and nobody was ever randomised. When [we looked at
-it](/lectures/bayesian-statistics/trials/), even the sceptic ended at
-`r pc(helps[["sceptic"]])` chances in 100 that the programme helps. "Is it more
-likely than not?" says the doctor. "Then why do you hesitate?"
+The director, who is that sceptic and would pay for the classes, answers with a
+question. "What does a wrong yes cost me?"
 
-The director, the sceptic who pays for the classes, does. When both acting and
-waiting can be wrong, what do we do, and when should we ask for more data?
+The [numbers are yours](/lectures/bayesian-statistics/updating/), so you have to
+put a price on both mistakes, and say when more
+data are worth paying for.
 
 ## Likely is the wrong test
 
@@ -75,15 +74,18 @@ women <- nrow(like)
 c(women = women, with_disease = ill)
 ```
 
-Start smaller. A woman arrives with atypical angina, chest pain that is not
+A woman arrives with atypical angina, chest pain that is not
 quite typical of the heart. The clinic can send her for a further examination or
-send her home. Our folder holds `r records` records of real patients, examined in
-Cleveland in the 1980s, one of them entered twice.[^data]
+send her home. Our folder holds `r records` records of patients examined at the
+Cleveland Clinic in the 1980s.[^data] One is in it twice, which leaves
+`r nrow(heart)` patients. All had an X-ray of the arteries of the heart, and
+"heart disease" means at least one artery narrowed by more than half. Our copy
+had the diagnosis backwards, and we use the repaired one.
 
-Of the `r women` women with this pain, `r ill` had heart disease. "Act if it is
-more likely than not" sends her home at once. But that rule weighs both mistakes
-alike. So we write down what each one costs, in points that we **invent**, as we
-will every price in this chapter.
+Of the `r women` women with this pain, `r ill` had heart disease. The rule "act
+if it is more likely than not" sends her home at once. But that rule weighs both
+mistakes alike. So we write down what each one costs, in points that we
+**invent**, as we will every price in this chapter.
 
 | What we do | She is ill | She is not |
 |:--|--:|--:|
@@ -125,16 +127,18 @@ Send her, although in `r pc(1 - p)` cases of 100 she is not ill.
 :::
 :::
 
-That average is the **expected loss**, and we act to make it small. Nobody has to
-believe that she is ill. It is enough that missing it would be bad.
+Each of the two numbers is an average called the **expected loss**, and we act
+to make it small. Nobody has to believe that she is ill. It is enough that
+missing her disease would be bad.
 
 All these women had already been chosen for examination, so their share cannot
 say whom to send. This is arithmetic practice, and no rule for any patient.
 
 ## The line to act on
 
-At what chance does the choice flip? Picture a seesaw with a mistake on each end:
-the heavier one needs only a small chance to balance the lighter.
+Picture a seesaw with a mistake on
+each end, where the heavier one needs only a small chance to balance the
+lighter. The choice flips where they balance.
 
 ::: {.walkthrough title="From what chance on should we send?"}
 ```{r}
@@ -171,7 +175,7 @@ disease.
 :::
 :::
 
-This line is the **threshold**.
+The chance where the two acts tie is the **threshold**.
 
 ::: {.keynumber value="`r pc(line)` in 100"}
 is a high enough chance to act, when missing a disease is nine times as bad as a
@@ -181,10 +185,7 @@ needless examination.
 If a miss costs only 4, the threshold is `r pc(gentle)` in 100, and our woman at
 `r pc(p)` goes home. So the people who bear the mistakes should have a say in
 the points. Pauker and Kassirer set out
-such thresholds for doctors in 1980: when to test, and when to treat without
-testing.[^pauker] A forecasting model
-[has a threshold too](/lectures/artificial-intelligence/evaluation/), and a
-decision curve [asks whether using it helps](/lectures/survival-analysis/prediction/).
+such thresholds for doctors in 1980.[^pauker]
 
 ::: {.deeper title="Four cells, and when the spread does count"}
 Right decisions need not be free. Write \(L\) for the loss of each cell: sent
@@ -206,7 +207,9 @@ certain number, say. Then average the loss over the whole curve, by drawing.
 The sum also leaves out whether a choice can be undone.
 
 With a test in hand there are two thresholds: below the lower do nothing, above
-the upper treat, and test only in between.
+the upper treat, and test only in between. A forecasting model
+[has a threshold too](/lectures/artificial-intelligence/evaluation/), and a
+decision curve [asks whether using it helps](/lectures/survival-analysis/prediction/).
 
 **A check for the next section.** For two losses \(c\) and \(m\), knowing
 the share before choosing saves on average
@@ -226,8 +229,8 @@ The draws of the next section give the same.
 But `r pc(p)` in 100 is a guess from `r women` women. The share could well be
 `r pc(qbeta(0.025, a, b))` in 100, or `r pc(qbeta(0.975, a, b))` (a 95%
 credible interval, which holds it with 95 chances in 100 if the model is right).
-The interval sits across the threshold (@fig-line). Should we wait until we
-know?
+The interval sits across the threshold (@fig-line), so one might want to wait
+until we know more.
 
 ```{r}
 #| label: fig-line
@@ -276,21 +279,16 @@ round(c(wrong = wrong, knowing_saves = known), 3)
 
 The averages are `r two(mean(lose[, "send"]))` and
 `r two(mean(lose[, "home"]))`, as before. In `r pc(wrong)` draws of 100
-the share is below the threshold, and there home would have been better. An interval across the line is no reason to stand
-still: waiting is an act too, with its own loss.
-
-::: {.takeaway}
-In a yes-or-no choice like this one, the average of the belief says what to do
-today. Its spread says whether it pays to learn more.
-:::
-
-Karl Claxton argued the same for health care: decide on the expected gain,
-significant or not, and let the doubt decide about more research.[^claxton]
+the share is below the threshold, and there home would have been better. An
+interval across the line is still no reason to stand still, because waiting is
+an act too, with its own loss. In a yes-or-no choice like this one, the average
+of the belief says what to do today, and its spread says whether it pays to
+learn more. Karl Claxton argued the same for health care.[^claxton]
 
 ## One belief, three best guesses
 
-The same weighing picks a single number. The ward asks: of the next 20 such
-women, how many will be found ill, so how many beds do we book?
+The same weighing also picks a single number. Suppose the ward wants to book
+beds for those of the next 20 such women who will be found ill.
 
 ```{r}
 #| chunk: beds
@@ -324,7 +322,8 @@ knitr::kable(
   align = "lr")
 ```
 
-Every best guess hides a judgement about which miss is worse.
+Whoever books has to say which miss is worse before the belief can give a
+number.
 
 ::: {.deeper title="Why the loss picks the number"}
 Let \(\theta\) be unknown and \(g\) our single guess. The guess with the
@@ -381,22 +380,25 @@ low <- sapply(gain, quantile, 0.025)
 high <- sapply(gain, quantile, 0.975)
 ```
 
-Now the doctor's question. By the end of the **simulated** trial,
+By the end of the practice trial,
 `r yes[["programme"]]` of `r sum(tab["programme", ])` patients in the programme
-had a first heart attack or had died, and `r yes[["usual"]]` of
+had a first heart attack or had died, against `r yes[["usual"]]` of
 `r sum(tab["usual", ])` with usual care.
 
-"Helps" is not what the director pays for: the programme must prevent enough.
-Say one event avoided is worth `r event_points` points and a place in it costs
-`r price` (both invented). Then we offer it if, on average, it prevents more than
-`r price` events in every 100 patients. The sceptic and the enthusiast read the
-trial with the two priors of [that chapter](/lectures/bayesian-statistics/trials/), the
-director's centred on no effect and the doctor's on the hoped-for gain
+The director is not paying for a programme that helps a little. A wrong yes pays
+for places that prevent too few events, and a wrong no lets through events that a
+place would have prevented. Say one event avoided is worth `r event_points`
+points and a place in the programme costs `r price` (both invented). Then we
+offer it if, on average, it prevents more than `r price` events in every 100
+patients. The sceptic and the enthusiast read the trial with the two priors they
+used in [May We Stop
+Now?](/lectures/bayesian-statistics/trials/#put-the-doubt-on-the-scales). The
+director's is centred on no effect and the doctor's on the hoped-for gain
 (@fig-two).
 
 ```{r}
 #| label: fig-two
-#| fig-cap: !expr sprintf("Events prevented per 100 patients, as two people believe after the same simulated trial. Dots mark their averages. The dashed line is the price, %d.", price)
+#| fig-cap: !expr sprintf("Simulated trial. Events prevented per 100 patients, as two people believe afterwards. Dots mark their averages. The dashed line is the price, %d.", price)
 #| fig-alt: !expr sprintf("Two overlapping hills over events prevented per 100, from about minus 8 to 17. The sceptic's hill has its average at %.1f, left of a dashed line at %d. The enthusiast's hill has its average at %.1f, right of it.", avg[["sceptic"]], price, avg[["enthusiast"]])
 #| fig-height: 3.4
 names2 <- c("Sceptic", "Enthusiast")
@@ -421,18 +423,19 @@ ggplot(dens, aes(x, y, colour = who, linetype = who)) +
 The director expects `r one(avg[["sceptic"]])` events prevented in 100 (95%
 credible interval `r one(low[[1]])` to `r one(high[[1]])`), short of `r price`,
 and says no. The doctor expects `r one(avg[["enthusiast"]])`
-(`r one(low[[2]])` to `r one(high[[2]])`) and says yes. Hence the hesitation:
-`r pc(helps[["sceptic"]])` in 100 was the sceptic's chance of any gain at all.
-The chance of more than `r price` in 100 is `r pc(over[["sceptic"]])`, and even
-that does not decide: the average does.
+(`r one(low[[2]])` to `r one(high[[2]])`) and says yes. The `r pc(helps[["sceptic"]])` in 100 was the sceptic's chance of
+any gain at all, and the chance of a gain above `r price` in 100 is only
+`r pc(over[["sceptic"]])`. Even that does not settle it, because the choice goes
+by the average. These patients are made up, so this shows how to reach a
+decision and says nothing about whether exercise works.
 
 At a price of `r other_prices[1]` both would offer, and at `r other_prices[2]`
-both would refuse. They part only
-when the price falls between their averages. For real money, see [Is It Worth It?](/lectures/health-economics/comparison/).
+both would refuse. They part only when the price falls between their averages.
+For real money, see [Is It Worth It?](/lectures/health-economics/comparison/).
 
 ## What would knowing be worth?
 
-What if somebody could tell the director the truth about the programme?
+Somebody who knew the truth about the programme could end the director's doubt.
 
 ```{r}
 #| chunk: worlds
@@ -476,13 +479,14 @@ Knowing would be worth about `r one(told - today)` points per patient.
 With all the draws it is `r one(worth[["sceptic"]])`, the
 **expected value of perfect information**, which
 [How Wrong Could We Be?](/lectures/health-economics/uncertainty/) works out for money.
-If the choice applies to `r num(future)` patients (invented), an oracle is worth
-about `r num(signif(future * worth[["sceptic"]], 2))` points to the director,
-and only `r num(signif(future * worth[["enthusiast"]], 2))` to the surer
-doctor.
+If the choice applies to `r num(future)` patients (invented), an oracle who
+knows the truth is worth about `r num(signif(future * worth[["sceptic"]], 2))`
+points to the director, and only
+`r num(signif(future * worth[["enthusiast"]], 2))` to the surer doctor.
 
-A new trial is no oracle, so we act it out first. Draw a world from today's belief, run a trial of a chosen size in
-it, update, decide, and repeat tens of thousands of times.
+A new trial cannot tell us the truth outright, so we act it out first. We draw a
+world from today's belief, run a trial of a chosen size in it, update and
+decide, and we repeat this tens of thousands of times.
 
 ```{r}
 #| chunk: evsi
@@ -537,7 +541,7 @@ This is the **expected value of sample information**.[^ades] Say the trial costs
 
 ```{r}
 #| label: fig-trial
-#| fig-cap: "What a further trial is worth to each of the two, and what it costs, all in invented points. Made by simulation from the beliefs after the simulated trial."
+#| fig-cap: "Simulated trial. What a further trial is worth to each of the two, and what it costs, all in invented points."
 #| fig-alt: !expr sprintf("Three lines over patients per group from %s to %s. The sceptic's value rises steeply and then flattens towards a thin line near %s, the value of knowing everything. The enthusiast's value stays low, at most about %s. The cost rises straight, from %s to %s, between the two curves.", num(min(sizes)), num(max(sizes)), num(signif(future * worth[["sceptic"]], 2)), num(signif(max(value[, "enthusiast"]), 2)), num(min(cost)), num(max(cost)))
 #| fig-height: 3.8
 kinds <- c("Worth, sceptic", "Worth, enthusiast", "Cost")
@@ -565,13 +569,20 @@ ggplot(lines3, aes(n, points, colour = kind, linetype = kind)) +
 For the director, value less cost is greatest at about `r num(sizes[best])`
 patients a group (@fig-trial), some
 `r num(signif(net_value[best, "sceptic"], 2))` points, and within a tenth of
-that from `r num(near[1])` to `r num(near[2])`. For the
-doctor no size pays: a yes that a trial is unlikely to change is not worth
-checking at this price.
+that from `r num(near[1])` to `r num(near[2])`. For the doctor no size pays,
+because a yes that a further trial is unlikely to change is not worth checking
+at this price.
 
-So it is the doubter who should pay for the trial. The disagreement matters for
-ethics too: Benjamin Freedman argued that a trial requires experts who are
-honestly divided about which way is better.[^freedman]
+::: {.takeaway}
+At a price of `r price` events per 100, the director expects
+`r one(avg[["sceptic"]])` prevented and says no, while the doctor expects
+`r one(avg[["enthusiast"]])` and says yes. A further trial of about
+`r num(sizes[best])` patients a group is worth most to the director, who
+doubts, and nothing net of its cost to the doctor.
+:::
+
+The disagreement matters for ethics too. Benjamin Freedman argued that a trial
+requires experts who are honestly divided about which way is better.[^freedman]
 
 ::: {.deeper title="The value of information, and its checks"}
 Let \(d\) be a choice, \(G_d\) its net gain, which depends on the unknown
@@ -656,11 +667,11 @@ best size.
 
 ## The whole way on one page
 
-The way to such a decision is the whole course (@tbl-way).
+A decision like this one uses the steps of the whole course (@tbl-way).
 
 | Step | Where we learnt it |
 |:--|:--|
-| Say what you will do with the answer | [Asking a Fair Question](/lectures/biostatistics/hypothesis/) |
+| Say what you will do with the answer | [May We Stop Now?](/lectures/bayesian-statistics/trials/) |
 | Write a model that could make such data | [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/) |
 | Choose priors, try them on invented data | [Where Beliefs Come From](/lectures/bayesian-statistics/priors/) |
 | Fit, and check the engine | [From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/) |
@@ -676,7 +687,7 @@ Analysis Reporting Guidelines, or BARG, ask for the reasons, the model and
 priors, the computing checks, the posterior, any decision, what other priors
 would change, and the means to run it again.[^barg]
 
-::: {.deeper title="A paragraph for a report, following BARG"}
+::: {.deeper title="A paragraph for a report, and a chapter for each problem"}
 ```{r}
 #| chunk: flat
 set.seed(3)
@@ -692,7 +703,8 @@ round(flat_avg, 1)
 > an odds ratio of 1 (sceptical) or 0.6 (enthusiastic); before the data, the
 > sceptic held 95 in 100 odds ratios to lie between
 > `r two(exp(-1.96 * s0))` and `r two(exp(1.96 * s0))`. The risk under
-> usual care had a flat prior. The priors were written after the data were seen.
+> usual care had a flat prior. The priors rest on no effect and on the planners' hope, but they were written
+> down after the first results had been seen.
 > No Markov chains were used, so there are no chain diagnostics; an exact grid
 > gave the same decisions. No check of invented data against the four counts was
 > made. The odds ratio was `r two(exp(who$sceptic[["m"]]))` (95% credible
@@ -709,63 +721,58 @@ round(flat_avg, 1)
 
 It states what was not done. A reader who prefers other points or another prior
 can redo the decision from the posterior.
-:::
 
-## When not to bother
+**Which chapter for which problem.**
 
-If every belief that anybody holds leads to the same act, act. If even an oracle is worth less than
-the work, stop. With many patients and mild priors, a
-[simpler analysis gives nearly the same numbers](/lectures/bayesian-statistics/regression/).
-
-## Which chapter for which problem
-
-- A share or a rate:
+- For a share or a rate, see
   [One Patient at a Time](/lectures/bayesian-statistics/updating/),
   [Curves That Stay in the Family](/lectures/bayesian-statistics/families/),
   [Where Beliefs Come From](/lectures/bayesian-statistics/priors/)
-- Many unknowns:
+- For many unknowns, see
   [From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/),
   [A Line with a Doubt](/lectures/bayesian-statistics/regression/),
   [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/),
   [Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/)
-- Doubts about the model:
+- For doubts about the model, see
   [Can the Model Fake Our Data?](/lectures/bayesian-statistics/checking/),
   [Which Model Deserves the Vote?](/lectures/bayesian-statistics/comparison/)
-- Trials:
+- For trials, see
   [May We Stop Now?](/lectures/bayesian-statistics/trials/),
   [The Magnesium Affair](/lectures/bayesian-statistics/evidence/)
-- Blanks and places:
+- For blanks and places, see
   [Everything Unknown Is a Parameter](/lectures/bayesian-statistics/unknowns/),
   [Neighbours Know Something](/lectures/bayesian-statistics/maps/)
+:::
 
-"And on Monday?" says the doctor. We write the losses down with the people who
-will bear them, say what we believe and how surely, and take the act that loses
-least on average. Before asking for more data we ask what they could change. The one team goes
-where staying away would cost most.
+## When not to bother
 
-## How do you know?
+If every belief that anybody holds leads to the same act, there is nothing to
+work out. If knowing the truth would be worth less than the work of finding it,
+we stop. With many patients and mild priors, a
+[simpler analysis gives nearly the same numbers](/lectures/bayesian-statistics/regression/).
 
-On your first morning the doctor put a folder on your desk and asked what a
-[typical patient](/lectures/biostatistics/intro/) looks like. It is still there.
+## The page for Monday
 
-Later a report on them came back from upstairs with
-[four words in the margin](/lectures/statistics/variation/). You have been
-answering them ever since, and the answer was never "because I am sure". It was:
-these are the people we counted, this is what we assumed, this is how far we may
-be wrong, and this is what would change our mind. The page for Monday adds one
-line: what each mistake would cost, and who would bear it.
+"And on Monday?" says the doctor. You write one page. The losses go down first,
+to be agreed with the people who will bear them, since ours were invented. Then
+comes what each of us believes and how surely, and the act that loses least on
+average. The dengue team goes where staying away would cost most, which one red
+square cannot show.
 
-The doctor, who used to change opinion after every patient, reads it to the
-end, takes a pen, writes in the margin and turns the page towards you.
+The director agrees to pay for a further trial of about `r num(sizes[best])`
+patients a group. On your first morning the director would not believe that
+more than 40 patients in 100 were ill, and no record could move a belief with no
+room above 40, though the folder said 46. This time the director is paying for the study that could change the director's mind.
 
-"How do you know?"
+On that first morning the statistician also wrote "How do you know?" beside the
+doctor's four in five. The page answers with what was counted, which is the
+`r nrow(heart)` patients in the folder and the `r sum(tab["usual", ])` in each
+group of the practice trial. It states what was assumed, namely the two priors
+and the invented points. It gives each result with its interval, and it says
+what further data could change.
 
-The statistician, in the doorway, pulls up a chair.
-
-Then the telephone rings. A doctor in another town has one of our patients, and
-asks what the folder says. Will our numbers mean the same there? The next course
-begins with that call:
-[What the Folder Does Not Say](/lectures/interoperability/information/).
+The doctor reads it to the end, takes a pen, writes "How do you know?" in the
+margin and turns the page towards you. The statistician pulls up a chair.
 
 [^data]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [dataset]. UCI Machine Learning Repository.

@@ -21,12 +21,15 @@ params:
 ---
 
 
-[Everything Unknown Is a Parameter](/lectures/bayesian-statistics/unknowns/) ended by asking
-whether a place can borrow from next door. The doctor has brought a map.
+Your [heart clinic](/lectures/bayesian-statistics/updating/) has been helping to read
+Indonesia's dengue reports, and now it is asked where one team should go to
+help. The doctor, who sees the clinic's patients and likes a clear answer, has
+been asked to name the province. The 303 heart records in our folder cannot
+help, since none of them is about dengue.
 
-"Central Kalimantan," says the doctor, tapping the reddest square. "Nearly four
-times the typical province. The year before, it was below it. Which do I
-believe?"
+"Central Kalimantan," says the doctor, tapping the reddest square on a map.
+"Nearly four times the typical province, and the year before it was below typical. I
+am not sending a team anywhere on one red square. What else do we know?"
 
 <figure id="fig-map">
 <img src="figures/fig-map-1.svg" alt="A map of 33 squares. Most lie between a half and twice the typical province. The reddest are Central Kalimantan with 3.9, West Kalimantan next to it with 3.8, and Bali with 3.2." loading="lazy">
@@ -36,14 +39,14 @@ believe?"
 These are real reports of dengue in Indonesia in 2023, for 33 provinces, on [a
 map of squares that we drew](/lectures/community-epidemiology/description/).[^1] Each
 number is the province's rate divided by a typical rate, here
-50 cases per 100,000 people: the average of the 33 in
-which twice as high and half as high cancel. Central Kalimantan, with
+50 cases per 100,000 people. That is the average of the
+33 in which twice as high and half as high cancel. Central Kalimantan, with
 2.5 million people, is one of the smaller
 provinces.
 
-So here is the question. **A small place has a rate that jumps from year to
-year. How much may it borrow from the whole country, and how much from the
-places next door?**
+The doctor's doubt has a general form. **A small place has a rate that jumps
+from year to year, so it pays to lean on other places.** We want to know how far
+it should lean on the whole country, and how far on the places next door.
 
 {{% lectures/code %}}
 
@@ -116,30 +119,30 @@ squares(cbind(places, v = now))
 
 ## Counting luck is the smallest doubt
 
-The first answer is to believe the map. The figure for Central Kalimantan rests
-on 4,834 cases, and counts that large barely wobble by
-luck.
+One could simply believe the map. The figure for Central Kalimantan rests on
+4,834 cases, and counts that large barely wobble by luck.
 
-If that were the only doubt, the rate of 196 would be
-known to within 190 to 201. Yet two years earlier it
-was 8. Is that usual?
+If that were the only doubt, its rate of 196 cases per
+100,000 would be known to within 190 to 201. Yet two
+years earlier it was 8.
 
 <figure id="fig-jumps">
 <img src="figures/fig-jumps-1.svg" alt="Eight provinces, from the fewest people to the most, each with eight dots on a scale from a quarter of the typical province to four times it. The dots of the four smaller provinces are spread widely. Those of the four largest sit much closer together." loading="lazy">
 <figcaption>Figure 2: Each dot is one year of one province; the black diamond is 2023. Millions of people in brackets. Most years differ by more than counting luck allows.</figcaption>
 </figure>
 
-<a href="#fig-jumps" class="quarto-xref">Figure 2</a> says yes. From one complete year to the next, half of all changes in
-a province's standing are by a factor of more than 1.4.
-Only 12 in 100 are small enough for counting luck.
-Smaller provinces jump somewhat more, but large ones jump too. Outbreaks come
-and go, and so may the habits of reporting; the figures cannot say which.
+<a href="#fig-jumps" class="quarto-xref">Figure 2</a> shows that such swings are common. From one complete year to the
+next, half of all changes in a province's standing are by a factor of more than
+1.4. Only 12 in 100 are small
+enough for counting luck. Smaller provinces jump somewhat more, but large ones
+jump too. Outbreaks come and go, and reporting habits may change too, and the
+figures cannot say which happened.
 
-This is the trap of a one-year map: with one figure for each province, a bad
-year and a bad province are the same number. Only other years can pull them
-apart. So we take 2015 to 2022, leaving out two years that lack a month, and ask
-two things. How far does a province stray from its own usual level in a year?
-And how far do the usual levels differ?
+A one-year map therefore has a trap. With one figure for each province, a bad
+year and a bad province look exactly alike, and only other years can pull them
+apart. So we take 2015 to 2022, leaving out two years that lack a month. From
+them we learn how far a province strays from its own usual level in a year, and
+how far the usual levels of provinces differ.
 
 {{% lectures/keynumber %}}
 1.7 times
@@ -150,7 +153,8 @@ one year.
 
 {{% /lectures/keynumber %}}
 
-That is far more doubt than counting allows.
+That is far more doubt than counting luck allows, and a model has to allow for
+it.
 
 {{% lectures/deeper %}}
 Why not give the model the counts?
@@ -348,14 +352,14 @@ c(reading = reading, weight = own, doublings = own * reading,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This pull towards the middle is **shrinkage**, the way
+This pull towards the middle is **shrinkage**. It is how
 [32 health centres borrowed from each other](/lectures/statistics/bayes/), and
-the subject of [Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/). But the
-country is a blunt lender. Surely the province next door says more?
+[Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/) works through it. The country is
+a blunt lender, though, because it knows nothing about where a province lies.
 
 ## Then ask next door
 
-Somebody has to say who is next door. We did: two provinces are
+Somebody has to say who is next door, and we did. Two provinces are
 **neighbours** if their squares touch, by a side or a corner. Then we added
 three sea crossings of our own choosing, so that Sumatra and Java, Kalimantan,
 and the east are joined up.
@@ -365,9 +369,8 @@ and the east are joined up.
 <figcaption>Figure 3: Who is next door to whom. Lines join neighbours; the dashed ones are the sea crossings that we chose. Central Kalimantan is black, its neighbours orange.</figcaption>
 </figure>
 
-<a href="#fig-links" class="quarto-xref">Figure 3</a> is a drawing, and it shows: it joins some squares across water and
-misses some real land borders. Central Kalimantan's three neighbours do border
-it.
+<a href="#fig-links" class="quarto-xref">Figure 3</a> is only our drawing, so it joins some squares across water and misses
+some real land borders. Central Kalimantan's three neighbours do border it.
 
 The idea is that a province's usual level lies near the average of its
 neighbours' levels, and nearer the more neighbours it has. Statisticians call
@@ -386,8 +389,8 @@ What do the three neighbours say?
 
     1.35 doublings
 
-3.  From earlier years: with 3 neighbours, a usual level strays from their
-    average by about 0.50 doublings. Its own year strays by
+3.  Earlier years show that, with 3 neighbours, a usual level strays from
+    their average by about 0.50 doublings. Its own year strays by
     0.77. So our own reading now gets the smaller weight.
 
     0.50² / (0.50² + 0.77²) = 0.30
@@ -399,8 +402,9 @@ What do the three neighbours say?
 
 {{% lectures/result %}}
 
-After one step, 2.9 times the
-typical province: the neighbours had a high year too.
+After one step Central Kalimantan stands at
+2.9 times the typical province,
+because the neighbours had a high year too.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -418,8 +422,9 @@ That step took the neighbours' readings at face value, and they jump as much as
 ours. So the model puts the same question to every province, again and again,
 until nothing moves.
 
-After 7 rounds, Central Kalimantan settles at 2.4. The
-country said 1.9. Which lender do we trust?
+After 7 rounds, Central Kalimantan settles at
+2.4 times the typical province. Borrowing from the country gave
+1.9, so the two lenders disagree.
 
 {{% lectures/code %}}
 
@@ -594,8 +599,8 @@ dial: 33 provinces say little about the share.
 
 For Central Kalimantan the borrowed map says 2.1 times the
 typical province, with a 95% credible interval from 1.1 to
-4.2. Beside <a href="#fig-map" class="quarto-xref">Figure 1</a>, the whole of <a href="#fig-two" class="quarto-xref">Figure 4</a> is paler. Is paler more
-right?
+4.2. Beside <a href="#fig-map" class="quarto-xref">Figure 1</a>, the whole of <a href="#fig-two" class="quarto-xref">Figure 4</a> is paler. A paler map is
+not more right for being paler, so it needs a test.
 
 {{% lectures/deeper %}}
 The model, and the sums behind the maps
@@ -693,9 +698,9 @@ squares(cbind(places, v = map$mean))
 
 ## Hide a year and let them guess
 
-A borrowed map of 2023 claims to know each province's usual level. So it should
-guess 2024, which we have not used. We add one rival: each province's own
-average over 2015 to 2023, also shrunk.
+A borrowed map of 2023 claims to know each province's usual level, so it should
+be able to guess 2024, which we have not used. We add one rival, which is each
+province's own average over 2015 to 2023, also shrunk.
 
 {{% lectures/table id="tbl-test" %}}
 
@@ -720,19 +725,21 @@ In <a href="#tbl-test" class="quarto-xref">Table 1</a> a miss of 1.62 means tha
 was off by that factor. The last column repeats this with seven pairs of years.
 
 The raw map did little better than no map. Borrowing helped, and next door added
-nothing: the mixed map beat the country alone in
+nothing, since the mixed map beat the country alone in
 3 tries of 7 and lost in the other
 4. A province's own history won
 clearly for 2024, though over seven tries its lead is small.
 
 {{% lectures/takeaway %}}
 
-Borrow, but check what the lender knows. Here the whole country was as good a
-lender as the neighbours, or better.
+Guessing 2024, borrowing from the whole country missed by a typical factor of
+1.62 and from next door by
+1.71. A province's own past did better than both,
+at 1.46.
 
 {{% /lectures/takeaway %}}
 
-Analysts would fit all this in Stan.
+Stan can do all these sums in one go.
 
 {{% lectures/deeper %}}
 The same model in Stan
@@ -806,9 +813,6 @@ get_num_divergent(fit)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Did the neighbours know nothing, then?
-
 {{% lectures/code %}}
 
 ``` r
@@ -856,8 +860,8 @@ The same model in Stan
 
 ## What the neighbours do know
 
-Hide one province in a year, and guess it from the others of the **same**
-year.
+The test does not make next door worthless. We can hide one province in a year
+and guess it from the others of the **same** year.
 
 The average of the neighbours came closer than the average of everybody in
 7 years of 8, though not
@@ -872,9 +876,13 @@ about **this year's wave**, and little about other years. Our model assumes that
 each province jumps by itself, and can take a shared wave for a property of the
 place.
 
-Would the method have found neighbourliness if it were there? We **simulate**
-two countries on our map. In the smooth one the true levels rise steadily from
-west to east. In the patchwork one the same levels are dealt out at random. Each
+{{% lectures/deeper %}}
+Would the method have found neighbours that mattered?
+<!--slot-->
+
+We also need to know whether the method would have found neighbourliness had it
+been there, so we **simulate** two countries on our map. In the smooth one the
+true levels rise steadily from west to east. In the patchwork one the same levels are dealt out at random. Each
 gets one noisy year, 300 times over.
 
 {{% lectures/table id="tbl-sim" %}}
@@ -891,13 +899,42 @@ gets one noisy year, 300 times over.
 </div>
 
 <!--slot-->
-Table 2: Simulated countries, not Indonesia: typical miss from the true level, as a factor.
+Table 2: Typical miss from the true level, as a factor, in two simulated countries.
 {{% /lectures/table %}}
 
 In the smooth country, next door wins clearly; in the patchwork it does worse
 (<a href="#tbl-sim" class="quarto-xref">Table 2</a>). The mixed model comes close to the better of the two both times,
 without being told which country it is in.
 
+{{% lectures/code %}}
+
+``` r
+set.seed(13)
+slope <- places$column - mean(places$column)
+slope <- slope / sd(slope) * spread # same spread as dengue
+one_country <- function(truth) {
+  z <- truth + rnorm(33, 0, jump)
+  z <- z - mean(z)
+  found <- sapply(list(country = alone, neighbours = only,
+                       both = mixed), function(shapes) {
+    read_map(z, jump2, weigh(z, jump2, shapes), shapes)$mean
+  })
+  colMeans((cbind(raw = z, found) - truth)^2)
+}
+smooth <- rowMeans(replicate(300, one_country(slope)))
+patchy <- rowMeans(replicate(300, one_country(sample(slope))))
+sim <- 2^sqrt(cbind(smooth, patchy))
+round(sim, 2)
+```
+
+               smooth patchy
+    raw          1.69   1.69
+    country      1.46   1.46
+    neighbours   1.23   1.54
+    both         1.25   1.48
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -925,31 +962,9 @@ c(neighbours = mean(together[pair & A == 1]),
      neighbours      others 
      0.21599079 -0.04227464 
 
-``` r
-set.seed(13)
-slope <- places$column - mean(places$column)
-slope <- slope / sd(slope) * spread # same spread as dengue
-one_country <- function(truth) {
-  z <- truth + rnorm(33, 0, jump)
-  z <- z - mean(z)
-  found <- sapply(list(country = alone, neighbours = only,
-                       both = mixed), function(shapes) {
-    read_map(z, jump2, weigh(z, jump2, shapes), shapes)$mean
-  })
-  colMeans((cbind(raw = z, found) - truth)^2)
-}
-smooth <- rowMeans(replicate(300, one_country(slope)))
-patchy <- rowMeans(replicate(300, one_country(sample(slope))))
-sim <- 2^sqrt(cbind(smooth, patchy))
-round(sim, 2)
-```
-
-               smooth patchy
-    raw          1.69   1.69
-    country      1.46   1.46
-    neighbours   1.23   1.54
-    both         1.25   1.48
-
+{{% lectures/then %}}
+Would the method have found neighbours that mattered?
+{{% /lectures/then %}}
 {{% /lectures/code %}}
 
 ## We drew the neighbourhood ourselves
@@ -1025,8 +1040,9 @@ reported 3.7. Bali had been above the typical province in
 a one-year map cannot know that. West Kalimantan went the other way, from
 3.8 to 0.6.
 
-So do not rank the squares. Ask how probable it is that a province's usual level
-lies above a line that matters. We draw it at 1.5 times the typical rate.
+Ranking the squares would hide cases like these two. We ask instead how probable
+it is that a province's usual level lies above a line that matters, and we draw
+that line at 1.5 times the typical rate.
 
 {{% lectures/table id="tbl-above" %}}
 
@@ -1046,15 +1062,16 @@ lies above a line that matters. We draw it at 1.5 times the typical rate.
 Table 4: The five reddest squares of 2023: the chance, in 100, that the usual level is above 1.5 times the typical province.
 {{% /lectures/table %}}
 
-<a href="#tbl-above" class="quarto-xref">Table 4</a> keeps Bali in view: its chance is
-57 in 100, although its best
+<a href="#tbl-above" class="quarto-xref">Table 4</a> keeps Bali in view, since its chance is
+57 in 100 although its best
 guess is pulled far down. A simulation study of disease maps found this kind of
-model cautious: it seldom raises a false alarm, and can miss or flatten a real
-excess. It advised reading such probabilities too.[^6]
+model cautious. It seldom raises a false alarm, but it can miss or flatten a
+real excess, and the study advised reading such probabilities too.[^6]
 
-These are also **reported** cases: a red square may have more dengue, or find
-and report more of it. And neighbours that look alike show no cause. Weather,
-travel or shared habits of reporting would draw the same picture.
+These are also **reported** cases, so a red square may have more dengue or may
+only find and report more of it. Neighbours that look alike show no cause
+either, since weather, travel or shared habits of reporting would draw the same
+picture.
 
 {{% lectures/code %}}
 
@@ -1076,23 +1093,18 @@ data.frame(province = places$province[top],
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
-
-> Central Kalimantan's figure for 2023 is real as a report. As a guide to the
-> province, keep a little over half of its distance from typical, counted in
-> doublings: about 2.1 times, anywhere from
-> 1.1 to 4.2. The neighbours suggest that part of it was a wave across
-> Kalimantan. Look at a province's own past first, and send nobody on the
-> strength of one red square.
+## Back to the red square
 
 For 2024, Central Kalimantan reported 1.7 times the typical
-rate. That is one province in one year.
+rate, which is one province in one year and settles little.
 
-The doctor folds up the map. "Several may be high, nobody is certain, and I have
-one team." We know what to believe. What do we do?
-
-That is the last chapter,
-[From Belief to Action](/lectures/bayesian-statistics/decisions/).
+You tell the doctor that the figure for 2023 is real as a report. As a guide to
+the province, keep a little over half of its distance from typical, counted in
+doublings. That gives about 2.1 times the typical rate, and
+anything from 1.1 to 4.2 is credible. The neighbours
+suggest that part of the red was a wave across Kalimantan. Before the team goes
+anywhere, look at the province's own past, and send nobody on the strength of
+one red square.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

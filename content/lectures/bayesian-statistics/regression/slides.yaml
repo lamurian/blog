@@ -4,15 +4,16 @@ subtitle: How sure is a line, and how sure is a forecast for one patient?
 slides:
   - layout: statement
     body: |
-      "Pressure rises with age. By how much?
+      A woman of sixty is waiting to have her blood pressure taken.
 
-      And for me? I am sixty."
+      "Write down what the cuff will read."
     notes: |
-      Two questions: one about a line, one about a person. They have very
+      The doctor also wants to know how fast pressure rises with age. One
+      question is about a line and one about a person, and they have very
       different answers.
 
   - layout: content
-    heading: We borrow a survey
+    heading: We use a health survey
     body: |
       - US adults examined in 2017 and 2018 (NHANES)
       - **5,179** have a blood pressure and a body mass index
@@ -112,7 +113,8 @@ slides:
       | The average | 115 to 131 | 131 to 132 |
       | The next person | 89 to 158 | 98 to 167 |
     notes: |
-      More data makes the line sharper. It does not make people more alike.
+      Counting more people sharpens the line and leaves the people as different
+      from one another as before.
 
   - layout: content
     heading: One spread for every age?
@@ -170,19 +172,12 @@ slides:
       chapter on computation explains them.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Written down before the cuff
     body: |
       Per ten years: about **6.2** mm Hg higher in women, **3.5** in men.
 
-      The next woman of 60, body mass index 30: **94 to 169**.
+      The woman of 60, body mass index 30: **94 to 169**.
     notes: |
-      95% probability, if the model holds. To know a pressure, measure it. No
-      line says who needs treatment.
-
-  - layout: statement
-    heading: Many answers cannot be any number
-    body: |
-      Ill or not. How many children caught it. How many days.
-    notes: |
-      A straight line with a bell around it is the wrong tool. Next: Yes, No,
-      How Many.
+      95% probability, if the model holds. The simpler model knows the average of women like her
+      to about 1 mm Hg. To know her pressure, measure it. No line says
+      who needs treatment.

@@ -4,12 +4,11 @@ subtitle: What if the answer is yes, a count or "several days"?
 slides:
   - layout: statement
     body: |
-      "Not one of our women with typical angina had heart disease.
-
-      So what has the next one to fear?"
+      "Women with typical angina need not fear heart disease."
     notes: |
-      Much of what a clinic writes down is not a measurement: ill or not, how
-      many others a child infected, "several days".
+      The doctor is writing this on a page of advice, because not one of the 4
+      such women in the folder was ill. Much of what a clinic writes down is a
+      yes or no, a count or a phrase such as "several days".
 
   - layout: content
     heading: The line stays, the last step changes
@@ -173,8 +172,8 @@ slides:
       knob mattered, not the prior. 5,054 adults: the prior was a formality.
 
   - layout: statement
+    heading: What the page may say
     body: |
-      "One line for everybody. But patients come from health centres, and no two
-      centres are alike."
+      About **9 in 100**, perhaps as much as 39.
     notes: |
-      How much should one learn from another? Next: Borrowing, Done Properly.
+      The low end rests more on our prior than on our patients.

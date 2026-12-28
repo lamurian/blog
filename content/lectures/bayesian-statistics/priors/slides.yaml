@@ -4,16 +4,15 @@ subtitle: Who decides what we believed before?
 slides:
   - layout: statement
     body: |
-      "So I can write down **anything**?"
-
-      "No."
+      "Give me a middle value, and two limits you would be **very surprised** to
+      see crossed."
     notes: |
-      The doctor made up the first curves of the last chapter on the spot. A
-      prior needs a reason that others can check. Where does a good one come
-      from, and how do we notice a bad one before any data arrive?
+      The statistician asks the director about the share of patients with heart
+      disease. A prior needs a reason that others can check. Where does a good
+      one come from, and how do we notice a bad one before any data arrive?
 
   - layout: content
-    heading: Ask for a range, not for a curve
+    heading: Ask for a range
     steps: true
     body: |
       - A middle value: **20 in 100**
@@ -28,8 +27,7 @@ slides:
     chunk: fig-words
     notes: |
       The words are worth about 63 imagined patients, 13 ill and 50 not. The
-      pocket of the first chapter held 100, and says "very surprised below 13 or
-      above 28".
+      earlier pocket held 100, and says "very surprised below 13 or above 28".
 
   - layout: content
     heading: Say it back in other words
@@ -153,18 +151,6 @@ slides:
       settled. With the same gap, sceptic and enthusiast would come within 1 mm
       Hg only after about 1,400 patients.
 
-  - layout: content
-    heading: Write it down before you look
-    steps: true
-    body: |
-      1. Each prior, its reason and a date
-      2. Let it invent patients
-      3. Show what other priors give
-      4. Say what you changed after looking
-    notes: |
-      We have handled this folder for several chapters, so our three priors are
-      only for practice. In a real study they come before the file is opened.
-
   - layout: figure
     heading: Two unknowns make a map
     chunk: fig-map
@@ -172,8 +158,23 @@ slides:
       Dashed: the mild prior. Dark: after 20 real adults. The hill is centred
       near 127 mm Hg at 50 and 3 mm Hg per ten years. All 5,250 give 126 and 5.
 
-  - layout: statement
+  - layout: content
+    heading: The clinic's rule for priors
+    steps: true
     body: |
-      Two unknowns we can draw. What about **ten**, or two hundred?
+      1. Each prior, its reason and a date
+      2. Let it invent patients
+      3. Show what other priors give
+      4. Say what you changed after looking
     notes: |
-      Next: From a Grid to a Skateboard.
+      We had handled this folder before writing our three priors, so those are
+      only for practice. In a real study they come before the file is opened.
+
+  - layout: statement
+    heading: Three priors, one file
+    body: |
+      **3.1**, **4.9** and **6.5** mm Hg.
+
+      All very probably above zero, and different in size.
+    notes: |
+      Director, statistician, doctor.

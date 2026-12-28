@@ -20,18 +20,17 @@ params:
 ---
 
 
-The doctor closes [the magnesium trials](/lectures/bayesian-statistics/evidence/) with a
-complaint. Those tables were complete, and ours never are. At one hospital
-nobody's cholesterol was measured. A cuff gives a different number each time.
-When a study closes, many patients are still alive. "Three troubles, three
-repairs?"
-
-"One," says the statistician. "Each time there is a number you do not know."
+A man of 56 examined in Switzerland in the 1980s had heart disease and no chest
+pain. Where the record should give a cholesterol, there is nothing. At the heart clinic the
+[numbers are your job](/lectures/bayesian-statistics/updating/), and the doctor wants to know
+how many patients of three hospitals have high cholesterol, and this is one of
+them. "So what was it?" asks the doctor.
 
 ## Nobody measured it
 
-The blanks come from three other hospitals of the Heart Disease collection:
-real patients of the 1980s, not ours.[^1]
+The patient comes from three other hospitals of the Heart Disease
+collection,[^1] real patients of the 1980s who are not ours. Our own folder
+has no blank cholesterol.
 
 Cholesterol is missing for 23 of
 294 patients in Budapest,
@@ -41,18 +40,17 @@ Basel, filed as Switzerland. A written zero counts as blank, a disguise that
 [What the Blanks Know](/lectures/statistics/missing/) unmasked.
 
 We could drop all 202 patients with a blank. Then Switzerland
-is gone, and the loss is not a fair sample: 81 in 100 of them
-had heart disease, against 50 of the rest. Or we could write
+is gone, and the loss is unfair, because 81 in 100 of those
+dropped had heart disease, against 50 of the rest. Or we could write
 the others' average, 247 mg/dL, into every blank. Then they all
 share one value, and since it lies above 240, a common limit for high
 cholesterol, every one of them counts as high.
 
-We know a better way. Nobody has seen the slope of a line either, so we
-hold a spread of values, each believed more or less: before the data the
-**prior**, after them the **posterior**
-([One Patient at a Time](/lectures/bayesian-statistics/updating/)). A blank is also a number
-that nobody has seen. Any unknown number that a model holds a belief about is a
-**parameter**. We can build the belief about one blank by hand.
+There is a better way, which we already use for the slope of a line. We hold a spread of values, each believed more or less,
+called the **prior** before the data and the **posterior** after them
+([One Patient at a Time](/lectures/bayesian-statistics/updating/)). Nobody has seen a slope,
+or a blank. Any unknown number that a model holds a belief about is a
+**parameter**.
 
 {{% lectures/walkthrough id="1" %}}
 What is this Swiss patient's cholesterol?
@@ -107,8 +105,9 @@ quantile(like, c(0.025, 0.5, 0.975))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That is a **distribution**: the values it may take, and how often each turns up
-among people alike. It rests on a Swiss man being like men measured elsewhere.
+That is a **distribution**, the values it may take and how often each turns up
+among people alike. It rests on a Swiss man being like men
+measured elsewhere.
 
 {{% lectures/code %}}
 
@@ -150,8 +149,8 @@ cholesterol to expect from age, sex, chest pain and hospital, with people
 scattered around it ([A Line with a Doubt](/lectures/bayesian-statistics/regression/)). A
 second says how the chance of heart disease goes with cholesterol and the same
 things ([Yes, No, How Many](/lectures/bayesian-statistics/outcomes/)). Both are fitted at
-once, and every blank is one more unknown beside their slopes. Think of turns:
-given the lines, draw each blank; given the filled table, draw the lines again
+once, and every blank is one more unknown beside their slopes. The two take
+turns, drawing each blank from the lines and then the lines from the filled table
 ([From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/)).[^2]
 
 {{% lectures/keynumber %}}
@@ -165,14 +164,13 @@ lines.
 
 The model also knows that this patient has heart disease. In its draws the value
 is 240 or more with a chance of 60 in 100,
-against 46 by hand (<a href="#fig-one" class="quarto-xref">Figure 1</a>). Much of the gap is the choice of
-look-alikes: 56 in 100 of the Budapest men are that
-high and 35 of the Long Beach men, and we told the
-model to take the Swiss for Budapest's kind.
+against 46 by hand (<a href="#fig-one" class="quarto-xref">Figure 1</a>). Much of the gap is the choice of look-alikes, since 56
+in 100 of the Budapest men are that high and 35 of the
+Long Beach men, and the model takes the Swiss for Budapest's kind.
 
 <figure id="fig-one">
 <img src="figures/fig-one-1.svg" alt="Two histograms of cholesterol, one above the other. Both are broad humps from about 100 to 400 mg/dL or beyond, with the bars from 240 up shaded darker. A single vertical line at 247 cuts through each." loading="lazy">
-<figcaption>Figure 1: One blank, seen two ways. Darker: 240 or more. The line is the average that would be filled in.</figcaption>
+<figcaption>Figure 1: One blank, seen two ways. The darker parts are 240 or more, and the line is the average that would be filled in.</figcaption>
 </figure>
 
 Two questions for all 617: how many have high cholesterol, and how
@@ -191,24 +189,24 @@ do the odds of heart disease change from 225 to 275 mg/dL, other things equal?
 </div>
 
 <!--slot-->
-Table 1: High: 240 mg/dL or more. Odds times: at 275 mg/dL against 225.
+Table 1: High means 240 mg/dL or more. The odds compare 275 mg/dL with 225.
 {{% /lectures/table %}}
 
-The count in <a href="#tbl-ways" class="quarto-xref">Table 1</a> moves a lot. The average says two in three are high. The
-model says about half, somewhere from 45 to 55 in 100.
-Dropping rows speaks of 415 patients and not of Switzerland.
+The count in <a href="#tbl-ways" class="quarto-xref">Table 1</a> moves a lot.
 
 {{% lectures/takeaway %}}
 
-A blank is a number to be unsure about. Filling it in once hides the doubt.
+Inside the model about 51 in 100 patients have high cholesterol
+(45 to 55), where dropping the blanks said
+49 and filling in the average said 66.
 
 {{% /lectures/takeaway %}}
 
-The odds hardly move: 1.29 inside the model (95%
+The odds hardly move and are 1.29 inside the model (95%
 **credible interval**, the range that holds it with 95% probability given model
 and prior, 1.07 to 1.57).
-Blanks do not always bite. These sit in a predictor, mostly where nearly
-everybody is ill, which tells little either way. And odds among hospital
+These blanks sit in a predictor, mostly where nearly everybody is ill, which
+tells little either way. And odds among hospital
 patients do not show what cholesterol *causes*.
 
 {{% lectures/deeper %}}
@@ -462,20 +460,25 @@ The two lines written out, `mi()`, and the checks
 
 ## A reading that wobbles
 
+"And the cuff that gives a new number each time?" asks the doctor. "Is that a
+new repair?"
+
+"It is the same one," says the statistician. "There is a number you do not
+know."
+
 Now nothing is blank. Take 9,218 real US adults of 40 to
 79 from a national health survey, 2005 to 2010, linked to death records up to
 2019, in which a few details are altered to protect people.[^3] We ask how
-death within nine years goes with systolic pressure, the upper number. We take
-pressure alone, so older age rides along: this compares people and shows no
+death within nine years goes with systolic pressure, the upper number. With
+pressure alone, older age rides along, so this compares people and shows no
 effect of pressure.
 
 As recorded, each 10 mm Hg goes with 16% higher odds of death.
 **Now we add noise ourselves** to every reading, up or down, typically 15 mm Hg,
 as a poor cuff would. The same sum gives 11%. Noise in a
 predictor pulls its slope towards zero, however many people we count
-([The Ruler That Wobbles](/lectures/statistics/error/)). The repair needs one
-fact from outside, the size of the noise. Then each person's true pressure is one
-more unknown, with a clue: the reading.
+([The Ruler That Wobbles](/lectures/statistics/error/)). The repair needs the size of the noise from outside. Then each person's true
+pressure is one more unknown, and the reading is its clue.
 
 {{% lectures/walkthrough id="2" %}}
 A cuff that errs by 15 reads 170. What is the pressure?
@@ -534,22 +537,21 @@ c(all = all_var, kept = kept, best = best, give = give)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A high reading is partly high pressure and partly bad luck: the weighted average
-of [Curves That Stay in the Family](/lectures/bayesian-statistics/families/). The full model
+A high reading is partly high pressure and partly bad luck, which gives the
+weighted average of [Curves That Stay in the Family](/lectures/bayesian-statistics/families/). The full model
 takes turns again. It draws a true pressure for each person, from the reading
 and from whether they died, learns how pressures are spread, and then learns the
 line for death from them.[^4]
 
 <figure id="fig-slope">
 <img src="figures/fig-slope-1.svg" alt="Three horizontal intervals for how much the odds of death rise per 10 mm Hg. As recorded, about 1.16. With added noise taken at face value, clearly lower, about 1.11. With the noise modelled, back up to about 1.18, with a wider interval that covers the recorded value." loading="lazy">
-<figcaption>Figure 2: Noise that is believed flattens the slope. Modelled, it comes back, with more doubt.</figcaption>
+<figcaption>Figure 2: Noise that is believed flattens the slope. When the noise is modelled the slope comes back, with more doubt.</figcaption>
 </figure>
 
 The model says 19% higher odds (95% credible interval
 14 to 23) in <a href="#fig-slope" class="quarto-xref">Figure 2</a>, where the spoiled
 readings, taken at their word, said 11%, and the recorded ones,
-our stand-in for the truth, 16%. It is a little high, and less sure:
-knowing that a ruler wobbles does not steady it.
+our stand-in for the truth, 16%. It is a little high and less sure.
 
 {{% lectures/deeper %}}
 The sampler: its steps, its checks, a known truth
@@ -647,9 +649,6 @@ round(rbind(ess, rhat), 3)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A yes or no at nine years threw something away: *when*.
-
 {{% lectures/code %}}
 
 ``` r
@@ -760,7 +759,6 @@ The sampler: its steps, its checks, a known truth
 
 ## Alive at least this long
 
-For those who died, the time watched is the time of death.
 For the living, the time of death is a number that nobody knows yet, but it is
 larger than the time watched. Such a time is **censored**
 ([When Does the Clock Start?](/lectures/survival-analysis/time-zero/)): a blank with a
@@ -816,12 +814,12 @@ Now draw every living person a time of death beyond 4 years, again and again.
 
 <figure id="fig-ahead">
 <img src="figures/fig-ahead-1.svg" alt="Share dead against years since the examination. A stepped line of what happened and a shaded band from the model rise together up to 4 years. After the dashed line at 4 years the observed line runs near the upper edge of the band, which widens." loading="lazy">
-<figcaption>Figure 3: The model saw only what is left of the dashed line. Band: its 95% credible interval for the share dead. Line: what happened.</figcaption>
+<figcaption>Figure 3: The model saw only what is left of the dashed line. The band is its 95% credible interval for the share dead and the line is what happened.</figcaption>
 </figure>
 
 It expects 98 of the 1,907 to die between
 years 4 and 8 (95% range 66 to 139). In fact
-133 did: inside the range, near its top, and the middle guess fell
+133 did, which is inside the range, near its top, and the middle guess fell
 26% short (<a href="#fig-ahead" class="quarto-xref">Figure 3</a>). The curve's shape filled
 in the unseen years, and we took it on trust.
 
@@ -982,25 +980,20 @@ The likelihood with a floor, `cens()`, and the checks
 
 ## One repair, three clues
 
-Each unknown gets a distribution, and later sums carry its doubt, which a value
-filled in once cannot. Statisticians have long put blanks
-and censored values under one roof, as data only coarsely known.[^5] Even
-"which of two kinds of patient is this?" is an unknown number, which a **mixture
-model** draws with the rest.
-[Multiple imputation](/lectures/statistics/missing/) does the same in separate
-steps.
+Each unknown gets a distribution whose doubt later sums carry. Statisticians
+have long treated blanks and censored values alike, as data only coarsely
+known.[^5] Even the kind a patient belongs to can be an unknown, which a
+**mixture model** draws with the rest.
+[Multiple imputation](/lectures/statistics/missing/) does much the same in
+separate steps.
 
-{{% lectures/takeaway %}}
-
-A blank has no clue of its own, a noisy reading has a blurred one, and a
-censored time has a floor.
-
-{{% /lectures/takeaway %}}
+The three differ in their clue. A blank has none of its own, a noisy reading has
+a blurred one and a censored time has a floor.
 
 ## What we still take on trust
 
-A model always returns a distribution. Whether it sits in the right place, it
-cannot check.
+"And what are you taking on trust?" asks the doctor. A model always returns a
+distribution and cannot check that it sits in the right place.
 
 **Why is it blank?** We **simulate** 600 patients whose cholesterol we know, and
 hide about a third in three ways: by lot; more often in the old, whose age is
@@ -1008,7 +1001,7 @@ written down; and more often when the cholesterol itself is high.
 
 <figure id="fig-trust">
 <img src="figures/fig-trust-1.svg" alt="Three rows. Hidden by lot: cross and dot both lie near the line of the truth, 59 in 100. Old hidden more often: the cross falls a little to the left, the dot sits on the line. High values hidden more often: cross and dot both lie far to the left, near 40 in 100, with a narrow interval." loading="lazy">
-<figcaption>Figure 4: Simulated patients, share with high cholesterol. Line: truth. Cross: values seen. Dot: model, 95% interval.</figcaption>
+<figcaption>Figure 4: Simulated patients, share with high cholesterol. The line is the truth, the cross the values seen and the dot the model with its 95% interval.</figcaption>
 </figure>
 
 The truth is 59 in 100. By lot, the model says 57.
@@ -1021,12 +1014,13 @@ A real file does not say which of the three it is. Blanks that do not depend on
 the hidden value, given what is written down, are called **missing at random**,
 and that is assumed, never shown.[^6]
 
-**Are the Swiss like the others?** The file cannot say. We told the model: like Budapest patients of the same age, sex and chest pain, give
-or take 8 in 100, about 20 mg/dL.
+**Are the Swiss like the others?** The file cannot say. We told the model to
+treat them like Budapest patients of the same age, sex and chest pain, give or
+take 8 in 100, about 20 mg/dL.
 
 <figure id="fig-swiss">
 <img src="figures/fig-swiss-1.svg" alt="A histogram of the model's draws for the Swiss difference, a bell centred on zero and spread from about minus 25 to plus 25 per cent, lying exactly under the smooth curve of the prior." loading="lazy">
-<figcaption>Figure 5: Swiss against Budapest: what we told the model (line) and what it believes after the data (bars).</figcaption>
+<figcaption>Figure 5: Swiss against Budapest, as we told the model (line) and as it believes after the data (bars).</figcaption>
 </figure>
 
 The model learnt nothing and handed our assumption back (<a href="#fig-swiss" class="quarto-xref">Figure 5</a>). Had Swiss
@@ -1186,21 +1180,14 @@ When the blank depends on itself
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## The answer about the blanks
 
-> About 51 in 100 of the 617 patients have high
-> cholesterol (45 to 55), if blanks do not hide high or low
-> values and the Swiss resemble patients elsewhere. The second cannot be checked
-> at all.
-
-A drawn value is for counting. It never goes into a patient's record: a patient
-who needs a cholesterol needs a blood test.
-
-"So a blank borrows from its own row," says the doctor. "Our next report is by
-province, and some provinces have hardly any people. Can a place borrow from
-next door?"
-
-Next: [Neighbours Know Something](/lectures/bayesian-statistics/maps/).
+A drawn value is for counting and never goes into a patient's record, since a
+patient who needs a cholesterol needs a blood test. The answer for the doctor is
+this. About 51 in 100 of the
+617 patients have high cholesterol (45 to
+55), if blanks hide neither high nor low values and if the Swiss are
+like patients elsewhere, which nobody can check.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

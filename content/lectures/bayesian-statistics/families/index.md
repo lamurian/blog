@@ -19,17 +19,21 @@ params:
 ---
 
 
-The doctor has a new folder, and nobody in it is a patient of ours. It holds the
-dengue cases reported by each province of Indonesia, month by month.[^1]
+A pile of monthly dengue reports has arrived at the heart clinic, where you look
+after the numbers, and the clinic is asked to help read it. The reports give the
+cases of each province of Indonesia, month by month.[^1] The clinic's folder
+of heart patients cannot help, because it holds neither dengue nor months
+([One Patient at a Time](/lectures/bayesian-statistics/updating/) tells where it
+came from).
 
-"Yes or no, I follow," says the doctor. "But a province reports four cases, or
-four thousand, and next month there is another number. Do I have to start again
-every month?"
+"A province reports four cases in a month, or four thousand," says the doctor,
+leafing through, "and next month there is another number. Do I have to do the sum
+from the start every month?"
 
-In [One Patient at a Time](/lectures/bayesian-statistics/updating/) our **prior**, what we
-believed before the data, was a pocket of cards. Each patient added one, and the
-**posterior**, what we believed afterwards, was read off the pocket. Why did that
-work, and what goes into the pocket for counts and measurements?
+For the share of patients with heart disease, what we believed before the data,
+the **prior**, was a pocket of cards. Each patient added one, and what we
+believed afterwards, the **posterior**, was read off the pocket. A count of cases
+has no "ill" and "not ill", so the pocket needs other contents.
 
 {{% lectures/code %}}
 
@@ -52,13 +56,13 @@ We start with North Maluku, a province of about 1.2 million
 people, in 2017. From January to December it reported
 2, 2, 6, 4, 1, 5, 4, 3, 3, 0, 2 and 5 cases.
 
-We are after the **rate**: the number of cases a month that the province
-sends on average while conditions stay as they are. Nobody can see it.
+We are after the **rate**, the number of cases a month that the province sends on
+average while conditions stay as they are. Nobody can see it.
 
 The doctor offers a memory. "In a place like that I would have expected about six
-cases a month. I would not stake more than one month of experience on it." We
-invented this memory. In the pocket it is two
-numbers: **6 cases, 1 month**.
+cases a month. I would not stake more than one month of experience on it." The
+figures are our own invention. In the pocket it is two numbers,
+**6 cases and 1 month**.
 
 January brings 2 cases. We add them to the cases and add 1 to the
 months: 8 cases in 2 months, so our best
@@ -167,24 +171,23 @@ a **95% credible interval**. Given the memory and our assumptions, the rate lies
 between 2.4 and 4.4 cases a month with a
 probability of 95%.
 
-Why does a month of data leave a curve of the same family? To update, we
-multiply the curve by the **likelihood**: how often each rate would produce the
-count we saw. For events that arrive one at a time,
+The curve stays in its family because of how a month of data enters it. To
+update, we multiply the curve by the **likelihood**, which says how often each
+rate would produce the count we saw. For events that arrive one at a time,
 independently and at a steady rate, the likelihood is the
 [Poisson distribution](/lectures/biostatistics/data/). It is built from the same
 pieces as a gamma curve. Multiply the two, and all that happens is that the knobs
-move: up by the cases, up by one month.
+move, up by the cases and up by one month.
 
 A prior that keeps its family like this is called **conjugate** to the data. The
 cards were a case of it. Their curve was the **beta**, and each patient turned
-one of its two knobs. [What We Believed Before](/lectures/statistics/bayes/) does
-that sum by hand.
+one of its two knobs.
 
 So the data have to hand over only the total number of cases and
 the number of months. Which month had 6 cases does not matter. These
 two numbers are a **sufficient summary**, everything in the data that the curve
 listens to. Even a year with all 37 cases in January and none
-afterwards would leave exactly the same curve. Remember that. It comes back.
+afterwards would leave exactly the same curve.
 
 {{% lectures/deeper %}}
 Counts: the sums, the forecast, and two checks
@@ -221,8 +224,8 @@ price of not knowing the rate. In R it is `dnbinom(y, size = a, mu = a / b)`.
 point on a fine grid, and compare with the formula. Both the curve and the
 forecast for one more month agree to many decimal places.
 
-**A known truth.** All counts here are **simulated**. We draw 100,000 rates from
-the prior, and twelve months for each rate. The 95% interval should hold the true
+**A known truth.** To know the truth we let the computer make the counts. We draw
+100,000 rates from the prior, and twelve months for each rate. The 95% interval should hold the true
 rate in 95 cases of 100. Then we keep the rates and make the months more spread
 than a Poisson allows.
 
@@ -283,9 +286,6 @@ round(100 * covered, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-How much of that answer is still the old memory?
-
 {{% lectures/code %}}
 
 ``` r
@@ -326,6 +326,7 @@ Counts: the sums, the forecast, and two checks
 
 ## Between memory and reports
 
+How much of that answer is still the doctor's memory can be counted in months.
 The reports alone average 3.1 cases a month, the memory said
 6, and our answer lies between them. Of the
 13 months in the pocket, the memory owns
@@ -334,15 +335,10 @@ The reports alone average 3.1 cases a month, the memory said
 So the posterior average is 6 × 1/13 +
 3.1 × 12/13. Had the doctor
 claimed a whole year of experience, the two sides would weigh the same, and the
-answer would be 4.5. How many months a memory
-deserves is a question for the next chapter.
+answer would be 4.5. The best guess is a
+weighted average of memory and reports, and each weighs as much as the months it
+has seen.
 
-{{% lectures/takeaway %}}
-
-The best guess is a weighted average of memory and data, and each weighs as much
-as it has seen.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -370,11 +366,11 @@ w * 6 + (1 - w) * mean(cases)
 
 ## Next month is less certain than the rate
 
-"So next month, 3.3 cases?" Even with
-the rate known exactly, months would scatter around it by luck. And we do not
-know it exactly. A forecast that includes both is a **predictive
-distribution**: the Poisson forecast of every possible rate, mixed in proportion
-to how much we believe that rate.
+"So next month, 3.3 cases?" asks the
+doctor. Even with the rate known exactly, months would scatter around it by luck,
+and we do not know it exactly. A forecast that includes both is a **predictive
+distribution**. It takes the Poisson forecast of every possible rate and mixes
+them in proportion to how much we believe each rate.
 
 The same can be done before any month has arrived. This **prior predictive** says
 what the doctor's memory expects a month to look like.[^2] <a href="#fig-next" class="quarto-xref">Figure 2</a> shows
@@ -385,7 +381,7 @@ both forecasts.
 <figcaption>Figure 2: Cases in a month. Bars include our doubt about the rate, rings leave it out.</figcaption>
 </figure>
 
-Before any month the bars are much wider than the rings: their variance, the
+Before any month the bars are much wider than the rings. Their variance, the
 measure of scatter from [Meet the Patients](/lectures/biostatistics/intro/), is
 twice as large. January brought 2 cases. A rate of exactly 6 would give 2 or fewer
 only 6 times in 100. The doctor's doubtful 6 does so
@@ -400,9 +396,6 @@ cases is what we expect next month in North Maluku, with a probability of
 98 in 100, if the province carries on as in 2017.
 
 {{% /lectures/keynumber %}}
-
-Next come numbers that nobody can count.
-
 {{% lectures/code %}}
 
 ``` r
@@ -456,13 +449,13 @@ round(100 * next_in, 1)
 
 ## A memory measured in people
 
-The second folder holds blood pressures of adults in the United States,
-examined in a health survey in 2017 and 2018.[^3] The doctor asks for the
-average **systolic** pressure, the upper number, of women in their forties.
+The doctor has another question that the folder cannot answer, the average
+**systolic** pressure, the upper number, of women in their forties. For this we
+use US adults examined in 2017 and 2018 for the health survey NHANES.[^3]
 
-Again there is a memory, again invented. "Around 130 mm Hg," says the doctor,
-"give or take 5." Read "give or take" as a standard deviation: the doctor thinks
-it about two chances in three that the average is within 5 of 130.
+The doctor has a memory here too, invented like the first. "Around 130 mm Hg,
+give or take 5." We read "give or take" as a standard deviation, so the doctor
+thinks it about two chances in three that the average is within 5 of 130.
 
 We also need to know how much one woman differs from another, and we take it as
 known: a standard deviation of 20 mm Hg, about what all adults in the survey
@@ -555,9 +548,10 @@ All 388 women of that age in the survey average
 counts: the guess is 121.2, from 119.2 to
 123.1.
 
-Do not confuse the average with a woman. After nine women, the next single woman
-has a 95% chance of lying between about 86 and
-166 mm Hg, because women differ far more than we doubt their average. That range says
+The range for one woman is far wider than the range for the average. After nine
+women, the next single woman has a 95% chance of lying between about
+86 and 166 mm Hg, because women differ far
+more than we doubt their average. That range says
 nothing about what pressure is healthy. And the survey picked some kinds of
 people more often than others, which we have not corrected, so our figures speak
 of those examined and not of all US women.
@@ -587,7 +581,7 @@ One new person is normal around \(m_n\) with variance <span class="lc-nowrap">\(
 **A grid must agree.** Built point by point, the posterior has the same mean and
 standard deviation as the formula gives.
 
-**The borrowed spread.** The women in their forties turn out to have a standard
+**The spread we took over.** The women in their forties turn out to have a standard
 deviation of 17.1 mm Hg, not 20. With that figure the memory is
 worth fewer people and the nine women move it further.
 
@@ -667,8 +661,8 @@ The average, with \(\sigma\) averaged out, follows a **t distribution** with
 \(\nu_n\) degrees of freedom, centre \(m_n\) and scale <span class="lc-nowrap">\(s_n/\sqrt{k_n}\).</span> The
 term \(D\) says that a memory far from the data is a sign of a wide spread.
 
-We keep <span class="lc-nowrap">\(m_0 = 130\),</span> \(k_0 = 16\) and <span class="lc-nowrap">\(s_0 = 20\),</span> and say (again invented)
-that the 20 is worth \(\nu_0 = 8\) women.
+We keep <span class="lc-nowrap">\(m_0 = 130\),</span> \(k_0 = 16\) and <span class="lc-nowrap">\(s_0 = 20\),</span> and suppose that the 20 is
+worth \(\nu_0 = 8\) women.
 
 The interval runs from 117.5 to 133.6 mm Hg, a little wider
 than with the spread known. A grid over both unknowns gives the same.
@@ -719,7 +713,7 @@ round(approx(cdf, at + 0.05, c(0.025, 0.975))$y, 1)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Other kinds of data have families too.
+The beta, gamma and normal pairs are three of a longer list.
 
 {{% lectures/deeper %}}
 A table of families, and what each needs from the data
@@ -827,9 +821,9 @@ When the spread is unknown too
 
 ## When the easy family does not fit
 
-West Java is the largest province in the folder. In 2021 it reported
-23,959 cases. Take a memory of a thousand a
-month, again worth one month and again invented. The same additions give
+West Java is the largest province in the reports. In 2021 it reported
+23,959 cases. We give it a made-up memory of a
+thousand cases a month, worth one month like the first. The same additions give
 1,920 cases a month.
 
 The interval is narrow, 1,896 to 1,944, and the model
@@ -847,8 +841,8 @@ a variance equal to its average. West Java's months have a variance
 547 times their average, North Maluku's 1.03
 times. Counts more spread than the Poisson allows are **overdispersed**.
 
-We picked North Maluku in 2017 on purpose: it is the calmest of all the
-province-years in the folder. Even there the calm did not last. In 2018 the
+We picked North Maluku in 2017 on purpose, because it is the calmest of all the
+province-years in the reports. Even there the calm did not last. In 2018 the
 province reported up to 31 cases in a month,
 far outside our forecast.
 
@@ -861,23 +855,16 @@ Poisson counts with one steady rate do that about 2 times in 100.
 
 {{% /lectures/keynumber %}}
 
-Here the sufficient summary turns against us. A total and a number of months
+The sufficient summary is the trouble here. A total and a number of months
 throw away the climb through the year, the very thing that shows the model is
 wrong. More data would only narrow the interval around a rate that describes few
 months. Look at the months themselves and ask whether the model could have
 produced them.
 
-The remedies cost something. A family of counts can have a second knob for the
-scatter, as in [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/), or the rate can be
-allowed to move. Either way the simple pocket is gone.
-[From a Grid to a Skateboard](/lectures/bayesian-statistics/computation/) shows what to do
-when no family fits.
+Each remedy gives something up. A family of counts can have a second knob for the
+scatter, as in [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/), or
+the rate can be allowed to move. Either way we lose the simple pocket.
 
-{{% lectures/takeaway %}}
-
-A family makes the sums easy. It does not make the model right.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -955,26 +942,25 @@ c(province_years = nrow(all_ratios),
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What goes back with the reports
 
-No, you do not start again every month. For a count, keep cases and months. For a
-measurement with a known spread, keep the number of people and their average.
-That gives North Maluku
-3.3 reported cases a month
-(2.4 to 4.4), and the average pressure of
-women in their forties, after nine of them, 125.6 mm Hg
-(117.7 to 133.4). For West Java the same recipe gives a
-precise answer that we would not use.
-
+The sum does not start again every month. For a count we keep cases and months,
+and for a measurement with a known spread the number of people and their average.
 Reported cases are not all cases, and some zeros in the source may be reports
-that were never sent. Nothing here says why dengue rises
-or what anybody should do about a pressure.
+that were never sent. Why dengue rises, and what anybody should do about a
+pressure, are outside these sums.
 
-"The sums are easy," says the doctor. "But six cases a month, and 130 give or
-take 5: I made those up while you waited. Where is the first curve supposed to
-come from?"
+{{% lectures/takeaway %}}
 
-Next: [Where Beliefs Come From](/lectures/bayesian-statistics/priors/).
+North Maluku can be expected to report about
+3.3 cases a month (95% credible
+interval 2.4 to 4.4). West Java's interval,
+1,896 to 1,944, is narrow and not to be used, because
+only 1 of its twelve months fits.
+
+{{% /lectures/takeaway %}}
+
+We send back the first figure and hold the second.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

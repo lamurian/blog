@@ -20,28 +20,28 @@ params:
 ---
 
 
-"One line for everybody," says the doctor. "But my patients come from health
-centres, and no two centres are alike." A sheet of paper follows. "Centre 8.
+The doctor puts a sheet of paper on your desk at the heart clinic. "Centre 8.
 Four patients. A year later their upper blood pressure was down by
 40 points on average, and all four were under control.
 Whatever they do there, copy it."
 
-The points are millimetres of mercury (mm Hg), and the centre is one of
-32 in a **real** trial in Ghana of adults whose
-high blood pressure was not under control.[^1] Chance decided the care of
-each centre as a whole. At 16 centres patients got
+You [look after the clinic's numbers](/lectures/bayesian-statistics/updating/).
+The clinic's folder holds 303 records of patients examined at the Cleveland
+Clinic in the 1980s, and it has no health centres in it, so it cannot say whether
+centre 8 is special. The points on the sheet are millimetres of mercury (mm Hg),
+and the centre is one of 32 in a real trial in
+Ghana of adults whose high blood pressure was not under control.[^1] Chance
+decided the care of each centre as a whole. At 16 centres patients got
 health insurance only, and at the other 16 also care
 led by nurses. Centre 8 had no nurse-led care.
 
-They are the first four on its list with a reading a year later. We treat them
-as all it has reported so far, and set its other patients aside to judge us. No
-other centre's first four did as well, which is why they reached this desk.
+The four are the first on its list with a reading a year later. We kept its other
+patients back, to check our answer against. No other centre's first four did as well.
 
 "Four patients," says the director. "That is nothing."
 
-"It is four patients," says **the statistician**. How far should we believe
-them, how much should centre 8 borrow from the other centres, and who decides
-how much?
+"Is it nothing?" asks **the statistician**. "How much do the other centres
+count?"
 
 {{% lectures/code %}}
 
@@ -67,15 +67,13 @@ four[, c("arm", "sbp_0", "sbp_12", "dbp_12", "fall")]
 A new restaurant has four reviews, all five stars. You neither expect perfection
 nor ignore them.
 
-There are two lazy answers. The first takes centre 8 at its word:
+There are two lazy answers. The first takes centre 8 at its word and says
 40.1 mm Hg. Every centre speaks only for itself, which is called **no
 pooling** (to pool is to put together). The second says that centres with the
 same kind of care are really alike, so centre 8 gets the average of all
 patients at insurance-only centres, 16.5 mm Hg. This is **full
-pooling**.
-
-The first believes every lucky streak, the second no good centre. The answer
-lies between.
+pooling**. The first answer believes every lucky streak and the second never lets
+a centre be better than the rest of its kind, so the sensible one lies between.
 
 {{% lectures/code %}}
 
@@ -133,8 +131,8 @@ What should we believe about centre 8 after four patients?
 
 {{% lectures/result %}}
 
-We believe in a fall of 19.8 mm Hg. The miracle said
-40.1.
+We believe in a fall of 19.8 mm Hg, where the four patients alone
+said 40.1.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -164,9 +162,6 @@ c(noise = noise, weight = own, believed = believed)
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-So much for the miracle.
-
 {{% lectures/keynumber %}}
 87
 <!--slot-->
@@ -177,7 +172,7 @@ parts in 100 of the gap between centre 8 and the usual are put down to luck.
 
 Centre 8 had 20 more patients with a reading, whom the sum never
 saw. Their pressure fell by 18.1 mm Hg on average. One centre
-proves little, so we test the rule further down.
+says little about whether the rule is good.
 
 {{% lectures/code %}}
 
@@ -212,11 +207,10 @@ centre has a true level of its own, the levels of one kind
 of care scatter around the usual for that kind, and patients scatter around the
 level of their centre.
 
-This is **partial pooling**, in a **hierarchical** model: patients inside
-centres. [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/) calls
-its relative a mixed model. [What We Believed
-Before](/lectures/statistics/bayes/) let these centres borrow once. This time
-the spread between them is uncertain too, and the model carries that doubt.
+This is **partial pooling** in a **hierarchical** model, so called because
+patients sit inside centres. [Patients Belong to Therapists](/lectures/psychological-statistics/mixed/) calls
+its relative a mixed model. Here the model also carries our doubt about the spread
+between centres.
 
 <figure id="fig-shrink">
 <img src="figures/fig-shrink-1.svg" alt="Two panels of 16 health centres each, insurance only and insurance with nurses. In each, rings for the centres' own averages spread from about 7 to 28 mm Hg, and the dots they move to stay much closer to the upright line. Centre 8 moves from 40 to 20." loading="lazy">
@@ -251,9 +245,8 @@ probability. [Better for
 Whom?](/lectures/causal-inference/heterogeneity/) found 2.9 (−1.0 to 6.8) from the same
 centres.
 
-No centre had both kinds of care. So the data cannot say what nurses did for
-any one centre. Each centre can have a level of its own, but
-not an effect of its own. What if every group had tried both?
+No centre had both kinds of care. So the data cannot say what nurses did for any
+one centre, and each centre has a level of its own but no effect of its own.
 
 {{% lectures/code %}}
 
@@ -321,7 +314,7 @@ c(mean = mean(gain), quantile(gain, c(0.025, 0.975)))
 
 ## With both at hand, the effect can vary
 
-Another trial, this one **simulated**, can show it. In its story
+A simulated trial shows what happens when every group has tried both. In its story
 16 therapists each
 counselled some patients of our clinic and only phoned others, by lot. Patients
 scored their depressive symptoms weekly for twelve weeks from 0 to 27, higher
@@ -507,8 +500,8 @@ The two models, their checks, and a report
 
 ## Does borrowing come closer to the truth?
 
-A real centre hides its true level, so we invent districts. Each **simulated** district has 32 centres with 4, 8, 20 or 40
-patients, eight of each. We set the true levels, around 18 mm Hg with a spread
+A real centre hides its true level, so the computer makes districts of 32 centres with 4, 8, 20 or 40 patients, eight
+of each. We set the true levels, around 18 mm Hg with a spread
 of 4, and patients scatter as in Ghana. We do this 1,000 times.
 
 A typical miss is 6.0 mm Hg for each centre alone,
@@ -529,16 +522,8 @@ It is not closer for every centre. Borrowing pulls towards the middle, which hel
 and hurts an extraordinary one. Of all simulated centres it comes closer for
 67 in 100. Of the few more than two spreads from the middle,
 5 in 100, it comes closer for only 31 in
-100. The catch is that four patients cannot tell you which centres those are.
-
-{{% lectures/takeaway %}}
-
-Partial pooling misses less on the whole, and is slow to credit the rare centre
-that really is extraordinary. The cure is more patients.
-
-{{% /lectures/takeaway %}}
-
-The arithmetic behind that is short.
+100. Four patients cannot tell you which centres those are, so borrowing is slow
+to credit a truly extraordinary one, and only more patients help.
 
 {{% lectures/deeper %}}
 Which centres gain, exactly
@@ -656,8 +641,8 @@ ggplot(curve, aes(away, error, colour = way, linetype = way)) +
 
 ## A new centre is a stranger
 
-Next month a new centre opens. Without patients of its own, all we know about
-it is the usual and the spread between centres.
+For a new centre without patients, all we know is the usual and the spread between
+centres.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -727,7 +712,7 @@ apply(patient, 2, range95)
 
 {{% /lectures/code %}}
 
-## Who decides how much?
+## How much to borrow, and who says
 
 The spread between centres settles the argument. It is learnt from the centres,
 starting from a **prior**, what we believe before the data, about how unlike
@@ -749,18 +734,10 @@ Fall in mm Hg that we believe for centre 8 after four patients, under four prior
 {{% /lectures/table %}}
 
 With 31 other centres the priors barely disagree. With three, they run from 17.6, nearly full pooling, to
-32.9, most of the way to the miracle. Three centres tell us very little
-about how much centres differ.
-
-{{% lectures/takeaway %}}
-
-With many centres the data decide how much to borrow. With few, you do, through
-your prior.
-
-{{% /lectures/takeaway %}}
-
-So with few groups, write down the prior on the spread, say why, and show what
-another one gives, as [Where Beliefs Come From](/lectures/bayesian-statistics/priors/)
+32.9, most of the way to the four patients' own average. Three centres tell us very little
+about how much centres differ. So with many centres the data decide how much to
+borrow, and with few you decide it yourself, through your prior. With few groups,
+write down the prior on the spread, say why, and show what another one gives, as [Where Beliefs Come From](/lectures/bayesian-statistics/priors/)
 advises. Gelman recommends a gentle prior on the spread itself and warns against
 a once popular "know-nothing" choice.[^4]
 
@@ -874,8 +851,9 @@ lost its track. The draws cannot be trusted, and <a href="#fig-funnel" class="qu
 <figcaption>Figure 4: Draws for the level of centre 8 and the spread between centres. Written the obvious way (top), the engine diverges (brown) and leaves the narrow neck at the bottom unexplored. Written the other way (below), it goes all the way down.</figcaption>
 </figure>
 
-A large spread lets a centre's level roam: the wide mouth of this **funnel**. A
-small one crowds every level close to the usual: the narrow neck. A step that suits the mouth overshoots in the neck.
+A large spread lets a centre's level roam, which makes the wide mouth of this
+**funnel**. A small one crowds every level close to the usual and makes the
+narrow neck, where a step that suits the mouth overshoots.
 
 The cure is to describe each centre by how many spreads it lies from the usual,
 as we call a child tall for their age instead of giving centimetres. Model,
@@ -1030,19 +1008,27 @@ Two ways to write one model, and why not just smaller steps
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What goes back on the sheet
 
-> After four patients, centre 8 is probably a little above the usual: about
-> 20 mm Hg, nothing like 40. A centre borrows more
-> when it has fewer patients and when centres are more alike. Thirty-two
-> centres settle that well enough here. With four, you would have to take my
-> word, or give me yours. So copy nothing yet. Count the next patients.
+Under the doctor's "copy it" we write this.
 
-"Your models grow," says the doctor. "Would we notice if one were nonsense?"
+> After four patients, centre 8 is probably a little above the usual for its kind
+> of care. We believe in a fall of about 20 mm Hg where those four
+> showed 40. A centre borrows more when it has fewer patients and when
+> centres are more alike, and thirty-two centres settle how much well enough.
+> With only four centres you would have to take my word, or give me yours.
 
-The engine warns when it has lost its way, not when the model is wrong. That
-takes another test, in [Can the Model Fake Our
-Data?](/lectures/bayesian-statistics/checking/)
+"So it was nothing after all," says the director. It was something.
+
+{{% lectures/takeaway %}}
+
+Four patients moved us from the usual 16.7 to
+19.8 mm Hg.
+
+{{% /lectures/takeaway %}}
+
+The doctor strikes out "copy it" and writes, "Copy nothing yet. Count the next
+patients."
 
 [^1]: Ogedegbe, G., and others (2018). Health insurance coverage with or
     without a nurse-led task shifting strategy for hypertension control: a

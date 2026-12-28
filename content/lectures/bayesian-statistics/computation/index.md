@@ -19,20 +19,26 @@ params:
 ---
 
 
-Two unknown numbers can be drawn as a map with a hill on it. The doctor wants a
-bigger one.
+At the heart clinic the doctor has asked you for every measurement at once. "I know more than age. I have sex, chest pain, blood
+pressure, cholesterol. Put them all in and draw me that." With a level to start
+from and nine measurements, that makes ten unknown numbers. Mapping what to
+believe about them on a grid, with 100 values for each, would keep a fast computer
+busy for about 3.2 million
+years.
 
-"I know more than age," the doctor says. "I have sex, chest pain, blood
-pressure, cholesterol. Put them all in and draw me that."
-
-With a level to start from and nine measurements, that is ten unknown numbers,
-and no paper has ten directions. We need an
-engine that finds what to believe without seeing the whole picture. We will build one and check it against the one researchers use.
+So we build an engine that finds what to believe without seeing the whole picture,
+and we check it against the one that researchers use. The patients come from our
+folder of 303 records of patients examined at the Cleveland Clinic in the 1980s.
+One appears twice, which leaves 302, all of whom had an X-ray of the arteries of
+the heart. "Heart disease" means at least one artery narrowed by more than half.
+Our copy had the diagnosis written backwards, and we use the repaired one
+([One Patient at a Time](/lectures/bayesian-statistics/updating/) starts the
+story).
 
 ## A grid draws the whole map
 
-How does the chance of heart disease change with age? We use the 302 different patients of the folder (one record appears twice),
-with the [backwards label](/lectures/biostatistics/independence/) repaired.
+Two unknowns can still be drawn, as a map with a hill. Take how the chance of
+heart disease changes with age.
 
 A chance must stay between 0 and 100 in 100, so we use an S-shaped curve, the
 **logistic regression** of
@@ -42,8 +48,8 @@ A chance must stay between 0 and 100 in 100, so we use an S-shaped curve, the
 the chance of having the disease divided by the chance of not having it. A tilt
 of "times 1" would mean that age makes no difference.
 
-What we believe before seeing a patient, the **prior**, is mild, in the spirit
-of [Where Beliefs Come From](/lectures/bayesian-statistics/priors/). We expect a level between
+What we believe before seeing a patient, the **prior**, is
+[mild](/lectures/bayesian-statistics/priors/). We expect a level between
 about 5 and 95 in 100, and ten
 years to multiply or divide the odds by no more than about
 7.
@@ -52,9 +58,8 @@ Each pair of level and tilt then gets a height: the prior, times the chance that
 this pair would produce exactly our patients (the **likelihood**). Scaled to a
 total of one, the heights are the **posterior**, what to believe now.
 
-A surveyor would map such a hill by measuring it at every crossing of a street
-grid. We take 201 levels and 201 tilts and compute the height at all
-40,401 crossings. This is a **grid approximation**.
+We map the hill as a surveyor would, at every crossing of a street grid, with 201
+levels and 201 tilts and so 40,401 crossings. This is a **grid approximation**.
 
 <figure id="fig-grid">
 <img src="figures/fig-grid-1.svg" alt="A map over two unknowns: the chance of disease at the average age across, what ten years do to the odds upwards. One round dark hill has its top near 45 in 100 and near times 1.7, with two oval contour lines around it." loading="lazy">
@@ -69,8 +74,8 @@ grid. We take 201 levels and 201 tilts and compute the height at all
 to 2.2: given this prior and model, the value lies in that range
 with a probability of 95%.
 
-This describes people sent to one heart clinic, not a cause, and it takes for
-granted that the risk climbs steadily.
+This describes people sent to one heart clinic and is no evidence that age causes
+the disease. It also takes for granted that the risk climbs steadily.
 
 {{% lectures/code %}}
 
@@ -149,8 +154,6 @@ ggplot(grid, aes(a, b)) +
 
 ## Ten unknowns bury the grid
 
-The doctor wants ten directions.
-
 {{% lectures/walkthrough id="1" %}}
 How long would a grid for ten unknowns take?
 <!--slot-->
@@ -163,7 +166,7 @@ How long would a grid for ten unknowns take?
 
     1 followed by 20 zeros
 
-3.  Let a fast computer do a million points a second. It needs that many seconds:
+3.  Let a fast computer do a million points a second. It needs this many seconds.
 
     1 followed by 14 zeros
 
@@ -221,13 +224,9 @@ is roughly the share of grid points that fall there with ten unknowns. The rest
 measure empty ground.
 
 {{% /lectures/keynumber %}}
-{{% lectures/takeaway %}}
 
-We do not need the whole map. We need to spend our time where the belief is.
-
-{{% /lectures/takeaway %}}
-
-A box holds the sums.
+So we do not need the whole map. We need an engine that spends its time where the
+belief is.
 
 {{% lectures/deeper %}}
 The sums behind the grid
@@ -281,13 +280,13 @@ useful(c(1, 2, 10))
 
 ## Walk, one direction at a time
 
-[What We Believed Before](/lectures/statistics/bayes/#a-walker-in-the-fog) sent
-a walker over a hill in thick fog. It tries a random step, always goes uphill,
-sometimes goes down, and its footprints are draws from the posterior. It never
-needs the whole map.
+One engine is a
+[walker on a hill in thick fog](/lectures/statistics/bayes/#a-walker-in-the-fog).
+It tries a random step, always goes uphill, sometimes goes down, and its
+footprints are draws from the posterior.
 
-Now give it a harder hill. Count age from birth instead of from the average:
-same patients, same beliefs. But the level is now the chance at
+Now give it a harder hill by counting age from birth instead of from the average.
+The patients and the beliefs are unchanged, but the level is now the chance at
 age 0, which depends on the tilt, since a steeper curve must start lower. The
 round hill turns into a thin, slanting ridge, where most random steps land far
 down its side and are refused.
@@ -423,14 +422,15 @@ Turn the hill upside down. The most believable spot is now the bottom of a bowl,
 like one in a skate park, and unbelievable values are high up its walls.
 
 Give a skater in the bowl a push in a random direction and with a random
-strength. Stop them after a while: that spot is one draw. Push again from
-there. The walker felt only the height. The skater also feels the
+strength. Stop them after a while, and the spot where they are is one draw. The
+walker felt only the height. The skater also feels the
 **slope**, which turns them back from the walls and leads them along the ridge.
 
 This is **Hamiltonian Monte Carlo**, which physicists developed in the late
 1980s.[^2] A computer cannot roll smoothly, so
-it takes small straight steps: feel the slope, adjust the speed, move. The whole engine fits in under thirty lines. Tried on an invented ridge with a
-known answer, a **simulation**, it found that answer.
+it takes small straight steps, and at each one it feels the slope, adjusts the
+speed and moves. The whole engine fits in under thirty lines. Tried on an invented
+ridge with a known answer, it found that answer.
 
 {{% lectures/deeper %}}
 The skateboard in under thirty lines
@@ -457,8 +457,8 @@ table \(X\) of measurements (a first column of ones for the level), the slope
 is <span class="lc-nowrap">\(X^{\top}(y - p)\),</span> minus the prior's pull \(q / s^2\) towards zero.
 
 **A test with a known answer.** Before trusting it, we run it on a hill that we
-invented, so this part is a **simulation**: a bell-shaped ridge in two unknowns,
-each with mean 0 and standard deviation 1, and a correlation of 0.95.
+invented. It is a bell-shaped ridge in two unknowns, each with mean 0 and
+standard deviation 1, and a correlation of 0.95.
 
 It returns a mean of -0.01, a standard deviation of
 1.04 and a correlation of 0.95, close to the 0, 1 and
@@ -574,7 +574,7 @@ round(c(skateboard = worth_skate, walker_45_times = worth_long))
 In <a href="#fig-skate" class="quarto-xref">Figure 3</a>, six pushes travel further than all those zigzags. On this ridge,
 4,000 rides are worth about 4,000 independent draws.
 
-There is one catch. In a bowl without friction, height and speed trade places,
+In a bowl without friction, height and speed trade places,
 and the total, the **energy**, stays the same. Small straight steps only come close to
 that. If the total has risen at the end of a ride, we keep the new spot only
 sometimes, as the walker did with a step downhill.
@@ -584,7 +584,7 @@ Does the skater's new spot count?
 <!--slot-->
 
 1.  At the start the skater stands above the bottom of the bowl, and the push
-    adds energy of motion. Height plus motion:
+    adds energy of motion. Add the height and the motion.
 
     1.72 + 0.36 = 2.07
 
@@ -643,8 +643,8 @@ exp(-rise)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-How long should a step be? Short steps follow the bowl closely but take many to
-get anywhere. Steps that are too long overshoot, and the path loses the bowl.
+Short steps follow the bowl closely but take many to get anywhere, while steps
+that are too long overshoot and lose the bowl.
 
 <figure id="fig-energy">
 <img src="figures/fig-energy-1.svg" alt="Two panels showing the change in total energy along 100 steps. With steps of 0.025 it stays within a fraction of one unit of where it began. With steps of 0.05 it climbs to thousands of units and stays there, jumping up and down." loading="lazy">
@@ -705,8 +705,8 @@ language for writing down models, does it for us.[^3] It works out the slopes
 itself, tunes the steps on its first draws (the **warm-up**, then thrown away),
 and ends a ride when the path turns back.
 
-We need not even write in Stan. The package `brms` does that from a line that
-reads almost like "disease depends on age".[^4] Preparing the program takes
+The package `brms` writes the Stan program from a line that reads almost like
+"disease depends on age".[^4] Preparing the program takes
 about a minute, drawing then takes seconds.
 
 {{% lectures/table %}}
@@ -721,13 +721,13 @@ about a minute, drawing then takes seconds.
 
 </div>
 <!--slot-->
-Ten more years of age, computed four ways: the answers differ by little or nothing.
+Ten more years of age, computed four ways. The answers differ by little or nothing.
 {{% /lectures/table %}}
 
 The grid is the yardstick, with no luck in it. The three random methods land on
 it.
 
-Now for the doctor. Age and eight more measurements go in, each counted
+Now for the doctor's ten unknowns. Age and eight more measurements go in, each counted
 in typical steps (standard deviations) so that they can be compared.
 
 <figure id="fig-ten">
@@ -739,9 +739,9 @@ in typical steps (standard deviations) so that they can be compared.
 measurement and are alike in the other eight. Our own skateboard, run on the
 same ten unknowns, agrees with Stan: no estimate differs by more than 0.007 on the model's own scale.
 
-These are patterns among patients sent to one clinic, not causes. Those who came
-without chest pain had the disease more often. That does not make pain
-protective: each patient had some reason to be sent.
+These are patterns among patients sent to one clinic and show no causes. Those who
+came without chest pain had the disease more often, which does not make pain
+protective, because each patient had some reason to be sent.
 
 {{% lectures/deeper %}}
 A Stan program, line by line
@@ -932,8 +932,8 @@ it.
 - **R-hat** compares how far apart the chains are with how far each one roams.
   It is 1 when they agree. A common demand is below 1.01.[^5] For the upper
   chains it is 1.84.
-- **Effective sample size**: the same authors ask for at least 400.
-- **Divergences**: even a few warn that the skater could not follow some part
+- **Effective sample size** should be at least 400, say the same authors.
+- **Divergences**, even a few, warn that the skater could not follow some part
   of the hill, so that the answer may be off.[^6]
 
 {{% lectures/walkthrough id="3" %}}
@@ -954,7 +954,7 @@ Can we trust Stan's run on the ten unknowns?
 
 {{% lectures/result %}}
 
-All three checks pass: the engine explored this model's hill well.
+All three checks pass.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -977,24 +977,6 @@ checks
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-That is easy to read as "the model is right". It says no such thing. Our
-two-unknown model passes too, and it insists that risk keeps climbing with age.
-Of our patients aged 56 to 65,
-62 in 100 have the disease. Of the
-33 older ones, 48 in 100 do.
-Chance in a small group, or a curve of the wrong shape? No check of the engine
-can tell. That needs [a model that fakes data](/lectures/bayesian-statistics/checking/).
-
-{{% lectures/takeaway %}}
-
-A clean report says the engine explored the hill we built. It does not say that
-we built the right hill.
-
-{{% /lectures/takeaway %}}
-
-A last box is for your own runs.
-
 {{% lectures/deeper %}}
 Running it yourself: settings, warnings and what to report
 <!--slot-->
@@ -1092,16 +1074,26 @@ Running it yourself: settings, warnings and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What the checks leave open
 
-> I cannot draw you ten unknowns, but I can explore them. The engine's checks are
-> clean. Its answer is only as good as the model I gave it.
+You tell the doctor that ten unknowns cannot be drawn but can be explored, and
+that the engine's checks are clean. "So the model is right," says the doctor. The
+checks say nothing about that. Our two-unknown model passes them too, and it
+insists that risk keeps climbing with age.
 
-"Fine," says the doctor. "The engine runs. What do we drive?"
+The folder does not agree at the top end.
 
-Something simpler than a yes or no: how blood pressure rises with age, and what
-that means for one patient, in
-[A Line with a Doubt](/lectures/bayesian-statistics/regression/).
+{{% lectures/takeaway %}}
+
+The checks pass, so the engine explored the hill that we built. Why patients over
+65 were ill less often than those aged 56 to 65,
+48 against
+62 in 100, stays open.
+
+{{% /lectures/takeaway %}}
+
+Only 33 patients are older than 65, so it could be chance, or
+our curve could have the wrong shape.
 
 [^1]: Gelfand, A. E., & Smith, A. F. M. (1990). Sampling-based approaches
     to calculating marginal densities. *Journal of the American Statistical

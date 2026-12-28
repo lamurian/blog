@@ -20,21 +20,30 @@ params:
 ---
 
 
-The models have grown.
-[Borrowing, Done Properly](/lectures/bayesian-statistics/hierarchies/) gave every health centre
-a level of its own. "I follow a little less each time," says the doctor. "Would
-you notice if the thing were nonsense?"
+The statistician lays a sheet with six bar charts on your desk at the heart
+clinic. "One of these happened," says the statistician. "Which?"
 
-**The statistician** does not defend it. "Ask it to invent an epidemic."
+Each chart in <a href="#fig-lineup" class="quarto-xref">Figure 1</a> is an epidemic among 188 children, counted by how many
+others each one infected.
 
-We have a real one to set beside it: measles in Hagelloch, a German village, in
-1861. The record lists 188 children, and for nearly every one the likely source
-of the infection. So we can count how many others each child infected. The
-sources were worked out long afterwards, so every count is a
-reconstruction.[^1]
+<figure id="fig-lineup">
+<img src="figures/fig-lineup-1.svg" alt="Six bar charts labelled A to F, each of 188 children. In five the bar at zero is near 90, the counts die out by about ten, and the triangle stands below ten. In panel D the bar at zero is far taller, 126, and the triangle stands alone at 30." loading="lazy">
+<figcaption>Figure 1: One of these six epidemics is real. Bars: children by how many others they infected. Triangle: the busiest child.</figcaption>
+</figure>
 
-126 children infected nobody. One child infected
-30.
+Pick one before you read on.
+
+[The clinic's numbers](/lectures/bayesian-statistics/updating/) are your job.
+This morning, after the models had grown to give
+[every health centre a level of its own](/lectures/bayesian-statistics/hierarchies/),
+the doctor said, "I follow a little less each time. Would you notice if the thing
+were nonsense?" So the statistician has a model invent epidemics.
+
+The real one comes from Hagelloch, a German village, in 1861. The record lists
+188 children, of whom 126 infected nobody, while
+one infected 30. Its likely sources were worked out long afterwards,
+so every count is a reconstruction.[^1] It gives every child a count for a model to
+imitate, which the clinic's folder of 303 Cleveland records cannot.
 
 {{% lectures/code %}}
 
@@ -54,20 +63,68 @@ c(children = length(record), infections = sum(record),
       children infections     nobody       most 
            188        184        126         30 
 
+``` r
+log_mu <- seq(-4, 3, 0.01) # grid for the log of the average
+# Poisson: the posterior on the grid, prior N(0, width) on it
+fit_pois <- function(y, at = log_mu, width = 1) {
+  h <- sum(y) * at - length(y) * exp(at) +
+    dnorm(at, 0, width, log = TRUE)
+  p <- exp(h - max(h))
+  p / sum(p)
+}
+pois <- lapply(y, fit_pois)
+sapply(pois, function(p) round(sum(p * exp(log_mu)), 2))
+```
+
+    preschool     first    second 
+         0.39      2.87      0.93 
+
+``` r
+# R invented villages; one row each, classes in order
+invent_pois <- function(R) {
+  do.call(cbind, lapply(names(y), function(cl) {
+    mu <- exp(sample(log_mu, R, TRUE, pois[[cl]]))
+    matrix(rpois(R * length(y[[cl]]), mu), R)
+  }))
+}
+set.seed(1)
+fake_pois <- invent_pois(10000)
+dim(fake_pois)
+```
+
+    [1] 10000   188
+
+``` r
+library(ggplot2)
+panels <- do.call(rbind, lapply(1:6, function(i) {
+  data.frame(panel = LETTERS[i], others = 0:30,
+             children = tabulate(shown[i, ] + 1, nbins = 31))
+}))
+busiest <- data.frame(panel = LETTERS[1:6],
+                      others = apply(shown, 1, max))
+ggplot(panels, aes(others, children)) +
+  geom_col(fill = "#0f7981", width = 0.8) +
+  geom_point(data = busiest, aes(y = 14), shape = 25, size = 3,
+             fill = "#8a4b00", colour = "#8a4b00") +
+  facet_wrap(~panel, ncol = 2) +
+  labs(x = "Others one child infected", y = "Children")
+```
+
 {{% /lectures/code %}}
 
-## A model can write its own record
+## Five of them were written by a model
 
-A model is a recipe for making data. So far we ran it backwards, from the record
-to what we should believe. Run forwards, it takes a plausible value of each
-unknown and hands every child a count by chance: a village that never existed.
+You probably found the real one at once. It is D. No invented village has
+so many children who infected nobody, or one child so far from the rest.
 
-Start with the simplest recipe for counts, the **Poisson** distribution: what
-many small, separate chances produce. Its one knob is the average number that a
-sick child infects. Each school class gets its own.
-
-The **posterior**, what to believe about an average after seeing the data, comes
-from a [grid](/lectures/bayesian-statistics/computation/). Now invent.
+A model is a recipe for making data. We have been running it backwards, to what we
+should believe. Run forwards, it takes a plausible value of each unknown
+and hands every child a count by chance, which gives a village that never
+existed. The five came from the simplest recipe for counts, the **Poisson**
+distribution, which is what many small, separate chances produce. Its one knob is
+the average number that a sick child infects, and each school class gets its own.
+The **posterior**, what to believe about that average after seeing the data, comes
+from a [grid](/lectures/bayesian-statistics/computation/).
 
 {{% lectures/walkthrough id="1" %}}
 How does the model invent one first class?
@@ -118,19 +175,8 @@ sort(invented)
 {{% /lectures/walkthrough %}}
 
 A fresh average each time carries our doubt about it into the inventions, which
-form the **posterior predictive** distribution: data the model
-expects, having seen ours.
-
-Can you tell the invented from the real? In <a href="#fig-lineup" class="quarto-xref">Figure 1</a> one panel is the record.
-The other five were written by the Poisson model.
-
-<figure id="fig-lineup">
-<img src="figures/fig-lineup-1.svg" alt="Six bar charts labelled A to F, each of 188 children. In five the bar at zero is near 90, the counts die out by about ten, and the triangle stands below ten. In panel D the bar at zero is far taller, 126, and the triangle stands alone at 30." loading="lazy">
-<figcaption>Figure 1: One of these six epidemics is real. Bars: children by how many others they infected. Triangle: the busiest child.</figcaption>
-</figure>
-
-You found it at once: it is D. No invented village has so many children
-who infected nobody, or one child so far from the rest.
+form the **posterior predictive** distribution, meaning the data the model
+expects after seeing ours.
 
 {{% lectures/keynumber %}}
 15
@@ -141,7 +187,7 @@ invented by the Poisson model. In the record one child infected 30.
 
 {{% /lectures/keynumber %}}
 
-The trouble is the kind of luck we chose.
+The average was estimated well, and the trouble is the kind of luck we chose.
 
 {{% lectures/deeper %}}
 The fake data, written out
@@ -178,60 +224,6 @@ the unknowns come from the prior, and the question is whether the prior is
 sensible. Here they come from the posterior.
 
 {{% /lectures/deeper %}}
-{{% lectures/code %}}
-
-``` r
-log_mu <- seq(-4, 3, 0.01) # grid for the log of the average
-# Poisson: the posterior on the grid, prior N(0, width) on it
-fit_pois <- function(y, at = log_mu, width = 1) {
-  h <- sum(y) * at - length(y) * exp(at) +
-    dnorm(at, 0, width, log = TRUE)
-  p <- exp(h - max(h))
-  p / sum(p)
-}
-pois <- lapply(y, fit_pois)
-sapply(pois, function(p) round(sum(p * exp(log_mu)), 2))
-```
-
-    preschool     first    second 
-         0.39      2.87      0.93 
-
-{{% lectures/then %}}
-How does the model invent one first class?
-{{% /lectures/then %}}
-
-``` r
-# R invented villages; one row each, classes in order
-invent_pois <- function(R) {
-  do.call(cbind, lapply(names(y), function(cl) {
-    mu <- exp(sample(log_mu, R, TRUE, pois[[cl]]))
-    matrix(rpois(R * length(y[[cl]]), mu), R)
-  }))
-}
-set.seed(1)
-fake_pois <- invent_pois(10000)
-dim(fake_pois)
-```
-
-    [1] 10000   188
-
-``` r
-library(ggplot2)
-panels <- do.call(rbind, lapply(1:6, function(i) {
-  data.frame(panel = LETTERS[i], others = 0:30,
-             children = tabulate(shown[i, ] + 1, nbins = 31))
-}))
-busiest <- data.frame(panel = LETTERS[1:6],
-                      others = apply(shown, 1, max))
-ggplot(panels, aes(others, children)) +
-  geom_col(fill = "#0f7981", width = 0.8) +
-  geom_point(data = busiest, aes(y = 14), shape = 25, size = 3,
-             fill = "#8a4b00", colour = "#8a4b00") +
-  facet_wrap(~panel, ncol = 2) +
-  labs(x = "Others one child infected", y = "Children")
-```
-
-{{% /lectures/code %}}
 
 ## Ask about what the model was not told
 
@@ -240,10 +232,10 @@ ggplot(panels, aes(others, children)) +
 binomial**. A small k means that most children infect nobody and a few infect
 many. Again each class gets its own.
 
-A record holds 188 numbers. So we pick a few **features** and compute each on
-every invented record, choosing them for what the model is for: how often a child
-infects nobody, how large one share can be, how much children differ. That spread
-is the **standard deviation**, a typical distance from the average.
+A record holds 188 numbers, so we compare a few **features**,
+chosen for what the model is for. We take how often a child infects nobody, how large one share can be, and how much
+children differ, which we measure by the **standard deviation**, a typical
+distance from the average.
 
 <figure id="fig-features">
 <img src="figures/fig-features-1.svg" alt="Four panels of two overlapping histograms. Children who infected nobody: the Poisson heaps around 90, well left of the record at 126, the negative binomial around the record. Most by one child: the Poisson is a narrow heap below 16, the negative binomial is wide and reaches past the record at 30. Spread: the same picture, the record at 2.6 far right of the Poisson. Infections in all: both heaps sit on the record at 184." loading="lazy">
@@ -257,22 +249,16 @@ ones have 109 to 141. Their busiest child infects
 100 some child reaches 30. Each range holds 95 of 100 villages.
 
 In the last panel both models invent about the right number of infections, even
-the Poisson. That is no achievement: each was fitted to the average. A feature
-that the fit was bound to get right proves little.
+the Poisson. That is no achievement, because each was fitted to the average, and
+a feature that the fit was bound to get right proves little. So we test a model on
+features it was not fitted to, chosen for what we want to use it for.
 
-{{% lectures/takeaway %}}
-
-Test a model on features it was not fitted to, chosen for what you want to use it
-for.
-
-{{% /lectures/takeaway %}}
-
-Look class by class too: a whole can fit while its parts do not. In the second
+A whole can fit while its parts do not, so we look class by class. In the second
 class 49 children infected nobody. The Poisson
 expects 17 to 37,
 the negative binomial
 37 to 57.
-So the second knob passes. Is it finished?
+So the second knob passes here.
 
 {{% lectures/code %}}
 
@@ -395,11 +381,9 @@ To reach the one child with 30, the model sets k low. That also
 promises several children with 5, 10 or 20, and Hagelloch's first class has
 hardly any. The model expects
 22 in 100 first-class children to infect five
-or more, as the Stan fit in [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/) also
-found, and in the record 2 of 30 did.
+or more, and in the record 2 of 30 did.
 
-How surprised should we be? Count how often the model invents something at least
-as far off.
+We count how often the model invents something at least as far off.
 
 {{% lectures/walkthrough id="2" %}}
 How often does the model give so few children with five or more?
@@ -447,8 +431,7 @@ sum(twenty <= sum(y$first >= 5))
 That share is a **posterior predictive p-value**, a chance for data given the
 model and what it learned. It is not the chance that the model is right.
 
-We found this feature in the record itself. Had we asked for children
-with 5 to 29, the share would have been
+We found this feature in the record itself. Had the feature been children with 5 to 29, the share would have been
 2
 in 100. A window chosen with the data in view can be tuned to look strange, so
 treat the miss as a lead.
@@ -507,11 +490,12 @@ How often does the model give so few children with five or more?
 ## A p-value with a soft spot
 
 An ordinary p-value compares the data with a model fixed beforehand. Ours
-compares the record with a model that has already learned from it. The data are
+compares the record with a model that has already learned from it, so the data are
 used twice.
 
-So the usual reading fails. We **simulated** 1,000 classes from the
-model itself, with an average and a k of our choice, and checked each. When the
+So the usual reading of a p-value fails here. We let the computer make
+1,000 classes from the model itself, with an average and a k of our
+choice, and checked each. When the
 model is true, an ordinary p-value lands below 0.05 or above 0.95 in 10 classes of
 100. Ours did so in at most 5 of 1,000, for any
 of four features. The fit follows the data wherever they go.
@@ -585,10 +569,11 @@ How soft is it? A test with a truth we set
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## A check has failed. Now what?
+## What to do with a failed check
 
-First, go back to the record. The busiest child, 7 years old and in the
-first class, fell ill when only
+First, go back to the record. The child who infected 30,
+7 years old and in the first class,
+fell ill when only
 5
 children had shown symptoms before. Nearly all the others in the record had yet to
 fall ill.
@@ -596,21 +581,20 @@ fall ill.
 Without this child the first class averages 2.0, with a
 **variance**, the standard deviation squared, of 2.5. A Poisson
 wants the two equal, and here they are close. The typical k of the class climbs
-from 0.9 to 3.8: its low value rests on one child. We keep
-the child in, since nobody has shown that the count is wrong.
+from 0.9 to 3.8, so its low value rests on this one child.
+We keep the child in, since nobody has shown that the count is wrong.
 
 Second, ask what the model is for. For the average of a class it may well do.
 For the chance that the next case infects ten others, we have just seen reason to
 doubt it.
 
-Third, change the model only for a reason we can name. One is time: who fell ill
-early met more children who could still catch it
+Third, change the model only for a reason we can name. One such reason is time,
+since a child who fell ill early met more children who could still catch it
 ([Who Gave It to Whom?](/lectures/community-epidemiology/transmission/)). Then check again.
 Adding parts until every heap sits on its dashed line would only teach the model
 the check.
 
-Fourth, report the miss. Gelman and colleagues treat such rounds of fitting,
-checking and changing as normal work.[^4]
+Fourth, report the miss. Gelman and colleagues treat such rounds as normal work.[^4]
 
 {{% lectures/code %}}
 
@@ -630,19 +614,19 @@ round(c(mean = mean(rest), variance = var(rest),
 
 {{% /lectures/code %}}
 
-## Is the program itself right?
+## The program is on trial too
 
-So far we doubted the model. But every number came from a program that we wrote,
+Every number so far came from a program that we wrote,
 and a slip in a program raises no complaint. The data cannot help, since nobody
 knows the true average of Hagelloch.
 
-So make a world where somebody does. We play nature: draw a true average from the
-prior, **simulate** data with it, hand only the data to the program, and ask for
-draws. With nine draws, truth and draws are like ten people from one crowd lined
+So we make a world where somebody does. We play nature, drawing a true average
+from the prior and letting the computer make data with it. The program sees only
+those data and returns draws. With nine draws, truth and draws are like ten people from one crowd lined
 up by height. The truth should take each of the ten places equally often. This is
 **simulation-based calibration**.[^5]
 
-We test a small problem: 10 children and one Poisson average, which the prior
+We test 10 children and one Poisson average, which the prior
 puts near 1 and seldom below 0.4 or above
 2.7.
 
@@ -696,9 +680,6 @@ str(rounds[[1]])
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-Here are five simulated rounds.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -718,9 +699,9 @@ Five simulated rounds. The last column runs 0 to 9.
 ## Two thousand rounds, and a planted fault
 
 With 19 draws a round, the truth has 20 places. A test is worth something only if
-it can fail, so we also plant faults. One program gets the prior's spread as a
-**variance**: 0.25, the square, where it expects 0.5. One silently loses the
-children who infected nobody. One never reads the data.
+it can fail, so we also plant faults. One program is given the prior's
+**variance**, 0.25, where it expects the spread, 0.5. Another silently
+loses the children who infected nobody, and a third never reads the data.
 
 <figure id="fig-rank">
 <img src="figures/fig-rank-1.svg" alt="Four histograms with twenty bars each. As written: flat along the dashed line. Variance as spread: a U, tall at both ends. Zeros thrown away: a slope falling steeply from the left. Data never read: flat, like the first." loading="lazy">
@@ -731,9 +712,8 @@ The shapes in <a href="#fig-rank" class="quarto-xref">Figure 5</a> can be read.
 outside all 19 draws in 27 of 100 rounds, where
 10 would be fair. A **U** means that the program is too sure, and a
 hump in the middle that it is too unsure. Without its zeros the program puts the
-average too high, so the truth lands among the lowest draws: a **slope**.
-
-And the program that never read the data? It is flat. It hands back the prior,
+average too high, so the truth lands among the lowest draws and the bars make a
+**slope**. The program that never read the data is flat. It hands back the prior,
 where the truths came from, and passes.[^6]
 
 {{% lectures/deeper %}}
@@ -789,14 +769,8 @@ tabulate(top + 1, nbins = 20)
 {{% /lectures/deeper %}}
 
 So a flat histogram is one test passed, on data such as the prior produces.
-
-{{% lectures/takeaway %}}
-
-Calibration asks whether the program computes what the model says. A posterior
-predictive check asks whether what the model says looks like the world.
-
-{{% /lectures/takeaway %}}
-
+Calibration asks whether the program computes what the model says, while a
+posterior predictive check asks whether what the model says looks like the world.
 The Poisson program is correct, and its model could not have written Hagelloch.
 
 {{% lectures/deeper %}}
@@ -950,21 +924,24 @@ The program behind the numbers above, tested
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## The verdict for the doctor
 
-> The Poisson village gave itself away at once. The negative binomial gets the
-> children who infected nobody, and the size of the largest share. In the first
-> class it promises more middling spreaders than there were, and it can infect
-> more children than the village has. I would use it for averages, and not to
-> foretell who spreads how far. The program passed its test, which says only that
-> the sums are done right.
+The Poisson villages gave themselves away. The negative binomial matches
+the children who infect nobody and can match the busiest child, but it promises
+too many middling spreaders in the first class and can infect more children than
+the village has.
 
-"So a check can sink a model and never crown one,"
-says the doctor. "Suppose two models can both invent data like ours. Which do I
-believe?"
+{{% lectures/takeaway %}}
 
-That is the next chapter,
-[Which Model Deserves the Vote?](/lectures/bayesian-statistics/comparison/).
+Use the negative binomial for averages, and do not ask it who spreads how far. It
+expects 22 in 100 first-class children to
+infect five or more, and in the record 2 of
+30 did.
+
+{{% /lectures/takeaway %}}
+
+The program passed its test, so the sums are right, and these faults belong to the
+model.
 
 [^1]: The record of Albert Pfeilsticker (1863), with sources worked out by
     Heike Oesterle (1992), as distributed in the R package outbreaks.

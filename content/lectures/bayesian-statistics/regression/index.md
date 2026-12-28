@@ -19,23 +19,26 @@ params:
 ---
 
 
-"Pressure rises with age," says the doctor. "Everybody knows that. By how much?
-And for me? I am sixty."
+A woman of sixty is waiting at the heart clinic to have her blood pressure
+taken. Before anyone puts the cuff on her, the doctor stops you. "Write down
+what it will read," says the doctor. "And tell me how fast pressure rises with
+age. Everybody knows that it does."
 
-The [engine runs](/lectures/bayesian-statistics/computation/), and the first thing we drive
-with it is a [straight line](/lectures/biostatistics/cor/).
+You are new, and the clinic's [numbers are yours](/lectures/bayesian-statistics/updating/).
+The folder of 303 records of patients examined at the Cleveland Clinic in the
+1980s has an age, a sex and one blood pressure for each, but no height or weight.
+So we use US adults examined in 2017 and 2018 for the health survey
+NHANES.[^1] They are not our patients, and we ignore the survey's weights,
+so the results speak of those examined and not of all US adults.
 
-Our folder has one blood pressure for each patient, but no height or weight. So
-we borrow the file of [Curves That Stay in the Family](/lectures/bayesian-statistics/families/),
-from the US health survey NHANES of 2017 and 2018.[^1] Of its
-5,533 adults, 5,179 have both a blood pressure and a
-**body mass index**: weight in kilograms divided by height in metres, squared.
-The pressure is the **systolic** one, the upper number, in mm Hg. These are not
-our patients. We ignore the survey's weights, so the results speak of those
-examined and not of all US adults.
+Of its 5,533 adults, 5,250 have a blood
+pressure, and 5,179 of these also have a **body mass index**, which
+is weight in kilograms divided by height in metres, squared. The pressure is the
+**systolic** one, the upper number, in mm Hg.
 
-That chapter told apart the average of women in their forties and the next single
-woman. Here we want both at every age.
+We want the average at every age and the next single woman too. For that we draw
+a [straight line](/lectures/biostatistics/cor/) with the
+[program we tested](/lectures/bayesian-statistics/computation/).
 
 {{% lectures/code %}}
 
@@ -62,9 +65,11 @@ or slope, is what ten more years of age add to the line.
 The tilt comes out at 7.2 mm Hg. Draw another 15 and it is
 −0.4. A third draw gives 8.1.
 
-Each line is drawn with a firmness that 15 people cannot give it. We would rather have every line that could be true,
-and how much to believe each. That is the **posterior**: what to believe after
-seeing the data. It starts from the **prior**, what we believed before.
+Each of these lines looks as definite as the others, although 15 people cannot
+settle the tilt. We would rather have all the lines that could be true, each with
+how much to believe it. That collection is the **posterior**, meaning what to
+believe after seeing the data, and it starts from the **prior**, what we
+believed before.
 
 {{% lectures/code %}}
 
@@ -91,18 +96,17 @@ age from 50, so that the level speaks of 50-year-olds. Counted from birth, it
 would be the pressure of a newborn, read off a line drawn through adults.
 
 We take the mild priors of
-[Where Beliefs Come From](/lectures/bayesian-statistics/priors/), which let them invent people
-before it used any. Under them an average at 50 below 105 or above 145 mm Hg
-would be a surprise, and so would ten years that add or take off more than 10.
-They were not tuned to the lines above. Here is what they allow.
+[Where Beliefs Come From](/lectures/bayesian-statistics/priors/). Under them an average at 50 below
+105 or above 145 mm Hg would surprise us, and so would ten years that add or
+take off more than 10. We did not adjust them to the three lines above.
 
 <figure id="fig-priors">
 <img src="figures/fig-priors-1.svg" alt="Forty straight lines over ages 18 to 80 in a broad band between about 90 and 170 mm Hg, some rising and some falling." loading="lazy">
 <figcaption>Figure 1: Forty lines from the prior, drawn before any data.</figcaption>
 </figure>
 
-In <a href="#fig-priors" class="quarto-xref">Figure 1</a> pressure may fall with age as readily as rise, so the data must
-decide the direction. No line strays anywhere near zero.
+In <a href="#fig-priors" class="quarto-xref">Figure 1</a> pressure may fall with age as readily as rise, so the data have to
+settle the direction. No line strays anywhere near zero.
 
 {{% lectures/deeper %}}
 The model and its priors, written out
@@ -152,10 +156,11 @@ ggplot(drawn) +
 
 ## A cloud of lines
 
-Now the engine sees the first 15. A line is believed as much as the prior
-allowed it, times its **likelihood**: how probably people scattered around that
-line would give these 15 readings. Stan returns 4,000 lines, each kind as often
-as it deserves.
+Now the program, Stan, sees the first 15 people. A line is believed as much as
+the prior allowed it, multiplied by its **likelihood**, which is how probably
+people scattered around that line would give these 15 readings. Stan returns
+4,000 lines, and the more believable a line is, the more often one like it turns
+up.
 
 <figure id="fig-cloud">
 <img src="figures/fig-cloud-1.svg" alt="Two panels of pressure against age. In the upper panel, 15 dots and a wide bundle of lines that fans out at both ends. In the lower panel, 5,179 dots and a hundred lines so close together that they look like one thick line rising with age." loading="lazy">
@@ -168,8 +173,8 @@ years, with a 95% **credible interval** from 0.5 to
 10.4. Given the model and the prior, the tilt lies in that
 range with a probability of 95%.
 
-Least squares said 7.2. The prior pulled it down, and we can
-work out how hard with a shortcut.
+Least squares said 7.2. The prior pulled it down, and a
+shortcut shows how hard.
 
 {{% lectures/walkthrough id="1" %}}
 How far does the prior pull the tilt of 15 people?
@@ -179,8 +184,8 @@ How far does the prior pull the tilt of 15 people?
 
     7.2, give or take 2.65
 
-2.  A source weighs more the less it wavers: 1 divided by its give or take,
-    squared. The prior says 0, give or take 5.
+2.  A source that wavers less counts for more, so its weight is 1 divided by its
+    give or take, squared. The prior says 0, give or take 5.
 
     prior: 1 / 5² = 0.040
 
@@ -237,8 +242,9 @@ This is the weighted average of
 [Curves That Stay in the Family](/lectures/bayesian-statistics/families/), for a tilt instead
 of a mean. With all 5,179 adults the tilt is 5.2
 (5.0 to 5.5), so this time the prior pulled the right way. That
-is partly luck: a prior centred on zero would drag a true tilt of 10 down too.
-What it can be relied on to do is stop 15 people from claiming something wild.
+is partly luck, because a prior centred on zero would also drag down a true tilt
+of 10. What we can rely on is that it stops 15 people from claiming something
+wild.
 
 In the lower panel the cloud has closed into what looks like one line. There the
 prior weighs about one part in 1,500 of what the data
@@ -381,7 +387,8 @@ With a flat prior you get least squares back
 [One Model Underneath](/lectures/statistics/linear-model/) found in this survey
 that men have the higher pressure when young and women when old. So each sex
 gets its own tilt, and body mass index comes in too. As there, each number
-compares people who are alike in the other things.
+compares people who are alike in the other things. This first model gives
+everybody the same scatter around the line.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -403,24 +410,18 @@ Women's pressure is higher by 6.7 mm Hg for each ten years of
 age, men's by 3.6. Men start higher, and the lines cross at about
 56.
 
-A posterior lets us say things directly. Given this model, the probability that
+Given this model, the probability that
 the women's line is steeper than the men's by more than 2.5 mm Hg for ten years
-is about 98 in 100. A p-value cannot put it like that.
+is about 98 in 100, a sentence that no p-value can say.
 
 It does not let us say that age *causes* this rise, or that anyone's pressure
-will climb by that much each decade. These are different people, measured once.
-Many of the older ones take medicine that lowers pressure, and the oldest are
+will climb by that much each decade, because these are different people measured
+once. Many of the older ones take medicine that lowers pressure, and the oldest are
 those who lived that long. Some studies did follow the same people. In one long
 study, systolic pressure in people without treatment rose in a straight line from
 30 to 84.[^3] An analysis of four studies found a steeper rise in
 women.[^4]
 
-{{% lectures/takeaway %}}
-
-A tilt from one survey compares people of different ages. It is not one person
-growing older.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -454,10 +455,10 @@ c(steeper = steeper, cross = cross)
 
 {{% /lectures/code %}}
 
-## The average woman, and the next one
+## The average woman, and the one waiting
 
-"Lines are for statisticians," says the doctor. "Somebody is about to walk in.
-A woman of sixty. What will the cuff say?" We give her a body mass index of 30.
+"Never mind the lines," says the doctor. "She is sitting there. What will the
+cuff say?" We suppose that her body mass index is 30.
 
 {{% lectures/walkthrough id="2" %}}
 Where will the next woman of 60 land?
@@ -483,7 +484,7 @@ Where will the next woman of 60 land?
 {{% lectures/result %}}
 
 The average of such women is 132.3 mm Hg
-(131.5 to 133.0). The next one woman: anywhere from about
+(131.5 to 133.0). The next one woman could be anywhere from about
 99 to 165.
 
 {{% /lectures/result %}}
@@ -532,21 +533,17 @@ round(by_hand)
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-The average is pinned down to within about 1 mm Hg. The woman herself is
-not.
-
 {{% lectures/keynumber %}}
 99 to 165
 <!--slot-->
 
-mm Hg: where this first model expects the next woman of 60, with 95%
+mm Hg is where this first model expects the next woman of 60, with 95%
 probability.
 
 {{% /lectures/keynumber %}}
 
-So there are two doubts, and more data treats them very differently. Here are
-both clouds of <a href="#fig-cloud" class="quarto-xref">Figure 2</a>, asked about a person of 60.
+So there are two doubts, and more data treats them very differently. We can ask
+both clouds of <a href="#fig-cloud" class="quarto-xref">Figure 2</a> about a person of 60.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -561,15 +558,10 @@ both clouds of <a href="#fig-cloud" class="quarto-xref">Figure 2</a>, asked abo
 95% ranges of systolic pressure, in mm Hg.
 {{% /lectures/table %}}
 
-This draw of 15 runs low: its range for the average only just reaches the one
+This draw of 15 runs low, and its range for the average only just reaches the one
 from everybody, which has shrunk to a sliver. The range for one person
 stays tens of mm Hg wide, however many we count.
 
-{{% lectures/takeaway %}}
-
-More data makes the line sharper. It does not make people more alike.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -598,9 +590,9 @@ Our model gave a woman of 25 and a woman of 75 the same spread,
 17 mm Hg. If that is right, about 5 in 100 people should fall
 outside their own 95% range at every age.
 
-The counts in <a href="#tbl-outside" class="quarto-xref">Table 1</a> say no: too few of the young fall outside, and too
-many of the old. So we let the spread have a line of its own, which may grow or
-shrink with age.
+The counts in <a href="#tbl-outside" class="quarto-xref">Table 1</a> say otherwise, with too few of the young outside and
+too many of the old. So we let the spread have a line of its own, which may grow
+or shrink with age.
 
 {{% lectures/table id="tbl-outside" %}}
 
@@ -623,17 +615,23 @@ Table 1: People out of 100 who fall outside their 95% range. It should be about
 </figure>
 
 The young and the old are now much closer to 5 in 100, though the middle group
-is no better. The spread grows by about 16% with every ten years. In
-<a href="#fig-misses" class="quarto-xref">Figure 3</a> the range now opens like a trumpet. Ask again about women with a
-body mass index of 30.
+is no better. The spread grows by about 16% with every ten years, so
+in <a href="#fig-misses" class="quarto-xref">Figure 3</a> the range now opens like a trumpet. We ask again about women with
+a body mass index of 30.
 
-At 25 the next woman is expected between 88 and
-132 mm Hg, at 60 between 94 and
-169, and at 75 between 95 and
-188. The misses still reach further up than down: of 100
-people, 3.9 lie above their range and
-0.8 below, which a symmetrical bell cannot follow. Comparing data with what a model would produce
-has [its own chapter](/lectures/bayesian-statistics/checking/).
+{{% lectures/takeaway %}}
+
+At 25 the next such woman is expected between 88 and
+132 mm Hg, at 60, the age of the woman waiting, between
+94 and 169, and at 75 between
+95 and 188.
+
+{{% /lectures/takeaway %}}
+
+The misses still reach further
+up than down. Of 100 people, 3.9 lie above their range and
+0.8 below, which a symmetrical bell cannot follow, and that
+fault stays in our model.
 
 {{% lectures/deeper %}}
 A line for the spread, and what else could move the answer
@@ -779,12 +777,12 @@ A line for the spread, and what else could move the answer
 
 ## One wild reading
 
-Back to the 15. One more person is added by hand, not by chance: the highest
+We add to the 15 one more person by hand, chosen on purpose as the highest
 reading of anyone under 30 in the file.
 
 It is a man of 25 with 185 mm Hg. Among
-5,179 people he is hardly noticed: leaving him out moves no number
-of the least squares line by more than 0.1.
+5,179 people he is hardly noticed, since leaving him out moves no
+number of the least squares line by more than 0.1.
 Among 16 he drags the tilt from 5.5 down to
 1.1.
 
@@ -801,7 +799,7 @@ impressed.[^5] The engine also learns how thick the tails should be.
 With thick tails the tilt with him is 2.2 instead of
 1.1, and without him 4.9. He
 still pulls, only less. Sixteen people cannot show how common wild values are,
-so the protection is partial. Deleting him would be no answer: the reading may
+so the protection is partial. Deleting him would be no answer. The reading may
 well be right, and then he is the one who most needs a doctor.
 
 {{% lectures/deeper %}}
@@ -944,25 +942,27 @@ Student's t, the engine's checks, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Written down before the cuff
 
-> Among these US adults, systolic pressure was higher at older ages: by about
-> 6.2 mm Hg for each ten years in women and
+So here is the note, written before anyone touches her.
+
+> Among US adults examined in 2017 and 2018, systolic pressure was higher at
+> older ages. In the model that lets the spread grow with age, it was higher by
+> about 6.2 mm Hg for each ten years in women and
 > 3.5 in men. The
-> average at a given age we know closely. For the next woman of sixty with a
-> body mass index of 30 I can only say: with 95% probability, if the model
-> holds, 94 to 169 mm Hg.
+> simpler model, with one spread for all, says 6.7 and
+> 3.6. For a woman of sixty with a body mass index of 30 I expect
+> between 94 and 169 mm Hg, with 95%
+> probability if the model holds. The simpler model also puts the average of
+> women like her within about 1 mm Hg.
 
-"And for you," we add, "the same kind of range. To know your pressure, we would
-do better to measure it." No line from a survey says what pressure is healthy,
-or who needs treatment.
+The doctor reads it twice. "From 94 to
+169. You have told me almost nothing about her."
 
-"Fine," says the doctor. "A pressure can be almost any number, and you have a
-line for it. But much of what I ask has only a few answers. Ill or not. How many
-children caught it. How many days."
-
-A straight line with a bell around it is the wrong tool for those, and fixing
-that is [Yes, No, How Many](/lectures/bayesian-statistics/outcomes/).
+That is what a survey can tell about a woman of her age and build. To know her
+pressure, we would do better to measure it, and no line from a survey
+says what pressure is healthy or who needs treatment. The doctor picks up the
+cuff.
 
 [^1]: National Center for Health Statistics. *National Health and
     Nutrition Examination Survey*, 2017-2018.

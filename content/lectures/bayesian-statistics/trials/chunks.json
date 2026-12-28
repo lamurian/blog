@@ -21,7 +21,7 @@
     },
     "fig-band": {
       "alt": "Five horizontal intervals on a log odds ratio scale with a grey band from 0.9 to 1.11. The four from the simulated trial, at six months and at the end, for sceptic and enthusiast, are wide, and the sceptic's cross the band. The aspirin interval, from 0.71 to 0.86, is narrow and lies wholly left of the band.",
-      "caption": "95% intervals against the band of no practical difference (grey). Above the gap, our simulated trial; below it, the real trial of aspirin.",
+      "caption": "95% intervals against the band of no practical difference (grey). Our simulated trial is above the gap and the real trial of aspirin below it.",
       "code": "rows <- list(\n  \"6 months, sceptic\" = sceptic,\n  \"6 months, enthusiast\" = keen,\n  \"End, sceptic\" = after$Sceptic[[5]],\n  \"End, enthusiast\" = after$Enthusiast[[5]],\n  \"Aspirin, sceptic\" = real_post)\nbars <- data.frame(\n  what = factor(names(rows), rev(names(rows))),\n  m = sapply(rows, function(p) p[[\"m\"]]),\n  half = 1.96 * sqrt(sapply(rows, function(p) p[[\"var\"]])),\n  set = c(rep(\"Simulated trial\", 4), \"Real trial\"))\nbars$set <- factor(bars$set, c(\"Simulated trial\", \"Real trial\"))\nticks <- c(0.3, 0.5, 0.7, 1, 1.4)\nggplot(bars, aes(m, what, colour = set)) +\n  annotate(\"rect\", xmin = log(0.9), xmax = -log(0.9),\n           ymin = -Inf, ymax = Inf, fill = \"#dadbdb\") +\n  geom_vline(xintercept = 0, linetype = \"dashed\") +\n  geom_segment(aes(x = m - half, xend = m + half, yend = what),\n               linewidth = 1) +\n  geom_point(size = 3) +\n  facet_grid(set ~ ., scales = \"free_y\", space = \"free_y\") +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_continuous(breaks = log(ticks), labels = ticks) +\n  labs(x = \"Odds ratio\", y = NULL) +\n  theme(strip.text = element_blank())",
       "figure": "figures/fig-band-1.svg",
       "output": ""
@@ -35,7 +35,7 @@
     },
     "fig-looks": {
       "alt": "Three lines over five looks from 6 months to the end. The enthusiast stays near the top, above the bar at 97.5. The trial alone starts just above the bar at 98 and then falls to between 87 and 93. The sceptic stays between 78 and 84, always below the bar.",
-      "caption": "The chance that the programme helps, at five looks into the simulated trial. The thin line is the bar at 97.5.",
+      "caption": "Simulated trial. The chance that the programme helps at five looks, with the bar at 97.5 as a thin line.",
       "code": "long <- data.frame(\n  look = factor(rep(when, 3), when),\n  chance = as.vector(chance),\n  who = factor(rep(colnames(chance), each = 5), colnames(chance)))\nggplot(long, aes(look, chance, group = who, colour = who,\n                 linetype = who, shape = who)) +\n  geom_hline(yintercept = 100 * bar, linewidth = 0.4) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  scale_colour_manual(values =\n    c(\"#161c26\", \"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values =\n    c(\"dotted\", \"solid\", \"dashed\")) +\n  coord_cartesian(ylim = c(70, 100)) +\n  labs(x = \"Months followed\", y = \"Chance it helps, in 100\",\n       colour = NULL, linetype = NULL, shape = NULL)",
       "figure": "figures/fig-looks-1.svg",
       "output": ""
@@ -99,8 +99,8 @@
     "content/lectures/bayesian-statistics/trials/figures/fig-early-1.svg": "c537c3b62bfdb213e4a0a556ef796273576fb52e34b034365464e276b0d81831",
     "content/lectures/bayesian-statistics/trials/figures/fig-looks-1.svg": "d54279532136552047581ad717212f9c9e4828de432f9ab2ebcc2d458872501b",
     "content/lectures/bayesian-statistics/trials/figures/fig-scales-1.svg": "7921a677c22febb2e81187eb1687352f0987cab4a0ddcee498d80f9d89da3b5a",
-    "content/lectures/bayesian-statistics/trials/index.md": "6080aae016feabaf477878f2cbc3d0fbf5ab2465f8a27c5447a8bcc6c4a778ac",
-    "content/lectures/bayesian-statistics/trials/index.qmd": "e7084cbc51a4c67a7e39dfd2a6d0d100735a3e798eb5dfc4ae8801e806a1fa2c",
+    "content/lectures/bayesian-statistics/trials/index.md": "4e2538fd7facd411b8f151c43145cda247f63f2e221228c0272a8b3b505cac5d",
+    "content/lectures/bayesian-statistics/trials/index.qmd": "a71458e95ce09f67296d82d26dfd739a519069197a25192e591b5c13a1a73880",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

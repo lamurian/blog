@@ -193,12 +193,13 @@ slides:
 
       Aged 56 to 65: **62 in 100** have the disease. Older: **48 in 100**.
     notes: |
-      Only 33 patients are older than 65, so it may be chance. No check of the
-      engine can tell. That needs a model that fakes data, a later chapter.
+      Only 33 patients are older than 65, so it may be chance, or the curve may
+      have the wrong shape. No check of the engine can tell.
 
   - layout: statement
-    heading: '"The engine runs. What do we drive?"'
+    heading: What stays open
     body: |
-      How blood pressure rises with age, and what that means for one patient.
+      The checks pass. Why the oldest are less often ill is **not known**.
     notes: |
-      The next chapter: A Line with a Doubt.
+      The engine explored the hill that we built. That is all a clean report
+      says.

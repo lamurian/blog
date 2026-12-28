@@ -20,24 +20,24 @@ params:
 ---
 
 
-[May We Stop Now?](/lectures/bayesian-statistics/trials/) ended with the director putting a
-pile on the desk: 22 trials of one cheap drug after a heart
-attack. One trial at a time, we can manage. What do we do with these?
+In 1993 the title of an article called magnesium after a heart attack "an
+effective, safe, simple, and inexpensive intervention".[^1] The doctor has
+it open beside [your desk at the heart
+clinic](/lectures/bayesian-statistics/updating/). "Would you have believed this
+then?" asks the doctor. The director, who decides what the
+clinic pays for, puts 22 trials of the drug on your desk.
 
-The drug is **magnesium**, dripped into a vein. In 1991 an overview of seven
-small trials, with 1,301 patients, reported 55% lower odds of death, and asked
-for large trials to check.[^1] In 1993 the title of an article called magnesium "an
-effective, safe, simple, and inexpensive intervention".[^2] In 1995 a trial
-of 58,050 patients, known as ISIS-4,
-counted 2,216 deaths with magnesium and 2,103
+The drug is **magnesium**, dripped into a vein. Our folder cannot help, since it
+records an examination of each patient and no treatment. In 1991 an overview of
+seven small trials, with 1,301 patients, had reported 55% lower odds of death
+and asked for large trials to check.[^2] In 1995 a trial of
+58,050 patients, known as ISIS-4, counted
+2,216 deaths with magnesium and 2,103
 without.[^3]
 
-"So which do I believe?" asks the doctor. **The statistician** asks two things
-back. "What should we have believed in 1993, before the big one? And how do we
-put trials together?"
-
-These are real trials, gathered by a systematic review:[^4] patients and
-deaths, with magnesium and without. The usual way of adding up trials is in
+"What should you have believed in 1993, before the big one?" asks the
+statistician. "And how would you put the trials together?" The director's trials
+are real ones from a systematic review.[^4] The usual sums are in
 [One Study Is an Anecdote](/lectures/psychological-statistics/meta/).
 
 {{% lectures/code %}}
@@ -143,8 +143,9 @@ round(c(odds_ratio = exp(woods$y), log = woods$y, se = woods$se,
 <figcaption>Figure 1: Real trials, oldest at the top, with 95% confidence intervals. Most small ones lie left of 1.</figcaption>
 </figure>
 
-The simplest way to add them up is the weighted average from the last chapter,
-now with trials in the place of the prior and the data.
+The simplest way to add them up is the weighted average that
+[May We Stop Now?](/lectures/bayesian-statistics/trials/#put-the-doubt-on-the-scales)
+used to set a belief beside a trial, now with trials on both sides.
 
 {{% lectures/walkthrough id="2" %}}
 What do three trials say together?
@@ -152,11 +153,11 @@ What do three trials say together?
 
 1.  Three trials from before 1993 give these logarithms and weights.
 
-    Rasmussen 1986: −1.110, weight 2.8
+    Rasmussen 1986 has −1.110, weight 2.8
 
-    Singh 1990: −0.675, weight 3.5
+    Singh 1990 has −0.675, weight 3.5
 
-    Woods 1992: −0.298, weight 46.5
+    Woods 1992 has −0.298, weight 46.5
 
 2.  Multiply each logarithm by its weight and add.
 
@@ -172,7 +173,8 @@ What do three trials say together?
 
 {{% lectures/result %}}
 
-Together: odds ratio 0.69, plausibly 0.53 to 0.91. The
+Together they give an odds ratio of 0.69, plausibly
+0.53 to 0.91. The
 largest of the three holds 88% of the weight.
 
 {{% /lectures/result %}}
@@ -203,7 +205,8 @@ round(exp(pooled + together), 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That sum pretends that all trials measured one and the same number. Did they?
+That sum pretends that all trials measured one and the same number, and there
+are reasons to doubt it.
 
 {{% lectures/code %}}
 
@@ -233,7 +236,7 @@ What do three trials say together?
 
 ## One truth, or a truth for every trial?
 
-The trials differed: in how ill the patients were, how much magnesium they got
+The trials differed in how ill the patients were, how much magnesium they got
 and how soon. Perhaps each has **its own true odds ratio**, scattered around an
 average. How far they typically scatter is the **spread** between trials.
 
@@ -246,9 +249,15 @@ surprised by one beyond 2.7 times. The average gets a very wide prior. The data 
 **posterior**, what to believe now. With only two unknowns, a
 [grid](/lectures/bayesian-statistics/computation/) does the sums.
 
+{{% lectures/takeaway %}}
+
 Now the same 22 trials give two answers. With one truth for all,
 the odds ratio is 0.99, plausibly 0.94 to 1.05. With a truth for
-each, the average is 0.59, plausibly 0.41 to 0.80. These are 95%
+each, the average is 0.59, plausibly 0.41 to 0.80.
+
+{{% /lectures/takeaway %}}
+
+These are 95%
 **credible intervals**: given the priors and the model, the value lies in the
 range with a probability of 95%. The reason is weight. With one truth, ISIS-4
 holds 75% of it; with the spread these trials suggest,
@@ -297,8 +306,8 @@ In `brms` the same model is one line,
 
 {{% /lectures/deeper %}}
 
-Which answer is right? Higgins and Spiegelhalter, who studied this case,
-argue that neither is, once the huge trial is in.[^5] As we see it, one
+Higgins and Spiegelhalter, who studied this case,
+argue that neither answer is appropriate once the huge trial is in.[^5] As we see it, one
 supposes no differences though the trials disagree. The other lets ISIS-4 count as little
 more than one voice among many. So we go back in time.
 
@@ -370,18 +379,18 @@ round(c(spread = spread, share), 2)
 
 ## Replay the years
 
-As in [One Patient at a Time](/lectures/bayesian-statistics/updating/), yesterday's posterior
-is today's prior. <a href="#fig-years" class="quarto-xref">Figure 2</a> adds the trials in the file's order. The top two panels start with an open mind,
+As in [One Patient at a Time](/lectures/bayesian-statistics/updating/), the
+posterior after each trial becomes the prior for the next. <a href="#fig-years" class="quarto-xref">Figure 2</a> adds the trials in the file's order. The top two panels start with an open mind,
 our very wide prior. The bottom one is a **hard sceptic**, who starts from "no difference" and would be very
 surprised by an average odds ratio below 0.75 or above 1.33. That is our own
 choice. The director's
-[sceptical prior](/lectures/bayesian-statistics/trials/#put-the-doubt-on-the-scales) of the
-last chapter is milder: it gives an odds ratio below 0.6 only 2.5 chances in
+[sceptical prior](/lectures/bayesian-statistics/trials/#put-the-doubt-on-the-scales)
+for our practice trial is milder, since it gives an odds ratio below 0.6 only 2.5 chances in
 100.
 
 <figure id="fig-years">
 <img src="figures/fig-years-1.svg" alt="Three panels against the number of trials, each with a band around a line. With one truth the line falls to near 0.4, climbs to 0.65, then jumps to about 1.05 at the fourteenth trial and stays near 1. With own truths it stays near 0.6 throughout, after ISIS-4 too. The hard sceptic's line starts at 1 and sinks slowly to about 0.8, with the band touching 1 until late in the series." loading="lazy">
-<figcaption>Figure 2: The average odds ratio after each new trial, with 95% credible intervals. Dotted line: where ISIS-4 comes in.</figcaption>
+<figcaption>Figure 2: The average odds ratio after each new trial, with 95% credible intervals. The dotted line marks where ISIS-4 comes in.</figcaption>
 </figure>
 
 The top panel lurches when ISIS-4 arrives. The middle one hardly notices.
@@ -469,18 +478,14 @@ That range holds "no benefit", and even some harm. ISIS-4 came in at
 1.06, inside the forecast though near its edge: a true value
 that high or higher had about 5 chances in 100.
 
-{{% lectures/takeaway %}}
-
-The average of past trials is not a promise about the next one.
-
-{{% /lectures/takeaway %}}
-
-So how sceptical should we have been? The director's milder doubt leaves the
+So the average of past trials is no promise about the next one. As for how
+sceptical to have been, the director's milder doubt leaves the
 range below 1: 0.70
 (0.52 to 0.94). The hard sceptic says
 0.81
-(0.65 to 1.04): promising, and not proven. With
-one truth, even this doubter is persuaded. Higgins and Spiegelhalter found the same: scepticism would have tempered the early
+(0.65 to 1.04), which is promising and not
+proven. With
+one truth, even this doubter is persuaded. Higgins and Spiegelhalter likewise found that scepticism would have tempered the early
 enthusiasm only together with a spread between trials.
 
 {{% lectures/deeper %}}
@@ -632,20 +637,20 @@ Three checks, and a sentence for a paper
 ## A guess that matters when trials are few
 
 With a handful of trials, the data can barely say how much trials differ, and
-the prior on the spread speaks loudly. We try four. One allows no spread. One comes from experience: a study of 14,886
+the prior on the spread speaks loudly. We try four. One allows no spread. One comes from experience. A study of 14,886
 meta-analyses found that for deaths, in trials of a drug against a dummy or
 usual care, the spread is mostly small.[^6] Then
 ours, and a wide one.
 
 <figure id="fig-spread">
 <img src="figures/fig-spread-1.svg" alt="Three panels of horizontal intervals on a logarithmic scale, for four priors on the spread. With three trials, the thin line grows from short with a small prior to very long with a wide one, from below 0.05 to beyond 5. With 11 and with 22 trials the three priors that allow a spread give similar averages, and the thin line still grows with a wider prior. In the bottom panel the row without any spread sits apart, at 1." loading="lazy">
-<figcaption>Figure 3: Four priors for the spread. Thick: 95% range of the average. Thin: of the next trial.</figcaption>
+<figcaption>Figure 3: Four priors for the spread. The thick line is the 95% range of the average and the thin line that of the next trial.</figcaption>
 </figure>
 
 With three trials, the next trial's range runs from 0.13 to 0.91 under
 the small prior and from 0.03 to 5.73 under the wide one (<a href="#fig-spread" class="quarto-xref">Figure 3</a>).
 With all 22, the average hardly depends on which prior with a
-spread we pick: 0.58 to 0.64. What still matters
+spread we pick, staying between 0.58 and 0.64. What still matters
 is whether there is any spread at all.
 
 The forecast of 1993 depends on the choice too. With the small prior it runs
@@ -719,21 +724,22 @@ ggplot(spreads, aes(or, prior)) +
 ## Why might small trials flatter?
 
 [May We Stop Now?](/lectures/bayesian-statistics/trials/#the-winner-looks-too-good) showed that
-early winners look too good. Do small trials? Plot each result against its doubt
-(<a href="#fig-funnel" class="quarto-xref">Figure 4</a>). If small trials were only noisier, they would scatter evenly
+trials stopped early on a win look too good, and small trials may too. We plot
+each result against its doubt (<a href="#fig-funnel" class="quarto-xref">Figure 4</a>). If small trials were only noisier, they would scatter evenly
 around the large ones. They mostly lie on one side.
 
 <figure id="fig-funnel">
 <img src="figures/fig-funnel-1.svg" alt="A funnel plot. Two very precise trials sit at the top on an odds ratio of 1. Further down, as trials get less precise, most dots lie left of 1, many left of the dashed funnel's middle, and few to the right." loading="lazy">
-<figcaption>Figure 4: Precise trials at the top. Dashed: where 95% would fall if all shared one truth.</figcaption>
+<figcaption>Figure 4: Precise trials are at the top. The dashed lines show where 95% would fall if all shared one truth.</figcaption>
 </figure>
 
 What is known? The review found that the trials disagree more than chance
-allows, and judged publication bias likely: a small trial that finds nothing may
+allows, and judged publication bias likely. A small trial that finds nothing may
 never appear in print. Other causes are possible. Small trials may be run less
 strictly and flatter the treatment, or their patients may really differ.
 
-One proposed difference was timing: give magnesium early, and it works. A later
+One proposed difference was timing, the idea being that magnesium works if it is
+given early. A later
 trial gave it early to 6,213 patients at
 high risk and counted 475 deaths with it
 and 472 without.[^7] These counts
@@ -752,7 +758,7 @@ expected to find, and \(\beta\) measures the tilt of the funnel. We give both a
 wide prior, <span class="lc-nowrap">\(N(0, 2^2)\),</span> and compute on the same grid of spreads.
 
 With the trials up to 1992 the answer is 0.82
-(0.39 to 1.57): a question left wide open. With all
+(0.39 to 1.57), which leaves the question wide open. With all
 22 it is 0.95 (0.63 to 1.17). The line
 assumes that imprecision itself marks the bias, in a straight line. A tilt can
 also come from real differences or from chance. Treat this as one more analysis
@@ -790,9 +796,6 @@ round(rbind(early = then_line$mu, all = now_line$mu), 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Can we trust old trials only partly?
-
 {{% lectures/code %}}
 
 ``` r
@@ -824,21 +827,21 @@ A line through the funnel
 
 ## Old trials at a discount
 
-Stand in 1993 once more, and suppose our own hospital runs a trial that finds no
+Old trials might also be trusted only in part. Stand in 1993 once more, and suppose our own hospital runs a trial that finds no
 difference at all. This trial is **invented**. We let it grow from 100 to 30,000
 patients in each group, with 9 deaths in every 100. How much should the old
 trials pull its result? We lump them into one summary and try three rules.
 
 - **All of it.** The old trials count as part of ours.
-- **A quarter of it.** Their weight is cut to a quarter, chosen in advance: a
-  **power prior**.
+- **A quarter of it.** Their weight is cut to a quarter, chosen in advance. This
+  is a **power prior**.
 - **With a way out.** Half our belief says "our trial is like the old ones",
   half says "it could show anything". The result moves belief towards the half
   that fits: a **robust mixture**.[^8]
 
 <figure id="fig-borrow">
 <img src="figures/fig-borrow-1.svg" alt="Three curves against the size of the new trial, from 100 to 30,000 a group. All start near 0.7 and rise towards 1, the value the new trial found. In small trials the curve taking a quarter of the history lies highest. From about 1,500 patients a group the curve with a way out overtakes it and reaches 1 by a few thousand. The curve taking all of the history stays lowest." loading="lazy">
-<figcaption>Figure 5: Our belief about an invented trial that finds no difference. Dotted: the old trials alone.</figcaption>
+<figcaption>Figure 5: Our belief about an invented trial that finds no difference. The dotted line is the old trials alone.</figcaption>
 </figure>
 
 A small trial cannot contradict anybody, so every rule leans on the old ones. As
@@ -860,9 +863,9 @@ How much are the old trials still believed after ISIS-4?
 
 3.  Read how high each half's bell curve is at ISIS-4's result.
 
-    like the old ones: 0.002
+    for like the old ones 0.002
 
-    could be anything: 0.199
+    for could be anything 0.199
 
 4.  Share the belief out in proportion to start times height.
 
@@ -891,7 +894,7 @@ signif(c(apart = apart, old = fits_old, anything = fits_any,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-For ISIS-4 the rule hardly matters: even all of the old trials move its result
+For ISIS-4 the rule hardly matters, because even all of the old trials move its result
 only from 1.06 to
 1.03. Discounts matter for trials
 of ordinary size.
@@ -900,12 +903,9 @@ Lumped together, the old trials forecast sharply, and ISIS-4 fell far outside.
 With a spread the forecast was wide, and ISIS-4 fell inside. Letting trials
 differ is itself a discount.
 
-{{% lectures/takeaway %}}
+How far old trials should count therefore depends on how well they agree with
+each other and with the new one.
 
-How far old trials should count depends on how well they agree, with each
-other and with the new one.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The two discounts in symbols
 <!--slot-->
@@ -1003,31 +1003,27 @@ How much are the old trials still believed after ISIS-4?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## The answer about 1993
 
-In 1993 the fair answer was "promising, and not proven". To put trials together,
-we give each a number and a weight, let their truths differ, and say where the
-next one might land. We ask a sceptic, look hard at small studies, and show what
-other choices give. With the big trial in, no single average is a safe
-summary.
+Magnesium in 1993 was
+"promising, and not proven", and the true odds ratio of a next trial could have
+been anywhere from 0.20 to
+1.26. Other priors give other ranges, and you tell the doctor and the director
+so.
 
-None of this says which patients should get magnesium. The odds ratios describe
-patients in trials run decades ago, under the care of their day.
+The odds ratios describe patients in trials run decades ago, under the care of
+their day. With the big trial in, no single average is a safe summary, and
+nothing here says which patients should get magnesium.
 
-"And every one of those tables was complete," says the doctor. In them, every patient is either dead or alive. Ours never is: at one hospital nobody's cholesterol was
-measured. What do we do with a blank?
-
-Next: [Everything Unknown Is a Parameter](/lectures/bayesian-statistics/unknowns/).
-
-[^1]: Teo, K. K., Yusuf, S., Collins, R., Held, P. H., & Peto, R. (1991).
-    Effects of intravenous magnesium in suspected acute myocardial infarction:
-    overview of randomised trials. *BMJ*, 303(6816), 1499-1503.
-    <https://doi.org/10.1136/bmj.303.6816.1499>
-
-[^2]: Yusuf, S., Teo, K., & Woods, K. (1993). Intravenous magnesium in acute
+[^1]: Yusuf, S., Teo, K., & Woods, K. (1993). Intravenous magnesium in acute
     myocardial infarction. An effective, safe, simple, and inexpensive
     intervention. *Circulation*, 87(6), 2043-2046.
     <https://doi.org/10.1161/01.cir.87.6.2043>
+
+[^2]: Teo, K. K., Yusuf, S., Collins, R., Held, P. H., & Peto, R. (1991).
+    Effects of intravenous magnesium in suspected acute myocardial infarction:
+    overview of randomised trials. *BMJ*, 303(6816), 1499-1503.
+    <https://doi.org/10.1136/bmj.303.6816.1499>
 
 [^3]: ISIS-4 Collaborative Group (1995). ISIS-4: a randomised factorial trial
     assessing early oral captopril, oral mononitrate, and intravenous magnesium

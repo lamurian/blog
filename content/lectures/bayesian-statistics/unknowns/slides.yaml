@@ -4,16 +4,15 @@ subtitle: A blank, a wobbling cuff and an unfinished record
 slides:
   - layout: statement
     body: |
-      At one hospital nobody's cholesterol was measured.
+      A man of 56, examined in Switzerland.
 
-      A blood pressure cuff gives a new number each time.
+      No chest pain, heart disease, and **no cholesterol**.
 
-      A study closes while many patients are still alive.
-
-      **Three troubles, three repairs?**
+      "So what was it?"
     notes: |
-      Collect suggestions for each. The answer of the chapter: each time there is
-      a number that we do not know, and one treatment serves all three.
+      Collect suggestions. Two more troubles follow, a cuff that gives a new
+      number each time and a study that closes while patients are alive. Each
+      leaves a number that we do not know.
 
   - layout: content
     heading: Switzerland has no cholesterol
@@ -207,20 +206,11 @@ slides:
       None of these can be read off the file that is being repaired.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: The answer about the blanks
     body: |
       About **51 in 100** of the 617 have high cholesterol (45 to 55),
 
-      if blanks do not hide high or low values and the Swiss resemble patients
-      elsewhere.
+      if blanks hide neither high nor low values and the Swiss are like
+      patients elsewhere, which nobody can check.
     notes: |
       A drawn value is for counting. It never goes into a patient's record.
-
-  - layout: statement
-    body: |
-      A blank borrows from its own row.
-
-      Some provinces have hardly any people. **Can a place borrow from next
-      door?**
-    notes: |
-      The next chapter: Neighbours Know Something.

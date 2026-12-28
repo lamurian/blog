@@ -91,8 +91,8 @@ slides:
     chunk: then
     show: [output]
     notes: |
-      The 11 trials up to 1992. Columns: middle, lower, upper. The director, the
-      sceptic of the last chapter, still sees a benefit: 0.70 (0.52 to 0.94).
+      The 11 trials up to 1992. Columns: middle, lower, upper. The director, our
+      sceptic in the practice trial, still sees a benefit: 0.70 (0.52 to 0.94).
       The hard sceptic with own truths: 0.81 (0.65 to 1.04). Promising, and not
       proven.
 
@@ -122,7 +122,7 @@ slides:
     chunk: fig-funnel
     notes: |
       Noise alone would scatter them evenly around the large ones. Early
-      winners look too good, as we saw in the last chapter.
+      winners look too good, as in our practice trial.
 
   - layout: content
     heading: Why? Known and not known
@@ -172,10 +172,11 @@ slides:
       which patients should get magnesium.
 
   - layout: statement
+    heading: Promising, and not proven
     body: |
-      All those tables were complete.
+      The next trial's true odds ratio in 1993: **0.20 to 1.26**.
 
-      **Ours never is.**
+      With the big trial in, no single average is safe.
     notes: |
-      At one hospital nobody's cholesterol was measured. The next chapter:
-      everything unknown is a parameter.
+      Nothing here says which patients should get magnesium. The odds ratios
+      describe patients in trials run decades ago.

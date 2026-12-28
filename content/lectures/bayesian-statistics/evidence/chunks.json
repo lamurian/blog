@@ -14,7 +14,7 @@
     },
     "fig-borrow": {
       "alt": "Three curves against the size of the new trial, from 100 to 30,000 a group. All start near 0.7 and rise towards 1, the value the new trial found. In small trials the curve taking a quarter of the history lies highest. From about 1,500 patients a group the curve with a way out overtakes it and reaches 1 by a few thousand. The curve taking all of the history stays lowest.",
-      "caption": "Our belief about an invented trial that finds no difference. Dotted: the old trials alone.",
+      "caption": "Our belief about an invented trial that finds no difference. The dotted line is the old trials alone.",
       "code": "ggplot(curves, aes(n, or, colour = rule, linetype = rule)) +\n  geom_hline(yintercept = 1) +\n  geom_hline(yintercept = exp(h_mean), linetype = \"dotted\") +\n  geom_line(linewidth = 1) +\n  scale_x_log10(breaks = c(100, 1000, 10000),\n                labels = c(\"100\", \"1,000\", \"10,000\")) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#161c26\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\", \"longdash\")) +\n  labs(x = \"Patients in each group of the new trial\",\n       y = \"Odds ratio\", colour = NULL, linetype = NULL) +\n  guides(colour = guide_legend(ncol = 1),\n         linetype = guide_legend(ncol = 1))",
       "figure": "figures/fig-borrow-1.svg",
       "output": ""
@@ -28,21 +28,21 @@
     },
     "fig-funnel": {
       "alt": "A funnel plot. Two very precise trials sit at the top on an odds ratio of 1. Further down, as trials get less precise, most dots lie left of 1, many left of the dashed funnel's middle, and few to the right.",
-      "caption": "Precise trials at the top. Dashed: where 95% would fall if all shared one truth.",
+      "caption": "Precise trials are at the top. The dashed lines show where 95% would fall if all shared one truth.",
       "code": "funnel <- data.frame(or = exp(trials$y), se = trials$se,\n                     when = ifelse(early, \"to 1992\", \"later\"))\nedge <- expand.grid(se = seq(0, 1.7, 0.05), side = c(-1.96, 1.96))\nedge$or <- exp(log(one22[1]) + edge$side * edge$se)\nggplot(funnel, aes(or, se)) +\n  geom_vline(xintercept = 1, linetype = \"dotted\") +\n  geom_line(aes(group = side), data = edge, linetype = \"dashed\") +\n  geom_point(aes(colour = when, shape = when), size = 2.6) +\n  annotate(\"text\", x = 1.15, y = 0.04, hjust = 0,\n           label = \"ISIS-4, MAGIC\") +\n  scale_x_log10(breaks = c(0.1, 0.3, 1, 3)) +\n  scale_y_reverse() +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\"),\n                      breaks = c(\"later\", \"to 1992\")) +\n  scale_shape_manual(values = c(17, 16),\n                     breaks = c(\"later\", \"to 1992\")) +\n  coord_cartesian(xlim = c(0.08, 5)) +\n  labs(x = \"Odds ratio of death\", y = \"Standard error\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-funnel-1.svg",
       "output": ""
     },
     "fig-spread": {
       "alt": "Three panels of horizontal intervals on a logarithmic scale, for four priors on the spread. With three trials, the thin line grows from short with a small prior to very long with a wide one, from below 0.05 to beyond 5. With 11 and with 22 trials the three priors that allow a spread give similar averages, and the thin line still grows with a wider prior. In the bottom panel the row without any spread sits apart, at 1.",
-      "caption": "Four priors for the spread. Thick: 95% range of the average. Thin: of the next trial.",
+      "caption": "Four priors for the spread. The thick line is the 95% range of the average and the thin line that of the next trial.",
       "code": "ggplot(spreads, aes(or, prior)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_linerange(aes(xmin = low_new, xmax = high_new),\n                 linewidth = 0.4, colour = \"#161c26\") +\n  geom_linerange(aes(xmin = low, xmax = high),\n                 linewidth = 2.2, colour = \"#0f7981\",\n                 alpha = 0.8) +\n  geom_point(size = 2.6) +\n  facet_wrap(~trials, ncol = 1) +\n  scale_x_log10(breaks = c(0.05, 0.2, 0.5, 1, 2, 5)) +\n  coord_cartesian(xlim = c(0.04, 6)) +\n  labs(x = \"Odds ratio of death\", y = NULL)",
       "figure": "figures/fig-spread-1.svg",
       "output": ""
     },
     "fig-years": {
       "alt": "Three panels against the number of trials, each with a band around a line. With one truth the line falls to near 0.4, climbs to 0.65, then jumps to about 1.05 at the fourteenth trial and stays near 1. With own truths it stays near 0.6 throughout, after ISIS-4 too. The hard sceptic's line starts at 1 and sinks slowly to about 0.8, with the band touching 1 until late in the series.",
-      "caption": "The average odds ratio after each new trial, with 95% credible intervals. Dotted line: where ISIS-4 comes in.",
+      "caption": "The average odds ratio after each new trial, with 95% credible intervals. The dotted line marks where ISIS-4 comes in.",
       "code": "ggplot(years, aes(k, or)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\") +\n  geom_vline(xintercept = 14, linetype = \"dotted\") +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.25) +\n  geom_line(colour = \"#0f7981\", linewidth = 0.9) +\n  facet_wrap(~way, ncol = 1) +\n  scale_y_log10(breaks = c(0.25, 0.5, 1, 2)) +\n  coord_cartesian(ylim = c(0.2, 2.5)) +\n  labs(x = \"Trials seen\", y = \"Odds ratio of death\")",
       "figure": "figures/fig-years-1.svg",
       "output": ""
@@ -103,8 +103,8 @@
     "content/lectures/bayesian-statistics/evidence/figures/fig-funnel-1.svg": "9587e9d7e8b5e7e074773bc863ba8750221873372eb669998f088334b9eef338",
     "content/lectures/bayesian-statistics/evidence/figures/fig-spread-1.svg": "d4faa6968835cd6e94be341b157b16749a6c994e46c7919a30a24105beb92da5",
     "content/lectures/bayesian-statistics/evidence/figures/fig-years-1.svg": "da0d20a41e8fdb037e4de82fe893f12d06e4cb4859bb6e439768f0ba29f27655",
-    "content/lectures/bayesian-statistics/evidence/index.md": "7ac20752162fecccd308ae313b8e51906cf57c40d9874bdaeb34302fed90cd76",
-    "content/lectures/bayesian-statistics/evidence/index.qmd": "472d718ad54ef8abedbd67b6abefea465fbadbc81c8b978628e296a09cd9122f",
+    "content/lectures/bayesian-statistics/evidence/index.md": "d754bb6612fad600829d1a445adeff41e855bfc480d22e1247287ca9e0f31d49",
+    "content/lectures/bayesian-statistics/evidence/index.qmd": "c8224c96a3438e98cd46ff27f2c619f7129e672a865d7d1b9a1203bf19746c03",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

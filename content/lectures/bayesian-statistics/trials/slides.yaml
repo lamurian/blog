@@ -6,9 +6,9 @@ slides:
     body: |
       "It is working. Why go on **tossing coins**?"
     notes: |
-      We can compare models. Now the doctor wants to judge a treatment while the
-      trial is still running. May we stop, and what does a stop do to our
-      conclusions and to our errors?
+      The doctor has drafted a page asking the director to pay for an exercise
+      programme, on six months of our practice trial. May the trial stop, and
+      what does a stop do to our conclusions and to our errors?
 
   - layout: content
     heading: Six months in
@@ -170,7 +170,12 @@ slides:
       later chapter, From Belief to Action.
 
   - layout: statement
+    heading: The page is torn up
     body: |
-      One trial at a time. What do we do with **twenty-two**?
+      Not on six months.
+
+      The rule for the next trial is written **before any patient**.
     notes: |
-      Next: The Magnesium Affair.
+      Five looks, the sceptic's chance above 97.5 in 100 for success, and giving
+      up when the trial's own chance of helping enough falls below 10 in 100.
+      All rehearsed on an invented trial, which says nothing about exercise.

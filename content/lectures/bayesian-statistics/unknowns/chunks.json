@@ -34,35 +34,35 @@
     },
     "fig-ahead": {
       "alt": "Share dead against years since the examination. A stepped line of what happened and a shaded band from the model rise together up to 4 years. After the dashed line at 4 years the observed line runs near the upper edge of the band, which widens.",
-      "caption": "The model saw only what is left of the dashed line. Band: its 95% credible interval for the share dead. Line: what happened.",
+      "caption": "The model saw only what is left of the dashed line. The band is its 95% credible interval for the share dead and the line is what happened.",
       "code": "years <- seq(0, 8, 0.25)\nahead <- t(sapply(years, function(t) {\n  middle(rowMeans(1 - exp(-(t / scales)^k)))\n}))\nahead <- data.frame(years = years, mid = ahead[, 1],\n                    low = ahead[, 2], high = ahead[, 3])\nahead$real <- sapply(years, function(t) {\n  mean(few$died == 1 & few$months <= 12 * t)\n})\nggplot(ahead, aes(years)) +\n  geom_ribbon(aes(ymin = 100 * low, ymax = 100 * high),\n              fill = \"#0f7981\", alpha = 0.3) +\n  geom_step(aes(y = 100 * real), linewidth = 0.9) +\n  geom_vline(xintercept = 4, linetype = \"dashed\") +\n  annotate(\"text\", x = 3.8, y = 11, label = \"study closes\",\n           hjust = 1) +\n  scale_y_continuous(breaks = c(0, 5, 10)) +\n  labs(x = \"Years since the examination\",\n       y = \"Dead, in 100\")",
       "figure": "figures/fig-ahead-1.svg",
       "output": ""
     },
     "fig-one": {
       "alt": "Two histograms of cholesterol, one above the other. Both are broad humps from about 100 to 400 mg/dL or beyond, with the bars from 240 up shaded darker. A single vertical line at 247 cuts through each.",
-      "caption": "One blank, seen two ways. Darker: 240 or more. The line is the average that would be filled in.",
+      "caption": "One blank, seen two ways. The darker parts are 240 or more, and the line is the average that would be filled in.",
       "code": "library(ggplot2)\npanels <- c(\"Look-alikes\", \"Model, same patient\")\ntwo <- rbind(data.frame(chol = like, panel = panels[1]),\n             data.frame(chol = c(his), panel = panels[2]))\ntwo$panel <- factor(two$panel, panels)\ntwo$high <- two$chol >= 240\nggplot(two, aes(chol, fill = high)) +\n  geom_histogram(binwidth = 20, boundary = 240) +\n  geom_vline(xintercept = filled, linewidth = 0.8) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_fill_manual(values = c(\"#9aa0a6\", \"#8a4b00\"),\n                    guide = \"none\") +\n  coord_cartesian(xlim = c(60, 480)) +\n  labs(x = \"Cholesterol (mg/dL)\", y = NULL) +\n  theme(axis.text.y = element_blank())",
       "figure": "figures/fig-one-1.svg",
       "output": ""
     },
     "fig-slope": {
       "alt": "Three horizontal intervals for how much the odds of death rise per 10 mm Hg. As recorded, about 1.16. With added noise taken at face value, clearly lower, about 1.11. With the noise modelled, back up to about 1.18, with a wider interval that covers the recorded value.",
-      "caption": "Noise that is believed flattens the slope. Modelled, it comes back, with more doubt.",
+      "caption": "Noise that is believed flattens the slope. When the noise is modelled the slope comes back, with more doubt.",
       "code": "rows <- c(\"As recorded\", \"Noise added,\\nbelieved\",\n          \"Noise added,\\nmodelled\")\nthree <- data.frame(rbind(recorded, believed, modelled))\nnames(three) <- c(\"mid\", \"low\", \"high\")\nthree$what <- factor(rows, rev(rows))\nggplot(three, aes(mid, what)) +\n  geom_vline(xintercept = recorded[1], linetype = \"dashed\") +\n  geom_segment(aes(x = low, xend = high, yend = what),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.2) +\n  labs(x = \"Odds of death per 10 mm Hg, times\", y = NULL)",
       "figure": "figures/fig-slope-1.svg",
       "output": ""
     },
     "fig-swiss": {
       "alt": "A histogram of the model's draws for the Swiss difference, a bell centred on zero and spread from about minus 25 to plus 25 per cent, lying exactly under the smooth curve of the prior.",
-      "caption": "Swiss against Budapest: what we told the model (line) and what it believes after the data (bars).",
+      "caption": "Swiss against Budapest, as we told the model (line) and as it believes after the data (bars).",
       "code": "ggplot(data.frame(shift = shift), aes(shift)) +\n  geom_histogram(aes(y = after_stat(density)), binwidth = 1.6,\n                 fill = \"#9aa0a6\") +\n  stat_function(fun = dnorm, args = list(0, 8), linewidth = 0.9) +\n  labs(x = \"Swiss against Budapest (%)\", y = NULL) +\n  theme(axis.text.y = element_blank())",
       "figure": "figures/fig-swiss-1.svg",
       "output": ""
     },
     "fig-trust": {
       "alt": "Three rows. Hidden by lot: cross and dot both lie near the line of the truth, 59 in 100. Old hidden more often: the cross falls a little to the left, the dot sits on the line. High values hidden more often: cross and dot both lie far to the left, near 40 in 100, with a narrow interval.",
-      "caption": "Simulated patients, share with high cholesterol. Line: truth. Cross: values seen. Dot: model, 95% interval.",
+      "caption": "Simulated patients, share with high cholesterol. The line is the truth, the cross the values seen and the dot the model with its 95% interval.",
       "code": "why <- c(\"Hidden by lot\", \"Old hidden\\nmore often\",\n         \"High values\\nhidden more\")\ntr <- data.frame(why = factor(why, rev(why)), 100 * res)\nnames(tr)[2:5] <- c(\"seen\", \"mid\", \"low\", \"high\")\nggplot(tr, aes(mid, why)) +\n  geom_vline(xintercept = 100 * truth, linewidth = 0.8) +\n  geom_segment(aes(x = low, xend = high, yend = why),\n               linewidth = 1, colour = \"#0f7981\") +\n  geom_point(size = 3.2, colour = \"#0f7981\") +\n  geom_point(aes(x = seen), shape = 4, size = 3.5, stroke = 1.2,\n             colour = \"#8a4b00\") +\n  labs(x = \"High cholesterol, in 100\", y = NULL)",
       "figure": "figures/fig-trust-1.svg",
       "output": ""
@@ -147,8 +147,8 @@
     "content/lectures/bayesian-statistics/unknowns/figures/fig-slope-1.svg": "ee4b9e6e4eb202ce9a806d334b9cf6eb190b90538c6f046716c1f5f8b5703de2",
     "content/lectures/bayesian-statistics/unknowns/figures/fig-swiss-1.svg": "a283bf388c67e0c0c24542798a192d7dfdb1098e5bc7129171991f7bdb35a15c",
     "content/lectures/bayesian-statistics/unknowns/figures/fig-trust-1.svg": "d13eabe15e58e698badff3c73b14ad321298a73772b84693da87cc08e51bc1b2",
-    "content/lectures/bayesian-statistics/unknowns/index.md": "f21237be29223340c4d08e3dc1633bc2cd865f830e9f61c944f771a9f6bc7655",
-    "content/lectures/bayesian-statistics/unknowns/index.qmd": "27895b4f463328ced1794f7a01d63b48f76f7d8aae7c98f5aea7fa857a08b46d",
+    "content/lectures/bayesian-statistics/unknowns/index.md": "02dbb5fe7ceaf1319231d42cbafe98351dadb197d66991699b7c8aed49b9e326",
+    "content/lectures/bayesian-statistics/unknowns/index.qmd": "03f22749b5cb42d97bfe71501f8e6bd3341c1408ad8794a7618a3c2b0dc4693d",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

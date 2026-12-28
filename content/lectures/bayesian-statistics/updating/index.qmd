@@ -42,33 +42,32 @@ data.frame(patient = 1:6, disease = ill[1:6],
            share = round(100 * so_far[1:6]))
 ```
 
-It is Monday at the heart clinic, and you are new. The doctor is going through
-our patients one by one. The first has heart disease. "Everybody who comes here
-is ill," says the doctor. The second does not. "Half of them, then." By the fifth
-patient it is four in five.
+It is Monday, your first at the heart clinic, where you have been hired to look
+after the numbers. A senior doctor is leafing through a folder of records and
+calls out a share after each one. The first patient has heart disease. "They are
+all ill, then," says the doctor. The second does not. "Half of them." By the
+fifth it is four in five, and the doctor writes that down.
 
-**The statistician** has been listening. "How much should one more patient change
-our mind?"
+**The statistician**, who likes a belief to be written down and dated before the
+data come in, reaches over and writes beside the figure, "How do you know?"
 
-That question opens a course about numbers that change what we believe. You can
-start here. [What We Believed Before](/lectures/statistics/bayes/) is the short
-tour.
+The doctor wants to start an exercise programme for heart patients, and the
+director, who would have to pay for it, has not said yes. There are no figures on
+any programme. There is the folder, and sooner or later the clinic will have to
+act on a number like the doctor's.
 
-The folder holds `r records` records from the Cleveland Clinic, collected in the
-1980s.[^data] One is in it twice, which leaves `r nrow(heart)` people. All were
-having angiography, an X-ray of the arteries of the heart. "Heart disease" means
-that at least one artery was narrowed by more than half.[^detrano] Our copy had
-the diagnosis written backwards
-([The Label That Lied](/lectures/biostatistics/independence/) found out), so we
-use the repaired one. In all, `r sum(heart$disease)` of the `r nrow(heart)` are ill.
-
-The doctor is after the share of patients like these who have heart disease.
-Nobody tells us that share. We learn it a patient at a time.
+The folder holds `r records` records of patients examined at the Cleveland Clinic
+in the 1980s.[^data] One is in it twice, which leaves `r nrow(heart)` patients.
+All had an X-ray of the arteries of the heart, called angiography, and "heart
+disease" means that at least one artery was narrowed by more than
+half.[^detrano] Our copy had the diagnosis written backwards, and we use the
+repaired column. In all, `r sum(heart$disease)` of the `r nrow(heart)` are ill,
+`r pc(mean(heart$disease))` in 100.
 
 ## The first guess says everybody is ill
 
-The doctor takes the share among those seen so far. We meet our patients in a
-shuffled order.
+The doctor takes the share among the records seen so far. We go through the
+folder in a shuffled order.
 
 ```{r}
 #| echo: false
@@ -82,7 +81,7 @@ knitr::kable(
 )
 ```
 
-After one patient this method is certain, and one person cannot tell us that.
+After one patient this method is certain, which one person cannot justify.
 It assumes we knew nothing before we started, not even that some people are ill
 and some are not.
 
@@ -96,9 +95,10 @@ both answers are possible.
 What you believe before seeing the data is called the **prior**, and what you
 believe afterwards the **posterior**.
 
-Down the corridor sits the director. "Where I worked before, about one in five
-was ill," says the director, and is very sure of it. We invented that memory. The
-director's pocket holds 100 cards before we start, 20 of them "ill".
+The director has a prior already. "Where I worked before, about one in five was
+ill," says the director, who is very sure of it. We have made up that memory for
+the story. So the director's pocket holds 100 cards before we start, 20 of them
+"ill".
 
 ::: {.walkthrough title="How far does one ill patient move each of them?"}
 ```{r}
@@ -140,17 +140,19 @@ $$\text{step} = \frac{y - \text{old guess}}{\text{cards after}}$$
 :::
 :::
 
-There is the answer in its simplest form. An ill patient counts as 100 in 100,
-so the gap between this patient and the doctor's guess is `r pc(1 - belief(doctor))`.
-Share that gap among all the cards you now hold, the new one included.
+Both sums follow one rule. An ill patient counts as 100 in 100, so for the
+doctor the gap between this patient and the old guess is
+`r pc(1 - belief(doctor))`. Share that gap among all the cards you now hold, the
+new one included.
 
 ::: {.takeaway}
 One more patient moves you by their surprise, shared among all the patients you
-now hold.
+then hold, which is `r pc(moved[["doctor"]], 1)` in 100 with the doctor's two
+cards and `r pc(moved[["director"]], 1)` with the director's hundred.
 :::
 
-A weak belief has few cards, so each patient shakes it. Every belief grows
-stronger as patients arrive.
+A belief held on few cards is shaken by every patient, and every belief grows
+heavier as patients arrive.
 
 ```{r}
 #| chunk: last
@@ -164,15 +166,14 @@ round(100 * c(guess = final, step), 2)
 
 ::: {.keynumber value="`r num(100 * max(abs(step)), 1)`"}
 in 100 is the furthest that one more patient can move the doctor's guess after
-all `r n` patients. The first one moved it by `r pc(2 / 3 - 1 / 2)`.
+all `r n` patients. The first one moved it by `r pc(2 / 3 - 1 / 2, 1)`.
 :::
-
-But a single guess cannot say how firmly it is held.
 
 ## A belief is a curve
 
-Two cards split one and one, and a thousand split in half, both say 50. They are
-very different beliefs. So draw the belief. Put every possible share along a
+A single guess does not say how firmly it is held. Two cards split one and one,
+and a thousand split in half, both say 50, although the second belief is far
+harder to shift. So we draw the belief. Put every possible share along a
 line, and above each a height that says how believable it is. With the doctor's
 two cards the line is level.
 
@@ -246,8 +247,6 @@ After all `r n` we may say it plainly. Given our start and our assumptions, the
 share lies between `r pc(all_ci[1])` and `r pc(all_ci[2])` in 100 with a
 probability of 95%, and `r pc(final)` is our best single guess.
 
-The cards and the curve are the same thing seen twice.
-
 ::: {.deeper title="Bayes' rule for a share, and why counting is enough"}
 Call the unknown share \(\theta\) and a patient \(y\), with \(y = 1\) for ill and
 0 for not. Bayes' rule, which
@@ -267,8 +266,8 @@ One patient has the likelihood \(\theta^{y} (1-\theta)^{1-y}\). Take as prior th
 $$\theta^{a+y-1}(1-\theta)^{b+(1-y)-1}$$
 
 This is again a beta, with \(a+y\) and \(b+1-y\). So \(a\) and \(b\) are the "ill"
-and "not ill" cards, and a flat prior is \(a = b = 1\). Why such a happy
-coincidence happens, and for which other kinds of data, is the next chapter.
+and "not ill" cards, and a flat prior is \(a = b = 1\). Some other kinds of data
+have a matching curve of their own.
 
 The best guess used here is the mean of the curve, \(a/(a+b)\). With
 \(m = a + b\) cards before, the step is
@@ -296,15 +295,13 @@ max(abs(height - dbeta(grid, 1 + k, 1 + n - k)))
 ```
 :::
 
-All this came from one particular order of patients. That should worry us.
-
 ## The same patients in any order
 
-Would another morning have ended somewhere else? The pocket does not remember
-which card went in first. @fig-order shows the doctor's guess along three
-shuffled orders, and along the order in which the folder is filed. The folder is
-sorted by diagnosis: its first `r rle(heart$disease)$lengths[1]` patients are all
-free of disease.
+Another morning would have brought the records in another order. The pocket does
+not remember which card went in first, and @fig-order shows the doctor's guess
+along three shuffled orders and along the order in which the folder is filed. As
+filed it is sorted by diagnosis, and its first
+`r rle(heart$disease)$lengths[1]` patients are all free of disease.
 
 ```{r}
 #| chunk: order
@@ -339,10 +336,10 @@ ggplot(lines_df, aes(seen, guess, group = run,
        colour = NULL, linetype = NULL)
 ```
 
-All four end at `r pc(final)`, on the same curve. One at a time or all at once,
-the answer is the same.
+All four end at `r pc(final)`, on the same curve, whether the patients are taken
+one at a time or all at once.
 
-The road there is another matter. A doctor who reads the folder from the top
+The road there is another matter. Somebody who reads the folder from the top
 would say after `r filed` patients that under `r pc(stuck)` in 100 are ill, with
 an interval that stops near `r pc(stuck_top)`. That is confident and very wrong.
 Our sum takes for granted that each patient is a fresh draw from the same share,
@@ -375,11 +372,7 @@ less, and another is a model in which the share moves. Both are choices to state
 in advance.
 :::
 
-So the order is harmless once everybody is in. The starting cards are not.
-
 ## Two colleagues, one folder
-
-The doctor and the director now both read the whole folder.
 
 ::: {.walkthrough title="Where does each of them stand after everybody?"}
 ```{r}
@@ -443,14 +436,11 @@ bring two such people together, but slowly if a starting pocket is heavy. If the
 share held steady, these two would come within 1 in 100 only after about
 `r num(round(100 * ((final - 0.2) / 0.01 - 1), -2))` patients.
 
-Is the director wrong? That depends on whether those earlier patients were like
-ours. If they came from a clinic for milder complaints, they should count for far
-less. A prior is a claim about the world and needs a reason that others can
-check, so the statistician writes it down before the data arrive. Where good ones
-come from is the subject of
-[Where Beliefs Come From](/lectures/bayesian-statistics/priors/).
-
-An analyst asks two things of any start.
+The director is not simply wrong. How much those earlier patients should count
+depends on whether they were like these. If they came from a clinic for milder
+complaints, they should count for far less. A prior is a claim about the world
+and needs a reason that others can check, which is why the statistician wants it
+written down and dated before the data arrive.
 
 ::: {.deeper title="How far the answer depends on the start, and does it find the truth?"}
 **Sensitivity.** Repeat the sum with other reasonable priors and report how far
@@ -478,8 +468,8 @@ knitr::kable(sens, align = "lrr",
                            "95% interval"))
 ```
 
-**A known truth.** Here all patients are **simulated**. We pick a share, draw
-`r n` invented patients from it, form the 95% interval, and see whether it holds the
+**A known truth.** To know the truth we let the computer make the patients. We
+pick a share, draw `r n` of them from it, form the 95% interval, and see whether it holds the
 share we picked. We repeat this 10,000 times. When the shares themselves are drawn
 from the flat prior, the interval should succeed in 95 of 100 cases, and it does.
 When the truth is fixed at `r pc(final)` in 100 and we start from the director's cards, it
@@ -509,12 +499,11 @@ Add the reason for the prior and what another one gives. Bayesian methods of thi
 kind are also used to design and analyse clinical trials.[^goligher]
 :::
 
-A heavy start is slow to move. There is one kind that never moves.
-
 ## A belief that cannot move
 
-The director is irritated. "It is never above 40 in 100." Put that into the
-curve, level up to 40 and a height of exactly zero above, and show it everybody.
+The director does not care for the way the guess drifts upwards. "It is never
+above 40 in 100." We can put exactly that into a curve, level up to 40 and a
+height of zero above, and show it the whole folder.
 
 ```{r}
 #| chunk: ceiling
@@ -554,7 +543,8 @@ With a level start, the chance that the share is above 40 is now `r pc(above)` i
 100. In the director's curve it is zero, and the belief is pushed up against the
 wall, with a best guess of `r pc(wall_guess)`. Imagine ten times as many
 patients, ill in the same proportion: the guess creeps to `r pc(many_guess, 1)`
-and still cannot pass 40. Zero times anything is zero.
+and still cannot pass 40, because a height of zero multiplied by any likelihood
+stays zero.
 
 ```{r}
 #| chunk: crack
@@ -575,7 +565,7 @@ round(100 * c(all = crack(k, n), four_times = crack(4 * k, 4 * n)),
 
 Had the director kept just 1 part in 100 of belief above 40, our `r n` patients
 would have raised it to `r pc(crack(k, n))` in 100. Four times as many, ill in the same
-proportion, would take it past `r num(floor(100 * crack(4 * k, 4 * n)))`.[^rules] Slow, but it gets there. Give
+proportion, would take it past `r num(floor(100 * crack(4 * k, 4 * n)))`.[^rules] The climb is slow, but it happens. So give
 nothing a height of zero unless it cannot happen.
 
 ## Who walks in next?
@@ -587,7 +577,8 @@ the next patient is ill comes out as our best guess, `r pc(final)` in 100. It
 knows nothing of this person's age or pain, and holds only for people who reach a
 clinic the way ours did.
 
-Two patients at once hold a surprise. Go back to the start of the morning.
+With two patients at once something else happens. Go back to the morning, before
+any record was read.
 
 ::: {.walkthrough title="Before seeing anybody, how likely are two ill patients in a row?"}
 ```{r}
@@ -671,8 +662,8 @@ of the next ten patients will have heart disease, with a probability of
 We had pinned the share down to `r pc(all_ci[1])` to `r pc(all_ci[2])` in 100. For
 ten patients the range is far wider, `r 10 * now_range[1]` to
 `r 10 * now_range[2]` in 100. More patients in the folder shrink our doubt about
-the share. They cannot shrink the luck of which ten walk in next. Whoever
-prepares for exactly `r round(10 * final)` ill patients has misread us.
+the share. They cannot shrink the luck of which ten walk in next, so the clinic
+should not prepare for exactly `r round(10 * final)` ill patients among them.
 
 ::: {.deeper title="The formula for the next ten, and a check"}
 With a posterior that is a beta with numbers \(a\) and \(b\), the chance of \(x\)
@@ -702,31 +693,28 @@ gap_most <- max(abs(both[, "formula"] - both[, "simulated"]))
 
 The same forecast can be simulated, which works for models with no formula: draw a
 share from the posterior, then draw ten patients with that share, and repeat.
-These patients are **simulated**. In our run no chance differs from the formula's
+In our run no chance differs from the formula's
 by more than `r num(gap_most, 1)` in 100.
-
 
 Plugging the best guess straight into the binomial, the rings in the figure, leaves
 out the doubt about the share. With few patients that gives ranges that are too
 narrow.
 :::
 
-## What we can tell the doctor
+## A note in place of four in five
 
-One more patient should move us by their surprise, shared among all the patients
-we then hold, real and imagined. Early on that is a lot, and after `r n` it is
-under `r num(100 * max(abs(step)), 1)` in 100. The share with heart disease is
-about `r pc(final)` in 100, plausibly `r pc(all_ci[1])` to `r pc(all_ci[2])`. Of
-the next ten, expect `r now_range[1]` to `r now_range[2]`.
+The doctor asks for something to put where the four in five stood. You write it,
+and the statistician has you date it.
 
-None of this says why anybody is ill, or what to do for the one in front of you.
-It describes who came to one clinic, decades ago.
+> About `r pc(final)` in 100 patients like those in the folder have heart disease
+> (95% credible interval `r pc(all_ci[1])` to `r pc(all_ci[2])`). Of the next ten
+> like them, expect `r now_range[1]` to `r now_range[2]` to be ill. They had all
+> come to one clinic in the 1980s to have the arteries of their hearts X-rayed.
 
-"Yes or no, I follow," says the doctor. "Now do dengue cases, a count for each
-province. And blood pressure." We have one curve for one kind of question. What
-about counts and pressures?
-
-Next: [Curves That Stay in the Family](/lectures/bayesian-statistics/families/).
+The doctor strikes out the four in five and pins the note beside the
+statistician's question. "Patients like those," says the doctor, reading the last
+line again. "Not everybody who comes through our door." The note does not say why
+anybody is ill, or what to do for the person in front of you.
 
 [^data]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* [dataset]. UCI Machine Learning Repository.

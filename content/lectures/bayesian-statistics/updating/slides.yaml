@@ -6,12 +6,13 @@ slides:
     body: |
       The first patient has heart disease.
 
-      "Everybody who comes here is ill," says the doctor.
+      "They are all ill, then," says the doctor.
 
-      The second does not. "Half of them, then."
+      The second does not. "Half of them."
     notes: |
       Monday morning at the heart clinic. By the fifth patient the doctor says
-      four in five. Ask: who in the room has changed their mind that fast?
+      four in five, and the statistician writes beside it "How do you know?"
+      Ask: who in the room has changed their mind that fast?
 
   - layout: content
     heading: The patients
@@ -62,7 +63,7 @@ slides:
     body: |
       One more patient moves you by their **surprise**, shared among all the patients you now hold.
 
-      The first moved the doctor by 17 in 100. The next one can move it by **0.2** at most.
+      The first moved the doctor by 16.7 in 100. The next one can move it by **0.2** at most.
     notes: |
       A weak belief has few cards, a strong one many. Every belief grows stronger
       as patients arrive.
@@ -159,7 +160,7 @@ slides:
     chunk: truth
     show: [code, output]
     body: |
-      **Simulated** patients. How often does the 95% interval hold the truth?
+      Simulated patients. How often does the 95% interval hold the truth?
     notes: |
       Shares drawn from the flat prior: 95 in 100. Truth fixed at 46 and the
       director's cards: 22 in 100. A confident start in the wrong place gives
@@ -175,10 +176,11 @@ slides:
       One clinic, decades ago, patients sent for an X-ray of the arteries.
 
   - layout: statement
-    heading: Next
+    heading: In place of four in five
     body: |
-      "Now do dengue cases, a count for each province. And blood pressure."
+      About **46 in 100** (40 to 51). Of the next ten, **2 to 8**.
 
-      What about counts and pressures?
+      Patients sent to one clinic in the 1980s.
     notes: |
-      The next chapter: Curves That Stay in the Family.
+      The note goes beside the statistician's "How do you know?". It does not
+      say why anybody is ill or what to do for one person.
