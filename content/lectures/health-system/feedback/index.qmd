@@ -1,12 +1,587 @@
 ---
 title: "The Cure That Filled the Queue"
 description: >-
-  Why do good fixes make things worse?
+  An invented health centre opens evening clinics, and by May its queue is back.
+  Draw the loops by hand, simulate a queue, a swinging roster and a team of
+  nurses that shrinks, and pick up one habit: ask "and then?".
 date: 2024-06-08
 weight: 60
-tags: ["health-policy", "r"]
+tags: ["health-policy", "simulation", "r"]
+math: true
 params:
   kind: lecture
 ---
 
-This chapter is being written.
+```{r}
+#| include: false
+num <- function(x) format(round(x), big.mark = ",", trim = TRUE)
+dec <- function(x, d = 1) formatC(x, format = "f", digits = d)
+```
+
+```{r}
+#| include: false
+# The drawing of boxes and arrows, for the loop diagrams below
+library(ggplot2)
+# an arrow from a to b that bends towards the point m
+bend <- function(a, b, m = (a + b) / 2) {
+  t <- seq(0, 1, length.out = 60)
+  data.frame(x = (1 - t)^2 * a[1] + 2 * t * (1 - t) * m[1] + t^2 * b[1],
+             y = (1 - t)^2 * a[2] + 2 * t * (1 - t) * m[2] + t^2 * b[2])
+}
+# boxes: x, y, text. signs: x, y, "+" or "-". delay: which arrow
+draw <- function(boxes, arrows, signs, delay = NULL, words = NULL,
+                 ylim = c(0, 6.6)) {
+  p <- ggplot()
+  for (a in arrows) {
+    p <- p + geom_path(data = a, aes(x, y), linewidth = 0.9,
+      colour = "#484d54",
+      arrow = arrow(length = unit(3.5, "mm"), type = "closed"))
+  }
+  if (!is.null(delay)) {
+    a <- arrows[[delay]]
+    along <- c(a$x[33] - a$x[28], a$y[33] - a$y[28])
+    along <- along / sqrt(sum(along^2))
+    across <- c(-along[2], along[1]) * 0.32
+    for (s in c(-0.12, 0.12)) {
+      mid <- c(a$x[30], a$y[30]) + s * along
+      p <- p + annotate("segment", linewidth = 1.1,
+        x = mid[1] - across[1], xend = mid[1] + across[1],
+        y = mid[2] - across[2], yend = mid[2] + across[2])
+    }
+  }
+  p <- p +
+    geom_label(data = boxes, aes(x, y, label = text), size = 5.3,
+      lineheight = 0.95, label.padding = unit(3, "mm"),
+      fill = "#e6f0f1", colour = "#161c26") +
+    annotate("text", x = signs$x, y = signs$y, label = signs$sign,
+      size = 10, fontface = "bold", colour = "#8a4b00")
+  if (!is.null(words)) {
+    p <- p + annotate("text", x = words$x, y = words$y,
+      label = words$text, size = 5, fontface = "italic",
+      lineheight = 0.9, colour = "#0f7981")
+  }
+  p + coord_cartesian(xlim = c(0, 10), ylim = ylim, expand = FALSE) +
+    theme(axis.text = element_blank(), axis.title = element_blank(),
+          panel.grid.major = element_blank())
+}
+```
+
+"Three evenings a week," says the director. "Paid for, staffed, open since
+January."
+
+It was for the queue. On the first of January one health centre in our invented
+district had 800 people waiting for an appointment, most of them about their
+blood pressure. Now it is May, and there are more than 800.
+
+"People are using the evenings for anything," says the director. "Open a fourth,"
+says the health officer. The records officer has counted again, in case.
+
+The adviser has followed [the money](/lectures/health-system/money/) this far and
+must now explain what it bought. The centre and its people are invented, and every
+queue here is **simulated**: worked out by computer from rules we wrote down.
+
+## The plan was a straight line
+
+The director's plan fits on the back of a letter. The centre saw 200 people a
+week, so 800 waiting meant a wait of four weeks. The evenings see 40 more a week.
+Forty a week clears 800 in twenty weeks, and by late May the queue is gone.
+
+The adviser draws it as arrows from cause to effect. A **plus**
+means that the two move the same way: more evening hours, more people seen. A
+**minus** means that they move opposite ways: more people seen, fewer waiting. A
+plus is not praise and a minus is not blame.
+
+```{r}
+#| label: fig-line
+#| fig-cap: "The invented centre's plan: two arrows, and the story ends at the queue."
+#| fig-alt: "Three boxes in a row. Evening clinics points to People seen with a plus sign. People seen points to Queue with a minus sign."
+#| fig-height: 1.5
+plan <- data.frame(x = c(1.4, 5, 8.8), y = 1,
+  text = c("Evening\nclinics", "People\nseen", "Queue"))
+draw(plan,
+     list(bend(c(2.6, 1), c(4, 1)), bend(c(6, 1), c(7.9, 1))),
+     data.frame(x = c(3.2, 6.9), y = 1.55, sign = c("+", "\u2212")),
+     ylim = c(0.2, 2))
+```
+
+The sum is right. It has one fault: the line stops at the queue, as if nobody
+were looking at it.
+
+## The arrow comes back
+
+"And then?" says the doctor.
+
+Then the wait is shorter, and somebody hears of it. The district has people who
+need a visit and do not book one, like many in
+[The Leaking Pipe](/lectures/health-system/coverage/). An appointment a month off
+is little use to somebody who cannot tell which mornings will be free. Word goes
+round at the market that the centre is quick now, and more of them book. They are
+not misusing anything.
+
+So the queue decides the wait, the wait decides who books, and who books decides
+the queue. The effect has come back as a cause. A drawing that shows this is a
+**causal loop diagram**: things that can go up or down, joined by signed arrows
+that close into a ring.
+
+```{r}
+#| label: fig-loop
+#| fig-cap: "The invented queue with the arrow followed round. The two strokes mark a delay: news of a shorter wait takes weeks to travel."
+#| fig-alt: "A loop of three boxes. Queue points to Weeks of wait with a plus sign. Weeks of wait points to People who book with a minus sign, crossed by two short strokes for delay. People who book points back to Queue with a plus sign. Evening clinics points into Queue with a minus sign. In the middle are the words balancing loop."
+#| fig-height: 3.7
+queue_boxes <- data.frame(
+  x = c(5.4, 8.2, 2.1, 1.3), y = c(5.6, 1.4, 1.4, 5.6),
+  text = c("Queue", "Weeks\nof wait", "People\nwho book",
+           "Evening\nclinics"))
+queue_arrows <- list(
+  bend(c(6.4, 5.55), c(8.4, 2.2), c(8.7, 4.9)),
+  bend(c(7.2, 1.1), c(3.3, 1.1), c(5.2, 0.2)),
+  bend(c(2, 2.2), c(4.4, 5.2), c(2.2, 4.3)),
+  bend(c(2.45, 5.6), c(4.5, 5.6)))
+queue_signs <- data.frame(x = c(8.9, 3.7, 3.9, 3.9),
+  y = c(3, 1.35, 4.05, 6.1), sign = c("+", "\u2212", "+", "\u2212"))
+draw(queue_boxes, queue_arrows, queue_signs, delay = 2,
+     words = data.frame(x = 5.5, y = 3, text = "balancing\nloop"))
+```
+
+To read a loop, push one box and walk round.
+
+::: {.walkthrough title="Does this loop push back, or push on?"}
+1. Let the queue grow. That means more weeks of waiting: a plus.
+
+2. News of the longer wait gets round, and fewer people book: a minus.
+
+3. Fewer bookings make the queue shorter than it would have been: a plus.
+
+4. We began with a longer queue and came back with a push to shorten it. On the
+   way we passed one minus sign.
+
+::: {.result}
+The loop pushes against the change that started it, so it is a **balancing**
+loop. An odd number of minuses balances. An even number, or none, reinforces.
+:::
+:::
+
+A balancing loop seeks a level, as a thermostat does. The level here is the wait
+that people will put up with. The evenings push on the queue from outside, and
+the ring pushes back.
+
+## In May the queue is back
+
+How far back? A drawing cannot say, so we give the arrows numbers, all invented.
+Each week of waiting less than four, as people hear it, brings 80 more bookings a
+week on top of the old 200. The news sinks in over about six weeks.
+
+```{r}
+#| chunk: evening
+# SIMULATED, week by week, with invented numbers
+evening <- function(pull = 80, spread = 6, dt = 1, weeks = 52) {
+  n <- weeks / dt
+  queue <- heard <- numeric(n + 1)
+  queue[1] <- 800   # people waiting on 1 January
+  heard[1] <- 4     # weeks of wait that people believe in
+  for (i in 1:n) {
+    book <- 200 + pull * (4 - heard[i])      # bookings a week
+    seen <- 240                              # was 200
+    queue[i + 1] <- max(0, queue[i] + (book - seen) * dt)
+    wait <- queue[i] / 240
+    heard[i + 1] <- heard[i] + (wait - heard[i]) * dt / spread
+  }
+  data.frame(week = 0:n * dt, queue = queue, wait = queue / 240)
+}
+happened <- evening()
+planned <- evening(pull = 0)   # nobody new books
+low <- happened[which.min(happened$queue), ]
+high <- happened[which.max(happened$queue), ]
+last <- happened[nrow(happened), ]
+gone <- planned$week[which(planned$queue == 0)[1]]
+```
+
+```{r}
+#| label: fig-return
+#| fig-cap: "Simulated. The queue after the evening clinics open: as planned if nobody new books, and as it goes when the news of a shorter wait travels."
+#| fig-alt: "People waiting over 52 weeks, both lines starting at 800. The dashed planned line falls straight to zero at week 20. The solid line dips to about 700 around week 5, climbs past 800 to about 900 around week 18, and settles near 840, a little above the starting level."
+#| fig-height: 3.6
+both <- rbind(cbind(happened, line = "happened"),
+              cbind(planned, line = "planned"))
+ggplot(both, aes(week, queue, colour = line, linetype = line)) +
+  geom_hline(yintercept = 800, linetype = "dotted",
+             colour = "#484d54") +
+  geom_line(linewidth = 1.1) +
+  annotate("text", x = 29, y = 980, label = "what happened",
+           colour = "#0f7981") +
+  annotate("text", x = 19, y = 230, hjust = 0,
+           label = "the plan", colour = "#8a4b00") +
+  scale_colour_manual(values = c(happened = "#0f7981",
+                                 planned = "#8a4b00")) +
+  scale_linetype_manual(values = c(happened = "solid",
+                                   planned = "longdash")) +
+  scale_x_continuous(breaks = c(0, 13, 26, 39, 52)) +
+  scale_y_continuous(limits = c(0, 1020)) +
+  labs(x = "Weeks since 1 January", y = "People waiting") +
+  theme(legend.position = "none")
+```
+
+In @fig-return the queue first does as told and falls to `r num(low$queue)` by
+week `r low$week`. That is February, and somebody makes a speech. Then the news
+catches up. The queue passes 800, reaches `r num(high$queue)` in week
+`r high$week`, early in May, and settles near `r num(round(last$queue, -1))`. It
+overshoots because people still act on news of a short wait after the wait has
+grown again.
+
+::: {.keynumber value="40"}
+more people are seen every week than before, in a centre whose queue is longer
+than before.
+:::
+
+"So the clinic failed," says the director. It is the easy misreading. The
+`r num(round(last$queue, -1))` waiting are seen 240 a week, so they wait
+`r dec(last$wait)` weeks and no longer four. About 2,000 more visits happen in a
+year. A queue's length does not measure the care given.
+
+This has a name, **policy resistance**: in John Sterman's words, "the tendency for
+interventions to be defeated by the system's response to the intervention
+itself".[^sterman] One of the cases Sterman gives is the low-tar cigarette, which
+smokers answered by smoking harder.
+
+We chose a strong response. For planned hospital care in England, studies
+suggest that a tenth off the wait brings only 1 or 2% more patients.[^brindley]
+With a pull that weak our queue would melt away. So the loop does not promise that
+a queue returns. It tells you to ask who is waiting outside it.
+
+::: {.takeaway}
+Follow your arrow outwards until it comes back, and ask at every box: and then?
+:::
+
+::: {.deeper title="Weaker pulls, and a check on the weekly steps"}
+The pull is the number of extra weekly bookings for each week of waiting less.
+The queue settles where bookings equal the 240 seen, so the wait there is
+4 weeks minus 40 divided by the pull.
+
+```{r}
+#| chunk: pulls
+ends <- sapply(c(none = 0, mild = 20, strong = 80), function(p)
+  tail(evening(pull = p, weeks = 156), 1)$queue)
+round(ends)
+```
+
+With no pull the queue is empty by week `r gone`. A pull of 20, four times weaker
+than ours, leaves `r num(ends[["mild"]])` waiting about two weeks. A pull of 80
+leaves `r num(ends[["strong"]])`.
+
+A model that moves in steps can swing merely because its steps are too long. So
+we work the same rules day by day.
+
+```{r}
+#| chunk: daily
+fine <- evening(dt = 1 / 7)
+round(c(low = min(fine$queue), high = max(fine$queue),
+        end = tail(fine$queue, 1)))
+```
+
+The low becomes `r num(min(fine$queue))` instead of `r num(low$queue)`, the high
+`r num(max(fine$queue))` instead of `r num(high$queue)`, and the end is the same. The dip
+and the overshoot belong to the delay. Their exact size depends a little on the
+step.
+:::
+
+## The tap that is still cold
+
+You turn the shower to hot, the water stays cold, you turn further, and then you
+jump. The loop from your hand to your skin is balancing. The delay in the pipe
+makes it swing.
+
+The director now tries a sharper rule. In an ordinary month 400 people come to
+the centre, 400 are seen and 100 are left waiting. Extra sessions must be booked
+a month ahead. "Each month," says the director, "I book enough extra places to
+clear whatever is over 100." A bad week at the end of January leaves 160.
+
+::: {.walkthrough title="What does the director's rule do in three months?"}
+```{r}
+#| chunk: roster
+# SIMULATED, month by month: 400 come, 400 plus extra are seen
+roster <- function(part = 1, count = FALSE, months = 24) {
+  queue <- c(160, 160, numeric(months - 1))  # January, February
+  extra <- numeric(months)    # extra places seen, by month
+  for (m in 2:months) {
+    gap <- queue[m - 1] - 100          # seen a month ago
+    onway <- if (count) extra[m - 1] else 0
+    extra[m] <- part * gap - onway     # booked for next month
+    queue[m + 1] <- queue[m] - extra[m]
+  }
+  queue
+}
+whole <- roster()
+half <- roster(part = 0.5)
+counted <- roster(count = TRUE)
+whole[1:7]
+```
+
+1. **February.** Its sessions were fixed before the bad week, so 400 are seen.
+   The queue stays put.
+
+   160 + 400 − 400 = `r whole[2]`
+
+2. **March.** At the end of January the queue was 60 over, so March was booked
+   with 60 extra places.
+
+   `r whole[2]` + 400 − 460 = `r whole[3]`
+
+3. **April.** At the end of February the queue was still 60 over, so April got
+   60 extra places too.
+
+   `r whole[3]` + 400 − 460 = `r whole[4]`
+
+::: {.result}
+The queue was back to normal in March, and in April the centre had staff waiting
+for patients. The second 60 were booked for a problem already being solved.
+:::
+:::
+
+In May the director sees 40, books fewer sessions, and soon there are
+`r whole[7]` waiting again.
+
+```{r}
+#| label: fig-swing
+#| fig-cap: "Simulated. One bad week, three rules for booking. The dotted line is the usual queue of 100."
+#| fig-alt: "Three panels of the queue over 24 months. Booking the whole gap each month, the queue swings between 160 and 40 again and again. Booking half the gap, it dips once to 85 and settles at 100. Booking the whole gap minus what is already booked, it drops from 160 to 100 in March and stays."
+#| fig-height: 4.6
+rules <- c("Book the whole gap", "Book half the gap",
+           "Whole gap, less what is booked")
+swing <- data.frame(month = rep(1:25, 3),
+  queue = c(whole, half, counted),
+  rule = factor(rep(rules, each = 25), rules))
+ggplot(swing, aes(month, queue)) +
+  geom_hline(yintercept = 100, linetype = "dotted",
+             colour = "#484d54") +
+  geom_line(linewidth = 1, colour = "#0f7981") +
+  facet_wrap(~rule, ncol = 1) +
+  scale_x_continuous(breaks = c(1, 7, 13, 19, 25),
+    labels = c("Jan", "Jul", "Jan", "Jul", "Jan")) +
+  scale_y_continuous(limits = c(30, 170),
+                     breaks = c(40, 100, 160)) +
+  labs(x = "End of month", y = "People waiting")
+```
+
+Every sum was right, and in @fig-swing the queue never settles. Booking half the
+gap calms it. Better is to subtract what is already booked, and the trouble is
+over in March. Sterman describes the general case: people go on correcting after
+they have done enough, and the result is overshoot and swinging. So count what is
+already on the way.
+
+::: {.deeper title="Is the endless swing made by the monthly steps?"}
+Partly by the monthly rhythm of booking. Counting patients week by week changes
+nothing, as long as sessions are booked once a month. Suppose instead the director
+could book every week, a quarter as much each time, still on a count four weeks
+old.
+
+```{r}
+#| chunk: weekly
+over <- c(0, 0, 0, 0, 60)          # queue above 100, by week
+for (w in 5:104) over[w + 1] <- over[w] - over[w - 4] / 4
+years <- split(over[5:104], rep(1:2, each = 50))
+sapply(years, function(x) round(max(abs(x[-(1:10)]))))
+```
+
+The queue still swings past its target, but each swing is smaller than the last.
+A delay makes the swing. How hard and how often you correct decides whether it
+dies.
+:::
+
+## The loop that feeds itself
+
+A larger centre has posts for 20 nurses, and the work of 20 nurses. When one
+leaves, the work does not leave too.
+
+```{r}
+#| label: fig-nurses
+#| fig-cap: "An invented centre. Two loops share these boxes. Around the outside there are two minuses: the change feeds itself. The inner arrow closes a smaller loop with one minus, which holds it back."
+#| fig-alt: "Three boxes. Nurses in post points to Work for each nurse with a minus sign. Work for each points to Nurses leaving with a plus sign. Nurses leaving points back to Nurses in post with a minus sign. These three are labelled reinforcing. A second, inner arrow goes from Nurses in post to Nurses leaving with a plus sign, labelled balancing."
+#| fig-height: 3.7
+nurse_boxes <- data.frame(x = c(5, 8.2, 1.9), y = c(5.7, 1.3, 1.3),
+  text = c("Nurses\nin post", "Work for\neach nurse",
+           "Nurses\nleaving"))
+nurse_arrows <- list(
+  bend(c(6.2, 5.6), c(8.4, 2.1), c(8.9, 5)),
+  bend(c(6.8, 1), c(3.2, 1), c(5, 0.2)),
+  bend(c(1.1, 2.1), c(3.8, 6), c(0.2, 5.6)),
+  bend(c(4.6, 5), c(2.9, 1.9), c(4.7, 2.8)))
+nurse_signs <- data.frame(x = c(8.8, 3.6, 3.1, 3),
+  y = c(3, 0.4, 6.3, 2.6), sign = c("\u2212", "+", "\u2212", "+"))
+draw(nurse_boxes, nurse_arrows, nurse_signs,
+     words = data.frame(x = c(6.2, 2.7), y = c(3.1, 4),
+                        text = c("reinforcing", "balancing")),
+     ylim = c(0, 6.8))
+```
+
+Go round the outside: fewer nurses, more work each, more leave, fewer nurses. Two
+minuses, an even number. This is a **reinforcing** loop, and when it runs the
+wrong way people call it a vicious circle. The inner arrow says that where fewer
+are left, fewer can leave. Both loops run at once.
+
+The arrow from work to leaving has some support. A large survey of hospital
+nurses found more burnout and dissatisfaction where each nurse had more
+patients.[^aiken] It is one look at one time, and being unhappy is not yet
+leaving. The sizes are ours. In a month, 1 nurse in 100 leaves at normal
+work. Each extra tenth of work adds 0.8 in 100, up to 6 in 100. The district can
+hire 0.6 of a nurse a month, about seven a year, into empty posts.
+
+```{r}
+#| chunk: nurses
+# SIMULATED, month by month: 20 posts, invented rates
+nurses <- function(start, harm = 0.08, months = 60, dt = 1) {
+  n <- months / dt
+  staff <- numeric(n + 1)
+  staff[1] <- start
+  for (i in 1:n) {
+    work <- 20 / staff[i]          # 1 when every post is filled
+    risk <- min(0.06, 0.01 + harm * max(0, work - 1))
+    change <- 0.6 - staff[i] * risk        # hired minus left
+    staff[i + 1] <- min(20, staff[i] + change * dt)
+  }
+  staff
+}
+leave <- function(s) s * min(0.06, 0.01 + 0.08 * (20 / s - 1))
+tip <- (0.08 * 20 - 0.6) / (0.08 - 0.01)
+```
+
+::: {.walkthrough title="One month at 16 nurses, and one at 13"}
+1. At 16 there is a quarter more work each. The risk of leaving in a month is
+   1 + 0.8 × 2.5 = 3 in 100.
+
+   16 × 0.03 = `r dec(leave(16), 2)` leave
+
+2. The centre hires more than that.
+
+   0.6 − `r dec(leave(16), 2)` = `r dec(0.6 - leave(16), 2)` more nurses
+
+3. At 13 there is over half as much work again. The same rule gives a risk of
+   `r dec(100 * leave(13) / 13)` in 100.
+
+   13 × `r dec(leave(13) / 13, 3)` = `r dec(leave(13), 2)` leave
+
+4. Now hiring falls short.
+
+   0.6 − `r dec(leave(13), 2)` = `r dec(0.6 - leave(13), 2)` nurses
+
+::: {.result}
+The same hiring rebuilds a team of 16 and cannot hold a team of 13.
+:::
+:::
+
+Carry on month after month, from four starting teams.
+
+```{r}
+#| label: fig-tipping
+#| fig-cap: !expr sprintf("Simulated. Teams of 16, 15, 14 and 13 nurses over five years, with the same hiring. The dotted line is at %.1f nurses.", tip)
+#| fig-alt: "Four lines over 60 months. The two starting above the dotted line near 14 nurses, at 16 and 15, climb back to 20. The two starting below it, at 14 and 13, sink and level off at 10."
+#| fig-height: 3.6
+starts <- c(16, 15, 14, 13)
+teams <- do.call(rbind, lapply(starts, function(s)
+  data.frame(month = 0:60, staff = nurses(s), start = s)))
+teams$way <- ifelse(teams$start > tip, "recovers", "collapses")
+ggplot(teams, aes(month, staff, group = start, colour = way,
+                  linetype = way)) +
+  geom_hline(yintercept = tip, linetype = "dotted",
+             colour = "#161c26", linewidth = 0.8) +
+  geom_line(linewidth = 1) +
+  annotate("text", x = 40, y = c(18.9, 9.4),
+           label = c("back to 20", "down to 10"),
+           colour = c("#0f7981", "#8a4b00")) +
+  annotate("text", x = 60, y = tip + 0.6, hjust = 1,
+           label = "tipping point") +
+  scale_colour_manual(values = c(recovers = "#0f7981",
+                                 collapses = "#8a4b00")) +
+  scale_linetype_manual(values = c(recovers = "solid",
+                                   collapses = "longdash")) +
+  scale_x_continuous(breaks = 0:5 * 12) +
+  scale_y_continuous(limits = c(9, 20.5), breaks = c(10, 14, 20)) +
+  labs(x = "Months", y = "Nurses in post") +
+  theme(legend.position = "none")
+```
+
+In @fig-tipping one nurse separates two futures. A level like this is a **tipping
+point**: on one side the system repairs itself, on the other it runs away from
+repair. Here it lies near `r dec(tip)`. Nothing in the centre marks it, and a
+team of 15 and a team of 14 have much the same Monday.
+
+The fall ends at 10, half the posts, where the same hiring only replaces those
+who go. Climbing back takes a push past the line, such as borrowed staff for a
+while or less work for each. Those who left did nothing wrong.
+
+::: {.deeper title="Where the line comes from, and when there is none"}
+The team holds still where leavers equal the 0.6 hired. While the risk is below
+its cap, that happens at (1.6 − 0.6) / 0.07 = `r dec(tip)` nurses.
+
+```{r}
+#| chunk: mild
+sapply(c(16, 13, 10), function(s)
+  round(tail(nurses(s, harm = 0.005, months = 600), 1), 1))
+fine <- sapply(starts, function(s)
+  tail(nurses(s, dt = 1 / 30), 1))
+round(fine, 1)
+```
+
+If extra work barely moved the risk, adding 0.05 in 100 for each tenth, the fewer
+leavers in a small team would win, and every team would climb back to 20. A
+reinforcing loop tips a system only when it is strong enough to beat the loops
+against it. Worked day by day, the four teams end where they did month by month.
+:::
+
+## The neighbour's recipe
+
+"The next district opened evenings and its queue vanished," says the health
+officer. Perhaps few people there were staying away. Same fix, weaker loop.
+
+A health system is a **complex adaptive system**: many people and organisations,
+each reacting to what the others do and changing their habits as they learn, so
+that what happens is settled by no one of them. As we saw in
+[Nobody Runs It](/lectures/health-system/whole/), no one is in charge. The system
+also answers back. That is why "best practice" does not simply travel. The
+practice moves to the new place, and the loops it worked in stay at home. As one
+pair of researchers puts it, there are "no universal solutions to the challenges
+of complex health systems".[^greenhalgh] Another pair advise those who scale up a
+health service to watch the local setting and its incentives, expect side effects
+and keep adjusting as figures come in.[^paina]
+
+To draw your own, name things that can go up or down. For each arrow, say who
+does what: people hear, and book. Give it a sign, mark the delays, count the
+minuses. Then show it to the nurses and to people who queue or have given up.
+They will find a missing arrow.
+
+The places to push are on the drawing. Count those outside the queue before
+sizing a clinic. Count what is booked before booking more. Ease the work before a
+team reaches its tipping point. Where a queue will not go, see that the people who
+cannot safely wait are not at the back of it.
+
+The arrows have no sizes, so a drawing cannot say which loop wins. It is a claim
+to be checked against counts. The
+[causal diagrams](/lectures/causal/diagrams/) of the course on causal inference
+are another tool, without loops, for finding what to adjust for when estimating
+one effect. Numbers of nurses over years belong to
+[Water in the Bath](/lectures/health-system/stocks/).
+
+The adviser takes the loop upstairs, with its 40 extra people a week and no
+fourth evening. Somebody could push on each arrow, and a plan for blood pressure
+is said to exist somewhere in the building. We know how the system
+moves. Who decides to push it? That is
+[The Law on the Shelf](/lectures/health-system/policy/).
+
+[^sterman]: Sterman JD (2006). Learning from evidence in a complex world.
+    *American Journal of Public Health*, 96(3).
+    <https://doi.org/10.2105/AJPH.2005.066043>
+
+[^brindley]: Brindley C, Lomas J, Siciliani L (2023). The effect of hospital
+    spending on waiting times. *Health Economics*.
+    <https://doi.org/10.1002/hec.4735>
+
+[^aiken]: Aiken LH, Clarke SP, Sloane DM, Sochalski J, Silber JH (2002).
+    Hospital nurse staffing and patient mortality, nurse burnout, and job
+    dissatisfaction. *JAMA*, 288(16). <https://doi.org/10.1001/jama.288.16.1987>
+
+[^greenhalgh]: Greenhalgh T, Papoutsi C (2018). Studying complexity in health
+    services research: desperately seeking an overdue paradigm shift. *BMC
+    Medicine*, 16. <https://doi.org/10.1186/s12916-018-1089-4>
+
+[^paina]: Paina L, Peters DH (2012). Understanding pathways for scaling up health
+    services through the lens of complex adaptive systems. *Health Policy and
+    Planning*, 27(5). <https://doi.org/10.1093/heapol/czr054>
