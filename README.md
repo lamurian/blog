@@ -162,6 +162,7 @@ and checks.
 - References for the psychology course: [docs/stats-in-psych-references.md](docs/stats-in-psych-references.md)
 - References for the community epidemiology course: [docs/comm-epid-references.md](docs/comm-epid-references.md)
 - References for the course on health informatics: [docs/interoperability-references.md](docs/interoperability-references.md)
+- References for the course on digital health: [docs/digital-health-references.md](docs/digital-health-references.md)
 - References for the time series course: [docs/time-series-references.md](docs/time-series-references.md)
 - References for the survival analysis course: [docs/survival-references.md](docs/survival-references.md)
 - References for the causal inference course: [docs/causal-references.md](docs/causal-references.md)

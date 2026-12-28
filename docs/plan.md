@@ -563,6 +563,15 @@ Where the spec is silent, the simplest option was chosen.
     on which only its chapters depend, so no other chapter had to be rendered again. The
     MIMIC-IV FHIR demo was left out (share-alike licence, large). `jsonlite` was already in
     `renv.lock`. Dates: every second Saturday from 2023-01-14 to 2023-12-02.
+39. **A course on digital health systems and infrastructure**, at the owner's request, in
+    `content/lectures/digital-health/`: twenty-four chapters from what digital health is to a plan
+    for a province, with the European Health Data Space. It is the last course; the farewell
+    to all courses moved to it from `interoperability/practice`. The outline and the data are in
+    `docs/lectures.md`, the references in `docs/digital-health-references.md`. Its twelve files are
+    in its own directory `files/`, so no other chapter had to be rendered again. Left out: the Global
+    Digital Health Monitor (its export held four countries) and a World Bank file on Kenyan
+    facilities (travel times, not equipment). Dates: Saturdays from 2024-01-06 to 04-27; from
+    `borders` on 2025-06-07 to 07-12, after the regulation was published; the last chapter 2026-12-28.
 
 ## Risks
 

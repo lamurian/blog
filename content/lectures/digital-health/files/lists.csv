@@ -1,0 +1,307 @@
+list,code,name,kind,district,checked,facility
+ministry,M1003,Puskesmas Kenanga Barat,health centre,1,2021,1
+ministry,M1006,Puskesmas Flamboyan Timur II,health centre,1,2022,2
+ministry,M1010,Puskesmas Teratai Barat,health centre,1,2023,3
+ministry,M1019,Puskesmas Dahlia II,health centre,1,2022,4
+ministry,M1021,Puskesmas Seroja Timur,health centre,1,2021,5
+ministry,M1030,Puskesmas Bougenvil,health centre,1,2019,6
+ministry,M1046,Puskesmas Cempaka Timur II,health centre,1,2022,8
+ministry,M1059,Puskesmas Flamboyan Baru,health centre,2,2020,9
+ministry,M1071,Puskesmas Bougenvil Timur,health centre,3,2017,10
+ministry,M1081,Puskesmas Bougenvil Barat II,health centre,4,2022,11
+ministry,M1082,PUSK. BOUGENVIL BARU,health centre,5,2018,12
+ministry,M1086,Puskesmas Kamboja Baru II,health centre,6,2021,13
+ministry,M1090,Puskesmas Kamboja Barat II,health centre,7,2020,14
+ministry,M1097,Puskesmas Anggrek Timur,health centre,8,2020,15
+ministry,M1100,Puskesmas Kenanga II,health centre,9,2020,16
+ministry,M1102,Puskesmas Kenanga Baru,health centre,2,2022,17
+ministry,M1104,Puskesmas Flamboyan Barat,health centre,3,2020,18
+ministry,M1105,Puskesmas Seroja Barat II,health centre,4,2022,19
+ministry,M1109,Puskesmas Tanjung Baru II,health centre,5,2022,20
+ministry,M1135,Puskesmas Mawar Timur,health centre,6,2020,21
+ministry,M1136,Puskesmas Mawar Timur II,health centre,7,2020,22
+ministry,M1146,Puskesmas Mawar II,health centre,8,2020,23
+ministry,M1160,Puskesmas Seroja Baru II,health centre,9,2020,24
+ministry,M1191,Puskesmas Kenanga Timur II,health centre,2,2022,25
+ministry,M1198,Puskesmas Kenanga Baru II,health centre,3,2022,26
+ministry,M1201,Puskesmas Dahlia Barat,health centre,4,2019,27
+ministry,M1224,Puskesmas Teratai Baru,health centre,5,2023,28
+ministry,M1226,Puskesmas Kenanga Timur,health centre,6,2019,29
+ministry,M1238,Puskesmas Anggrek Barat II,health centre,7,2021,30
+ministry,M1252,PKM KAMBOJA BARAT,health centre,8,2020,31
+ministry,M1257,PUSK. DHALIA BARU 2,health centre,9,2021,32
+ministry,M1269,Puskesmas Flamboyan Timur,health centre,2,2020,33
+ministry,M1276,Puskesmas Cempaka Baru II,health centre,3,2018,34
+ministry,M1284,Puskesmas Bougenvil Timur II,health centre,4,2021,35
+ministry,M1300,Puskesmas Melati Baru II,health centre,5,2020,36
+ministry,M1304,Puskesmas Tanjung II,health centre,6,2021,37
+ministry,M1309,Puskesmas Cempaka,health centre,7,2022,38
+ministry,M1324,Puskesmas Tanjung Barat II,health centre,8,2020,39
+ministry,M1327,Puskesmas Bougenvil Barat,health centre,9,2022,40
+ministry,M1330,Puskesmsa Flamboyan,health centre,2,2019,41
+ministry,M1338,Puskesmas Kamboja Baru,health centre,3,2020,42
+ministry,M1345,Puskesmas Dahlia Timur II,health centre,4,2016,43
+ministry,M1348,Puskesmas Anggrek Barat,health centre,5,2022,44
+ministry,M1362,PKM Cempaka 2,health centre,6,2020,45
+ministry,M1369,Puskesmas Cempaka Baru,health centre,7,2022,46
+ministry,M1384,Puskesmas Melati Barat II,health centre,8,2021,47
+ministry,M1387,Puskesmas Melati Timur II,health centre,9,2022,48
+ministry,M1390,Puskesmas Mawar Baru,health centre,2,2020,49
+ministry,M1396,Puskesmas Mawar Barat,health centre,3,2018,50
+ministry,M1407,Puskesmas Teratai,health centre,4,2022,51
+ministry,M1411,Puskesmas Kamboja II,health centre,5,2019,52
+ministry,M1413,Puskesmas Teratai Timur,health centre,6,2022,53
+ministry,M1426,Puskesmas Anggrek Baru,health centre,7,2023,54
+ministry,M1429,Puskesmas Tanjung,health centre,8,2019,55
+ministry,M1433,Puskesmas Tanjung Baru,health centre,9,2017,56
+ministry,M1439,Puskesmas Bougenvil II,health centre,2,2021,57
+ministry,M1449,Puskesmas Kamboja,health centre,3,2023,58
+ministry,M1456,Puskesmas Seroja Timur II,health centre,4,2020,59
+ministry,M1476,Puskesmas Mawar Baru II,health centre,5,2020,60
+ministry,M1479,Puskesmas Kenanga,health centre,10,2020,62
+ministry,M1481,Puskesmas Melati,health centre,10,2022,63
+ministry,M1492,Puskesmas Seroja Barat,health centre,10,2020,64
+ministry,M1497,Puskesmas Mawar Barat II,health centre,10,2020,65
+ministry,M1501,Puskesmas Tanjung Timur II,health centre,10,2020,66
+ministry,M1513,Puskesmas Melati Barat,health centre,10,2018,67
+ministry,M1517,Puskesmas Flamboyan Baru II,health centre,10,2020,68
+ministry,M1518,Puskesmas Cempaka Barat,health centre,10,2022,69
+ministry,M1535,Puskesmas Melati II,health centre,10,2020,70
+ministry,M1541,Puskesmsa Anggrek Baru II,health centre,10,2019,71
+ministry,M1542,Puskesmas Seroja II,health centre,10,2022,72
+ministry,M1548,Klinik Mawar Barat,clinic,9,2022,73
+ministry,M1551,Klinik Mawar Timur II,clinic,7,2020,74
+ministry,M1554,Klinik Melati Baru,clinic,7,2023,75
+ministry,M1555,Klinik Flamboyan Baru,clinic,4,2022,76
+ministry,M1557,Klinik Mawar Baru,clinic,6,2020,77
+ministry,M1564,Klinik Cempaka,clinic,6,2022,78
+ministry,M1588,Klinik Dahlia Timur II,clinic,10,2022,79
+ministry,M1594,Klinik Flamboyan,clinic,1,2023,80
+ministry,M1607,Klinik Bougenvil Timur II,clinic,10,2023,81
+ministry,M1623,Klinik Tanjung II,clinic,8,2022,82
+ministry,M1633,Klinik Teratai Baru,clinic,7,2022,83
+ministry,M1656,Klinik Dahlia II,clinic,10,2017,84
+ministry,M1658,Klinik Tanjung Barat,clinic,8,2023,85
+ministry,M1665,Klinik Flamboyan Barat,clinic,10,2019,86
+ministry,M1694,Klinik Kamboja Barat,clinic,8,2021,87
+ministry,M1696,Klinik Bougenvil,clinic,2,2020,89
+ministry,M1697,Klinik Dahlia Baru II,clinic,6,2020,90
+ministry,M1700,Klinik Cempaka Baru,clinic,5,2020,91
+ministry,M1725,Klinik Melati Timur II,clinic,4,2020,92
+ministry,M1738,Klinik Teratai Timur,clinic,2,2020,93
+ministry,M1743,Klinik Dahlia,clinic,7,2019,95
+ministry,M1753,Klinik Kamboja Barat II,clinic,5,2018,96
+ministry,M1757,Klinik Kenanga Timur II,clinic,7,2020,97
+ministry,M1761,Klinik Melati II,clinic,8,2016,98
+ministry,M1763,Klinik Anggrek Baru,clinic,8,2017,99
+ministry,M1773,Klinik Anggrek Baru II,clinic,5,2020,100
+ministry,M1788,Klinik Tanjung Barat II,clinic,3,2021,101
+ministry,M1789,Klinik Teratai Timur II,clinic,3,2022,102
+ministry,M1791,Klinik Kamboja Timur,clinic,10,2022,103
+ministry,M1794,Klinik Mawar Timur,clinic,2,2022,104
+ministry,M1798,Klinik Anggrek Timur,clinic,8,2022,105
+ministry,M1799,Klinik Seroja Timur II,clinic,9,2022,106
+ministry,M1800,Klinik Teratai,clinic,10,2023,107
+ministry,M1801,Klinik Seroja Timur,clinic,5,2020,108
+ministry,M1803,Klinik Flamboyan Barat II,clinic,2,2021,109
+ministry,M1825,RSUD Dahlia Barat II,hospital,1,2022,111
+ministry,M1826,RSUD Bougenvil Timur,hospital,2,2021,112
+ministry,M1849,RSUD Dahlia,hospital,3,2021,113
+ministry,M1859,RSUD Anggrek Barat II,hospital,4,2022,114
+ministry,M1865,RSUD Teratai Barat II,hospital,5,2019,115
+ministry,M1870,RSUD Tanjung II,hospital,6,2021,116
+ministry,M1880,RSUD Anggrek Barat,hospital,7,2016,117
+ministry,M1881,RSUD Anggrek Timur,hospital,8,2022,118
+ministry,M1909,RSUD Seroja Barat,hospital,9,2021,119
+ministry,M1913,RSUD Kamboja Baru,hospital,10,2022,120
+ministry,M1931,Puskesmas Melati Lama,health centre,2,2021,901
+ministry,M1951,Puskesmas Mawar Lama,health centre,3,2023,902
+ministry,M1954,Puskesmas Kenanga Lama,health centre,4,2020,903
+ministry,M1976,Puskesmas Anggrek Lama,health centre,5,2020,904
+ministry,M1993,Puskesmas Cempaka Lama,health centre,6,2019,905
+ministry,M1996,Puskesmas Teratai Lama,health centre,7,2023,906
+ministry,M2001,PKM Mawar Barat,health centre,3,2021,50
+ministry,M2002,PUSKESMAS MAWAR BARU,health centre,2,2022,49
+ministry,M2003,Klinik Mwaar Timur 2,clinic,7,2021,74
+ministry,M2004,Klinik Melati Timur 2,clinic,4,2020,92
+insurer,200162,Puskesmas Anggrek Lama,health centre,5,2023,904
+insurer,201483,Klinik Cempaka Baru,clinic,5,2022,91
+insurer,202012,Puskesmas Flamboyan Baru,health centre,2,2022,9
+insurer,204410,Puskesmas Seroja II,health centre,10,2019,72
+insurer,204917,PUSKESMSA MELATI BARAT,health centre,10,2023,67
+insurer,205413,Klinik Teratai Baru,clinic,7,2023,83
+insurer,205447,RSUD Anggrek Barat II,hospital,4,2023,114
+insurer,205846,Klinik Teratai Timur 2,clinic,3,2021,102
+insurer,206460,Pusk. Cempaka Baru,health centre,7,2022,46
+insurer,206483,Puskesmas Tanjung Barat II,health centre,8,2022,39
+insurer,206966,RSUD Teratai Barat II,hospital,5,2023,115
+insurer,207413,Puskesmas Melati Barat II,health centre,8,2023,47
+insurer,208079,RSUD Anggrek Barat,hospital,7,2021,117
+insurer,209673,Puskesmas Dahlia Timur II,health centre,4,2022,43
+insurer,210485,Puskesmas Teratai,health centre,4,2023,51
+insurer,211947,Pusk. Kenanga Baru 2,health centre,3,2023,26
+insurer,212990,PKM Kamboja Baru,health centre,3,2021,42
+insurer,213076,Puskesmas Seroja Barat,health centre,10,2022,64
+insurer,214978,Puskesmas Kenanga Baru,health centre,2,2023,17
+insurer,215026,Klinik Seroja,clinic,7,2022,94
+insurer,215236,Puskesmas Cempaka Baru II,health centre,3,2023,34
+insurer,215682,Puskesmas Teratai Baru,health centre,5,2023,28
+insurer,216122,Puskesmas Bougenvil Timur II,health centre,4,2022,35
+insurer,222754,Puskesmas Anggrek Baru,health centre,7,2023,54
+insurer,222826,Puskesmas Bougenvil Baru,health centre,5,2023,12
+insurer,223118,PUSK. MELTAI 2,health centre,10,2023,70
+insurer,225094,Puskesmas Bougenvil Barat II,health centre,4,2021,11
+insurer,225424,RSUD Seroja Barat,hospital,9,2023,119
+insurer,225944,Pusk. Bougenvil,health centre,1,2022,6
+insurer,226840,RSUD Dahlia,hospital,3,2023,113
+insurer,227048,KLINIK MELATI TIMUR II,clinic,4,2022,92
+insurer,229926,Klinik Mawar Timur,clinic,2,2021,104
+insurer,230044,Klinik Melati Baru,clinic,7,2022,75
+insurer,230530,KLINIK BOUGENVIL,clinic,2,2022,89
+insurer,231795,Pusk. Seroja Barat II,health centre,4,2021,19
+insurer,233951,Klinik Tertaai,clinic,10,2023,107
+insurer,238024,Pusk. Mawar Baru 2,health centre,5,2022,60
+insurer,239411,Puskesmas Dahlia Barat,health centre,4,2023,27
+insurer,240128,Puskesmas Teratai Barat,health centre,1,2023,3
+insurer,240216,PUSKESMSA KAMBOJA BARAT II,health centre,7,2023,14
+insurer,241499,PKM Mawar Lama,health centre,3,2023,902
+insurer,242608,Puskesmas Melati Timur,health centre,10,2022,61
+insurer,242889,Puskesmas Dahlia II,health centre,1,2020,4
+insurer,244278,Pusk. Kamboja Barat,health centre,8,2023,31
+insurer,244606,KLINIK TERATAI TIMUR,clinic,2,2023,93
+insurer,245276,Pusk. Flamboyan Barat,health centre,3,2023,18
+insurer,245918,Klinik Dahlia Timur 2,clinic,10,2022,79
+insurer,246790,Puskesmas Seroja Baru,health centre,1,2022,7
+insurer,247021,Klinik Flamboyan Baru,clinic,4,2022,76
+insurer,248811,Puskesmas Melati Timur 2,health centre,9,2023,48
+insurer,251831,RSUD Kamboja Baru,hospital,10,2022,120
+insurer,252474,Klinik Anggrek Timur,clinic,8,2022,105
+insurer,253745,Klinik Flamboyan Barat,clinic,10,2023,86
+insurer,255713,PKM ANGGREK BARAT II,health centre,7,2023,30
+insurer,256959,Klinik Flmaboyan,clinic,1,2022,80
+insurer,257102,Klinik Kamboja Timur,clinic,10,2022,103
+insurer,257785,Puskesmas Bougenvil Timur,health centre,3,2023,10
+insurer,257847,Klinik Mawar Timur II,clinic,7,2022,74
+insurer,257884,Puskesmas Seroja Timur II,health centre,4,2023,59
+insurer,260490,PKM Anggrek Baru 2,health centre,10,2021,71
+insurer,260626,Klinik Kmaboja Barat 2,clinic,5,2022,96
+insurer,261361,Klinik Bougenvil Timur II,clinic,10,2023,81
+insurer,262111,Puskesmas Cempaka,health centre,7,2023,38
+insurer,264263,Puskesmas Tanjung Timur II,health centre,10,2023,66
+insurer,264399,Puskesmas Mawar Barat,health centre,3,2022,50
+insurer,265598,Pusk. Melati Baru II,health centre,5,2022,36
+insurer,265712,Puskesmas Teratai Timur,health centre,6,2023,53
+insurer,266653,Pusk. Tanjung II,health centre,6,2021,37
+insurer,268749,Puskesmas Kenanga II,health centre,9,2023,16
+insurer,269198,Pusk. Melati,health centre,10,2022,63
+insurer,271272,PUSK. MELATI LAMA,health centre,2,2021,901
+insurer,272751,PKM Kamboja,health centre,3,2023,58
+insurer,272787,Puskesmas Cempaka Lama,health centre,6,2022,905
+insurer,273610,Puskesmas Kamboja II,health centre,5,2023,52
+insurer,274035,Pusk. Tanjung Baru,health centre,9,2022,56
+insurer,274865,Puskesmas Mawar II,health centre,8,2023,23
+insurer,275464,Puskesmas Mawar Timur 2,health centre,7,2022,22
+insurer,275670,Puskesmas Kenanga Timur,health centre,6,2022,29
+insurer,277165,Klinik Mawar Barat,clinic,9,2020,73
+insurer,277633,Puskesmas Seroja Baru II,health centre,9,2022,24
+insurer,279172,Klinik Seroja Timur II,clinic,9,2021,106
+insurer,279977,Klinik Tnajung Barat,clinic,8,2021,85
+insurer,280192,PUSK. FLAMBOYAN,health centre,2,2023,41
+insurer,282078,Puskesmas Tanjung Baru II,health centre,5,2022,20
+insurer,282812,PKM ANGGREK BRAAT,health centre,5,2023,44
+insurer,283292,Klinik Mawar Baru,clinic,6,2023,77
+insurer,284121,Klinik Dahlia,clinic,7,2023,95
+insurer,285761,RSUD BOUGENVIL TIMUR,hospital,2,2023,112
+insurer,285806,Puskesmas Bougenvil Barat,health centre,9,2021,40
+insurer,287344,Puskesmas Flamboyan Baru II,health centre,10,2022,68
+insurer,288349,RSUD Dahlia Barat II,hospital,1,2021,111
+insurer,289062,PKM MAWAR BARU,health centre,2,2023,49
+insurer,291406,Klinik Flamboyan Barat 2,clinic,2,2023,109
+insurer,292002,Klinik Kennaga Timur,clinic,9,2022,110
+insurer,294332,RSUD Tanjung II,hospital,6,2023,116
+insurer,295599,Klinik Cempaka,clinic,6,2021,78
+insurer,296162,KLINIK KAMBOJA BARAT,clinic,8,2023,87
+insurer,296189,Puskesmas Tanjung,health centre,8,2023,55
+insurer,297270,Klinik Anggrek Baru,clinic,8,2023,99
+insurer,297345,RSUD Anggrek Timur,hospital,8,2021,118
+insurer,297625,Pusk. Flamboyan Timur II,health centre,1,2022,2
+vaccines,V-001,PKM Kenanga Barat,health centre,1,2023,1
+vaccines,V-002,Pusk. Flamboyan Timur II,health centre,1,2023,2
+vaccines,V-003,PKM Tertaai Barat,health centre,1,2022,3
+vaccines,V-004,PKM Dahlia 2,health centre,1,2022,4
+vaccines,V-005,Pusk. Seroja Timur,health centre,1,2022,5
+vaccines,V-006,Pusk. Bougenvil,health centre,2,2023,6
+vaccines,V-007,PKM Seroja Baru,health centre,1,2022,7
+vaccines,V-008,PUSKESMAS FLAMBOYAN BARU,health centre,2,2023,9
+vaccines,V-009,Puskesmas Bougenvil Timur,health centre,3,2023,10
+vaccines,V-010,Puskesmas Bougenvil Barat II,health centre,4,2022,11
+vaccines,V-011,PKM Bougenvil Brau,health centre,5,2023,12
+vaccines,V-012,PUSK. KAMBOJA BARU II,health centre,6,2021,13
+vaccines,V-013,PUSKESMSA KAMBOJA BARAT 2,health centre,7,2020,14
+vaccines,V-014,Puskesmas Anggrek Timur,health centre,8,2022,15
+vaccines,V-015,PUSK. KENANGA 2,health centre,9,2022,16
+vaccines,V-016,PUSKESMSA KENANGA BARU,health centre,2,2021,17
+vaccines,V-017,PKM Flamboyan Barat,health centre,3,2023,18
+vaccines,V-018,Puskesmas Seroja Barat II,health centre,4,2022,19
+vaccines,V-019,Puskesmas Tanjung Baru II,health centre,5,2023,20
+vaccines,V-020,PKM MAWAR TIMUR,health centre,7,2023,21
+vaccines,V-021,PKM Mwaar Timur 2,health centre,7,2021,22
+vaccines,V-022,Puskesmas Mawar II,health centre,8,2022,23
+vaccines,V-023,Puskesmas Seroja Baru II,health centre,9,2023,24
+vaccines,V-024,Puskesmas Kenanga Timur 2,health centre,2,2023,25
+vaccines,V-025,Puskesmsa Kenanga Baru 2,health centre,4,2023,26
+vaccines,V-026,PUSK. DAHLIA BARAT,health centre,4,2021,27
+vaccines,V-027,Puskesmas Teratai Baru,health centre,5,2022,28
+vaccines,V-028,Puskesmas Kenanga Timur,health centre,6,2023,29
+vaccines,V-029,Puskesmas Anggrek Barat II,health centre,7,2023,30
+vaccines,V-030,Puskesmas Dahlia Baru 2,health centre,9,2021,32
+vaccines,V-031,PUSK. FLAMBOYAN TIMUR,health centre,2,2023,33
+vaccines,V-032,Pusk. Cempaka Baru II,health centre,3,2023,34
+vaccines,V-033,Pusk. Bougenvil Timur 2,health centre,4,2023,35
+vaccines,V-034,Puskesmas Melati Baru 2,health centre,5,2023,36
+vaccines,V-035,PKM Tanjung II,health centre,6,2023,37
+vaccines,V-036,Pusk. Cempaka,health centre,7,2023,38
+vaccines,V-037,Pusk. Tanjung Barat II,health centre,8,2023,39
+vaccines,V-038,PKM Bougenvil Barat,health centre,9,2023,40
+vaccines,V-039,Puskesmas Flamboyan,health centre,2,2023,41
+vaccines,V-040,PUSKESMAS KAMBOJA BARU,health centre,3,2022,42
+vaccines,V-041,Pusk. Dahlia Timur II,health centre,4,2022,43
+vaccines,V-042,Pusk. Anggrek Barat,health centre,5,2023,44
+vaccines,V-043,Pusk. Cempaka II,health centre,6,2023,45
+vaccines,V-044,PKM CEMPKAA BARU,health centre,7,2022,46
+vaccines,V-045,Pusk. Meltai Barat 2,health centre,8,2022,47
+vaccines,V-046,Puskesmas Melati Timur 2,health centre,9,2022,48
+vaccines,V-047,PKM Mawar Baru,health centre,2,2022,49
+vaccines,V-048,PKM MAWAR BARAT,health centre,3,2023,50
+vaccines,V-049,PKM Teratai,health centre,4,2023,51
+vaccines,V-050,Puskesmsa Kamboja II,health centre,5,2023,52
+vaccines,V-051,Puskesmas Teratai Timur,health centre,6,2022,53
+vaccines,V-052,PUSKESMAS ANGGREK BARU,health centre,7,2022,54
+vaccines,V-053,PKM Tnajung,health centre,8,2023,55
+vaccines,V-054,Puskesmas Tanjung Baru,health centre,9,2023,56
+vaccines,V-055,Pusk. Bougenvil II,health centre,2,2021,57
+vaccines,V-056,Puskesmas Kamboja,health centre,4,2021,58
+vaccines,V-057,Puskesmas Seroja Timur II,health centre,4,2023,59
+vaccines,V-058,PKM Mwaar Baru 2,health centre,5,2023,60
+vaccines,V-059,Pusk. Melati Timur,health centre,10,2022,61
+vaccines,V-060,PKM Kenanga,health centre,10,2022,62
+vaccines,V-061,PUSKESMAS MELATI,health centre,10,2021,63
+vaccines,V-062,Pusk. Seroja Barat,health centre,10,2022,64
+vaccines,V-063,PUSK. MAWAR BARAT 2,health centre,10,2023,65
+vaccines,V-064,Puskesmas Tanjung Timur II,health centre,10,2022,66
+vaccines,V-065,Pusk. Melati Barat,health centre,10,2023,67
+vaccines,V-066,PKM Flamboyan Baru II,health centre,10,2022,68
+vaccines,V-067,PKM Cempaka Barat,health centre,10,2021,69
+vaccines,V-068,PKM Melati II,health centre,10,2023,70
+vaccines,V-069,PUSKESMAS ANGGREK BARU II,health centre,10,2021,71
+vaccines,V-070,Puskesmas Seroja II,health centre,10,2022,72
+vaccines,V-071,RSUD Dahlia Barat 2,hospital,1,2021,111
+vaccines,V-072,RSUD BOUGENVIL TIMUR,hospital,3,2023,112
+vaccines,V-073,RSUD Dahlia,hospital,3,2023,113
+vaccines,V-074,RSUD Anggrek Barat II,hospital,4,2023,114
+vaccines,V-075,RSUD Tertaai Barat 2,hospital,5,2021,115
+vaccines,V-076,RSUD Tnajung 2,hospital,6,2023,116
+vaccines,V-077,RSUD Anggrek Barat,hospital,7,2023,117
+vaccines,V-078,RSUD Anggrek Timur,hospital,8,2022,118
+vaccines,V-079,RSUD Seroja Barat,hospital,9,2022,119
+vaccines,V-080,RSUD Kamboja Baru,hospital,10,2022,120

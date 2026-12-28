@@ -1,0 +1,41 @@
+app,what,user,problem,own_list,until,downloads,active
+1,reminders by text message to come for a vaccination,people,missed vaccinations,1,2024,0,5200
+2,reminders to take tablets,people,tablets forgotten,1,2023,48000,1900
+3,reading about pregnancy week by week,people,questions between visits,0,,120000,9400
+4,counting steps,people,,1,,310000,22000
+5,diary of blood pressure at home,people,pressure seen too seldom,1,2025,15000,2100
+6,booking a visit,people,long queue at the desk,1,,64000,17500
+7,asking a nurse by chat,people,far from a health centre,1,2024,22000,1300
+8,finding the nearest open clinic,people,people travel to closed doors,0,2023,9000,400
+9,reporting that a medicine has run out,people,medicines missing,0,2024,3100,90
+10,breathing exercises for stress,people,,1,,85000,2600
+11,looking at one's own laboratory results,people,results not collected,1,2025,12000,3900
+12,electronic record of a hospital,health workers,paper records lost,1,,0,1450
+13,electronic record of a health centre,health workers,paper records lost,1,2025,0,610
+14,electronic record of a private clinic,health workers,paper records lost,1,,0,170
+15,follow-up of tuberculosis,health workers,treatment broken off,1,2024,0,240
+16,follow-up of HIV,health workers,treatment broken off,1,2025,0,130
+17,follow-up of pregnancies,health workers,danger signs missed,1,2023,0,380
+18,growth of children,health workers,poor growth seen late,1,2024,0,520
+19,vaccinations given,health workers,missed vaccinations,1,2026,0,690
+20,checklist for a sick child,health workers,steps left out,0,2024,0,150
+21,asking a specialist about a photograph,health workers,no specialist nearby,1,2024,0,95
+22,video visits,health workers,far from a health centre,1,2023,7000,60
+23,dose calculator,health workers,wrong dose,0,,18000,740
+24,laboratory orders and results,health workers,results late,1,,0,310
+25,training videos for nurses,health workers,no time to travel to training,0,2024,0,820
+26,referral letters,health workers,patients arrive without a letter,1,2025,0,270
+27,stock of medicines,managers,medicines missing,0,2025,0,210
+28,stock of vaccines and their temperature,managers,vaccines spoilt,0,2026,0,190
+29,staff lists and holidays,managers,shifts not filled,0,,0,130
+30,salaries,managers,late pay,0,,0,45
+31,repair of equipment,managers,broken machines forgotten,0,2023,0,25
+32,claims to the insurer,managers,late payment,1,,0,330
+33,deaths and births,managers,deaths not counted,1,,0,160
+34,ambulances,managers,ambulance too late,0,2024,0,40
+35,monthly counts of diseases,data services,outbreaks seen late,0,2026,0,240
+36,map of health centres,data services,nobody knows what is where,0,2023,0,15
+37,dashboard for the governor,data services,,0,2024,0,6
+38,passing records between hospitals,data services,story of the patient in pieces,1,2025,0,12
+39,store of medical pictures,data services,pictures lost,1,,0,55
+40,one sign-in for staff,data services,twelve passwords,0,2024,0,300

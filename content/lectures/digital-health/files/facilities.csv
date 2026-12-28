@@ -1,0 +1,121 @@
+facility,kind,district,urban,km,power,backup,network,online,staff,trained,technician,computers,working,visits,record,reports
+1,health centre,1,0,1,24,generator,fixed,100,14,7,0,4,2,27,program,5
+2,health centre,1,1,1,24,generator,fixed,84,12,8,0,2,2,24,paper,6
+3,health centre,1,1,2,24,solar,fixed,88,34,15,0,6,5,139,program,5
+4,health centre,1,1,9,24,none,fixed,100,31,13,0,6,4,100,program,8
+5,health centre,1,0,12,23,none,mobile,72,19,6,0,3,3,65,paper,5
+6,health centre,1,1,1,23,none,fixed,88,13,7,1,4,4,36,paper,5
+7,health centre,1,1,1,24,generator,mobile,83,18,10,0,4,4,46,paper,7
+8,health centre,1,1,1,24,generator,fixed,98,28,15,0,6,5,98,program,6
+9,health centre,2,0,8,19,none,mobile,66,23,10,0,5,4,96,program,6
+10,health centre,3,0,30,21,none,mobile,66,17,5,0,4,4,35,paper,5
+11,health centre,4,0,47,24,solar,fixed,100,19,9,0,3,2,53,paper,4
+12,health centre,5,0,59,23,none,mobile,65,24,10,0,5,5,76,paper,5
+13,health centre,6,0,43,17,generator,mobile,67,37,13,0,8,5,117,program,5
+14,health centre,7,0,79,15,none,fixed,80,21,8,0,2,1,51,paper,6
+15,health centre,8,0,98,14,none,fixed,80,17,4,0,2,1,48,program,8
+16,health centre,9,0,102,14,generator,fixed,92,16,4,0,1,1,40,paper,7
+17,health centre,2,0,24,22,solar,fixed,100,33,8,0,6,3,91,paper,9
+18,health centre,3,1,31,23,solar,fixed,84,47,15,0,7,6,97,paper,6
+19,health centre,4,0,42,24,none,mobile,66,17,6,0,3,2,44,paper,5
+20,health centre,5,0,49,22,none,mobile,60,29,13,0,6,5,71,paper,6
+21,health centre,6,0,64,18,none,fixed,94,27,11,0,9,5,63,paper,8
+22,health centre,7,1,59,24,none,fixed,93,21,9,1,5,4,72,program,5
+23,health centre,8,1,71,20,none,fixed,90,20,6,0,3,2,38,paper,6
+24,health centre,9,0,79,17,generator,mobile,59,15,4,0,1,1,23,paper,7
+25,health centre,2,1,41,22,none,fixed,95,25,6,0,6,4,100,paper,5
+26,health centre,3,1,27,22,none,fixed,87,30,11,0,4,3,70,program,5
+27,health centre,4,1,54,18,none,fixed,83,30,4,1,8,6,96,program,8
+28,health centre,5,1,39,18,solar,mobile,65,34,12,0,5,5,82,program,7
+29,health centre,6,1,68,23,none,fixed,94,17,5,0,4,3,41,program,7
+30,health centre,7,0,63,14,none,mobile,44,20,9,0,7,6,31,paper,6
+31,health centre,8,0,75,16,generator,fixed,100,22,6,0,5,4,75,paper,5
+32,health centre,9,0,75,13,generator,mobile,70,34,13,0,9,7,66,paper,6
+33,health centre,2,1,27,23,generator,fixed,80,25,13,0,7,7,101,paper,7
+34,health centre,3,0,29,24,none,fixed,100,33,5,0,6,5,84,program,3
+35,health centre,4,0,35,24,solar,mobile,72,26,15,0,6,4,58,paper,6
+36,health centre,5,0,55,22,none,fixed,85,22,11,0,5,4,72,paper,6
+37,health centre,6,0,66,19,none,fixed,81,25,9,0,15,13,41,paper,6
+38,health centre,7,1,62,23,solar,fixed,94,31,13,0,6,5,138,program,5
+39,health centre,8,0,79,14,none,fixed,82,17,6,0,4,3,65,paper,6
+40,health centre,9,1,95,17,none,none,0,25,13,0,4,4,102,program,6
+41,health centre,2,1,21,24,solar,mobile,71,16,5,1,4,3,48,paper,6
+42,health centre,3,1,24,22,solar,mobile,65,30,15,0,5,4,87,program,6
+43,health centre,4,0,24,24,solar,mobile,66,19,10,0,3,3,59,paper,7
+44,health centre,5,0,48,20,generator,fixed,91,17,5,0,3,3,57,paper,5
+45,health centre,6,1,56,24,solar,fixed,93,27,16,0,6,5,64,paper,5
+46,health centre,7,0,47,23,none,mobile,61,24,14,0,6,5,74,program,5
+47,health centre,8,0,84,15,generator,none,0,44,15,0,11,9,166,paper,5
+48,health centre,9,0,100,16,generator,mobile,60,25,7,0,5,4,49,program,4
+49,health centre,2,0,21,24,none,mobile,77,26,5,0,6,6,54,program,8
+50,health centre,3,0,53,20,none,mobile,55,21,7,0,3,3,67,program,7
+51,health centre,4,0,41,21,none,fixed,79,18,9,0,4,3,40,paper,6
+52,health centre,5,0,40,24,none,mobile,66,25,6,0,3,1,64,program,6
+53,health centre,6,0,39,20,solar,mobile,70,28,8,0,9,8,99,paper,3
+54,health centre,7,0,80,18,none,mobile,61,50,16,0,7,2,85,paper,3
+55,health centre,8,0,66,16,generator,mobile,69,20,10,0,2,2,47,paper,6
+56,health centre,9,1,88,23,solar,fixed,83,18,8,0,3,3,43,program,5
+57,health centre,2,1,4,24,generator,fixed,87,34,8,0,4,4,113,paper,5
+58,health centre,3,0,36,18,none,mobile,65,57,27,0,9,6,187,program,5
+59,health centre,4,0,42,22,none,fixed,97,26,8,1,7,6,80,program,4
+60,health centre,5,0,45,22,none,fixed,100,27,13,0,5,3,76,paper,7
+61,health centre,10,0,136,10,none,fixed,66,28,12,0,4,4,101,program,7
+62,health centre,10,0,155,11,none,mobile,39,16,5,0,2,1,100,program,5
+63,health centre,10,0,137,15,solar,fixed,99,46,10,0,7,3,129,paper,6
+64,health centre,10,0,146,6,none,fixed,72,24,5,0,4,2,53,program,6
+65,health centre,10,0,153,14,solar,mobile,55,17,2,0,4,2,40,program,5
+66,health centre,10,0,132,11,none,mobile,33,21,10,0,7,4,49,paper,5
+67,health centre,10,0,132,15,generator,mobile,61,43,14,0,12,11,117,paper,7
+68,health centre,10,0,146,9,generator,mobile,55,24,6,0,3,2,70,paper,6
+69,health centre,10,0,139,10,solar,mobile,60,25,8,0,2,2,96,paper,6
+70,health centre,10,0,139,9,none,fixed,62,25,10,0,3,0,67,paper,6
+71,health centre,10,0,135,14,generator,fixed,93,37,15,0,6,5,107,paper,4
+72,health centre,10,0,147,15,none,mobile,42,17,4,0,4,2,50,paper,8
+73,clinic,9,0,103,11,none,fixed,69,7,3,0,1,1,15,paper,3
+74,clinic,7,0,60,21,none,fixed,86,7,1,0,1,0,24,paper,2
+75,clinic,7,0,77,22,none,mobile,59,9,3,0,2,1,21,paper,4
+76,clinic,4,1,51,24,none,fixed,99,9,5,0,1,1,22,paper,4
+77,clinic,6,1,36,24,none,fixed,98,6,2,0,2,2,13,program,2
+78,clinic,6,0,53,16,generator,fixed,100,13,8,0,1,1,52,paper,2
+79,clinic,10,0,161,8,solar,mobile,56,11,4,0,1,1,37,paper,2
+80,clinic,1,1,1,24,generator,mobile,74,15,9,0,3,2,27,program,3
+81,clinic,10,0,150,8,none,fixed,71,12,4,0,2,1,41,program,6
+82,clinic,8,0,75,19,generator,fixed,100,10,3,0,1,1,34,paper,2
+83,clinic,7,0,59,23,none,fixed,97,10,5,0,2,2,36,paper,2
+84,clinic,10,0,127,14,generator,fixed,98,6,2,0,1,1,16,paper,3
+85,clinic,8,0,88,20,none,none,0,8,2,0,1,1,21,program,2
+86,clinic,10,0,148,11,none,none,0,7,0,0,1,0,15,paper,3
+87,clinic,8,0,73,19,none,fixed,94,8,4,0,3,3,15,paper,1
+88,clinic,7,1,60,19,none,fixed,89,7,2,0,1,1,28,paper,4
+89,clinic,2,1,29,24,generator,mobile,79,8,5,0,1,1,17,program,1
+90,clinic,6,1,39,21,solar,fixed,92,14,7,1,2,2,25,program,7
+91,clinic,5,1,33,24,solar,mobile,76,8,3,0,2,2,10,program,3
+92,clinic,4,0,50,19,none,mobile,61,9,2,0,1,0,16,paper,3
+93,clinic,2,1,11,24,none,fixed,98,7,3,0,1,1,14,paper,4
+94,clinic,7,0,71,16,solar,mobile,68,8,5,0,1,1,24,paper,3
+95,clinic,7,1,52,24,none,mobile,69,7,1,0,2,2,23,paper,4
+96,clinic,5,1,35,24,none,fixed,97,7,3,0,2,2,20,program,5
+97,clinic,7,0,66,23,none,mobile,70,10,5,0,1,1,20,paper,3
+98,clinic,8,1,70,16,generator,fixed,97,13,4,0,1,0,30,paper,3
+99,clinic,8,1,79,17,none,mobile,49,9,2,0,1,1,27,paper,3
+100,clinic,5,0,55,19,generator,mobile,74,5,1,0,1,1,19,program,3
+101,clinic,3,1,19,24,none,fixed,88,8,3,1,1,0,22,program,2
+102,clinic,3,1,28,24,none,fixed,93,11,10,0,1,1,30,paper,3
+103,clinic,10,0,139,16,solar,none,0,10,2,0,1,1,26,program,4
+104,clinic,2,1,16,22,none,fixed,87,7,1,1,2,2,17,paper,4
+105,clinic,8,0,76,13,none,mobile,52,9,2,0,3,1,50,program,1
+106,clinic,9,0,94,20,generator,fixed,100,7,1,0,1,0,10,paper,3
+107,clinic,10,0,132,17,none,fixed,86,11,2,0,1,0,23,paper,3
+108,clinic,5,0,51,20,generator,mobile,58,6,0,0,2,2,10,paper,1
+109,clinic,2,1,12,24,generator,fixed,93,14,6,0,2,2,31,program,6
+110,clinic,9,0,82,18,none,mobile,59,11,4,0,2,2,27,paper,3
+111,hospital,1,1,1,24,generator,fixed,100,133,63,1,52,47,238,program,3
+112,hospital,2,1,18,23,generator,fixed,94,195,97,1,89,72,320,program,5
+113,hospital,3,1,42,23,generator,fixed,89,215,96,1,173,148,359,program,7
+114,hospital,4,1,44,21,generator,fixed,87,328,159,1,120,86,629,program,5
+115,hospital,5,1,35,24,generator,fixed,93,177,82,1,76,60,261,program,5
+116,hospital,6,0,66,24,generator,fixed,85,153,80,1,53,38,174,program,9
+117,hospital,7,0,82,22,generator,fixed,88,166,70,1,71,59,232,program,5
+118,hospital,8,0,84,18,generator,mobile,72,125,48,1,75,58,246,program,6
+119,hospital,9,0,106,14,generator,fixed,97,232,99,1,76,61,322,program,6
+120,hospital,10,0,156,15,generator,fixed,84,221,72,1,106,68,350,program,5

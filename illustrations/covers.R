@@ -1,4 +1,4 @@
-# Draws the covers of the twelve courses, assets/illustrations/<course>.svg,
+# Draws the covers of the thirteen courses, assets/illustrations/<course>.svg,
 # most of them from the data of the lectures. Run from the root of the
 # repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
@@ -468,3 +468,24 @@ draw("interoperability",
     strokes(tie(route[i - 1], route[i], 1), accent, 5)),
   lapply(seq_len(places), function(i)
     dots(place[i, ], if (i %in% route) accent else muted, place$size[i])))
+
+# Digital health systems and infrastructure --------------------------------
+# A SIMULATED year of requests to a shared platform, load.csv: one row a day
+# from Monday to Sunday, one dot an hour from five to eight in the evening, as
+# large as its requests. The fullest hour of the week is picked out.
+load <- read.csv(file.path("content", "lectures", "digital-health", "files",
+                           "load.csv"))
+load$day <- (as.POSIXlt(load$date)$wday + 6) %% 7 + 1  # Monday is 1
+pulse <- aggregate(requests ~ day + hour, load, mean)
+pulse <- pulse[pulse$hour %in% 5:20, ]
+pulse$x <- left + 10 + (pulse$hour - 5) / 15 * (right - left - 20)
+pulse$y <- top - 14 - (pulse$day - 1) / 6 * (top - bottom - 28)
+share <- pulse$requests / max(pulse$requests)
+pulse$size <- 3 + 25 * sqrt(share)
+pulse$shade <- c(pale, grey, muted, deep)[cut(share, c(-1, 0.12, 0.35, 0.65, 1),
+                                              labels = FALSE)]
+fullest <- which.max(pulse$requests)
+draw("digital-health",
+  lapply(setdiff(seq_len(nrow(pulse)), fullest), function(i)
+    dots(pulse[i, ], pulse$shade[i], pulse$size[i])),
+  dots(pulse[fullest, ], accent, pulse$size[fullest]))
