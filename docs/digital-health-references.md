@@ -182,6 +182,12 @@ Walsh 2020 was closed and is not cited.
 - NIST (2024). *The NIST Cybersecurity Framework (CSF) 2.0*, 26 February 2024, two days after this
   chapter's date: use version 1.1 (2018) or say nothing of a version.
 
+**Read by the writer.** Ghafur in full; the National Audit Office on WannaCry, summary and parts
+1 and 2; the review of the Irish attack, summary, time line and the parts on patients, backups
+and risk; Neprash 2022, abstract; Argaw, NIST's framework 1.1 and Article 33 of the GDPR, the
+passages cited. The working paper on deaths could not be opened: the authors' own article in
+STAT (17 November 2023) is cited instead.
+
 ## 9. `safety`
 
 - Magrabi, Ong, Runciman et al. (2012). Using FDA reports to inform a classification for
