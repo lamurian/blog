@@ -1,5 +1,56 @@
 {
-  "chunks": {},
+  "chunks": {
+    "ending": {
+      "code": "apps <- read.csv(\"../files/apps.csv\")\nsum(apps$until <= 2024, na.rm = TRUE)",
+      "output": "[1] 17"
+    },
+    "fig-guesses": {
+      "alt": "Dot plot of the total in million US dollars. As planned 7.1. Equipping places a quarter dearer 7.3. A licence of 500 dollars 7.7. Places' yearly costs a quarter higher 7.7. Shared yearly costs a quarter higher 8.1. Only 60 places 5.5. Five years instead of ten 4.1.",
+      "caption": "The ten-year bill with one guess changed at a time (dashed: as planned). Invented prices, simulated places.",
+      "code": "change <- data.frame(guess = names(guesses),\n                     total = guesses / 1e6)\nchange$guess <- factor(change$guess, rev(change$guess))\nggplot(change, aes(total, guess)) +\n  geom_vline(xintercept = total / 1e6, linetype = \"dashed\") +\n  geom_segment(aes(xend = total[1], yend = guess),\n               colour = \"#0f7981\", linewidth = 1) +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.1f\", total),\n                hjust = ifelse(total < total[1], 1.4, -0.4))) +\n  scale_x_continuous(limits = c(2.8, 9.2)) +\n  labs(x = \"Ten-year total, million US$\", y = NULL)",
+      "figure": "figures/fig-guesses-1.svg",
+      "output": ""
+    },
+    "fig-years": {
+      "alt": "Stacked bars from the start to year ten. The start alone is about one million US dollars. Each year of running adds about 0.6 million on top, so that year five stands at about 4.1 million and year ten at about 7.1 million.",
+      "caption": "All money spent by the end of each year, in the invented budget for 120 simulated places. The brown start stays the same while the green part grows.",
+      "code": "library(ggplot2)\nyears <- 0:10\nspent <- rbind(\n  data.frame(year = years, money = once, kind = \"Start\"),\n  data.frame(year = years, money = years * yearly,\n             kind = \"Running\"))\nspent$kind <- factor(spent$kind, c(\"Running\", \"Start\"))\nggplot(spent, aes(year, money / 1e6, fill = kind)) +\n  geom_col(width = 0.75) +\n  annotate(\"text\", x = 0, y = 6.9, hjust = 0,\n           label = \"Green: running\", colour = \"#0f7981\") +\n  annotate(\"text\", x = 0, y = 6.0, hjust = 0,\n           label = \"Brown: the start\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = c(5, 10),\n           y = (once + c(5, 10) * yearly) / 1e6 + 0.35,\n           label = sprintf(\"%.1f\",\n                           (once + c(5, 10) * yearly) / 1e6)) +\n  scale_fill_manual(values = c(Running = \"#0f7981\",\n                               Start = \"#8a4b00\")) +\n  scale_x_continuous(breaks = years) +\n  labs(x = \"Years of running\", y = \"Million US$ spent so far\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-years-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "part <- function(when, per)\n  sum(costs$amount[costs$when == when & costs$per == per])\nbill <- function(places, years) {\n  once <- part(\"start\", \"platform\") +\n    places * part(\"start\", \"facility\")\n  yearly <- part(\"year\", \"platform\") +\n    places * part(\"year\", \"facility\")\n  c(once = once, yearly = yearly, total = once + years * yearly)\n}\nfive <- bill(5, 3)\nfive",
+      "output": "   once  yearly   total \n 274000  377050 1405150 "
+    },
+    "guesses": {
+      "code": "what_if <- function(start_place = 1, shared = 1, each = 1,\n                    licence = 0, places = 120, years = 10) {\n  once <- part(\"start\", \"platform\") +\n    start_place * places * part(\"start\", \"facility\")\n  yearly <- shared * part(\"year\", \"platform\") +\n    places * (each * part(\"year\", \"facility\") + licence)\n  once + years * yearly\n}\nguesses <- c(\n  \"As planned\" = what_if(),\n  \"Equipping places\\ncosts 25% more\" =\n    what_if(start_place = 1.25),\n  \"A licence at US$ 500\\na place a year\" = what_if(licence = 500),\n  \"Each place's yearly\\ncosts 25% more\" = what_if(each = 1.25),\n  \"Shared yearly\\ncosts 25% more\" = what_if(shared = 1.25),\n  \"Only 60 places\" = what_if(places = 60),\n  \"Count five years,\\nnot ten\" = what_if(years = 5))\nround(guesses)",
+      "output": "                          As planned     Equipping places\\ncosts 25% more \n                             7138000                              7342000 \nA licence at US$ 500\\na place a year  Each place's yearly\\ncosts 25% more \n                             7738000                              7741000 \n       Shared yearly\\ncosts 25% more                       Only 60 places \n                             8055500                              5524000 \n          Count five years,\\nnot ten \n                             4097000 "
+    },
+    "later": {
+      "code": "y <- 1:10\ndiscounted <- once + sum(yearly / 1.03^y)    # 3% a year\nrising <- once + sum(yearly * 1.05^(y - 1))  # prices up 5% a year\nround(c(plain = total, discounted = discounted, rising = rising))",
+      "output": "     plain discounted     rising \n   7138000    6244069    8705874 "
+    },
+    "leaving": {
+      "code": "price <- function(item) costs$total[costs$item == item]\nmove <- c(\n  setup = price(\"Setting it up and adapting it\"),\n  records = price(\"Moving the old records\"),\n  training = price(\"First training\"),\n  both = yearly / 2)          # six months with both running\nc(move, total = sum(move), years = sum(move) / 50000)",
+      "output": "     setup    records   training       both      total      years \n240000.000 108000.000 132000.000 304100.000 784100.000     15.682 "
+    },
+    "sheet": {
+      "code": "costs <- read.csv(\"../files/costs.csv\")\nplaces <- 120\n# A price \"per facility\" is paid by each place, others only once.\ntimes <- ifelse(costs$per == \"facility\", places, 1)\ncosts$total <- costs$amount * times\naggregate(total ~ when + per, data = costs, FUN = sum)",
+      "output": "   when      per  total\n1 start facility 816000\n2  year facility 241200\n3 start platform 240000\n4  year platform 367000"
+    },
+    "sizes": {
+      "code": "own <- part(\"start\", \"facility\") + 10 * part(\"year\", \"facility\")\nfacilities$own_cost <- own / (facilities$visits * days * 10)\nby_kind <- aggregate(cbind(visits, own_cost) ~ kind,\n                     data = facilities, FUN = median)\nby_kind",
+      "output": "           kind visits   own_cost\n1        clinic   22.5 0.39871542\n2 health centre   68.5 0.13096304\n3      hospital  290.5 0.03118794"
+    },
+    "ten": {
+      "code": "ten <- bill(120, 10)\nten\nonce <- ten[[\"once\"]]\nyearly <- ten[[\"yearly\"]]\ntotal <- ten[[\"total\"]]\nafter <- (total - once) / total    # share that falls due later",
+      "output": "   once  yearly   total \n1056000  608200 7138000 "
+    },
+    "visits": {
+      "code": "facilities <- read.csv(\"../files/facilities.csv\")\nper_day <- sum(facilities$visits)\ndays <- 300                  # open days a year: our assumption\nall_visits <- per_day * days * 10\nc(a_day = per_day, ten_years = all_visits,\n  each = total / all_visits)",
+      "output": "       a_day    ten_years         each \n9.349000e+03 2.804700e+07 2.545014e-01 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +123,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/ownership/index.md": "abbba5cfe324e6f52b0d341c4374624feb90aec08ebe5cc8b9ca82fbde1c15d4",
-    "content/lectures/digital-health/ownership/index.qmd": "6951dd8b7e5bc3044a2e3fb820d68baefe1657d8b9e728e9b3454783baf2575c",
+    "content/lectures/digital-health/ownership/figures/fig-guesses-1.svg": "0ca67aff966c923ef1307a7cd65e2c500229062b7bbf4c84145855f8a69c7fab",
+    "content/lectures/digital-health/ownership/figures/fig-years-1.svg": "53280795ee236696744561ac7ec2dbc049d2b5d0f63b5a4574a128e702190810",
+    "content/lectures/digital-health/ownership/index.md": "d7a2f5903d014250c9f6899da96ecbfff82bd62a0bceece87a07bf514554ec21",
+    "content/lectures/digital-health/ownership/index.qmd": "ea94dd7407680191e91f75fec165cbe90f29493a09548c789cddc2ecdf0834cf",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
