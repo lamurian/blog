@@ -53,7 +53,7 @@ their health record online in the past three months. In Finland
 `r percent(share("EE", 2022))`.[^eurostat]
 
 The other four are not in these figures for 2022. For 2020 there is
-`r percent(share("UK", 2020))` for the whole United Kingdom, which is more than
+`r percent(share("UK", 2020))` for the whole United Kingdom, which covers more than
 England. And looking says nothing about whether a record is right.
 
 So we try something slower, and put the same six questions to each country.
@@ -181,12 +181,12 @@ patient may refuse. Since January 2024 refusals can cover all patient data, once
 a provider's system has been changed to obey them.[^kanta]
 
 Patients see prescriptions and records in the portal, My Kanta, and can record
-consent there. In 2018, 49% of adults signed in.
+consent there. In 2018, 49% of adults signed in.[^thesis]
 
 What went wrong? The National Audit Office reported in 2011 that the development
 programme of 2000 to 2009 lacked leadership, was driven by technology, ran late
 and had unrealistic timetables. The law of 2007 had wanted everything working by
-April 2011. The two main services took until late 2015 to be adopted.
+April 2011. The two main services took until late 2015 to be adopted.[^thesis]
 
 ## England: the programme ended, parts lived on
 
@@ -397,7 +397,7 @@ wherever nobody can show an answer, and hand the sheet to the director.
 At best, each pin on the map stands for records that can be read inside one
 country. Two have gone further: on 21 January 2019 Estonia and Finland became the
 first members of the European Union to exchange electronic prescription data
-across a border.
+across a border.[^thesis]
 
 "And a patient on holiday in a third country," says the doctor, "with his tablets
 at home?" That patient is next, in

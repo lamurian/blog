@@ -35,7 +35,7 @@ their health record online in the past three months. In Finland
 64%.[^1]
 
 The other four are not in these figures for 2022. For 2020 there is
-9% for the whole United Kingdom, which is more than
+9% for the whole United Kingdom, which covers more than
 England. And looking says nothing about whether a record is right.
 
 So we try something slower, and put the same six questions to each country.
@@ -190,12 +190,12 @@ patient may refuse. Since January 2024 refusals can cover all patient data, once
 a provider's system has been changed to obey them.[^8]
 
 Patients see prescriptions and records in the portal, My Kanta, and can record
-consent there. In 2018, 49% of adults signed in.
+consent there. In 2018, 49% of adults signed in.[^9]
 
 What went wrong? The National Audit Office reported in 2011 that the development
 programme of 2000 to 2009 lacked leadership, was driven by technology, ran late
 and had unrealistic timetables. The law of 2007 had wanted everything working by
-April 2011. The two main services took until late 2015 to be adopted.
+April 2011. The two main services took until late 2015 to be adopted.[^10]
 
 ## England: the programme ended, parts lived on
 
@@ -203,19 +203,19 @@ England's National Programme for Information Technology in the National Health
 Service (NHS) began in 2002, a £12.4 billion plan for a centrally mandated
 electronic record. It was discontinued in 2011. A review led by Robert Wachter in
 2016 called it too centralised, poor at engaging hospitals, and in too great a
-hurry.[^9] In the first hospitals, the new systems arrived late and did
-less than planned.[^10] More on
+hurry.[^11] In the first hospitals, the new systems arrived late and did
+less than planned.[^12] More on
 [top-down programmes](/lectures/digital-health/governance/).
 
 Parts lived on, among them a patient number, the NHS number, and electronic
 prescribing. Family doctors had their own computer records. From these comes a **summary care
-record**, a short extract stored nationally.[^11] Everybody registered
+record**, a short extract stored nationally.[^13] Everybody registered
 with a family doctor has one unless they have chosen not to, and may opt
-out.[^12]
+out.[^14]
 
 Patients see more than before. From October 2023 the family doctors' contract
 made online access to new entries the default for patients aged 16 and over. In
-November, one practice in four still did not offer it.[^13]
+November, one practice in four still did not offer it.[^15]
 
 {{% lectures/deeper %}}
 The summary record, counted
@@ -227,7 +227,7 @@ encounters, and in 21% of those where one existed. Whether it was opened depende
 most on who the clinician was. Some opened none of the available records, others
 up to 84%. The study found no direct evidence of better safety, though its
 findings were consistent with a rare prevention of a medicine
-error.[^14]
+error.[^16]
 
 A patient's own window on the summary, called HealthSpace, did worse. By October
 2010, 2,913 people had opened the advanced account that showed it, 0.13% of those
@@ -241,7 +241,7 @@ Australia's Department of Health set up its system in 2012 as **opt-in**: no
 record unless you asked. Now called My Health Record, it is an online summary that
 providers and patients add to, run since 2016 by the Australian Digital Health
 Agency. Then it became **opt-out**: a record unless you said no, between July 2018
-and January 2019.[^15]
+and January 2019.[^17]
 
 {{% lectures/keynumber %}}
 9.9%
@@ -296,8 +296,8 @@ opted_out <- 9.9   # per cent, reported 22 February 2019
 India's National Health Policy of 2017 set the direction and a blueprint followed
 in 2019. The Ayushman Bharat Digital Mission, run by the National Health
 Authority, was piloted from August 2020 and launched nationally in September
-2021.[^16] The design is **federated**: records stay where they were made,
-without a central store, and are fetched when needed.[^17]
+2021.[^18] The design is **federated**: records stay where they were made,
+without a central store, and are fetched when needed.[^19]
 
 A person may create an Ayushman Bharat Health Account number of 14 random digits,
 if they wish. Sharing goes through a **consent manager**, a service that asks the
@@ -306,7 +306,7 @@ description's first author had headed the Authority.
 
 What went wrong? A paper of 2022 notes numerous reports that numbers were made
 automatically for people registering for Covid vaccination with their national
-identity number, Aadhaar, without being asked outright.[^18] The government
+identity number, Aadhaar, without being asked outright.[^20] The government
 told Parliament in February 2022 that such numbers were made only after consent
 was taken at the vaccination site. We cannot settle which happened where.
 
@@ -320,7 +320,7 @@ data over the web). It names the [code lists](/lectures/interoperability/termino
 SNOMED CT, a large clinical vocabulary; LOINC, codes for tests and measurements;
 the national dictionary of medicines and devices (KFA); and ICD-10 and ICD-9-CM,
 from the International Classification of Diseases. Missing the date would count
-in a facility's accreditation.[^19]
+in a facility's accreditation.[^21]
 
 For Indonesia we use this circular and nothing else. It does not say what the
 platform stores, whether a patient may refuse, or what a patient sees. We found no
@@ -424,7 +424,7 @@ meeting.
   policy, a programme or a circular.
 - **Years.** Finland took eight from resolution to first service. A study of its
   first ten years found that policy, law and state money typically came first,
-  and that putting it all into practice was rather long work.[^20]
+  and that putting it all into practice was rather long work.[^22]
 - **A number.** In five of the six we found a personal one, though India's is
   voluntary. How to manage without is in [Is This the Same Person?](/lectures/interoperability/identity/).
 - **Three things.** A record can exist, be filled and be read. Estonia's audit
@@ -451,7 +451,7 @@ wherever nobody can show an answer, and hand the sheet to the director.
 At best, each pin on the map stands for records that can be read inside one
 country. Two have gone further: on 21 January 2019 Estonia and Finland became the
 first members of the European Union to exchange electronic prescription data
-across a border.
+across a border.[^23]
 
 "And a patient on holiday in a third country," says the doctor, "with his tablets
 at home?" That patient is next, in
@@ -488,51 +488,66 @@ at home?" That patient is next, in
     care, updated 27 February 2024.
     <https://web.archive.org/web/20240424201609/https://www.kanta.fi/en/professionals/sharing-of-patient-data>
 
-[^9]: Wachter RM, National Advisory Group on Health Information Technology
+[^9]: Jormanainen V (2023). *Large-scale implementation of the national Kanta
+    Services in Finland 2010-2018 with special focus on electronic prescription*.
+    Doctoral dissertation, University of Helsinki.
+    <http://hdl.handle.net/10138/353785>
+
+[^10]: Jormanainen V (2023). *Large-scale implementation of the national Kanta
+    Services in Finland 2010-2018 with special focus on electronic prescription*.
+    Doctoral dissertation, University of Helsinki.
+    <http://hdl.handle.net/10138/353785>
+
+[^11]: Wachter RM, National Advisory Group on Health Information Technology
     in England (2016). *Making IT work*.
     <https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/550866/Wachter_Review_Accessible.pdf>
 
-[^10]: Sheikh A, Cornford T, Barber N, et al. (2011). Implementation and
+[^12]: Sheikh A, Cornford T, Barber N, et al. (2011). Implementation and
     adoption of nationwide electronic health records in secondary care in
     England. *BMJ*, 343, d6054. <https://doi.org/10.1136/bmj.d6054>
 
-[^11]: Greenhalgh T, Hinder S, Stramer K, et al. (2010). Adoption,
+[^13]: Greenhalgh T, Hinder S, Stramer K, et al. (2010). Adoption,
     non-adoption, and abandonment of a personal electronic health record: case
     study of HealthSpace. *BMJ*, 341, c5814. <https://doi.org/10.1136/bmj.c5814>
 
-[^12]: NHS Digital. Summary Care Records: information for patients, last edited
+[^14]: NHS Digital. Summary Care Records: information for patients, last edited
     23 September 2022.
     <https://web.archive.org/web/20231203233502/https://digital.nhs.uk/services/summary-care-records-scr/summary-care-records-scr-information-for-patients>
 
-[^13]: Blease CR, Kharko A, Dong Z, et al. (2024). Experiences and opinions of
+[^15]: Blease CR, Kharko A, Dong Z, et al. (2024). Experiences and opinions of
     general practitioners with patient online record access: an online survey in
     England. *BMJ Open*, 14, e078158.
     <https://doi.org/10.1136/bmjopen-2023-078158>
 
-[^14]: Greenhalgh T, Stramer K, Bratan T, et al. (2010). Adoption and
+[^16]: Greenhalgh T, Stramer K, Bratan T, et al. (2010). Adoption and
     non-adoption of a shared electronic summary record in England: a mixed-method
     case study. *BMJ*, 340, c3111. <https://doi.org/10.1136/bmj.c3111>
 
-[^15]: Australian National Audit Office (2019). *Implementation of the My Health
+[^17]: Australian National Audit Office (2019). *Implementation of the My Health
     Record System*. Auditor-General Report No. 13 of 2019-20.
     <https://www.anao.gov.au/work/performance-audit/implementation-the-my-health-record-system>
 
-[^16]: Press Information Bureau, Government of India (4 February 2022). More than
+[^18]: Press Information Bureau, Government of India (4 February 2022). More than
     15 crore National Digital Health IDs created under Ayushman Bharat Digital
     Mission. <https://pib.gov.in/PressReleasePage.aspx?PRID=1795425>
 
-[^17]: Sharma RS, Rohatgi A, Jain S, Singh D (2023). The Ayushman Bharat
+[^19]: Sharma RS, Rohatgi A, Jain S, Singh D (2023). The Ayushman Bharat
     Digital Mission (ABDM): making of India's digital health story. *CSI
     Transactions on ICT*, 11, 3-9. <https://doi.org/10.1007/s40012-023-00375-0>
 
-[^18]: Ganesan D (2022). Human rights implications of the digital revolution
+[^20]: Ganesan D (2022). Human rights implications of the digital revolution
     in health care in India. *Health and Human Rights*, 24(1), 5-19.
     <https://pmc.ncbi.nlm.nih.gov/articles/PMC9212836/>
 
-[^19]: Ministry of Health of Indonesia, Directorate General of Health
+[^21]: Ministry of Health of Indonesia, Directorate General of Health
     Services (4 May 2023). Circular HK.02.02/D/7093/2023, in Indonesian.
     <https://keslan.kemkes.go.id/unduhan/fileunduhan_1683252264_905012.pdf>
 
-[^20]: Jormanainen V, Reponen J (2020). CAF and CAMM analyses on the
+[^22]: Jormanainen V, Reponen J (2020). CAF and CAMM analyses on the
     first 10 years of national Kanta services in Finland. *Finnish Journal of
     eHealth and eWelfare*, 12(4). <https://doi.org/10.23996/fjhw.98548>
+
+[^23]: Jormanainen V (2023). *Large-scale implementation of the national Kanta
+    Services in Finland 2010-2018 with special focus on electronic prescription*.
+    Doctoral dissertation, University of Helsinki.
+    <http://hdl.handle.net/10138/353785>

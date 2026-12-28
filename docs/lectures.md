@@ -1727,7 +1727,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
 - `models` (`heart`, real; its split as in the AI course; the papers): what must stand around a model: data in, version, log, who sees it, fallback;
   **local check** before use: a model bought elsewhere (Wong 2021: a sepsis model in use at hundreds of hospitals, area 0.63 in one
   external check); **drift**: change our own patients' input a little (we do it, say so) and watch the alarms move; silent
-  trial (runs, nobody sees), then a few places, then a stop rule; large language models: fluent and wrong, what is sent where, a person who checks; law: Regulation (EU) 2024/1689 in
+  trial (runs, nobody sees), then a few places, then a stop rule; large language models: fluent and wrong, what is sent where, a person who checks; law: Regulation (EU) 2024/1689, as amended by 2026/1744, in
   a paragraph with its dates; WHO's guidance on large multi-modal models; a one-page passport for a model. How models work and who answers for them
   is in the AI course (`evaluation`, `practice`); external validation in `statistics/selection`: link.
 - `practice` (`costs`, `facilities`, `rollout`; the implementation guide of WHO, 2020): one page: the
