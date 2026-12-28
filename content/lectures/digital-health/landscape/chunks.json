@@ -1,5 +1,44 @@
 {
-  "chunks": {},
+  "chunks": {
+    "apps": {
+      "code": "apps <- read.csv(\"../files/apps.csv\")  # invented, one line a program\nusers <- table(factor(apps$user, levels = c(\"people\",\n  \"health workers\", \"managers\", \"data services\")))\nusers",
+      "output": "\n        people health workers       managers  data services \n            11             15              8              6 "
+    },
+    "downloads": {
+      "code": "dl <- apps[apps$downloads > 0, ]\nnrow(dl)\nsum(dl$downloads)\nsum(dl$active)",
+      "output": "[1] 12\n[1] 713100\n[1] 61990"
+    },
+    "fig-forty": {
+      "alt": "Forty numbered squares in four blocks: 11 programs for people, 15 for health workers, 8 for managers and 6 data services. Most squares for people and health workers are filled, which means that the program keeps its own patient list; few for managers and data services are. Three squares have a thick brown frame, meaning that no problem is named: numbers 4, 10 and 37.",
+      "caption": "The 40 invented programs by their main user. Each square is one program, with its number.",
+      "code": "library(ggplot2)\napps$group <- factor(apps$user, levels = names(users))\nplace <- ave(apps$app, apps$group, FUN = seq_along) - 1\ntop <- c(0, 3.2, 6.4, 8.6)  # where each block starts\napps$x <- place %% 8 + 1\napps$y <- top[apps$group] + place %/% 8 + 1\napps$list <- ifelse(apps$own_list == 1, \"Own patient list\",\n                    \"No list\")\napps$named <- ifelse(apps$problem == \"\", \"No problem named\",\n                     \"Problem named\")\nheads <- data.frame(y = top + 0.2,\n  label = paste0(c(\"People\", \"Health workers\", \"Managers\",\n                   \"Data services\"), \": \", users))\nggplot(apps, aes(x, y)) +\n  geom_tile(aes(fill = list, colour = named, linewidth = named),\n            width = 0.84, height = 0.82) +\n  geom_text(aes(label = app),\n            colour = ifelse(apps$own_list == 1, \"white\", \"#161c26\")) +\n  geom_text(data = heads, aes(x = 0.55, label = label), hjust = 0,\n            fontface = \"bold\") +\n  scale_fill_manual(values = c(\"No list\" = \"white\",\n    \"Own patient list\" = \"#0f7981\"), name = NULL) +\n  scale_colour_manual(values = c(\"Problem named\" = \"#0f7981\",\n    \"No problem named\" = \"#8a4b00\"), name = NULL) +\n  scale_linewidth_manual(values = c(\"Problem named\" = 0.5,\n    \"No problem named\" = 2), name = NULL) +\n  scale_x_continuous(limits = c(0.5, 8.5), expand = c(0, 0.05)) +\n  scale_y_reverse() +\n  guides(fill = guide_legend(order = 1,\n           override.aes = list(colour = \"#0f7981\", linewidth = 0.5)),\n         colour = guide_legend(override.aes = list(fill = \"white\")),\n         linewidth = guide_legend(override.aes = list(fill = \"white\"))) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank(),\n        legend.box = \"vertical\",\n        legend.spacing.y = grid::unit(0, \"pt\"))",
+      "figure": "figures/fig-forty-1.svg",
+      "output": ""
+    },
+    "fig-used": {
+      "alt": "Horizontal bars for 12 downloadable programs, each a pale bar of 100 with a dark part at its start. The dark part is largest for looking at one's own laboratory results, about a third, and for booking a visit, about a quarter. For most programs it is under a tenth, and for video visits it can hardly be seen.",
+      "caption": "For every 100 downloads, the people who used the program last month. Number of downloads on the right. All invented.",
+      "code": "short <- c(\"2\" = \"Tablet reminders\", \"3\" = \"Pregnancy reading\",\n  \"4\" = \"Counting steps\", \"5\" = \"Pressure diary\",\n  \"6\" = \"Booking a visit\", \"7\" = \"Nurse by chat\",\n  \"8\" = \"Nearest clinic\", \"9\" = \"Medicine run out\",\n  \"10\" = \"Breathing\", \"11\" = \"Own lab results\",\n  \"22\" = \"Video visits\", \"23\" = \"Dose calculator\")\ndl$name <- short[as.character(dl$app)]\ndl$used <- 100 * dl$active / dl$downloads\ndl$name <- reorder(dl$name, dl$used)\nggplot(dl, aes(y = name)) +\n  geom_col(aes(x = 100), fill = \"#e4f0f1\", width = 0.7) +\n  geom_col(aes(x = used), width = 0.7) +\n  geom_text(aes(x = 98, label = format(downloads, big.mark = \",\",\n                                       trim = TRUE)), hjust = 1) +\n  scale_x_continuous(breaks = 0:4 * 25, expand = c(0, 0),\n                     limits = c(0, 101)) +\n  labs(x = \"Used last month, per 100 downloads\", y = NULL) +\n  theme(panel.grid.major.y = element_blank(),\n        plot.title.position = \"plot\")",
+      "figure": "figures/fig-used-1.svg",
+      "output": ""
+    },
+    "five": {
+      "code": "five <- apps[apps$app %in% c(1, 9, 22, 28, 38), ]\nfive[, c(\"app\", \"what\", \"user\")]\ntable(factor(five$user, levels = names(users)))",
+      "output": "   app                                                what           user\n1    1 reminders by text message to come for a vaccination         people\n9    9               reporting that a medicine has run out         people\n22  22                                        video visits health workers\n28  28             stock of vaccines and their temperature       managers\n38  38                   passing records between hospitals  data services\n\n        people health workers       managers  data services \n             2              1              1              1 "
+    },
+    "lists": {
+      "code": "sum(apps$own_list)\nrbind(with_list = tapply(apps$own_list, apps$group, sum),\n      programs = users)",
+      "output": "[1] 24\n          people health workers managers data services\nwith_list      8             12        2             2\nprograms      11             15        8             6"
+    },
+    "money": {
+      "code": "ends <- table(apps$until, useNA = \"always\")\nends\nby_2024 <- !is.na(apps$until) & apps$until <= 2024\nsum(by_2024)",
+      "output": "\n2023 2024 2025 2026 <NA> \n   6   11    7    3   13 \n[1] 17"
+    },
+    "problems": {
+      "code": "named <- apps$problem[apps$problem != \"\"]\nlength(named)\nlength(unique(named))\ntable(named)[table(named) > 1]",
+      "output": "[1] 37\n[1] 31\nnamed\nfar from a health centre        medicines missing      missed vaccinations \n                       2                        2                        2 \n      paper records lost     treatment broken off \n                       3                        2 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +111,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/landscape/index.md": "31d5dd356052a962230e321bbb507d9ebe36e76af71dc15a207f8c1f0d49d6a4",
-    "content/lectures/digital-health/landscape/index.qmd": "d7470cde2f401601bc18212b93f31986db678d3fe236a92a9b1d09a5c8516650",
+    "content/lectures/digital-health/landscape/figures/fig-forty-1.svg": "01a5a4db88240ac7564ba6b822f033ea14f4f9429ba7161d3c0d2de8df2b0843",
+    "content/lectures/digital-health/landscape/figures/fig-used-1.svg": "b58128cb68c3400de1fb1643a002013da866c23dcd7a102b39a9247f0b2db841",
+    "content/lectures/digital-health/landscape/index.md": "c49e6348dc056809abc84ade435508387230aa2b0a4fe4f95c689791755a27fd",
+    "content/lectures/digital-health/landscape/index.qmd": "d26eb2b7cb2f708f9d4aec3d8b941ea8605ae656b3b33162b1ef7b633775d6a2",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
