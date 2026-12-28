@@ -1,5 +1,52 @@
 {
-  "chunks": {},
+  "chunks": {
+    "door": {
+      "code": "# The small simulation of \"The Nurse Decides\", its rules kept:\n# 4 visits owed a day, 45 minutes each, 27 minutes a patient.\nyear_of <- function(i, habit, found) {\n  set.seed(2112 + i)\n  here <- rbinom(300, staff$filled[i], 220 / 300)\n  door <- rpois(300, staff$visits[i])\n  time <- here * 420\n  made <- floor(pmin(time, 180,\n    pmax(habit * 180, time - door * 27)) / 45)\n  sum(rbinom(300, made, found)) / 1200\n}\nset.seed(2112)\nhabit <- runif(72)\nfound <- runif(72, 0.6, 0.9)\nreached <- mapply(year_of, 1:72, habit, found)\nround(100 * range(reached))",
+      "output": "[1]  0 85"
+    },
+    "fig-price": {
+      "alt": "A line of deaths put off by visits falls from 59 with no cost of finding to 33 at 10 dollars a person. It crosses a dashed line at 43.5, halfway between salt if makers cut little, 11, and salt if they cut twice as much, 76, between 4 and 5 dollars.",
+      "caption": "Each dollar spent on finding people is a dollar not spent on visits. Below the dashed line, the smallest-regret rule says salt. Simulated district, invented prices, 40 runs.",
+      "code": "library(ggplot2)\nmarks <- data.frame(\n  y = c(top, half_way, low),\n  text = c(\"Salt, makers cut twice as much\", \"Halfway\",\n           \"Salt, makers cut little\"))\nggplot(price, aes(extra, deaths)) +\n  geom_hline(yintercept = c(top, low), colour = \"#8a4b00\") +\n  geom_hline(yintercept = half_way, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  geom_point(colour = \"#0f7981\", size = 2.5) +\n  geom_text(data = marks, aes(10, y, label = text),\n            hjust = 1, vjust = -0.45) +\n  annotate(\"text\", x = 0.3, y = 61, label = \"Visits\", hjust = 0,\n           vjust = -0.5, colour = \"#0f7981\") +\n  scale_x_continuous(breaks = seq(0, 10, 2)) +\n  scale_y_continuous(limits = c(0, 88)) +\n  labs(x = \"US$ a person for finding\", y = \"Deaths put off\")",
+      "figure": "figures/fig-price-1.svg",
+      "output": ""
+    },
+    "fig-year": {
+      "alt": "Two histograms of the extra fall in blood pressure seen after a year. Where visits work as hoped it centres near 5 and about 10 years in 100 fall under the trigger of 3. Where visits barely work it centres near 2 and about 29 years in 100 stay above 3.",
+      "caption": "What one year could show, with 10 villages on each side. Orange years pull the trigger: a false alarm above, a catch below. Simulated, with invented scatter.",
+      "code": "worlds <- c(\"Visits work as hoped: 5.2\", \"Visits barely work: 2\")\nset.seed(7)\nseen <- data.frame(\n  world = factor(rep(worlds, each = 10000), worlds),\n  fall = c(pretend(5.2, 10), pretend(2, 10)))\nseen$fires <- seen$fall < 3\nggplot(seen, aes(fall, fill = fires)) +\n  geom_histogram(binwidth = 0.5, boundary = 3) +\n  geom_vline(xintercept = 3, linetype = \"dashed\") +\n  facet_wrap(~world, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(breaks = c(-3, 0, 3, 6, 9)) +\n  coord_cartesian(xlim = c(-4, 11)) +\n  labs(x = \"Extra fall in pressure seen (mm Hg)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-year-1.svg",
+      "output": ""
+    },
+    "firstyear": {
+      "code": "# One pretend first year, many times. All these rules are ours.\n# 20 people with high pressure a village, measured twice.\npeople_each <- 20\nnoise <- sqrt(15^2 / people_each + 2^2) # of one village's change\npretend <- function(true, villages, lean = 0, times = 10000) {\n  side <- function() rowMeans(matrix(\n    rnorm(times * villages, 0, noise), times))\n  true + lean + side() - side()  # extra fall, visited villages\n}\nsizes <- c(5, 10, 20, 40)\nset.seed(104)\nalarm <- sapply(sizes, function(k) mean(pretend(5.2, k) < 3))\nmissed <- sapply(sizes, function(k) mean(pretend(2, k) >= 3))\nmiddle <- mean(pretend(3.2, 20) < 3)\nrbind(villages = sizes, alarm = round(100 * alarm),\n      missed = round(100 * missed))",
+      "output": "         [,1] [,2] [,3] [,4]\nvillages    5   10   20   40\nalarm      18   10    4    1\nmissed     35   29   21   13"
+    },
+    "helpers": {
+      "code": "for_visits <- sum(actors$visits > 0)\nagainst <- sum(actors$visits < 0)\nserved <- unique(people$village[visits$who])\nleft_out <- sum(people$high & !people$village %in% served)\nadults <- sum(people$village %in% served)\nnever <- sum(visits$who & people$told == 0)\nd_visits <- round(m(visits))\nd_salt <- round(m(salt))\nlow <- round(m(refuse))\ntop <- round(m(double))\nhalf_way <- (low + top) / 2",
+      "output": ""
+    },
+    "lean": {
+      "code": "set.seed(9)\nleaning <- mean(pretend(5.2, 20, lean = -1) < 3)\nround(100 * leaning)",
+      "output": "[1] 17"
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nactors <- read.csv(\"../files/actors.csv\")     # invented\nstaff <- read.csv(\"../files/staff.csv\")       # simulated\nheart <- read.csv(\"../../data/heart.csv\")     # real patients\nhigh <- people[people$high, ]\ncontrolled <- sum(high$treated == 1 & high$sbp < 140 &\n                    high$dbp < 90)",
+      "output": ""
+    },
+    "price": {
+      "code": "# the same visits, with a price for finding each person\nextra <- c(2, 4, 5, 6, 8, 10)\ndear <- sapply(extra, function(x)\n  m(run(\"visits\", change(c_visit = settings$c_visit + x))))\nprice <- data.frame(extra = c(0, extra),\n                    deaths = c(m(visits), dear))\nround(price)",
+      "output": "  extra deaths\n1     0     59\n2     2     50\n3     4     45\n4     5     43\n5     6     40\n6     8     37\n7    10     33"
+    },
+    "reach": {
+      "code": "# share reached, asked at 200 doors in 10 villages; villages\n# differ around the true share by about 0.15 (ours)\nask <- function(p, times = 10000) {\n  size <- p * (1 - p) / 0.15^2 - 1\n  here <- rbeta(times * 10, p * size, (1 - p) * size)\n  rowMeans(matrix(rbinom(times * 10, 20, here), times)) / 20\n}\nset.seed(8)\nfalse_reach <- mean(ask(0.8) < 0.5)\nmiss_reach <- mean(ask(0.4) >= 0.5)\nround(100 * c(false_reach, miss_reach), 1)",
+      "output": "[1] 0 5"
+    },
+    "runs": {
+      "code": "# As in the brief: forty runs, and one run without a policy\n# for each seed, used for every option.\nseeds <- 1:40\nnow <- lapply(seeds, function(k) follow(0, seed = k))\ndead <- function(d, by = 20) sum(d <= by, na.rm = TRUE)\nrun <- function(option, s = settings) {\n  r <- reach_of(option, s)\n  each <- sapply(seeds, function(k) {\n    new <- follow(r$drop, s, seed = k)\n    gain <- years_lived(new) - years_lived(now[[k]])\n    c(deaths = dead(now[[k]]) - dead(new),\n      first = dead(now[[k]], 1) - dead(new, 1),\n      years = sum(gain),\n      poorest = sum(gain[people$wealth == 1]))\n  })\n  list(cost = r$cost, who = r$helped, helped = sum(r$helped),\n       mean = rowMeans(each))\n}\nchange <- function(...) modifyList(settings, list(...))\ntablets <- run(\"tablets\")\nvisits <- run(\"visits\")\nsalt <- run(\"salt\")\nleave <- run(\"visits\", change(reach = 0.4))  # nurses leave\nweak <- run(\"visits\", change(visit = 3.2))   # visits work less\nrefuse <- run(\"salt\", change(grams = 0.3))   # makers cut little\ndouble <- run(\"salt\", change(grams = 2))     # they cut twice\n\nm <- function(x) x$mean[[\"deaths\"]]\ngrid <- rbind(c(m(tablets), m(visits), m(salt)),\n              c(m(tablets), m(leave), m(salt)),\n              c(m(tablets), m(weak), m(salt)),\n              c(m(tablets), m(visits), m(refuse)),\n              c(m(tablets), m(visits), m(double)))\ncolnames(grid) <- c(\"tablets\", \"visits\", \"salt\")\nworst <- apply(apply(grid, 1, max) - grid, 2, max) # regret\nround(worst)\nbase <- sapply(now, dead)          # deaths without a policy\nbase1 <- sapply(now, dead, by = 1) # in the first year alone\nshare <- function(x)\n  round(100 * x$mean[[\"poorest\"]] / x$mean[[\"years\"]])",
+      "output": "tablets  visits    salt \n     72      17      48 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -59,18 +106,20 @@
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
-    "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
+    "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/practice/index.md": "28c40a4e15db5724c230194a6cce95610d735675aa1a1b883a1b3b5c666e654b",
-    "content/lectures/health-system/practice/index.qmd": "1ad2fa2af4c2336d255476d2f07bf5d681a3756afef9c24098ba80db81d342ea",
+    "content/lectures/health-system/practice/figures/fig-price-1.svg": "fc8dfed761f18a66faf4d4c285112837b92fd3d83612568b7534c4aa99833d94",
+    "content/lectures/health-system/practice/figures/fig-year-1.svg": "518ddf74e8efde3d80fdd09045d30c820cb332209ac526bc90357b2af8ca2489",
+    "content/lectures/health-system/practice/index.md": "af29db843c8cd5ee1d32bcd4e92514b3709a9dcecf98b47f356842a61981f6d4",
+    "content/lectures/health-system/practice/index.qmd": "8d92dbf424a06895b19a41ea9ba413883287b09f6be1e73f1f94293742677643",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
