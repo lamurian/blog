@@ -1,5 +1,64 @@
 {
-  "chunks": {},
+  "chunks": {
+    "all": {
+      "code": "staff$need <- staff$visits * per_visit * days_open * extra /\n  (60 * a_nurse)\nstaff$ratio <- staff$filled / staff$need\nstaff$band <- cut(staff$km, c(0, 40, 80, Inf),\n  labels = c(\"up to 40 km\", \"41 to 80 km\", \"over 80 km\"))\nneed <- sum(staff$need)\nshort <- sum(staff$filled < staff$need)\nc(visits = sum(staff$visits), need = need, here = here,\n  short = short)",
+      "output": "  visits     need     here    short \n5310.000  465.487  498.000   26.000 "
+    },
+    "assumptions": {
+      "code": "try_with <- function(extra = 1.25, days = 220) {\n  n <- staff$visits * per_visit * 300 * extra / (60 * 7 * days)\n  r <- tapply(staff$filled / n, staff$band, median)\n  data.frame(need = sum(n), short = sum(staff$filled < n),\n             near = r[[1]], far = r[[3]])\n}\ncases <- rbind(try_with(), try_with(days = 200),\n  try_with(days = 240), try_with(extra = 1),\n  try_with(extra = 1.5))\nround(cases, 2)",
+      "output": "    need short near  far\n1 465.49    26 1.43 0.52\n2 512.04    32 1.30 0.47\n3 426.70    24 1.56 0.57\n4 372.39    18 1.78 0.65\n5 558.58    38 1.19 0.43"
+    },
+    "bands": {
+      "code": "mid <- tapply(staff$ratio, staff$band, median)\nn_band <- table(staff$band)\nshort_band <- tapply(staff$filled < staff$need, staff$band, sum)\nvisits_band <- tapply(staff$visits, staff$band, mean)\nnurses_band <- tapply(staff$filled, staff$band, mean)\nround(rbind(mid, short_band, n_band, visits_band, nurses_band), 2)",
+      "output": "            up to 40 km 41 to 80 km over 80 km\nmid                1.43        1.11       0.52\nshort_band         3.00        9.00      14.00\nn_band            25.00       29.00      18.00\nvisits_band       78.40       66.31      79.28\nnurses_band       10.08        6.28       3.56"
+    },
+    "density": {
+      "code": "year <- subset(systems, year == 2019 & !is.na(nurses))\nfour <- year[match(c(\"LKA\", \"THA\", \"IDN\", \"USA\"), year$code), ]\nfour[c(\"country\", \"nurses\")]\nmiddle <- median(year$nurses)",
+      "output": "           country nurses\n2444     Sri Lanka  2.151\n4076      Thailand  3.069\n1844     Indonesia  3.781\n4388 United States 13.020"
+    },
+    "fig-distance": {
+      "alt": "Scatter of the ratio of nurses in post to nurses needed against kilometres from the capital, 1 to 155. Near the capital most points lie above 1, a few above 3. The thick line for the middle centre falls from about 1.4 up to 40 km, to 1.1 from 41 to 80 km, and to 0.5 over 80 km.",
+      "caption": "Simulated nurses, needs from invented task times and our assumptions. Nurses in post as a share of need, by distance from the capital. At 1 a centre has just enough; the thick lines mark the middle centre of each distance group.",
+      "code": "middles <- data.frame(x = c(0, 40, 80), xend = c(40, 80, 156),\n                      y = as.vector(mid))\nstaff$state <- ifelse(staff$filled < staff$need, \"too few\",\n                      \"enough\")\nggplot(staff, aes(km, ratio)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\",\n             colour = \"#484d54\") +\n  geom_point(aes(colour = state, shape = state), size = 2.8) +\n  geom_segment(data = middles, linewidth = 1.4,\n               aes(x = x, xend = xend, y = y, yend = y)) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_y_continuous(limits = c(0, 4), breaks = 0:4) +\n  scale_x_continuous(breaks = c(0, 40, 80, 120, 160)) +\n  labs(x = \"Kilometres from the capital\", y = \"Has / needs\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-distance-1.svg",
+      "output": ""
+    },
+    "fig-post": {
+      "alt": "Scatter of nurses in post against nurses needed for 72 health centres, with a dashed line where the two are equal. Centres up to 40 km from the capital lie mostly above the line. Centres over 80 km lie mostly far below it, several with one to three nurses against a need of 6 to 11.",
+      "caption": "Simulated nurses, needs from invented task times and our assumptions. Each point is a health centre. Below the dashed line it has fewer nurses than its work needs.",
+      "code": "library(ggplot2)\nlooks <- c(\"#0f7981\", \"#8b9098\", \"#8a4b00\")\nggplot(staff, aes(need, filled, colour = band, shape = band)) +\n  geom_abline(slope = 1, intercept = 0, linetype = \"dashed\",\n              colour = \"#484d54\") +\n  geom_point(size = 3, alpha = 0.85) +\n  annotate(\"text\", x = 0, y = 16, hjust = 0, lineheight = 0.9,\n           label = \"more nurses\\nthan needed\") +\n  annotate(\"text\", x = 17, y = 1.2, hjust = 1, lineheight = 0.9,\n           label = \"fewer nurses\\nthan needed\") +\n  scale_colour_manual(values = looks) +\n  scale_shape_manual(values = c(16, 15, 17)) +\n  coord_cartesian(xlim = c(0, 17), ylim = c(0, 17)) +\n  labs(x = \"Nurses the work needs\", y = \"Nurses in post\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-post-1.svg",
+      "output": ""
+    },
+    "leaving": {
+      "code": "gone <- tapply(staff$left, staff$band, sum)\ncame <- tapply(staff$hired, staff$band, sum)\nper_100 <- 100 * gone / tapply(staff$filled, staff$band, sum)\nrbind(gone, came, per_100 = round(per_100, 1))",
+      "output": "        up to 40 km 41 to 80 km over 80 km\ngone           16.0        18.0        7.0\ncame           20.0         9.0        6.0\nper_100         6.3         9.9       10.9"
+    },
+    "load": {
+      "code": "staff <- read.csv(\"../files/staff.csv\")        # simulated\ntasks <- read.csv(\"../files/tasks.csv\")        # invented\nsystems <- read.csv(\"../files/systems.csv\")    # real\nhere <- sum(staff$filled)",
+      "output": ""
+    },
+    "minutes": {
+      "code": "tasks$each <- tasks$share * tasks$minutes\ntasks\nper_visit <- sum(tasks$each)",
+      "output": "                        task share minutes each\n1     Greeting and measuring   1.0       4  4.0\n2     Seeing a patient alone   0.6      11  6.6\n3         Helping the doctor   0.4       7  2.8\n4 Giving medicine and advice   0.8       4  3.2\n5            Writing it down   1.0       5  5.0"
+    },
+    "move": {
+      "code": "missing <- sum(pmax(staff$need - staff$filled, 0))\nspare <- sum(pmax(staff$filled - staff$need, 0))\nneed_whole <- sum(ceiling(staff$need))\nc(missing = missing, spare = spare, need_whole = need_whole)",
+      "output": "   missing      spare need_whole \n  90.87662  123.38961  503.00000 "
+    },
+    "one": {
+      "code": "days_open <- 300   # our assumption\nextra <- 1.25      # our assumption: a quarter more for other work\na_nurse <- 220 * 7 # our assumption: hours in a year\nc68 <- staff[staff$facility == 68, ]\nminutes_day <- c68$visits * per_visit\nhours_patients <- minutes_day * days_open / 60\nhours_all <- hours_patients * extra\nc68_need <- hours_all / a_nurse\nc(minutes_day, hours_patients, hours_all, c68_need)",
+      "output": "[1] 1512.000000 7560.000000 9450.000000    6.136364"
+    },
+    "posts": {
+      "code": "by_band <- aggregate(cbind(posts, filled, need) ~ band, staff, sum)\nby_band\nempty <- with(by_band, posts - filled)\ntoo_small <- sum(staff$posts < staff$need)",
+      "output": "         band posts filled     need\n1 up to 40 km   208    252 171.8182\n2 41 to 80 km   230    182 168.5747\n3  over 80 km   142     64 125.0942"
+    },
+    "share": {
+      "code": "less <- per_visit - tasks$each[1]\nneed_shared <- need * less / per_visit\nshort_shared <- sum(staff$filled < staff$need * less / per_visit)\nc68_shared <- c68_need * less / per_visit\nc(less, need_shared, short_shared, c68_shared)",
+      "output": "[1]  17.6000 379.2857  19.0000   5.0000"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +121,17 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/workforce/index.md": "dfdb9b98d422cc05f54c0354692d1ab6ee94588af054a80c030983d57547da84",
-    "content/lectures/health-system/workforce/index.qmd": "c2e2d6e05c03dcaff7cfa0ec6cdfae1cc17af688793a8339b7b8ee97c68f77e1",
+    "content/lectures/health-system/workforce/figures/fig-distance-1.svg": "4e1f7005aaeb5b3cc599ccb836419209a596a5e9229e879f8d6ffa004668af68",
+    "content/lectures/health-system/workforce/figures/fig-post-1.svg": "bc4db67804658848b59ecd1cd1b7ef893d0d5532d3a568480f98a6c0cba94298",
+    "content/lectures/health-system/workforce/index.md": "db58da5d5b1e584ea5841b4496bd5a79fec3e838d1b6ac27c0a96251e0da9ed9",
+    "content/lectures/health-system/workforce/index.qmd": "29fe65a54254af5de55b5a4373eef0e4b0b86cbb461cf6d48a6e3fc12d1557da",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
