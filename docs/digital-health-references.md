@@ -45,6 +45,11 @@ the writers read is noted under each chapter.
 - WHO (2019). *WHO guideline: recommendations on digital interventions for health system strengthening*.
   <https://www.who.int/publications/i/item/9789241550505>
 
+**Read by the writer.** the WHO classification of 2023 (terms, introduction, groups and the code
+list); the WHO guideline of 2019, summary and definitions (ten recommendations; Labrique 2020
+says nine); the global strategy, objectives and glossary; Oh 2005, most of it. Labrique and van
+Gemert-Pijnen are not cited.
+
 ## 2. `system`
 
 - Winter, Ammenwerth, Haux et al. (2023). Health Information Systems. *Health
@@ -61,6 +66,11 @@ the writers read is noted under each chapter.
   <https://doi.org/10.1186/1472-6963-13-s2-s9> Open: PMC3668230.
 - Winter 2023 is open access: chapters on basic concepts, on what systems are made of, and on architecture.
 
+**Read by the writer.** Winter and others, chapter 2 and parts of chapter 3; WHO 2007, the
+definition pages; Star and Ruhleder, abstract only, so their list of marks is cited through two
+later open articles: Wentzer and Bygholm (2007), <https://doi.org/10.5334/ijic.218>, and Harris
+and others (2021), <https://doi.org/10.1017/cts.2021.846>, the passages on it.
+
 ## 3. `ground`
 
 - Adair-Rohani, Zukor, Bonjour et al. (2013). Limited electricity access in health
@@ -72,6 +82,11 @@ the writers read is noted under each chapter.
   <https://doi.org/10.1186/s12992-018-0424-z> Open: PMC6215624.
 - World Bank indicators: <https://data.worldbank.org/indicator/IT.NET.USER.ZS>, EG.ELC.ACCS.ZS
 - WHO implementation guide (see `practice`), on the enabling environment.
+
+**Read by the writer.** Adair-Rohani in full (its abstract says 28% of all facilities had
+reliable power, its text and Table 3 say of those with electricity: the chapter follows the
+text); Labrique on infrastructure and offline work only; a WHO news release of 14 January 2023,
+not the report.
 
 ## 4. `architecture`
 
@@ -86,6 +101,13 @@ the writers read is noted under each chapter.
   (Infostructure) for Health*. <https://www.itu.int/dms_pub/itu-d/opb/str/D-STR-E_HEALTH.10-2020-PDF-E.pdf>
 - OpenHIE architecture: <https://guides.ohie.org/arch-spec/>; X-Road: <https://x-road.global/>
 
+**Read by the writer.** the WHO and ITU handbook, passages of sections 2 to 6; OpenHIE 5.2
+(August 2024), overview and principles; X-Road pages and architecture document 1.13, design
+goals; Kapitan, most of it; Mandl and Kohane 2009, opening only. Added: Mandl and others (2012),
+The SMART Platform, <https://doi.org/10.1136/amiajnl-2011-000622>, abstract and opening; the G20
+New Delhi declaration (2023) on digital public infrastructure. OpenHIE 5.2 and Kapitan are later
+than the chapter's date.
+
 ## 5. `registries`
 
 - Maina, Ouma, Macharia et al. (2019). A spatial database of health facilities managed by
@@ -97,6 +119,12 @@ the writers read is noted under each chapter.
 - MEASURE Evaluation, WHO and others, *Master Facility List Resource Package* (2018):
   <https://www.measureevaluation.org/resources/publications/ms-18-134.html> (check the record)
 
+**Read by the writer.** Maina: background, sources and cleaning; South: most of it; the resource
+package in parts, at WHO: <https://www.who.int/publications/i/item/-9789241513302> (the page of
+MEASURE was not opened). Added: WHO (2015), minimum data set for a health workforce registry,
+<https://www.who.int/publications/i/item/9789241549226>. That a number is never used again is
+our advice, not the package's.
+
 ## 6. `hosting`
 
 - Kuo (2011). Opportunities and Challenges of Cloud Computing to Improve Health Care
@@ -106,6 +134,11 @@ the writers read is noted under each chapter.
   carbon footprint assessment of the NHS in England. *The Lancet Planetary Health*, 5(2),
   e84-e92. <https://doi.org/10.1016/s2542-5196(20)30271-0> Open: PMC7887664.
 - NIST (2011). *The NIST Definition of Cloud Computing*, SP 800-145. <https://doi.org/10.6028/NIST.SP.800-145>
+
+**Read by the writer.** SP 800-145 in full; Kuo in full; Tennison: summary and methods. Added:
+Jansen and Grance (2011), SP 800-144, <https://doi.org/10.6028/NIST.SP.800-144>, on
+accountability, backups and place; Masanet and others (2020) on electricity of data centres,
+<https://doi.org/10.1126/science.aba3758>, opening only.
 
 ## 7. `reliability`
 
@@ -121,6 +154,11 @@ the writers read is noted under each chapter.
   <https://doi.org/10.4018/ijeach.2020010110>
 - Beyer and others (eds.) (2016). *Site Reliability Engineering*, chapter "Embracing Risk".
   <https://sre.google/sre-book/embracing-risk/>
+
+**Read by the writer.** Larsen in full (its categories add to 76, the caption of its Figure 1
+says 79); Sittig, abstract only; the chapter on risk in the parts used. Added: Brown and others
+(2007) on records after Hurricane Katrina, <https://doi.org/10.2105/AJPH.2006.104943>, abstract.
+Walsh 2020 was closed and is not cited.
 
 ## 8. `security`
 
@@ -162,6 +200,13 @@ the writers read is noted under each chapter.
   <https://www.england.nhs.uk/long-read/digital-clinical-safety-assurance/>
 - Regulation (EU) 2017/745 on medical devices: <https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng> (Article 2, Annex VIII rule 11)
 
+**Read by the writer.** Read in full: Magrabi 2012; Kim 2017; NHS England's page as archived on
+4 December 2023. In part: Regulation (EU) 2017/745, recital 19, Articles 2(1) and 52, Annex VIII
+rule 11. Magrabi 2015: abstract. Added: DCB0160, specification and guidance (2018), sections on
+the risk process; MDCG 2019-11, the parts on records; *Site Reliability Engineering*, passages
+of two chapters, <https://sre.google/sre-book/introduction/>; Dijkstra, EWD249, the passage
+quoted.
+
 ## 10. `telehealth`
 
 - Flodgren, Rachas, Farmer et al. (2015). Interactive telemedicine: effects on
@@ -180,6 +225,10 @@ the writers read is noted under each chapter.
   Consultations at Macro, Meso, and Micro Levels: Mixed-Method Study. *Journal of Medical
   Internet Research*, 20(4), e150. <https://doi.org/10.2196/jmir.9897> Open: PMC5930173.
 
+**Read by the writer.** Salisbury in full; Payne: methods, results, discussion; Greenhalgh 2018
+in part; Flodgren: abstract only; the WHO guideline of 2019 on telemedicine
+(<https://iris.who.int/handle/10665/311941>). VOCAL 2016 was not used.
+
 ## 11. `portal`
 
 - Delbanco, Walker, Bell et al. (2012). Inviting Patients to Read Their Doctors' Notes: A
@@ -193,6 +242,12 @@ the writers read is noted under each chapter.
   *BMJ Quality & Safety*, 29(12), 1019-1032. <https://doi.org/10.1136/bmjqs-2019-010581>
   Open: PMC7785164.
 - Eurostat: <https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/>
+
+**Read by the writer.** Read in full: Delbanco, Bell, Neves. Added: Steitz and others (2023),
+people who see test results at once, abstract, results and limits; Ip and others (2021), parents
+in teenagers' accounts, abstract and discussion; Green and others (2008), blood pressure at home
+with messages, abstract and parts. Delbanco and Green have published corrections that could not
+be read.
 
 ## 12. `divide`
 
@@ -208,6 +263,9 @@ the writers read is noted under each chapter.
 - Tudor Hart (1971). THE INVERSE CARE LAW. *The Lancet*, 297(7696), 405-412.
   <https://doi.org/10.1016/s0140-6736(71)92410-x>
 - WCAG 2.2 (W3C, 5 October 2023): <https://www.w3.org/TR/WCAG22/>
+
+**Read by the writer.** Veinot and Crawford in full; Neter: methods and results; WCAG 2.2, the
+criteria named in the chapter; Eurostat's metadata. Tudor Hart was not opened and is not cited.
 
 ## 13. `evidence`
 
@@ -226,6 +284,11 @@ the writers read is noted under each chapter.
   <https://www.nice.org.uk/corporate/ecd7>
 - WHO (2016). *Monitoring and evaluating digital health interventions*: <https://www.who.int/publications/i/item/9789241511766>
 - The German agency BfArM on DiGA did not answer from here: use Stern 2022.
+
+**Read by the writer.** Eysenbach in full; Baumel, abstract, methods and results on staying;
+Proudfoot and Stern, abstracts; NICE's framework, introduction, sections A to C and standards 13
+to 16 (August 2022); WHO 2016, chapter 1 in part. Added: Gerke, Stern and Minssen (2020) on
+Germany's list, <https://doi.org/10.1038/s41746-020-0306-7>, the passages on the rules.
 
 ## 14. `governance`
 
@@ -250,6 +313,10 @@ the writers read is noted under each chapter.
 - WHO, ITU (2012). *National eHealth Strategy Toolkit*. <https://www.who.int/publications/i/item/national-ehealth-strategy-toolkit>,
   <https://www.itu.int/pub/D-STR-E_HEALTH.05-2012>
 
+**Read by the writer.** Sheikh, methods, results and conclusions; Coiera, extracts of the text;
+the WHO and ITU toolkit, the parts on components, standards and compliance; Greenhalgh 2010 and
+Morrison 2011, abstracts only.
+
 ## 15. `ownership`
 
 - Fleming, Culler, McCorkle et al. (2011). The Financial And Nonfinancial Costs Of
@@ -263,6 +330,11 @@ the writers read is noted under each chapter.
 - Digital Public Goods Alliance, the standard: <https://www.digitalpublicgoods.net/standard>
 - WHO implementation guide (see `practice`), chapter on budget and total cost of ownership.
 
+**Read by the writer.** Fleming, abstract; WHO's investment guide, chapter 7; the Digital Public
+Goods standard. Koppel and Kreda could not be opened: described from the summary of the Agency
+for Healthcare Research and Quality. Added: Goodman and others (2011),
+<https://doi.org/10.1136/jamia.2010.008946>, the parts on contracts.
+
 ## 16. `scale`
 
 - Huang, Blaschke, Lucas (2017). Beyond pilotitis: taking digital health interventions to
@@ -275,6 +347,9 @@ the writers read is noted under each chapter.
   l2068. <https://doi.org/10.1136/bmj.l2068> Open: PMC6519511.
 - WHO, *The MAPS toolkit: mHealth assessment and planning for scale* (2015):
   <https://www.who.int/publications/i/item/9789241509510>
+
+**Read by the writer.** Labrique, and Greenhalgh and Papoutsi, in full; Huang, all but some of
+the case detail; WHO MAPS, summary, axes and scoring.
 
 ## 17. `countries`
 
@@ -319,6 +394,10 @@ the writers read is noted under each chapter.
 - **Regulation (EU) 2025/327** of 11 February 2025 on the European Health Data Space, OJ L, 5 March 2025:
   <https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng>. Articles 3 to 15, 23, 25 to 49, 105.
 
+**Read by the writer.** Regulation (EU) 2025/327, Articles 1 to 33, 36 to 43 in part and 105,
+Annexes I and II, recitals to them; Directive 2011/24/EU, Article 11; Jogi, Bruthans and
+Marelli, main text.
+
 ## 19. `reuse`
 
 - Brück, Sanmark, Ponkilainen et al. (2024). European health regulations reduce
@@ -347,6 +426,11 @@ the writers read is noted under each chapter.
 - **Regulation (EU) 2025/327**: Articles 50 to 81, 105. <https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng>
 - Findata: <https://findata.fi/en/>
 
+**Read by the writer.** Regulation (EU) 2025/327, Articles 50 to 75 and 105, recitals to them;
+Bruck and Carter in full; de Man, abstract, results and limits; Green and Ritchie, the
+framework. Added: the first Finnish survey of applicants (Reito and others), the original
+article.
+
 ## 20. `needs`
 
 - Gulliksen, Göransson, Boivie et al. (2003). Key principles for user-centred systems
@@ -365,6 +449,14 @@ the writers read is noted under each chapter.
 - Principles for Digital Development: <https://digitalprinciples.org/> (refused our program; cite only if read)
 - WHO SMART guidelines: <https://www.who.int/teams/digital-health-and-innovation/smart-guidelines>
 
+**Read by the writer.** Unertl, main sections; Gulliksen and LeRouge, abstracts; WHO's page and
+slides on SMART guidelines, which name five layers; WCAG 2.2, three criteria. Mehl was closed
+and not read. Added on the number of testers: Nielsen and Landauer (1993),
+<https://doi.org/10.1145/169059.169166>, Virzi (1992),
+<https://doi.org/10.1177/001872089203400407>, and Faulkner (2003),
+<https://doi.org/10.3758/BF03195514>, abstracts; Nielsen's column of 2000. The Principles for
+Digital Development are not cited.
+
 ## 21. `team`
 
 - Hersh (2010). The Health Information Technology Workforce. *Applied Clinical
@@ -374,6 +466,12 @@ the writers read is noted under each chapter.
   low and middle income countries. *Globalization and Health*, 14(1), 103.
   <https://doi.org/10.1186/s12992-018-0424-z> Open: PMC6215624.
 - NHS England or other open reports only if opened. Search for one open review on digital skills of health workers.
+
+**Read by the writer.** Hersh: background, methods and results; Labrique in part. Added: Borges
+do Nascimento and others (2023), an overview of reviews on what helps and hinders health workers
+with digital tools, <https://doi.org/10.1038/s41746-023-00899-4>: results and quality; Nguyen
+and others (2024), a scoping review of training nurses in electronic records,
+<https://doi.org/10.1093/jamia/ocae228>: results and limits.
 
 ## 22. `learning`
 
@@ -393,6 +491,11 @@ the writers read is noted under each chapter.
   of the literature. *International Journal of Medical Informatics*, 84(2), 87-100.
   <https://doi.org/10.1016/j.ijmedinf.2014.10.001>
 
+**Read by the writer.** Added and used in place of the edition of 2012: Ivers and others (2025),
+Audit and feedback, <https://doi.org/10.1002/14651858.CD000259.pub4>, abstract in full (an
+update of June 2026 is later than the chapter and was not read). Read: Ivers 2012, Dowding and
+Hoxha, abstracts; Foley and Vale, introduction and framework. Friedman is not cited.
+
 ## 23. `models`
 
 - Wong, Otles, Donnelly et al. (2021). External Validation of a Widely Implemented
@@ -410,6 +513,12 @@ the writers read is noted under each chapter.
 - WHO (2024). *Ethics and governance of artificial intelligence for health: guidance on large multi-modal
   models*. <https://www.who.int/publications/i/item/9789240084759>
 - Regulation (EU) 2024/1689 (the AI Act): <https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng> (Articles 6, 14, 26, 113)
+
+**Read by the writer.** Wong, main text; Finlayson, the letter and its table; DECIDE-AI,
+abstract, checklist and parts; WHO 2024, the passages on false answers and on data; the AI Act,
+Articles 3 in part, 4, 6, 14, 26, 111 and 113. Added: Regulation (EU) 2026/1744, which amends it
+and postpones the duties for high-risk systems,
+<https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng>: the changes to Articles 4, 6, 111 and 113.
 
 ## 24. `practice`
 

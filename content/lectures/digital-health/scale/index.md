@@ -18,7 +18,7 @@ params:
 
 
 It worked beautifully in five places. The director has the figure to prove it:
-over two years, 86% of the visits in the pilot places
+86% of the visits in the pilot places
 reached the **platform**, the computers and services that all the province's
 programs share. "Now the same," says the director, "in the other
 115."
