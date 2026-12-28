@@ -167,7 +167,7 @@ slides:
       Both are needed. Carrying codes from one to the other is mapping, later.
 
   - layout: content
-    heading: On Monday
+    heading: Beside the count
     steps: true
     body: |
       - Pick by any name; keep the words typed
@@ -179,8 +179,11 @@ slides:
       Each of these can be asked of whoever runs the record system.
 
   - layout: statement
-    heading: We can name a disease
+    heading: The rule beside the number
     body: |
-      What about a number from a laboratory?
+      **195** patients: ischaemic heart disease or a disorder of a coronary artery.
+
+      **57** of them on the kind of pain alone.
     notes: |
-      Next chapter: Two Hundred of What?
+      The doctor writes the rule and the edition next to the count, so that a
+      reader knows what was asked for.

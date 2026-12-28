@@ -17,11 +17,13 @@ params:
 ---
 
 
-The right people can read the record now, and so can the computer. "Let it speak
-up," says the doctor. "We miss people whose blood pressure is high and who take
-nothing for it."
+"It beeps at everybody," says the doctor at lunch, standing in the office of
+the records officer, who has charge of the files at our
+[heart clinic](/lectures/interoperability/information/).
 
-The records officer writes the rule in a few minutes. If the pressure at a visit
+The doctor had asked for the beep. "We miss people whose blood pressure is high
+and who take nothing for it. Let the computer speak up."
+The records officer wrote the rule in a few minutes. If the pressure at a visit
 is 140 mm Hg (millimetres of mercury) or higher, and the patient takes no
 medicine for it, beep. The limit belongs to our story and is no advice about
 whom to treat.
@@ -30,13 +32,11 @@ A program that puts knowledge about this patient in front of somebody at the
 moment of a decision is called **clinical decision support**. Our beep, which
 the trade calls an **alert**, is about the smallest specimen there is.
 
-We try it on a file of 2,500 patients with high blood pressure, seen
-every three months for up to three years. The file is **simulated**: a computer
-made up every patient and visit, and it says nothing about any real medicine.
+We tried it on the practice clinic, 2,500 simulated patients with high blood
+pressure, seen every three months for up to three years. A computer made up every
+patient and visit, so nothing here says anything about a real medicine.
 
-## It beeps at everybody
-
-By lunch the doctor is back. "It beeps at everybody."
+## Counting the beeps
 
 We count before we argue. The rule fires 10,819 times in
 26,090 visits, for
@@ -81,13 +81,14 @@ Of every 100 alerts, 81
 are about a patient it had already beeped about.
 
 The file also notes whether a heart attack or a stroke came before the next
-visit. How often did one follow an alert?
+visit, so we can count how often one followed an alert.
 
 {{% lectures/keynumber %}}
 1.3%
 <!--slot-->
 
-of the alerts were followed by a heart attack or a stroke before the next visit:
+of the alerts were followed by a heart attack or a stroke before the next visit.
+That is
 139 of 10,819.
 
 {{% /lectures/keynumber %}}
@@ -95,7 +96,7 @@ of the alerts were followed by a heart attack or a stroke before the next visit:
 It is tempting to call the other 99 in 100
 wrong. That nothing followed does not make them so. An alert speaks about risk,
 like a forecast of a small chance of rain, which a dry day does not disprove.
-The rule does point somewhere. Among patients on no medicine, a heart attack or
+Among patients on no medicine, a heart attack or
 stroke followed 0.3 in 100 visits below the limit,
 and 1.3 in 100 alerts. All quiet visits, treated
 patients included, come to 0.8.
@@ -105,9 +106,6 @@ have changed, which is [a different question](/lectures/causal-inference/questio
 what to do for any patient. Also, 356 patients stopped coming,
 and the file knows nothing of them afterwards. Their silence is no good news,
 and a missed visit is no reason to blame anybody.
-
-So the alert has a point, and there are far too many of them. Can we turn it
-down?
 
 {{% lectures/code %}}
 
@@ -141,9 +139,10 @@ round(100 * followed, 2)
 ## Every repair costs something
 
 Four ideas arrive before the coffee is cold. The doctor would raise the limit to
-160. The records officer would wait until two visits in a row agree. The
-statistician would beep once, and not again until a visit has passed with no
-reason to. You would send it only to somebody who can act.
+160, and the records officer would wait until two visits in a row agree. The
+statistician, who wants to know what every count rests on, would beep once and
+then stay silent until a visit has passed with no reason to beep. You would send
+it only to somebody who can act.
 
 The first three change which visits beep, so we can count what they save and
 what they miss. The rule as written had an alert at the visit just before
@@ -205,18 +204,21 @@ less. Beeping once is the odd one. Just before the event it had warned of only
 31, yet at some visit up to then it had warned of
 all 219 that the first rule ever did.
 
-Is a warning given a year ago still a warning? "No," says the doctor, "I
-forget." The statistician answers that hearing it twelve times is how people
-learn to forget. Sensible people differ, and our file cannot settle it, because
-it records nobody's memory.
+The doctor says that a warning from a year ago no longer counts. "I forget." The statistician answers that hearing it twelve times is how people learn
+to forget. Sensible people differ, and our file cannot settle it, because it
+records nobody's memory.
 
-Your own idea changes who is interrupted: one box shown to clerk, nurse and
-doctor is three interruptions. The file does not say who saw what.
+Your own idea changes who is interrupted, since one box shown to clerk, nurse and
+doctor is three interruptions.
 
 {{% lectures/takeaway %}}
 
-Every way of beeping less misses something. Choose on purpose what to miss, and
-write it down.
+On the practice clinic the rule fired 10,819 times and had warned, at
+the visit just before, of 139 of
+260 events. A limit of 160 leaves
+1,815 alerts and warns of
+47. Every way of beeping less misses something,
+so choose on purpose what to miss and write it down.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -261,9 +263,6 @@ ggplot(sweep, aes(alerts, at_visit)) +
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A rule can also be quietened by nobody changing it at all.
-
 {{% lectures/code %}}
 
 ``` r
@@ -302,8 +301,10 @@ Two names from screening, and every limit at once
 
 ## People stop hearing
 
-The shepherd boy who cried wolf ended up shouting alone. With computers this is
-**alert fatigue**. <a href="#fig-repeat" class="quarto-xref">Figure 2</a> shows how often our rule cried about one person.
+A rule can also go quiet when nobody changes it at all. The village stopped
+answering the shepherd boy who cried wolf, and people who hear a computer too
+often do the same. This is **alert fatigue**. <a href="#fig-repeat" class="quarto-xref">Figure 2</a> shows how often our
+rule cried about one person.
 
 <figure id="fig-repeat">
 <img src="figures/fig-repeat-1.svg" alt="Bar chart of the number of patients by how many alerts they had, from 1 to 12. The bar is highest at one alert, about 340, falls to about 110 at eight to ten, and rises a little to 142 at twelve." loading="lazy">
@@ -340,18 +341,18 @@ ggplot(data.frame(times), aes(times)) +
 
 A review gathered 70 trials, up to 2003, in which chance decided who got
 decision support.[^3] About two in three of the comparisons improved what
-clinicians did. Four features marked them out: the help came by itself as part
-of the usual work, at the time and place of the decision, as a recommendation
-rather than a mere description, and from a computer. With all four, 30 of 32
-systems improved practice, against 18 of 39 with one or more missing. That is
+clinicians did. Four features marked those out. The help came by itself as part
+of the usual work, it came at the time and place of the decision, it recommended
+something instead of only describing, and a computer produced it. With all four,
+30 of 32 systems improved practice, against 18 of 39 with one or more missing. That is
 what clinicians did, a step short of patients doing better.
 
 A common checklist asks for **five rights**: the right information, person,
 form, channel and moment.[^4] Our beep gives thin information, one number. It
 should reach somebody who can decide about a medicine, while the patient is
-there. Form is a trade: in a small laboratory study of 12 prescribers, a box
-that stopped the work was noticed and resented, and a quiet note at the side of
-the screen annoyed less and was often missed.
+there. The form is a trade-off. In a small laboratory study of 12 prescribers, a
+box that stopped the work was noticed and resented, while a quiet note at the
+side of the screen annoyed less and was often missed.
 
 One hospital's advice says that changing direction is easier than
 stopping.[^5] When its ordering screen began to suggest three doses a day of
@@ -366,9 +367,6 @@ whose pressure crosses our limit most often.
 <img src="figures/fig-display-1.svg" alt="Blood pressure over 12 visits, moving between 131 and 149 mm Hg around a dashed line at 140. Visits at or above the line are marked as alerts, six of them, separated by quiet visits below it." loading="lazy">
 <figcaption>Figure 3: Simulated. One patient who took no medicine. The pressure hovers about the limit, so the rule beeps, falls silent and beeps again.</figcaption>
 </figure>
-
-Six beeps do not show what one glance does.
-
 {{% lectures/deeper %}}
 How much weight the four features can bear
 <!--slot-->
@@ -383,9 +381,6 @@ from sharing the advice with patients, and from asking for a reason when advice
 was not followed.
 
 {{% /lectures/deeper %}}
-
-All of this assumes that the rule can read what it is given.
-
 {{% lectures/code %}}
 
 ``` r
@@ -411,7 +406,7 @@ ggplot(one, aes(visit + 1, pressure)) +
 
 ## The rule believes what it is told
 
-As our own experiment, we break the file in two ways. A tenth of the visits send
+To see what happens when the rule cannot read what it is given, we break the file ourselves in two ways. A tenth of the visits send
 the pressure in kilopascals, another unit, and lose the unit, so that 160
 arrives as 21. Or, separately, the pharmacy sends the medicine
 under a name the rule does not know.
@@ -427,11 +422,11 @@ under a name the rule does not know.
 
 </div>
 <!--slot-->
-Simulated clinic, broken on purpose: the same rule throughout.
+Simulated clinic, broken on purpose, with the same rule throughout.
 {{% /lectures/table %}}
 
-With units lost, 1,061 alerts vanish, and a silent
-rule looks just like a healthy patient. With the medicine unrecognised, it
+With units lost, 1,061 alerts vanish, and the
+silence looks just like a healthy patient. With the medicine unrecognised, it
 invents 7,514 alerts about people who already take
 one. See
 [Two Hundred of What?](/lectures/interoperability/laboratory/) on units and
@@ -439,16 +434,12 @@ one. See
 match.
 
 The cure is to carry the unit, to match the names, and to let the rule give
-three answers: alert, quiet, and cannot tell.
+three answers, so that "cannot tell" joins "alert" and "quiet".
 
 In the first experiment 1,444 visits become
 "cannot tell", and 1,061 of them would have beeped.
 
-{{% lectures/takeaway %}}
-
-A rule that cannot say "I cannot tell" says "all is well" instead.
-
-{{% /lectures/takeaway %}}
+A rule with only two answers would have passed every one of them as quiet.
 
 Nor should a good rule be typed again in every program. **Clinical Quality
 Language** (CQL), from the standards body HL7, writes rules as text that
@@ -541,11 +532,13 @@ reply <- list(cards = list(card))
 
 {{% /lectures/code %}}
 
-## Somebody has to own the beep
+## A name beside the rule
 
-One day the rule will be wrong: a list changes, a device sends something new, or
-the advice behind it moves on. Who answers then? For models that learn,
-[Who Answers for It?](/lectures/artificial-intelligence/practice/) asks the same.
+One day the rule will be wrong, because a list changes, a device sends something
+new, or the advice behind it moves on. Somebody then has to answer for it. For
+models that learn,
+[Who Answers for It?](/lectures/artificial-intelligence/practice/) takes up the
+same matter.
 
 The same hospital advises that each area of decision support have a named person
 who reviews it, and that responses be counted. For suggestions that call for
@@ -555,29 +548,24 @@ reached "empirically and somewhat arbitrarily".
 {{% lectures/table %}}
 <div class="table-scroll">
 
-| Question                 | For our alert                              |
-|:-------------------------|:-------------------------------------------|
-| Who owns it?             | A named doctor                             |
-| When is it reviewed?     | On a date set now                          |
-| What is counted?         | Alerts, overrides and reasons, cannot tell |
-| When is it switched off? | When nobody heeds it and nobody can fix it |
+| Question                 | For our alert                                |
+|:-------------------------|:---------------------------------------------|
+| Who owns it?             | A named doctor                               |
+| What may it miss?        | The events its repair gives up, written down |
+| When is it reviewed?     | On a date set now                            |
+| What is counted?         | Alerts, overrides and reasons, cannot tell   |
+| When is it switched off? | When nobody heeds it and nobody can fix it   |
 
 </div>
 <!--slot-->
 What to write beside every rule, before it is switched on.
 {{% /lectures/table %}}
 
-On Monday, pick one alert where you work and ask how often it fires, how often
-it is followed, who owns it and when it was last reviewed. If nobody knows, you
-have found a wolf with no shepherd.
-
-Three weeks later our alert sits quietly beside the patient's name. It knows its
-units, admits its doubts and has an owner. "Much better," says the doctor. The
-records officer checks how often anybody has opened it.
-
-The rule is better. Nobody uses it. Why does a good system fail in a good
-hospital? That is
-[The System Nobody Used](/lectures/interoperability/adoption/).
+The doctor reads down the sheet and stops at what the rule may miss. "So it will still
+miss some," says the doctor. "Every way of beeping less does," says the records
+officer, "and now it is written where you can read it. The rule also says when it
+cannot tell." The doctor thinks about that for a while, and writes a name beside
+the first question. It is the doctor's own.
 
 [^1]: van der Sijs H, Aarts J, Vulto A, Berg M (2006). Overriding of drug
     safety alerts in computerized physician order entry. *Journal of the American

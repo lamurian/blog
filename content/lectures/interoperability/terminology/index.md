@@ -17,13 +17,17 @@ params:
 ---
 
 
-The drawers of the [last chapter](/lectures/interoperability/classification/)
-were for counting. Now the doctor drops a pile of ward notes on the desk. "How
-many of these are about a heart attack? You have a computer."
+The doctor drops a pile of ward notes on the desk. "How many of these are about
+a heart attack? You have a computer."
 
-A heart attack is the death of part of the heart muscle because its blood
-supply is cut off. The notes are not from our 303 patients. We invented them, so
-that we know the right answer.
+Your job at our heart clinic is the numbers. Its folder holds 303 patients from
+the Cleveland Clinic of the 1980s, published without names. One of them [fell ill in another
+town](/lectures/interoperability/information/). His journey
+is our story, and his row a real record.
+
+A heart attack is the death of part of the heart muscle because its blood supply
+is cut off. These notes are not from our 303. We wrote them ourselves, so that we
+know the right answer.
 
 Six people wrote them, and each has a habit. The ward doctor writes "heart
 attack", the night nurse "MI", the specialist "myocardial infarction", which is
@@ -33,8 +37,8 @@ the ambulance crew "a coronary", and a student, fresh from a textbook,
 
 ## A search finds letters
 
-The first idea is the one everybody has: search for the words. A search box
-compares letters. It has no idea what a word is about.
+The idea everybody has first is to search for the words. A search box compares
+letters and has no notion of what a word is about.
 
 {{% lectures/walkthrough id="1" %}}
 How much does a search find?
@@ -63,7 +67,7 @@ and bring 5 strangers along.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-The long list is no cure. Tomorrow somebody writes "STEMI", short for a heart
+The long list will not do. Tomorrow somebody writes "STEMI", short for a heart
 attack with a raised "ST segment", a stretch of the heart tracing, and the list
 is short again.
 A careless search for the two letters "mi" returns 10 lines,
@@ -141,10 +145,10 @@ c(found = sum(any_word),
 ## Put something in the middle
 
 Your telephone has met this problem. You call one person "Dad" and the bank
-calls him "Mr Tan". The telephone keeps one entry for him, with one number, and
-the names hang from the entry.
+writes to him by his surname. The telephone keeps one entry for him, with one
+number, and the names hang from the entry.
 
-We can do the same with diseases. The entry is a **concept**: one meaning, kept
+We can do the same with diseases. The entry is a **concept**, one meaning kept
 apart from every word for it. Each word or phrase for it is a **term**. The
 concept gets a number, its **code**, which the computer stores and compares.
 
@@ -153,16 +157,16 @@ concept gets a number, its **code**, which the computer stores and compares.
 <figcaption>Figure 1: Words on the left, meanings on the right. Six ways of writing lead to one concept with one number, and one of them also leads elsewhere.</figcaption>
 </figure>
 
-Why a bare number? In ICD-10, the tenth International Classification of
-Diseases, the code of a sudden heart attack begins I21, which tells you where
-its drawer stands. That is handy until
+The number is bare on purpose. In [ICD-10](/lectures/interoperability/classification/),
+the tenth International Classification of Diseases, the code of a sudden heart
+attack begins I21, which tells you where its drawer stands. That is handy until
 the thing has to move, or belongs in two places. A number that says nothing
 about the disease need not change when our ideas do. Keep the writer's own words
 beside it, in case the code was badly chosen.
 
 The best known large collection of such concepts is **SNOMED CT**, the
-Systematized Nomenclature of Medicine, Clinical Terms. It is a **terminology**:
-concepts, their names and the links between them. In its international edition
+Systematized Nomenclature of Medicine, Clinical Terms. It is a **terminology**,
+made of concepts, their names and the links between them. In its international edition
 of 1 July 2026, "heart attack", "cardiac infarction" and "myocardial infarct"
 are all names of concept 22298006. "A coronary" is not.[^1] No list has
 every nickname, so somebody, or some program, still has to tie the words to the
@@ -221,16 +225,16 @@ ggplot() +
 
 ## A drawer cannot be in two places
 
-"Now everybody with any heart disease," says the doctor. Nobody has to type the
-name of every heart disease there is.
+"Now everybody with any heart disease," says the doctor, who does not want to
+type the name of every heart disease there is.
 
 Concepts are joined by a plain link called **is a**. Typical angina is an
 angina. Angina is an ischaemic heart disease, one in which the heart muscle gets
-too little blood. That is a heart disease. Read the links upwards and every
+too little blood, and that is a heart disease. Read the links upwards and every
 concept finds its wider families.
 
-Angina, the chest pain of a heart short of blood, belongs to two. It is a heart
-disease and it is a chest pain. In a chest of drawers you would have to choose,
+Angina, the chest pain of a heart short of blood, belongs to two families. It is
+a heart disease and it is a chest pain. In a chest of drawers you would have to choose,
 since a folder lies in one drawer. SNOMED CT lets a concept hang from several
 wider ones, called its parents. Such a web is a **polyhierarchy**.[^2]
 
@@ -440,12 +444,12 @@ although each has a code saying so.
 
 {{% /lectures/keynumber %}}
 
-Is SNOMED CT wrong? Here sensible people part. A shortage of blood happens to
-the muscle. A narrowing happens to the pipe, and may or may not starve the
+People part over whether SNOMED CT is wrong here. A shortage of blood
+happens to the muscle. A narrowing happens to the pipe, and may or may not starve the
 muscle. SNOMED CT does not put the narrowing under ischaemic heart disease. The
 classification ICD-10 does: its ischaemic heart diseases include atherosclerotic
-heart disease and coronary artery disease.[^4] Two respectable lists draw one
-line in different places, and nobody told the doctor.
+heart disease and coronary artery disease.[^4] The two lists draw the line in
+different places, and nothing on the screen told the doctor.
 
 The list of 73 is odd the other way too.
 57 of those patients had no vessel narrowed by more
@@ -496,9 +500,8 @@ draw_tree(kind)
 
 ## Test the question on cases you know
 
-How would anyone notice? Not from the count. Do what a laboratory does with a
-new machine: feed it samples whose answer is already known. Write down a few
-invented cases, say which should come back, and see which do.
+The count gives no hint of this. A laboratory tries a new machine on samples
+with known answers, and we do the same with a few invented cases.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -540,7 +543,9 @@ such as a bulge in the artery wall, so read what a wide branch brings home.
 
 {{% lectures/takeaway %}}
 
-Try a question on cases whose answer you know before you believe its count.
+The question about ischaemic heart disease missed 122
+of 138 patients with a narrowed vessel, and only cases with
+known answers would have shown it.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -633,8 +638,8 @@ the built version and a ready-made one, if it appears later, say the same thing.
 
 ## One list to record, another to count
 
-Should SNOMED CT replace the drawers of ICD-10, then? They do different jobs.
-At the bedside one wants to say exactly what is there, and to find it again by
+SNOMED CT does not replace the drawers of ICD-10, because the two do different
+jobs. At the bedside one wants to say exactly what is there, and to find it again by
 any of its families. For counting deaths or bills, each case must be in exactly
 one drawer, so that totals add up. So we record with the terminology and, for
 counts, carry the codes over to the classification. That is called
@@ -645,17 +650,17 @@ different concepts for the same sentence. It also needs a licence. SNOMED
 International does not charge for using the international edition in its member
 countries, so check whether yours is one.
 
-A paper with a heartfelt title, "Clinical terminology: why is it so hard?", argued that
+{{% lectures/deeper %}}
+What the review could and could not say
+<!--slot-->
+
+A paper called "Clinical terminology: why is it so hard?" argued that
 software for patient care demands far more of a terminology than statistics and
 billing ever did.[^6] A review of 17 studies of SNOMED CT in electronic
 records found that the commonest aim was to make it the common standard, with
 benefits reported mostly in data quality and in finding and adding up records.
 Its authors wanted better evidence that patients are the better for
 it.[^7]
-
-{{% lectures/deeper %}}
-What the review could and could not say
-<!--slot-->
 
 The review covered studies published from 2017 to 2022 that described a use of
 SNOMED CT in an electronic record. It left out studies that only used
@@ -666,13 +671,16 @@ tried SNOMED CT for, more than how well it worked.
 
 {{% /lectures/deeper %}}
 
-On Monday, then: let people pick a concept by any of its names and keep what
-they typed. Ask for a branch rather than a list of words, note which branches
-and which edition, and test the question on cases you know.
+## Beside the count
 
-Six words are now one concept, with a number and a place among its relatives.
-We can name a disease. What about a number from a laboratory? Next:
-[Two Hundred of What?](/lectures/interoperability/laboratory/)
+In the record we let a clinician pick a concept by any of its names and keep
+what they typed. To count, we ask for a branch instead of a list of words, note
+the branches and the edition, and try the question on known cases.
+
+The doctor takes a pen and writes beside the number, "195 patients coded
+with ischaemic heart disease or a disorder of a coronary artery, or anything
+below either; 57 of them on the kind of pain alone.
+SNOMED CT, International Edition of 1 July 2026."
 
 [^1]: SNOMED CT concepts, codes and terms are copyright SNOMED
     International and quoted here unchanged, from the International Edition of 1

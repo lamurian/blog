@@ -4,12 +4,12 @@ subtitle: What must a file say about itself to be used again?
 slides:
   - layout: statement
     body: |
-      A year after the report went out, the director asks:
+      The director puts a finger on one line of an old report:
 
-      "Which version of the file did you use?"
+      "Which file did this come from?"
     notes: |
-      The share of patients with heart disease, from last year's report. Ask the
-      room how they name their own files.
+      The share of patients with heart disease. Ask the room how they name their
+      own files.
 
   - layout: statement
     heading: Three files on a drive
@@ -196,10 +196,11 @@ slides:
       After Wilson and others, 2017. Ask who in the clinic would do each.
 
   - layout: statement
-    heading: Everybody can find it now
+    heading: The old report
     body: |
-      Should everybody?
+      We write the label and the fingerprint now.
 
-      Even if the files hold no names?
+      Which file the old report used stays unknown.
     notes: |
-      The next chapter: Nobody's Name Is in It.
+      Nothing was written down at the time, so we cannot tell. From now on each
+      report carries the fingerprint of its file.

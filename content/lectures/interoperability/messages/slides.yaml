@@ -176,13 +176,14 @@ slides:
       | Service | fetching only what is needed |
     notes: |
       A document is kept, whole and signed. A message passes. The service comes in
-      the next chapters.
+      other chapters.
 
   - layout: statement
-    heading: '"Do I have to send the whole folder?"'
+    heading: Was it his tube?
     body: |
-      A message pushes the whole parcel, packed by the sender.
+      The message reports what was filed under his number.
 
-      The other doctor wants only the blood pressure.
+      It **cannot say** whose blood was in the tube.
     notes: |
-      Next: FHIR, small pieces that point at each other.
+      A swapped label gives a wrong value that arrives complete, is accepted and
+      is filed once.

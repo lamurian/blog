@@ -10,8 +10,8 @@ slides:
 
       "Do I have to send the whole folder?"
     notes: |
-      The patient who travelled is the man of 63 in row one. The last chapter
-      sent a whole parcel every time. Ask: what would you cut out, and what
+      The patient who travelled is the man of 63 in row one. A message sends a
+      whole parcel. Ask: what would you cut out, and what
       would you keep with it?
 
   - layout: split
@@ -198,7 +198,7 @@ slides:
       A review of 80 studies found it promising, with troubles.
 
   - layout: content
-    heading: Ask this on Monday
+    heading: Before anything leaves
     body: |
       - What is it, whose, and when?
       - Which list for each code, which unit for each number?
@@ -209,10 +209,11 @@ slides:
       Ask to see real output for a test patient, not a brochure.
 
   - layout: statement
-    heading: '"How does it ask?"'
+    heading: Two pieces go out
     body: |
-      We can cut a folder into pieces.
+      The blood pressure and the Patient it points at.
 
-      How does the other side ask for just one?
+      The pressure has **no date**.
     notes: |
-      The next chapter, Ask Politely.
+      Our sheet never held one. The other doctor cannot tell whether it was
+      measured yesterday or in the 1980s.

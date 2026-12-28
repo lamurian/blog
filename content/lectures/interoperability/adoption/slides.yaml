@@ -224,11 +224,12 @@ slides:
     notes: |
       None of that shows in a demonstration. All of it can be looked for.
 
-  - layout: statement
-    heading: The telephone rings again
+  - layout: content
+    heading: What we agree at the desk
     body: |
-      The other town, asking about our first patient.
-
-      This time we should be able to send his record.
+      - The notes go onto a list of faults, each with somebody to mend it
+      - A second pair of hands joins the desk
+      - We write down what would make us stop
     notes: |
-      The last chapter: one record, sent properly.
+      If the queue still reaches the door once the faults are mended and the help
+      has arrived, the paper book comes back. The director signs.

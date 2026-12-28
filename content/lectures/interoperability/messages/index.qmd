@@ -37,9 +37,9 @@ show_message <- function(x) {
 code <- function(x) I(paste0("`", x, "`"))
 ```
 
-It is three in the morning on 25 March. The doctor is asleep, and so is the
-records officer. A laboratory computer across town, which never sleeps,
-finishes its paperwork and sends this to the computer of our clinic.
+It is three in the morning on 25 March, and everybody at the heart clinic where
+you are new has gone home. A laboratory computer across town, which never
+sleeps, finishes its paperwork and sends this to the clinic's computer.
 
 ```{r}
 #| chunk: build
@@ -79,36 +79,38 @@ result <- paste(c(msh, pid, obr, obx), collapse = "\r")
 show_message(result)
 ```
 
-The patient is the first of the 303 in our folder, a man of `r one$age` whose
-cholesterol, a fatty substance in the blood, was `r one$chol` mg/dL.[^heart]
-Those are real study data. His name, identity number, birth date, the hours,
-the places and every reference number are **invented**. *Contoh* is Indonesian
-for "example". A line too long for your screen is folded, and its second part
-set in.
+The message is about the patient in our folder who
+[fell ill in another town](/lectures/interoperability/information/). The folder
+holds 303 real patients, examined at the Cleveland Clinic in the 1980s and
+published without their names. He is its first row, a man
+coded as `r one$age` years old whose cholesterol, a fatty substance in the
+blood, was `r one$chol` mg/dL.[^heart] That row is real.
+His name, identity number, birth date, the hours, the places and every reference
+number in the message are **invented**. *Contoh* is Indonesian for "example". A
+line too long for your screen is folded, and its second part set in.
 
 "Did the cat walk on the keyboard?" asks the doctor at breakfast. The records
-officer says it is a complete report, and that both computers understood it. So
-what did one tell the other?
+officer, who files what the clinic receives, says that it is a complete report
+and that both computers understood it, and sits down to take it apart.
 
 ## Somebody should be told
 
-The doctor has a better idea: let the laboratory write a sentence. "Mr
+The doctor has a better idea, which is to let the laboratory write a sentence. "Mr
 Contoh's cholesterol yesterday was 233." Anybody can read that.
 
 Anybody, except the program that has to file it. The next laboratory writes "233
-(Contoh, B., cholest.)", and the program is lost. In
-[A Place for Everything](/lectures/interoperability/structure/) each fact got a
-place of its own inside one record. Between two computers, both sides must
-agree on the places before anything is sent.
+(Contoh, B., cholest.)", and the program is lost. A record gives each fact
+[a place of its own](/lectures/interoperability/structure/). Between two
+computers, both sides must also agree on those places before anything is sent.
 
 So picture a printed form sent by telegraph, its boxes always in the same order.
-It is filled in when something happens: a patient is admitted, a result is
-ready. An **event** in the real world makes a **message**, and the message goes
+It is filled in when something happens, such as a patient being admitted or a
+result being ready. An **event** in the real world makes a **message**, and the message goes
 out without anybody asking.
 
 The form our computers share is **HL7 version 2.5.1**, published in 2007 by
 Health Level Seven, an organisation that writes standards.[^hl7] Version 2 goes
-back to 1988. The `ORU^R01` in the first line names the type of message: an
+back to 1988. The `ORU^R01` in the first line says that this message is an
 observation result, sent unasked.
 
 A message is a stack of lines called **segments**, and each begins with three
@@ -129,11 +131,12 @@ a training message, so nobody should treat Budi as real.
 ## Cut it at the bars
 
 A segment has no labels. The upright bar cuts it into **fields**, and a field's
-meaning is its place: the fifth field of a result line is always the value.
+meaning is its place. The fifth field of a result line, for one, is always the
+value.
 Inside a field, the caret `^` cuts smaller pieces, the **components**.
 
 The receiver need not guess this punctuation, because the header announces it.
-The bar comes straight after `MSH`, then four marks, `^~\&`: they separate
+The bar comes straight after `MSH`, then four marks, `^~\&`. These separate
 components, repeat a field, escape (more on that soon) and cut a component
 smaller still. So to read a line, cut and count, as in @fig-fields.
 
@@ -200,8 +203,8 @@ got$OBX
 2. Field 2 says what kind of value comes: `r code(field(got, "OBX", 2))`, a
    number.
 
-3. Field 3 says which test. Cut it at the carets: a code, a name that we
-   shortened, and the list the code comes from. `LN` is LOINC (Logical
+3. Field 3 says which test. Cutting it at the carets gives a code, a name that
+   we shortened and the list the code comes from. `LN` is LOINC (Logical
    Observation Identifiers Names and Codes), a public catalogue of
    tests.[^loinc]
 
@@ -216,7 +219,8 @@ got$OBX
 5. Field 11 is the status: `r code(field(got, "OBX", 11))` for final.
 
 ::: {.result}
-A final result: cholesterol, 233 mg/dL.
+The line reports a final cholesterol result of `r field(got, "OBX", 5)`
+`r field(got, "OBX", 6)`.
 :::
 :::
 
@@ -224,12 +228,8 @@ The line does not say whose result it is. `PID` does that. Nor does it say when.
 The time at the top, three in the morning, is when the message was written. The
 blood was taken at a quarter past ten the day before, which is in field 7 of
 `OBR`. The long row of bars after it holds empty places, so that what follows
-stays in position.
-
-::: {.takeaway}
-In this kind of message the place is the label: lose one bar and every field
-after it means something else.
-:::
+stays in position. In this kind of message the place is the only label, so if one bar is
+lost, every field after it is read as something else.
 
 ::: {.deeper title="Why counting in the header is different"}
 In every other segment, field 1 is what follows the first bar. In `MSH` the
@@ -245,9 +245,9 @@ changed by the sender, as long as the header says so.
 
 ## There and back again
 
-The records officer trusts nothing they have not taken apart. So we build this
-message ourselves from one row of the folder, and cut it up again with a few
-lines of code.
+The records officer trusts nothing that they have not put together on their own
+desk. So we build this message ourselves from one row of the folder, and cut it
+up again with a few lines of code.
 
 ```{r}
 #| chunk: return
@@ -257,8 +257,7 @@ stopifnot(value == one$chol)
 ```
 
 `r one$chol` went in, and `r value` came out. A round trip like this shows that
-the two ends agree on the form. It cannot show that the number is right. If the
-tube was somebody else's, the wrong value arrives in perfect order.
+the two ends agree on the form, and it cannot show that the number is right.
 
 Now suppose the laboratory adds a remark, `cloudy|repeat`. The receiver would
 take that bar for the end of the field, and every later field would slide one
@@ -302,9 +301,8 @@ for raw bytes, and leaves room for local ones.
 
 ## Did you get it?
 
-Sending is not arriving. The standard says that a sender may not assume a
-message was received until an **acknowledgement** comes back. That is a message
-too, a very short one.
+The standard says that a sender may not assume a message was received until an
+**acknowledgement** comes back. That is a message too, a very short one.
 
 ```{r}
 #| chunk: acknowledge
@@ -324,7 +322,7 @@ show_message(reply)
 `r code(field(got, "MSH", 10))`, the number that the laboratory gave its
 message, so that it knows which one is meant. `AE` means that something in the
 message is wrong, and `AR` that it is rejected, for example because the receiver
-does not take that version. Somebody has to read those. Ask who.
+does not take that version. Somebody at each end has to be named to read those.
 
 Now let the reply get lost. To the laboratory, a lost message and a lost reply
 look exactly alike, so the only safe thing is to send again (@fig-ack).
@@ -400,13 +398,15 @@ About one in ten, as one would expect. The clinic that did not check now holds
 one that did holds `r format(length(checked), big.mark = ",")`. It still answers `AA` to every copy, or
 the laboratory would go on sending.
 
-The check works only if the copy carries the same number as the original. So ask
-your supplier on Monday: when you send again, is the number the same, and does
-the other side look?
+The check works only if the copy carries the same number as the original. So the
+records officer asks the laboratory's supplier whether a message sent again keeps
+its number, and looks up whether our own computer checks it. Sending until
+somebody says yes is safe when the receiver files by that number.
 
 ::: {.takeaway}
-Send until somebody says yes, and file by the message's number, so that hearing
-something twice does no harm.
+With one reply in ten lost, the clinic that did not check message numbers filed
+`r doubled` of 1,000 simulated results more than once. The clinic that checked
+filed each once.
 :::
 
 ::: {.deeper title="More lost replies, and more careful replies"}
@@ -445,9 +445,8 @@ message cannot by itself rule out duplicates.
 
 ## Two hospitals, one field
 
-So the form is agreed. Then why is every new connection work?
-
-Most fields may be left empty, many lists of values are only suggestions, and a
+The form is agreed, and yet every new connection between two hospitals takes
+work. Most fields may be left empty, many lists of values are only suggestions, and a
 site may add segments of its own, whose names start with `Z`. Two **invented**
 hospitals, A and B, send us the same result. A writes it as we did. B has
 habits, each of which can be defended from the standard. We run one reader on
@@ -501,15 +500,14 @@ In the receiving list of results, what had been sampled (blood, urine or other)
 was missing every time, though a visit summary still had it. Units and usual
 ranges disagreed, LOINC codes differed, and one side used two versions of HL7.
 
-The remedy is dull: write down your version of the standard. HL7 calls such a
-description a **message profile**. On Monday, ask for yours, and look in it for
-the version, the fields that must be filled, the code lists, the units, what
+The remedy is dull. Each side writes down its version of the standard, a
+description that HL7 calls a **message profile**. Ask for yours, and look in it
+for the version, the fields that must be filled, the code lists, the units, what
 happens on resending and who reads the errors.
 
-Is all this freedom a good thing? Some say it is why version 2
-could be fitted into so many hospitals, others that it is why each connection is
-paid for again. Both can be right. It was at work long before any of its
-replacements, and it deserves respect.
+People disagree about whether so much freedom is good. Some say that it is why
+version 2 could be fitted into so many hospitals, and others that it is why each
+connection is paid for again. Both can be right.
 
 ## Not everything is news
 
@@ -519,9 +517,9 @@ somebody must be able to read what was signed.
 For that HL7 has the **Clinical Document Architecture** (CDA), release 2 of
 2005.[^cda] A CDA document is written in XML (Extensible Markup Language), with
 a label around each part. A header says whose it is and who signed, and the body
-holds sections that a person can read. Its authors put the difference so, grey
-zones apart: messages mostly pass and are gone, while documents are kept,
-whole, signed and readable by people. A message can carry one inside it.
+holds sections that a person can read. Its authors allow for grey zones, but say
+that messages mostly pass and are gone, while documents are kept whole, signed
+and readable by people. A message can carry one inside it.
 
 Pictures travel by another standard, **DICOM** (Digital Imaging and
 Communications in Medicine).[^dicom] An image file carries the patient's
@@ -535,28 +533,25 @@ hospital system for its list of work, names included.
 | Picture | image plus who and how | scans and X-rays |
 | Service | you ask, it answers | fetching only what is needed |
 
-: Four ways to send, the last one still ahead of us.
+: Four ways to send.
 
-## Do I have to send the whole folder?
+## What the message cannot say
 
-Now we can answer the doctor. One computer said to the other: something
-happened, to this person, and here is what we found. The other said: I have it.
-They said it in an agreed order, with the punctuation announced at the start,
-and will say it again if no answer comes.
+Now we can tell the doctor what passed in the night. The laboratory's computer
+reported that a test had been done on this person and what it found, in an agreed
+order with the punctuation announced at the start. Ours replied that it had the
+report. Had the reply been lost, the same news would have come again under the
+same number, and we would have filed it once.
 
-Each of those messages also holds a name, a birth date and an identity number,
-so a pile of old messages needs the same care as the folder
-([Nobody's Name Is in It](/lectures/interoperability/privacy/)).
+It also left a name, a birth date and an identity number in our computer. A pile
+of old messages needs the same care as a
+[file of records](/lectures/interoperability/privacy/).
 
-At noon the telephone rings. A doctor in another town has our patient in front
-of them and wants his blood pressure, nothing else. Our message was not asked
-for. It goes out when something happens here, a whole parcel packed by the
-sender. "Do I have to send the whole folder?" asks the doctor.
+"So that is his cholesterol," says the doctor. "It is the cholesterol that the
+laboratory filed under his number," says the records officer. If two tubes changed labels before the
+analysis, the wrong value would arrive complete, be accepted and be filed once.
+We cannot tell from the message whether the blood in the tube was his.
 
-A newer standard from the same organisation, FHIR (Fast Healthcare
-Interoperability Resources), cuts the folder into pieces that can be asked for.
-That is where we go next:
-[Small Pieces That Point at Each Other](/lectures/interoperability/resources/).
 
 [^heart]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart
     Disease* [Dataset]. UCI Machine Learning Repository.

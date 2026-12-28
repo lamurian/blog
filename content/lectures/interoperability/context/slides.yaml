@@ -164,21 +164,20 @@ slides:
       more. It was already done: turning again wipes the link out.
 
   - layout: content
-    heading: What to ask for on Monday
+    heading: The clinic's page
     steps: true
     body: |
-      - Who, whether, how sure, when, said by whom
-      - One written rule for family history, ruled out, suspected
+      - A relative's illness in a piece of its own
+      - A rule for ruled out and suspected
       - Read some of what a search found, and of what it left
-      - With each score: form, version, direction
+      - With each score, the form, version and direction
     notes: |
       None of this needs a new computer system.
 
   - layout: statement
-    heading: Are we sure about whom?
+    heading: What else went out?
     body: |
-      We know what was said.
-
-      The other hospital finds "her" by a name.
+      The doctor reads every record sent since the signature.
     notes: |
-      The next chapter: Is This the Same Person?
+      Who, whether, how sure, when and according to whom, line by line.
+      Including what sits only in a sentence.

@@ -10,7 +10,7 @@
     },
     "fig-friedman": {
       "alt": "Two comparisons. In the upper one, a doctor together with a good source of information is greater than the doctor alone. In the lower one, a doctor who trusts a rule that lost its unit is less than the doctor alone.",
-      "caption": "Friedman’s test: the pair should beat the person alone. The lower line, an invented case, shows that it need not.",
+      "caption": "Friedman’s test asks whether the pair beats the person alone. The lower line, an invented case, shows that it need not.",
       "code": "pair <- data.frame(\n  y = c(2.3, 0),\n  title = c(\"What we hope for\", \"What can happen\"),\n  with = c(\"doctor\\n+\\ngood source\", \"doctor\\n+\\nbroken rule\"),\n  sign = c(\">\", \"<\"),\n  colour = c(\"#0f7981\", \"#8a4b00\")\n)\nggplot(pair, aes(y = y)) +\n  geom_tile(aes(x = 2.1, fill = colour), width = 4, height = 1.5,\n            alpha = 0.15) +\n  geom_tile(aes(x = 8.1, fill = colour), width = 3.6,\n            height = 1.5, alpha = 0.15) +\n  geom_text(aes(x = 2.1, label = with), lineheight = 0.95) +\n  geom_text(aes(x = 8.1, label = \"doctor\\nalone\")) +\n  geom_text(aes(x = 5.2, label = sign, colour = colour),\n            size = 14) +\n  geom_text(aes(x = 0.1, y = y + 1, label = title),\n            hjust = 0, fontface = \"bold\") +\n  scale_fill_identity() +\n  scale_colour_identity() +\n  scale_x_continuous(limits = c(0, 10)) +\n  scale_y_continuous(limits = c(-0.9, 3.55)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-friedman-1.svg",
       "output": ""
@@ -115,8 +115,8 @@
     "content/lectures/interoperability/files/terms.csv": "8e299c75ef57199de4e8b05d3c39e33bbb77032ff16e1ebde2b83499f994850e",
     "content/lectures/interoperability/information/figures/fig-friedman-1.svg": "a75bc6a1c233258e18f204d4912e5030c98299bb9715c4615e59b357046d1910",
     "content/lectures/interoperability/information/figures/fig-stairs-1.svg": "710b538198010c8a152a79cdea64555eff5c78e1b97160ce45bb5dda557b58af",
-    "content/lectures/interoperability/information/index.md": "c18ae54538aef423e50eed9d297b63ac7ecb14afd89ecb6914c2c3d5eccc58c1",
-    "content/lectures/interoperability/information/index.qmd": "f893213f84537166d884f49e4233f02ec1616da0efe5374c5d62d4d9dd5d3584",
+    "content/lectures/interoperability/information/index.md": "e9ffd259e45e8811004e77a12eb5aad6b44cf2e8a10bc08ce2f65c231b9c625f",
+    "content/lectures/interoperability/information/index.qmd": "9d9192a57fdb413c4210027070142b1a204316bd240fa06d349c55f654cdf1bb",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -4,7 +4,7 @@ subtitle: A record that passes every check and says nothing
 slides:
   - layout: statement
     body: |
-      A doctor in another town asks for our patient.
+      The doctor in the other town asks for our patient.
 
       The answer says: **this is a patient**.
 
@@ -213,10 +213,11 @@ slides:
       A pass rate alone can be bought with the word "unknown".
 
   - layout: statement
-    heading: '"Which code?"'
+    heading: '"Flawless", crossed out'
     body: |
-      The places are filled.
+      **303** pass.
 
-      With which words?
+      **1,212** boxes say unknown.
     notes: |
-      Next: The Drawer Called Other.
+      The doctor wrote "flawless" on the first report and now takes it back.
+      Ask what a receiver could do with a record that passed.

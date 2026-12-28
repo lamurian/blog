@@ -167,7 +167,7 @@ slides:
       estimate from a model, not a count of people found.
 
   - layout: content
-    heading: What to do on Monday
+    heading: Before the file leaves
     steps: true
     body: |
       - Send only what the question needs
@@ -199,9 +199,8 @@ slides:
       No sender knows all that others know.
 
   - layout: statement
-    heading: '"And what about the people inside?"'
+    heading: What leaves the clinic
     body: |
-      Outsiders now see less. Inside the clinic, every name is on the screen.
+      Three columns tomorrow. A locked room for anything more.
     notes: |
-      The next chapter: who may open a record, and how would we know that they
-      did?
+      And nobody opens the neighbour's row again.

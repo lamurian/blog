@@ -16,16 +16,20 @@ params:
 ---
 
 
-The telephone again. The patient who travelled, the man of 63 with a
-cholesterol of 233, is still in the other town. "The other doctor only needs the
-blood pressures," says our doctor, a hand over the receiver.
+The doctor at the heart clinic where you are new is taking a call from the
+doctor on duty in another town, where one of our patients has
+[fallen ill](/lectures/interoperability/information/). "They only need the blood
+pressures," says the doctor, a hand over the receiver. "Send those."
 
-The records officer looks at
-[the message of the last chapter](/lectures/interoperability/messages/), which
-carried a whole parcel every time. "Do I have to send the whole folder?"
+The patient is the first row of our folder of 303 patients from the Cleveland
+Clinic, examined in the 1980s. He is coded as a man of 63 with a cholesterol of 233 mg/dL. That
+row is real, and we made up the call.
 
-A whole folder tells a stranger things that nobody asked for. So we send a part,
-without losing what the part needs from the rest.
+The records officer, who handles the clinic's files, has so far sent things one
+way, as a [message](/lectures/interoperability/messages/) packed by the sender. "Do I have to send the whole folder?"
+
+A whole folder would tell a stranger things that nobody asked for. So we have to
+send a part without losing what the part needs from the rest.
 
 ## A number cut out of the folder
 
@@ -35,14 +39,15 @@ patients, copy the number under blood pressure, and send it.
 What arrives is **145**.
 
 Inside the folder that number was never alone.[^1] The cover said whose it
-was, the column heading said what had been measured, and people here know the
-unit: millimetres of mercury (mm Hg). Cut the number out and all of that stays
-behind.
+was, the column heading said what had been measured, and people here know that
+the unit is millimetres of mercury (mm Hg). Cut the number out and all of that
+stays behind.
 
 A laboratory meets this problem every day, and its answer is a label on every
 tube of blood. So we cut the folder into pieces that can travel alone. Each says
-what it is and carries what it needs to make sense. What it need not repeat, such
-as everything about the person, it points at: for the patient, see over there.
+what it is and carries what it needs to make sense. It need not repeat
+everything about the person. Instead it points at another piece, much as a form
+says to see the front page for the patient.
 
 {{% lectures/code %}}
 
@@ -61,8 +66,8 @@ him$trestbps
 ## One piece, opened up
 
 Here is his blood pressure as such a piece. It is written in JSON (JavaScript
-Object Notation), named fields inside curly brackets, which
-[A Place for Everything](/lectures/interoperability/structure/) showed.
+Object Notation), which is
+[named fields inside curly brackets](/lectures/interoperability/structure/).
 
     {"resourceType": "Observation",
      "status": "unknown",
@@ -109,9 +114,6 @@ nothing. [Optional Means Missing](/lectures/interoperability/profiles/) is about
 that.
 
 {{% /lectures/deeper %}}
-
-Now, something had better be over there.
-
 {{% lectures/code %}}
 
 ``` r
@@ -146,17 +148,17 @@ pressure <- result("pressure",
 
 ## Arrows between the pieces
 
-A clinic gets a long way with four kinds of resource: the **Patient**, the
-person; the **Encounter**, one visit or stay; the **Condition**, a diagnosis or
-other problem; and the Observation.
+A clinic gets a long way with four kinds of resource. The **Patient** is the
+person, the **Encounter** is one visit or stay, the **Condition** is a diagnosis
+or other problem, and the Observation we have met.
 
 <figure id="fig-arrows">
 <img src="figures/fig-arrows-1.svg" alt="Four boxes: Patient and Encounter above, Observation and Condition below. Solid arrows, meaning whose it is, run from Encounter, Observation and Condition to Patient. Dashed arrows, meaning at which visit, run from Observation and Condition to Encounter." loading="lazy">
 <figcaption>Figure 1: An arrow starts at the piece that holds an address and ends at the piece that it names. Nothing points back from the Patient.</figcaption>
 </figure>
 
-Each arrow in <a href="#fig-arrows" class="quarto-xref">Figure 1</a> is a **reference**: one piece holding the address of
-another. A result names its patient, and the patient holds no list of results. To
+Each arrow in <a href="#fig-arrows" class="quarto-xref">Figure 1</a> is a **reference**, which is one piece holding the
+address of another. A result names its patient, and the patient holds no list of results. To
 gather everything about him, you have to see which pieces point at him. Here are
 the pieces we can make from his row.
 
@@ -193,7 +195,7 @@ Whose blood pressure is it?
 
     Patient/heart-1
 
-2.  Find the piece at that address: a Patient, filed as heart-1.
+2.  Find the piece at that address. It is a Patient, filed as heart-1.
 
 3.  Read it.
 
@@ -226,9 +228,6 @@ found$gender
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-We can tell whose a number is. The next worry is what kind of number.
-
 {{% lectures/code %}}
 
 ``` r
@@ -294,9 +293,9 @@ Whose blood pressure is it?
 ## Three things to say one thing
 
 "Blood pressure" at the top of our column means something in our clinic and
-nowhere else. The piece says it with three things: the published list that was
-used (the **system**), the entry in that list (the **code**), and words for a
-human reader.
+nowhere else. The piece says it with three things. It names the published list
+that was used (the **system**), gives the entry in that list (the **code**) and
+adds words for a human reader.
 
 For results and measurements the list is LOINC, Logical Observation Identifiers
 Names and Codes, which
@@ -309,7 +308,7 @@ Codes do not always fit. His 150 heartbeats a minute were the highest
 reached in an exercise test, and our code means any heart rate. So the piece also
 carries our own words. A program that reads only codes will miss them, and may
 file 150 among resting pulses. His ST depression has no code on our
-list, and we do not borrow the nearest one. It travels with words alone: the
+list, and we do not borrow the nearest one. It travels with words alone, so the
 receiver can show it but cannot safely compare it.
 
 His typical angina, the pain of a heart that gets too little blood, went in as a
@@ -317,20 +316,13 @@ Condition. A colleague could fairly call it an Observation, and FHIR itself call
 that border a challenge. Choose one and tell your partner.
 
 The study's diagnosis for him was no heart disease, so there is no piece for it.
-A reader cannot tell that silence from a test that was never done. Saying "we
-looked and found none" takes care:
-[Not Her, Her Mother](/lectures/interoperability/context/) returns to it.
-
-{{% lectures/takeaway %}}
-
-Each piece says what it is and whose it is. What we do not know stays empty.
-
-{{% /lectures/takeaway %}}
+A reader cannot tell that silence from a test that was never done. A sender who
+means "we looked and found none" has to say so.
 
 ## An envelope, and a stranger inside
 
 Loose pieces are easy to lose. FHIR puts them in one envelope, called a
-**Bundle**: a list of resources, each with its address. For the doctor's request
+**Bundle**, which is a list of resources, each with its address. For the doctor's request
 it holds two, the blood pressure and the Patient that it points at. Leave the
 second out and the arrow leads nowhere. The rest of the folder stays at home.
 
@@ -354,10 +346,11 @@ number, is a different thing and goes in a field of its own.
 
 {{% /lectures/deeper %}}
 
-Now the test: does the format work between people who have never spoken? We pack
-all of his pieces and lay them beside an envelope from elsewhere. That second patient does not exist. His record is
-**synthetic**, invented by a program called Synthea that makes realistic records
-for testing.[^4] We kept a small part of it.
+The doctor wants to know whether this works between people who have never
+spoken. To try it on the desk, the records officer packs all of his pieces and
+lays them beside an envelope from elsewhere. That second patient does not exist.
+His record is **synthetic**, invented by a program called Synthea that makes
+realistic records for testing.[^4] We kept a small part of it.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -390,9 +383,9 @@ of them holds at least one.
 
 {{% /lectures/keynumber %}}
 
-Nothing is broken. The stranger's record puts blood pressure one floor down: one
-piece for one measurement, with the upper and the lower number as two parts
-inside it. Here is the latest, cut down to codes and numbers: 85354-9 names the
+Nothing is broken. The stranger's record puts blood pressure one floor down, as
+one piece for one measurement, with the upper and the lower number as two parts
+inside it. Here is the latest, cut down to codes and numbers. 85354-9 names the
 pair, 8462-4 the lower number and 8480-6 the upper.
 
     {"code": {"coding": [{
@@ -408,7 +401,7 @@ pair, 8462-4 the lower number and 8480-6 the upper.
         "value": 125}}]}
 
 So we teach our reader to look on the piece and in its parts. Nothing else has
-to change, because the parts are named from the same list: the upper number is
+to change, because the parts are named from the same list. The upper number is
 8480-6 on both sides.
 
 {{% lectures/table %}}
@@ -427,9 +420,9 @@ to change, because the parts are named from the same list: the upper number is
 The stranger's results (synthetic), with the upper blood pressure written first.
 {{% /lectures/table %}}
 
-That is the payoff. Nobody phoned anybody. We agreed nothing with the makers of
-that record, and still their upper blood pressure and ours can be recognised as
-the same kind of thing. The arrows work too.
+We agreed nothing with the makers of that record, and nobody telephoned them,
+yet their upper blood pressure and ours can be recognised as the same kind of
+thing. Their arrows work for our reader too.
 
 {{% lectures/walkthrough id="2" %}}
 How old was the stranger at the latest blood pressure?
@@ -452,6 +445,13 @@ How old was the stranger at the latest blood pressure?
 The invented man was 48 when those numbers were taken. Three pieces, two
 arrows, and no question to whoever sent them.
 
+{{% lectures/takeaway %}}
+
+Our first reader found no number in 3 of the
+stranger's 5 results. Once it looked inside the parts, it read
+their blood pressure under the same code as ours, with nothing agreed beforehand.
+
+{{% /lectures/takeaway %}}
 {{% /lectures/result %}}
 {{% lectures/code %}}
 
@@ -577,12 +577,12 @@ How old was the stranger at the latest blood pressure?
 
 ## The same thing, said another way
 
-Is our own blood pressure wrong, then? By the general rules, no. But FHIR adds
-tighter rules for vital signs, such as pulse, temperature and blood pressure. A system that handles blood pressure is to send the pair as one
-piece, with the time of measuring, and with a reason wherever a number is
-missing.[^5] By those rules the stranger's piece has the right shape and
-ours does not. One number in one piece is easier to read first. In a real system,
-use the pair from the start.
+Our own blood pressure passes the general rules, but FHIR adds tighter ones for
+vital signs, such as pulse, temperature and blood pressure. A system that handles
+blood pressure is to send the pair as one piece, with the time of measuring, and
+with a reason wherever a number is missing.[^5] By those rules the
+stranger's piece has the right shape and ours does not. One number in one piece
+was easier to read first. A real system should use the pair from the start.
 
 {{% lectures/deeper %}}
 His blood pressure as a pair
@@ -624,12 +624,16 @@ web, so that people who write web software could take it up quickly. It settles
 where things go. What a code covers, or what an empty place means, people still
 have to agree. A review of 80 studies, published from 2012 to 2019, found FHIR
 promising and listed troubles too, among them complexity, adoption and moving old
-data into it.[^7] It counted what had been written, not records that arrived
-and were understood. And our envelopes were unusually tidy. A busy ward has
+data into it.[^7] It counted what had been written and did not check whether records arrived and
+were understood.
+And our envelopes were unusually tidy. A busy ward has
 typing errors, local habits and gaps.
 
-So how do you send a part of a folder and not lose the rest? On Monday, ask your
-own system or your supplier to show the pieces for a test patient, and check:
+## Two pieces go out
+
+Before anything leaves, the records officer looks through the envelope with five
+questions, which are worth putting to any supplier who shows the pieces for a
+test patient.
 
 - Does each piece say what it is, whose it is, and when?
 - Does every code name its list, and every number its unit?
@@ -637,10 +641,11 @@ own system or your supplier to show the pieces for a test patient, and check:
 - What is written when something is not known?
 - Which release of FHIR is it?
 
-The records officer goes off to pack two pieces, with the blood pressure as a
-pair. The doctor, still holding the telephone, has one more question. The other side would rather fetch what it needs than wait
-for us to choose. How does it ask? That is the next chapter,
-[Ask Politely](/lectures/interoperability/requests/).
+Then the records officer packs two pieces, his blood pressure written as a pair
+and the Patient that it points at. The pair says that the lower number is not in
+our sheet. Nothing says when the pressure was taken, because the sheet never
+held a date. The doctor on duty there will receive 145 mm Hg with
+no way to tell whether it was measured yesterday or in the 1980s.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

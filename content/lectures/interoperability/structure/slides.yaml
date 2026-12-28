@@ -20,8 +20,8 @@ slides:
     body: |
       Two rules, two dates, no complaint.
     notes: |
-      With a two-digit year, R reads 00 to 68 as 2000 and something. Our patient
-      is now born in the future. A machine picks a meaning and carries on.
+      With a two-digit year, R reads 00 to 68 as 2000 and something. The person
+      on the form is now born in the future. A machine picks a meaning and carries on.
 
   - layout: content
     heading: Four readings from six digits
@@ -166,7 +166,7 @@ slides:
       true. Catching this takes the paper or the machine it came from.
 
   - layout: content
-    heading: What to ask for on Monday
+    heading: A card for whoever sends us forms
     steps: true
     body: |
       - Year, month, day
@@ -178,8 +178,11 @@ slides:
       For a date already written as 03/04/50, only the sender can help.
 
   - layout: statement
-    heading: One row has its places
+    heading: The form on the desk
     body: |
-      What do two machines say to each other?
+      3 April or 4 March 1950?
+
+      The records officer telephones the sender.
     notes: |
-      Next: A Message at Three in the Morning.
+      Both dates are possible, and a check would let either through. Only the
+      people who wrote it know which is true.

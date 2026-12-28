@@ -23,24 +23,25 @@ percent <- function(x) paste0(round(100 * x), "%")
 ```
 
 
-The clinic has a new system, a computer program for writing patients down. It
-does all that this course has asked, down to
-[alerts](/lectures/interoperability/decision-support/) that have been thinned
-out. The director paid for it.
-
-A month later the screen at the front desk wears a fringe of yellow paper notes.
-The old paper book lies open under the desk. The queue reaches the door.
+The screen at the front desk of our
+[heart clinic](/lectures/interoperability/information/) wears a fringe of yellow
+paper notes. The old paper book lies open under the desk, and the queue reaches
+the door. The new system behind those notes, a program for writing patients down,
+went in a month ago. It passed every test, and it even warns about blood pressure
+with [alerts](/lectures/interoperability/decision-support/) that have been thinned
+out. The director, who runs the clinic, paid for it.
 
 "It is a very good system," says the director. "People resist change."
 
-The explanation comes with a cure: more training, and a memo saying that the
-notes must go. By Friday the memo is on the wall and a new note is on the screen.
-The records officer proposes a more useful question: why does a good system fail
-in a good hospital?
+The explanation comes with a cure, which is more training and a memo saying that
+the notes must go. By Friday the memo is on the wall and a new note is on the
+screen. The records officer, who keeps the clinic's files, asks something
+more useful than who is resisting. "Why does a good system fail in a good
+hospital?"
 
-## Two minutes is not two minutes
+## What two minutes cost
 
-The seller did mention one cost: writing a patient down takes about two minutes
+The seller did mention one cost. Writing a patient down takes about two minutes
 longer. "Who cannot spare two minutes?" says the director.
 
 To find out, we invent a desk, numbers and all, and let the computer play through
@@ -211,13 +212,15 @@ of extra waiting for the average patient, from 2 extra minutes of typing at this
 invented desk.
 :::
 
-Count the minutes to see why. The old way filled, on average, 24 × 8 =
+Counting the minutes shows why. The old way filled, on average, 24 × 8 =
 `r 24 * 8` minutes of a morning of 240. The new way fills 24 × 10 = 240. The
-spare minutes had a job: they let the desk recover when three people came at once.
-An idle minute cannot be saved for later.
+spare minutes had let the desk recover when three people
+came at once.
 
 ::: {.takeaway}
-At a desk with no minutes to spare, a small delay becomes a long line.
+At our invented desk, 2 extra minutes a patient took the average wait from
+`r round(before)` to `r round(after)` minutes. At a desk with no minutes to spare,
+a small delay becomes a long line.
 :::
 
 ```{r}
@@ -234,8 +237,8 @@ round(rbind(patients_12 = quiet, patients_18 = middle), 1)
 ```
 
 At a desk with half as many patients, 12 a morning, the same change adds only
-`r round(quiet[["new"]] - quiet[["old"]], 1)` minutes of waiting. What a system
-costs depends on how full the place already was.
+`r round(quiet[["new"]] - quiet[["old"]], 1)` minutes of waiting. So what a
+system costs depends on how full the place already was.
 
 The simulation only prices the change, and a better record may be worth it. Its
 patients never give up, and its nurse never hurries. The two minutes are invented
@@ -313,7 +316,7 @@ as well as speed.
 
 ## Read the notes before removing them
 
-A real nurse does not just watch a queue grow. Something gives, and the notes say
+At a real desk something gives, and the notes say
 what. Here are four, invented like the desk.
 
 | The note on the screen | What it tells the designer |
@@ -336,18 +339,13 @@ nurses fixed copies of patients' barcodes to carts or door frames and scanned
 those.[^barcode] That removes the very check the system exists to make. Yet the
 authors found nothing malicious, and many causes lay in the design.
 
-There are two views on what to do first. The director wants the notes gone,
-and has a point, since a repair can skip a safety check. The records officer wants
+The director wants the notes gone first, and has a point, since a repair can skip a safety check. The records officer wants
 to read them first, because a note torn off while its cause remains will be back.
 Our own order would be to read, repair, then remove, and where the repair must
 wait, to say openly which workaround is allowed.
 
-::: {.takeaway}
-A workaround is a report of a fault. Read it before you remove it.
-:::
-
-Before buying, sit beside the desk for a morning and watch where each piece of
-paper goes. Do it again a month after the start.
+Before buying, somebody should watch the desk for a morning,
+and again a month after the start.
 
 ## A fine stove in the wrong kitchen
 
@@ -355,7 +353,7 @@ Put an excellent stove in a kitchen where the gas pipe ends on the other wall, t
 pans are too wide and the cook has never seen such a thing. Nothing is wrong with
 the stove. Supper is late.
 
-A record system, too, is used by people, for tasks, with tools, inside a house
+A record system is in the same position. It is used by people, for tasks, with tools, inside a house
 with its own rules and money. Studying all of that together is called the
 **socio-technical** view. A much used version by Sittig and Singh has eight
 parts.[^sittig] Four will do for our desk.
@@ -371,11 +369,11 @@ parts.[^sittig] Four will do for our desk.
 
 The authors give an example of their own: notices about abnormal test results
 were more likely to go unread when they went to two doctors, and no rule said
-which of the two had to act. It looks like careless reading. A rule was missing.
+which of the two had to act. What looks like careless reading was a missing rule.
 
 ## Nobody meant any harm
 
-Some faults cost more than patience. Hospitals brought in systems in which
+Hospitals brought in systems in which
 doctors type their prescriptions, partly to prevent mistakes. A team studied one
 widely used system at a teaching hospital and found that it helped along 22
 kinds of risk of a mistake with a medicine. A patient's medicines were split over
@@ -391,15 +389,14 @@ the door to another.
 A later paper sorted such **unintended consequences** by how they come
 about.[^harrison] People may talk less, and take an order typed for an order seen.
 Paper stays because two programs do not connect. And where paper has gone
-altogether, a breakdown leaves nothing. Everybody involved may mean well. The
-authors advise watching how a system is really used, and learning from
+altogether, a breakdown leaves nothing. Everybody involved may mean well, and the authors advise watching how a system is really used, and learning from
 what one sees instead of calling it resistance.
 
-## The nurse types, the ministry counts
+## Who pays the two minutes
 
-Look at who pays for the two minutes. The office that counts diseases gets its
-figures [without retyping](/lectures/interoperability/aggregate/), and the director
-gets tidy reports. At our invented desk the bill is 24 × 2 = `r 24 * 2` extra
+The office that counts diseases gets its figures
+[without retyping](/lectures/interoperability/aggregate/), and the director gets
+tidy reports. At our invented desk the bill is 24 × 2 = `r 24 * 2` extra
 minutes of typing a morning, paid by somebody who gets back a longer queue.
 
 Where work and benefit land on different people, expect the work to be done
@@ -409,7 +406,7 @@ the nurse must fill, ask who reads it.
 
 ## Ask before you buy
 
-Could we have seen trouble coming? Partly. Greenhalgh and colleagues drew on earlier
+Some of this trouble can be seen coming. Greenhalgh and colleagues drew on earlier
 work and on six technology programmes in British health and social care. They
 named seven places to look for trouble, in a framework called NASSS, whose
 letters stand for the ways such programmes fade: never taken up, dropped, or
@@ -417,7 +414,7 @@ failing to grow, to travel or to last.[^nasss]
 
 Each place is judged **simple** (few parts, predictable), **complicated** (many
 parts, but they behave) or **complex** (the parts change one another and surprise
-you). As questions for Monday:
+you). Put as questions, they are these.
 
 1. **The illness.** Do our patients fit a standard form?
 2. **The technology.** Who helps when it stops, or the seller disappears?
@@ -433,7 +430,7 @@ This says where to look, and is no score sheet.
 
 ## Start small, and plan for the day it is down
 
-If we go ahead, these are things to ask for.
+If we buy again, ask for these.
 
 - **Measure first.** Time the waits before anything changes, though a
   [before and after](/lectures/community-epidemiology/evaluation/) comparison has its traps.
@@ -449,17 +446,19 @@ If we go ahead, these are things to ask for.
 Suppose one morning is lost and each paper form takes 4 minutes to type. Somebody
 then owes 24 × 4 = `r 24 * 4` minutes of typing.
 
-## The telephone rings again
+## What we agree at the desk
 
-Why does a good system fail in a good hospital? It was judged by itself, then
-put among busy people, at a desk with no minutes to spare, under rules nobody
+Our system failed because it was judged by itself,
+then put among busy people, at a desk with no minutes to spare, under rules nobody
 changed, for somebody else's benefit. None of that shows in a demonstration, and
 all of it can be looked for.
 
-We now have all the pieces. The telephone rings again: the other town, asking
-about the first patient in our folder, a man of 63. Sending his record properly
-is the last chapter,
-[The Folder Travels](/lectures/interoperability/practice/).
+The director agrees to three things. The yellow
+notes come off the screen one at a time and go onto a list of faults, each with
+somebody to mend it. A second pair of hands joins the desk. And we write down now
+what would make us stop. If the queue still reaches the door once the faults are
+mended and the help has arrived, the paper book comes out from under the desk
+again. The director signs.
 
 [^poissant]: Poissant L, Pereira J, Tamblyn R, Kawasumi Y (2005). The impact of
     electronic health records on time efficiency of physicians and nurses: a

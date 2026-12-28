@@ -8,9 +8,10 @@ slides:
 
       It arrives. It opens at the first click.
     notes: |
-      The last chapter ended with "send ours". The telephone call that follows
-      is our story, and so is the illness. The patients are real, from the Cleveland
-      Clinic in the 1980s, with names removed.
+      The telephone call that follows is our story, and so is the illness. The
+      patients are real, from the Cleveland Clinic in the 1980s, with names
+      removed. The whole file went because it is one file and it was wanted at
+      once. A clinic with living patients should send only what is needed.
 
   - layout: content
     heading: Then the telephone rings
@@ -169,7 +170,7 @@ slides:
       a chapter later in the course.
 
   - layout: content
-    heading: Monday, words beside codes
+    heading: Words beside codes
     chunk: spelled
     show: [output]
     body: |
@@ -189,11 +190,9 @@ slides:
       Add the name of somebody who answers when a code looks strange.
 
   - layout: statement
-    heading: Where should the wires go?
+    heading: Read him back to us
     body: |
-      We agreed a code book with one hospital.
-
-      And with the next one, and the one after?
+      "They received it" answers only the **first** of four questions.
     notes: |
-      We need more than a wire. The next chapter: Where Should the Records Live?
-      One pair of files says nothing about how often this happens.
+      Code book, words beside codes, and the receiver reads a patient back. One
+      pair of files says nothing about how often such things go wrong.

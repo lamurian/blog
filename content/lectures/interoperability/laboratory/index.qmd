@@ -20,13 +20,8 @@ num <- function(x, d = 0) {
 }
 ```
 
-Our patient went to another town with a folder that gave his cholesterol as 233
-mg/dL, with the unit that
-[What the Folder Does Not Say](/lectures/interoperability/information/) found
-missing. Soon numbers will travel the other way, so the records officer has been
-finding out what strangers write.
-
-They put three slips of paper on the desk.
+The records officer lays three slips of paper on the desk, side by side. Each
+one gives a cholesterol.
 
 ```{r}
 #| chunk: read
@@ -62,14 +57,19 @@ knitr::kable(
 )
 ```
 
-The doctor asks which of these people is ill.
+"Which of these people is ill?" asks the doctor.
 
 There is only one person. This is one tube of blood, divided in three and sent
-to three laboratories. Nobody in it exists: the laboratories, their lists and
-every result here are **simulated**, so that we may know the truth and check our
-work against it.
+to three laboratories. We let the computer make up the laboratories, their lists
+and every result, so that we know the truth and can check our work against it.
 
-When are two laboratory results the same result?
+At our heart clinic the numbers are your job, and the folder holds 303 patients
+examined at the Cleveland Clinic in the 1980s. When one of them fell ill in another town, we read out a
+bare 233 and were [asked what it was counted
+in](/lectures/interoperability/information/). That call was our
+story, and the 233 a real measurement. The records officer, who has charge of our
+files, wants to know
+when two laboratory results are the same result.
 
 ## Pile them up and see
 
@@ -93,11 +93,11 @@ names of the test.
 ## The unit travels with the number
 
 A basket of eggs can be weighed or counted. Both answers are honest, and they
-look nothing alike. The hospital weighs the cholesterol: **mg/dL** means
+look nothing alike. The hospital weighs the cholesterol, and its **mg/dL** means
 milligrams in a tenth of a litre of blood. The private laboratory counts
-molecules: **mmol/L** means thousandths of a mole in a litre, a mole being a
-fixed, very large number of molecules. To turn a count into a weight you need the
-weight of one, and a quail's egg is not a duck's.
+molecules, and its **mmol/L** means thousandths of a mole in a litre, a mole
+being a fixed, very large number of molecules. To turn a count into a weight you
+need the weight of one, and a quail's egg weighs less than a duck's.
 
 ::: {.walkthrough title="What is 5.3 mmol/L of cholesterol in mg/dL?"}
 ```{r}
@@ -137,8 +137,8 @@ is 88.57.
 
 A machine also needs each unit spelt one way. A study in 1999 found its authors'
 own hospital laboratory writing "G", "GM" and "GS", all for gram.[^units] The
-code they described is **UCUM**, the Unified Code for Units of Measure: units
-spelt so that a program can read and convert them. Our lists use version 2.2.
+code they described is **UCUM**, the Unified Code for Units of Measure, which
+spells units so that a program can read and convert them. Our lists use version 2.2.
 
 @fig-tubes shows the bench as written and then converted, on an axis where each
 step up multiplies.
@@ -414,7 +414,9 @@ will look. A blank would at least have raised a question. A wrong code that look
 right gets believed, added up and sent on.
 
 ::: {.takeaway}
-A wrong match that looks right is worse than a blank.
+Matching on unit and usual range got `r marks["unit_range", "right"]` of
+`r length(rest)` lines right, and the one it got wrong looked right, which is
+worse than a blank.
 :::
 
 That line needs somebody who knows the word "hitung". And our ranges agree
@@ -446,7 +448,7 @@ mapping program of its own. They suggest; a person still decides.
 
 ## What the values give away
 
-Back to the health centre's "`r chol$value[3]`". It has company:
+The health centre's "`r chol$value[3]`" has company.
 `r sum(is.na(results$unit))` of the `r num(nrow(results))` results arrive with no
 unit, all from the health centre.
 
@@ -460,7 +462,7 @@ other <- format(as.Date(results$date), "%m") != "03"
 range(results$value[results$code == "CHOL" & other])
 ```
 
-Can the number itself tell us? Sometimes.
+Sometimes the number itself gives the unit away.
 `r sum(bare$code == "KOL")` of the bare results are total cholesterol, from
 `r min(bare$value[bare$code == "KOL"])` to
 `r max(bare$value[bare$code == "KOL"])`. Read as mmol/L, even the smallest would
@@ -470,7 +472,7 @@ times the highest that the hospital reports,
 confused.
 
 Glucose is another matter. Its factor is about 18, so a very low sugar in mg/dL
-can be the same figure as a very high one in mmol/L: a bare "30" could be either.
+can be the same figure as a very high one in mmol/L, so a bare "30" could be either.
 Our `r sum(bare$code == "GLU")` bare glucose results are all large, from
 `r min(bare$value[bare$code == "GLU"])` to
 `r max(bare$value[bare$code == "GLU"])`, and read easily as mg/dL. A rule built on
@@ -513,18 +515,18 @@ March than in its other months, under the same unit.
 :::
 
 That is close to `r per_mmol_chol`, a strong hint that in March the laboratory
-sent mg/dL and went on writing mmol/L. A hint is what it is, and the
-`r sum(sent$march)` results are not ours to rewrite.
-
-Ask the laboratory, and write down who said what, and when. If they confirm it,
-keep each value as sent and put the corrected one beside it. A repair made in
-silence cannot be checked, or explained to a doctor who saw the old number. Then
-draw this picture every month.
+sent mg/dL and went on writing mmol/L. It is only a hint, so we do not rewrite
+the `r sum(sent$march)` results ourselves. We ask the laboratory and write down
+who said what, and when. If they confirm it, we keep each value as sent and put
+the corrected one beside it, because a repair made in silence cannot be checked,
+or explained to a doctor who saw the old number. After that we draw this picture
+every month.
 
 ## The same code still does not promise the same number
 
-Set aside the March tubes and those with a missing unit, convert the rest, and
-every result has a true unit and a true code. Do the three slips now agree?
+Once we set aside the March tubes and those with a missing unit and convert the
+rest, every result has a true unit and a true code. That lets us see whether the
+three slips agree.
 
 ```{r}
 #| chunk: gaps
@@ -573,11 +575,12 @@ table(above)
 ```
 
 For `r sum(above %in% 1:2)` of the `r nrow(clean)` tubes, one slip shows the
-result above its limit and another does not. Same blood.
+result above its limit and another does not, although the blood is the same.
 
 Our invented laboratories differ only by chance and rounding. Real ones may also
 differ steadily, by machine and method, and laboratory scientists work to
-harmonise them.[^harmony] A shared code does not promise a shared answer.
+harmonise them.[^harmony] A shared code tells us that two results answer the
+same question and leaves open whether their numbers will agree.
 
 ::: {.deeper title="What rounding throws away"}
 The private laboratory writes cholesterol with one decimal. One step of that
@@ -596,9 +599,22 @@ A slip that says 5.3 stands for anything from
 `r num(5.25 * per_mmol_chol)` to `r num(5.35 * per_mmol_chol)` mg/dL.
 :::
 
-So on Monday, keep what arrived. The standard code and unit go **beside** the
-original name, code, number and unit, never on top of them, and a wrong match can
-then be redone. Our private slip, kept that way:
+## Three lists became one
+
+Two results are the same result when they answer the same six questions about
+the same sample, in the same unit, by methods that agree closely enough for the
+use in hand. With a shared code, a shared unit and a person to check, our three
+lists can become one.
+
+How much to repair when results arrive is argued over. One side
+says that a cholesterol of `r chol$value[3]` with no unit is obviously mg/dL, and
+that a record full of blanks helps no doctor. The other says that the March
+results also looked obvious, until somebody drew them. A workable middle shows
+the guess, labelled as a guess, and keeps the original.
+
+So we keep what arrived. The standard code and unit go beside the original name,
+code, number and unit, which stay as they were, so that a wrong match can be
+redone. Our private slip, kept that way, looks like this.
 
 ```{r}
 #| chunk: kept
@@ -617,30 +633,16 @@ kept <- list(
 cat(jsonlite::toJSON(kept, auto_unbox = TRUE, pretty = TRUE))
 ```
 
-And ask the laboratory to do the matching. It knows whether its LDL is measured
-or calculated, which the receiver can only guess. It can also be wrong. In a
-survey that few invited laboratories in the United States and Canada answered,
-54 of the 275 LOINC codes reported for common tests were incorrect.[^survey] So
-somebody checks a sample, and signs for it.
+We ask the laboratory to do the matching, since it knows whether its LDL is
+measured or calculated, which the receiver can only guess. It can also be wrong.
+In a survey that few invited laboratories in the United States and Canada
+answered, 54 of the 275 LOINC codes reported for common tests were
+incorrect.[^survey]
 
-Sensible people disagree on how much to repair on arrival. One side says that a
-cholesterol of `r chol$value[3]` with no unit is obviously mg/dL, and that a
-record full of blanks helps no doctor. The other says that the March results also
-looked obvious, until somebody drew them. A workable middle shows the guess,
-labelled as a guess, and keeps the original.
+So we keep what was sent beside the code, and no match counts until somebody has
+checked a sample of them and signed for it. The records officer picks up the
+telephone, asks for the private laboratory and says, "About March."
 
-## Three lists became one
-
-Two results are the same result when they answer the same six questions about
-the same sample, in the same unit, by methods that agree closely enough for the
-use in hand.
-
-With a shared code, a shared unit and a person to check, three lists became one.
-The doctor asks whether we can do that with anything: our chest pain, say, coded
-one way here and another way in the original study. A test has six parts to line
-up. A kind of pain has fewer handles.
-[Lost in Translation](/lectures/interoperability/mapping/) sends it there and
-back.
 
 [^units]: Schadow G, McDonald CJ, Suico JG, Föhring U, Tolxdorff T (1999).
     Units of measure in clinical information systems. *Journal of the American

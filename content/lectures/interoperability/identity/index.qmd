@@ -1,7 +1,7 @@
 ---
 title: "Is This the Same Person?"
 description: >-
-  Two printouts carry one name and two birthdays. We try the identity number,
+  Three printouts carry one name and three birthdays. We try the identity number,
   then exact names and dates, then points for every clue that agrees, and ask
   who is still missed. All on simulated registers.
 date: 2023-07-29
@@ -33,14 +33,15 @@ saputra <- reg[reg$record %in% c(273, 341, 466), ]
 saputra[, c("register", "name", "born", "village")]
 ```
 
-The records officer puts three printouts on the doctor's desk. All say Yohanes
-Saputra, all say male. One comes from the clinic and two from the health
-centre, and neither of those two has the clinic's birthday.
+Three printouts lie on the doctor's desk, all for a man called Yohanes Saputra.
+One comes from the clinic and two from the health centre, and neither of those
+two has the clinic's birthday.
 
-"Same man," says the doctor, pointing at the two from village
-`r saputra$village[1]`.
+"Nobody merges these," says the doctor, "until somebody tells me why they are one
+man."
 
-"Born on two different days," says the records officer. "Show me."
+"Or why they are not," says the records officer, and points at the two from
+village `r saputra$village[1]`, which give different birthdays.
 
 ```{r}
 #| label: tbl-pair
@@ -56,14 +57,13 @@ knitr::kable(
 )
 ```
 
-A **register** is the list of people that a place keeps for itself. Ours are
-**simulated**: people, names and identity numbers are invented. That buys us
-one thing no real file has. The script noted who each record truly belongs to.
-We cover that column while we work, and peek to mark our answers.
-
-[The last chapter](/lectures/interoperability/context/) found a heart attack
-that belonged to somebody's mother. Today a whole record may belong to
-somebody else. How do you know that two records belong to one person?
+At our heart clinic the folder of [303
+patients](/lectures/interoperability/information/) has no names in it, so we
+practise on the registers of the district. A
+**register** is the list of people that a place keeps for itself, and these are
+simulated, with invented people, names and identity numbers. The script that made
+them noted who each record truly belongs to, which no real file does. We cover
+that column while we work and look at it to mark our answers.
 
 ## Use the number
 
@@ -82,7 +82,7 @@ sum(truth)
 The clinic and the health centre have `r sum(truth)` people in common. A
 computer can lay every clinic record beside every centre record, which gives
 `r num(nrow(a))` pairs. In `r sum(truth)` of them the two records are one
-person: call those the **true pairs**. All the others are two strangers.
+person, and we call those the **true pairs**. All the others are two strangers.
 
 ```{r}
 #| chunk: number
@@ -91,8 +91,8 @@ sum(by_number & truth)    # true pairs found
 sum(by_number & !truth)   # strangers joined
 ```
 
-The first idea needs no thought. Link two records when their identity numbers
-are equal.
+The first rule anybody thinks of is to link two records when their identity
+numbers are equal.
 
 ```{r}
 #| chunk: why-missed
@@ -110,9 +110,9 @@ c(empty = sum(truth & empty), differs = sum(differs),
 
 This finds `r sum(by_number & truth)` of the true pairs. In
 `r sum(truth & empty)` of the others at least one record has no number. In
-`r sum(differs)` the two numbers differ: `r sum(swapped)` times two digits
-changed places under somebody's fingers, and `r sum(!swapped)` times the
-number is another one altogether.
+`r sum(differs)` the two numbers differ. In `r sum(swapped)` of these two digits
+changed places under somebody's fingers, and in `r sum(!swapped)` the number is
+another one altogether.
 
 ```{r}
 #| chunk: false-number
@@ -122,7 +122,7 @@ a[wrong[1], shown]
 b[wrong[1], shown]
 ```
 
-Missing people is not the worst of it. The rule also joins
+The rule also joins
 `r sum(by_number & !truth)` pairs of strangers. It declares, for one, that a
 man called `r a$name[wrong[1]]` and a woman called `r b$name[wrong[1]]` are
 one person,
@@ -148,7 +148,7 @@ Nobody calculates with an identity number. Store it as text, and check that
 the spreadsheet on the way does so too.
 :::
 
-So the number is not enough. What else does a person carry?
+The number alone is not enough, so we look at what else a person carries.
 
 ## Then the name
 
@@ -184,10 +184,10 @@ c(name = sum(name_off), jumbled = sum(jumbled),
   year_off = sum(year_off), both = sum(name_off & born_off))
 ```
 
-In `r sum(name_off)` of those pairs the names differ: letters changed places,
-Susanto into Ssuanto, or the spelling changed, Yusuf into Jusuf. In
-`r sum(born_off)` the birth dates differ: `r sum(turned)` have day and month
-turned round, and `r sum(year_off)` give another year.
+In `r sum(name_off)` of those pairs the names differ, because letters changed
+places (Susanto into Ssuanto) or the spelling changed (Yusuf into Jusuf). In
+`r sum(born_off)` the birth dates differ, with day and month turned round in
+`r sum(turned)` and another year in `r sum(year_off)`.
 `r sum(name_off & born_off)` pairs have both faults. And
 `r pct(mean(!grepl(" ", reg$name)))` of our records carry one name only, such
 as Susanto, which a form with two boxes does not know what to do with.
@@ -214,9 +214,8 @@ A detective rarely has one clue that settles the case. Brown shoes mean
 little, because half the town wears them. A limp and a green hat mean far
 more.
 
-So take each clue about a pair of records and ask two questions. Among true
-pairs, how often does it agree? Among strangers, how often does it agree by
-chance?
+So for each clue about a pair of records we count two things, how often it agrees
+among true pairs and how often it agrees by chance among strangers.
 
 ```{r}
 #| chunk: compare
@@ -288,7 +287,7 @@ pts[s, "day"] <- log2(m$day["same"] /
 score <- rowSums(pts)
 ```
 
-Take a pair that both rules missed: Susnato at the clinic, Susanto at the
+One pair that both rules missed is Susnato at the clinic and Susanto at the
 health centre, both male, born 1 January 1959, village 24. Only the clinic has
 a number.
 
@@ -318,8 +317,8 @@ round(score[k], 1)
 
    `r num(pts[k, "day"], 1)` points
 
-3. The year agrees: `r pct(m$year["same"])` of true pairs, `r pct(u$year["same"], 1)`
-   of strangers.
+3. The year agrees, as it does in `r pct(m$year["same"])` of true pairs and
+   `r pct(u$year["same"], 1)` of strangers.
 
    `r num(pts[k, "year"], 1)` points
 
@@ -334,7 +333,7 @@ round(score[k], 1)
 ::: {.result}
 With `r num(score[k], 1)` points, what we see is over
 `r num(floor(2^score[k] / 1e6))` million times more common among true pairs
-than among strangers. The covered column says: one person.
+than among strangers. The covered column says they are one person.
 :::
 :::
 
@@ -342,11 +341,11 @@ Millions sound like proof, but they are not yet a probability. Strangers
 outnumber true pairs about `r num(sum(!truth) / sum(truth))` to 1 here, so a
 pair needs a little over `r num(floor(log2(sum(!truth) / sum(truth))))` points
 to be even an even bet. The sum also supposes that every clue is a separate
-witness. Hold that thought until the twins arrive.
+witness, and between twins it is not.
 
-Notice that 1 January earned only `r num(pts[k, "day"], 1)` points, where a day found
-on one health centre record would have earned
-`r num(log2(m$day["same"] * nrow(centre)), 1)`. Names behave alike: a shared
+1 January earned only `r num(pts[k, "day"], 1)` points, where a day found on one
+health centre record would have earned
+`r num(log2(m$day["same"] * nrow(centre)), 1)`. Names behave alike, since a shared
 rare thing tells more than a shared common one.
 
 ```{r}
@@ -404,8 +403,6 @@ and month, that agree we replaced \(u\) by the share of health centre records
 that carry the very value in question.
 :::
 
-The shares themselves can be had without peeking.
-
 ::: {.deeper title="Finding the shares without knowing the truth"}
 Start with a guess of the shares. With it, work out for each pair the chance
 that it is a true pair. With those chances, count the shares again. Repeat
@@ -461,8 +458,6 @@ here, where the clues are good. With poor clues it can settle on the wrong two
 groups, so look at the pairs it picks.
 :::
 
-Now every pair has a score. Where does yes begin?
-
 ## Two lines and a pile
 
 ```{r}
@@ -501,13 +496,12 @@ One line cannot do the job, so we draw two. Above `r upper` points there is no
 stranger, and `r sum(zone == "link" & truth)` true pairs are linked without
 anybody looking. Below `r lower` we link nothing, at the price of
 `r sum(zone == "no link" & truth)` true pairs. What lies between goes to a
-person. The theory of 1969 already had these three answers: link, no link and
-possible link.
+person. The theory of 1969 already had a third answer, possible link.
 
-::: {.keynumber value="`r sum(zone == 'a person looks')`"}
-pairs out of `r num(nrow(a))` need a person:
-`r sum(zone == "a person looks" & truth)` true pairs and
-`r sum(zone == "a person looks" & !truth)` pairs of strangers.
+::: {.takeaway}
+Points linked `r sum(zone == "link" & truth)` true pairs with no stranger among
+them. Of `r num(nrow(a))` pairs, `r sum(zone == "a person looks")` need a person,
+and `r sum(zone == "a person looks" & !truth)` of those are two strangers.
 :::
 
 ```{r}
@@ -520,11 +514,11 @@ truth[c(k_y, k_z)]
 ```
 
 Yohanes Saputra of village `r saputra$village[1]` is in that pile, with
-`r num(score[k_y], 1)` points: enough for a second look, not enough for the
-computer to say yes. The third printout, from village
+`r num(score[k_y], 1)` points, which is enough for a second look and too few for
+the computer to say yes. The third printout, from village
 `r saputra$village[3]`, scores `r if (score[k_z] < 0) "below zero"`
-against the clinic's: another man. If the person looking judges every pair rightly, which is
-generous, we find `r sum(score >= lower & truth)` of the `r sum(truth)` and
+against the clinic's, so it is another man. If the person looking judges every
+pair rightly, which is generous, we find `r sum(score >= lower & truth)` of the `r sum(truth)` and
 join no strangers. The strangers in the pile are the hard part, because all
 `r sum(zone == "a person looks" & !truth)` pairs of them are twins.
 
@@ -562,7 +556,7 @@ keys. The numbers differ, but that costs only
 `r num(-pts[k_t, "number"], 1)` points, since one person too can turn up with
 two numbers. The sisters score `r num(score[k_t], 1)`, as much as Susnato and
 Susanto, who are one person. No line through the points separates the two
-cases. The witnesses were not separate: twins share birthday, village and
+cases. The witnesses were not separate, since twins share birthday, village and
 family name for one reason. Somebody has to ask them.
 
 Where the lines go depends on which mistake you can afford. In care, a false
@@ -571,11 +565,6 @@ the patient's own. In counting, a false match turns two people into one, and a
 missed match counts one person twice. We placed our lines knowing the truth. A real team reads samples
 of pairs near them and moves them until it can live with what it sees.[^harron]
 
-::: {.takeaway}
-A score ranks the pairs. People decide what counts as yes.
-:::
-
-So `r sum(truth & score < lower)` pairs are lost. Lost at random?
 
 ## Who gets missed
 
@@ -589,7 +578,8 @@ round(100 * tapply(empty[truth], wealth, mean))
 table(wealth[score[truth] < lower])
 ```
 
-A second simulated file sorts the district's households into five equal groups
+The `r sum(truth & score < lower)` true pairs that fall below the lower line are
+not spread evenly. The district file sorts the households into five equal groups
 from poorest to richest. @fig-wealth shows the true pairs that each method
 misses, group by group.
 
@@ -630,19 +620,19 @@ poor lack papers more often, so this proves nothing about any real place. It
 shows what to look for. Harron and others warn that deprived groups can link
 less well, and then results lean towards everybody else.
 
-So ask for more than one percentage. The GUILD guidance lists, among other
-things, how many records were and were not linked, how the two sorts differ,
-what method was used, and how the error rates were estimated.[^guild]
+So one percentage is not enough to report. The GUILD guidance lists, among other things, how many records were and were not linked,
+how the two sorts differ, what method was used and how the error rates were
+estimated.[^guild]
 
-## On Monday
+## At the desk
 
-A hospital keeps its answers in a **master patient index**: one list that
-says, for each person, under which record number each department knows them.
+A hospital keeps its answers in a **master patient index**, a list that says, for
+each person, under which record number each department knows them.
 
 FHIR (Fast Healthcare Interoperability Resources) is a standard for passing
 [health records around](/lectures/interoperability/resources/). Its release R4
-(2019) describes such an index and how to ask it: send what you know about a
-patient, and get back candidates, each with a score from 0 to 1 and a grade of
+(2019) describes such an index and how to ask it. You send what you know about a
+patient and get back candidates, each with a score from 0 to 1 and a grade of
 certain, probable, possible or certainly not.[^fhir] That is two lines and a
 pile, written into a standard.
 
@@ -660,18 +650,13 @@ The cheapest linkage happens earlier, at the desk:
 - Note in both records that a person is a twin.
 - Report an error to the place that holds the record, or it will be back.
 
-A larger remedy is much argued over: one national identity number in
-every health record. Present and typed right, it spares much of this work. It
+A larger and much argued remedy is one national identity number in every health
+record. Present and typed right, it spares much of this work. It
 also ties a diagnosis to everything else that the number opens.
 
 Our own counts say only how well the method suits the script that made the
 faults. In a real register, both kinds of error have to be estimated from
 pairs that people check.
-
-The records officer telephones the man in village `r saputra$village[1]`, then
-files the three
-printouts, two together and one apart. One person, one record. Is what it says
-any good? That is [Good Enough for What?](/lectures/interoperability/quality/).
 
 ::: {.deeper title="Fewer comparisons, one partner each"}
 Every record beside every record grows fast: ten times the records, a hundred
@@ -716,6 +701,12 @@ the right partner first. Jaro's method settles all partners at once rather than 
 one. Real files hold duplicates within themselves, where this rule would be
 wrong.
 :::
+
+The records officer telephones the man in village `r saputra$village[1]`, who
+says that the two printouts from his village are both his and the third is not.
+Only then does the doctor let them be filed, two together and one apart. The pile
+still holds `r sum(zone == "a person looks") - 1` other pairs that need a person,
+and the records officer takes the top one.
 
 [^fs]: Fellegi IP, Sunter AB (1969). A theory for record linkage. *Journal of
     the American Statistical Association*.

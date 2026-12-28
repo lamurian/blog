@@ -15,20 +15,26 @@ params:
 ---
 
 
-We can now cut a folder into small pieces, called **resources**
-([the last chapter](/lectures/interoperability/resources/)). Nobody has asked for
-one yet. Then the telephone rings, and it is the doctor in the other town. "Give
-me the last three blood pressures of this patient."
+"Give me the last three blood pressures of this patient." The doctor on duty in
+another town is asking about somebody in our folder who has
+[fallen ill there](/lectures/interoperability/information/), and you, new at our
+heart clinic, are holding the telephone.
+
+The patient is the first row of the folder, one of 303 people examined at the
+Cleveland Clinic in the 1980s. Only the telephone call is made up.
 
 Our folder holds one blood pressure for him, 145, with no date.
 Had it held a dozen, somebody would read them out and somebody else would write
 down 154 for 145.
 
-The obvious cure is to have their computer send ours the same sentence. It arrives perfectly, and ours does nothing with it. "Last",
+Our doctor would rather their computer simply sent ours that sentence. It would
+arrive perfectly, and ours could do nothing with it. "Last",
 "pressure" and "this patient" each need somebody who already knows what was
-meant. So how does one system ask another for exactly what it needs?
+meant. A computer needs a question in a fixed form, which records cut into
+[small pieces](/lectures/interoperability/resources/), called **resources**,
+make possible.
 
-To practise we borrow a **simulated** clinic of
+To practise we borrow the practice clinic, a **simulated** clinic of
 2,500 patients with high blood pressure,
 26,090 visits three months apart, one pressure at each. Nobody in
 it exists. We make up the dates, from 15 January 2020, and take each number
@@ -97,8 +103,8 @@ ggplot(seven, aes(date, pressure)) +
 
 ## An address can be a question
 
-A library hands you a request slip with boxes: author, title, year. Nobody at
-the desk has to understand your sentence, because the boxes say what you want.
+A library hands you a request slip with boxes for author, title and year. Nobody
+at the desk has to understand your sentence, because the boxes say what you want.
 
 A computer that keeps records and answers requests is called a **server**, and
 the one that asks is its **client**. **FHIR** (Fast Healthcare Interoperability
@@ -228,8 +234,8 @@ What does this address ask for?
 
     12 observations
 
-3.  `code=` says what was measured: whose list, a bar, the code. This one is
-    systolic pressure in **LOINC** (Logical Observation Identifiers Names and
+3.  `code=` says what was measured, as a list, a bar and then the code. This one
+    is systolic pressure in **LOINC** (Logical Observation Identifiers Names and
     Codes), a list for tests and measurements.[^2] Our toy holds nothing else.
 
     12 observations
@@ -284,8 +290,8 @@ page, not a limit on the answer. To get exactly three, sort newest first, take
 the first page, and follow its link to the next only if the server gave fewer
 than three. Then stop.
 
-Now drop one letter: `subjet` for `subject`. Our toy skips a condition it does
-not know, as FHIR advises servers to. It reports success and offers
+Now drop one letter and write `subjet` for `subject`. Our toy skips a condition
+it does not know, as FHIR advises servers to. It reports success and offers
 26,090 observations, everybody's. A program that shows the first
 page under patient 7's name shows pressures of
 3 strangers. A server is also meant
@@ -294,7 +300,9 @@ patient in it.
 
 {{% lectures/takeaway %}}
 
-Before you believe an answer, read what the server says you asked.
+With one letter wrong, the server reported success and offered 26,090
+observations for a question about the 12 of one patient. Only the
+address it sent back showed why.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -353,10 +361,9 @@ whose
 
 ## Four things to say, and what comes back
 
-Can the other doctor send us a reading, or correct one of ours? A client may
-**read** one piece by its number, **search** by conditions, **create** a new
-piece, or **update** one by replacing it. Every reply starts with a number, the
-**status**.
+They may also want to send a reading, or correct one of ours. A client may **read** one piece by its number, **search** by conditions, **create**
+a new piece or **update** one by replacing it. Every reply starts with a number,
+the **status**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -375,9 +382,9 @@ piece, or **update** one by replacing it. Every reply starts with a number, the
 What our toy server answered.
 {{% /lectures/table %}}
 
-The third line is the one people get wrong. A search that finds nothing has not
-failed: the server looked, and reports an empty list with a 200, "all went
-well". A 404 says there is nothing at that address. A program that treats a 404
+The third line is often misread. A search that finds nothing has not failed. The
+server looked, and reports an empty list with a 200, which means that all went
+well. A 404 says there is nothing at that address. A program that treats a 404
 as an empty list may report no allergies when it never managed to look.
 
 A 201 means something new exists. A 412 means you set a condition, it did not
@@ -426,12 +433,12 @@ shelf <- untouched                    # put the shelf back
 ## The line was cut. Did it arrive?
 
 A nurse at a health post, invented for this page, sends a new pressure for
-patient 7. The line drops before the reply comes. A lost request and a lost
-reply look exactly alike to her.
+patient 7. The line drops before the reply comes. From the nurse's chair there is
+no telling a lost request from a lost reply.
 
-So she does what everybody does, and sends again until something answers. We try
-that with 1,000 readings, over a line that loses one reply in ten, a rate we
-made up.
+So the nurse does what everybody does, and sends again until something answers.
+We try that with 1,000 readings, over a line that loses one reply in ten, a rate
+we made up.
 
 {{% lectures/keynumber %}}
 120
@@ -449,20 +456,14 @@ adds 0 records. Replacing puts the same thing in the same place.
 Creating makes a new place every time.
 
 So a create needs a way to recognise itself. The sender labels the reading
-before the first attempt and says: file this, unless you already have one with
+before the first attempt and asks the server to file it only if it has none with
 this label. FHIR calls it **conditional create**, and on a match the server
 files nothing and answers 200. With the same lost replies, the extra copies
 numbered 0.
 
-{{% lectures/takeaway %}}
-
-Name a new record before you send it, so that sending it twice does no harm.
-
-{{% /lectures/takeaway %}}
-
-Before you rely on it, ask: release 4 marks it for trial use, and a server's
-**capability statement**, its description of itself, says whether it is there.
-Give each reading its own label, too. The second of two that share one is
+Release 4 marks this for trial use, so before relying on it, look in the server's
+**capability statement**, its description of itself, to see whether it is there.
+Each reading also needs a label of its own. The second of two that share one is
 dropped with a cheerful 200.
 
 {{% lectures/deeper %}}
@@ -542,9 +543,9 @@ shelf <- untouched                    # put the shelf back
 ## Two people, one record
 
 Patient 7's newest record, 147 on 15 October 2022, is wrong twice
-over, in a mistake we invent: the pressure was 137, taken on the 14th. A nurse
-knows about the number and our records officer about the date. Each opens the
-record, mends one thing, and saves.
+over, in a mistake that we invent. The pressure was 137, and it was taken on the
+14th. A nurse knows about the number, and our records officer, who minds the clinic's files, knows about the date. Each opens the record, mends one thing
+and saves.
 
 {{% lectures/walkthrough id="2" %}}
 What happens to the first correction?
@@ -554,12 +555,12 @@ What happens to the first correction?
 
     147 mm Hg, 15 October 2022
 
-2.  The nurse changes the number and saves. Reply: 200.
+2.  The nurse changes the number and saves. The reply is 200.
 
     137 mm Hg, 15 October 2022
 
 3.  The officer changes the date and saves their copy, which still has the old
-    number. Reply: 200.
+    number. The reply is 200.
 
     147 mm Hg, 14 October 2022
 
@@ -598,7 +599,7 @@ shelf <- untouched                    # put the shelf back
 
 An update replaces the whole record, so the second copy brought the old number
 back. This is a **lost update**. The cure is to number each saved state, its
-**version**, and to say: replace this, but only if it is still version 1.
+**version**, and to ask for a replacement only if the record is still version 1.
 
 <figure id="fig-clash">
 <img src="figures/fig-clash-1.svg" alt="A grid of the server record at three moments, from top to bottom. Without the check it goes from 147 on 15 October to 137 on 15 October to 147 on 14 October, and the new number is lost. With the check the records officer is first refused, reads again, and the record ends at 137 on 14 October with both corrections." loading="lazy">
@@ -606,14 +607,14 @@ back. This is a **lost update**. The cure is to number each saved state, its
 </figure>
 
 With the check the nurse gets 200 and the officer
-412. They read again, see 137, change the date and save:
-200, as <a href="#fig-clash" class="quarto-xref">Figure 2</a> shows. A refusal here is the system working.
+412. They read again, see 137, change the date and save, and
+this time the reply is 200, as <a href="#fig-clash" class="quarto-xref">Figure 2</a> shows. The refusal shows the system working.
 FHIR sends the version in a header, a line that travels with the request, called
 `If-Match`.
 
-Should a server refuse every update without a version? FHIR lets each decide,
-and people disagree. Insisting protects corrections, and shuts out older
-senders.
+FHIR lets each server decide whether to refuse an update that names no version,
+and people disagree about it. Insisting protects corrections, and it shuts out
+older senders.
 
 {{% lectures/code %}}
 
@@ -674,8 +675,9 @@ ggplot(grid, aes(way, step)) +
 
 ## Fifty at a time
 
-Now the statistician wants every pressure in the clinic. The server will not
-hand them over in one piece, which would keep everybody else waiting. It sends a
+The statistician, who always asks what a count rests on, now needs every
+pressure in the clinic. The server will not hand them over in
+one piece, which would keep everybody else waiting. It sends a
 **page**, here of up to 50, with a link to the next. Use that link as it comes,
 since only the server knows what is inside it.
 
@@ -683,7 +685,7 @@ since only the server knows what is inside it.
 How many requests carry the whole clinic home?
 <!--slot-->
 
-1.  Every pressure, page after page: divide, and round up.
+1.  For every pressure, page after page, divide and round up.
 
     26,090 / 50 = 522 requests
 
@@ -712,8 +714,9 @@ c(paged, patients, most)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-For everybody at once there is **bulk export**, described in a guide of its own
-from FHIR's publisher, Health Level Seven (version 2.0.0, 2021).[^5] The client orders all patients' data. The server answers 202,
+For everybody at once there is **bulk export**, described in a separate guide
+from Health Level Seven (version 2.0.0, 2021).[^5]
+The client orders all patients' data. The server answers 202,
 "accepted", with an address to ask whether it is ready, and then offers files
 with one record to a line.
 
@@ -751,13 +754,13 @@ ggplot(ways, aes(n, way)) +
 ## A program that plugs in
 
 The doctor would like a small program that draws pressures, written once for
-every record system. **SMART on FHIR** is a set of rules for that; SMART stands for Substitutable Medical Applications and Reusable
-Technologies.[^6] The
+every record system. **SMART on FHIR** is a set of rules for that, and SMART stands
+for Substitutable Medical Applications and Reusable Technologies.[^6] The
 record system opens the app and tells it which patient is on screen. The app gets a pass, limited to what was approved, and
 asks with addresses like ours. Its authors showed prototypes with several vendors
 in 2014, and wrote in 2016 that they had not yet run them in real clinical work.
-Who gets a pass is a question for
-[Who Looked?](/lectures/interoperability/access/)
+Who is given a pass is part of
+[deciding who may open a record](/lectures/interoperability/access/).
 
 ## Empty, and correct
 
@@ -771,30 +774,28 @@ its start.
       "total": 0
     }
 
-"So nobody has ever taken a blood pressure," says a voice, about a patient with
-12 of them.
+"So nobody has ever taken patient 7's blood pressure," says the doctor, about a
+patient with 12 of them.
 
-We staged this by asking our toy for a code it does not use, that of a blood
-pressure **panel**: one observation holding the upper and lower numbers.
+We staged this by asking our toy for a code that it does not use, that of a blood
+pressure **panel**, which is one observation holding the upper and lower numbers.
 FHIR's own rules for vital signs, the basic measurements such as pulse and
 pressure, file blood pressure that way, and our toy took a shortcut.[^7] So
-on a server that keeps those rules the trap springs the other way round. Ask it
+on a server that keeps those rules the same thing happens the other way round. Ask it
 for the systolic code, as we did all chapter, and it finds nothing,
 because `code` looks only at the outside. A condition called `combo-code` looks
 inside too.
 
-So before believing an empty answer, check three things: what the server says you asked, whether the patient
-number is one of theirs, and how they file what you want.
+Before believing an empty answer, then, we check what the server says it was
+asked, whether the patient number is one of theirs, and how they file what we
+want. Our toy has no passwords and only the failures we gave it. Its patients
+are simulated, and say nothing about blood pressure or its treatment.
 
-Our toy has no passwords and only the failures we gave it. Its patients are
-simulated, and say nothing about blood pressure or its treatment.
-
-The doctor is pleased all the same. "It answers whatever we ask."
-
-"And what," says the records officer, "if the answer is empty, and correct?" Two
-systems can follow every rule of asking and still not agree where a number
-lives, or whether it has to be there at all. Writing that down is the next
-chapter, [Optional Means Missing](/lectures/interoperability/profiles/).
+The doctor is ready to report that there are no pressures. The records officer
+reads aloud the line of the reply where the server has written back the question
+as it understood it. It names the patient, 7, and the code of the panel,
+85354-9. Our toy files its 12 pressures for that patient under
+8480-6, which nobody had asked for.
 
 {{% lectures/code %}}
 

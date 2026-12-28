@@ -12,6 +12,7 @@ params:
         - dir: information
           question: "When does a number become information?"
           data: [heart, cleveland]
+          invented: "other meanings for one number"
         - dir: records
           question: "Where does one patient's record really live?"
           data: [heart, registers, district]
@@ -21,22 +22,26 @@ params:
         - dir: exchange
           question: "How do many hospitals share records without a wire between every two?"
           data: [registers]
+          simulated: "100,000 visits to an imagined network"
     - title: "The shape of a record"
       chapters:
         - dir: structure
           question: "How do you write a record that a machine cannot misread?"
           data: [heart, hospitals, followup]
+          invented: "a referral form, an identity number and two typing slips"
         - dir: messages
           question: "What do two hospital computers say to each other?"
           data: [heart, terms]
           simulated: "1,000 results sent over a faulty line"
-          invented: "one laboratory message and its patient"
+          invented: "one laboratory message and its patient, and two other hospitals' versions of a result"
         - dir: resources
           question: "How do you send a part of a folder and not lose the rest?"
           data: [heart, terms, bundle]
         - dir: requests
           question: "How does one system ask another for exactly what it needs?"
           data: [heart, clinic]
+          simulated: "1,000 readings sent over a line that loses replies"
+          invented: "visit dates and one mistaken record"
         - dir: profiles
           question: "How can a perfectly valid record say nothing at all?"
           data: [heart]
@@ -50,18 +55,17 @@ params:
         - dir: terminology
           question: "How can six words for one disease become one thing to a computer?"
           data: [terms, heart]
-          invented: "cases with a known right answer"
+          invented: "36 ward notes and cases with a known right answer"
         - dir: laboratory
           question: "When are two laboratory results the same result?"
           data: [results, catalogue, terms]
         - dir: mapping
           question: "What gets lost when one code is turned into another?"
           data: [heart, cleveland, terms, hospitals]
-          invented: "one woman's record"
         - dir: context
           question: "The code is right. Why is the record still wrong?"
           data: [terms, heart, mind]
-          invented: "the notes of imaginary patients"
+          invented: "one woman's record and the notes of imaginary patients"
     - title: "Many places, one question"
       chapters:
         - dir: identity
@@ -70,15 +74,18 @@ params:
         - dir: quality
           question: "Can data collected for care answer a question for research?"
           data: [heart, cleveland, hospitals]
+          invented: "the date and author of one correction note"
         - dir: common-model
           question: "Can hospitals answer together without sharing a single patient?"
           data: [cleveland, hospitals]
+          invented: "one hospital's habit of using another unit"
         - dir: aggregate
           question: "Why count by hand what the computer already knows?"
           data: [cases, reports, villages, children]
         - dir: metadata
           question: "What must a file say about itself to be used again?"
           data: [heart, cleveland]
+          invented: "three file names on a shared drive"
     - title: "Trust, use and practice"
       chapters:
         - dir: privacy
@@ -90,6 +97,7 @@ params:
         - dir: decision-support
           question: "When does a computer's advice help, and when is it noise?"
           data: [clinic]
+          simulated: "lost units in a tenth of the visits"
         - dir: adoption
           question: "Why does a good system fail in a good hospital?"
           data: []
@@ -101,6 +109,6 @@ params:
           invented: "a name, an identity number, a birth date and a visit day for one patient"
 ---
 
-One of the 303 heart patients falls ill in another town, and nobody there can read our
-folder. Twenty-four chapters go from what a bare number means to a record that another
-hospital can open, understand and trust.
+A patient from our folder of heart records falls ill in another town, and the doctor
+there cannot tell what its numbers mean. Twenty-four chapters go from a bare number
+to a record that another hospital can open, understand and trust.

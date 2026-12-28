@@ -16,17 +16,26 @@ params:
 ---
 
 
-Our patient's record can now be read by the other hospital. Then its form comes
-back with one empty box: **main diagnosis, ICD-10 code**. "Which code?" says the
-doctor. The director, passing, asks, "Which one pays?" The records officer says
-those may not have the same answer.
+The other town has sent a form with one empty box, **main diagnosis, ICD-10
+code**.
 
-For our patient the sheet holds one complaint: typical angina.[^1] Most
-people are less tidy. So the records officer pulls out a chart **invented** for
-this chapter. A woman comes to the clinic because she is always thirsty. She has
-diabetes, high blood pressure and angina, which is chest pain from a heart muscle
-that gets too little blood. One box, three illnesses. Who decides which drawer a
-diagnosis goes into?
+You look after the numbers at a heart clinic, and the form is about [the patient
+who fell ill over there](/lectures/interoperability/information/), the first row
+of our folder of 303 real patients seen in Cleveland in the 1980s. The form and
+the telephone call belong to our story, and his row is a real one.
+
+"Which code?" says the doctor. The director, who runs the clinic and watches its
+money, is passing with a budget in one hand. "Which one pays?" The records
+officer, who is in charge of our
+files, says that those two questions may
+not have the same answer.
+
+For our patient the sheet holds one complaint, typical angina.[^1] Most
+people are less tidy than that. So the records officer lays on the desk a chart
+made up for the purpose. A woman comes to the clinic because she is always
+thirsty. She has diabetes, high blood pressure and angina, which is chest pain
+from a heart muscle that gets too little blood. There are three illnesses and
+one box, and somebody has to decide which of them goes in it.
 
 {{% lectures/code %}}
 
@@ -45,10 +54,9 @@ first_pain
 
 ## Writing everything down does not add up
 
-The first idea is to refuse the choice: write all three, and count every illness.
-We try it on 200 visits that are **simulated**: our own code made them up, and
-nobody in them exists. Each chart has a reason for the visit, and sometimes other
-illnesses too.
+A first idea is to refuse the choice, write all three and count every illness.
+We let the computer make up 200 visits to a clinic, so nobody in them exists.
+Each chart has a reason for the visit, and sometimes other illnesses too.
 
 This count is useful. High blood pressure is on 119 charts and
 diabetes on 85. It cannot say what part of the clinic's work
@@ -142,7 +150,7 @@ with I20.
 
 <figure id="fig-address">
 <img src="figures/fig-address-1.svg" alt="Four boxes, each set a little further to the right than the one above. Chapter IX, I00 to I99, diseases of the circulatory system. Block I20 to I25, ischaemic heart diseases. Category I20, angina pectoris. Subcategory I20.9, angina pectoris, unspecified." loading="lazy">
-<figcaption>Figure 1: An ICD-10 code is an address: each step is a smaller drawer inside the one before.</figcaption>
+<figcaption>Figure 1: An ICD-10 code works like an address, each step a smaller drawer inside the one before.</figcaption>
 </figure>
 {{% lectures/deeper %}}
 Rules written on the drawers, and our list of codes
@@ -193,9 +201,6 @@ nrow(icd)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Next we open a chest that somebody has already counted.
-
 {{% lectures/code %}}
 
 ``` r
@@ -233,8 +238,8 @@ events leading to death.
 Our file has the deaths of each week from 2014, published by the Centers for
 Disease Control and Prevention (CDC).[^3] Counts from 2020 on are
 **provisional** (they may still be corrected), and the last weeks were still
-arriving, so we stop at the end of 2022. Each of these numbers is made of people.
-The file has only a few columns, and each is a sum over many drawers.
+arriving, so we stop at the end of 2022. Behind every number are people who
+died. The file has only a few columns, and each is a sum over many drawers.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -366,9 +371,6 @@ its underlying cause sits in the heart drawer or another. Adding it to the other
 drawers would count some people twice.
 
 {{% /lectures/deeper %}}
-
-In a clinic a code has other uses, and the director's question comes back.
-
 {{% lectures/code %}}
 
 ``` r
@@ -414,16 +416,17 @@ round(cbind(week19, week20, change))
 
 ## The same charts, two coders
 
-ICD-10's manual has a rule for a visit with one box. Write the condition mainly
-responsible for the patient's need for care; if there is more than one, take the
-one that used the most resources. A rule with the word "resources" in it will
-sooner or later meet a price list.
+In a clinic a code is also used for the bill, which brings back the director's
+question. ICD-10's manual has a rule for a visit with one box. Write the
+condition mainly responsible for the patient's need for care, and if there is
+more than one, take the one that used the most resources. A rule with the word
+"resources" in it will sooner or later meet a price list.
 
-So we **simulate** two coders on our 200 invented charts. One codes for treatment
-and writes the reason for the visit. The other codes for payment, by a rule **we
-invented**: of all the conditions on the chart, write the one with the highest
-fee. Our made-up fees put angina first, then diabetes, depression and high blood
-pressure.
+So we set two coders to work on the same 200 charts. One codes for treatment and
+writes the reason for the visit. The other codes for payment, by a rule that we
+made up for the exercise, which is to write whichever condition on the chart has
+the highest fee. Our fees put angina first, then diabetes, depression and high
+blood pressure.
 
 {{% lectures/walkthrough id="3" %}}
 Which drawer is the thirsty woman in?
@@ -475,13 +478,15 @@ total stays at 200. The coders chose the same drawer for
 ([Ask Again Tomorrow](/lectures/psychological-statistics/reliability/) tells how agreement is
 measured).
 
-Neither coder wrote anything that was not on the chart; that would be
-falsification. A bent count can come from honest work. The risk is a reader who
-takes the payment count for a count of why people came.
+Neither coder wrote anything that was not on the chart, which would be
+falsification. Honest work by both can give two different counts. The risk is a
+reader who takes the payment count for a count of why people came.
 
 {{% lectures/takeaway %}}
 
-A count by drawer answers the question that the drawers were filled for.
+The same 200 visits give 31 cases of angina when coded for
+treatment and 63 when coded for payment, so a count by drawer
+answers only the question that the drawers were filled for.
 
 {{% /lectures/takeaway %}}
 
@@ -513,9 +518,6 @@ much detail as is known, and for a symptom rather than a "suspected" disease whe
 nothing was settled.
 
 {{% /lectures/deeper %}}
-
-A count depends on who filled the drawers, and also on when.
-
 {{% lectures/code %}}
 
 ``` r
@@ -572,7 +574,8 @@ ggplot(two, aes(visits, drawer, colour = coder, shape = coder)) +
 
 ## When the drawers are rebuilt
 
-Sorting the dead into drawers is old. In late sixteenth century London, parish
+A count also depends on when the drawers were filled. Sorting the dead into
+drawers is old. In late sixteenth century London, parish
 clerks with no medical training collected the Bills of Mortality, under about
 sixty headings.[^5]
 
@@ -605,37 +608,30 @@ data.
 
 {{% /lectures/deeper %}}
 
-In our own file the CDC labels the influenza column J10 to J18 up to 2019 and
-J09 to J18 from 2020, and we glued the halves together. Write that down.
+Our own file has a small break of this kind. The CDC labels the influenza column
+J10 to J18 up to 2019 and J09 to J18 from 2020, and we glued the halves
+together. Of any two counts, a reader should ask whether the drawers and the rule for
+filling them were the same.
 
-{{% lectures/takeaway %}}
+## Back to the empty box
 
-Before comparing two counts, ask whether the drawers, and the rule for filling
-them, were the same.
+The makers of a classification draw the drawers, and a coder fills them by a
+rule that depends on what the count is for. So we ask what codes were written for before we count with them. We keep the clinician's words
+beside each code, because a bare I20.9 cannot be opened up and coded again under
+other rules. We watch how big "other" and "unspecified" are, and we mark changed rules on
+the graph.
 
-{{% /lectures/takeaway %}}
-
-## What to do on Monday
-
-So who decides? The makers of a classification draw the drawers, a coder fills
-them, and the purpose of the count picks the rule for filling. Four habits follow.
-
-- Before using a count made from codes, ask what the codes were written for.
-- Keep the clinician's words beside the code. A bare I20.9 cannot be opened up
-  and coded again under other rules.
-- Look at how big "other" and "unspecified" are.
-- Mark on the graph when drawers or filling rules changed.
-
-The unspecified drawer has its enemies. Some would lock it on the
-screen, so that nobody takes the lazy way out. Others answer that a person forced
-to be precise will be precisely wrong. We would leave it open and watch it.
+The unspecified drawer has its enemies. Some would lock it on the screen, so
+that nobody takes the lazy way out. Others answer that a person forced to be
+precise will pick something precise and wrong. We would leave it open and watch
+how full it gets.
 
 The form goes back with I20.9 in its box and the words "typical angina" beside
 it. "Fine for counting," says the doctor. "But everybody whose angina was not
 described further is in that drawer with him. I asked what the man has."
 
-A drawer is for counting. To say what a patient has, we need names as fine as the
-doctor's, and a computer that knows which mean the same. That is the next chapter, [A Heart by Any Other Name](/lectures/interoperability/terminology/).
+This code is fit for counting him and too coarse to say what he has, so the
+words go along beside it.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

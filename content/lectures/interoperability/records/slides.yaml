@@ -77,7 +77,7 @@ slides:
   - layout: statement
     heading: And those who never came?
     body: |
-      The simulation drew 600 adults.
+      The simulation drew 600 of the district's adults.
 
       **27** are in none of the three registers.
     notes: |
@@ -133,7 +133,7 @@ slides:
       is not a tablet swallowed.
 
   - layout: statement
-    heading: On Monday
+    heading: Start with one fact
     body: |
       Pick one fact. Ask three colleagues where they would correct it, and who
       would then find out.
@@ -210,8 +210,8 @@ slides:
   - layout: statement
     heading: We send ours
     body: |
-      It arrives. It **opens at once**.
-
-      Does anybody at the other end know what is in it?
+      "One visit at one clinic. No list of medicines. Where you find nothing,
+      read **not written here**."
     notes: |
-      Next chapter: Connected Is Not Understood.
+      The note that goes on top of our folder. A missing entry does not mean
+      that the thing is absent.

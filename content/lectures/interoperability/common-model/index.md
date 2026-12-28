@@ -17,21 +17,25 @@ params:
 ---
 
 
-"Three hundred patients is a small clinic's worth," says the doctor. Our data
-[turned out good enough](/lectures/interoperability/quality/) to ask how many
-have heart disease. Hospitals in Budapest, in Switzerland (Zurich and Basel) and
-in Long Beach, California, hold data of the same kind. "Ask them to send theirs.
-We will have 920."
+"Nobody may send us their patients." The records officer, whose work is the
+clinic's files, has put down the telephone for the third time. The calls went to
+hospitals in Budapest, in Switzerland (Zurich and Basel) and in Long Beach,
+California.
 
-The records officer telephones, and hears the same thing three times: "Nobody
-may send us their patients." So can hospitals answer together without sharing a
-single patient?
+Our heart clinic ([where the course begins](/lectures/interoperability/information/)),
+where you are new, has a folder of 303 patients from the
+Cleveland Clinic of the 1980s, published without names.[^1] The doctor
+wants to know how common heart disease is, which the data
+[can now answer](/lectures/interoperability/quality/). "Three hundred patients is
+a small clinic's worth," the doctor had said, and asked for theirs to make
+920.
 
-These are records of real patients examined in the 1980s, names removed and
-since published.[^1] That lets us play all four hospitals on one computer. In
-our story, each file stays where it was made. The first line of the Cleveland
-file is our patient who travelled: coded male, 63 years old,
-cholesterol 233 mg/dL (milligrams in a tenth of a litre).
+All four sets of records are public, so we can play all four hospitals on one
+computer, and in our story each file stays where it was made. Cleveland's is the
+original of our folder, and its first line is the patient who
+travelled, coded male, 63 years old, with a cholesterol of
+233 mg/dL (milligrams in a tenth of a litre). This line is a
+real patient's.
 
 {{% lectures/code %}}
 
@@ -53,9 +57,9 @@ sapply(files, nrow)
 
 ## Send the question instead
 
-If the patients cannot come to the question, the question can go to them. We
-write a **script**, a list of instructions that a computer follows, and ask
-each hospital to run it and send back the result.
+The patients cannot come to us, so we send the question to them. We write a
+**script**, a list of instructions that a computer follows, and ask each hospital
+to run it and send back the result.
 
 Ask first for the average cholesterol. Suppose, as we invent here, that Budapest
 writes it in mmol/L, another common unit.
@@ -118,9 +122,10 @@ ggplot(nodes) +
 ## Same boxes, different kitchens
 
 A canteen buys lunch from four kitchens. Each cooks in its own way, and all
-deliver in the same box: rice in the large space, vegetables in the small one.
+deliver in the same box, with rice in the large space and vegetables in the small
+one.
 
-For data such a box is a **common data model**: agreed tables, columns and
+For data such a box is a **common data model**, with agreed tables, columns and
 codes. A widely used one is the **OMOP** Common Data Model, from the
 Observational Medical Outcomes Partnership. We follow version 5.4, of 2021.[^2]
 
@@ -134,7 +139,7 @@ Each row carries a **standard concept**, a code that all share, and beside it th
 (Systematized Nomenclature of Medicine Clinical Terms) and LOINC (Logical
 Observation Identifiers Names and Codes).[^3] OMOP also gives each concept a
 number of its own, which we leave out. Turning a file into these tables is called
-**ETL**: extract, transform, load.
+**ETL**, short for extract, transform and load.
 
 {{% lectures/table id="tbl-rows" %}}
 
@@ -156,11 +161,12 @@ Table 1: Our patient in three tables. His values are in years, mg/dL, millimetr
 
 *Angina*, in <a href="#tbl-rows" class="quarto-xref">Table 1</a>, is the pain of a heart short of blood. He has no row for
 heart disease, because the study found none. His line held 7 other
-facts, and they stayed behind: what a model has no place for does not travel.
+facts, which stayed behind because our model has no place for them.
 
 A model also decides whom it accepts. OMOP says that a person without a year of
 birth should be dropped, and our files give only an age. A strict load would
-turn all 920 away. What we built is shaped like OMOP and is not OMOP.
+turn all 920 away, so what we built follows the shape of OMOP without
+meeting all its rules.
 
 {{% lectures/deeper %}}
 What our small version leaves out
@@ -245,12 +251,12 @@ lapply(cdm$Cleveland, function(t) t[t$person_id == 1, ])
 
 ## One script, four runs
 
-Now the question can travel. At each hospital the script counts the patients and
+At each hospital the script counts the patients and
 those with a disease row. It also adds up the highest heart rates reached in an
 exercise test, in beats a minute.
 
-This is everything that leaves Budapest, written as
-[names and values](/lectures/interoperability/structure/) in curly brackets:
+Everything that leaves Budapest is written as
+[names and values](/lectures/interoperability/structure/) in curly brackets.
 
     {
       "hospital": "Budapest",
@@ -266,7 +272,7 @@ This is everything that leaves Budapest, written as
 
 For patients with disease ("sick") and without ("well") it holds how many had a
 heart rate, the total of those rates and the total of their squares, which shows
-how widely they scatter. No line is about one person.
+how widely they scatter. None of these numbers is about one person.
 
 {{% lectures/keynumber %}}
 0
@@ -278,10 +284,9 @@ patients are sent. The answer for 920 people travels as
 {{% /lectures/keynumber %}}
 
 Two figures show what came home. Each dot carries a line, its **95% confidence
-interval**: the
-values that fit reasonably well, given the
-[luck of which patients came](/lectures/community-epidemiology/survey/). It takes each
-hospital's patients to be like a random draw from those it might see.
+interval**, which covers the values that fit reasonably well given the
+[luck of which patients came](/lectures/community-epidemiology/survey/). It takes
+each hospital's patients to be like a random draw from those it might see.
 
 <figure id="fig-share">
 <img src="figures/fig-share-1.svg" alt="Four dots with short horizontal intervals on a scale from 0 to 100 percent. Budapest is lowest at 36%, then Cleveland at 46%, Long Beach at 74% and Switzerland at 93%. Switzerland does not overlap any other." loading="lazy">
@@ -363,8 +368,16 @@ mean(shares$share)                        # average of percentages
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
+{{% lectures/takeaway %}}
 
-So ask for the counts, never only for the percentages.
+The four hospitals found heart disease in 36% to
+93% of their patients. Their counts add to
+509 of 920, and no patient's row was sent.
+
+{{% /lectures/takeaway %}}
+
+This is why the script sends counts. Had each hospital sent only a percentage,
+we could not have added them properly.
 
 {{% lectures/deeper %}}
 An average and its interval from three numbers
@@ -510,33 +523,29 @@ through cannot settle it. Long Beach's hospital serves former soldiers, and
 194 of its 200
 patients are men.
 
-The heart rates hide the same trap. Added up, those without disease average
+The heart rates have the same difficulty. Added up, those without disease average
 149 beats and those with
 128, a wider gap than in any one
 hospital. Most of those without disease come from Cleveland and Budapest, where
-rates ran higher, so the combined gap mixes disease with address.
-Adding is right for counting and risky for comparing.
+rates ran higher, so the combined gap mixes disease with address. We can add
+counts to say how many of these 920 people had disease. Comparing two
+added averages is risky, because the two groups come mostly from different
+places.
 
-A common model removes differences in how data are written, not in who is in
-them. A study of 2013 put 10 large databases into one model and ran the same
+A common model can make four files write things the same way, and the people in
+them stay as different as they were. A study of 2013 put 10 large databases into one model and ran the same
 designs on each. With one design, for 11 of 53 pairs of a medicine and a possible
 harm, the answer ran from a clearly lower risk in one database to a clearly
 higher risk in another.[^5]
 
-Should four answers become one number at all? Some say a decision
-needs one. Others say that an average of unlike places describes none of them.
-There are [ways to weigh them](/lectures/psychological-statistics/meta/) that also measure
-the disagreement. Whether a finding from one place holds at another is asked in
-[Does It Work in Budapest?](/lectures/statistics/selection/).
+People argue about whether four answers should become one number at all. Some
+say a decision needs one, and others that an average of unlike places describes
+none of them. There are
+[ways to weigh them](/lectures/psychological-statistics/meta/) that also measure
+the disagreement, and another course asks whether a finding from one place
+[holds at another](/lectures/statistics/selection/).
 
-{{% lectures/takeaway %}}
-
-The same question in the same words can get four honest, different answers. Show
-all four before showing their sum.
-
-{{% /lectures/takeaway %}}
-
-The files themselves have passed through a door.
+The public files are also not quite the groups that their collectors described.
 
 {{% lectures/deeper %}}
 The file has a door too
@@ -555,12 +564,12 @@ why. Ask that of every data set before quoting a share from it.
 
 ## A zero goes travelling
 
-Now the doctor wants the average cholesterol. One thing was decided on the way
-in, almost without being noticed. Cholesterol is written as 0 for all
+Now the doctor wants the average cholesterol, and a choice made on the way in
+decides it. Cholesterol is written as 0 for all
 123 Swiss patients and for
 49 in Long Beach. Nobody
-alive has none. Whoever writes the ETL must choose: load the 0 as a value, or
-leave the value empty and keep the 0 beside it.
+alive has a cholesterol of 0. Whoever writes the ETL has to choose between
+loading the 0 as a value and leaving the value empty with the 0 kept beside it.
 
 {{% lectures/table id="tbl-zero" %}}
 
@@ -596,12 +605,9 @@ is [wider](/lectures/interoperability/mapping/) than the highest rate in an
 exercise test. A fifth hospital could load resting pulses under it, and the
 script would add them in without a murmur.
 
-{{% lectures/takeaway %}}
-
-The mapping is part of the study. Write it down, give it a version, and have
-every hospital use the same one.
-
-{{% /lectures/takeaway %}}
+So the choices made while loading belong to the study itself. Ours should be
+written down with a version number, and all four hospitals should load by the
+same ones.
 
 Real databases are a larger chore. A study published in 2012 loaded 10 into
 OMOP. For the five commercial ones, 93% to nearly 100% of condition records found a standard
@@ -609,6 +615,23 @@ code, and 89% to 98% of medicine records. A conversion needed, on average, four
 people for six months. The authors judged the result acceptable and warned that
 some detail may be lost.[^6]
 
+{{% lectures/deeper %}}
+Many hospitals, and what FHIR is for
+<!--slot-->
+
+**OHDSI**, Observational Health Data Sciences and Informatics (said "Odyssey"),
+is an open group that shares this model and software for it. A paper of 2015
+states its rule, which is that data stay with their owner, the same analysis runs
+at each site and only summaries travel. In a survey of 2014, it says, 58
+databases converted to OMOP held 682 million patient records, some people counted
+more than once.[^7]
+
+A common model arranges many patients for questions asked later. This is a
+different job from that of [FHIR](/lectures/interoperability/resources/), Fast
+Healthcare Interoperability Resources, which moves one patient's record to
+whoever is caring for that patient now.
+
+{{% /lectures/deeper %}}
 {{% lectures/code %}}
 
 ``` r
@@ -635,8 +658,9 @@ rbind(total_kept = kept["total", ], total_empty = empty["total", ],
 
 ## A count can point at a person
 
-"Only counts leave," says the records officer. "Which counts?" The doctor,
-warming to the method, asks for those with disease by age group and sex.
+"You say only counts leave," says the records officer. "Some counts are very
+small." The doctor, warming to the method, has just asked for those with disease
+by age group and sex.
 
 {{% lectures/table id="tbl-small" %}}
 
@@ -657,7 +681,7 @@ Table 3: Swiss patients with disease, as they would leave the hospital.
 {{% /lectures/table %}}
 
 The four hospitals make 40 such counts, and 11 lie
-between 1 and 4. A small number sits close to a person: somebody who knows that a
+between 1 and 4. A small number sits close to a person. Somebody who knows that a
 neighbour, a woman under 40, went there for the test can start guessing whether
 she is among those few.
 
@@ -708,28 +732,34 @@ noquote(shown)
 
 {{% /lectures/code %}}
 
-## Many hospitals, later
+## The page the doctor gets
 
-**OHDSI**, Observational Health Data Sciences and Informatics (said "Odyssey"),
-is an open group that shares this model and software for it. A paper of 2015 puts
-its rule plainly: data stay with their owner, the same analysis runs at each
-site, and only summaries travel. In a survey of 2014, it says, 58
-databases converted to OMOP held 682 million patient records, some people counted
-more than once.[^7]
+The doctor wanted one number. The page you hand over starts with four, each with
+who got through that hospital's door. All of these people had been sent there for
+an angiography.
 
-[FHIR](/lectures/interoperability/resources/), Fast Healthcare Interoperability
-Resources, moves one patient's record to whoever is caring for that patient now.
-A common model arranges many patients for questions asked later.
+{{% lectures/table %}}
+<div class="table-scroll">
 
-On Monday, if somebody proposes a study across hospitals, ask five things. Are the question
-and its codes written down first? Is the hospital's own value kept? Are the
-loading decisions the same everywhere? Will each answer be shown, and not only
-the sum? Who checks what leaves?
+| Hospital                    | Patients | With disease | Men |
+|-----------------------------|---------:|-------------:|----:|
+| Budapest                    |      294 |          36% | 213 |
+| Cleveland                   |      303 |          46% | 206 |
+| Long Beach, former soldiers |      200 |          74% | 194 |
+| Zurich and Basel            |      123 |          93% | 113 |
 
-"That was research," says the records officer, filing the four answers. "Every
-Monday somebody else wants numbers." The health office wants them counted its
-own way, by hand if need be. That is
-[Typed Again Every Monday](/lectures/interoperability/aggregate/).
+</div>
+<!--slot-->
+Who was counted, and what share of them had heart disease.
+{{% /lectures/table %}}
+
+Below the four rows you write their sum, 509 of 920
+or 55%, and beside it that it describes these
+four lists put together and no town. The doctor reads the page. "Then what share of patients like ours have
+heart disease?"
+
+It depends on who is sent for the test, you say, and the four files do not tell us
+how each hospital chose.
 
 [^1]: Janosi A, Steinbrunn W, Pfisterer M, Detrano R (1989). *Heart Disease*
     &#91;Dataset&#93;. UCI Machine Learning Repository.

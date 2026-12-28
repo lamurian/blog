@@ -190,7 +190,7 @@ slides:
       And the review did not compare the three homes.
 
   - layout: content
-    heading: On Monday
+    heading: What to ask for
     body: |
       Ask who trusts whom. Begin with one use somebody is waiting for.
 
@@ -202,8 +202,10 @@ slides:
       No design is best everywhere. Sensible people disagree.
 
   - layout: statement
-    heading: We have a road
+    heading: A smaller plan
     body: |
-      What does a parcel look like?
+      One thing somebody is waiting for, and a screen that says **who did not
+      answer**.
     notes: |
-      The next chapter: A Place for Everything.
+      The doctor began with everybody joined to everybody. Choose the home for
+      records by who trusts whom.

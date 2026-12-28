@@ -15,12 +15,13 @@ params:
 ---
 
 
-You are new at a heart clinic, and the telephone rings. A doctor on duty in
-another town has a man in front of them who has fallen ill far from home. He says
-he was examined here. What do we know about him?
+You are new at a heart clinic, and the telephone rings. It is the doctor on duty
+in another town, where one of our patients has fallen ill far from home and says
+that our clinic has a file on him. "What can you tell us?" asks the voice.
 
-The doctor at our clinic finds him in the folder, runs a finger along his row and
-reads out the first thing that sounds medical.
+The doctor at our clinic wants the record over there now. The doctor opens the
+folder, runs a finger along the first row and reads out the first thing that
+sounds medical.
 
 "Two hundred and thirty-three."
 
@@ -28,17 +29,18 @@ There is a pause on the line.
 
 "Two hundred and thirty-three *what*?"
 
-The call is our invention. The row is real. It belongs to the first of 303
-patients examined at the Cleveland Clinic in the 1980s, whose records were
-published for research without their names.[^1] Our file is a table with a row
-for each patient. Here is everything it holds about him, one row broken in two to
-fit your screen.
+The call is our story. The row is real. It belongs to one of 303 patients
+examined at the Cleveland Clinic in the 1980s, whose records were published for
+research without their names.[^1] The folder on our desk is the clinic's copy
+of those records, a table with a row for each patient. The other town will be
+treating this patient, and what they do may rest on what we send. Here is
+everything the folder holds about him, one row broken in two to fit your screen.
 
     63,1,3,145,233,1,0,
     150,0,2.3,0,0,1,1
 
-Commas separate the columns. The first entry is his age, 63, and
-the fifth is what the doctor read.
+Commas separate the entries. The first is his age, 63, and the
+fifth is what the doctor read.
 
 {{% lectures/code %}}
 
@@ -54,8 +56,8 @@ first_line
 
 ## Two hundred and thirty-three what?
 
-The doctor's first remedy is to say it again, more slowly. It does not help. A
-number is like a key without a tag: a perfectly good key, to some door.
+The doctor says it again, more slowly, which does not help. To somebody who
+cannot see the folder, 233 could be several things.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -77,8 +79,8 @@ the blood, and this is real progress. The voice still cannot tell in which unit
 it was counted, or whether we are reading the right row.
 
 4 of our patients have a cholesterol of exactly 233, and all
-4 are men. So what has to come with a number before somebody
-who was not there can use it?
+4 are men, so the number and the sex together still do not
+pick out one of them.
 
 {{% lectures/code %}}
 
@@ -102,11 +104,12 @@ same
 
 {{% /lectures/code %}}
 
-## The number gets its luggage
+## The number needs a label
 
-Picture a suitcase with no label, going round at an airport. All anyone can do
-is open it and guess. A number needs a label too: *what* was measured, in which
-*unit*, on *whom*, *when*, *how* and *by whom*. Let us write it line by line.
+A suitcase with no label, going round at an airport, can only be opened and
+guessed at. A number needs a label too. It should say *what* was measured, in
+which *unit*, on *whom*, *when*, *how* and *by whom*. Here is the label for our
+233, written line by line.
 
 {{% lectures/walkthrough id="1" %}}
 From 233 to a decision
@@ -164,29 +167,21 @@ which for several measurements changes the answer. Our table notes that his
 fasting blood sugar was raised, but not that the cholesterol came from the same
 tube.
 
-The stages have names. The bare 233 is a **datum**, one recorded value; the
-plural is **data**. With enough around it to be understood, it is
-**information**. The rule about 240 is **knowledge**: something general,
-learnt from many people, that lets us act on the information about one.
+The stages have names. The bare 233 is a **datum**, one recorded value, and
+the plural is **data**. With enough around it to be understood, it is
+**information**. The rule about 240 is **knowledge**, something general
+learnt from many people, which lets us act on the information about one.
 
 <figure id="fig-stairs">
 <img src="figures/fig-stairs-1.svg" alt="A staircase of three boxes. The lowest, datum, holds only 233. The middle one, information, holds serum cholesterol 233 mg/dL, a man of 63, Cleveland, 1980s, day unknown. The highest, knowledge, holds the rule that 240 or more counts as high." loading="lazy">
 <figcaption>Figure 1: The same 233 on three steps. Each step up adds something that was not in the number.</figcaption>
 </figure>
 
-The staircase in <a href="#fig-stairs" class="quarto-xref">Figure 1</a> is tidier than life. Where exactly one step ends is
-argued over: one study collected 130 definitions of the three words from 45
-scholars.[^2] We can leave that open. What travels with a number can be
-checked.
-
-{{% lectures/takeaway %}}
-
-A number becomes information when its reader knows what was measured, in which
-unit, on whom, when and how, without having to ring back and ask.
-
-{{% /lectures/takeaway %}}
-
-Some would take the staircase down altogether.
+The staircase in <a href="#fig-stairs" class="quarto-xref">Figure 1</a> is tidier than life. People argue about where one
+step ends and the next begins, and one study collected 130 definitions of the
+three words from 45 scholars.[^2] What we can check is what travels with a
+number, so that its reader need not ring back and ask. Some would take the
+staircase down altogether.
 
 {{% lectures/deeper %}}
 Against the staircase
@@ -237,26 +232,25 @@ ggplot(stairs, aes(xmin = left, xmax = left + 7,
 
 The voice moves on. "Any chest pain?" The doctor looks along the row. "Three."
 
-"Three what?" says somebody behind you. The **records officer** has come up from
-the basement, where the clinic keeps its files and, it turns out, what the
-numbers in them mean. The doctor wants the record there now. The records officer
-wants it to mean the same when it arrives. Both are right often enough to be
-tiresome.
+"Three what?" says somebody behind you. It is the **records officer**, who looks
+after the clinic's files and has come up from the basement, where the files are
+kept along with, it turns out, the meaning of the numbers in them. The doctor
+wants the record there now. The records officer wants it to mean the same when it
+arrives. Each of them is right often enough to annoy the other.
 
 The 3 is a **code**, a short mark that stands for a longer meaning,
 and the list of meanings is the
-[**code book**](/lectures/community-epidemiology/fieldwork/). Ours says that 3 is **typical
-angina**: chest pain from a heart that gets too little blood, in its textbook
-form. But our table is a copy, and the file it was copied from uses other marks.
+[**code book**](/lectures/community-epidemiology/fieldwork/). Ours says that 3 is
+**typical angina**, the textbook form of chest pain from a heart that gets too
+little blood. But our folder is a copy, and the original file uses other marks.
 
-For this very man the original file writes 1 where ours writes
-3, and in its code book 3 means pain that is *not* angina. A reader
-with that list would hear nearly the opposite of what we meant, and have no
-reason to doubt it. [A later chapter](/lectures/interoperability/levels/) sends a
-whole file that way.
+For this very patient the original writes 1 where ours writes
+3, and in its code book 3 means pain that is *not* angina. Somebody
+reading our row with that list would hear nearly the opposite of what we meant,
+and would have no reason to doubt it.
 
-How much does the file say for itself? We sorted its columns, by hand, by what a
-stranger needs in order to read them.
+We sorted the columns of our file by hand, according to what a stranger needs in
+order to read them.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -273,9 +267,9 @@ None of what a reader needs is written in the file.
 {{% /lectures/table %}}
 
 Every entry is a bare number. The only words are a short nickname at the head of
-each column. No day, no patient's name, nobody who measured. Much of this exists
-somewhere, in a description kept beside the data or in a head in the basement. It
-does not travel with the file.
+each column, and there is no day, no patient's name and nobody who measured. Much
+of this exists somewhere, in a description kept beside the data or in a head in
+the basement, and none of it travels with the file.
 
 {{% lectures/keynumber %}}
 0
@@ -286,7 +280,8 @@ their value was recorded.
 
 {{% /lectures/keynumber %}}
 
-The original collection had written down a good deal more.
+The people who first collected these records wrote down a good deal more than our
+folder kept, including the day on which each exercise recording was read.
 
 {{% lectures/deeper %}}
 What the first collection wrote down
@@ -305,10 +300,9 @@ after them. Even a code book can need a code book.
 
 {{% /lectures/deeper %}}
 
-You can do your part on Monday. Before you pass a number on, say what it is, its
+None of this needs new equipment. Before you pass a number on, say what it is, its
 unit, whose it is, when and how. In a table, put the unit at the head of the
-column and keep the code book with the file. If a bare number reaches you, ask.
-Suppose we do all that. Can a number still mislead?
+column and keep the code book with the file. When a bare number reaches you, ask.
 
 {{% lectures/code %}}
 
@@ -351,7 +345,7 @@ all(sapply(heart, is.numeric)) # is every entry a bare number?
 
 {{% /lectures/code %}}
 
-## A true number in the wrong place
+## His heart rate was measured on the move
 
 "And his heart rate?" Our file says 150 beats a minute.
 
@@ -361,19 +355,12 @@ reached in an exercise test, where a patient walks or pedals harder and harder
 while the heart is recorded.
 
 Half of our patients reached 153 or more. The number is
-correct, the unit is known, the patient is the right one, and it is still wrong
-for the voice, which wanted to know how his heart behaves at rest.
+correct, the unit is known and the patient is the right one, yet it would mislead
+the voice, which wanted to know how his heart behaves at rest. Each value was
+written down to answer some question, and records are often
+[used later for another](/lectures/interoperability/records/). Our folder does not
+say which question that was.
 
-Each value was written down to answer some question, and records are often used
-later for another, as [the next chapter](/lectures/interoperability/records/)
-shows.
-
-{{% lectures/takeaway %}}
-
-A number keeps the question it was recorded for, even when the file has
-forgotten it.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -390,12 +377,13 @@ median(heart$thalach) # half of the patients reached this or more
 
 {{% /lectures/code %}}
 
-## A person with a tool
+## What health informatics is
 
-By now the doctor suspects that this is somebody's job. **Health informatics**
-is, in short, the study of how information about health is made, moved and used,
-and how to do that better. It borrows from computing and statistics, and is
-neither. It is certainly not repairing the printer.
+By now the doctor suspects that all this is somebody's job, and it is.
+**Health informatics** is, in short, the study of how information about health is
+made, moved and used, and how to do that better. It borrows from computing and
+statistics without being either, and it has little to do with repairing the
+printer.
 
 The American Medical Informatics Association defines the wider field,
 *biomedical* informatics, by the effective use of data, information and knowledge
@@ -406,13 +394,13 @@ informatics** there means the part of clinical informatics about disease, mostly
 the work of physicians.
 
 Has any of it helped? Charles Friedman offered a test, which he boldly called a
-fundamental theorem: a person working with a source of information should do
-better than the same person without it.[^6] The source may be a computer,
-a code book or a records officer.
+fundamental theorem. It says that a person working with a source of information
+should do better than the same person without it.[^6] The source may be a
+computer, a code book or a records officer.
 
 <figure id="fig-friedman">
 <img src="figures/fig-friedman-1.svg" alt="Two comparisons. In the upper one, a doctor together with a good source of information is greater than the doctor alone. In the lower one, a doctor who trusts a rule that lost its unit is less than the doctor alone." loading="lazy">
-<figcaption>Figure 2: Friedman’s test: the pair should beat the person alone. The lower line, an invented case, shows that it need not.</figcaption>
+<figcaption>Figure 2: Friedman’s test asks whether the pair beats the person alone. The lower line, an invented case, shows that it need not.</figcaption>
 </figure>
 
 The lower line of <a href="#fig-friedman" class="quarto-xref">Figure 2</a> is easy to build from our own file. Imagine a
@@ -463,10 +451,9 @@ c(marked, missed, everyone)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A rule that marks everybody is soon noticed. A rule that marks nobody is worse,
-because silence looks like good news. A doctor who trusts it may do worse than
-one who reads the values unaided. Units get
-[their own chapter](/lectures/interoperability/laboratory/).
+A rule that marks everybody is soon noticed. A rule that marks nobody can go
+unnoticed for a long time, because silence looks like good news, and a doctor who
+trusts it may do worse than one who reads the values unaided.
 
 {{% lectures/deeper %}}
 Three things that follow from the test
@@ -517,10 +504,11 @@ What does a rule do when the unit goes missing?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## One word for the whole course
+## Sending is only the start
 
 Suppose the clinic and the other town each had a computer, joined by a cable.
-His row would arrive in a blink, and every question of this chapter with it.
+His row would arrive in a blink, and every question the voice has asked would
+arrive with it.
 
 What we want is **interoperability**. The Healthcare Information and Management
 Systems Society (HIMSS), as quoted by the United States National Library of
@@ -530,23 +518,25 @@ in a coordinated manner, within and across organizational, regional and national
 boundaries, to provide timely and seamless portability of information and
 optimize the health of individuals and populations globally".[^7]
 
-In that long sentence, underline *use*. Sending is not enough: the other side
-must be able to do with the record what we would have done. HIMSS tells
+In that long sentence the word to underline is *use*. The other side must be able
+to do with the record what we would have done. HIMSS tells
 [four levels](/lectures/interoperability/levels/) of this apart.
 
-The course goes in five stretches: why records do not travel; the shape of a
-record; its meaning, in codes and laboratory results; many places asking one
-question; and trust, or who may look, when a computer should speak up and why
-good systems go unused. At the end the telephone rings again.
+{{% lectures/takeaway %}}
 
-Today the voice gets this: serum cholesterol 233 mg/dL, a man then aged
-63, Cleveland, in the 1980s, day and fasting unknown. It is less
-than the doctor hoped to give, and more honest.
+A stranger can use a number only when what was measured, its unit, the person,
+the time and the method travel with it, or are marked unknown. A rule given our
+303 patients in another unit, without being told, marks 0 of
+them instead of 155, and raises no error.
 
-"Thank you," says the voice. "What else has happened to him? Medicines? Other
-illnesses? Has anyone seen him since?" We know what one number needs. Who has the
-rest of his story? The next chapter,
-[One Patient, Five Folders](/lectures/interoperability/records/), goes looking.
+{{% /lectures/takeaway %}}
+
+The doctor on duty is still waiting, so we read out what we can stand behind.
+It is serum cholesterol 233 mg/dL, from a man then aged 63,
+examined in Cleveland in the 1980s, day and fasting unknown.
+
+"Thank you," says the voice. "Send us the rest." Our doctor had hoped to give far
+more than one line. We can vouch for each part of this one.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

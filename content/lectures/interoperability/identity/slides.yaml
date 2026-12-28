@@ -1,5 +1,5 @@
 # The deck of this chapter. How to write one: README.md, "Slides".
-subtitle: Simulated registers, and one name with two birthdays
+subtitle: Simulated registers, and one name with three birthdays
 
 slides:
   - layout: statement
@@ -9,10 +9,10 @@ slides:
       Born 2 July 1983, says the clinic.
       Born 7 February 1983, says the health centre.
 
-      "Same man." "Show me."
+      "Nobody merges these until somebody says why."
     notes: |
-      The records officer asks for proof. The health centre has two records of
-      that name. Ask the room what they would do before going on.
+      The health centre has two records of that name. Ask the room what they
+      would do before going on.
 
   - layout: content
     heading: Simulated registers
@@ -177,7 +177,7 @@ slides:
       From the GUILD guidance on information about linking data sets, 2017.
 
   - layout: content
-    heading: On Monday
+    heading: At the desk
     body: |
       - Ask people to spell their name and say their birth date
       - Only the year known? Write only the year
@@ -190,8 +190,9 @@ slides:
       a score and a grade. Splitting a wrongly merged record is hard.
 
   - layout: statement
-    heading: One person, one record
+    heading: Two together, one apart
     body: |
-      Is what it says any good?
+      Filed after a call to village 71.
     notes: |
-      The next chapter: Good Enough for What?
+      The man says that the two from his village are both his. 78 other pairs
+      in the pile still need a person.
