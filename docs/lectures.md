@@ -1570,7 +1570,7 @@ and judge a model. The papers are in [digital-health-references.md](digital-heal
 | 210 | `team` | The Engineer Goes on Holiday | 2025-06-28 | A note on the door: "Back on the 15th" | The team is there, and the data come in every night. For what? |
 | 220 | `learning` | What Changed Because of It? | 2025-07-05 | A report nobody opened, for the thirtieth month | People can learn from it. "Could a machine?" asks the director, holding a brochure |
 | 230 | `models` | Can We Plug In an AI? | 2025-07-12 | The brochure promises 95% | We have every piece. The ministry calls again: "So, on Monday?" |
-| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course, and of all the courses |
+| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course. Who decides, and how? That is the last course |
 
 **Dates.** The European Health Data Space became law in 2025, so `borders` and what follows it
 come after that, and `practice` last. A chapter speaks from its own date: "in 2023" or "since" only
@@ -1736,7 +1736,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   as a ladder, and its limits; the ten mistakes of this course; twelve questions for Monday; the European law as it stands today: general
   application from 26 March 2027, and three implementing acts of September 2026 (2026/2083, 2026/2098, 2026/2099: read each before naming what it says);
   what we left out; a map of the course (which chapter for which trouble); the author's own project, Konsulin (`/work/konsulin/`), may be named
-  once, as such. **This closes the course and all courses**: the others asked what numbers say and whether they still say it elsewhere, this one
+  once, as such. **This closes the course** and hands over to `health-system`: the others asked what numbers say and whether they still say it elsewhere, this one
   whether anybody can read them on a Monday morning when the power is out. The last scene returns to the folder and the 303 patients, and to
   `/lectures/`.
 

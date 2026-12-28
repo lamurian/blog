@@ -3,8 +3,8 @@ title: The Plan on One Page
 description: >-
   A plan for an invented province on one page: the health problem, the order in
   which 120 simulated places join, an invented bill and a rule for stopping. The
-  last chapter of all thirteen courses, with ten mistakes, twelve questions and
-  a map back through the course.
+  last chapter of this course, with ten mistakes, twelve questions and a map
+  back through it.
 date: 2026-12-28T00:00:00.000Z
 weight: 240
 tags:
@@ -716,8 +716,10 @@ when the power is out.
 
 Today somebody can.
 
-That is the end of this course, and of the others. Every one of them starts at
-the [lectures page](/lectures/).
+That is the end of this course. One question has stood behind every page of it
+and never had a chapter: who decides what a health system does, and how would we
+know that they chose well? That is the last course,
+[Health Systems and Policy Analysis](/lectures/health-system/).
 
 {{% lectures/code %}}
 
