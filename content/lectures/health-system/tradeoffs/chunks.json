@@ -1,0 +1,161 @@
+{
+  "chunks": {
+    "dominated": {
+      "code": "# every column turned so that more is better\ngood <- cbind(helped, mmhg, share, cheap = -cost, spared, doable)\nbeats <- function(a, b, rows = colnames(good))\n  all(good[a, rows] >= good[b, rows]) &&\n  any(good[a, rows] > good[b, rows])\nfour <- c(\"helped\", \"mmhg\", \"share\", \"cheap\")\nbeats(\"salt\", \"tablets\", four)\nany(outer(opt, opt, Vectorize(beats))) # with all six",
+      "output": "[1] TRUE\n[1] FALSE"
+    },
+    "facts": {
+      "code": "helped <- sapply(r, function(x) sum(x$helped))\nmmhg <- sapply(r, function(x) sum(x$drop)) # people times mm Hg\ncost <- sapply(r, function(x) x$cost)      # US$ a year\n# share of those helped who are in the poorest fifth\nshare <- sapply(r, function(x)\n  if (any(x$helped)) mean(people$wealth[x$helped] == 1) else 0)\n# people who stop paying for tablets\nspared <- c(none = 0, tablets = sum(people$treated),\n            visits = 0, salt = 0)\n# can it be done? from 0 to 10, our invented judgement\ndoable <- c(none = 10, tablets = 8, visits = 4, salt = 3)\nout <- nrow(places) -\n  length(unique(people$village[r$visits$helped]))\nnever <- sum(r$visits$helped & people$told == 0)\nround(rbind(helped, mmhg, cost, share = 100 * share,\n            spared, doable))",
+      "output": "       none tablets visits  salt\nhelped    0     179   4211 20399\nmmhg      0    1611  21897 19719\ncost      0   38352  58954 20399\nshare     0      13     25    20\nspared    0    1419      0     0\ndoable   10       8      4     3"
+    },
+    "fig-cost": {
+      "alt": "Four straight lines of total score against the weight on cost from 0 to 100. Visits start highest and fall steeply. Less salt stays near 70 and leads from a weight of 17. Carry on as now rises and leads from 64. Free tablets stay near 40 and never lead.",
+      "caption": "As cost weighs more, the winner goes from visits to less salt to carry on as now. Health officer’s other weights; simulated district, invented prices and judgements.",
+      "code": "long <- data.frame(k = rep(k, 4), score = as.vector(line),\n                   option = rep(opt, each = length(k)))\ntags <- data.frame(\n  k = c(2, 100, 100, 88),\n  score = c(90, 73, 29, 99),\n  h = c(0, 1, 1, 1),\n  option = c(\"visits\", \"salt\", \"tablets\", \"none\"),\n  text = c(\"Visits\", \"Less salt\", \"Free tablets\", \"Carry on\"))\nshade <- c(none = \"#555a63\", tablets = \"#8a4b00\",\n           visits = \"#0f7981\", salt = \"#161c26\")\nggplot(long, aes(k, score, colour = option)) +\n  geom_vline(xintercept = turns, colour = \"#9aa0a6\",\n             linetype = \"dotted\") +\n  geom_line(aes(linetype = option), linewidth = 1) +\n  geom_text(data = tags, aes(label = text, hjust = h)) +\n  scale_colour_manual(values = shade, guide = \"none\") +\n  scale_linetype_manual(values = c(none = \"dotdash\",\n    tablets = \"dashed\", visits = \"solid\", salt = \"longdash\"),\n    guide = \"none\") +\n  scale_x_continuous(breaks = c(0, turns, 100)) +\n  labs(x = \"Weight on cost\", y = \"Total score\")",
+      "figure": "figures/fig-cost-1.svg",
+      "output": ""
+    },
+    "fig-table": {
+      "alt": "A grid of four options by eight criteria. People newly helped: 0 as now, 179 tablets, 4,211 visits, 20,399 salt. Sum of pressure lowering in mm Hg: 0, 1,611, 21,897, 19,719. Share in the poorest fifth: nobody, 13%, 25%, 20%. People who stop paying: 0, 1,419, 0, 0. Cost a year in US dollars: 0, 38,352, 58,954, 20,399. Can it be done, of 10: 10, 8, 4, 3. Then who gains and who is left out or pays.",
+      "caption": "The options table. Shaded and bold: best in its row. Simulated people, invented prices, sourced or assumed effects. The marks for doing it and the food makers are invented.",
+      "code": "library(ggplot2)\nrows <- c(\"People newly\\nhelped\", \"mm Hg lower,\\nall added up\",\n  \"Of the helped,\\npoorest fifth\", \"Stop paying\\nfor tablets\",\n  \"Cost a year,\\nUS$\", \"Can it be\\ndone? 0 to 10\",\n  \"Who gains\", \"Left out,\\nor pays\")\ncells <- rbind(\n  num(helped), num(mmhg),\n  c(\"nobody\", pct(share[-1])), num(spared), num(cost), doable,\n  c(\"nobody\\nnew\", paste0(num(spared[[2]] + helped[[2]]),\n    \"\\non tablets\"), paste(nrow(places) - out, \"\\nvillages\"),\n    \"all\\nadults\"),\n  c(\"the\\nuntreated\", \"the never\\ntold\",\n    paste(out, \"\\nvillages\"), \"food\\nmakers\"))\nbest <- rbind(helped == max(helped), mmhg == max(mmhg),\n  share == max(share), spared == max(spared),\n  cost == min(cost), doable == max(doable), FALSE, FALSE)\ncolumns <- c(\"Carry on\\nas now\", \"Free\\ntablets\", \"Visits\",\n             \"Less\\nsalt\")\ngrid <- data.frame(\n  option = factor(rep(columns, each = 8), columns),\n  row = factor(rep(rows, 4), rev(rows)),\n  text = as.vector(cells), best = as.vector(best))\nggplot(grid, aes(option, row)) +\n  geom_tile(aes(fill = best), colour = \"white\", linewidth = 1.5) +\n  geom_text(aes(label = text,\n    fontface = ifelse(best, \"bold\", \"plain\")), lineheight = 0.9) +\n  scale_fill_manual(values = c(\"#eeeeec\", \"#a9d3d6\"),\n                    guide = \"none\") +\n  scale_x_discrete(position = \"top\") +\n  labs(x = NULL, y = NULL) +\n  theme(panel.grid.major = element_blank())",
+      "figure": "figures/fig-table-1.svg",
+      "output": ""
+    },
+    "fig-weights": {
+      "alt": "Dot plot of weights for three people on five criteria. Health officer: 40, 30, 10, 10, 10. Director: 30, 10, 0, 20, 40. Doctor: 15, 10, 40, 30, 5. The order is mm Hg, poorest fifth, money spared, can it be done, cost.",
+      "caption": "Where the three differ. Weights out of 100 given by three people to five criteria; invented.",
+      "code": "crit <- c(\"mm Hg lower\", \"Poorest fifth\", \"Stop paying\",\n          \"Can it be done\", \"Cost\")\nwho <- c(\"Health officer\", \"Director\", \"Doctor\")\nmarks <- data.frame(\n  who = factor(rep(who, each = 5), who),\n  y = rep(5:1, 3) + rep(c(0.22, 0, -0.22), each = 5),\n  weight = as.vector(w))\nggplot(marks, aes(weight, y, colour = who, shape = who)) +\n  geom_segment(aes(x = 0, xend = weight, yend = y),\n               linewidth = 0.5) +\n  geom_point(size = 3.5) +\n  scale_y_continuous(breaks = 5:1, labels = crit) +\n  scale_colour_manual(\n    values = c(\"#0f7981\", \"#8a4b00\", \"#555a63\")) +\n  labs(x = \"Weight\", y = NULL, colour = NULL, shape = NULL) +\n  theme(legend.location = \"plot\",\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-weights-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nopt <- c(\"none\", \"tablets\", \"visits\", \"salt\")\nr <- sapply(opt, reach_of, simplify = FALSE)",
+      "output": ""
+    },
+    "lots": {
+      "code": "set.seed(1026)\ndraws <- 10000\nx <- matrix(rexp(5 * draws), 5)\nx <- sweep(x, 2, colSums(x), \"/\") # five weights adding to 1\nlots <- factor(opt[apply(points %*% x, 2, which.max)], opt)\nodds <- table(lots) / draws\nround(100 * odds)",
+      "output": "lots\n   none tablets  visits    salt \n     16      39      23      22 "
+    },
+    "passfail": {
+      "code": "afford <- points\nafford[, \"cost\"] <- 100 * (cost <= settings$budget)\npassed <- drop(afford %*% w[, \"director\"]) / 100\nround(passed)",
+      "output": "   none tablets  visits    salt \n     60      63      88      81 "
+    },
+    "points": {
+      "code": "points <- round(cbind(\n  mmhg = 100 * mmhg / max(mmhg),\n  poorest = 100 * share / max(share),\n  paying = 100 * spared / max(spared),\n  doable = 10 * doable,\n  cost = 100 * (settings$budget - cost) / settings$budget))\npoints",
+      "output": "        mmhg poorest paying doable cost\nnone       0       0      0    100  100\ntablets    7      53    100     80   36\nvisits   100     100      0     40    2\nsalt      90      80      0     30   66"
+    },
+    "pointstable": {
+      "code": "",
+      "output": ""
+    },
+    "price": {
+      "code": "price <- (w[\"mmhg\", ] / max(mmhg)) /\n  (w[\"cost\", ] / settings$budget)\nround(price, 1)",
+      "output": " officer director   doctor \n    11.0      2.1      8.2 "
+    },
+    "ranges": {
+      "code": "effects <- subset(options_file, option != \"none\")\nspread <- data.frame(option = effects$option,\n  low = effects$low * helped[effects$option],\n  high = effects$high * helped[effects$option])\nspread",
+      "output": "         option      low     high\ntablets tablets  1253.00  1969.00\nvisits   visits 13475.20 29898.10\nsalt       salt  8567.58 31210.47"
+    },
+    "slide": {
+      "code": "k <- 0:100\nline <- t(sapply(k, function(cost_w) {\n  v <- w[, \"officer\"]\n  v[1:4] <- v[1:4] / sum(v[1:4]) * (100 - cost_w)\n  v[\"cost\"] <- cost_w\n  drop(points %*% v) / 100\n}))\ntop <- opt[apply(line, 1, which.max)]\nturns <- k[which(top[-1] != top[-length(top)]) + 1]\nturns",
+      "output": "[1] 17 64"
+    },
+    "sums": {
+      "code": "sums <- points %*% w / 100\nround(sums)\nwinner <- opt[apply(sums, 2, which.max)]\nwinner",
+      "output": "        officer director doctor\nnone         20       60     35\ntablets      40       38     72\nvisits       74       49     37\nsalt         70       67     34\n[1] \"visits\"  \"salt\"    \"tablets\""
+    },
+    "twice": {
+      "code": "many <- round(100 * helped / max(helped))\ntwice <- (drop(points %*% w[, \"officer\"]) + 20 * many) / 120\nround(twice)",
+      "output": "   none tablets  visits    salt \n     17      34      65      75 "
+    },
+    "two": {
+      "code": "two <- points[c(\"visits\", \"salt\"), ]\nparts <- sweep(two, 2, w[, \"officer\"], \"*\")\nparts\nrowSums(parts) / 100",
+      "output": "       mmhg poorest paying doable cost\nvisits 4000    3000      0    400   20\nsalt   3600    2400      0    300  660\nvisits   salt \n  74.2   69.6 "
+    },
+    "weights": {
+      "code": "w <- cbind(officer = c(40, 30, 10, 10, 10),\n           director = c(30, 10, 0, 20, 40),\n           doctor = c(15, 10, 40, 30, 5))\nrownames(w) <- colnames(points)\nw",
+      "output": "        officer director doctor\nmmhg         40       30     15\npoorest      30       10     10\npaying       10        0     40\ndoable       10       20     30\ncost         10       40      5"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "content/lectures/health-system/tradeoffs/figures/fig-cost-1.svg": "78ec49be1c0a68f61130bcbf9a44321dc0f06bd727d518e74219ce2e140d4139",
+    "content/lectures/health-system/tradeoffs/figures/fig-table-1.svg": "a5fb46bf3b80356ca4e4aa290e8a28d9154dd306acf672ed5bde110264e3a843",
+    "content/lectures/health-system/tradeoffs/figures/fig-weights-1.svg": "f0fb62739d7058b33a21389d9df78891b4447f9590adc5a220aaea20821c8634",
+    "content/lectures/health-system/tradeoffs/index.md": "2551e2f726efcc38243d0c0b375f689cc892a0c889b05b4b5c9f7336c2c4b710",
+    "content/lectures/health-system/tradeoffs/index.qmd": "b041f94af4a23184f4850e3eac6223dff9d6a197e1b9c993e9f2e54f07d40901",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

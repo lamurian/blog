@@ -1570,7 +1570,7 @@ and judge a model. The papers are in [digital-health-references.md](digital-heal
 | 210 | `team` | The Engineer Goes on Holiday | 2025-06-28 | A note on the door: "Back on the 15th" | The team is there, and the data come in every night. For what? |
 | 220 | `learning` | What Changed Because of It? | 2025-07-05 | A report nobody opened, for the thirtieth month | People can learn from it. "Could a machine?" asks the director, holding a brochure |
 | 230 | `models` | Can We Plug In an AI? | 2025-07-12 | The brochure promises 95% | We have every piece. The ministry calls again: "So, on Monday?" |
-| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course, and of all the courses |
+| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course. Who decides, and how? That is the last course |
 
 **Dates.** The European Health Data Space became law in 2025, so `borders` and what follows it
 come after that, and `practice` last. A chapter speaks from its own date: "in 2023" or "since" only
@@ -1736,7 +1736,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   as a ladder, and its limits; the ten mistakes of this course; twelve questions for Monday; the European law as it stands today: general
   application from 26 March 2027, and three implementing acts of September 2026 (2026/2083, 2026/2098, 2026/2099: read each before naming what it says);
   what we left out; a map of the course (which chapter for which trouble); the author's own project, Konsulin (`/work/konsulin/`), may be named
-  once, as such. **This closes the course and all courses**: the others asked what numbers say and whether they still say it elsewhere, this one
+  once, as such. **This closes the course** and hands over to `health-system`: the others asked what numbers say and whether they still say it elsewhere, this one
   whether anybody can read them on a Monday morning when the power is out. The last scene returns to the folder and the 303 patients, and to
   `/lectures/`.
 
@@ -1750,6 +1750,182 @@ course. Inside this course each idea in bold above belongs to its chapter; elsew
 
 **Real events and laws.** State what a source that you opened says, with its date, and name the article of a law. Hospitals and countries are not
 characters: no blame, no invented detail. For Indonesia use only the circular HK.02.02/D/7093/2023, in the words of the course on interoperability.
+
+### Health Systems and Policy Analysis
+
+The telephone rings once more, and it is the ministry again. This time nobody asks for records. "We have money for
+one thing," says the voice, "and high blood pressure is killing people. What do we do?" With the call comes **the
+adviser** ("the adviser": no name, no gender), who has to put an answer on a desk upstairs. The adviser is quick, knows
+who will be angry, and is not cynical. The doctor thinks of the patient, the health officer of those who never came, the
+director of the bill, the adviser of who will vote for it; each is sometimes right. "You" do the analysis. A reader may
+start here.
+
+**The other courses ask whether something works. This one asks how a system behaves, how a decision is made, and what we
+can find out before we act.** The problem comes first, then the idea, then its name. Every abbreviation is written out at
+first use in every chapter. The aim is a reader who can take a policy apart and put a fair analysis on a table.
+
+**One decision carries the course.** The invented district of the epidemiology course (96 villages, 8 health centres,
+20,399 adults, all **simulated**) tries it out for the province (120 invented places of care, of the digital health
+course). There are US$ 60,000 a year (invented), and four options in `options.csv`: **carry on as now**; **free tablets**;
+**nurses and volunteers who visit** people at home; **less salt in food** (with the food makers). Always these names and
+this order. Never conclude anything about a real country or medicine, and give no clinical advice.
+
+**One real policy runs beside it: the minimum price of alcohol in Scotland.** Its facts, for every chapter:
+
+| What | Value | Source |
+|---|---|---|
+| A bill passed in 2010 without the minimum price; the Act passed on 24 May 2012; the whisky trade's case ended in the UK Supreme Court on 15 November 2017; in force on 1 May 2018 at 50 pence a unit; it would have ended after six years without a new vote | | Parliament briefing, 12 April 2024 |
+| On 17 April 2024 the parliament voted to keep it and to raise it to 65 pence from 30 September 2024 | 88 to 28 on the price | parliament record S6M-12872: open it before giving the count |
+| Forecast of 2016 (Sheffield): alcohol drunk; deaths a year in year 1, 5, 20 | 3.5% less; 58, 93 and 121 fewer | report of April 2016, points M6, M9 and table 4.15 |
+| An older forecast of 2012, often quoted | 5.7% less, 60 fewer deaths in the first year | the same briefing |
+| Observed, alcohol sold over three years, against England and Wales | 3.0% less (1.8 to 4.2) | Public Health Scotland, June 2023 |
+| Observed, deaths caused only by alcohol, against England, May 2018 to December 2020 | 13.4% fewer (8.3 to 18.4), 156 a year (69 to 243); stays in hospital 4.1% fewer, but plausibly none (8.3% fewer to 0.3% more) | Wyper 2023, CC BY |
+
+The first bill came in November 2009 and passed on 10 November 2010 (legislation.gov.uk; the briefing misprints the year). The forecast and the
+observation do not count the same deaths over the same time: say so. In the raw numbers deaths **rose** in both
+countries (`scotland.csv`): without the comparison the policy looks like a failure. Critics exist; name their point
+fairly. **Dates:** until 29 June 2024 the 65 pence are decided and not yet in force; from 12 October they are.
+
+By the end you can say what a health system is for, compare systems without a league table, find where care leaks out, judge
+whether there are enough staff and money in the right places, draw a feedback loop, read a policy with the policy triangle,
+explain why its time came, map who can stop it, read documents and interviews with rigour, state a problem, weigh options in
+the open, choose and build a simulation of the right kind, doubt it properly, choose when nobody knows the future, see a policy
+through to the last door, and write it on two pages. The papers are in [health-system-references.md](health-system-references.md).
+
+| Weight | Directory | Title | Date | Opens with | Ends with |
+|---|---|---|---|---|---|
+| 10 | `whole` | Nobody Runs It | 2024-05-04 | "Who runs it?" asks the adviser. Everybody at the table points at somebody else | We know what it is for. Is ours any good? |
+| 20 | `performance` | Good, Compared to What? | 2024-05-11 | A newspaper with a league table, and our country in the middle of it | A country's average is fair to nobody in it. Where does care get lost here? |
+| 30 | `coverage` | The Leaking Pipe | 2024-05-18 | A hundred people with high blood pressure at one end of a pipe, nine at the other | One leak has a name: nobody was there. Are there too few nurses? |
+| 40 | `workforce` | Enough Nurses, Wrong Places | 2024-05-25 | "We need more nurses," say all 72 health centres | The nurses follow the posts, and the posts follow the money |
+| 50 | `money` | Follow the Money | 2024-06-01 | A budget is signed in January. The cotton wool arrives in November | More money, more nurses, and the queue is as long as before. Why? |
+| 60 | `feedback` | The Cure That Filled the Queue | 2024-06-08 | An evening clinic opens to shorten the queue. In spring the queue is back | We know how the system moves. Who decides to push it? |
+| 70 | `policy` | The Law on the Shelf | 2024-06-15 | The adviser finds the plan for blood pressure. It is from last time, and still in its wrapper | A good plan lay there for years. What makes somebody pick one up? |
+| 80 | `agenda` | Why Now? | 2024-06-22 | A bus crash fills the front page. The same number died of strokes on Tuesday | The window is open. Who stands in front of it? |
+| 90 | `actors` | Who Can Say No? | 2024-06-29 | Twenty names on a sheet, and a pencil | The map is made of what people told us. How far may we believe it? |
+| 100 | `documents` | What the Paper Says | 2024-10-12 | "Nine in ten centres visit their patients," says the report. The nurse laughs | We have heard what is wrong. Say it in one sentence |
+| 110 | `problem` | The Right Problem | 2024-10-19 | "The problem is that we have no vans," says a letter | Four options on one table. Each is the best at something |
+| 120 | `tradeoffs` | Weigh It in the Open | 2024-10-26 | Three people, one table of facts, three winners | Two options look alike on paper. Can we try them before we pay? |
+| 130 | `simulation` | A Province in a Box | 2024-11-02 | "Try it on somebody else first," says the doctor. There is nobody else | Start with the simplest thing that moves: a bath |
+| 140 | `stocks` | Water in the Bath | 2024-11-09 | A ribbon, a school, a speech, and next year fewer nurses than before | That was years. Now a single morning |
+| 150 | `queues` | The Eight O'Clock Queue | 2024-11-16 | Thirty people at a closed door, and it is raining | All patients were alike there, but for their minutes. Lives are not |
+| 160 | `microsimulation` | Twenty Thousand Lives, One at a Time | 2024-11-23 | The adviser wants one number. The health officer wants to know whose | Everybody lived alone in that computer. People do not |
+| 170 | `agents` | They Talk to Each Other | 2024-11-30 | A village in 1861, a school, and one child with a cough | It looks so real. That is the danger |
+| 180 | `trust` | The Forecast and the Facts | 2024-12-07 | "The model says," says the adviser. "Which one?" asks the doctor | We know how far to trust it. The future still will not sign anything |
+| 190 | `robust` | Good Enough in Every Future | 2024-12-14 | Five envelopes, each with another future | We have a choice that holds. Somebody has to do it |
+| 200 | `implementation` | The Nurse Decides | 2024-12-21 | One rule, two villages, and two nurses who are both right | We know what it takes. Upstairs they have ten minutes |
+| 210 | `brief` | Two Pages for the Minister | 2024-12-28 | "I read the first page in the lift," says the minister | It has been read. Now they vote |
+| 220 | `practice` | The Vote | 2025-01-04 | Raised hands, one kept down | The end of the course, and of all the courses |
+
+**Dates.** Saturdays, with a pause for the course on health economics. A chapter speaks from its own date: nothing later is
+called known. `documents` opens after the summer: one sentence says so.
+
+What each one teaches, and with which data. The numbers are ours, to notice when yours differ.
+
+- `whole` (`facilities`, simulated; `spending`, real): a **health system** as everybody and everything whose main purpose is
+  health, and why its edge is a choice (is a road part of it? a mother? a shop that sells tablets?); follow one patient with
+  high blood pressure through a week and count who touches the case; **functions** (governance, financing, resources, delivery) and
+  **goals** (health, financial protection, responsive, with equity and efficiency across them) after the framework of 2022; the six **building blocks** of WHO (2007) as a list
+  of parts and its critics: a list has no arrows; public, private, informal; the province: 120 places, 4,132 staff, 47% of them in ten
+  hospitals. Information systems are in `digital-health/system`: link.
+- `performance` (`systems`, `spending`, real): the ranking of WHO in 2000 and why it was given up; **input, process, output, outcome,
+  goal**; what an indicator must be; build a small **composite index** of four services (vaccines, births with skilled help, tuberculosis cured,
+  basic sanitation) for the 77 countries with all four in 2019: Indonesia is 49th by a geometric mean, 51st by a plain one, 25th by its worst
+  service; ranks move by up to 30 places when the rule changes; money against results: Sri Lanka, Thailand, Vietnam and Indonesia in 2019
+  (child deaths 7.2, 10.4, 20, 21.8 per 1,000 births), the United States; health is not made by care alone; the WHO index of
+  service coverage in words. The shape of the spending curve is in `health-econ/scarcity`: link.
+- `coverage` (`district`, `villages`, simulated): **access** has several doors (there, near, affordable, acceptable, good enough);
+  **Tanahashi's** five steps and **effective coverage**; in the district 6,699 of 20,399 have high blood pressure, 26.6% of those have been told,
+  21.2% are treated, 9.3% are controlled; treated: 14.7% of the poorest fifth, 29.1% of the richest; told: 30.8% within 2 km, 13.8% beyond 10 km;
+  for each leak, which part of the system lets it happen and which option would touch it (**free tablets help only those already told**);
+  quality: Kruk 2018, more people die of poor care than of no care, in their estimate for treatable causes. The national cascade is in
+  `comm-epid/screening`, gaps by wealth in `comm-epid/inequality`: link.
+- `workforce` (`staff`, `tasks`, simulated; `systems`, real): staff per 1,000 people says nothing about where or for what; **workload-based
+  need** (WISN) by hand for one centre, then all 72: 21.6 minutes of nursing a patient, 300 days, a quarter more for other work,
+  220 days of 7 hours a nurse: the province needs 465 nurses and has 498, yet 26 of 72 centres have too few; median of what
+  they have against need: 1.43 within 40 km of the capital, 0.52 beyond 80 km; posts follow a rule, not work; leaving; what
+  brings people to far places (WHO guideline 2021); **task sharing**. The pipeline over years is in `stocks`.
+- `money` (`spending`, real; `facilities`, `district`): three functions, **raising, pooling, purchasing**, drawn as a river with
+  branches; Indonesia 2022: US$ 127 a person, 33% out of pocket; budgets that arrive in October; **fragmentation** (small
+  invented pools: the same money buys less protection); share a budget among ten districts by heads, by beds, by need (a **needs-based formula**, weights stated as
+  ours) and see who wins; passive and strategic purchasing; earmarks. How insurance spreads risk and how clinics are paid
+  are in `health-econ/insurance`; who carries the bill in `health-econ/equity`: link.
+- `feedback` (small simulations, ours): a new evening clinic shortens the queue, the news spreads, the queue is back; **causal loop diagram** by hand:
+  plus, minus, **reinforcing** and **balancing** loops, **delay**; a thermostat with a delay swings (simulate); **policy
+  resistance** (Sterman 2006); nurses leave, the rest work more, more leave: a vicious circle with a tipping point (simulate); what is a
+  **complex adaptive system** and why "best practice" does not travel; how to draw a loop with the people in it; where to push. Numbers over time with stocks and flows are in `stocks`.
+- `policy` (Scotland; `tobacco` in one sentence at most): is it a policy if nobody does it? On paper, in the budget, at the desk; not deciding is
+  a policy too; **instruments**: inform, pay, tax, forbid, provide, nudge, for one goal (less salt); the **policy cycle** and why nobody has seen one in
+  the wild; the **policy triangle** (Walt and Gilson 1994): content, context, process, actors, worked through on Scotland; analysis **of** policy and
+  analysis **for** policy: the two halves of this course.
+- `agenda` (`systems`, real; Scotland): high blood pressure kills quietly, and the news is about a bus crash; **issue, problem, agenda**; Kingdon's three
+  **streams** (problem, policy, politics) and the **window**; Shiffman and Smith's framework (actors, ideas, context, the issue itself); **framing**: the same number three ways; early deaths
+  from chronic disease in Indonesia 25.9% in 2000 and 24.2% in 2019, child deaths 51.4 and 21.8; money from donors; Scotland 2007 to 2012 from the briefing; what an analyst may do and what is
+  spin. Causal claims about attention are weak: say so.
+- `actors` (`actors`, invented): interest, position, power, knowledge; how to do a **stakeholder analysis** step by step (Varvasovszky and Brugha 2000);
+  a map of position by power; support weighted by power: tablets +33, visits +36, salt +23, and why such a sum misleads: one veto beats ten
+  smiles; those with least power (people in far villages) gain most from visits; **forms of power** (deciding, keeping off the table, shaping
+  wishes); strategies to change position, power, players or perception (after Reich); coalitions; **conflict of interest** (the tablet
+  supplier); your own place at the table; keep such a table confidential; a small simulation: move uncertain positions and see how often each option keeps a majority.
+- `documents` (`documents`, invented): "nine in ten centres visit patients", says the report, and the nurse says something else; what **qualitative** evidence can answer; choosing
+  papers and people (purposive); **document analysis** by READ (Dalglish 2020); **coding** by hand: 30 extracts, seven codes; two readers agree on 22 of 30:
+  why, and what agreement does and does not prove (kappa is in `stats-in-psych/reliability`: link); themes; compare sources (triangulation); **case study**; **reflexivity**; saturation and its critics;
+  consent and small places where everybody is known; reporting (COREQ, SRQR).
+- `problem` (`district`, `options`, simulated and invented): "too few nurses" is a solution in disguise; a **problem statement**: what, who, how many, since when, compared with
+  what; **Bardach's** eight steps; causes: ask why until somebody can act; **control knobs** (Roberts and others); build a long list, then a short one;
+  **carry on as now** is an option with consequences: without a policy 4,785 of the 20,399 die in 20 years in one run of the model (say it is from a later chapter, link);
+  criteria chosen **before** the options are compared; who was not asked; a first sum on the back of an envelope for each option:
+  helped people 179, 4,211 and 20,399; cost US$ 38,352, 58,954 and 20,399.
+- `tradeoffs` (`options`, invented; rough sums only): the options table (rows criteria, columns options); an option worse on everything can go; rough
+  effect as people times mm Hg: 1,611, 21,897, 19,719: visits and salt look alike; the criteria of **GRADE evidence to decision**; **multi-criteria analysis**: score, weigh, add;
+  swing weights; change the weights and the winner changes (draw it); double counting; scores hide a price; who wins and who loses; a sum does not decide, people do.
+  Priority scores for a district are in `comm-epid/report`, cost for each year of health in `health-econ/comparison`: link. The simulation comes later: do not give its results.
+- `simulation` (small examples, ours): a flight simulator for a policy; what a **model** is for: predict, explain, compare, talk; draw it before you program it (**conceptual model**, with those who work there);
+  ask three questions: do people differ, do they affect each other, does waiting matter? They lead to a **decision tree or cohort model, microsimulation, system dynamics, discrete-event simulation, agent-based model**; the
+  same tiny problem done three ways (100 people, one risk): average, by lot, by lot with contact; when **not** to model; what data it takes;
+  steps from question to report; combine models; good practice (ISPOR-SMDM 2012); SIMULATE (2015) helps to see whether a dynamic model is needed. The cohort model is in `health-econ/model`: link.
+- `stocks` (`staff`, simulated): a bath with a tap and a drain; **stock, flow, delay**; **system dynamics**: nurses in training, in post, gone; start from the province (498 in post, 41 left and 35 were hired in 2023);
+  a school that takes four years to give its first nurse; double the students or halve the leaving: which helps sooner, which more; add the vicious circle
+  of `feedback`; small steps of time and what goes wrong when they are too large; people read stocks badly (Sterman); check: does it stay still when it should?
+- `queues` (`mornings`, simulated): 20 mornings, 1,114 patients, two nurses, first come first served: 59 minutes of waiting on average, half wait over an
+  hour; the average says two nurses are nearly enough: why there is a queue all the same (**variation**, everybody at eight); **discrete-event simulation**
+  by hand for five patients, then the whole; first show that the model gives back the 59 minutes; a third nurse: 27; **two nurses and patients spread over the morning: 15**; those with blood pressure on
+  their own day; people who go home; compare with the **formula for a simple queue** where it holds; what the shorter wait does to who comes (link `feedback`).
+- `microsimulation` (`district`, simulated; `lifetable`, real): build `policy.R` step by step: people, a yearly lot, a policy, the difference; **static**
+  (who would get it today) against **dynamic** (what becomes of them); one life by hand; **synthetic population**; the **same luck** in both worlds, and what happens without
+  it (the scatter is about nine times wider for visits); in 40 runs over 20 years visits avoid 59 deaths (runs vary by about 9), salt 38, free tablets 4; years of life 720, 394, 59; who gains: the poorest fifth gets 25%, 22% and 14% of (add the years of all runs first, then divide: the mean of `try_option()`'s single shares gives tablets 17%)
+  the years; visit the nearest villages first instead of the poorest and their share falls from 25% to 15% at the same number of deaths: **the average cannot see this**; the chance
+  error of a model against the doubt about its inputs; compare with a cohort calculation in which everybody is average; what it leaves out. A death avoided here is a death put off beyond the 20 years: say it.
+- `agents` (`measles`, real, Hagelloch 1861): first the **compartment model** (susceptible, infected, recovered) in ten lines and its even mixing; then children with a house and a class who meet:
+  an **agent-based model** in base R (within a house, a class, the village; ill 8 to 13 days after infection); the curve, and why every run differs; **emergence**; close the classes when five are ill: nearly as many children fall ill, but it
+  lasts about 1.4 times as long (52 and 72 days): what that would be worth, and to whom; show that with even mixing the agents give back the compartment model; **ODD** as a way to write a model down; agents who copy habits (salt, smoking) and why
+  that is harder to check; when it is worth the trouble (Tracy 2018). Twelve children died: be plain and kind. The reproduction number is in `comm-epid/transmission`: link.
+- `trust` (`scotland`, real; `measles`; `policy.R`): "The model says" is not an argument; **verification** (built right) and **validation** (built the right thing): faces, parts, against data, against the future (Eddy
+  2012); **calibration**: fit the contact in houses and classes of the agent model to the real curve, several answers fit; forecast and facts in Scotland; raw deaths rose;
+  a **sensitivity** picture for our model: visits at 3.2 mm Hg avoid 36 deaths and at 7.1 about 81 (40 runs); what we cannot check; openness, code, somebody else's eyes; models used as shields (Saltelli 2020); a
+  model passport: ten questions for a minister to ask. Calibration of forecasts is in `time-series/scoring`, the comparison itself in `comm-epid/evaluation`: link.
+- `robust` (`policy.R`, simulated): risk with known odds and **deep uncertainty**; five futures, deaths avoided (tablets, visits, salt): as hoped 4, 61, 38; nurses leave (reach 0.4) 4, 39, 38; the makers refuse (0.3 g) 4, 61, 11; the makers do twice as much (2 g) 4, 61, 77;
+  visits work less well (3.2 mm Hg) 4, 38, 38 (means of 10 runs); **scenario**; **regret**: what we lose by not having known; worst regret 73, 15 and 51: visits; and when salt wins; the threshold in grams
+  at which the choice turns; **robust** against best; plans that change (**signposts and triggers**): what to measure, when to switch; keep doors open; a pilot buys knowledge. Weighing by
+  probability and the value of information are in `health-econ/uncertainty` and `bayes/decisions`: link.
+- `implementation` (`ghana`, real; `documents`, invented; a small simulation, ours): the **street-level bureaucrat** (Lipsky; nurses in South Africa, Walker and Gilson 2004): rules meet a queue; a **theory of change** as a chain
+  of steps with an assumption at each; what is done against what was planned (**fidelity**), and changes that help; multiply the steps (invented shares): how 80% five times becomes 33%;
+  Ghana: nurse-led care in a real trial, what had to be there; **CFIR** in plain words; **decision space** (Bossert 1998): who may decide what, in districts; what to watch: inputs, steps, outcomes, harm; process evaluation (MRC 2021); start small, learn, widen.
+  The rollout in waves is in `digital-health/scale`, audit and feedback in `digital-health/learning`: link.
+- `brief` (`policy.R`, `options`): the adviser has ten minutes; what a decision maker asks first; a **policy brief** (Lavis 2009): title, problem, options, what we know and how sure, what it takes; **write one**: ours, in full; the first
+  version (nine pages, no answer) and its repair; numbers people can picture (59 of 4,785); show doubt without hiding behind it; **policy dialogue**; evidence is one voice among several
+  (Cairney and Oliver 2017); honest broker or advocate; a plain-language version for the villages; what must not be left out: who paid, who gains, what we do not know. Charts for readers are in `dataviz/audience`: link.
+- `practice` (everything): the council votes: scene. The whole analysis in one pass, each step with its number and its chapter; visits, the poorest villages first, for a year, with triggers for
+  a change to salt: one person votes against and has a point; a year later what would tell us; **twelve questions** of a good analysis; ten common mistakes (of this course); what the course left out (law, global health politics, general equilibrium, participatory
+  methods in depth); a map of the course: which chapter for which trouble. **This closes the course and all courses.** The last scene returns to the folder and the 303 patients of the first chapter, and to `/lectures/`: the first course asked what a typical patient looks like, this one what we owe
+  to people we will never meet.
+
+**Do not repeat, link to it.** Cohort models, budgets, thresholds: `health-econ/model`, `budget`, `comparison`. Insurance, fees, payment, burden: `health-econ/insurance`, `demand`, `equity`. Priority scores: `comm-epid/report`.
+Trials, before and after, carrying results over: `comm-epid/trial`, `evaluation`, `generalizability`, `time-series/intervention`. Reproduction number: `comm-epid/transmission`. Governance, scale and countries in the digital sense: `digital-health/governance`, `scale`,
+`countries`. Causal diagrams (not causal loops): `causal/diagrams`. Meta-analysis: `stats-in-psych/meta`. Each idea in bold above belongs to its chapter; elsewhere a sentence and a link. **`practice` is also a chapter of other courses, `evaluation` of two**: always link with the course.
+
+**The results of `policy.R` that chapters share.** Load it with `source("../files/policy.R", chdir = TRUE)`, show the call and link to `microsimulation`. Use `try_option(option, s, seed)` for seeds 1 to 40 where a chapter gives
+deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 for the futures of `robust`. Before `microsimulation` a chapter uses `reach_of()` at most. Say each time: simulated people, invented prices, real death rates and trial effects.
 
 ### Names and order
 
@@ -2097,6 +2273,28 @@ drawn from them.** The province does not exist. The truth is written in `provinc
 | `online.csv` | **real**, 37 European countries and the European Union (`EU`), 2020 and 2022: `code`, `country`, `year`, `group` (everybody, three levels of education, four of age), and the % of people aged 16 to 74 who in the last three months looked at their health `record` online, looked for health `information`, used another health `service` online instead of going there. Some are empty. Eurostat, table isoc_ci_ac_i, CC BY 4.0, <https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/>. Answers to a survey; some jumps between the years are too large to be true change (Albania 2% to 30%) |
 | `connect.csv` | **real**, countries by year, 2015 to 2022: `code`, `country`, `year`, `internet` (% of people who use it), `electricity` (% with access), `mobile` (subscriptions per 100 people). World Bank, World Development Indicators, CC BY 4.0. Joins `spending.csv` (region, income) by `code` |
 | `breaches.csv` | **real**, 5,884 breaches of health records of 500 or more people reported in the United States, 2010 to 2023: `year` (of the report), `kind` (hacking, theft or loss, wrong eyes, other), `place`, `holder` (care provider, insurer, supplier, other), `people`. Office for Civil Rights, US Department of Health and Human Services, US government data, through <https://datahub.io/core/us-health-data-breaches>. **We left out the names of organisations: do not look them up from the numbers.** Our groups: "wrong eyes" is unauthorised access or disclosure |
+
+### Data of the course on health systems
+
+Its own files are in `content/lectures/health-system/files/`, read as `../files/<file>`; the shared ones as
+`../../data/<file>`, those of digital health as `../../digital-health/files/<file>`, with the rules written above.
+`system.R` makes the simulated files, `sources.R` the real ones; the invented ones were typed by hand.
+
+**Say that simulated files are simulated, and invented ones invented, at their first use in every chapter, in the text
+and on a slide, and in the caption of every figure drawn from them.** The truth is written in `system.R` and
+`policy.R`; a chapter may open them at its end.
+
+| File | Is |
+|---|---|
+| `options.csv` | **invented prices, sourced or assumed effects**: `option` (none, tablets, visits, salt), `name`, `who`, `effect` with `unit`, `low`, `high`, `effect_source`, `cost` (US$) `per`, `cost_source` |
+| `policy.R` | the microsimulation of the **simulated** district: `settings`, `reach_of()`, `follow()`, `years_lived()`, `try_option()` |
+| `staff.csv` | **simulated**, nurses at 72 health centres, end of 2023: `facility` (as in `facilities.csv`), `district`, `km`, `visits` (a day), `posts`, `filled`, `left`, `hired` (in 2023) |
+| `tasks.csv` | **invented**, five tasks of a nurse: `task`, `share` (of patients), `minutes` |
+| `mornings.csv` | **simulated**, 1,114 patients on 20 mornings at one health centre with two nurses: `morning`, `patient`, `kind`, `arrived`, `began` (minutes after 8 o'clock; before it is negative), `minutes` (with the nurse). Waiting counts from 8 o'clock or from arrival, whichever is later |
+| `actors.csv` | **invented**, 20 actors: `actor`, `group`, `interest`, position on `tablets`, `visits`, `salt` (-2 against to 2 for), `power` (1 to 5), `knows` (of the plan) |
+| `documents.csv` | **invented**, 30 extracts: `extract`, `source`, `kind`, `year`, `text`, `reader_a`, `reader_b` (codes: promise, money, staff, power, trust, fairness, blame) |
+| `systems.csv` | **real**, 193 countries by year, 2000 to 2023, many blanks: `people`, `old` (% of 65 and over), `doctors`, `nurses` (with midwives), `beds` (each per 1,000), `vaccinated` (% of children, diphtheria, tetanus and whooping cough), `births` (% with skilled help), `tuberculosis` (% recorded as treated with success; **low values in rich countries are mostly patients without a recorded result**, France 12 in 2019), `sanitation` (% with at least basic), `child` (deaths under 5 per 1,000 births), `mother` (deaths per 100,000 births, an estimate), `early` (% who die between 30 and 70 of four chronic diseases), `public_gdp` (public health spending, % of GDP), `external` (% of health spending from abroad). World Bank, World Development Indicators, CC BY 4.0. Joins `spending.csv` by `code` and `year` |
+| `scotland.csv` | **real**, deaths caused only by alcohol, registered 2001 to 2021: `place` (England, Scotland, Wales), `year`, `deaths`, `rate` (per 100,000, age-standardised), `low`, `high`. Office for National Statistics, Open Government Licence v3.0, <https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/datasets/alcoholspecificdeathsintheukmaindataset> |
 
 ### Data of the courses on time series, survival, causal inference and Bayesian statistics
 

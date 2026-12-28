@@ -1,0 +1,21 @@
+actor,group,interest,tablets,visits,salt,power,knows
+Governor,government,to be seen to act before the election,2,1,0,5,yes
+Provincial health office,government,a plan it can carry out,1,2,1,4,yes
+Finance office,government,no bill that grows,-1,-1,1,5,yes
+Ministry of health,government,targets met in every province,1,1,2,4,yes
+Trade and industry office,government,jobs and small firms,0,0,-1,3,yes
+Heads of the health centres,health workers,staff and no more forms,1,1,1,3,yes
+Nurses' association,health workers,fair pay and safe roads,0,1,1,3,yes
+Village volunteers,health workers,to be paid and thanked,0,2,0,1,no
+Doctors' association,health workers,care led by doctors,1,-1,1,3,yes
+Pharmacists' association,health workers,medicine sold through pharmacies,-1,0,0,2,yes
+Tablet supplier,business,a large contract,2,0,-1,2,yes
+Noodle and snack makers,business,recipes left alone,0,0,-2,4,yes
+Street food sellers,business,customers who come back,0,0,-1,1,no
+Patients' group,people,no payment at the counter,2,1,1,2,yes
+Village heads,people,something for the village,1,2,0,3,no
+People in far villages,people,care that comes to them,0,2,0,1,no
+Religious leaders,people,the health of the community,1,1,1,3,no
+Local newspaper,others,a story,0,0,0,3,yes
+University,others,studies and good advice,0,1,2,2,yes
+Foreign donor,others,results within three years,1,2,1,2,yes

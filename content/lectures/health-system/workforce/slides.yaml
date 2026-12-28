@@ -1,0 +1,272 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How many nurses are enough?
+
+slides:
+  - layout: statement
+    body: |
+      "We need more nurses."
+
+      All **72** health centres say it.
+
+      *The province is invented, its staff file simulated.*
+    notes: |
+      Say it first: the province does not exist, and the file of nurses was made by
+      computer from rules we chose. If everybody is short, the word means nothing.
+
+  - layout: statement
+    heading: Upstairs they want a number
+    body: |
+      How many nurses are **enough**?
+    notes: |
+      Last time, one leak in the care of high blood pressure got a likely name:
+      nobody was there. Let the room say how they would find the number.
+
+  - layout: content
+    heading: One number for a country
+    body: |
+      | Nurses and midwives per 1,000, 2019 | |
+      |---|--:|
+      | Sri Lanka | 2.2 |
+      | Thailand | 3.1 |
+      | Indonesia | 3.8 |
+      | United States | 13.0 |
+      | Middle of 128 countries | 4.2 |
+
+      *Real: World Bank.*
+    notes: |
+      World Development Indicators. The measure is called density. It does not
+      say which country has enough, and counting rules can differ.
+
+  - layout: statement
+    heading: A yardstick with a warning
+    body: |
+      4.45 doctors, nurses and midwives per 1,000.
+
+      "this figure does not represent a planning target for countries"
+    notes: |
+      World Health Organization, global strategy on human resources for health,
+      2016. The warning stands on the same pages as the figure.
+
+  - layout: content
+    heading: No where, and no what for
+    body: |
+      | Health centre | 1 | 68 |
+      |---|--:|--:|
+      | From the capital | 1 km | 146 km |
+      | Nurses | 8 | 1 |
+      | Visits a day | 27 | 70 |
+
+      *Simulated.*
+    notes: |
+      Together nine nurses for 97 visits a day, which sounds comfortable. It is no
+      comfort at centre 68.
+
+  - layout: statement
+    heading: Count the work
+    body: |
+      A kitchen counts meals, minutes a meal and a cook's hours.
+
+      Not the people in the town.
+    notes: |
+      The method of the World Health Organization is called Workload Indicators of
+      Staffing Need, WISN. Ours is a stripped version.
+
+  - layout: content
+    heading: One visit, in nurse's minutes
+    body: |
+      | Task | Visits | Minutes |
+      |---|--:|--:|
+      | Greeting and measuring | 100% | 4 |
+      | Seeing a patient alone | 60% | 11 |
+      | Helping the doctor | 40% | 7 |
+      | Medicine and advice | 80% | 4 |
+      | Writing it down | 100% | 5 |
+
+      An average visit: **21.6 minutes**. *Invented.*
+    notes: |
+      4 plus 6.6 plus 2.8 plus 3.2 plus 5. Ask what is missing from the list:
+      vaccination days, home visits, night cover.
+
+  - layout: content
+    heading: Three assumptions of ours
+    body: |
+      - A centre is open **300 days** a year
+      - Other work adds **a quarter**
+      - A nurse works **220 days of 7 hours**
+    notes: |
+      Meetings, reports, supplies, training are the other work. The 220 days are
+      what is left after leave, holidays and sickness. All three can be disputed.
+
+  - layout: content
+    heading: Centre 68, by hand
+    body: |
+      | | |
+      |---|--:|
+      | 70 visits × 21.6 minutes | 1,512 minutes a day |
+      | × 300 days | 7,560 hours |
+      | × 1.25 | 9,450 hours |
+      | One nurse: 220 × 7 | 1,540 hours |
+      | **Needed** | **6.1 nurses** |
+
+      It has **1**. *Simulated, invented times.*
+    notes: |
+      What it has over what it needs is 0.16. The sum does not say what gives
+      way: a task cut short, or a patient told to come tomorrow.
+
+  - layout: statement
+    heading: All 72 together
+    body: |
+      Needed: about **465** nurses.
+
+      In post: **498**.
+
+      *Simulated nurses.*
+    notes: |
+      5,310 visits a day. 33 nurses more than the work needs. The director reaches
+      for the pile of letters.
+
+  - layout: figure
+    heading: Now centre by centre
+    chunk: fig-post
+    body: |
+      Simulated nurses, invented task times.
+    notes: |
+      Simulated. On the dashed line a centre has what its work needs. The extra
+      nurses above the line do nothing for the centres below it.
+
+  - layout: statement
+    heading: Enough in total
+    body: |
+      **26 of 72** centres have too few.
+
+      *Simulated.*
+    notes: |
+      The other 46 have at least what this sum asks. That does not make their
+      nurses idle: the sum holds only five tasks.
+
+  - layout: figure
+    heading: The further out, the fewer
+    chunk: fig-distance
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Middle centre: 1.43 up to 40 km, 1.11 from 41 to 80, 0.52 over
+      80. Far centres see as many visits a day as near ones: 79 and 78. And people
+      who stopped coming are in no register.
+
+  - layout: content
+    heading: A post is not a nurse
+    body: |
+      | Distance | Posts | Nurses | Needed |
+      |---|--:|--:|--:|
+      | Up to 40 km | 208 | 252 | 172 |
+      | 41 to 80 km | 230 | 182 | 169 |
+      | Over 80 km | 142 | 64 | 125 |
+
+      *Simulated.*
+    notes: |
+      A post is a job on the payroll, filled or empty. Posts come as 6, 8 or 10 by
+      the size of the centre's staff. Over 80 km, 78 are empty. A plan that counts
+      posts sees nothing wrong there.
+
+  - layout: statement
+    heading: Why they stay empty
+    body: |
+      "poor living or working conditions, or lack of schooling for children"
+    notes: |
+      World Health Organization, guideline on rural health workers, 2021, on what
+      pushes people away. Our file records no reasons. In 2023, 6 left for every
+      100 in post near the capital and 11 over 80 km: small numbers, one year.
+
+  - layout: content
+    heading: '"Then move them"'
+    body: |
+      | On paper | Nurses |
+      |---|--:|
+      | Missing where too few | 90.9 |
+      | Spare elsewhere | 123.4 |
+      | Whole nurses needed, rounded up | 503 |
+      | In post | 498 |
+
+      *Simulated.*
+    notes: |
+      In slices, moving 91 nurses fills every gap. With whole nurses, and every
+      need rounded up, the province is 5 short. 91 is almost one in five.
+
+  - layout: statement
+    heading: A nurse is not a chair
+    body: |
+      Children in a school. A partner with a job. A contract.
+
+      Transfers "may not be easy to achieve".
+    notes: |
+      The WISN manual names contracts, housing and reluctance to move. A nurse
+      ordered away may leave the service. New nurses can be posted to the short
+      centres instead.
+
+  - layout: content
+    heading: What brings a nurse out
+    body: |
+      - Students from rural places, trained there
+      - Fair rules for those obliged to serve
+      - Money and other rewards
+      - A life for the family, safety, a way up
+    notes: |
+      World Health Organization, 2021: 17 recommendations, to be used together.
+      Certainty of evidence: moderate for one (rural students), low or very low
+      for the rest.
+
+  - layout: content
+    heading: Share the work
+    body: |
+      Assistants do the greeting and measuring.
+
+      | | Before | After |
+      |---|--:|--:|
+      | Nurse minutes a visit | 21.6 | 17.6 |
+      | Nurses needed | 465 | 379 |
+      | Centres short | 26 | 19 |
+
+      *Simulated, invented times.*
+    notes: |
+      Task sharing: some tasks move to other trained people in a team that
+      supports them. We gave nurses no time to train or supervise them, which
+      flatters it. Centre 68 would need 5.0 and has 1.
+
+  - layout: content
+    heading: How sure is 465?
+    body: |
+      | Assumption | Needed | Short |
+      |---|--:|--:|
+      | As above | 465 | 26 |
+      | 200 days a nurse | 512 | 32 |
+      | 240 days a nurse | 427 | 24 |
+      | No other work | 372 | 18 |
+      | Half more | 559 | 38 |
+
+      *Simulated.*
+    notes: |
+      The total can flip from enough to short. In every row the middle centre near
+      the capital has more than it needs, and the middle one over 80 km less than
+      0.7 of it.
+
+  - layout: statement
+    heading: What the real method adds
+    body: |
+      Times agreed by those who do the work.
+
+      Working days counted from real absences.
+
+      **Allowances** for support work and special duties.
+    notes: |
+      Category allowance: support work all nurses do, our quarter. Individual
+      allowance: duties only some have, such as teaching students.
+
+  - layout: statement
+    heading: Follow the posts
+    body: |
+      The nurses follow the posts, and the posts follow the money.
+
+      So where does the money go?
+    notes: |
+      "A post is a salary," says the director. That is the next chapter.

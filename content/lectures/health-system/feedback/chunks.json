@@ -1,0 +1,157 @@
+{
+  "chunks": {
+    "daily": {
+      "code": "fine <- evening(dt = 1 / 7)\nround(c(low = min(fine$queue), high = max(fine$queue),\n        end = tail(fine$queue, 1)))",
+      "output": " low high  end \n 709  882  842 "
+    },
+    "evening": {
+      "code": "# SIMULATED, week by week, with invented numbers\nevening <- function(pull = 80, spread = 6, dt = 1, weeks = 52) {\n  n <- weeks / dt\n  queue <- heard <- numeric(n + 1)\n  queue[1] <- 800   # people waiting on 1 January\n  heard[1] <- 4     # weeks of wait that people believe in\n  for (i in 1:n) {\n    book <- 200 + pull * (4 - heard[i])      # bookings a week\n    seen <- 240                              # was 200\n    queue[i + 1] <- max(0, queue[i] + (book - seen) * dt)\n    wait <- queue[i] / 240\n    heard[i + 1] <- heard[i] + (wait - heard[i]) * dt / spread\n  }\n  data.frame(week = 0:n * dt, queue = queue, wait = queue / 240)\n}\nhappened <- evening()\nplanned <- evening(pull = 0)   # nobody new books\nlow <- happened[which.min(happened$queue), ]\nhigh <- happened[which.max(happened$queue), ]\nlast <- happened[nrow(happened), ]\ngone <- planned$week[which(planned$queue == 0)[1]]",
+      "output": ""
+    },
+    "fig-line": {
+      "alt": "Three boxes in a row. Evening clinics points to People seen with a plus sign. People seen points to Queue with a minus sign.",
+      "caption": "The invented centre’s plan: two arrows, and the story ends at the queue.",
+      "code": "plan <- data.frame(x = c(1.4, 5, 8.8), y = 1,\n  text = c(\"Evening\\nclinics\", \"People\\nseen\", \"Queue\"))\ndraw(plan,\n     list(bend(c(2.6, 1), c(4, 1)), bend(c(6, 1), c(7.9, 1))),\n     data.frame(x = c(3.2, 6.9), y = 1.55, sign = c(\"+\", \"\\u2212\")),\n     ylim = c(0.2, 2))",
+      "figure": "figures/fig-line-1.svg",
+      "output": ""
+    },
+    "fig-loop": {
+      "alt": "A loop of three boxes. Queue points to Weeks of wait with a plus sign. Weeks of wait points to People who book with a minus sign, crossed by two short strokes for delay. People who book points back to Queue with a plus sign. Evening clinics points into Queue with a minus sign. In the middle are the words balancing loop.",
+      "caption": "The invented queue with the arrow followed round. The two strokes mark a delay: news of a shorter wait takes weeks to travel.",
+      "code": "queue_boxes <- data.frame(\n  x = c(5.4, 8.2, 2.1, 1.3), y = c(5.6, 1.4, 1.4, 5.6),\n  text = c(\"Queue\", \"Weeks\\nof wait\", \"People\\nwho book\",\n           \"Evening\\nclinics\"))\nqueue_arrows <- list(\n  bend(c(6.4, 5.55), c(8.4, 2.2), c(8.7, 4.9)),\n  bend(c(7.2, 1.1), c(3.3, 1.1), c(5.2, 0.2)),\n  bend(c(2, 2.2), c(4.4, 5.2), c(2.2, 4.3)),\n  bend(c(2.45, 5.6), c(4.5, 5.6)))\nqueue_signs <- data.frame(x = c(8.9, 3.7, 3.9, 3.9),\n  y = c(3, 1.35, 4.05, 6.1), sign = c(\"+\", \"\\u2212\", \"+\", \"\\u2212\"))\ndraw(queue_boxes, queue_arrows, queue_signs, delay = 2,\n     words = data.frame(x = 5.5, y = 3, text = \"balancing\\nloop\"))",
+      "figure": "figures/fig-loop-1.svg",
+      "output": ""
+    },
+    "fig-nurses": {
+      "alt": "Three boxes. Nurses in post points to Work for each nurse with a minus sign. Work for each points to Nurses leaving with a plus sign. Nurses leaving points back to Nurses in post with a minus sign. These three are labelled reinforcing. A second, inner arrow goes from Nurses in post to Nurses leaving with a plus sign, labelled balancing.",
+      "caption": "An invented centre. Two loops share these boxes. Around the outside there are two minuses: the change feeds itself. The inner arrow closes a smaller loop with one minus, which holds it back.",
+      "code": "nurse_boxes <- data.frame(x = c(5, 8.2, 1.9), y = c(5.7, 1.3, 1.3),\n  text = c(\"Nurses\\nin post\", \"Work for\\neach nurse\",\n           \"Nurses\\nleaving\"))\nnurse_arrows <- list(\n  bend(c(6.2, 5.6), c(8.4, 2.1), c(8.9, 5)),\n  bend(c(6.8, 1), c(3.2, 1), c(5, 0.2)),\n  bend(c(1.1, 2.1), c(3.8, 6), c(0.2, 5.6)),\n  bend(c(4.6, 5), c(2.9, 1.9), c(4.7, 2.8)))\nnurse_signs <- data.frame(x = c(8.8, 3.6, 3.1, 3),\n  y = c(3, 0.4, 6.3, 2.6), sign = c(\"\\u2212\", \"+\", \"\\u2212\", \"+\"))\ndraw(nurse_boxes, nurse_arrows, nurse_signs,\n     words = data.frame(x = c(6.2, 2.7), y = c(3.1, 4),\n                        text = c(\"reinforcing\", \"balancing\")),\n     ylim = c(0, 6.8))",
+      "figure": "figures/fig-nurses-1.svg",
+      "output": ""
+    },
+    "fig-return": {
+      "alt": "People waiting over 52 weeks, both lines starting at 800. The dashed planned line falls straight to zero at week 20. The solid line dips to about 700 around week 5, climbs past 800 to about 900 around week 18, and settles near 840, a little above the starting level.",
+      "caption": "Simulated. The queue after the evening clinics open: as planned if nobody new books, and as it goes when the news of a shorter wait travels.",
+      "code": "both <- rbind(cbind(happened, line = \"happened\"),\n              cbind(planned, line = \"planned\"))\nggplot(both, aes(week, queue, colour = line, linetype = line)) +\n  geom_hline(yintercept = 800, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 1.1) +\n  annotate(\"text\", x = 29, y = 980, label = \"what happened\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 19, y = 230, hjust = 0,\n           label = \"the plan\", colour = \"#8a4b00\") +\n  scale_colour_manual(values = c(happened = \"#0f7981\",\n                                 planned = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(happened = \"solid\",\n                                   planned = \"longdash\")) +\n  scale_x_continuous(breaks = c(0, 13, 26, 39, 52)) +\n  scale_y_continuous(limits = c(0, 1020)) +\n  labs(x = \"Weeks since 1 January\", y = \"People waiting\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-return-1.svg",
+      "output": ""
+    },
+    "fig-swing": {
+      "alt": "Three panels of the queue over 24 months. Booking the whole gap each month, the queue swings between 160 and 40 again and again. Booking half the gap, it dips once to 85 and settles at 100. Booking the whole gap minus what is already booked, it drops from 160 to 100 in March and stays.",
+      "caption": "Simulated. One bad week, three rules for booking. The dotted line is the usual queue of 100.",
+      "code": "rules <- c(\"Book the whole gap\", \"Book half the gap\",\n           \"Whole gap, less what is booked\")\nswing <- data.frame(month = rep(1:25, 3),\n  queue = c(whole, half, counted),\n  rule = factor(rep(rules, each = 25), rules))\nggplot(swing, aes(month, queue)) +\n  geom_hline(yintercept = 100, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  facet_wrap(~rule, ncol = 1) +\n  scale_x_continuous(breaks = c(1, 7, 13, 19, 25),\n    labels = c(\"Jan\", \"Jul\", \"Jan\", \"Jul\", \"Jan\")) +\n  scale_y_continuous(limits = c(30, 170),\n                     breaks = c(40, 100, 160)) +\n  labs(x = \"End of month\", y = \"People waiting\")",
+      "figure": "figures/fig-swing-1.svg",
+      "output": ""
+    },
+    "fig-tipping": {
+      "alt": "Four lines over 60 months. The two starting above the dotted line near 14 nurses, at 16 and 15, climb back to 20. The two starting below it, at 14 and 13, sink and level off at 10.",
+      "caption": "Simulated. Teams of 16, 15, 14 and 13 nurses over five years, with the same hiring. The dotted line is at 14.3 nurses.",
+      "code": "starts <- c(16, 15, 14, 13)\nteams <- do.call(rbind, lapply(starts, function(s)\n  data.frame(month = 0:60, staff = nurses(s), start = s)))\nteams$way <- ifelse(teams$start > tip, \"recovers\", \"collapses\")\nggplot(teams, aes(month, staff, group = start, colour = way,\n                  linetype = way)) +\n  geom_hline(yintercept = tip, linetype = \"dotted\",\n             colour = \"#161c26\", linewidth = 0.8) +\n  geom_line(linewidth = 1) +\n  annotate(\"text\", x = 40, y = c(18.9, 9.4),\n           label = c(\"back to 20\", \"down to 10\"),\n           colour = c(\"#0f7981\", \"#8a4b00\")) +\n  annotate(\"text\", x = 60, y = tip + 0.6, hjust = 1,\n           label = \"tipping point\") +\n  scale_colour_manual(values = c(recovers = \"#0f7981\",\n                                 collapses = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(recovers = \"solid\",\n                                   collapses = \"longdash\")) +\n  scale_x_continuous(breaks = 0:5 * 12) +\n  scale_y_continuous(limits = c(9, 20.5), breaks = c(10, 14, 20)) +\n  labs(x = \"Months\", y = \"Nurses in post\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-tipping-1.svg",
+      "output": ""
+    },
+    "mild": {
+      "code": "sapply(c(16, 13, 10), function(s)\n  round(tail(nurses(s, harm = 0.005, months = 600), 1), 1))\nfine <- sapply(starts, function(s)\n  tail(nurses(s, dt = 1 / 30), 1))\nround(fine, 1)",
+      "output": "[1] 20 20 20\n[1] 20.0 20.0 10.3 10.1"
+    },
+    "nurses": {
+      "code": "# SIMULATED, month by month: 20 posts, invented rates\nnurses <- function(start, harm = 0.08, months = 60, dt = 1) {\n  n <- months / dt\n  staff <- numeric(n + 1)\n  staff[1] <- start\n  for (i in 1:n) {\n    work <- 20 / staff[i]          # 1 when every post is filled\n    risk <- min(0.06, 0.01 + harm * max(0, work - 1))\n    change <- 0.6 - staff[i] * risk        # hired minus left\n    staff[i + 1] <- min(20, staff[i] + change * dt)\n  }\n  staff\n}\nleave <- function(s) s * min(0.06, 0.01 + 0.08 * (20 / s - 1))\ntip <- (0.08 * 20 - 0.6) / (0.08 - 0.01)",
+      "output": ""
+    },
+    "pulls": {
+      "code": "ends <- sapply(c(none = 0, mild = 20, strong = 80), function(p)\n  tail(evening(pull = p, weeks = 156), 1)$queue)\nround(ends)",
+      "output": "  none   mild strong \n     0    480    840 "
+    },
+    "roster": {
+      "code": "# SIMULATED, month by month: 400 come, 400 plus extra are seen\nroster <- function(part = 1, count = FALSE, months = 24) {\n  queue <- c(160, 160, numeric(months - 1))  # January, February\n  extra <- numeric(months)    # extra places seen, by month\n  for (m in 2:months) {\n    gap <- queue[m - 1] - 100          # seen a month ago\n    onway <- if (count) extra[m - 1] else 0\n    extra[m] <- part * gap - onway     # booked for next month\n    queue[m + 1] <- queue[m] - extra[m]\n  }\n  queue\n}\nwhole <- roster()\nhalf <- roster(part = 0.5)\ncounted <- roster(count = TRUE)\nwhole[1:7]",
+      "output": "[1] 160 160 100  40  40 100 160"
+    },
+    "weekly": {
+      "code": "over <- c(0, 0, 0, 0, 60)          # queue above 100, by week\nfor (w in 5:104) over[w + 1] <- over[w] - over[w - 4] / 4\nyears <- split(over[5:104], rep(1:2, each = 50))\nsapply(years, function(x) round(max(abs(x[-(1:10)]))))",
+      "output": " 1  2 \n38  3 "
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-system/feedback/figures/fig-line-1.svg": "7707e46291a3d03cb07d18b537b342756fc8b8ced700d695bc8eeb7382d6e3fa",
+    "content/lectures/health-system/feedback/figures/fig-loop-1.svg": "15ee2661f3ba1ff4caaf58bca05113c938b9adb6854327d894c1e3e0fc697364",
+    "content/lectures/health-system/feedback/figures/fig-nurses-1.svg": "b06991626b9fae06533e8ecd46a1021955278aecd3b01a0a203ad7a299b9754e",
+    "content/lectures/health-system/feedback/figures/fig-return-1.svg": "849969b54bc34bd8a68623b11f600fad90df70cdbfcafe254632d0791ce2adfd",
+    "content/lectures/health-system/feedback/figures/fig-swing-1.svg": "b7047c0ef04ff8dc5bf272c58d7d8c685c2885b2fcefbcf3080d4cd37c4e8ed9",
+    "content/lectures/health-system/feedback/figures/fig-tipping-1.svg": "fbfb313c52ccbf4ea9f14eca0ae7607b498f1d33abd4fe09c203732e2cc1adde",
+    "content/lectures/health-system/feedback/index.md": "9264034ad88dce386eac11687bfba2de00aeacea608e3c18e4521b6fb75bffdb",
+    "content/lectures/health-system/feedback/index.qmd": "7cebffc604411cca4b52ed0d1ea8ed40d7f4528e204b528d0fe7205fb98548e0",
+    "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

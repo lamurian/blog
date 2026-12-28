@@ -1,0 +1,237 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Care is free. Why does so little of it arrive?
+
+slides:
+  - layout: statement
+    body: |
+      A hundred people with high blood pressure go in.
+
+      **Nine** come out with it treated and down.
+
+      *A district that does not exist: simulated.*
+    notes: |
+      Say it first: the district, its villages and its people are made by
+      computer. Nothing here describes a real place. Let the room guess where the
+      other 91 went.
+
+  - layout: statement
+    heading: '"But care is free"'
+    body: |
+      The visit and the measurement cost nothing.
+
+      Tablets do not.
+    notes: |
+      This is our story, invented. The director has signed the rule. The first
+      answer: every village belongs to a centre, so everybody is covered.
+
+  - layout: content
+    heading: Free is one door
+    body: |
+      | The door | What somebody might say |
+      |---|---|
+      | Is it there? | "The nurse was away." |
+      | Is it near? | "It takes all morning." |
+      | Can I pay? | "The ride is not free." |
+      | Will I accept it? | "I was scolded." |
+      | Is it good enough? | "Nobody looked again." |
+    notes: |
+      The sentences are invented. Access means getting through all of them. Words
+      differ: Levesque and colleagues, 2013, say approachable, acceptable,
+      available, affordable and appropriate.
+
+  - layout: content
+    heading: Whom we count
+    body: |
+      **High blood pressure** here:
+
+      - measured at 140 over 90 mm Hg or more, either number,
+      - or ever told it is high,
+      - or on treatment.
+
+      One measurement is **not a diagnosis**.
+    notes: |
+      6,699 of the 20,399 simulated adults. For each we know: told, treated, and
+      whether the treated are now below 140 over 90, which we call controlled.
+
+  - layout: figure
+    heading: The pipe
+    chunk: fig-pipe
+    body: |
+      Simulated district.
+    notes: |
+      Simulated. 100, 27, 21, 9. This chain is often called a care cascade. A
+      real one, for a whole country, is in the course on community
+      epidemiology.
+
+  - layout: content
+    heading: Where the hundred go
+    body: |
+      | Lost | Of 100 |
+      |---|--:|
+      | Never told | 73 |
+      | Told, not treated | 6 |
+      | Treated, still high | 12 |
+      | Controlled at the end | 9 |
+
+      *Simulated.*
+    notes: |
+      The four add up to 100. Warn against the first misreading: "73 did not
+      bother". The pipe shows where people were lost, not whose doing it was.
+
+  - layout: content
+    heading: Tanahashi's five steps
+    body: |
+      | Step | Do our data show it? |
+      |---|---|
+      | Available | No |
+      | Accessible | Distance only |
+      | Acceptable | No |
+      | Contact | Roughly: told |
+      | Effective | Roughly: controlled |
+    notes: |
+      Tanahashi, World Health Organization, 1978. Each step is a share of
+      everybody who needs the service, so the numbers can only fall. A large drop
+      is a bottleneck. It shows where, not why.
+
+  - layout: statement
+    heading: Effective coverage
+    body: |
+      Of all who need it, how many got the benefit?
+
+      Belonging to a centre: **100**. Controlled: **9**.
+
+      *Simulated.*
+    notes: |
+      The name is used by Ng and colleagues, 2014, with need, use and quality in
+      it. Controlled among the treated is 44 in 100, which answers a different
+      question: how the service does for those it holds.
+
+  - layout: figure
+    heading: Which people?
+    chunk: fig-who
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Told: 31 within 2 km, 14 beyond 10 km. Treated: 15 of the
+      poorest fifth, 29 of the richest. Far villages are also poorer, so do not
+      add the two panels.
+
+  - layout: content
+    heading: Where does the gap open?
+    body: |
+      | Of 100 | Poorest | Richest |
+      |---|--:|--:|
+      | With high pressure, told | 18 | 37 |
+      | Of those told, treated | 80 | 79 |
+
+      *Simulated.*
+    notes: |
+      The gap is there at the first joint. After that they fare alike. We built it
+      so: the program gave treatment to about 8 in 10 of the told. A real
+      district must check both joints.
+
+  - layout: statement
+    heading: They came, and still
+    body: |
+      **1,419** treated. **620** controlled.
+
+      *Simulated.*
+    notes: |
+      Dose, empty shelf, stopping, one bad reading: our data cannot choose. None
+      of this is advice about anybody's treatment.
+
+  - layout: statement
+    heading: Price stays a door
+    body: |
+      Took all medicines as prescribed: **38 in 100** with free medicines,
+      **27** without.
+
+      *A trial in Canada.*
+    notes: |
+      Persaud and colleagues, 2020: a trial in Canada among people who said they
+      could not afford their medicines. Real people, another country. Free helped,
+      and most still did not take everything.
+
+  - layout: content
+    heading: Poor care, or no care?
+    body: |
+      137 low and middle income countries, 2016, 61 conditions:
+
+      - **5.0 million** extra deaths after care that was not good enough
+      - **3.6 million** without care
+
+      *A modelled estimate.*
+    notes: |
+      Kruk and colleagues, Lancet, 2018. Deaths that health care could have
+      prevented, compared with 23 high income countries. Read it as a size, not as
+      a count of certificates.
+
+  - layout: content
+    heading: Each leak, its own repair
+    body: |
+      | Lost, of 100 | Who reaches them |
+      |---|---|
+      | 73 never told | Visits |
+      | 6 not treated | Free tablets |
+      | 12 still high | Visits or tablets, in part |
+
+      Less salt goes **round** the pipe.
+
+      *Simulated.*
+    notes: |
+      Carry on as now leaves every leak open. Salt aims to lower everybody's
+      pressure a little, told or not. It finds nobody.
+
+  - layout: content
+    heading: Whom do free tablets meet?
+    chunk: reach
+    show: [code, output]
+    notes: |
+      The course's model: simulated people, invented prices and budget, real
+      death rates and some real effects, the rest assumed. 362 are told and
+      untreated, and half are assumed to start: 179, about 3 in 100.
+
+  - layout: statement
+    heading: Visits knock on doors
+    body: |
+      **4,211** reached, **3,170** of them never told.
+
+      *If the visitors know which doors.*
+
+      *Simulated.*
+    notes: |
+      To find people never told, visitors must measure in every house, and the
+      sum charges nothing for that. The effect is from a trial with trained
+      doctors and linked care as well.
+
+  - layout: statement
+    heading: Fill only the biggest leak?
+    body: |
+      Everybody told, and faring like the told today:
+
+      **80** treated, **35** controlled, of 100.
+
+      *Simulated.*
+    notes: |
+      Most would still not be there. An option can help only at the leak it
+      touches.
+
+  - layout: content
+    heading: What the pipe cannot say
+    body: |
+      - Were nurses and tablets there?
+      - Were people willing?
+      - Why did anybody stop?
+      - One snapshot, nobody's journey
+    notes: |
+      So somebody has to go and ask. McCollum and colleagues did that in Kenya,
+      with Tanahashi's steps, interviews and group discussions.
+
+  - layout: statement
+    heading: One leak has a name
+    body: |
+      "Nobody was there."
+
+      Are there too few nurses?
+    notes: |
+      It is what the nurses say, not yet a proof. The next chapter counts them.

@@ -61,7 +61,7 @@ mise pins the tools, renv the packages. The figures are drawn in Inter when it i
 installed (`quarto/fonts.conf`); without it their text widths differ.
 
 **Courses.** A course's `_index.md` holds what its pages and cards show: in
-`params`, a `subtitle`, a `coverNote` under the picture if it shows simulated
+`params`, a `subtitle`, a `coverNote` under the picture if it shows simulated or outside
 data, and `parts`, which groups the chapters in reading order and gives each the
 `question` it answers. A new chapter must be added to `parts`, or the build
 stops.
@@ -75,7 +75,7 @@ params:
         - { dir: intro, question: What does a typical patient look like? }
 ```
 
-The covers, `assets/illustrations/<course>.svg`, are drawn from the data by
+The covers, `assets/illustrations/<course>.svg`, are drawn, most from the data, by
 `illustrations/covers.R` and committed: `mise run covers`.
 
 **Chapters.** Data shared by the courses is in `content/lectures/data/`. A file that
@@ -163,6 +163,7 @@ and checks.
 - References for the community epidemiology course: [docs/comm-epid-references.md](docs/comm-epid-references.md)
 - References for the course on health informatics: [docs/interoperability-references.md](docs/interoperability-references.md)
 - References for the course on digital health: [docs/digital-health-references.md](docs/digital-health-references.md)
+- References for the course on health systems: [docs/health-system-references.md](docs/health-system-references.md)
 - References for the time series course: [docs/time-series-references.md](docs/time-series-references.md)
 - References for the survival analysis course: [docs/survival-references.md](docs/survival-references.md)
 - References for the causal inference course: [docs/causal-references.md](docs/causal-references.md)

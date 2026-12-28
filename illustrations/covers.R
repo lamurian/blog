@@ -1,4 +1,4 @@
-# Draws the covers of the thirteen courses, assets/illustrations/<course>.svg,
+# Draws the covers of the fourteen courses, assets/illustrations/<course>.svg,
 # most of them from the data of the lectures. Run from the root of the
 # repository: mise run covers.
 # They are illustrations, not charts: no text, ticks, legends or grids.
@@ -470,22 +470,87 @@ draw("interoperability",
     dots(place[i, ], if (i %in% route) accent else muted, place$size[i])))
 
 # Digital health systems and infrastructure --------------------------------
-# A SIMULATED year of requests to a shared platform, load.csv: one row a day
-# from Monday to Sunday, one dot an hour from five to eight in the evening, as
-# large as its requests. The fullest hour of the week is picked out.
-load <- read.csv(file.path("content", "lectures", "digital-health", "files",
-                           "load.csv"))
-load$day <- (as.POSIXlt(load$date)$wday + 6) %% 7 + 1  # Monday is 1
-pulse <- aggregate(requests ~ day + hour, load, mean)
-pulse <- pulse[pulse$hour %in% 5:20, ]
-pulse$x <- left + 10 + (pulse$hour - 5) / 15 * (right - left - 20)
-pulse$y <- top - 14 - (pulse$day - 1) / 6 * (top - bottom - 28)
-share <- pulse$requests / max(pulse$requests)
-pulse$size <- 3 + 25 * sqrt(share)
-pulse$shade <- c(pale, grey, muted, deep)[cut(share, c(-1, 0.12, 0.35, 0.65, 1),
-                                              labels = FALSE)]
-fullest <- which.max(pulse$requests)
-draw("digital-health",
-  lapply(setdiff(seq_len(nrow(pulse)), fullest), function(i)
-    dots(pulse[i, ], pulse$shade[i], pulse$size[i])),
-  dots(pulse[fullest, ], accent, pulse$size[fullest]))
+# A mosaic, not data: solid at the foot, looser with every row, and loose tiles
+# at the top. Five are picked out by chance: one loose, four of the solid rows.
+set.seed(6)
+tile <- 12.4
+pitch <- 15.5
+rows <- expand.grid(i = 1:24, j = 1:9)
+kept <- c(1, 1, 1, 0.96, 0.88, 0.74, 0.56, 0.36, 0.2)[rows$j]
+rows <- rows[runif(nrow(rows)) < kept, ]
+wall <- data.frame(x = width / 2 + (rows$i - 12.5) * pitch,
+                   y = bottom + tile / 2 + (rows$j - 1) * pitch)
+fixed <- nrow(wall)
+floor_loose <- bottom + 8 * pitch
+while (nrow(wall) < fixed + 24) {  # off the grid, fewer the higher, none touch
+  one <- data.frame(x = runif(1, left + tile, right - tile),
+                    y = floor_loose + (top - floor_loose - tile / 2) *
+                      rbeta(1, 1, 1.35))
+  if (all(pmax(abs(wall$x - one$x), abs(wall$y - one$y)) > pitch + 1))
+    wall <- rbind(wall, one)
+}
+repeat {  # five that do not crowd each other
+  chosen <- c(sample((fixed + 1):nrow(wall), 1),
+              sample(which(wall$y < bottom + 5 * pitch), 4))
+  if (min(dist(wall[chosen, ])) > 3 * pitch) break
+}
+tiles <- function(d, colour)
+  geom_tile(aes(x, y), d, width = tile, height = tile, fill = colour)
+draw("digital-health", tiles(wall[-chosen, ], grey), tiles(wall[chosen, ], accent))
+
+# Health systems and policy analysis ---------------------------------------
+# Where the money of Indonesia's government went in 2023, to scale: what comes
+# in on the left, what it is spent on to the right, health picked out. General
+# government, trillion rupiah, from the IMF's Government Finance Statistics
+# (revenue, and expenditure by function), read through DBnomics:
+# https://db.nomics.world/IMF/GFSR and https://db.nomics.world/IMF/GFSCOFOG,
+# series A.ID.S13.XDC.*. `col` is the column and `y` the top of a bar.
+money <- read.table(header = TRUE, row.names = 1, text = "
+  name     col   y   value
+  goods      0 244 1188.366
+  income     0 182 1061.234
+  property   0 118  112.039
+  trade      0  88   87.392
+  tax        1 216 2449.031
+  other      1  88 1068.297
+  all        2 204 3517.328
+  state      3 222 2214.007
+  people     3 112 1303.321
+  run        4 240 1811.300
+  safe       4 146  402.707
+  learn      4 104 1002.156
+  health     4   0  301.165
+  general    5 258 1171.305
+  economy    5 192  600.874
+  nature     5 149   39.121
+  order      5 124  231.226
+  defence    5  96  171.481")
+# property: with other taxes. other: revenue that is no tax, grants, borrowing.
+# learn: education, social protection, housing, culture.
+bar <- 13
+money$high <- money$value * 120 / money["all", "value"]
+money["health", "y"] <- bottom + money["health", "high"]
+money$x <- left + money$col * (right - left - bar) / 5
+flows <- data.frame(
+  from = c("goods", "income", "property", "trade", "tax", "other", "all", "all",
+           "state", "state", "people", "people", "run", "run", "run", "safe",
+           "safe"),
+  to = c("tax", "tax", "tax", "tax", "all", "all", "state", "people", "run",
+         "safe", "learn", "health", "general", "economy", "nature", "order",
+         "defence"))
+flows$high <- pmin(money[flows$from, "high"], money[flows$to, "high"])
+# Flows leave and reach a bar one below the other, in the order above.
+above <- function(high, bar) ave(high, bar, FUN = function(h) cumsum(h) - h)
+flows$start <- money[flows$from, "y"] - above(flows$high, flows$from)
+flows$end <- money[flows$to, "y"] - above(flows$high, flows$to)
+stream <- function(f) {
+  t <- seq(0, 1, length.out = 60)
+  y <- f$start + (f$end - f$start) * t^2 * (3 - 2 * t)
+  x <- to(t, c(0, 1), c(money[f$from, "x"] + bar - 0.2, money[f$to, "x"] + 0.2))
+  geom_polygon(aes(x, y), data.frame(x = c(x, rev(x)), y = c(y, rev(y - f$high))),
+               fill = if (f$to == "health") accent else grey)
+}
+draw("health-system",
+  lapply(seq_len(nrow(flows)), function(i) stream(flows[i, ])),
+  geom_rect(aes(xmin = x, xmax = x + bar, ymin = y - high, ymax = y), money,
+            fill = ifelse(rownames(money) == "health", accent, muted)))

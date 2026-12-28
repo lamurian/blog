@@ -1,0 +1,251 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you choose when every option is best at something?
+
+slides:
+  - layout: statement
+    body: |
+      One sheet of facts. Three people.
+
+      **Three winners.**
+
+      *An invented district, simulated people.*
+    notes: |
+      Say it first: the district and its people are made by computer, the budget
+      and the prices are invented. The health officer says visits, the director
+      less salt, the doctor free tablets. Nobody disputes a number.
+
+  - layout: content
+    heading: Four options, US$ 60,000 a year
+    body: |
+      - Carry on as now
+      - Free tablets
+      - Nurses and volunteers who visit
+      - Less salt in food
+    notes: |
+      The options of the course, from the chapter on the right problem. Money for
+      one of them. Ask the room which they would choose before they see anything.
+
+  - layout: content
+    heading: One number is not enough
+    body: |
+      | People times mm Hg lower | |
+      |---|--:|
+      | Free tablets | 1,611 |
+      | Visits | 21,897 |
+      | Less salt | 19,719 |
+
+      *Rough sums, simulated people.*
+    notes: |
+      Tablets: 9 mm Hg, assumed. Visits: 5.2, from a trial in South Asia. Salt:
+      5.8 for 6 g a day from a review of trials, and we assume 1 g less. Visits
+      and salt look alike.
+
+  - layout: figure
+    heading: The options table
+    chunk: fig-table
+    body: |
+      Simulated people, invented prices and judgements.
+    notes: |
+      Columns are options, rows are criteria: what we care about. Shaded is the
+      best in its row. Every option is best somewhere. Visits charge nothing for
+      finding the 3,170 never told.
+
+  - layout: statement
+    heading: On paper, alike
+    body: |
+      Visits: **13,475** to **29,898**
+
+      Less salt: **8,568** to **31,210**
+
+      *People times mm Hg, simulated people.*
+    notes: |
+      The ranges come from the ranges of the effects in the trials. For salt the
+      one gram less is still our assumption. The two overlap nearly all the way.
+
+  - layout: content
+    heading: What can go without arguing
+    body: |
+      At least as good on every row, better on one: the other is **dominated**.
+
+      Same tablets, smarter box, US$ 30 instead of 24: **out**.
+    notes: |
+      The dearer offer is invented. No value judgement is needed to drop it,
+      because nobody would pay more for the same.
+
+  - layout: content
+    heading: Before you cross one out
+    body: |
+      On people, millimetres, poorest fifth and cost, tablets lose to salt.
+
+      What do the rows **not** show?
+
+      - **1,419** people stop paying
+      - No food maker to persuade
+    notes: |
+      Simulated numbers, invented judgement. A British government manual on
+      multi-criteria analysis, 2009, advises asking this. Adding rows after seeing
+      who loses is a habit to watch: write it down.
+
+  - layout: content
+    heading: The questions come first
+    body: |
+      GRADE, **evidence to decision**:
+
+      - a priority? effects, good and bad? how sure?
+      - do people value them differently?
+      - cost, and worth it?
+      - fair, acceptable, feasible?
+    notes: |
+      Alonso-Coello and colleagues, BMJ, 2016. Twelve questions for a health
+      system or public health decision. The framework asks for judgements and a
+      conclusion with reasons, not for a sum. Our sheet has nothing on harm.
+
+  - layout: content
+    heading: Score, weigh, add
+    chunk: points
+    show: [output]
+    body: |
+      Points from 0 to 100. *Simulated, partly invented.*
+    notes: |
+      This is multi-criteria analysis. Best in the row gets 100, the others their
+      share. Can it be done: invented mark out of 10, times ten. Cost: share of
+      the budget left unspent.
+
+  - layout: content
+    heading: For the health officer
+    body: |
+      | Weight | Points | Visits | Salt |
+      |--:|---|--:|--:|
+      | 40 | mm Hg | 100 | 90 |
+      | 30 | Poorest fifth | 100 | 80 |
+      | 10 | Spared | 0 | 0 |
+      | 10 | Doable | 40 | 30 |
+      | 10 | Cost | 2 | 66 |
+      | | **Total** | **74** | **70** |
+
+      *Simulated, weights invented.*
+    notes: |
+      Multiply each point by its weight, add, divide by 100. Let the room do one
+      line by hand.
+
+  - layout: statement
+    heading: A weight needs a range
+    body: |
+      Not "how important is cost?"
+
+      "What is it worth to go from **US$ 60,000** to nothing?"
+    notes: |
+      Swing weights: compare the swing from worst to best on one row with the
+      swing on another. Change the range and the weight must change.
+
+  - layout: figure
+    heading: Where the three differ
+    chunk: fig-weights
+    body: |
+      Invented weights.
+    notes: |
+      The doctor cares about money taken off households, the director about cost,
+      the health officer about the poorest fifth. Each gave weights without seeing
+      the others.
+
+  - layout: content
+    heading: Three winners
+    body: |
+      | | Officer | Director | Doctor |
+      |---|--:|--:|--:|
+      | Carry on | 20 | 60 | 35 |
+      | Tablets | 40 | 38 | **72** |
+      | Visits | **74** | 49 | 37 |
+      | Less salt | 70 | **67** | 34 |
+
+      *Simulated, weights invented.*
+    notes: |
+      Same points, three sets of weights. Nobody cheated. The weights say what
+      each thinks is worth more.
+
+  - layout: figure
+    heading: Move one weight
+    chunk: fig-cost
+    body: |
+      Health officer's other weights. *Simulated, invented.*
+    notes: |
+      Less salt takes over at a weight of 17 on cost, carry on as now at 64,
+      because it costs nothing. The officer sits at 10.
+
+  - layout: content
+    heading: Counted twice
+    body: |
+      Add "people helped" as a row, weight 20:
+
+      | Health officer | Before | After |
+      |---|--:|--:|
+      | Visits | 74 | 65 |
+      | Less salt | 70 | 75 |
+
+      *Simulated, weights invented.*
+    notes: |
+      The millimetres were made from the people. No fact changed and the winner
+      did. This is double counting.
+
+  - layout: content
+    heading: The scale votes
+    body: |
+      Cost as "within budget: yes, 100".
+
+      | Director | Before | After |
+      |---|--:|--:|
+      | Visits | 49 | 88 |
+      | Less salt | 67 | 81 |
+
+      *Simulated, weights invented.*
+    notes: |
+      All four fit the budget, so cost stops separating them, whatever its weight
+      says. Whoever chooses the scale has voted.
+
+  - layout: statement
+    heading: A price nobody said
+    body: |
+      The director: about **US$ 2** for each mm Hg.
+
+      The health officer: about **US$ 11**.
+
+      *Hidden in the weights.*
+    notes: |
+      One mm Hg lower for one person for a year. Weight on millimetres over the
+      most millimetres, divided by weight on cost over the budget. Invented prices
+      and weights. Cost for each year of healthy life is in the course on health
+      economics.
+
+  - layout: content
+    heading: What the sum is for
+    body: |
+      - Show the table before any total
+      - Say who gains and who pays
+      - Weights alone first, then talk
+      - Move them, report where the winner turns
+      - A named person decides, with reasons
+    notes: |
+      A tidy total ends the talk. The sum is for finding where people differ. The
+      manual suggests weights written down alone first, and the far ones
+      explained.
+
+  - layout: statement
+    heading: Still to say
+    body: |
+      Panels should not fail to recommend "simply because different people would
+      make different choices".
+
+      *GRADE, 2016.*
+    notes: |
+      Also say what the sum cannot do: no villager gave a weight, the rows are
+      rough, and nothing here follows anybody over the years.
+
+  - layout: statement
+    heading: Visits or salt?
+    body: |
+      "Then try them. Can we, before we pay?"
+
+      Next: **A Province in a Box**.
+    notes: |
+      Not on people, not yet. On a province made of numbers. The next chapter
+      starts to build it.

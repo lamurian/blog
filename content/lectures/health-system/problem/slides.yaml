@@ -1,0 +1,235 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: What exactly are we trying to fix?
+
+slides:
+  - layout: statement
+    body: |
+      "The problem is that we have no vans."
+
+      *An invented letter about a district that does not exist: simulated.*
+    notes: |
+      Say it first: the district and its adults are made by computer, the letter
+      and the people who talk about it are invented. The ministry has money for
+      one thing. The director wants to buy vans.
+
+  - layout: content
+    heading: An answer dressed as a problem
+    body: |
+      - What would solve "no vans"? Vans.
+      - What else would? Nothing.
+      - What goes wrong, for whom? Not said.
+    notes: |
+      An early edition of Bardach's guide lists "defining the solution into the problem" among the
+      common pitfalls. "We need more nurses" is the same sentence in a uniform.
+
+  - layout: content
+    heading: A problem statement
+    body: |
+      - What is wrong?
+      - For whom, and how many?
+      - Since when?
+      - Compared with what?
+      - And **no solution** in it
+    notes: |
+      These are the questions we put to each version that follows.
+
+  - layout: statement
+    heading: Repair one
+    body: |
+      "Too many people have high blood pressure that nobody is treating."
+    notes: |
+      The vans have gone. But "nobody" is false: 1,419 of the simulated adults are
+      treated. And "too many" is a feeling.
+
+  - layout: statement
+    heading: Repair two
+    body: |
+      Of **20,399** adults, **6,699** have high blood pressure. **26.6%** of these
+      have been told, **9.3%** have it under control.
+
+      *Simulated.*
+    notes: |
+      High means one measurement of 140 over 90 mm Hg or more, or ever told, or
+      on treatment. It is for counting, not a diagnosis. Under control: treated
+      and now below 140 over 90.
+
+  - layout: content
+    heading: Compared with what? Since when?
+    body: |
+      | Of 100 with high pressure | Poorest | Richest |
+      |---|--:|--:|
+      | Told | 18 | 37 |
+      | Under control | 7 | 13 |
+
+      One count. A priority on paper since 2021.
+
+      *Simulated; the plan is invented.*
+    notes: |
+      The yardstick is inside the district. Since when: nobody knows, we counted
+      once. Let the sentence admit it.
+
+  - layout: statement
+    heading: The third repair
+    body: |
+      **6,699** of **20,399** adults have high blood pressure. Only **26.6%** have
+      been told and **9.3%** are under control, the poorest less often. A priority
+      on paper since 2021; no trend known.
+
+      *Simulated; the plan is invented.*
+    notes: |
+      Read it aloud and check it part by part. It names no solution. Ask the room
+      which option it already leans towards. We come back to that.
+
+  - layout: content
+    heading: Ask why until somebody can act
+    body: |
+      1. **9** in 100 under control: *counted*
+      2. **73** in 100 never told: *counted*
+      3. Nobody measured them: *our guess*
+      4. Nurses rarely get out: *a nurse says*
+      5. No money for visits: *the budget law*
+
+      *Counts simulated, papers invented.*
+    notes: |
+      Each line answers "why?" about the one above. Somebody can act at the
+      bottom: whoever writes the budget. It is one thread of several: the price of
+      tablets and follow-up care need threads of their own.
+
+  - layout: content
+    heading: A route you walk to and fro
+    body: |
+      1. Define the problem
+      2. Assemble some evidence
+      3. Construct the alternatives
+      4. Select the criteria
+      5. Project the outcomes
+      6. Confront the trade-offs
+      7. Decide
+      8. Tell your story
+    notes: |
+      Bardach's eightfold path, here as in the 7th edition with Patashnik. The
+      numbers are no corridor: evidence sends us back to step 1.
+
+  - layout: content
+    heading: Five control knobs
+    body: |
+      - **Financing**: who pays
+      - **Payment**: how care is paid for
+      - **Organisation**: who does what, where
+      - **Regulation**: what rules demand
+      - **Behaviour**: what people are moved to do
+    notes: |
+      Roberts, Hsiao, Berman and Reich. Go round the knobs to find ideas beyond
+      the first one.
+
+  - layout: content
+    heading: From long list to short
+    body: |
+      | Set aside | Why |
+      |---|---|
+      | Posters | Measure nobody |
+      | Evening clinic | Waits for people |
+      | Pay per patient controlled | Good numbers on forms |
+      | Salt tax or law | Not ours to make |
+      | Hospital wing | Late, far too costly |
+      | Vans alone | Belong inside visits |
+
+      *The reasons are our judgement.*
+    notes: |
+      Three ideas stay: free tablets, nurses and volunteers who visit, less salt
+      in food. With carry on as now: four. Write the reasons so that others can
+      dispute them.
+
+  - layout: statement
+    heading: Carry on as now
+    body: |
+      In one run, **4,785** of 20,399 adults die within 20 years.
+
+      *Simulated people, Indonesia's death rates of 2019.*
+    notes: |
+      From a model built later in the course. All causes, not the toll of high
+      blood pressure: most are of old age and other things. Other runs: 4,633 to
+      4,879. Pressure is frozen for 20 years.
+
+  - layout: content
+    heading: Criteria before figures
+    body: |
+      - Health added
+      - The poor and the far reached
+      - Fits the yearly budget
+      - Can be done
+      - Will be accepted
+      - How sure we are
+    notes: |
+      Date the page. Once the figures are out, everybody finds that the criterion
+      their favourite wins was the important one. No weights today.
+
+  - layout: content
+    heading: Four options
+    body: |
+      | Option | Price a year | mm Hg lower |
+      |---|---|---|
+      | Carry on | nothing | 0 |
+      | Free tablets | $24 a person on tablets | 9, assumed |
+      | Visits | $14 a person visited | 5.2, trial |
+      | Less salt | $1 an adult | about 1 a gram, trials |
+
+      *Prices invented.*
+    notes: |
+      Budget: US$ 60,000 a year, invented. Visits: a trial in South Asia, which
+      also trained doctors and coordinated care. Salt: that people eat one gram
+      less is assumed.
+
+  - layout: content
+    heading: The back of the envelope
+    body: |
+      | Option | Reached | US$ a year |
+      |---|--:|--:|
+      | Free tablets | 179 | 38,352 |
+      | Visits | 4,211 | 58,954 |
+      | Less salt | 20,399 | 20,399 |
+
+      *Simulated people, invented prices.*
+    notes: |
+      Tablets: 179 start, and 1,419 already on tablets stop paying. Visits: 82 of
+      96 villages, poorest first, 8 in 10 of those with high pressure there
+      (assumed). Finding the never told is charged at nothing.
+
+  - layout: figure
+    heading: Reach against cost
+    chunk: fig-reach
+    body: |
+      Simulated, prices invented.
+    notes: |
+      Simulated people, invented prices and budget. Reached is not how much: a
+      gram less salt is about 1 mm Hg, a visit 5.2, a tablet 9 as assumed. Do not
+      rank by the height of a point.
+
+  - layout: content
+    heading: Who was not asked
+    body: |
+      - The village heads
+      - The **4,918** never told
+      - Villagers, about what troubles **them**
+
+      *Simulated count.*
+    notes: |
+      The minutes of 2023, an invented document, say the village heads were not
+      invited. Their answers may send us back to step 1.
+
+  - layout: statement
+    heading: A sentence can lean
+    body: |
+      Naming no solution is not the same as favouring none.
+    notes: |
+      Ours speaks of being told and under control, which visits and tablets touch
+      directly. A sentence about salt would lean the other way.
+
+  - layout: statement
+    heading: '"Which one?"'
+    body: |
+      Each of the four is the best at something.
+    notes: |
+      Cheapest: carry on. Largest drop a person: tablets, as assumed. Finds the
+      never told: visits, if finding is free. Reaches everybody: less salt. Next:
+      weigh them in the open.

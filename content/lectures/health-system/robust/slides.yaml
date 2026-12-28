@@ -1,0 +1,231 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you decide when nobody knows?
+
+slides:
+  - layout: statement
+    body: |
+      Five envelopes on the table.
+
+      Five futures. We will live in **one**.
+
+      "Which one?"
+    notes: |
+      The last chapter asked how far to believe a model. The model cannot say
+      whether nurses will stay or what the food makers will do in three years.
+      The district and its people are simulated, the budget of US$ 60,000 a year
+      is invented.
+
+  - layout: content
+    heading: A die and a food maker
+    body: |
+      **Risk**: nobody knows what comes up, all agree on the odds.
+
+      **Deep uncertainty**: the experts do not know, or the parties cannot agree.
+    notes: |
+      A die has one chance in six for each face. For the makers there is nothing
+      to count: they have not made up their minds. The wording of deep
+      uncertainty follows Marchau and others, 2019.
+
+  - layout: statement
+    heading: The quick way out fails
+    body: |
+      "Buy what is best in the likeliest future."
+
+      "Whose likeliest?"
+    notes: |
+      The director and the health officer do not agree on the odds. So turn the
+      question round: which option is not a disaster in any future we wrote
+      down?
+
+  - layout: content
+    heading: Five scenarios
+    body: |
+      | Envelope | Inside |
+      |---|---|
+      | As hoped | reach 8 in 10, 5.2 mm Hg, 1 g |
+      | Nurses leave | reach 4 in 10 |
+      | Makers refuse | 0.3 g |
+      | Makers do twice as much | 2 g |
+      | Visits work less well | 3.2 mm Hg |
+    notes: |
+      A scenario is a story about the future with its numbers written down and no
+      odds. Reach: the share of those with high pressure whom visitors reach in
+      the villages served. mm Hg: what a visit takes off the pressure. Grams:
+      salt less a day. We wrote these five.
+
+  - layout: content
+    heading: Open them in a model
+    body: |
+      - 20,399 **simulated** adults, 20 years
+      - ten runs each, averaged
+      - real death rates, trial effects for visits and salt
+      - invented prices, other effects assumed
+    notes: |
+      The model is the one built one life at a time, earlier in the course. A
+      death avoided means a death put off beyond the 20 years.
+
+  - layout: figure
+    heading: Five futures
+    chunk: fig-futures
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Free tablets avoid about 4 everywhere. Visits run from 38 to 61,
+      salt from 11 to 77. Lines show the lowest and highest of ten runs.
+
+  - layout: content
+    heading: Two ties
+    body: |
+      | Deaths avoided | Visits | Salt |
+      |---|--:|--:|
+      | Nurses leave | 39 | 38 |
+      | Visits work less well | 38 | 38 |
+
+      *Simulated.*
+    notes: |
+      Say tie. Visits are ahead in 5 runs of ten in the first and 4 in the
+      second. And where visits come first, the sum charges nothing for finding
+      people never told.
+
+  - layout: statement
+    heading: Regret
+    body: |
+      The best we could have done in that future, minus what our choice did.
+    notes: |
+      Not a feeling, a subtraction. Do one on the board: makers refuse, visits
+      avoid 61, salt 11, so salt's regret is about 51.
+
+  - layout: figure
+    heading: The grid of regret
+    chunk: fig-regret
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Worst regret: tablets 73, visits 15, salt 51. Choose the smallest
+      worst regret: visits. Carry on as now would regret up to 77.
+
+  - layout: statement
+    heading: Robust is not best
+    body: |
+      A robust choice does well compared with others over a wide range of
+      futures.
+
+      It may come second somewhere.
+    notes: |
+      The wording follows Lempert, 2019. Visits lose clearly when the makers do
+      twice as much. Robust does not mean safe: it holds among the futures we
+      wrote.
+
+  - layout: content
+    heading: Change the list
+    body: |
+      | Worst regret | Visits | Salt |
+      |---|--:|--:|
+      | Our five | 15 | 51 |
+      | Without "makers refuse" | 15 | 23 |
+      | Plus "3 g less salt" | 54 | 51 |
+
+      *Simulated.*
+    notes: |
+      One envelope at the edge can turn the rule. The turn with 3 g is within the
+      luck of the runs. Whoever may add an envelope has some power.
+
+  - layout: content
+    heading: The rule is a judgement too
+    body: |
+      | Rule | Visits | Salt |
+      |---|--:|--:|
+      | Average, equal weights | 52 | 40 |
+      | Worst case | 38 | 11 |
+      | Worst regret | 15 | 51 |
+
+      *Simulated.*
+    notes: |
+      For the first two, higher is better; for regret, lower. Here all three say
+      visits. Without the refusal the worst cases are level. No rule is best in
+      all circumstances.
+
+  - layout: figure
+    heading: How much salt?
+    chunk: fig-salt
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Instead of guessing what the makers will do, ask how much they
+      must do. Salt overtakes visits at about 1.6 g as hoped, about 1.0 g if
+      visits work less well. This is a threshold.
+
+  - layout: statement
+    heading: The bill nobody wrote
+    body: |
+      Finding people costs **US$ 10** more each?
+
+      Charge it in every envelope, and regret says **salt**.
+
+      *Simulated, the price invented.*
+    notes: |
+      As a sixth envelope it changes little. In all five, worst regret is 42 for
+      visits and 24 for salt, and the average says salt too. The worst case rule
+      still says visits, 21 against 11. The turn for regret is between US$ 5 and 6. We do not know this number.
+      We can find out.
+
+  - layout: content
+    heading: Signposts and triggers
+    body: |
+      | Watch | Trigger |
+      |---|---|
+      | Cost to find and visit | over US$ 19 |
+      | Share reached | Under half |
+      | Fall in pressure | 3.2 mm Hg or less |
+      | What makers do | enough for 1.6 g |
+
+      *District simulated.*
+    notes: |
+      Signposts are what we watch, triggers the values at which we act, agreed in
+      advance. For cost: stop widening, plan for salt. Reach or effect alone:
+      review. Both: salt, 24 against 38. Makers: move the money. Haasnoot and
+      others, 2013, built such plans for water in the Rhine delta.
+
+  - layout: content
+    heading: Doors kept open
+    body: |
+      - Start in some villages, poorest first
+      - No vans, no five-year contract
+      - Keep talking to the makers
+      - Say the first year is a trial
+    notes: |
+      Villages that wait give us something to compare with. A door does not swing
+      back for free: a nurse taken on and a village given a promise will mind.
+
+  - layout: content
+    heading: What a pilot buys
+    body: |
+      | In one year | Can we tell? |
+      |---|---|
+      | Cost and share reached | quite well |
+      | Fall in pressure | roughly |
+      | Deaths | no |
+      | The makers | no |
+    notes: |
+      Look at the signposts before the next budget is written, since money signed
+      in January can arrive in November.
+
+  - layout: content
+    heading: What the envelopes do not hold
+    body: |
+      - Money left unspent
+      - Who gains
+      - A cut budget, an epidemic
+      - Anything outside the model
+    notes: |
+      Robust Decision Making uses very many futures and the people with a stake.
+      We did five, one knob at a time.
+
+  - layout: statement
+    heading: A choice that holds
+    body: |
+      Visits, for a year, with triggers.
+
+      "And who knocks on the first door?"
+    notes: |
+      It holds while we keep looking. Next: The Nurse Decides.

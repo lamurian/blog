@@ -1,0 +1,520 @@
+---
+title: "Why Now?"
+description: >-
+  A bus crash fills the front page and strokes fill none. How a bad condition
+  becomes a problem, why the list of problems that get attention is short, when
+  a window opens for one of them, and what an analyst can honestly do about it.
+date: 2024-06-22
+weight: 80
+tags: ["health-policy", "r"]
+params:
+  kind: lecture
+---
+
+```{r}
+#| include: false
+num <- function(x) format(x, big.mark = ",", trim = TRUE)
+one <- function(x) sprintf("%.1f", x)
+whole <- function(x) sprintf("%.0f", x)
+```
+
+The adviser lays the newspaper on the table. A bus has left the road, fourteen
+people are dead, and by noon the minister has promised to check every bus in the
+province.
+
+The doctor turns every page. "On Tuesday fourteen people in the province died of
+strokes," says the doctor. "Which page are they on?"
+
+None. The crash, the newspaper and both fourteens are **invented**, like the
+province and its district.
+
+"The minister is right to look at the buses," says the adviser. "Why only buses?"
+
+The health officer has tried. A month ago a table of deaths by cause went
+upstairs, twelve columns wide and correct. No answer has come. The officer is
+thinking of sending a longer one. The
+[last chapter](/lectures/health-system/policy/) found a plan for blood pressure
+still in its wrapper.
+
+## A bad thing is not yet a problem
+
+Strokes killed people last Tuesday, and the Tuesday before. A crash is news.
+Strokes are more like the weather.
+
+People who study policy keep two things apart. A **condition** is a bad state of
+affairs that people live with. It becomes a **problem** only when people see it
+as something wrong that somebody should do something about.[^hoefer]  A village that calls its flood bad luck one year and blocked
+drains the next has the same water and a new problem.
+
+How it is seen also points to a solution: warn patients, stock the clinics or
+take salt out of bread.
+
+Then comes a second gate. The **agenda** is the list of problems
+that those who decide, and those around them, are giving serious attention to. It
+is short, because a minister's day has only so many hours.
+
+In about 5,000 natural disasters, whether the United States government sent
+relief depended partly on what else was in the news, such as the Olympic Games,
+which have nothing to do with need. The authors conclude that other news crowds
+out the coverage of a disaster.[^eisensee]
+
+So the officer's table lost twice. Nobody upstairs saw a problem in it, and the
+week was taken.
+
+## Two lines, two speeds
+
+"If attention matters," says the adviser, "I should be able to see it." Here we
+leave the invented province for **real** figures from the World Bank, for
+Indonesia from 2000 to 2019.[^wdi]
+
+```{r}
+#| chunk: load
+systems <- read.csv("../files/systems.csv")     # real
+idn <- subset(systems, code == "IDN" & year <= 2019 & year >= 2000)
+first <- idn[idn$year == 2000, ]
+last <- idn[idn$year == 2019, ]
+```
+
+The first measure is child deaths: of 1,000 newborns, how many die before five.
+The second is early deaths from four **chronic**, long lasting, kinds of disease:
+of heart and blood vessels (strokes included), cancer, diabetes and lung disease.
+It says how many of 100 people aged 30 would die of one of these before 70, at
+that year's death rates, if nothing else killed them.
+
+```{r}
+#| label: fig-speeds
+#| fig-cap: "Real data, World Bank, Indonesia. Each line starts at 100 in 2000. The bump in 2004 is the year of the Indian Ocean tsunami."
+#| fig-alt: "Two lines from 2000 to 2019, both starting at 100. Child deaths fall steadily to about 42, with a bump in 2004. Early deaths from four chronic diseases stay near 100 until 2010 and end near 93."
+#| fig-height: 3.8
+library(ggplot2)
+speeds <- rbind(
+  data.frame(year = idn$year, y = 100 * idn$child / first$child,
+             of = "child"),
+  data.frame(year = idn$year, y = 100 * idn$early / first$early,
+             of = "chronic"))
+words <- data.frame(year = c(2019, 2000), y = c(108, 34),
+  of = c("chronic", "child"), side = c(1, 0),
+  label = c("early chronic deaths", "child deaths"))
+ggplot(speeds, aes(year, y, colour = of, linetype = of)) +
+  geom_line(linewidth = 1.2) +
+  geom_text(data = words, aes(label = label, hjust = side)) +
+  scale_colour_manual(values = c(child = "#0f7981",
+                                 chronic = "#8a4b00")) +
+  scale_linetype_manual(values = c(child = "solid",
+                                   chronic = "longdash")) +
+  scale_y_continuous(limits = c(0, 112), breaks = 0:4 * 25) +
+  scale_x_continuous(breaks = c(2000, 2005, 2010, 2015, 2019)) +
+  labs(x = NULL, y = "Level (2000 = 100)") +
+  theme(legend.position = "none")
+```
+
+::: {.walkthrough title="How far did each line fall?"}
+```{r}
+#| chunk: index
+level <- c(child = 100 * last$child / first$child,
+           chronic = 100 * last$early / first$early)
+round(level)
+```
+
+1. Child deaths per 1,000 births, in 2000 and in 2019.
+
+   `r one(first$child)` and `r one(last$child)`
+
+2. Early chronic deaths per 100 people aged 30, in the same years.
+
+   `r one(first$early)` and `r one(last$early)`
+
+3. Call each 2000 figure 100, and see what is left in 2019.
+
+   `r one(last$child)` / `r one(first$child)` × 100 = `r whole(level[["child"]])`
+
+   `r one(last$early)` / `r one(first$early)` × 100 = `r whole(level[["chronic"]])`
+
+::: {.result}
+Child deaths fell by `r whole(100 - level[["child"]])` in every hundred, early
+chronic deaths by `r whole(100 - level[["chronic"]])`.
+:::
+:::
+
+Counted in people, the gap is milder. Of 100 newborns, `r one(first$child / 10)`
+would die before five in 2000 and `r one(last$child / 10)` in 2019. For 100
+people aged 30 the early deaths went from `r one(first$early)` to
+`r one(last$early)`.
+
+Child deaths had attention of a rare kind. The Millennium Development Goals, set
+by the world's governments for the years to 2015, asked for a death rate under
+five two thirds lower than in 1990.[^mdg] They had no target for chronic disease.
+The goals that followed did: a third less early death from it by 2030.[^sdg]
+Money leaned the same way. In 2007 less than 3 dollars in 100 of health aid went
+to chronic diseases.[^nugent] In Indonesia, though, money from abroad was only
+`r one(first$external)`% of health spending in 2000 and
+`r one(last$external)`% in 2019.
+
+"There you are," says the adviser. "Attention, then results."
+
+```{r}
+#| chunk: countries
+keep <- c("code", "income", "child", "early")
+both <- na.omit(merge(
+  systems[systems$year == 2000, keep],
+  systems[systems$year == 2019, keep],
+  by = c("code", "income"), suffixes = c("_00", "_19")))
+faster <- with(both, child_19 / child_00 < early_19 / early_00)
+rich <- both$income == "High income"
+c(countries = nrow(both), child_faster = sum(faster),
+  rich = sum(rich), rich_child_faster = sum(faster[rich]))
+```
+
+Not so fast.
+
+::: {.keynumber value="`r sum(faster)` of `r nrow(both)`"}
+countries saw child deaths fall faster than early chronic deaths between 2000 and
+2019.
+:::
+
+It holds in `r sum(faster[rich])` of the `r sum(rich)` high income countries
+too. Child deaths may simply be easier to push down. If the goals helped, they
+were at work everywhere at once, and we have no second world without them. The
+two lines show two speeds. **They do not show that attention caused the
+difference.** What attention causes is very hard to prove.
+
+::: {.deeper title="Two numbers that are not alike"}
+The child figure is the chance that a newborn dies before five, from any cause,
+per 1,000. The chronic figure is the chance that a 30 year old dies before 70 of
+one of four groups of causes, per 100. One covers five years of life and the
+other forty. Equal falls in the two would not mean equal effort, or equal lives
+saved.
+
+Both are estimates, built from surveys, registers and models. The child series
+adds deaths from large disasters on top of its smooth trend, which is why one year
+can stick out.[^igme] We stop at 2019 to stay clear of the pandemic.
+:::
+
+## Three streams and a window
+
+"So how does anything ever get on?" The best known answer is that of John
+Kingdon, a political scientist. Picture three streams that mostly flow apart.
+
+- The **problem stream**: what people come to see as wrong. A number that moves,
+  or a sudden event such as a crash, can push something into it.
+- The **policy stream**: the solutions that experts and advocates work on. Many
+  are ready before anyone has a problem for them.
+- The **politics stream**: the public mood, who has just been elected, which
+  groups are pushing.
+
+Now and then an accepted problem, a workable solution and willing politics are
+there together. That short time is a **policy window**. The people who push to
+join the three are **policy entrepreneurs**. A window can close with nothing
+done.
+
+```{r}
+#| label: fig-streams
+#| fig-cap: "A drawing, not data. Three streams run apart and meet for a short time. After Kingdon."
+#| fig-alt: "Three wavy lines run from left to right, labelled problem, solution and politics. Far along they come together inside a narrow shaded band labelled window, and then part again."
+#| fig-height: 3
+x <- seq(0, 10, by = 0.05)
+apart <- 1 - exp(-(x - 7)^2 / 2.5)
+stream <- function(height, shift, name) data.frame(x = x,
+  y = 2 + apart * (height - 2 + 0.15 * sin(2 * x + shift)),
+  of = name)
+streams <- rbind(stream(3.3, 0, "problem"),
+  stream(2, 2, "solution"), stream(0.7, 4, "politics"))
+names_at <- data.frame(x = 0, y = c(3.75, 2.45, 1.15),
+  of = c("problem", "solution", "politics"))
+ggplot(streams, aes(x, y, colour = of, linetype = of)) +
+  annotate("rect", xmin = 6.55, xmax = 7.45, ymin = 0.4,
+           ymax = 3.7, fill = "#0f7981", alpha = 0.15) +
+  geom_line(linewidth = 1.2) +
+  geom_text(data = names_at, aes(label = of), hjust = 0) +
+  annotate("text", x = 7, y = 3.95, label = "window") +
+  scale_colour_manual(values = c(problem = "#8a4b00",
+    solution = "#0f7981", politics = "#484d54")) +
+  scale_linetype_manual(values = c(problem = "solid",
+    solution = "longdash", politics = "dotdash")) +
+  labs(x = "Time", y = NULL) +
+  theme(legend.position = "none", axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+::: {.takeaway}
+A window opens when a problem, a ready answer and willing politics meet. It does
+not stay open.
+:::
+
+Our invented province has one without noticing: the ministry's call about money
+for one thing. A problem is seen and somebody will pay. We have a few weeks to
+supply the solution.
+
+## Scotland, stream by stream
+
+Scotland set a minimum price for each unit of alcohol; what that took is told in
+[The Law on the Shelf](/lectures/health-system/policy/). Why was it taken up? A
+group of researchers interviewed 36 people involved and tried Kingdon's streams,
+among other theories, on the answers.[^katikireddi]
+
+```{r}
+#| chunk: scotland
+scotland <- read.csv("../files/scotland.csv")   # real
+y2007 <- scotland[scotland$year == 2007, c("place", "rate")]
+y2007
+rate <- setNames(y2007$rate, y2007$place)
+```
+
+| Stream | What was in it |
+|:--|:---|
+| Problem | A medical journal showed Scottish men's death rates from cirrhosis, a liver disease, more than doubling in about ten years |
+| Solution | A floor price, named in 2007 by an alliance of medical colleges, then modelled at a university |
+| Politics | A new government in 2007, whose party had objected to alcohol costing less than water |
+
+: Three streams behind Scotland's minimum price.
+
+One civil servant called the graph from that journal the single most compelling
+one shown to ministers. In 2007 deaths caused only by alcohol ran at
+`r one(rate[["Scotland"]])` for every 100,000 people in Scotland and
+`r one(rate[["England"]])` in England.[^ons] The idea of a floor price drew on
+Swedish research.[^spice] Advocates also moved the talk from young binge drinkers
+to how much the whole population drinks.
+
+The first meeting of the streams put the price on the agenda and no further. The
+government had no majority, and its first bill passed without the price. An
+election in 2011 gave it a majority, and the window was open again. The price
+became law in 2012.
+
+Streams are easy to draw after the water has passed. Critics also say that
+they neglect economic interests.
+
+## Four reasons some causes climb
+
+Kingdon helps with *when*. Jeremy Shiffman and Stephanie Smith asked *why* some
+global health causes win leaders' attention and money and others do not. Their
+four groups of reasons[^shiffman] can be tried on strokes in our province.
+
+| Group | Ask | Our strokes |
+|:--|:--|:--|
+| The actors | Who pushes, and together? | One officer, alone |
+| The ideas | Is there a story that moves outsiders? | Twelve columns |
+| The politics | Is there an opening? | Money for one thing |
+| The issue | Countable, severe, fixable? | Yes, yes, perhaps |
+
+: Invented. Four groups of reasons, after Shiffman and Smith.
+
+Strokes do well on the last line and badly on the first two. In 2007 the authors
+counted heart disease, cancer and diabetes among conditions that drew few global
+resources for all their deaths. No single factor, they say, is likely to be
+necessary or enough.
+
+::: {.deeper title="The four groups hold eleven factors"}
+| Group | Factors |
+|:--|:---|
+| Actor power | a policy community that holds together; leaders; an institution that guides it; pressure from civil society |
+| Ideas | a shared view inside the community; a public story that moves those outside |
+| Political context | policy windows; how the sector is governed across countries |
+| Issue characteristics | credible measures; severity; effective and affordable interventions |
+
+The framework was built for worldwide campaigns and tried first on the campaign
+against mothers' deaths in pregnancy and childbirth, using documents and
+interviews. We borrow
+it for a province, which is a smaller thing. The authors call it a first version,
+and ask others to find out how much weight each factor carries.
+:::
+
+## The same number, three ways
+
+What the minister hears depends on the **frame**: what a thing is said to be
+about, which side of a number is shown, and what it is set against. No number
+can be said without one.
+
+We take one fact about high blood pressure from the district, whose people
+are **simulated**. Few of those who have it keep it under control, meaning that they take medicine and measure below 140 over 90.
+
+```{r}
+#| chunk: village
+people <- read.csv("../../data/district.csv")     # simulated
+villages <- read.csv("../../data/villages.csv")   # simulated
+high <- with(people,
+  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)
+ok <- high & people$treated == 1 &
+  people$sbp < 140 & people$dbp < 90
+adults <- nrow(people)
+pressure <- sum(high)
+under <- sum(ok)
+loose <- pressure - under
+here <- round(c(adults = adults, loose = loose, under = under) /
+                nrow(villages))
+here
+```
+
+```{r}
+#| label: fig-village
+#| fig-cap: !expr sprintf("Simulated. An average village of the invented district, %d adults, one mark each.", here[["adults"]])
+#| fig-alt: !expr sprintf("A block of %d marks. %d triangles are adults whose high blood pressure is not under control, %d filled circles have it under control, and the other marks, open circles, do not have high blood pressure.", here[["adults"]], here[["loose"]], here[["under"]])
+#| fig-height: 4.6
+kinds <- c("high, not under control", "high, under control",
+           "no high blood pressure")
+n <- here[["adults"]]
+dots <- data.frame(x = (seq_len(n) - 1) %% 18,
+  y = -((seq_len(n) - 1) %/% 18),
+  kind = factor(rep(kinds, c(here[["loose"]], here[["under"]],
+    n - here[["loose"]] - here[["under"]])), kinds))
+ggplot(dots, aes(x, y, colour = kind, shape = kind)) +
+  geom_point(size = 2.8) +
+  scale_colour_manual(values = c("#8a4b00", "#0f7981",
+                                 "#8b9096")) +
+  scale_shape_manual(values = c(17, 16, 1)) +
+  guides(colour = guide_legend(ncol = 1),
+         shape = guide_legend(ncol = 1)) +
+  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +
+  theme(axis.text = element_blank(),
+        panel.grid.major = element_blank())
+```
+
+::: {.walkthrough title="Can one fact be said three ways, all of them true?"}
+```{r}
+#| chunk: frames
+treated <- sum(people$treated == 1)
+c(pressure = pressure, under = under, loose = loose)
+round(c(loose_share = loose / pressure, of_all = under / adults,
+        of_treated = under / treated), 3)
+```
+
+1. Of `r num(adults)` adults, `r num(pressure)` have high blood pressure and
+   `r num(under)` of those have it under control.
+
+   `r num(pressure)` − `r num(under)` = `r num(loose)`
+
+2. **A share.** About 9 in 10 adults with high blood pressure do not have it under
+   control.
+
+   `r num(loose)` / `r num(pressure)` = `r whole(100 * loose / pressure)`%
+
+3. **A count.** `r num(loose)` adults in our district have high blood pressure
+   that is not under control.
+
+4. **One person in a village.** In an average village of `r here[["adults"]]` adults,
+   `r here[["loose"]]` are like this. One of them sells vegetables at your market
+   and feels perfectly well.
+
+   `r num(loose)` / `r nrow(villages)` villages = about `r here[["loose"]]`
+
+5. **A fourth, which misleads.** "Only `r whole(100 * under / adults)` adults in
+   100 have their blood pressure under control."
+
+   `r num(under)` / `r num(adults)` = `r whole(100 * under / adults)`%
+
+::: {.result}
+All four are arithmetic. The fourth invites you to think that
+`r whole(100 - 100 * under / adults)` in 100 have a problem, when it is about
+`r whole(100 * loose / adults)`: most adults have nothing to control.
+:::
+:::
+
+The same trick can calm. "Of those on medicine,
+`r whole(100 * under / treated)` in 100 are under control" is true and sounds half
+way there. It leaves out the `r num(pressure - treated)` who take nothing.
+
+Frames move people. In well known experiments, choices reversed when the same
+problem, one about lives among them, was worded another way.[^tversky] In studies
+of health workers and the public, a fall given as a share of where it began looked
+bigger, and persuaded more, than the same fall given in people.[^akl] Our two
+lines, again. None of those studies was of policy makers.
+
+Framing can be done honestly or dishonestly. Our rule of thumb: show the listener
+the other frames afterwards. Would they feel helped, or tricked? An honest frame
+says what is divided by what, compares like with like and does not pick the
+starting year that flatters.
+
+## Who is not in the room
+
+Look again at the triangles. In the simulated district
+`r num(sum(high & people$told == 0))` of the `r num(pressure)` adults with high
+blood pressure have never been told that they have it. Nobody marches for an
+illness they do not know about. A crash has families, photographs and a date.
+
+Not everybody can put things on an agenda. A study from Tanzania, resting on 11
+interviews with policy makers, concluded that power over the agenda often lay
+with donors rather than the government.[^fischer] An analyst who listens only to
+loud voices inherits their list. Keeping a
+subject off it is power too, as the next chapter shows.
+
+## While the window is shut
+
+"So we wait for a crash?" asks the health officer. No. You cannot order a window.
+You can have the answer ready when one opens.
+
+- The problem in one sentence, with a number and a comparison.
+- A few options, priced, including changing nothing.
+- Honest frames, chosen before anybody is in a hurry.
+- Who would push, and which dates matter: budget, report, election.
+
+Do not borrow the crash, as if strokes and buses were one case, or promise
+lives nobody has counted.
+
+"Then that plan in its wrapper," says the health officer, "was an answer
+waiting for a window."
+
+The ministry rings again. The money must be assigned before the budget closes,
+and blood pressure is, for once, on the list.
+
+"The window is open," says the adviser. "Now tell me who is standing in front of
+it." That is [Who Can Say No?](/lectures/health-system/actors/).
+
+[^hoefer]: Hoefer R (2022). The multiple streams framework: understanding and
+    applying the problems, policies, and politics approach. *Journal of Policy
+    Practice and Research*. The account of Kingdon's framework used here.
+    <https://doi.org/10.1007/s42972-022-00049-2>
+
+[^eisensee]: Eisensee T, Strömberg D (2007). News droughts, news floods, and U.S.
+    disaster relief. *Quarterly Journal of Economics*, 122(2), 693-728. Abstract
+    read. <https://doi.org/10.1162/qjec.122.2.693>
+
+[^wdi]: World Bank. *World Development Indicators*: under-5 mortality rate, and
+    mortality from cardiovascular disease, cancer, diabetes or chronic respiratory
+    disease between ages 30 and 70; external health expenditure. CC BY 4.0.
+    <https://api.worldbank.org/v2/indicator/SH.DYN.NCOM.ZS>
+
+[^mdg]: World Health Organization. Millennium Development Goals (MDGs), fact
+    sheet, target 4.A.
+    <https://www.who.int/news-room/fact-sheets/detail/millennium-development-goals-(mdgs)>
+
+[^sdg]: United Nations. Sustainable Development Goal 3, target 3.4.
+    <https://sdgs.un.org/goals/goal3>
+
+[^nugent]: Nugent RA, Feigl AB (2010). *Where have all the donors gone? Scarce
+    donor funding for non-communicable diseases*. Center for Global Development,
+    Working Paper 228.
+    <https://www.cgdev.org/sites/default/files/1424546_file_Nugent_Feigl_NCD_FINAL.pdf>
+
+[^igme]: Alkema L, New JR, Pedersen J, You D, and others (2014). Child mortality
+    estimation 2013: an overview of updates in estimation methods. *PLoS ONE*.
+    <https://doi.org/10.1371/journal.pone.0101112>
+
+[^katikireddi]: Katikireddi SV, Hilton S, Bonell C, Bond L (2014). Understanding
+    the development of minimum unit pricing of alcohol in Scotland: a qualitative
+    study of the policy process. *PLoS ONE*, 9(3), e91185.
+    <https://doi.org/10.1371/journal.pone.0091185>
+
+[^ons]: Office for National Statistics. Alcohol-specific deaths in the UK.
+    <https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/datasets/alcoholspecificdeathsintheukmaindataset>
+
+[^spice]: Robson K (12 April 2024). *The Alcohol (Minimum Pricing) (Scotland) Act
+    2012 (Continuation) Order 2024*. Scottish Parliament Information Centre.
+    <https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2024/4/12/2417>
+
+[^shiffman]: Shiffman J, Smith S (2007). Generation of political priority for
+    global health initiatives: a framework and case study of maternal mortality.
+    *The Lancet*, 370. <https://doi.org/10.1016/S0140-6736(07)61579-7> Read in the
+    open copy of the Center for Global Development, Working Paper 129.
+
+[^tversky]: Tversky A, Kahneman D (1981). The framing of decisions and the
+    psychology of choice. *Science*, 211. Abstract read.
+    <https://doi.org/10.1126/science.7455683>
+
+[^akl]: Akl EA, Oxman AD, Herrin J, and others (2011). Using alternative
+    statistical formats for presenting risks and risk reductions. *Cochrane
+    Database of Systematic Reviews*. Abstract read.
+    <https://doi.org/10.1002/14651858.CD006776.pub2>
+
+[^fischer]: Fischer SE, Strandberg-Larsen M (2016). Power and agenda-setting in
+    Tanzanian health policy: an analysis of stakeholder perspectives.
+    *International Journal of Health Policy and Management*. Abstract read.
+    <https://doi.org/10.15171/ijhpm.2016.09>

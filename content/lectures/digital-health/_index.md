@@ -5,7 +5,6 @@ weight: 120
 params:
   kind: lecture
   subtitle: "What must stand behind the screen?"
-  coverNote: "The picture is drawn from simulated data."
   parts:
     - title: "What digital health is"
       chapters:

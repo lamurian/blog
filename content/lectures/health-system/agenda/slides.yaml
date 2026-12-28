@@ -1,0 +1,199 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: A bus crash on the front page, and strokes on none
+
+slides:
+  - layout: statement
+    body: |
+      A bus crash: **14** dead. Front page.
+
+      Strokes, on Tuesday: **14** dead. No page.
+
+      *Invented.*
+    notes: |
+      The crash, the newspaper and both numbers are made up, and so is the
+      province. Ask the room why the minister will act on one of them.
+
+  - layout: statement
+    heading: '"Why only buses?"'
+    body: |
+      A table of deaths went upstairs a month ago.
+
+      Twelve columns, all correct. No answer.
+    notes: |
+      Invented. The adviser does not say the minister is wrong about buses. The
+      question is what it takes for the other fourteen to be seen.
+
+  - layout: content
+    heading: Condition, problem, agenda
+    body: |
+      - **Condition**: a bad thing people live with
+      - **Problem**: a bad thing someone should put right
+      - **Agenda**: the short list getting serious attention
+    notes: |
+      The condition need not get worse to become a problem. What changes is how it
+      is seen. How it is seen also settles which solutions look sensible. An
+      agenda is short because time and attention are.
+
+  - layout: statement
+    heading: The list is short
+    body: |
+      US disaster relief depended partly on **what else was in the news**.
+    notes: |
+      Eisensee and Stromberg, 2007, about 5,000 disasters from 1968 to 2002.
+      Events such as the Olympic Games have nothing to do with need. The authors
+      conclude that news coverage drives the decisions and other news crowds it
+      out.
+
+  - layout: figure
+    heading: Two lines, two speeds
+    chunk: fig-speeds
+    body: |
+      Real data, Indonesia, 2000 = 100.
+    notes: |
+      World Bank. Child deaths under five per 1,000 births: 51.4 and 21.8. Early
+      deaths from four chronic diseases, out of 100 people aged 30: 25.9 and
+      24.2. The bump in 2004 is the year of the tsunami.
+
+  - layout: content
+    heading: Who had the attention
+    body: |
+      - Goals to 2015: cut child death rates by two thirds
+      - No target there for chronic disease
+      - 2007: under 3% of health aid went to chronic disease
+      - Goals from 2015: a third less early chronic death
+    notes: |
+      Millennium Development Goals, then Sustainable Development Goals. The aid
+      figure is Nugent and Feigl, 2010. In Indonesia money from abroad was only
+      2.9% of health spending in 2000 and 0.6% in 2019.
+
+  - layout: statement
+    heading: Not proof
+    body: |
+      Child deaths fell faster in **154 of 183** countries.
+
+      Two lines show two speeds, not why.
+    notes: |
+      Also in 37 of 57 high income countries. Vaccines, water and income may all
+      play a part. A goal set for everyone at once leaves no world to compare
+      with. What attention causes is very hard to prove.
+
+  - layout: figure
+    heading: Three streams and a window
+    chunk: fig-streams
+    body: |
+      A drawing, after Kingdon.
+    notes: |
+      Problem, solution, politics. They mostly flow apart. The window is the short
+      time when they meet. Solutions often wait for problems. People who push to
+      join them are called policy entrepreneurs.
+
+  - layout: content
+    heading: Scotland, stream by stream
+    body: |
+      - **Problem**: men's liver deaths more than doubled
+      - **Solution**: a floor price, then a model
+      - **Politics**: a new government in 2007
+      - No majority then; a majority in 2011
+    notes: |
+      Katikireddi and others, 2014, after 36 interviews. Liver deaths in Scottish
+      men, late 1980s to late 1990s. Alcohol-only deaths in 2007: 25.5 per
+      100,000 in Scotland, 10.6 in England. What happened next is in the chapter
+      on policy.
+
+  - layout: statement
+    heading: One compelling graph
+    body: |
+      "the single most compelling graph that we showed ministers"
+
+      *A civil servant, on liver deaths.*
+    notes: |
+      Quoted by Katikireddi and colleagues. The graph came from a paper in a
+      medical journal. Easy to say afterwards which graph mattered.
+
+  - layout: content
+    heading: Four groups of reasons
+    body: |
+      | Group | Our strokes |
+      |:--|:--|
+      | Actors | One officer, alone |
+      | Ideas | Twelve columns |
+      | Politics | Money for one thing |
+      | The issue | Countable, severe, fixable? |
+
+      *Invented.*
+    notes: |
+      Shiffman and Smith, 2007, for global health campaigns, eleven factors in
+      all. No single one is likely to be necessary or enough.
+
+  - layout: figure
+    heading: One village
+    chunk: fig-village
+    body: |
+      Simulated.
+    notes: |
+      An average village of the invented district. Triangles: high blood pressure
+      not under control. Filled circles: under control. Open circles: no high
+      blood pressure.
+
+  - layout: content
+    heading: One fact, three honest ways
+    body: |
+      - **Share**: 9 in 10 with high pressure are not under control
+      - **Count**: 6,079 adults in the district
+      - **Village**: 63 of 212 adults
+
+      *Simulated.*
+    notes: |
+      Of 6,699 adults with high blood pressure, 620 have it under control. All
+      three say the same thing. They do not feel the same.
+
+  - layout: statement
+    heading: A fourth, which misleads
+    body: |
+      "Only **3 adults in 100** have their blood pressure under control."
+
+      *Simulated.*
+    notes: |
+      True arithmetic, 620 of 20,399. It invites you to think 97 in 100 have a
+      problem. About 30 in 100 do. The reverse trick calms: 44 in 100 of those on
+      medicine are under control, leaving out 5,280 who take nothing.
+
+  - layout: statement
+    heading: Honest or not?
+    body: |
+      Show the listener the other frames afterwards.
+
+      Helped, or tricked?
+    notes: |
+      Our own rule of thumb. Say what is divided by what, compare like with like,
+      do not pick the starting year that flatters. A Cochrane review found that a
+      relative fall looks bigger than the same absolute fall.
+
+  - layout: statement
+    heading: Who is not in the room
+    body: |
+      **4,918** of 6,699 with high blood pressure were never told.
+
+      *Simulated.*
+    notes: |
+      Nobody marches for an illness they do not know about. Those far from the
+      capital with a quiet illness have the weakest voice.
+
+  - layout: content
+    heading: While the window is shut
+    body: |
+      - The problem in one sentence, with a comparison
+      - Options priced, including no change
+      - Honest frames, chosen early
+      - Who would push, and which dates
+    notes: |
+      A window cannot be ordered. Do not borrow the crash, and do not promise what
+      nobody has worked out.
+
+  - layout: statement
+    heading: The window is open
+    body: |
+      "Now tell me who is standing in front of it."
+    notes: |
+      The ministry's money must be assigned before the budget closes. Next: who
+      can say no?

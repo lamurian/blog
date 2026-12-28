@@ -1,0 +1,161 @@
+{
+  "chunks": {
+    "chance": {
+      "code": "set.seed(1409)\none <- function() {\n  n <- today\n  path <- numeric(20)\n  for (t in 1:20) {\n    n <- n - rbinom(1, n, share) + rpois(1, hired)\n    path[t] <- n\n  }\n  path\n}\nruns <- replicate(2000, one())\nrange90 <- apply(runs[c(4, 20), ], 1, quantile, c(0.05, 0.95))\nround(range90)",
+      "output": "    [,1] [,2]\n5%   452  403\n95%  501  472"
+    },
+    "checks": {
+      "code": "still <- nurses(hires = left)\nrange(still$post)\np <- plans[[\"Both\"]]\nc(end = tail(p$post, 1),\n  summed = today + sum(p$flow_in - p$flow_out, na.rm = TRUE))\n# students: entered = still in training + finished\nc(entered = 20 * size,\n  accounted = tail(p$students, 1) + 16 * size)\nmonthly <- c(\n  tail(nurses(dt = 1 / 12)$post, 1),\n  tail(nurses(school = size, dt = 1 / 12)$post, 1),\n  tail(nurses(leave = share / 2, dt = 1 / 12)$post, 1),\n  tail(nurses(school = size, leave = share / 2,\n              dt = 1 / 12)$post, 1))\noff <- max(abs(monthly - level[21, 1:4]))\nround(off, 1)",
+      "output": "[1] 498 498\n     end   summed \n1114.571 1114.571 \n  entered accounted \n      700       700 \n[1] 8"
+    },
+    "circle": {
+      "code": "circles <- sapply(c(none = 0, mild = 1, strong = 2),\n  function(k) nurses(circle = k)$post)\nrownames(circles) <- 0:20\nround(circles[c(5, 11, 21), ])\nwith_school <- nurses(school = size, circle = 1)$post\nround(with_school[c(5, 11, 21)])",
+      "output": "   none mild strong\n4   477  474    471\n10  456  438    410\n20  438  378    216\n[1] 474 624 755"
+    },
+    "cut": {
+      "code": "cut <- plans[[\"Half as many students\"]]$post\nround(rbind(carry_on = level[c(2, 3, 4, 5, 11), \"Carry on\"],\n            cut = cut[c(2, 3, 4, 5, 11)]))",
+      "output": "           1   2   3   4  10\ncarry_on 492 486 481 477 456\ncut      492 486 481 477 370"
+    },
+    "enough": {
+      "code": "enough <- ceiling(need * share)  # hires a year to rest at need\nc(enough = enough, more = enough - hired)",
+      "output": "enough   more \n    39      4 "
+    },
+    "fig-bath": {
+      "alt": "From top to bottom: a tap marked 35 students a year fills a box, students in training. A second tap, finish after 4 years, leads to a box, 498 nurses in post. From the side a tap marked hired now, 35 a year, also fills that box. Below it a tap marked leave, 41 a year, leads to gone.",
+      "caption": "The model as a drawing. Boxes hold people (stocks); arrows with a round tap move them (flows). Counts from the simulated staff file; the school and its size are ours.",
+      "code": "boxes <- data.frame(x = 3, y = c(7.6, 4.2),\n  text = c(\"Students\\nin training\", \"Nurses in post\\n498\"))\npipes <- data.frame(\n  x = c(3, 3, 3, 9.6), xend = c(3, 3, 3, 5.3),\n  y = c(10.2, 6.8, 3.4, 4.2), yend = c(8.45, 5.05, 1.4, 4.2))\ntaps <- data.frame(x = c(3, 3, 3, 7.4), y = c(9.4, 5.95, 2.4, 4.2))\nwords <- data.frame(x = c(3.6, 3.6, 3.6, 7.4), y = c(9.4, 5.95,\n  2.4, 5.3), side = c(0, 0, 0, 0.5),\n  text = c(\"our new school:\\n35 students a year\",\n           \"finish after\\n4 years\", \"leave:\\n41 a year\",\n           \"hired now:\\n35 a year\"))\nggplot(boxes) +\n  geom_segment(data = pipes, aes(x, y, xend = xend, yend = yend),\n    colour = \"#484d54\", linewidth = 1.1,\n    arrow = arrow(length = unit(0.28, \"cm\"), type = \"closed\")) +\n  geom_point(data = taps, aes(x, y), shape = 21, size = 6,\n             fill = \"#fafaf8\", stroke = 1.4, colour = \"#8a4b00\") +\n  geom_rect(aes(xmin = x - 2.2, xmax = x + 2.2,\n                ymin = y - 0.8, ymax = y + 0.8),\n            fill = \"#e4f0f1\", colour = \"#0f7981\", linewidth = 1) +\n  geom_text(aes(x, y, label = text), lineheight = 0.95) +\n  geom_text(data = words, aes(x, y, label = text, hjust = side),\n            lineheight = 0.95) +\n  annotate(\"text\", x = 3, y = 0.9, label = \"gone\") +\n  coord_cartesian(xlim = c(0, 10), ylim = c(0.4, 10.4),\n                  expand = FALSE) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-bath-1.svg",
+      "output": ""
+    },
+    "fig-circle": {
+      "alt": "Three falling lines over 20 years, from 498. Without the circle the line bends and levels, ending near 438. With the circle it is straight and ends at 378. With one twice as strong it bends downwards, ever steeper, and ends near 216.",
+      "caption": "Simulated. Carry on as now, with three strengths of the vicious circle, all ours.",
+      "code": "kinds <- c(\"no circle\", \"circle\", \"twice as strong\")\nring <- data.frame(year = rep(0:20, 3), n = c(circles),\n                   kind = factor(rep(kinds, each = 21), kinds))\nggplot(ring, aes(year, n, colour = kind, linetype = kind)) +\n  geom_line(linewidth = 1.1) +\n  annotate(\"text\", x = c(20, 20, 12), y = c(468, 352, 270),\n           hjust = c(1, 1, 1), label = kinds,\n           colour = c(\"#484d54\", \"#0f7981\", \"#8a4b00\")) +\n  scale_colour_manual(values = c(\"#484d54\", \"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\",\n                                   \"dotdash\")) +\n  scale_x_continuous(breaks = c(0, 4, 10, 15, 20)) +\n  scale_y_continuous(limits = c(200, 500)) +\n  labs(x = \"Years from the end of 2023\", y = \"Nurses in post\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-circle-1.svg",
+      "output": ""
+    },
+    "fig-four": {
+      "alt": "Four lines over 20 years, all from 498. Carry on sinks to about 438, crossing the dotted need line of 465 around year 7. The school sinks with it for four years, then climbs to about 756. Halving the leaving climbs from the start, to about 698; the school passes it around year 10. Both together climb to about 1,115.",
+      "caption": "Simulated nurses in post under four plans. The school’s size and the halving are ours. The shaded years are one term of four; the dotted line is the need.",
+      "code": "four <- names(plans)[1:4]\nlong <- data.frame(year = rep(0:20, 4), n = c(level[, 1:4]),\n                   plan = factor(rep(four, each = 21), four))\nends <- data.frame(year = 20.5, n = level[21, 1:4],\n  plan = factor(four, four),\n  text = c(\"carry on\", \"school\", \"halve\\nleaving\", \"both\"))\nends$n <- ends$n + c(0, 25, -30, 0)\nlooks <- c(\"#484d54\", \"#0f7981\", \"#8a4b00\", \"#5b4a8a\")\nggplot(long, aes(year, n, colour = plan, linetype = plan)) +\n  annotate(\"rect\", xmin = 0, xmax = 4, ymin = -Inf, ymax = Inf,\n           fill = \"#d5d8dc\", alpha = 0.45) +\n  geom_hline(yintercept = need, linetype = \"dotted\",\n             colour = \"#161c26\", linewidth = 0.8) +\n  geom_line(linewidth = 1.1) +\n  geom_text(data = ends, aes(label = text), hjust = 0,\n            lineheight = 0.9) +\n  annotate(\"text\", x = 0.3, y = 360, hjust = 0,\n           label = \"need:\\ndotted\", lineheight = 0.9) +\n  scale_colour_manual(values = looks) +\n  scale_linetype_manual(values = c(\"longdash\", \"solid\",\n                                   \"dotdash\", \"solid\")) +\n  scale_x_continuous(breaks = c(0, 4, 10, 15, 20),\n                     limits = c(0, 25)) +\n  scale_y_continuous(limits = c(300, 1150),\n                     breaks = c(400, 600, 800, 1000)) +\n  labs(x = \"Years from the end of 2023\", y = \"Nurses in post\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-four-1.svg",
+      "output": ""
+    },
+    "fig-school": {
+      "alt": "Two panels over 20 years. Above, nurses a year: hired is flat at 35 for four years and then jumps to 70; leavers start at 41, dip, and rise to about 61. Below, nurses in post: with the school the line follows carry on downwards until year 4, then climbs to about 756, while carry on sinks to about 438.",
+      "caption": "Simulated, with our school of 35 students a year. The inflow doubles at once when the first class finishes; the level follows slowly, and only while more come than go.",
+      "code": "s <- plans[[\"New school\"]]\nflat <- function(x) c(x[1:20], x[20])\nwhat <- c(\"Nurses a year\", \"Nurses in post\")\nlines <- rbind(\n  data.frame(year = 0:20, n = flat(s$flow_in), line = \"come\",\n             panel = what[1]),\n  data.frame(year = 0:20, n = flat(s$flow_out), line = \"leave\",\n             panel = what[1]),\n  data.frame(year = 0:20, n = s$post, line = \"school\",\n             panel = what[2]),\n  data.frame(year = 0:20, n = level[, \"Carry on\"],\n             line = \"carry on\", panel = what[2]))\nlines$panel <- factor(lines$panel, what)\ntags <- data.frame(\n  panel = factor(what[c(1, 1, 2, 2)], what),\n  year = c(12, 14, 13, 14), n = c(77, 47, 735, 400),\n  line = c(\"come\", \"leave\", \"school\", \"carry on\"),\n  text = c(\"come in\", \"leave\", \"with the school\", \"carry on\"))\nggplot(lines, aes(year, n, colour = line, linetype = line)) +\n  geom_vline(xintercept = 4, colour = \"#8b9098\",\n             linetype = \"dotted\", linewidth = 0.9) +\n  geom_step(data = lines[lines$panel == what[1], ],\n            linewidth = 1.1) +\n  geom_line(data = lines[lines$panel == what[2], ],\n            linewidth = 1.1) +\n  geom_text(data = tags, aes(label = text)) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(come = \"#0f7981\",\n    leave = \"#8a4b00\", school = \"#0f7981\",\n    \"carry on\" = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(come = \"solid\",\n    leave = \"longdash\", school = \"solid\",\n    \"carry on\" = \"longdash\")) +\n  scale_x_continuous(breaks = c(0, 4, 10, 15, 20)) +\n  labs(x = \"Years from the end of 2023\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-school-1.svg",
+      "output": ""
+    },
+    "load": {
+      "code": "staff <- read.csv(\"../files/staff.csv\")      # simulated\ntasks <- read.csv(\"../files/tasks.csv\")      # invented\ntoday <- sum(staff$filled)                   # in post\nleft  <- sum(staff$left)                     # left in 2023\nhired <- sum(staff$hired)                    # hired in 2023\nshare <- left / today                        # share who leave\n# nurses needed: the sum of the chapter on the workforce\nneed <- sum(staff$visits) * sum(tasks$share * tasks$minutes) *\n  300 * 1.25 / (60 * 220 * 7)\nc(today = today, left = left, hired = hired, need = round(need))",
+      "output": "today  left hired  need \n  498    41    35   465 "
+    },
+    "model": {
+      "code": "# SIMULATED, step by step. The school and the rules are ours.\nnurses <- function(school = 0, leave = share, circle = 0,\n                   hires = hired, years = 20, dt = 1) {\n  steps <- round(years / dt)\n  wait <- round(4 / dt)               # four years of training\n  leave <- rep_len(leave, steps)\n  entry <- rep(school, steps)         # new students a year\n  finish <- c(rep(0, wait), entry)[1:steps]\n  post <- students <- numeric(steps + 1)\n  post[1] <- today\n  flow_in <- flow_out <- numeric(steps)\n  for (i in 1:steps) {\n    more_work <- max(0, today / post[i] - 1)\n    flow_in[i] <- hires + finish[i]\n    flow_out[i] <- post[i] * leave[i] * (1 + circle * more_work)\n    post[i + 1] <- post[i] + (flow_in[i] - flow_out[i]) * dt\n    students[i + 1] <- students[i] + (entry[i] - finish[i]) * dt\n  }\n  data.frame(year = 0:steps * dt, post, students,\n             flow_in = c(flow_in, NA), flow_out = c(flow_out, NA))\n}",
+      "output": ""
+    },
+    "plans": {
+      "code": "size <- 35   # our school: 35 more students a year\nplans <- list(\n  \"Carry on\" = nurses(),\n  \"New school\" = nurses(school = size),\n  \"Halve the leaving\" = nurses(leave = share / 2),\n  \"Both\" = nurses(school = size, leave = share / 2),\n  \"Half as many students\" = nurses(school = -hired / 2))\nlevel <- sapply(plans, function(p) p$post)\nrownames(level) <- 0:20\nat <- function(plan, year) level[year + 1, plan]\nround(level[c(1, 2, 5, 6, 11, 21), ])\nshort <- sum(level[, \"Carry on\"] >= need)   # first year below\nahead <- level[, \"New school\"] - level[, \"Halve the leaving\"]\nover <- unname(which(ahead > 0)[1]) - 1\nposts <- sum(staff$posts)\nfull <- unname(which(level[, \"New school\"] > posts)[1]) - 1\nc(short = short, over = over, posts = posts, full = full)",
+      "output": "   Carry on New school Halve the leaving Both Half as many students\n0       498        498               498  498                   498\n1       492        492               512  512                   492\n4       477        477               553  553                   477\n5       473        508               565  600                   455\n10      456        627               619  808                   370\n20      438        756               698 1115                   279\nshort  over posts  full \n    7    10   580     8 "
+    },
+    "rest": {
+      "code": "rest <- c(hired, hired + size) / share\nrest <- c(rest, hired / (share / 2), (hired + size) / (share / 2))\nnames(rest) <- names(plans)[1:4]\ncbind(nurses = round(rest))\nstay <- c(now = 1 / share, halved = 2 / share)\nhalf <- log(2) * stay   # years to close half the gap\nround(rbind(stay, half), 1)",
+      "output": "                  nurses\nCarry on             425\nNew school           850\nHalve the leaving    850\nBoth                1700\n      now halved\nstay 12.1   24.3\nhalf  8.4   16.8"
+    },
+    "slow": {
+      "code": "ease <- share * (1 - 0.5 * pmin(1:20 / 4, 1))\nslow <- nurses(leave = ease)$post\nround(slow[c(5, 11, 21)])\nslow_over <- unname(which(level[, \"New school\"] > slow)[1]) - 1\nslow_over",
+      "output": "[1] 525 597 684\n[1] 8"
+    },
+    "steps": {
+      "code": "end <- function(dt) tail(nurses(dt = dt)$post, 1)\nexact <- hired / share + (today - hired / share) *\n  exp(-share * 20)\nround(c(year = end(1), month = end(1 / 12), day = end(1 / 365),\n        exact = exact), 1)\nbig <- nurses(years = 60, dt = 15)$post\nhuge <- nurses(years = 100, dt = 25)$post\nround(big)\nround(huge)",
+      "output": " year month   day exact \n438.2 439.1 439.2 439.2 \n[1] 498 408 429 424 425\n[1] 498 348 507 339 517"
+    },
+    "three": {
+      "code": "three <- head(plans[[\"Carry on\"]], 3)\ny <- data.frame(year = 1:3, start = three$post,\n                came = three$flow_in, went = three$flow_out)\ny$end <- y$start + y$came - y$went\nround(y, 1)",
+      "output": "  year start came went   end\n1    1 498.0   35 41.0 492.0\n2    2 492.0   35 40.5 486.5\n3    3 486.5   35 40.1 481.4"
+    }
+  },
+  "hashes": {
+    "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
+    "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
+    "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
+    "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",
+    "content/lectures/data/chicago.csv": "0a44403cf42a3674d7d9c7f24065150e87c695f2a2d33119de0d35c2e00ae9d8",
+    "content/lectures/data/children.csv": "c8d91e15c9487c9097d7e43eadecd383017b29d072e51fe6ca7fffd71834d426",
+    "content/lectures/data/cleveland.csv": "1b2590f1d960c8ca31f6f999cb6d4b6cd950596f0b5b3eecbee691ef9eac818f",
+    "content/lectures/data/climate.csv": "935c562298c6f420cfbf790d7f33123b37b91c9a1694168e035fe1e047dcec0b",
+    "content/lectures/data/clinic.R": "a17d929071a4749102b805435a8faa731294b120b1e2b26e9a120670cbde5c49",
+    "content/lectures/data/clinic.csv": "9f0f5e2eb52ba2dca7d7aadf04e3716fc13c4e33e231119cae296c5f23ad9f32",
+    "content/lectures/data/cohort.csv": "19ff1cd67e35d0e1fdb983847e947cf695b4af72c5e8d04c6e836690bce2c691",
+    "content/lectures/data/comm-epid.R": "70bf2b4eac285f7e1b6b6f81a95b92b3666662fc9fabd5c39be9853326ed7d52",
+    "content/lectures/data/courses.R": "5bd31273f7ffaaec205330931f7e17f9e1ab1acfce3591cfee051bc5e7847cb1",
+    "content/lectures/data/deaths.csv": "584926d3f26b48d1a8e993b159254da1f30a8dd9e5eb5a8e77ddc048e6010c78",
+    "content/lectures/data/dengue.csv": "45bb84cd035761640b76b67ae09d272da0739c88490723588e21d0e36c397ce9",
+    "content/lectures/data/diagnoses.csv": "94478a06f9c077cf01fce1415c00b8b08429cdb3b58ab903624af6332b262f4b",
+    "content/lectures/data/district.R": "ebdead1ec325e35259b3edd3feb3504850d0adb7032b1509f64a8eab24f9178c",
+    "content/lectures/data/district.csv": "e306d9692714b62912e26b3cfd8468d6056b88dfb27b5ab4fcf9319ad2f79b88",
+    "content/lectures/data/donors.csv": "fbebee825ec94c325ec43596a9ec3ff2f22cfaa0cb3d449d70a59fe05dc7c0c9",
+    "content/lectures/data/eq5d.csv": "c544e97a7303c6fc0d317160f10243b93be0cf4f2bf729a1ad8eeb905910de8e",
+    "content/lectures/data/followup.R": "51d32f0cc66bbaa322f5b3a7691806e5c0de854f9844079883f8a83f3825390e",
+    "content/lectures/data/followup.csv": "e511c44a23c97c92985eddd0f2327728e57dbd6cb06fa733548661b58f753d3f",
+    "content/lectures/data/forms.csv": "0d21c0fdc5382301c1e6565be1d618c7bd8ae12c0a196df0d0e38218bbcf0187",
+    "content/lectures/data/ghana.csv": "52d7a75f36de0564aa2c1c28ab0e9458576d48162d81cdf84bfe448cc3275b5f",
+    "content/lectures/data/health-econ.R": "983b544157d58783b77213be3e3183e67a6672c3a9c2f0958a81d8ebcf81cf49",
+    "content/lectures/data/heart.csv": "d235cad39b7bcc1d63c7b672146fb3b6108b861201d2e29e288ec7fe03e35082",
+    "content/lectures/data/hospitals.csv": "ecf09024834cf7d44ee10ac0ed0a8289a163b6a853c8292ea12a9c7f623f9070",
+    "content/lectures/data/insomnia.csv": "5f4f92bd0cd37e757107656756079beab5ad1b235de365fc39d018611a48a57f",
+    "content/lectures/data/isis2.csv": "826842abbf79b10dee4f3b19bd9170938ec990c0affd869763348dcee0a97149",
+    "content/lectures/data/jobs.csv": "fe32e0f139f3e0241308672848c5dab73dd2b65262d88f077146a1e5356c4bcb",
+    "content/lectures/data/kenya.csv": "fa5788e1d8e5361de5650acda711b055d2549a75c03f611331f71f8f6fc6c623",
+    "content/lectures/data/lifetable.csv": "2961b149e14e357b78d92ca503127b6c71f1406ac0c6cc84d299615b5ae851e5",
+    "content/lectures/data/measles.csv": "32558d029321ee345388f7c001c3c42bb7a47748f2d9194c10b32e23fb477693",
+    "content/lectures/data/meps.csv": "6738020db5cd726dd9c26f6a25578e2aa8cb25cfb2ee40ea4bd0f98515daa0b0",
+    "content/lectures/data/mind.csv": "3fda5e980a97054e21adcec2e8c6d787b533f603965c72b684f0503ac238ba6f",
+    "content/lectures/data/model-inputs.csv": "29d40719d8c244bc6ce1a83b962c31894a079c41077cb599e65d2c1c974272da",
+    "content/lectures/data/model.R": "0930cbe3b7d2b96bf502bc3613a872d587ba7dd768e9deeb47ec71046f0ab7d4",
+    "content/lectures/data/nhanes.csv": "7b1ae4adb09730efc9797574f290f62773a12f9eecc5f2d231f145121d2ba5cd",
+    "content/lectures/data/nhefs.csv": "3605b635ab92d5443f5afd90c7fa1b268829089ac025f19c3b09db04578546b3",
+    "content/lectures/data/oswego.csv": "72406d0658a9a1e1e1c6d2e44d558a4eee36efdc1e8234476412779065744301",
+    "content/lectures/data/population.csv": "e6ae20bd0117ed53cbb6822e836d5d8055fabfef221ce1b1e8afcf2ac3d51db4",
+    "content/lectures/data/psychology.R": "78799e74bdac6e7e15dded929d55bc128cc9d1075f0ac859207f00296eb05dce",
+    "content/lectures/data/reports.csv": "237c64c18347c708566ad8536c4ba021ce05e1c95333f8f08f32243fa3b3556a",
+    "content/lectures/data/smokefree.csv": "d9bfc54ff1c3ef1df77d7ba8b72183b7f255f059f62d9e09abed35481f59b80e",
+    "content/lectures/data/spending.csv": "d6c2e0972a0e2a2a1e606f9f27466c269cc2745dc052c61dbf93316f14fe42b6",
+    "content/lectures/data/statin-model.csv": "47199361d35f480a27aa4af64dcdf39e8de8297c720d345311a191eee74e6f2a",
+    "content/lectures/data/statistics.R": "5454c43af2b17148b1745ef8a6d7aa0aae7347a57ba59bb01a451c190c338bfc",
+    "content/lectures/data/therapy.R": "061c6a3735fd9fac7ca7ddf970dd18a71480206e3342eae8236231153d84294e",
+    "content/lectures/data/therapy.csv": "ec1b19ae5b26ec333b7504f37c1f117dc513ed4f93d6555a378f1b268212dad7",
+    "content/lectures/data/tobacco.csv": "d8e818629efb5409672e08de29c6a82a477a649b010299b8015c3126a9520b02",
+    "content/lectures/data/trial.R": "aaa1d3e15c016a57f52717e7afcd3198836a9c58cffcf996af543ef37c25e889",
+    "content/lectures/data/trial.csv": "7734095c0e232ce830b963526e4186167441acd28c0cf27a201994289d23a3f4",
+    "content/lectures/data/unit-costs.csv": "4bccc75032232a08069be94858c704ede178843614b13ae5e78a7c74042a514a",
+    "content/lectures/data/villages.csv": "767cd35d4c43041d00d12f49c017a8e3c0f83258dfbbf53b7b93edb0cdc1883e",
+    "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
+    "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
+    "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
+    "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
+    "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
+    "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
+    "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
+    "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
+    "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
+    "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
+    "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
+    "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
+    "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
+    "content/lectures/health-system/stocks/figures/fig-bath-1.svg": "ea847ca0eb2054cc0379adf3066bb7d395ce9ab3e572ae63229a044d59cadb0f",
+    "content/lectures/health-system/stocks/figures/fig-circle-1.svg": "efe7ae14ff348bd9436b4d2c30aff5335cb377725aa7223b11ec772e39f45959",
+    "content/lectures/health-system/stocks/figures/fig-four-1.svg": "075c9a6e7407fddb4f717cd31927d0635bbb1e84097eb30a5ce69492e2630dcf",
+    "content/lectures/health-system/stocks/figures/fig-school-1.svg": "d52e6a1b1e42fa24e1321893be84bfe1b48bb713715b5e584736edfe03b8f79a",
+    "content/lectures/health-system/stocks/index.md": "e23c84abf2e2b67c209c401a2bcb12a165af72598dad67c965b05fa98ae33c34",
+    "content/lectures/health-system/stocks/index.qmd": "e660e577ba8bafa64d32dd37b46df14c76c06dde9cb74e71062ce76391d65d18",
+    "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
+    "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
+    "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
+    "quarto/theme.R": "d25f813d623276ab36e00d580efde3b77a7d0aaf00a56118ce88fd21a1feaf86",
+    "renv.lock": "8ed1a78e93db1ebb0110c8dce4cd9928ff9e2c62f0ffaac2f1a7e84aafa16561"
+  }
+}

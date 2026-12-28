@@ -1,0 +1,5 @@
+option,name,who,effect,unit,low,high,effect_source,cost,per,cost_source
+none,Carry on as now,nobody new,0,,,,,0,,
+tablets,Free tablets,people already told of high blood pressure and not treated,9,mm Hg lower on treatment,7,11,assumed: near what one common tablet does,24,person on tablets a year,invented
+visits,Nurses and volunteers who visit,adults with high blood pressure at home,5.2,mm Hg lower than usual care,3.2,7.1,trial: Jafar and others 2020,14,person visited a year,invented
+salt,Less salt in food,everybody,0.97,mm Hg lower for each gram of salt less a day,0.42,1.53,trials: He and others 2013 (5.8 for 6 g),1,adult a year,invented

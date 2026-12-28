@@ -1,0 +1,198 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Is it a policy if it is only written down?
+
+slides:
+  - layout: statement
+    body: |
+      *Plan for High Blood Pressure*
+
+      Still in its wrapper.
+    notes: |
+      The adviser finds the plan from last time. The director is pleased: a policy
+      that exists needs no new money. The province and the plan are invented.
+
+  - layout: content
+    heading: Three questions for a plan
+    steps: true
+    body: |
+      - Is it written?
+      - Is there money for it this year?
+      - Does anybody do it on an ordinary Monday?
+
+      *The plan is invented.*
+    notes: |
+      Ask them of every promise. The plan makes six. One, tablets, is written,
+      paid for and done in full. Posters are paid for and left in boxes. Some
+      blood pressure is measured with no money behind it.
+
+  - layout: statement
+    heading: 1 of 6
+    body: |
+      Written, paid for **and** done.
+
+      *Invented plan.*
+    notes: |
+      What happens at the desk is the policy that patients meet. The nurse with
+      thirty people waiting decides what is done today.
+
+  - layout: statement
+    heading: Doing nothing counts
+    body: |
+      Health policy: "courses of action (and inaction)".
+    notes: |
+      A definition by Buse and others, quoted by Walt and others, 2008. Nobody
+      telephoned the food makers, so the bakers decide how much salt is in bread,
+      and the government lets it stand. In the course's options: carry on as now.
+
+  - layout: figure
+    heading: One goal, six tools or none
+    chunk: fig-ladder
+    body: |
+      Less salt in food. Invented examples.
+    notes: |
+      Policy instruments: inform, provide, nudge, pay, tax, forbid, or watch.
+      The order follows the Nuffield Council on Bioethics, 2007. The top rung,
+      ending all choice, is left off. Nudge: change what happens when nobody
+      chooses.
+
+  - layout: content
+    heading: What the ladder does not say
+    body: |
+      - How much salt comes out
+      - What it costs
+      - Who pays
+    notes: |
+      It sorts by freedom only. A limit that no inspector checks may do less than
+      a recipe every baker follows. Higher rungs need stronger reasons, and doing
+      nothing needs one too. Examples invented.
+
+  - layout: statement
+    heading: A law that left its wrapper
+    body: |
+      A minimum price for alcohol, in Scotland.
+    notes: |
+      Real. In 2007 deaths caused only by alcohol: 25.5 for each 100,000 in
+      Scotland, 10.6 in England, age allowed for. A new government announced a
+      minimum price for each unit, 10 millilitres of pure alcohol.
+
+  - layout: content
+    heading: What the floor does
+    body: |
+      | Lowest price, pounds | at 50p | at 65p |
+      |---|--:|--:|
+      | Wine, 0.75 l at 12.5% | 4.69 | 6.10 |
+      | Strong cider, 2 l at 6% | 6.00 | 7.80 |
+      | Spirits, 0.7 l at 37.5% | 13.13 | 17.07 |
+    notes: |
+      A unit is 10 millilitres of pure alcohol. Units are per cent times litres.
+      Multiply by the price of a unit and round up. A dearer bottle is not
+      touched. The extra money is not a tax.
+
+  - layout: figure
+    heading: Seventeen years
+    chunk: fig-time
+    body: |
+      Scotland, to 15 June 2024.
+    notes: |
+      A bill passed in November 2010 without the price. A second Act passed on
+      24 May 2012. The whisky trade and two European bodies went to court, and
+      ministers promised to set no price until the case ended.
+
+  - layout: statement
+    heading: 5.9 years on the shelf
+    body: |
+      From the parliament's yes to the first bottle priced by it.
+    notes: |
+      24 May 2012 to 1 May 2018, 2,168 days. The Supreme Court ruled on 15
+      November 2017. Ask the room: was it a policy in 2015?
+
+  - layout: statement
+    heading: Decided, not yet done
+    body: |
+      **65 pence** from 30 September 2024.
+
+      The shelf still works from 50.
+    notes: |
+      Said on 15 June 2024. The parliament voted on 17 April, 88 to 28.
+
+  - layout: figure
+    heading: The circle it did not follow
+    chunk: fig-path
+    body: |
+      Our own placing of the events.
+    notes: |
+      The policy cycle: attention, writing and deciding, carrying out,
+      evaluating, round again. Scotland went back to drafting, sat in court,
+      and returned to a vote. Criticised as too straight, too neat, and
+      explaining nothing. Still a fair list of jobs.
+
+  - layout: figure
+    heading: The policy triangle
+    chunk: fig-triangle
+    body: |
+      After Walt and Gilson, 1994.
+    notes: |
+      They complained that writing on reforms looked at what they said, and
+      hardly at who, how and in what setting.
+
+  - layout: content
+    heading: Content and context
+    body: |
+      | | Scotland |
+      |---|---|
+      | Content | a floor per unit; a report at five years; ends at six without a vote |
+      | Context | deaths; no power to tax alcohol; European trade law; a majority from 2011 |
+    notes: |
+      The end date is called a sunset clause. No majority of seats until 2011.
+      By 2024 the cost of living was argued over.
+
+  - layout: content
+    heading: Process and actors
+    body: |
+      | | Scotland |
+      |---|---|
+      | Process | licence rules, then bills; courts; evaluation; consultation; votes |
+      | Actors | parties, drinks trade, judges, researchers, campaigners, shops, drinkers |
+    notes: |
+      Forecasts came from researchers in Sheffield. The 2016 one: 3.5% less
+      drunk, 58 fewer deaths in year one. In the vote on the price all 28
+      against were Conservatives.
+
+  - layout: content
+    heading: The critics' point
+    body: |
+      - A blunt tool: moderate and poorer drinkers pay
+      - Little effect on the heaviest drinkers
+      - The claim on deaths leaned on one study
+    notes: |
+      Public Health Scotland, funded by the Scottish government, concluded that
+      overall health had gained. It also found little sign that dependent
+      drinkers drank less, and some spent less on food. How far to trust it
+      comes much later in the course.
+
+  - layout: statement
+    heading: Corners push each other
+    body: |
+      A price floor touched trade, so a trade body could go to court.
+    notes: |
+      Our reading. Four filled corners are only a list until you say how one
+      moved another, and show the evidence.
+
+  - layout: content
+    heading: Of policy, for policy
+    body: |
+      | | Of | For |
+      |---|---|---|
+      | Asks | Why did it happen? | What should we do? |
+      | Looks | back | ahead |
+    notes: |
+      The two halves of the rest of the course: first why a problem gets
+      attention, who can stop a plan, how to read and listen; then the problem,
+      the options, trying them out, and advice.
+
+  - layout: statement
+    heading: '"What makes somebody pick one up?"'
+    body: |
+      The plan is not bad. It has lain there for years.
+    notes: |
+      The next chapter: Why Now?

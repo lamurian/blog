@@ -1,0 +1,269 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: How do you tell somebody who has ten minutes?
+
+slides:
+  - layout: statement
+    body: |
+      "I read the first page in the lift."
+
+      "What do you want me to do?"
+
+      *A district that does not exist: simulated.*
+    notes: |
+      The minister had one page about method and none about what to do. Say at
+      once: the district and its people are made by computer, and the prices and
+      the budget of US$ 60,000 a year are invented.
+
+  - layout: content
+    heading: How the first version began
+    body: |
+      > **1. Introduction.** High blood pressure is a major and growing public
+      > health challenge worldwide.
+
+      > **2. Methods.** We built a dynamic microsimulation of individuals.
+
+      Nine pages. The answer on page eight.
+    notes: |
+      Nothing here is wrong. It is in the order in which the work was done. The
+      reader needs it backwards.
+
+  - layout: figure
+    heading: The only figure, on page seven
+    chunk: fig-bad
+    body: |
+      Simulated.
+    notes: |
+      Simulated. Let the room say which option to choose. The data are the same
+      as in the good figure later: codes for names, three decimals, colours that
+      carry no meaning.
+
+  - layout: content
+    heading: Six questions
+    body: |
+      - What is the problem?
+      - What can I do?
+      - What will it bring and cost?
+      - How sure are you?
+      - Who will be angry?
+      - What happens on Monday?
+    notes: |
+      The advice goes on top of all six. A reader with ten minutes stops when
+      they have to go.
+
+  - layout: statement
+    heading: A policy brief
+    body: |
+      The problem, the options, what is known and not, what it would take.
+
+      A reader may stop after one page and **still have the message**.
+    notes: |
+      Lavis and colleagues, 2009, call this graded entry. They also say nobody
+      had then studied what such features do to people who decide. One known
+      series, at McMaster University, makes no recommendation. Ours does,
+      because we were asked.
+
+  - layout: statement
+    heading: 'Repair 1: the answer first'
+    body: |
+      Before: "A scenario analysis of options for hypertension."
+
+      After: "**Visit the poorest villages first, and keep the way to less salt
+      open.**"
+    notes: |
+      The first names our work. The second is a sentence somebody can disagree
+      with. The method goes to the back.
+
+  - layout: content
+    heading: 'Repair 2: seen from a village'
+    body: |
+      Visits: **59 deaths** put off in 20 years.
+
+      - about 3 a year, in 96 villages
+      - about 1 death in 81
+      - of 1,000 visited: 408 die without, 394 with
+
+      *Simulated.*
+    notes: |
+      Simulated, average of 40 runs. 39 of the 59 come in the first ten years, so
+      "3 a year" is an average. A death put off means: alive at the end of the 20
+      years. No village will see it by looking, and chance alone moves the
+      district's count by more.
+
+  - layout: content
+    heading: One thing, said two ways
+    body: |
+      - "Visits avoid **55% more** deaths than less salt."
+      - "**59 against 38**, of 4,770 deaths."
+
+      *Simulated.*
+    notes: |
+      Both are true. Akl and colleagues, 2011, reviewed 35 studies: a relative
+      change is seen as larger and persuades more. None of the studies was with
+      people who make policy.
+
+  - layout: content
+    heading: 'Repair 3: no hiding in the doubt'
+    body: |
+      Before: "Findings are subject to considerable uncertainty."
+
+      After: how far the doubt moves the answer, and **what would change our
+      advice**.
+    notes: |
+      The first sentence fits every study ever written and tells nobody what to
+      do.
+
+  - layout: content
+    heading: The problem, and three answers
+    body: |
+      | Option | US$ a year | Deaths put off |
+      |---|--:|--:|
+      | Carry on as now | 0 | none |
+      | Free tablets | 38,352 | 4 |
+      | Visits | 58,954 | 59 |
+      | Less salt | 20,399 | 38 |
+
+      In 20 years. *Simulated, invented prices.*
+    notes: |
+      6,699 of 20,399 simulated adults have high blood pressure, and about 9 in
+      100 of them have it treated and brought down. Carrying on, about 4,770
+      adults die in 20 years, of all causes.
+
+  - layout: statement
+    heading: We recommend visits
+    body: |
+      Poorest villages first. Review after a year.
+
+      Not because they win every sum: **less salt buys more for each dollar**.
+    notes: |
+      They held up best in the futures tried, and reach the poor. Salt leaves
+      most of the money unspent, and how far it goes depends on the food makers.
+
+  - layout: figure
+    heading: Five futures
+    chunk: fig-futures
+    body: |
+      Simulated.
+    notes: |
+      Simulated, 40 runs each. Visits are ahead or about level in four. When the
+      food makers cut twice as much salt as we assume, salt wins: 76 against 59.
+
+  - layout: content
+    heading: Who gains
+    body: |
+      Of every 100 years of life gained, to the poorest fifth:
+
+      | Option | Years of 100 |
+      |---|--:|
+      | Visits, poorest first | 25 |
+      | Less salt | 22 |
+      | Free tablets | 14 |
+      | Visits, nearest first | 15 |
+
+      *Simulated.*
+    notes: |
+      The order of the villages does much of the work. With nearest first the
+      number of deaths is about the same.
+
+  - layout: content
+    heading: How sure we are
+    body: |
+      - Trial's range for visits: **36 to 81** deaths put off
+      - Kindest reading of the salt trials: **60**
+      - Chance, 8 runs of 10: **48 to 69**
+
+      *Simulated.*
+    notes: |
+      The effect of visits comes from a trial in South Asia of two years, with
+      home visits, training of doctors and linked care. We assume it lasts 20
+      years.
+
+  - layout: content
+    heading: What is missing from the price
+    body: |
+      **Finding the people.**
+
+      Most were never told, so somebody must measure in every house: up to
+      **16,809** adults.
+
+      Over about **US$ 5** more a person, salt is the safer choice.
+
+      *Simulated.*
+    notes: |
+      Say this whenever visits come out best. The sum charges nothing for it.
+      Nor do we know whether enough nurses and volunteers can be found.
+
+  - layout: content
+    heading: We change our advice if
+    body: |
+      - finding and visiting a person costs over about US$ 19 a year
+      - visitors reach fewer than half
+      - pressure falls less than about 3 mm Hg more than where they wait
+      - people eat more than about 1.6 g less salt a day
+
+      Cost: stop widening. Next two: look again. Last: **move to salt**.
+    notes: |
+      Written into the decision before the first visit, so that nobody argues
+      about them afterwards. At 4 in 10 reached, visits and salt draw level. The
+      villages still waiting are richer, so the comparison is rough.
+
+  - layout: content
+    heading: Who objects, who paid, who gains
+    body: |
+      - 14 richer villages get no visits
+      - Finance office: a bill every year
+      - Nobody who sells anything paid
+      - The health office, which prefers visits, checked the figures
+
+      *Invented.*
+    notes: |
+      The poorest villages gain, and so do those paid to visit. The tablet
+      supplier loses a contract. A brief is copied: write nothing about a person
+      that you would not say to them.
+
+  - layout: content
+    heading: Five sentences for the villages
+    body: |
+      > One new thing against high blood pressure. We advise visits to homes,
+      > poorest villages first. A few deaths delayed each year, in the whole
+      > district. Some villages get none, and we are not certain. We look again
+      > in a year; tell us what you see.
+
+      *A short form for this slide.*
+    notes: |
+      The full five sentences are in the chapter. No number needs a table, and no
+      number is rounder than the truth.
+
+  - layout: content
+    heading: Then people talk
+    body: |
+      - The brief goes out beforehand
+      - Those who do the work or feel it are there
+      - No names quoted outside
+      - No need to agree
+    notes: |
+      This is a policy dialogue, after Lavis and colleagues. The nurse says: not
+      me, unless somebody takes something off my day. That goes into Monday's
+      list. Evidence is one voice among several: Cairney and Oliver, 2017.
+
+  - layout: content
+    heading: '"Telling me, or selling me?"'
+    body: |
+      **Issue advocate:** narrows the choice.
+
+      **Honest broker:** widens it, or makes it clear.
+
+      Our table does the second. Our advice narrows.
+    notes: |
+      Pielke's two roles. We were asked what to do, so we say it, and print
+      beside it what speaks against it. The choice stays with those who answer
+      for it.
+
+  - layout: statement
+    heading: Two pages
+    body: |
+      It has been read.
+
+      **Now they vote.**
+    notes: |
+      Summaries like this are probably easier to understand than full reviews.
+      Whether they change decisions is unclear: Petkovic and colleagues, 2016.

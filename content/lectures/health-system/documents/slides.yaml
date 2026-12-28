@@ -1,0 +1,268 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Can reading and listening be done rigorously?
+
+slides:
+  - layout: statement
+    body: |
+      "Nine in ten health centres carry out home visits."
+
+      The nurse laughs.
+
+      *Invented extracts from a district that does not exist.*
+    notes: |
+      Say it first: every sentence quoted today was typed by hand for this
+      lecture. Nobody said them. The district is invented too. The map of who
+      wants what was made of what people told us. How far may we believe it?
+
+  - layout: statement
+    heading: '"On Tuesdays I go"'
+    body: |
+      "The other days the queue wins."
+
+      *A nurse, invented.*
+    notes: |
+      One nurse laughing is not a finding. One line in a report is not one
+      either. We need a way of reading and listening that a stranger could
+      check.
+
+  - layout: statement
+    heading: Why not send a form?
+    body: |
+      "If the numbers are bad we are asked why. So the numbers are good."
+
+      *An official, invented.*
+    notes: |
+      A form counts the answers it was built for. Research that takes words as
+      data is called qualitative. It finds what we did not know to ask. It is
+      poor at saying how often something happens.
+
+  - layout: content
+    heading: Draw a line, then choose
+    body: |
+      **The case**: home visits for blood pressure in this district, 2021 to 2023.
+
+      | Source (invented) | Extracts |
+      |---|--:|
+      | Plan, law, letter, minutes | 9 |
+      | Report, newspaper, food makers | 6 |
+      | Nurses, volunteers, heads | 9 |
+      | Officials, patients | 6 |
+    notes: |
+      A case study is one thing looked at closely, with a boundary set in
+      advance. Purposive sampling means choosing on purpose, so that different
+      places to see from are all in. Ask who is missing: no village head.
+
+  - layout: content
+    heading: "READ"
+    body: |
+      - **R**eady your materials
+      - **E**xtract data
+      - **A**nalyse the data
+      - **D**istil your findings
+
+      Of each paper: what for, for whom, made under what circumstances?
+    notes: |
+      The routine is from Dalglish, Khalid and McMahon. The report goes to the
+      ministry and comes from the province, which is judged by it. That does not
+      make it false.
+
+  - layout: content
+    heading: The code book
+    body: |
+      | Code | About |
+      |---|---|
+      | Promise | what will be done |
+      | Money | cost, who pays |
+      | Staff | who does the work |
+      | Power | who decides |
+      | Trust | who can be believed |
+      | Fairness | who is left out |
+      | Blame | whose fault |
+    notes: |
+      A code is a short label. The list with meanings is the code book. Our first
+      rule: one extract, one code. It will cause trouble.
+
+  - layout: statement
+    heading: Try one
+    body: |
+      "The village heads were not invited."
+
+      Power, or fairness?
+
+      *Minutes, invented.*
+    notes: |
+      Let the room vote. Both answers can be defended. A single reader just picks
+      one and never notices there was a choice.
+
+  - layout: statement
+    heading: Two readers
+    body: |
+      The same label on **22 of 30**.
+
+      That is 73 in 100.
+
+      *Invented extracts.*
+    notes: |
+      The adviser and the health officer coded alone, without looking. They differ
+      on 8. Some agreement happens by luck.
+
+  - layout: figure
+    heading: Where they part
+    chunk: fig-parts
+    body: |
+      Invented extracts.
+    notes: |
+      Staff never caused trouble. Fairness and blame were each agreed only once.
+      This is more use than the total.
+
+  - layout: statement
+    heading: One code loses half
+    body: |
+      "The visit is free. The bus is not."
+
+      Fairness? Money?
+
+      *A patient, invented.*
+    notes: |
+      "It is both," says the doctor. New rule: a sentence that says two things
+      may have two codes.
+
+  - layout: statement
+    heading: Words, or what they are about?
+    body: |
+      "I report that visits are done. Some are."
+
+      Trust? Promise?
+
+      *A head of centre, invented.*
+    notes: |
+      The second reader saw a claim that visits are done. The sentence as a whole
+      says the claim cannot be taken as it stands. New rule: code what the speaker
+      says about a claim.
+
+  - layout: statement
+    heading: Who is blamed?
+    body: |
+      "They tell me to eat less salt. I buy what there is."
+
+      Blame? Fairness?
+
+      *A patient, invented.*
+    notes: |
+      The words speak of what is in the shop and name nobody at fault. New rule:
+      blame only where the words say who is at fault. The talk is the reason for
+      a second reader. Test the new rules on fresh extracts.
+
+  - layout: statement
+    heading: Agreement is not truth
+    body: |
+      Both readers coded "nine in ten" as a promise.
+
+      Neither knows whether it is right.
+
+      *Invented.*
+    notes: |
+      Two people from the same office can be wrong together. Kappa, which allows
+      for luck, is taught in the course on statistics in psychology.
+
+  - layout: content
+    heading: A theme crosses codes
+    body: |
+      - "Every health centre will visit patients at home."
+      - "No line is included for home visits."
+      - "I have a plan on the wall and nobody to send."
+      - "I pay for my own petrol."
+
+      *Invented.*
+    notes: |
+      Promise, money, staff, money. Together: visits are promised, and nobody is
+      given the means to make them. Counting codes is not the analysis.
+
+  - layout: figure
+    heading: Who says what
+    chunk: fig-sources
+    body: |
+      Invented extracts.
+    notes: |
+      The adviser's codes. Announced papers: 5 of 9 are promises. Interviews:
+      none. Nurses, volunteers and heads speak of staff and of trust 3 times
+      each, of money once. Counts of chosen sentences, not shares of anything.
+      The grouping was drawn after seeing the codes.
+
+  - layout: content
+    heading: Sources against each other
+    body: |
+      | Who | Says |
+      |---|---|
+      | Report | nine in ten visit |
+      | Law | no line for visits |
+      | Nurse | Tuesdays only |
+      | Head | "some are" done |
+      | Official | numbers come out good |
+
+      *Invented.*
+    notes: |
+      Triangulation is not a vote. Nine in ten could be true if one visit a year
+      counts. We cannot call it false. We can say nobody has told us what it
+      counts. Check visit books and ask at doors.
+
+  - layout: statement
+    heading: The sentence that spoils it
+    body: |
+      "The money came in October and had to be spent by December."
+
+      *An official, invented.*
+    notes: |
+      So money does come, late. The theme shrinks: nobody is given means that last the
+      year. A volunteer whom people trust because they know the mother is another
+      case that does not fit. Keep both in the report.
+
+  - layout: statement
+    heading: Say who is reading
+    body: |
+      Both readers are officials.
+
+      Both like the idea of visits.
+    notes: |
+      Officials wrote the plan and the report. Writing down who
+      collected and coded, and what they hoped, is called reflexivity.
+
+  - layout: content
+    heading: When to stop
+    body: |
+      **Saturation**: nothing new is coming.
+
+      - read from the top: all seven codes by extract 17
+      - read from the bottom: after 12
+
+      And nobody has asked a village head.
+
+      *Invented.*
+    notes: |
+      The stopping point moves with the order. Saunders and colleagues: it is a
+      statement about what we have not seen, made from what we have.
+
+  - layout: statement
+    heading: Everybody knows who
+    body: |
+      "Two of my nurses left."
+
+      "I report that visits are done. Some are."
+
+      *A head of centre, invented.*
+    notes: |
+      Eight health centres. If one head said both, the first sentence names the
+      author of the second. Removing names is only a start. Ask for consent, and
+      cut what gives somebody away.
+
+  - layout: statement
+    heading: So what is the problem?
+    body: |
+      No line in the budget. Empty posts. Far houses. Doubtful figures.
+
+      "One sentence," says the director.
+
+      *Invented.*
+    notes: |
+      We have heard what is wrong. COREQ and SRQR list what a write-up should
+      tell. The next chapter picks one wrong and states it.
