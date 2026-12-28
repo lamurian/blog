@@ -7,20 +7,19 @@
   {{- partial "section.html" (dict "label" $p.intro.label "id" "description" "content" (partial "home/intro.html" .)) }}
   {{- partial "section.html" (dict "label" $p.history.label "id" "history" "content" (partial "home/history.html" $p.history)) }}
   {{- partial "section.html" (dict "label" $p.examples.label "id" "examples" "content" (partial "home/examples.html" $p.examples)) }}
-  {{- partial "section.html" (dict "label" $p.environment.label "id" "environment" "content" (partial "home/environment.html" $p.environment)) }}
+  {{- partial "section.html" (dict "label" $p.environment.label "id" "environment" "content" (partial "home/flags.html" $p.environment)) }}
   {{- partial "section.html" (dict "label" $p.compatibility.label "id" "compatibility" "content" (partial "home/compatibility.html" $p.compatibility)) }}
-  {{- partial "section.html" (dict "label" $p.quirks.label "id" "quirks" "content" (partial "home/quirks.html" $p.quirks)) }}
-  {{- partial "section.html" (dict "label" $p.see_also.label "id" "see-also" "content" (partial "home/see-also.html" .)) }}
+  {{- partial "section.html" (dict "label" $p.quirks.label "id" "quirks" "content" (partial "home/flags.html" $p.quirks)) }}
   </div>
 {{ end }}
 
 {{- define "_partials/home/name.html" }}
-  <h1 class="home-name">{{ .text }}</h1>
+  <h1 class="home-name"><strong>{{ .who }}</strong> – {{ .role }}</h1>
 {{- end }}
 
 {{- define "_partials/home/synopsis.html" }}
   {{- /* Each word is kept whole, so a flag never breaks at its hyphens. */}}
-  <p class="home-synopsis"><code>{{ range split .text " " }}<span>{{ . }}</span> {{ end }}</code></p>
+  <p class="home-synopsis"><code>{{ range split .text " " }}<span{{ if hasPrefix . "[" }} class="muted"{{ end }}>{{ . }}</span> {{ end }}</code></p>
 {{- end }}
 
 {{- define "_partials/home/intro.html" }}
@@ -32,7 +31,7 @@
     <a class="button" href="{{ relURL "work/" }}">{{ $intro.work_button }}</a>
   </p>
   <pre class="home-curl"><code>{{ $intro.cv_command }} {{ absURL "cv.txt" | replaceRE `^[a-z]+://` "" }}</code></pre>
-  <p class="status is-current">{{ $intro.status }}</p>
+  <p class="status is-current home-status"><span>{{ $intro.status }}{{ with $intro.status_more }}<span class="home-status__more"> · {{ . }}</span>{{ end }}</span></p>
 {{- end }}
 
 {{- define "_partials/home/history.html" }}
@@ -112,15 +111,6 @@
   </pre>
 {{- end }}
 
-{{- define "_partials/home/environment.html" }}
-  <dl class="rows">
-    {{- range .rows }}
-    <dt>{{ .name }}</dt>
-    <dd>{{ .value }}</dd>
-    {{- end }}
-  </dl>
-{{- end }}
-
 {{- define "_partials/home/compatibility.html" }}
   <div class="cards">
     {{- range .cards }}
@@ -136,19 +126,11 @@
   </div>
 {{- end }}
 
-{{- define "_partials/home/quirks.html" }}
+{{- define "_partials/home/flags.html" }}
   <dl class="rows">
     {{- range .flags }}
     <dt><code>{{ .flag }}</code></dt>
     <dd>{{ .text }}</dd>
     {{- end }}
   </dl>
-{{- end }}
-
-{{- define "_partials/home/see-also.html" }}
-  <ul class="tags">
-    {{- range site.Params.social }}
-    <li><a href="{{ .url }}" rel="noopener me">{{ replaceRE `^https?://(www\.)?` "" .url }}</a></li>
-    {{- end }}
-  </ul>
 {{- end }}

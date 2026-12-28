@@ -8,7 +8,8 @@ description: "Digital health infrastructure engineer. I build the infrastructure
 params:
   name:
     label: "NAME"
-    text: "aly lamuri — digital health infrastructure engineer"
+    who: "Aly Lamuri"
+    role: "Digital Health System Architect"
 
   synopsis:
     label: "SYNOPSIS"
@@ -16,12 +17,14 @@ params:
 
   intro:
     label: "DESCRIPTION"
-    headline: "Health data lives in silos. I build the infrastructure that standardises it at the source."
+    headline: "I design the infrastructure that standardises health data for research"
     story_button: "read the story"
     work_button: "see the work"
     # The site address and "cv.txt" are added after this word.
     cv_command: "curl -L"
-    status: "Groningen, NL · open to digital health roles and research collaborations"
+    status: "Groningen, NL"
+    # Left out on narrow screens.
+    status_more: "open to digital health roles and research collaborations"
 
   history:
     label: "HISTORY"
@@ -50,15 +53,15 @@ params:
 
   environment:
     label: "ENVIRONMENT"
-    rows:
-      - name: "os"
-        value: "GNU/Linux"
-      - name: "languages"
-        value: "Go, TypeScript, R"
-      - name: "standards"
-        value: "FHIR, SNOMED CT"
-      - name: "agents"
-        value: "decide, delegate, verify, approve"
+    flags:
+      - flag: "--os"
+        text: "GNU/Linux"
+      - flag: "--language"
+        text: "Go, TypeScript, R"
+      - flag: "--standard"
+        text: "FHIR, SNOMED CT"
+      - flag: "--agent"
+        text: "decide, delegate, verify, approve"
 
   compatibility:
     label: "COMPATIBILITY"
@@ -84,11 +87,7 @@ params:
         text: "Runs GNU/Linux."
       - flag: "--plain-text"
         text: "Keeps work in text files and Git."
-
-  see_also:
-    label: "SEE ALSO"
 ---
 
-I am building towards health data that follows one standard from the moment it
-is collected, so that less time goes to cleaning it and more to analysis and
-reporting.
+Building an open platform that standardises health data collection, so that less
+time goes to cleaning it and more to analysis.

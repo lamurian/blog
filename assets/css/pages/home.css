@@ -1,5 +1,6 @@
 /* Home page */
-.home-name { margin: 0; font-size: 1.25rem; }
+.home-name { margin: 0; font: 400 1.125rem/1.4 var(--mono); }
+.home-name strong { font-weight: 700; }
 .home-synopsis { margin: 0; }
 .home-synopsis code { font-size: 0.875rem; }
 .home-synopsis span { white-space: nowrap; }
@@ -17,6 +18,23 @@
   /* A grid item sticks only within its own row, so stack as blocks. */
   .home > .man { display: block; }
   .home .man__label { z-index: 1; padding: 0.5rem 0; background: var(--paper); }
+}
+
+/* Flags and their values, with no rules between them. */
+.home .rows dt, .home .rows dd { border-top: 0; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+@media (max-width: 640px) {
+  .home .rows dd { padding-top: 0; padding-bottom: 0.75rem; }
+}
+
+@media (max-width: 640px) {
+  .home-status__more { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-status::before { animation: pulse 2s ease-out infinite; }
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 var(--turquoise); }
+    70%, to { box-shadow: 0 0 0 0.4rem transparent; }
+  }
 }
 
 .home-beat { margin: 0 0 0.25rem; padding-top: 0.35rem; font-size: 1.125rem; }
