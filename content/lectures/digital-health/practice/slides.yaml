@@ -1,4 +1,228 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: One page, for a province we invented
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    heading: '"One page"'
+    body: |
+      The ministry asks: "So, on Monday?"
+
+      Nobody upstairs reads a second page.
+    notes: |
+      The engineer drafts forty pages, the director one line. Ask what a page
+      must say for somebody to act on it on Monday, and to judge it later.
+
+  - layout: content
+    heading: What is invented here
+    body: |
+      - The province, its 120 places and its joining: **simulated**
+      - The programs and prices: **invented**
+      - Nothing describes a real country
+    notes: |
+      Say it once and clearly. Every number on the slides that follow comes from
+      these files.
+
+  - layout: statement
+    heading: Start with a child
+    body: |
+      A first dose of a vaccine, no second one, and nobody notices.
+
+      How often? Count first.
+    notes: |
+      One problem, small enough to count. The page must admit what is not known.
+      No schedule or vaccine is named here: that is for clinicians.
+
+  - layout: content
+    heading: The steps of WHO's guide
+    body: |
+      1. Team and goals
+      2. Challenges and needs
+      3. Interventions
+      4. Implementation
+      5. Enterprise architecture
+      6. Budget
+      7. Monitoring and data use
+      8. Value and next steps
+    notes: |
+      Digital Implementation Investment Guide, WHO, 2020; titles shortened here.
+      Its result is a costed implementation plan. Our page is only its cover.
+      It warns that training or paper is often the better answer.
+
+  - layout: statement
+    heading: Build on what is there
+    body: |
+      One program sends vaccination reminders, one records the doses.
+
+      Two patient lists. Money until 2024 and 2026.
+
+      *Invented.*
+    notes: |
+      So: one patient list, one list of places, no forty-first program. Today is
+      28 December, which makes 2026 short.
+
+  - layout: content
+    heading: Two tests before a place joins
+    body: |
+      - **Power**: 20 hours of mains, or a generator or solar panels
+      - **Line**: connected at least half the opening hours
+    notes: |
+      The weakest part decides. Both can be checked on a visit. They are our
+      choice, a floor, and a real province might set them elsewhere.
+
+  - layout: content
+    heading: Three simulated places
+    body: |
+      | Place | Power | Line | Turn |
+      |---|---|--:|---|
+      | Health centre | solar | 99% | joins |
+      | Health centre | 11 hours, none | 39% | repair |
+      | Clinic | solar | 0% | paper |
+    notes: |
+      Three simulated places in district 10. The first has 15 hours of mains
+      and solar panels. The third has no network at all.
+
+  - layout: statement
+    heading: A small plan is not cheap
+    body: |
+      Three places, first year: **US$ 633,430**
+
+      96% of it for things that 120 places could share.
+
+      *Invented prices.*
+    notes: |
+      Shared start and running: 607,000. Each place: 8,810 in its first year.
+      Write the plan for the province, then try it in a few places.
+
+  - layout: statement
+    heading: '30 of 120'
+    body: |
+      places fail at least one of the two tests.
+
+      *Simulated, end of 2023.*
+    notes: |
+      "By June" sends the trainer to these as well. The list is three years old,
+      so each wave looks again.
+
+  - layout: figure
+    heading: Every place has a turn
+    chunk: fig-waves
+    body: |
+      Simulated. R: repair first. P: paper.
+    notes: |
+      Ten places in wave 1, one a district, middling ones. Then 80 ready places
+      in three waves, near districts first; the far ones wait, and the signer
+      should know. Then 25 after repairs. Five on paper, still counted.
+
+  - layout: content
+    heading: What it costs (invented)
+    body: |
+      | Year | US dollars |
+      |---|--:|
+      | First | 1,153,220 |
+      | Second | 1,002,600 |
+      | Each later one | 608,200 |
+    notes: |
+      Invented price list. Five years: about 4.0 million. Not included:
+      messages, the nurse's time, double writing, inflation. Ask who finds the
+      last row every year.
+
+  - layout: content
+    heading: Three numbers, every month
+    body: |
+      - Children due who had the second dose
+      - Visits that reach the system
+      - Calls for help
+    notes: |
+      The first is for the child, counted in all places, joined or not. The
+      second is for the system. The third is for people: about 9 calls a place
+      in its first month in the simulation, so some 250 for a wave of 28.
+
+  - layout: figure
+    heading: When the helpers leave
+    chunk: fig-after
+    body: |
+      Simulated rehearsal. Dashed: the pilot.
+    notes: |
+      Helpers stayed three months. Every later wave dropped below three visits
+      in four once alone. The data were built to sag when helpers leave.
+
+  - layout: statement
+    heading: When we pause
+    body: |
+      No new wave until the last one has had a month on its own and still sends
+      **3 visits in 4**.
+    notes: |
+      In the simulation the second wave sent 87% with helpers and 72% without,
+      so the third would have waited. The line was chosen after seeing these
+      numbers; for real waves it is written before.
+
+  - layout: statement
+    heading: When we stop
+    body: |
+      A year after wave 1, joined places do no better for children than waiting
+      ones.
+
+      Change the plan, or drop it.
+    notes: |
+      A pause mends a wave. Stopping ends the plan. The comparison is no trial,
+      and it beats a feeling.
+
+  - layout: content
+    heading: The page (invented province)
+    body: |
+      | | |
+      |---|---|
+      | Problem | missed second doses; count first |
+      | Use | the nurse gets a list of who has not come |
+      | Order | 10, then 80, then 25; 5 on paper |
+      | Money | 1.15 m, 1.00 m, then 0.61 m a year |
+      | Decides | one name for each |
+      | Stop | rules written beforehand |
+    notes: |
+      The doctor reads from the top, the engineer from the bottom. Invented
+      province, invented US dollars.
+
+  - layout: statement
+    heading: A good page can still fail
+    body: |
+      "Failure is in the eye of the stakeholder."
+
+      A maturity ladder describes a place. It does not say what to do on Monday.
+    notes: |
+      Kaplan and Harris-Salamone, 2009: trouble is more managerial than
+      technical. Kolukısa Tarhan and others, 2020: 68 models in health care.
+      In our province 12 places with computers fail a test.
+
+  - layout: content
+    heading: Europe, three months from now
+    body: |
+      - The Health Data Space applies in general from 26 March 2027
+      - 2026/2083: MyHealth@EU
+      - 2026/2098: describing data sets, from 2029
+      - 2026/2099: who is who across borders
+    notes: |
+      Regulation (EU) 2025/327, Article 105, and three implementing regulations
+      of September 2026. More parts follow in 2029 and 2031.
+
+  - layout: content
+    heading: Ask on Monday
+    body: |
+      - Where does the nurse's day stick?
+      - Will there be power and a line?
+      - When did we last restore a backup?
+      - Who pays in year five?
+      - Which other door stays open?
+    notes: |
+      Five of the twelve. The chapter links each question and each of the ten
+      mistakes to where it is treated.
+
+  - layout: statement
+    heading: Monday, and the power is out
+    body: |
+      Can anybody read the record?
+
+      The folder needs no socket. The list was charged on Friday.
+    notes: |
+      The other courses asked what the numbers say, and whether they still say
+      it elsewhere. This one asked whether anybody can read them when the power
+      is out. End on the lectures page.
