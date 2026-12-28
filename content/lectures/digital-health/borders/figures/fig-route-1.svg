@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='439.20pt' height='316.80pt' viewBox='0 0 439.20 316.80'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA='>
+    <rect x='0.00' y='0.00' width='439.20' height='316.80' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA=)'>
+</g>
+<defs>
+  <clipPath id='cpNS45OHw0MjEuMjd8NS45OHwzMTAuODI='>
+    <rect x='5.98' y='5.98' width='415.29' height='304.84' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNS45OHw0MjEuMjd8NS45OHwzMTAuODI=)'>
+<rect x='92.53' y='24.45' width='242.19' height='43.55' style='stroke-width: 1.36; stroke: #161C26; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='92.53' y='90.44' width='242.19' height='43.55' style='stroke-width: 1.36; stroke: #161C26; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='92.53' y='182.81' width='242.19' height='43.55' style='stroke-width: 1.36; stroke: #161C26; stroke-linecap: butt; stroke-linejoin: miter;' />
+<rect x='92.53' y='248.80' width='242.19' height='43.55' style='stroke-width: 1.36; stroke: #161C26; stroke-linecap: butt; stroke-linejoin: miter;' />
+<text x='213.62' y='43.55' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='130.69px' lengthAdjust='spacingAndGlyphs'>Country A: where the</text>
+<text x='213.62' y='58.37' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='117.53px' lengthAdjust='spacingAndGlyphs'>prescription is kept</text>
+<text x='213.62' y='109.53' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='117.69px' lengthAdjust='spacingAndGlyphs'>Country A: national</text>
+<text x='213.62' y='124.35' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='80.69px' lengthAdjust='spacingAndGlyphs'>contact point</text>
+<text x='213.62' y='201.91' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='117.22px' lengthAdjust='spacingAndGlyphs'>Country B: national</text>
+<text x='213.62' y='216.73' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='80.69px' lengthAdjust='spacingAndGlyphs'>contact point</text>
+<text x='213.62' y='275.30' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='153.27px' lengthAdjust='spacingAndGlyphs'>Country B: the pharmacy</text>
+<line x1='60.47' y1='33.03' x2='60.47' y2='280.47' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<polyline points='56.15,272.99 60.47,280.47 64.79,272.99 ' style='stroke-width: 2.56; stroke: #0F7981; stroke-linecap: butt;' />
+<line x1='366.77' y1='280.47' x2='366.77' y2='33.03' style='stroke-width: 2.56; stroke: #8A4B00; stroke-dasharray: 13.66,13.66; stroke-linecap: butt;' />
+<polyline points='371.09,40.51 366.77,33.03 362.45,40.51 ' style='stroke-width: 2.56; stroke: #8A4B00; stroke-dasharray: 13.66,13.66; stroke-linecap: butt;' />
+<text transform='translate(43.83,158.40) rotate(-90.00)' text-anchor='middle' style='font-size: 13.00px;fill: #0F7981; font-family: "Inter";' textLength='96.75px' lengthAdjust='spacingAndGlyphs'>the prescription</text>
+<text transform='translate(383.41,158.40) rotate(-270.00)' text-anchor='middle' style='font-size: 13.00px;fill: #8A4B00; font-family: "Inter";' textLength='138.88px' lengthAdjust='spacingAndGlyphs'>what was handed over</text>
+<line x1='81.84' y1='158.40' x2='345.40' y2='158.40' style='stroke-width: 1.36; stroke-dasharray: 1.81,5.43; stroke-linecap: butt;' />
+<polygon points='143.76,167.03 283.49,167.03 283.39,167.03 283.77,167.01 284.14,166.94 284.49,166.80 284.82,166.62 285.11,166.38 285.36,166.10 285.56,165.78 285.71,165.43 285.80,165.07 285.83,164.69 285.83,164.69 285.83,152.11 285.83,152.11 285.80,151.73 285.71,151.37 285.56,151.02 285.36,150.70 285.11,150.42 284.82,150.18 284.49,150.00 284.14,149.86 283.77,149.79 283.49,149.77 143.76,149.77 144.04,149.79 143.66,149.77 143.29,149.82 142.93,149.92 142.59,150.08 142.28,150.30 142.01,150.56 141.78,150.86 141.60,151.19 141.49,151.55 141.43,151.92 141.42,152.11 141.42,164.69 141.43,164.50 141.43,164.88 141.49,165.25 141.60,165.61 141.78,165.94 142.01,166.24 142.28,166.50 142.59,166.72 142.93,166.88 143.29,166.98 143.66,167.03 ' style='stroke-width: 0.00; stroke: none; fill: #FFFFFF;' />
+<text x='213.62' y='163.13' text-anchor='middle' style='font-size: 13.00px; font-family: "Inter";' textLength='136.61px' lengthAdjust='spacingAndGlyphs'>border, MyHealth@EU</text>
+</g>
+<g clip-path='url(#cpMC4wMHw0MzkuMjB8MC4wMHwzMTYuODA=)'>
+</g>
+</g>
+</svg>
