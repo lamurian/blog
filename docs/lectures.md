@@ -1825,7 +1825,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
 - `whole` (`facilities`, simulated; `spending`, real): a **health system** as everybody and everything whose main purpose is
   health, and why its edge is a choice (is a road part of it? a mother? a shop that sells tablets?); follow one patient with
   high blood pressure through a week and count who touches the case; **functions** (governance, financing, resources, delivery) and
-  **goals** (health, fair, financial protection, responsive) after the framework of 2022; the six **building blocks** of WHO (2007) as a list
+  **goals** (health, financial protection, responsive, with equity and efficiency across them) after the framework of 2022; the six **building blocks** of WHO (2007) as a list
   of parts and its critics: a list has no arrows; public, private, informal; the province: 120 places, 4,132 staff, 47% of them in ten
   hospitals. Information systems are in `digital-health/system`: link.
 - `performance` (`systems`, `spending`, real): the ranking of WHO in 2000 and why it was given up; **input, process, output, outcome,
