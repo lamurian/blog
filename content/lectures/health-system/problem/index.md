@@ -459,8 +459,7 @@ table of facts, and three winners.
 
 [^1]: The words are a heading in the contents of Bardach E, *A Practical
     Guide for Policy Analysis: The Eightfold Path to More Effective Problem
-    Solving*, Chatham House and Seven Bridges Press,
-    <https://typeset.io/pdf/a-practical-guide-for-policy-analysis-the-eightfold-path-to-3bydi2sv0f.pdf>.
+    Solving*, Chatham House and Seven Bridges Press.
     Only the contents were seen.
 
 [^2]: World Health Organization. Hypertension (fact sheet).

@@ -22,7 +22,7 @@ extract,source,kind,year,text,reader_a,reader_b
 21,Interview with an official,interview,2023,"A new wing can be opened with a ribbon. A visit cannot.",power,power
 22,Interview with an official,interview,2023,"If the numbers are bad we are asked why. So the numbers are good.",trust,trust
 23,Interview with an official,interview,2023,"The money came in October and had to be spent by December.",money,money
-24,Interview with a patient,interview,2023,"The tablets are free. The bus is not.",fairness,money
+24,Interview with a patient,interview,2023,"The visit is free. The bus is not.",fairness,money
 25,Interview with a patient,interview,2023,"Nobody told me before I fell.",fairness,trust
 26,Interview with a patient,interview,2023,"They tell me to eat less salt. I buy what there is.",blame,fairness
 27,Newspaper,article,2023,"Province to visit every patient at home.",promise,promise
