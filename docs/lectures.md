@@ -1710,7 +1710,7 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
 - `needs` (a morning at a desk, invented): sit beside the desk; what people say, do and need; **workflow** drawn
   as it is, with paper; a requirement as a sentence that can be tested ("the nurse finds a returning patient within 20 seconds, 9 times in
   10"); persons, not averages; paper sketches with five nurses and what they find (five is a habit,
-  not a law); must, should, could, not now; from a care guideline to rules a computer can follow, in four steps (WHO
+  not a law); must, should, could, not now; from a care guideline to rules a computer can follow, in five layers (WHO
   SMART guidelines, Mehl 2021), with one invented harmless rule; accessible from the start; the principles for
   digital development. Notes on the screen afterwards are in `adoption`: link.
 - `team` (`rollout`, `facilities`): 3,041 calls for help in 2022 and 2023, by month and
@@ -1719,10 +1719,10 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   staff trained, and people leave (an invented share a year): how fast training leaks away; levels of help; **handover** and a log book;
   training near the desk; careers and pay; what studies say of the workforce.
 - `learning` (`rollout`; `cases`, `reports`, simulated): **learning health system**: practice makes data, data make knowledge, knowledge changes practice;
-  a loop is as slow as its slowest step: time each step (invented); a dashboard that nobody uses and one that names who does what on
-  Monday; **audit and feedback**: a small effect on average (Ivers 2012: median 4.3 points in 100 more), larger when it comes often, from a
-  colleague and with a goal; chance: 23 places, the worst this month is seldom the worst next
-  month (regression to the mean, shown with our rollout); targets bend the record (link); routine data in poorer countries (Hoxha 2020); ethics: care or
+  time each step of one round (invented but for the first): 104 days, of which 60 wait for a date, so a monthly meeting saves more than instant computers; a dashboard that names who does what on
+  Monday; **audit and feedback** after the Cochrane review of 2025 (292 studies, on average 6 in 100 more, 4 to 8; giving it again and again went with *smaller* effects, unlike in the edition of 2012);
+  chance: with every visit counted the worst five places stay the worst (39% and 40%), but in a spot check of 20 records they seem to recover (35% to 44%) with nobody
+  visiting: regression to the mean; targets bend the record (link); routine data in poorer countries (Hoxha); ethics: care or
   research; feed something back to who typed.
 - `models` (`heart`, real; its split as in the AI course; the papers): what must stand around a model: data in, version, log, who sees it, fallback;
   **local check** before use: a model bought elsewhere (Wong 2021: a sepsis model in use at hundreds of hospitals, area 0.63 in one
