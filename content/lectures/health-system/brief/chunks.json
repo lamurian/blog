@@ -1,5 +1,48 @@
 {
-  "chunks": {},
+  "chunks": {
+    "dollar": {
+      "code": "per <- function(x) c(\n  deaths_per_1000_dollars = m(x) / (x$cost / 1000),\n  dollars_per_year_of_life = 20 * x$cost / x$mean[[\"years\"]])\nround(rbind(visits = per(visits), salt = per(salt)), 1)",
+      "output": "       deaths_per_1000_dollars dollars_per_year_of_life\nvisits                     1.0                   1637.9\nsalt                       1.9                   1034.8"
+    },
+    "doubt": {
+      "code": "strong <- run(\"visits\", change(visit = 7.1))\nsalt_strong <- run(\"salt\", change(per_gram = 1.53))\nnearest <- run(\"visits\", change(first = \"nearest\"))\nserved <- unique(people$village[visits$who])\nadults <- sum(people$village %in% served)\nleft_out <- sum(people$high & !people$village %in% served)\nunserved <- places[!places$village %in% served, ]\nchance <- quantile(visits$each, c(0.1, 0.9))\nper1000 <- round(1000 * visits$mean[c(\"without\", \"with\")] /\n                 visits$helped)\nshare <- function(x) round(100 * x$mean[[\"poorest\"]])",
+      "output": ""
+    },
+    "fig-bad": {
+      "alt": "A cluttered chart titled Figure 7, Results of scenario analysis. Fifteen thin upright bars in red, yellow and green, in five groups called S1 to S5, each with a number to three decimals written up its side. The options are called only Alternative A, B and C.",
+      "caption": "The figure of our first version: deaths avoided by three options in five futures. Simulated district. What should the reader do?",
+      "code": "library(ggplot2)\nbad <- data.frame(s = rep(paste0(\"S\", 1:5), 3),\n  alt = rep(paste(\"Alternative\", c(\"A\", \"B\", \"C\")), each = 5),\n  value = as.vector(grid))\nggplot(bad, aes(s, value, fill = alt)) +\n  geom_col(position = \"dodge\", colour = \"black\") +\n  geom_text(aes(label = sprintf(\"%.3f\", value)), angle = 90,\n            position = position_dodge(width = 0.9), hjust = -0.1) +\n  scale_fill_manual(values = c(\"#e41a1c\", \"#ffe119\", \"#3cb44b\")) +\n  scale_y_continuous(limits = c(0, 115)) +\n  labs(title = \"Figure 7. Results of scenario analysis\",\n       x = \"Scenario\", y = \"Value\", fill = NULL)",
+      "figure": "figures/fig-bad-1.svg",
+      "output": ""
+    },
+    "fig-futures": {
+      "alt": "A dot chart of five futures. Free tablets put off 4 deaths in all five. Visits and less salt: as we hope 59 and 38; nurses leave 37 and 38; visits work less well 36 and 38; food makers cut little 59 and 11; food makers cut twice as much 59 and 76.",
+      "caption": "Deaths put off in 20 years. Visits are ahead of less salt, or about level, in four futures of five. Simulated district, average of 40 runs.",
+      "code": "opts <- colnames(grid)\ndots <- data.frame(\n  future = rep(rownames(grid), 3),\n  option = factor(rep(opts, each = 5), opts),\n  deaths = as.vector(grid))\n# visits a little above the line, salt a little below, so both show\ndots$y <- 6 - rep(1:5, 3) + rep(c(0, 0.17, -0.17), each = 5)\nggplot(dots, aes(deaths, y, colour = option, shape = option)) +\n  geom_point(size = 3.5) +\n  geom_text(aes(label = round(deaths)), hjust = -0.6,\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#484d54\", \"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(15, 16, 17)) +\n  scale_y_continuous(breaks = 5:1, labels = rownames(grid),\n                     limits = c(0.6, 5.4)) +\n  scale_x_continuous(limits = c(0, 90)) +\n  labs(x = \"Deaths put off in 20 years\", y = NULL,\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-futures-1.svg",
+      "output": ""
+    },
+    "futures": {
+      "code": "change <- function(...) modifyList(settings, list(...))\nleave <- run(\"visits\", change(reach = 0.4))  # nurses leave\nweak <- run(\"visits\", change(visit = 3.2))   # visits work less well\nrefuse <- run(\"salt\", change(grams = 0.3))   # food makers cut little\ndouble <- run(\"salt\", change(grams = 2))     # they cut twice as much\nm <- function(x) x$mean[[\"deaths\"]]\ngrid <- rbind(\n  \"As we hope\" = c(m(tablets), m(visits), m(salt)),\n  \"Nurses leave\" = c(m(tablets), m(leave), m(salt)),\n  \"Visits work\\nless well\" = c(m(tablets), m(weak), m(salt)),\n  \"Food makers\\ncut little\" = c(m(tablets), m(visits), m(refuse)),\n  \"Food makers\\ncut twice as much\" = c(m(tablets), m(visits), m(double)))\ncolnames(grid) <- c(\"Free tablets\", \"Visits\", \"Less salt\")\nround(grid)",
+      "output": "                               Free tablets Visits Less salt\nAs we hope                                4     59        38\nNurses leave                              4     37        38\nVisits work\\nless well                    4     36        38\nFood makers\\ncut little                   4     59        11\nFood makers\\ncut twice as much            4     59        76"
+    },
+    "load": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)",
+      "output": ""
+    },
+    "options": {
+      "code": "tablets <- run(\"tablets\")\nvisits <- run(\"visits\")\nsalt <- run(\"salt\")\nwithout <- mean(sapply(now, dead))\nround(c(without = without, tablets = tablets$mean[[\"deaths\"]],\n        visits = visits$mean[[\"deaths\"]],\n        salt = salt$mean[[\"deaths\"]]))",
+      "output": "without tablets  visits    salt \n   4770       4      59      38 "
+    },
+    "regret": {
+      "code": "# best in each future, less what each option gives there\nworst <- apply(apply(grid, 1, max) - grid, 2, max)\nround(worst)",
+      "output": "Free tablets       Visits    Less salt \n          72           17           48 "
+    },
+    "runs": {
+      "code": "# As try_option() does it, for seeds 1 to 40, but the run without\n# a policy is made only once for each seed.\nseeds <- 1:40\nnow <- lapply(seeds, function(k) follow(0, seed = k))\ndead <- function(d, who = TRUE, by = 20) sum(d[who] <= by, na.rm = TRUE)\nrun <- function(option, s = settings) {\n  r <- reach_of(option, s)\n  each <- sapply(seeds, function(k) {\n    new <- follow(r$drop, s, seed = k)\n    gain <- years_lived(new) - years_lived(now[[k]])\n    c(deaths = dead(now[[k]]) - dead(new),\n      early = dead(now[[k]], by = 10) - dead(new, by = 10),\n      years = sum(gain),\n      poorest = sum(gain[people$wealth == 1]) / sum(gain),\n      without = dead(now[[k]], r$helped),\n      with = dead(new, r$helped))\n  })\n  list(cost = r$cost, who = r$helped, helped = sum(r$helped),\n       mean = rowMeans(each), each = each[\"deaths\", ])\n}",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,13 +101,15 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-system/brief/index.md": "73aee27e3dc136f4f3867d5529cc4cbe6e472bdeab59f7cb32a232cfcd77059e",
-    "content/lectures/health-system/brief/index.qmd": "88cef52cd5afb236e41b0d165bed48f25379949942e8052d418f0feb155c675d",
+    "content/lectures/health-system/brief/figures/fig-bad-1.svg": "5a94bc8366e24a7760507047ea7f8a6ed03c1b895a62190732911b2e14e1590e",
+    "content/lectures/health-system/brief/figures/fig-futures-1.svg": "558ce66fb5db43e0ce761262c1d16adaa621d104a38cbf458130f72f4f033a6b",
+    "content/lectures/health-system/brief/index.md": "bcf6b2ed46f1a01cea0009557a7f4b540c8132f46cea3591841715324b590839",
+    "content/lectures/health-system/brief/index.qmd": "5ffc47b4e306cbc11bc1a12660c2b26ef43391846d6a0e0f6884c043f05aac2e",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
