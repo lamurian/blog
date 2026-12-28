@@ -13,7 +13,7 @@ slides:
       sheets of paper? It depends on what we decide now.
 
   - layout: content
-    heading: A wish is not a question
+    heading: Four decisions
     steps: true
     body: |
       - **What** do we predict? The diagnosis in the folder, yes or no
@@ -83,7 +83,7 @@ slides:
       tell the rows apart.
 
   - layout: content
-    heading: Hidden once is luck
+    heading: One hidden group may be an easy one
     chunk: luck
     show: [code, output]
     body: |
@@ -137,7 +137,7 @@ slides:
       - **The future:** learn from earlier, test on later
       - **A telltale column:** a ward, a drug, a type of scanner
     notes: |
-      Too good to be true? Look for the leak before you look for a journal.
+      When a result looks too good, look for a leak before telling anybody.
 
   - layout: content
     heading: The whole road
@@ -156,12 +156,13 @@ slides:
       down, and have someone else keep it.
 
   - layout: statement
-    heading: The plan is signed
+    heading: One page, signed
     body: |
       Seven measurements, **212** patients to learn from, **90** in the drawer.
 
       To beat: **48%** wrong.
 
-      Now let it try.
+      Choices are made by cross-validation.
     notes: |
-      The plan holds for any method. Next: Letting the Machine Try.
+      The doctor signs and keeps the page with the key to the drawer. The plan
+      holds for any method.

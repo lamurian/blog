@@ -144,14 +144,16 @@ slides:
       | How do counts compare? | bars from zero, or dots |
       | Does it hold in every subgroup? | small multiples |
     notes: |
-      Then three checks: is anything bigger than it is, can we see how many and
-      how unsure, does it work without colour?
+      Ask what they want to know before they open any software.
 
-  - layout: statement
-    heading: '"Compare them with the old ones on everything"'
+  - layout: content
+    heading: Three questions for any chart
+    steps: true
     body: |
-      Paper has **two** directions and a few tricks.
-
-      Our patients have thirteen columns.
+      - Is anything drawn **bigger than it is**?
+      - Can the reader see **how many** patients there are, and **how unsure** we are?
+      - Would it still work **without colour**?
     notes: |
-      Next: How a Machine Sees a Patient.
+      The new slide passes all three. The doctor accepts it for the next meeting,
+      and points out that it compares only two or three things, while a new
+      patient has many.

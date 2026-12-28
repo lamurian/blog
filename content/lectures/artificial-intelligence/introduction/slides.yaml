@@ -9,15 +9,16 @@ slides:
 
       **Could a machine do that?**"
     notes: |
-      The folder: 303 patients of a heart clinic, one of them twice. Take a vote
-      now and repeat it at the end of the course.
+      The folder: 303 records of patients examined at the Cleveland Clinic in the
+      1980s, one patient twice. Take a vote now and repeat it at the end of the
+      course.
 
   - layout: content
     heading: Ask the doctor for a rule
     chunk: rule
     show: [code, output]
     body: |
-      A man, 55 or older, pain on exercise. **Two of three**, and the doctor worries.
+      The card: a man, 55 or older, pain on exercise. **Two of three**, and the doctor worries.
     notes: |
       The output is the share of patients judged correctly: 76%. The label column
       is stored back to front, which the biostatistics course found out.
@@ -57,7 +58,7 @@ slides:
       The numbers came out of the examples.
     notes: |
       The three signs still came from the doctor. And we praised the rule on the
-      patients that chose it, which the chapter on workflow will not let us do.
+      patients that chose it, so on new patients it will likely score lower.
 
   - layout: content
     heading: Names for what just happened
@@ -183,9 +184,9 @@ slides:
   - layout: statement
     heading: '"Partly"'
     body: |
-      The machine settled the numbers.
+      The machine settled a number, and believed whatever it was given.
 
-      We chose the signs, said what counts as right, repaired the label, and knew
-      that **a 4 was not a 4**.
+      We chose the signs, said what counts as right, repaired the diagnosis, and
+      saw that **a 4 was not a 4**.
     notes: |
-      Before the machine looks, we should. Next: Draw It Honestly.
+      The card goes back on the desk with 57 in place of 55, one patient better.

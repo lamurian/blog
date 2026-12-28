@@ -4,26 +4,26 @@ subtitle: Seven measurements, and who is sick
 slides:
   - layout: statement
     body: |
-      The folder is still on your desk.
+      The first model you try is right about **every patient it has seen**.
 
-      "Seven measurements ... Can a machine learn from those **who is sick**?"
+      Can a machine learn who is sick from seven measurements?
     notes: |
       The seven: age, sex, resting blood pressure, cholesterol, highest heart
       rate, chest pain on exercise, and oldpeak, the dip in the ECG.
 
   - layout: content
-    heading: The plan is on the wall
+    heading: The page the doctor signed
     body: |
       - **Question:** do these seven measurements tell who has heart disease?
-      - **Success:** right about patients it has never seen, more often than a lazy guess
-      - **Choices:** by cross-validation, everything inside the fold
+      - **Data:** 212 patients to learn from, 90 in the drawer
+      - **Score to beat:** 48% wrong, for the guess that finds nobody
+      - **Rule:** choices by cross-validation, everything inside the fold
 
-      90 patients are in the drawer. We learn from the other 212, where saying "no"
-      to everybody is right 52% of the time.
+      The drawer stays shut in this chapter.
     notes: |
-      From the last chapter. One patient appears twice, so 303 rows are 302
-      patients. The diagnosis column is stored backwards; we turn it round. UCI
-      Heart Disease, Cleveland, CC BY 4.0.
+      303 records from the Cleveland Clinic in the 1980s. One patient appears
+      twice, so there are 302 patients. The diagnosis column is stored backwards,
+      and we turn it round. UCI Heart Disease, CC BY 4.0.
 
   - layout: content
     heading: A perfect score
@@ -43,7 +43,7 @@ slides:
 
       Wrong for **35%** of them, instead of none.
     notes: |
-      The same overfitting as with the columns of noise in the last chapter.
+      Overfitting, the same trouble as with columns of random numbers.
 
   - layout: split
     heading: Ask more than one
@@ -213,10 +213,9 @@ slides:
   - layout: statement
     heading: '"When it says sick, how often is it right?"'
     body: |
-      The machine gives answers.
+      We cannot tell yet.
 
-      Whether they are any good is the next question. The 90 patients are still
-      in the drawer.
+      The 90 patients in the drawer have still not been seen.
     notes: |
-      We counted all mistakes alike. A missed patient and a false alarm are not
-      the same. Next: The Model That Was 95% Right.
+      Lasso 22%, 29 neighbours 23%, forest 25%, lazy guess 48%. All mistakes
+      were counted alike, and every patient comes from one clinic, long ago.

@@ -4,9 +4,9 @@ subtitle: A small network, a sliding window, and a mark in the corner
 slides:
   - layout: statement
     body: |
-      The salesperson is back. This machine reads **chest X-rays**.
+      The second brochure: a machine that reads **chest X-rays**.
 
-      "What does it do that ours cannot?"
+      "Which hospital did it learn from?" asks the doctor.
 
       (Every picture here is **artificial**, drawn by our own code.)
     notes: |
@@ -48,7 +48,7 @@ slides:
       An **artificial** picture. The window has nine weights, whatever the size.
     notes: |
       Move the spot, and the answer moves along. We chose the nine numbers by hand, as the doctor
-      chose 55 in the first chapter. Could examples choose them?
+      chose 55 for the card. Could examples choose them?
 
   - layout: content
     heading: One unit is an old friend
@@ -187,13 +187,11 @@ slides:
       reference that does not exist.
 
   - layout: statement
-    heading: '"And then it misses somebody"'
+    heading: Two more questions
     body: |
       In which **other hospitals** was it tested?
 
       **Where does it look?**
-
-      And who answers for it?
     notes: |
-      The two new questions for the salesperson, and the doctor's own. Next: the
-      last chapter, Who Answers for It?
+      The two new questions for the salesperson. No answers have come yet, to
+      these or to the first list.

@@ -49,7 +49,7 @@
     },
     "fig-neighbour": {
       "alt": "Scatter plot of age against cholesterol near the newcomer, aged 43 with cholesterol 341. A dashed circle of radius 12 passes through patient A, a large dot, aged 55, cholesterol 342. A narrow tall solid ellipse passes through patient B, a large triangle, aged 43, cholesterol 315, directly below the cross.",
-      "caption": "The newcomer (cross) and two candidates. The dashed circle reaches the nearest patient in years and mg/dL, A (patient 162). The solid ellipse reaches the nearest in standard deviations, B (patient 99).",
+      "caption": "The newcomer (cross). The dashed circle reaches A, nearest in years and mg/dL. The solid ellipse reaches B, nearest in standard deviations.",
       "code": "library(ggplot2)\nme <- two[216, ]\nturn <- seq(0, 2 * pi, length.out = 200)\nstd <- Z[, c(\"age\", \"chol\")]\nr_raw <- sqrt(sum((two[a, ] - me)^2))\nr_std <- sqrt(sum((std[99, ] - std[216, ])^2))\nring <- function(rx, ry, ruler) data.frame(\n  age = me[\"age\"] + rx * cos(turn),\n  chol = me[\"chol\"] + ry * sin(turn), ruler = ruler)\nrings <- rbind(\n  ring(r_raw, r_raw, \"years and mg/dL\"),\n  ring(r_std * sd(X[, \"age\"]), r_std * sd(X[, \"chol\"]),\n       \"standard deviations\"))\npick <- data.frame(two[c(a, 99), ])\nnames_ab <- paste(c(\"A: patient\", \"B: patient\"), c(a, 99))\nggplot(heart, aes(age, chol)) +\n  geom_point(colour = \"grey70\") +\n  geom_path(aes(colour = ruler, linetype = ruler), data = rings,\n            linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"dashed\")) +\n  annotate(\"point\", x = me[\"age\"], y = me[\"chol\"], shape = 4,\n           size = 4, stroke = 1.5, colour = \"black\") +\n  annotate(\"text\", x = me[\"age\"], y = 372, label = \"newcomer\") +\n  geom_point(data = pick, size = 4, shape = c(16, 17),\n             colour = c(\"#8a4b00\", \"#0f7981\")) +\n  annotate(\"label\", x = pick$age + c(3, -3), y = pick$chol,\n           hjust = c(0, 1), label = names_ab) +\n  coord_fixed(xlim = c(10, 76), ylim = c(308, 374)) +\n  labs(x = \"Age (years)\", y = \"Cholesterol (mg/dL)\",\n       colour = NULL, linetype = NULL)",
       "figure": "figures/fig-neighbour-1.svg",
       "output": ""
@@ -119,8 +119,8 @@
     "content/lectures/artificial-intelligence/mathematics/figures/fig-neighbour-1.svg": "2ddcc5284fb429bacf702c848eb5e014d88875df0b47e04bbaabc2fdb65958bd",
     "content/lectures/artificial-intelligence/mathematics/figures/fig-prior-1.svg": "90a0b9349087fa04e30aa361f4a07d530160180965cca393a51c0348f0b39c8c",
     "content/lectures/artificial-intelligence/mathematics/figures/fig-walk-1.svg": "ef23515fead927483b36078aab3ac0529a4dcb743e750aada72d8220e0aea8e8",
-    "content/lectures/artificial-intelligence/mathematics/index.md": "1a237c01cf432159edb8fa25889696ce470197d78bdcaf70c36f21a59d48dc85",
-    "content/lectures/artificial-intelligence/mathematics/index.qmd": "7cb18f37b62fc8cc39d012e1e031e0cfa84316c14feb89bb542fc325ce5612f3",
+    "content/lectures/artificial-intelligence/mathematics/index.md": "3963b5b3f0ff0e76715d6c8fe64886011ca5ded202d668189a00ae9e31a9f2f1",
+    "content/lectures/artificial-intelligence/mathematics/index.qmd": "524d0fe991ac7769a74d801df6f5315fa46c990d12127e8abed282cc396eb28f",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

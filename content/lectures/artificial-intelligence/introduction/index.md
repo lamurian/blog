@@ -19,46 +19,52 @@ params:
 "When I see a new patient," the doctor says, "I think of all the earlier ones.
 Then I know whether to worry. Could a machine do that?"
 
-You work at a heart clinic. On your desk is a folder with the records of 303
-patients who came in with a suspected heart problem. The
-[first course](/lectures/biostatistics/) described and compared them. You can
-start here without it, but the folder will be the same.
+You look after the numbers at a heart clinic, and the doctor asking is a senior
+one who sees every new patient. On your desk is a folder with 303 records of
+patients examined at the Cleveland Clinic in the 1980s, so none of them is a
+patient of this clinic. The doctor wants something that will answer for the next
+patient who walks in. A wrong answer from it could send a sick person home, under
+the doctor's name and yours.
 
-It is tempting to answer with something about the future. Let us try to build the
-thing instead, this morning, and see where it falls short.
+Instead of arguing about what machines will do one day, we try to build the thing
+and see where it falls short.
 
 ## Ask the doctor for a rule
 
 The quickest way to teach a machine is to tell it what to do. So we ask the
-doctor what makes them worry, and get a checklist with three boxes. Is the
-patient a man? Aged 55 or older? Do they get chest pain when they exercise? Two
-ticks or more, and the doctor worries.
+doctor what makes them worry. The doctor takes a card and writes three signs on
+it. The patient is a man. The patient is 55 or older. The patient gets chest pain
+when they exercise. Two ticks or more, and the doctor worries. We will call this
+rule the card.
 
-That is already a program: a rule so exact that a computer can follow it. We
-give each patient in the folder a point for every tick.
+The card is already a program, because it is so exact that a computer can follow
+it. We give each patient in the folder a point for every tick.
 
-One patient appears twice in the file, so we count 302. The file
-also stores the diagnosis back to front, a fault that the biostatistics course
-[tracked down](/lectures/biostatistics/independence/).
+Two faults in our copy of the records have to be put right first. One patient is
+entered twice, so there are 302 patients. The diagnosis is also
+stored backwards in every row, and we turn it round, for the reasons in
+[The Label That Lied](/lectures/biostatistics/independence/).
 
 {{% lectures/walkthrough id="1" %}}
-What does the doctor's rule say about three patients?
+What does the card say about three patients?
 <!--slot-->
 
-1.  A man of 63, no pain on exercise. The rule worries. He has no
+1.  A man of 63, no pain on exercise. The card worries. He has no
     heart disease.
 
     1 + 1 + 0 = 2 points
 
-2.  A man of 67 with pain on exercise. The rule worries. He has
+2.  A man of 67 with pain on exercise. The card worries. He has
     heart disease.
 
     1 + 1 + 1 = 3 points
 
-3.  A woman of 62, no pain on exercise. The rule does not worry.
+3.  A woman of 62, no pain on exercise. The card does not worry.
     She has heart disease.
 
     0 + 1 + 0 = 1 point
+
+    A woman without pain on exercise can collect one point at most, for her age.
 
 {{% lectures/result %}}
 
@@ -82,31 +88,24 @@ data.frame(heart[three, c("age", "sex", "exang")],
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Over the whole folder it does better than that. It agrees with the diagnosis for
-229 of the 302 patients, or
-76%. Is that good? Compare it with the laziest
-rule there is, which calls everybody healthy.
+Over the whole folder the card does better than that. It agrees with the
+diagnosis for 229 of the 302 patients, or
+76%. Whether that is good depends on what no skill
+at all would get. The laziest rule there is calls everybody
+healthy.
 
 The lazy rule never looks at anybody, yet it is right for
 54%, because that many patients have no heart disease. So
-the doctor's rule knows something.
+the card knows something.
 
-{{% lectures/takeaway %}}
+It is still wrong often. It misses 31 patients who have disease
+and worries about 42 who do not,
+73 mistakes in all. The card is a teaching toy, and nobody
+should be judged ill or well by it.
 
-A score means little until you know what the laziest guess would score.
-
-{{% /lectures/takeaway %}}
-
-The doctor's rule is still wrong for 73 patients: it misses
-31 who have disease and worries about 42
-who do not. This is a teaching toy, and nobody should be judged ill or well by
-it.
-
-A computer that follows it also makes, in no time, decisions that would otherwise
-take a person with experience. Many people would already call this
-**artificial intelligence**, and
-for decades that is mostly what the name meant: rules written down by experts.
-But why 55? The doctor shrugs. "It felt right."
+Many people would call a computer that follows it
+**artificial intelligence**, and for decades the name mostly meant rules written
+down by experts. You ask why the limit is 55. The doctor shrugs. "It felt right."
 
 {{% lectures/code %}}
 
@@ -124,7 +123,7 @@ mean(worry == ill)
     [1] 0.7582781
 
 {{% lectures/then %}}
-What does the doctor's rule say about three patients?
+What does the card say about three patients?
 {{% /lectures/then %}}
 
 ``` r
@@ -137,14 +136,11 @@ mean(!ill)
 
 ## Ask the folder for the rule
 
-Instead of asking a person where to draw the line, we can ask the patients whose
-diagnosis we know.
-
-Think of tuning an old radio. You do not work out where the station is. You turn
-the dial from one end to the other and stop where it comes in clearest. Our rule
-keeps its shape and gets two dials: the age limit, and the number of points that
-makes us worry. We try every setting of both, and keep the one that is right for
-the most patients.
+Instead of asking a person where to draw the line, we can ask patients whose
+diagnosis we know. The card keeps its shape, and two of its numbers are left
+open, the age limit and the number of points that makes us worry. We try every
+setting of both and keep the one that is right for the most patients, much as you
+turn the dial of an old radio until the station comes in clearest.
 
 With ages from 30 to 75, and one, two or three
 points, that makes 138 rules. <a href="#fig-search" class="quarto-xref">Figure 1</a> shows them all. The higher
@@ -170,23 +166,16 @@ more patient judged correctly, out of 302. That is all that
 
 {{% /lectures/keynumber %}}
 
-Do not be disappointed. Something important happened. Nobody told the machine
+The gain is tiny, and still something new has happened. Nobody told the machine
 "57". We gave it a form for the rule, a pile of examples and a way to
-tell good from bad, and the number came out of the examples.
-
-{{% lectures/takeaway %}}
-
-In machine learning, people choose the shape of the rule, and examples settle its
+tell good from bad, and the number came out of the examples. This is how machine
+learning works. People choose the shape of a rule, and examples settle its
 numbers.
 
-{{% /lectures/takeaway %}}
-
-The doctor's experience is still in there too, because we took the three signs
-from the doctor and never asked whether others would do better.
-
-One warning, to be kept for [later](/lectures/artificial-intelligence/workflow/).
-We chose the best rule and praised it on the very same patients, like setting an
-exam and handing out the answers first. On new patients it is likely to score
+The doctor's experience is still in there, because we took the three signs from
+the card and never asked whether others would do better. We also chose the best
+rule and then praised it on the very patients that chose it, which is like setting
+an exam after handing out the answers. On new patients it is likely to score
 lower.
 
 {{% lectures/code %}}
@@ -229,8 +218,6 @@ ggplot(tries, aes(age, 100 * right, colour = factor(needed),
 
 ## Names for what just happened
 
-The vocabulary is easier now that we have done it once.
-
 <div class="table-scroll">
 
 | Word      | Here                                                        |
@@ -244,17 +231,16 @@ The vocabulary is easier now that we have done it once.
 
 </div>
 
-The algorithm is the recipe and the model is the dish. Our algorithm needed the
-whole folder. Our model is one sentence, and it fits on a card.
+If the algorithm is the recipe, the model is the dish. Ours fits on the doctor's
+card.
 
 Three larger words sit inside one another like nesting dolls. **Artificial
 intelligence** includes rules written by hand. Inside it is **machine learning**,
 where examples settle the numbers. Inside that is **deep learning**, which uses
-**neural networks** with many layers: stacks of small calculations, each passing
-its result on. When somebody sells you "AI", ask which of the three it is. A rule
-on a card may be all you need.
-
-Our patients came with the answer attached, so this was **supervised learning**.
+**neural networks** with many layers. A layer is a stack of small calculations,
+and each layer passes its results on. When somebody sells you "AI", ask which of
+the three it is. A rule on a card may be all you need. The patients in the folder came with the
+answer attached, so what we did was **supervised learning**.
 
 {{% lectures/deeper %}}
 Other ways a machine can learn
@@ -278,7 +264,7 @@ it is **regression**.
 
 ## The doctor is not the first to ask
 
-The question is old, and medicine took it up early. In 1972 a team in Leeds let
+Medicine took up the question early. In 1972 a team in Leeds let
 a computer diagnose 304 patients with sudden pain in the belly, as they came in,
 and compared it with the most senior doctor to see each one.[^1] At the end of that decade
 MYCIN, a program built from rules written by experts, chose antibiotics for ten
@@ -299,10 +285,10 @@ a university faculty.[^2]
 In two tests from the 1970s the computer scored higher than the doctors.
 {{% /lectures/table %}}
 
-Machines matched doctors on paper half a century ago. Yet neither program became
-an everyday tool in hospitals around the world. A good score was not enough then,
-and it is not enough now. The last chapter of this course is about the rest. What
-changed since is mostly the amount of data and computing power.
+So machines matched doctors in such trials half a century ago. Yet neither
+program became an everyday tool in hospitals around the world, and a high score
+had not been enough to put it there. What has changed since is mostly the amount
+of data and computing power.
 
 {{% lectures/deeper %}}
 Seventy years in a few dates
@@ -326,9 +312,8 @@ short and funding dried up. People in the field call them winters.
 
 ## What a patient leaves behind
 
-Our folder is a **table**: one row for each patient, one column for each fact. A
-table is to a patient what the final score is to a football match: true, useful,
-and most of the afternoon is missing.
+Our folder is a **table**, with one row for each patient and one column for each
+fact, 13 facts and a diagnosis.
 
 <div class="table-scroll">
 
@@ -342,7 +327,7 @@ and most of the afternoon is missing.
 
 </div>
 
-Sizes differ wildly. An ordinary ECG listens to the heart from twelve angles,
+An ordinary ECG listens to the heart from twelve angles,
 called leads, and draws a wavy line for each.
 
 Suppose it lasts 10 seconds and is measured 500 times a second. That makes
@@ -372,7 +357,7 @@ in. At each door a patient or a digit can go missing.
 
 So before using data, ask how they came about. Records from daily care, called
 **electronic health records**, are plentiful, and were written to treat patients
-and send bills, not to teach machines. A **registry** collects the same facts
+and to send bills. A **registry** collects the same facts
 about everyone with a certain condition. A **trial** measures carefully, in
 people who were selected and agreed. A **wearable**, such as a watch that counts
 your pulse, measures all day, in people who bought one.
@@ -467,14 +452,14 @@ range(clean$chol)
 The average is the smaller worry. A machine would take those patients for the
 sickest of all, and learn from them.
 
-So we **clean** the data before anything else, in this order: remove copies,
-turn codes for "missing" into real gaps, then check that every column holds only what it can.
-Another column, from a further heart test, uses a 0 in the same way, for
+So we **clean** the data before anything else. We remove copies, turn the codes
+for "missing" into real gaps, and then check that every column holds only what it
+can. Another column, from a further heart test, uses a 0 in the same way, for
 2 patients.
 
 A gap still needs thought, because *why* a value is missing matters. A dropped
-tube of blood says nothing about the patient. A test skipped because the patient was too
-ill says a great deal, though the table looks the same.
+tube of blood says nothing about the patient. A test skipped because the patient
+was too ill says a great deal, though the table looks the same.
 
 {{% lectures/deeper %}}
 What should we do with a gap?
@@ -519,18 +504,26 @@ What do the false 4s do to the average?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Could a machine do that?
+## Partly
 
-"Partly," we tell the doctor. A machine can take the form of a rule and settle its
-numbers from old patients, faster and more patiently than we can. We told it which
-signs to look at. We told it what counts as right. We repaired a label it would
-have believed, and we knew that a 4 was not a 4.
+"Partly," you tell the doctor. The machine took the shape of the card and settled
+one of its numbers from old patients, faster and more patiently than we could
+have. It also believed whatever it was given. It would have learnt from the
+backwards diagnosis, and counted a 4 as four vessels, without a word of protest.
+People chose the three signs and said that being right means agreeing with the
+diagnosis. People saw that a 4 was not a 4.
 
-There are 13 facts and a diagnosis for each of
-302 patients, and the machine is ready to read them all at once. But
-we caught the last mistake by looking at one small table, and there are many
-columns we have not looked at. Before the machine looks, we should. That is
-[Draw It Honestly](/lectures/artificial-intelligence/visualization/).
+{{% lectures/takeaway %}}
+
+Letting the folder choose moved the card's age limit from 55 to
+57, and the card went from 229 to
+230 of 302 patients right. Calling
+everybody healthy gets 54%.
+
+{{% /lectures/takeaway %}}
+
+The doctor takes the card, crosses out 55, writes 57 above it and puts
+it back on the desk, one patient better.
 
 [^1]: de Dombal, F. T., Leaper, D. J., Staniland, J. R., McCann, A. P., &
     Horrocks, J. C. (1972). Computer-aided diagnosis of acute abdominal pain.

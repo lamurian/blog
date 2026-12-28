@@ -6,7 +6,7 @@
     },
     "fig-drift": {
       "alt": "Dots for forty weeks. Up to week 25 they scatter around 42%, between dashed lines at 21% and 63%, except that week 25 itself lies just above the upper one. After a vertical line where the unit changes, they drop to around 25%, and 4 of them fall below the lower dashed line.",
-      "caption": "Simulated: alarms drop once the unit changes (upright line). Dashed lines mark what the first twenty weeks lead us to expect.",
+      "caption": "Simulated weeks. Alarms drop once the unit changes (upright line). Dashed lines mark what the first twenty weeks lead us to expect.",
       "code": "ggplot(data.frame(week = 1:40, alarms), aes(week, alarms)) +\n  geom_hline(yintercept = band, linetype = \"dashed\") +\n  geom_vline(xintercept = 25.5, colour = \"grey60\") +\n  geom_point(size = 2.5, colour = \"#0f7981\") +\n  scale_y_continuous(limits = c(0, 0.8),\n                     labels = function(y) paste0(100 * y, \"%\")) +\n  labs(x = \"Week (simulated)\", y = \"Patients with an alarm\")",
       "figure": "figures/fig-drift-1.svg",
       "output": ""
@@ -55,8 +55,8 @@
     "content/lectures/artificial-intelligence/practice/figures/fig-drift-1.svg": "52ffb455398fc5f48ef6b850533b60d71e6ee677efbed98dbb19e067ddad66b7",
     "content/lectures/artificial-intelligence/practice/figures/fig-groups-1.svg": "dfc71bd8eaf445e0bb8e8b228a05dff833f9d78683a479684c4d373c4fa8f1a6",
     "content/lectures/artificial-intelligence/practice/figures/fig-why-1.svg": "84cc5d040fe68932519d3301150e9fb96bc45ea55d3b3b2120be4f265fc813cc",
-    "content/lectures/artificial-intelligence/practice/index.md": "3fc7ed6eb3a7a2ea9810112dcdda3c674b1374e9951995af15923a07725b2d89",
-    "content/lectures/artificial-intelligence/practice/index.qmd": "3e9376faff4cbb25668f290efed607ad3c73248a809423d31fb368db0b0083a5",
+    "content/lectures/artificial-intelligence/practice/index.md": "f73b37e3dbd33a3a57fc04ebe17bb6a77c04fe05a0d34c26f35cf4d5669c52ab",
+    "content/lectures/artificial-intelligence/practice/index.qmd": "e06e4e57b9001495d0992114ac9c60988b6dfff9db15b0a0a5449edf05f9df2b",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

@@ -16,26 +16,26 @@ params:
 
 
 The doctor is back from a meeting and puts a printed slide on your desk.
-"Cholesterol in our own patients. Somebody drew it for the meeting, and the room
-gasped. Look at that bar."
+"Cholesterol in our folder," the doctor says. "Somebody drew it, and the room
+gasped. Look at that bar. I would like to show it again."
 
-You look at that bar. It is about four times as tall as its neighbour. Do the
-sick really have so much more cholesterol, or can a chart make a small
-difference look huge?
+Checking such things is your job at this heart clinic. The doctor has been asking
+[whether a machine could judge a new patient](/lectures/artificial-intelligence/introduction/),
+and the folder is what any machine of ours would learn from, so the slide is a
+draft to check. Its bar for patients with disease is about four
+times as tall as the other one, and we need to know whether the sick really have
+that much more cholesterol.
 
 ## The bar that towers
 
-We have the same folder as in
-[Could a Machine Do That?](/lectures/artificial-intelligence/introduction/):
-real patients, sent to a heart clinic in Cleveland in the 1980s.[^1] One
-record appears twice in the file, so we count 302 people. The column
-that says who has heart disease was stored back to front, and we use it
-repaired.
+The folder holds 303 records of patients examined at the Cleveland Clinic in the
+1980s.[^1] One patient is entered twice, so we count 302
+people. The diagnosis was stored back to front, and we use it repaired.
 
-So we can draw the same slide. It compares two groups by their **mean**
-cholesterol. The mean is the ordinary average: add up the values and share the
-total equally. Cholesterol is a fatty substance in the blood, counted here in
-milligrams per tenth of a litre (mg/dL).
+The slide compares two groups by their **mean**
+cholesterol, the ordinary average that shares the total equally. Cholesterol is a
+fatty substance in the blood, counted here in milligrams per tenth of a litre
+(mg/dL).
 
 <figure id="fig-cut">
 <img src="figures/fig-cut-1.svg" alt="Two bars. The bar for patients with disease reaches 251 mg/dL and looks several times as tall as the bar for patients without, which reaches 243. The upright axis starts at 240 instead of zero." loading="lazy">
@@ -44,14 +44,12 @@ milligrams per tenth of a litre (mg/dL).
 
 Every number in <a href="#fig-cut" class="quarto-xref">Figure 1</a> is correct. The means are
 243 and 251 mg/dL,
-8.4 apart. But look where the
-upright axis begins: at 240, not at zero. We do not read a bar by its number. We
-read it by its length, and most of the length has been cut away.
+8.4 apart. But the upright axis begins at 240 instead
+of zero. We read a bar by its length, and most of the length has been cut away.
 
-Photograph two friends, one 170 cm tall and one 176 cm, and crop the picture at
-168 cm. One head now rises 2 cm above the edge and the other 8 cm. In the photo,
-there is four times as much of one friend as of the other. The slide did the
-same to cholesterol, and we can measure by how much.
+Crop a photo of two friends, one 170 cm tall and the other 176 cm, at 168 cm. One
+head rises 2 cm above the edge and the other 8 cm, four times as much. The slide
+did the same to cholesterol, and we can measure by how much.
 
 {{% lectures/walkthrough id="1" %}}
 How many times taller does the cut axis make one bar look?
@@ -111,23 +109,16 @@ round(means$chol[2] / means$chol[1], 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That gives the first rule of honest drawing.
-
-{{% lectures/takeaway %}}
-
-A bar starts at zero, because its length is the message.
-
-{{% /lectures/takeaway %}}
-
-Here is the slide redrawn by that rule.
+So a bar has to start at zero, because we read its length. Here is the slide
+redrawn that way.
 
 <figure id="fig-zero">
 <img src="figures/fig-zero-1.svg" alt="Two bars of nearly the same height, about 243 and 251 mg/dL, on an axis that starts at zero." loading="lazy">
 <figcaption>Figure 2: The same two means, with bars that start at zero.</figcaption>
 </figure>
 
-<a href="#fig-zero" class="quarto-xref">Figure 2</a> is honest and dull. It also hides more than it shows. Two numbers, and
-all that ink.
+The bars in <a href="#fig-zero" class="quarto-xref">Figure 2</a> are honest and dull, and they spend a lot of ink on two
+numbers.
 
 {{% lectures/code %}}
 
@@ -166,14 +157,13 @@ bars
 
 ## Show the patients
 
-Where have the 302 patients gone? A mean speaks for them, like a
-spokesperson for a crowd, and we could just as well let the crowd appear. We
-draw one dot for each patient and lay the mean on top.
+The 302 patients have vanished from both slides. A mean speaks for
+them, and we can just as well show them. We draw one dot for each patient and lay the mean on top.
 
 A mean on its own also looks surer than it is. Had the clinic seen another few
 hundred patients like these, it would have come out a little differently. So
-each mean gets a margin, the **95% confidence interval**: the range of means
-that fit these data.
+each mean gets a margin, the **95% confidence interval**, which is the range of
+means that fit these data.
 
 <figure id="fig-patients">
 <img src="figures/fig-patients-1.svg" alt="Two columns of dots, both spreading from about 130 to 410 mg/dL, with one dot at 564 among those without disease. The columns overlap almost completely. The two means, each in a narrow box, sit close together near 243 and 251." loading="lazy">
@@ -190,21 +180,19 @@ from 3 mg/dL *lower* than the others to
 each patient to be independent of the rest). A gap of zero is among them, so the folder
 cannot tell us that the groups differ. Nor does it show that they are the same.
 
-This axis does not start at zero, and that is fine. A dot is read by its
-*position*, not its length, so an axis for dots may cover just the range of the
-data.
+This axis does not start at zero, and that is fine. A dot is read by where it
+sits, so an axis for dots may cover just the range of the data.
 
-Such margins are usually drawn as little bars, and those need a name every
-time. A bar can show how much patients differ, how unsure the mean is, or
-a confidence interval, and the three differ greatly in length. A bar without a
-name is decoration.
+Margins like these are usually drawn as little bars, and each needs a name. A bar
+can show how much patients differ, how unsure the mean is, or a confidence
+interval, and the three differ greatly in length.
 
 {{% lectures/deeper %}}
 Three little bars that look alike
 <!--slot-->
 
 The **standard deviation** says how far patients typically lie from their mean.
-The **standard error** says how unsure the mean is: it is the standard deviation
+The **standard error** says how unsure the mean is. It is the standard deviation
 divided by the square root of the number of patients, so it shrinks as the group
 grows. The 95% confidence interval reaches roughly two standard errors to each
 side of the mean.
@@ -282,13 +270,13 @@ Three little bars that look alike
 
 ## The eye is better at some things
 
-Why trust dots more than bars, and bars more than a pie? In the 1980s William
+Dots also do better than bars, and bars better than a pie. In the 1980s William
 Cleveland and Robert McGill tested how accurately people read values off a
 chart.[^2] Judging position along a shared scale came out best. Length
 did well, angles did worse, and areas and shades of colour worse still.
 
-Try it on yourself. Here are our patients in six age groups, first as slices of
-a pie. Which slice is third largest?
+Here are the patients in the folder in six age groups, first as slices of
+a pie. Look for the third largest slice.
 
 <figure id="fig-pie">
 <img src="figures/fig-pie-1.svg" alt="Pie chart with six slices, one for each age group, in shades of one colour. Apart from the smallest slice, the sizes are hard to rank by eye." loading="lazy">
@@ -300,9 +288,9 @@ a pie. Which slice is third largest?
 <figcaption>Figure 5: The same six numbers, as positions on one axis.</figcaption>
 </figure>
 
-In <a href="#fig-pie" class="quarto-xref">Figure 4</a> you hesitate. In <a href="#fig-ages" class="quarto-xref">Figure 5</a> the answer is there before the question:
+In <a href="#fig-pie" class="quarto-xref">Figure 4</a> you hesitate. In <a href="#fig-ages" class="quarto-xref">Figure 5</a> you can see at once that it is the group
 under 45, with 55 patients, one fewer than the group aged 50 to
-54. A pie can still show that one part is about half of a whole. It is a poor
+54. A pie can still show that one part is about half of a whole, but it is a poor
 tool for a ranking.
 
 {{% lectures/code %}}
@@ -337,10 +325,10 @@ ggplot(by_age, aes(Freq, group)) +
 
 ## Colour has to mean something
 
-Now a question worth asking: how do age and the highest heart rate in an
-exercise test go together, with and without disease? In such a test a patient
-exercises harder and harder while the heart is watched. In a **scatter plot**
-every patient is one mark, placed sideways by age and upwards by heart rate.
+The next chart asks how age and the highest heart rate in an exercise test go
+together, with and without disease. In such a test a patient exercises harder and
+harder while the heart is watched. In a **scatter plot** every patient is one
+mark, placed sideways by age and upwards by heart rate.
 
 <figure id="fig-scatter">
 <img src="figures/fig-scatter-1.svg" alt="Scatter plot. Heart rate falls with age overall. Triangles for patients with disease tend to lie below the circles for patients without, with much overlap." loading="lazy">
@@ -352,11 +340,11 @@ lower too, though the two groups overlap a great deal. The colour in
 <a href="#fig-scatter" class="quarto-xref">Figure 6</a> carries a third fact, so it earns its place. In <a href="#fig-cut" class="quarto-xref">Figure 1</a> a second
 colour would have carried nothing.
 
-And not everybody sees your colours. In people of European descent about 8 in
-100 men and 1 in 250 women are red-green colour-blind, and elsewhere the share
-is often lower.[^3] In a full lecture hall somebody probably is. That is why
-disease has its own shape in <a href="#fig-scatter" class="quarto-xref">Figure 6</a> as well. If the picture survives a
-black-and-white printer, it will survive the audience.
+Not everybody sees your colours. In people of European descent about 8 in 100 men
+and 1 in 250 women are red-green colour-blind, and elsewhere the share is often
+lower.[^3] In a full lecture hall somebody probably is. That is why disease
+also has its own shape in <a href="#fig-scatter" class="quarto-xref">Figure 6</a>, so that the chart can still be read from a
+black-and-white printout.
 
 {{% lectures/deeper %}}
 Which colours for which column
@@ -392,19 +380,20 @@ ggplot(heart, aes(age, thalach, colour = disease,
 ## A picture finds what no table showed
 
 So far we knew what we wanted to show. The other use of a chart is to find out
-what we do not know. Take resting blood pressure, which has given us no trouble.
+what we do not know. Take resting blood pressure.
 
 A **histogram** is a row of bars that shows how many patients have which value.
-Usually each bar takes in a band of neighbouring values. Let us not.
+Usually each bar takes in a band of neighbouring values. Here every value gets a
+bar of its own.
 
 <figure id="fig-heaping">
 <img src="figures/fig-heaping-1.svg" alt="Comb-like bar chart. Tall spikes stand at 110, 120, 130, 140, 150 and 160, with much lower bars at the values between them and few at odd numbers." loading="lazy">
 <figcaption>Figure 7: Resting blood pressure, one bar for each value in mm Hg.</figcaption>
 </figure>
 
-Nature does not make combs like <a href="#fig-heaping" class="quarto-xref">Figure 7</a>. No heart has a taste for round
-numbers. If the last digit were left to the patient, about 10 readings in 100
-would end in a zero. How many do?
+Hearts and arteries have no taste for round numbers, so the comb in
+<a href="#fig-heaping" class="quarto-xref">Figure 7</a> must come from somewhere else. If the last digit were left to the
+patient, about 10 readings in 100 would end in a zero. We count how many do.
 
 {{% lectures/keynumber %}}
 54%
@@ -419,20 +408,13 @@ For cholesterol and heart rate we find about what chance would give,
 most likely not in the patients. They come from whoever read the gauge and
 rounded to something neat.
 
-It matters. A rule such as "treat from 140" sits exactly on a spike. The folder
-has 32 patients at 140 and
+This matters for a rule such as "treat from 140", which sits exactly on a spike.
+The folder has 32 patients at 140 and
 12 at 138, and two such patients may differ only in
 who held the stethoscope. No average gave this away, and a histogram with wide
-bars would have covered it up.
-
-{{% lectures/takeaway %}}
-
-Draw every column of new data by itself, at least once with very narrow bars.
-
-{{% /lectures/takeaway %}}
-
-A doubter might say that the gauge itself explains the zeros. It explains only
-some of them.
+bars would have covered it up. So we draw every column of new data by itself, at
+least once with very narrow bars. The gauge could account for some of the zeros,
+but only some.
 
 {{% lectures/deeper %}}
 Could the gauge explain the spikes?
@@ -467,10 +449,10 @@ sapply(heart[c("trestbps", "chol", "thalach")], ends_in_0)
 
 ## One idea in each panel
 
-You now want sex in the picture as well. A fourth symbol, a fourth colour, and
-<a href="#fig-scatter" class="quarto-xref">Figure 6</a> becomes a puzzle. Draw the same small chart several times instead,
-on the same axes. These are **small multiples**: like two photos taken from the
-same spot, they let the eye jump from one to the other and compare.
+You now want sex in the picture as well. A fourth symbol and a fourth colour would
+make a puzzle of <a href="#fig-scatter" class="quarto-xref">Figure 6</a>. So we draw the same small chart several times, on
+the same axes. These are **small multiples**. Like two photos taken from the same
+spot, they let the eye jump from one to the other and compare.
 
 Each group also gets a straight line, the one that runs closest to its marks, to
 show which way they drift.
@@ -482,7 +464,7 @@ show which way they drift.
 
 Among men the line for the sick runs below the other at every age. Among women
 the line of the sick goes *up*, as if their hearts could beat faster with every
-birthday. Count the triangles before you believe it: there are
+birthday. Count the triangles before you believe it. There are
 24 sick women, against
 114 sick men.
 
@@ -495,10 +477,10 @@ The folder cannot even say whether that line should go up or down. Yet the
 software draws it just as firmly through 24 patients as through 24,000. So keep
 the marks in the picture and let readers judge for themselves.
 
-A machine that learns from this folder will also know little about ill women.
-Keep that in mind until the end of the course. And if you wonder how badly a
-line can mislead, there are [four famous
-examples](/lectures/biostatistics/cor/#one-number-four-stories).
+A machine that learns from this folder will also know little about ill women. A
+straight line can mislead in other ways too, as
+[four small data sets](/lectures/biostatistics/cor/#one-number-four-stories)
+show.
 
 {{% lectures/code %}}
 
@@ -532,8 +514,8 @@ afterwards. A chart that **explores** is quick, plain and for you. A chart that
 **explains** is for someone who has ten seconds. It makes one point, says it in
 the title, and drops what does not serve it.
 
-What should have been on the slide? Not cholesterol. The highest heart rate does
-differ:
+Cholesterol was the wrong thing to show at the meeting. The highest heart rate
+does differ between the two groups.
 
 <figure id="fig-final">
 <img src="figures/fig-final-1.svg" alt="Two rows of dots under the title: Patients with heart disease reach a lower heart rate. Those with disease average about 139 beats a minute, those without about 158. The rows overlap, but the boxes around the two means are clearly apart." loading="lazy">
@@ -541,15 +523,22 @@ differ:
 </figure>
 
 Here is a gap of 19 beats a minute between the
-averages, drawn at its real size, with the patients who disagree left in. Plausible values for it run
-from 14 to 24 beats (a 95% confidence
-interval), far from zero.
+averages, drawn at its real size, with every patient left in. Plausible values for the gap run from 14 to
+24 beats (a 95% confidence interval), far from zero.
 
 The title states what we saw. It does not say that disease causes the lower
 rate, because the picture cannot know that. The sick are also older, on average
 57 years against 53, and heart rate
 tends to fall with age.
 
+{{% lectures/takeaway %}}
+
+The slide from the meeting made a bar for the sick look
+4.2 times as tall, for
+3% more cholesterol. Highest
+heart rate is what differs, by 19 beats a minute.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -584,10 +573,10 @@ round(t.test(thalach ~ disease, heart)$conf.int, 1)
 
 {{% /lectures/code %}}
 
-## Which chart, then?
+## Start from the question
 
-Start from the question, not from the menu of your software. The **median** in
-the second row is the value in the middle once everybody stands in line.
+Choose a chart by what you are asking. The **median** in the second row is the value in the middle
+once everybody stands in line.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -606,20 +595,20 @@ the second row is the value in the middle once everybody stands in line.
 A starting point for choosing a chart.
 {{% /lectures/table %}}
 
-Then ask three things of the result. Is anything drawn bigger than it is? Can
-the reader see how many patients there are, and how unsure we are? Would it work
-without colour?
+## Accepted for the next meeting
 
-So can a chart make a small difference look huge? Easily, as the meeting found
-out, and without a single wrong number.
+The doctor looks at the new slide for a while and accepts it for the next
+meeting.
 
-You hand the doctor the new slide. The doctor looks at it for a while. "So this
-is two columns. Three with the colour, four with the panels. But when a new
-patient walks in I want to compare them with the old ones on *everything*."
+"It compares two things," the doctor adds. "Three with the colour, four with the
+panels. But when a new patient walks in, I want to compare them with the old ones
+on *everything*."
 
-Paper gives us two directions and a few tricks. A machine is not bound to paper.
-How it compares patients on all columns at once is the subject of
-[How a Machine Sees a Patient](/lectures/artificial-intelligence/mathematics/).
+No chart on paper will do that, since paper gives us two directions and a few
+tricks. What a chart can do is be honest about the few columns it holds. Before
+one of yours goes to a meeting, ask three things of it. Is anything drawn bigger
+than it is? Can the reader see how many patients there are, and how unsure we are?
+Would it still work without colour? The new slide passes all three.
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     *Heart Disease* &#91;Dataset&#93;. UCI Machine Learning Repository.

@@ -8,7 +8,7 @@ slides:
 
       It is **right 95 times in 100**.
 
-      "Should we buy it?" asks the doctor.
+      "Surely that settles it?" says the doctor.
     notes: |
       Take a show of hands before anything else. Who would buy it?
 
@@ -19,7 +19,7 @@ slides:
     body: |
       **Made up:** 1,000 people, 50 ill. The model always says "healthy".
     notes: |
-      Say that the numbers are invented. It does not show that the salesperson's
+      The town is made up. This does not show that the salesperson's
       model is this bad, only that 95 in 100 cannot tell us whether it is.
 
   - layout: content
@@ -42,7 +42,7 @@ slides:
     notes: |
       The label in this copy is reversed; we repair it first. The forest gets
       every training patient right, so a score on training data measures memory.
-      Same settings as last chapter's forest, another random seed.
+      Same settings as the forest in Letting the Machine Try, another random seed.
 
   - layout: content
     heading: The four cells
@@ -206,11 +206,10 @@ slides:
       Return to the vote from the first slide.
 
   - layout: statement
-    heading: One more brochure
+    heading: Not yet
     body: |
-      "This one does not need measurements. It reads **X-rays**."
+      The list goes to the salesperson. The doctor keeps the brochure, **unsigned**.
 
-      Four cells, a threshold, calibration, an interval: a score does not care
-      what went into the model.
+      "None of these would have told us that our labels were backwards."
     notes: |
-      What would a machine learn from a picture? Next: Can It Read a Picture?
+      The drawer has now been opened, once. Ask again for the show of hands.
