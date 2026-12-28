@@ -18,22 +18,19 @@ params:
 ---
 
 
-[The Heat and the Day After](/lectures/time-series/exposure/) ended on the
-doctor's next question. "Heat comes and goes by itself. Nobody chooses the
-day. What about a change that somebody made, on a date we know?"
-
-The health officer has one. From Monday 31 January 1983, people in Great
-Britain had to wear a seat belt in the front of a car, with a few
-exceptions.[^1] "Fewer drivers were badly hurt afterwards," says the officer.
+From 31 January 1983, people in Great Britain had to wear a seat belt in the
+front of a car, with a few exceptions.[^1] The district health officer, whose
+[sheet of dengue reports](/lectures/time-series/order/) you look after, has been
+reading about it. "Fewer drivers were badly hurt afterwards," says the officer.
 "So the law worked."
 
-The statistician is not so quick. **Did the law do it, or was it coming
-anyway?**
+The office's statistician is not so quick. "Was it coming
+anyway?"
 
-The figures are real. They are monthly counts, from January 1969 to December
-1984, of car drivers who were killed or seriously injured, and of passengers
-in the front and back seats.[^2] Everyone counted is a person. In this
-chapter "hurt" means killed or seriously injured.
+We have monthly counts, from January 1969 to December 1984, of car drivers who
+were killed or seriously injured, and of passengers in the front and back
+seats.[^2] Each one counted is a person. In this chapter "hurt" means killed
+or seriously injured.
 
 {{% lectures/code %}}
 
@@ -110,12 +107,12 @@ A child has followed one line on a growth chart for years. After an illness the
 points fall below it. Nobody can see how tall a healthy child would be today,
 but the old line is a fair guess.
 
-What would have happened without the law is the
-[**counterfactual**](/lectures/causal-inference/question/): the world that did not
-happen. Other chapters borrow it from places that changed nothing, by
+The world that did not happen, here Britain without the law, is called the
+[**counterfactual**](/lectures/causal-inference/question/). Where other places
+changed nothing, we can build it from them, by
 [subtracting their change](/lectures/causal-inference/differences/) or by
-[mixing them into a stand-in](/lectures/causal-inference/synthetic/). We have one country,
-so we borrow it from the past.
+[mixing them into a stand-in](/lectures/causal-inference/synthetic/). We have one
+country, so we take it from its own past.
 
 We take the kind of model met in
 [Two Kinds of Memory](/lectures/time-series/arima/). It starts from the same
@@ -148,7 +145,7 @@ How did the first three months compare?
 {{% lectures/result %}}
 
 In three months, 838 fewer drivers were hurt than
-forecast: about 1 in 5.
+forecast, about 1 in 5.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -172,11 +169,10 @@ first
 <figcaption>Figure 2: What happened (solid) and the forecast made before the law (dashed), with its 95% range for each month.</figcaption>
 </figure>
 
-Now all 23 months, to the end of 1984. The forecast adds up to
-37,757 drivers hurt. The count was
+Over all 23 months, to the end of 1984, the forecast adds up to
+37,757 drivers hurt and the count was
 30,399. That is 7,358 fewer, or
-19%, and every single month in <a href="#fig-forecast" class="quarto-xref">Figure 2</a> lies below its
-forecast.
+19%, and every month in <a href="#fig-forecast" class="quarto-xref">Figure 2</a> lies below its forecast.
 
 {{% lectures/code %}}
 
@@ -245,17 +241,17 @@ ggplot(data.frame(month, hurt = belts$drivers)[shown, ],
 
 {{% /lectures/code %}}
 
-## Say how sure you are about the total
+## How sure can we be about the total?
 
 Month by month the evidence is uneven. Of the 23 months,
 13 fall below their range and the others lie inside
 it.
-What can we say about all of them together?
 
-We may not simply add up the lows and the highs, or treat each month as a fresh
-throw of the dice. A month that runs high tends to be followed by another. So a
-computer draws 20,000 possible versions of the 23 months without the law, each
-with its months hanging together as the model says, and adds up each one.
+A range for the total cannot be had by adding up the lows and the highs, or by
+treating each month as a fresh throw of the dice, because a month that runs high
+tends to be followed by another. So a computer draws 20,000 possible versions of
+the 23 months without the law, with the months hanging together as the model
+says, and adds up each version.
 
 {{% lectures/keynumber %}}
 7,400
@@ -269,8 +265,8 @@ December 1984. Plausible values run from about 3,400 to
 
 In percentages, that is from 10% to 28% fewer. Of
 the 20,000 versions, only 1 came out as
-low as what really happened. The interval allows for the surprises that months bring. It takes the model itself
-as right, so the real doubt is wider.
+low as what really happened. The interval allows for the surprises that months
+bring, but it takes the model itself as right, so the real doubt is wider.
 
 {{% lectures/deeper %}}
 The forecast by hand, and the range of a total
@@ -414,13 +410,13 @@ The forecast by hand, and the range of a total
 
 ## A flash, a switch or a dimmer
 
-What shape would a law's effect take? Think of three lamps. A
+A law's effect can take several shapes, and lamps show three of them. A
 camera **flash** gives one burst and is gone. A **switch** turns something on,
-and it stays. A **dimmer** is turned up slowly. In the trade they are a
+and it stays. A **dimmer** is turned up slowly. In statistics they are called a
 **pulse**, a **step** and a **ramp**.
 
 It is wise to say which you expect before you look.[^3] A belt works from the
-first journey on which it is worn, and the law stayed. So we expect a switch.
+first journey on which it is worn, and the law stayed, so we expect a switch.
 
 <figure id="fig-shapes">
 <img src="figures/fig-shapes-1.svg" alt="Three panels with the same 23 downward bars, one a month, between 12% and 28% below forecast, with no clear growth or fading. In the first panel a line dips in the first month only. In the second a flat line at −20% runs through the bars. In the third a line slopes from zero downwards and misses the early months." loading="lazy">
@@ -429,9 +425,9 @@ first journey on which it is worn, and the law stayed. So we expect a switch.
 
 The bars in <a href="#fig-shapes" class="quarto-xref">Figure 3</a> drop at once and stay down. The switch fits them.
 
-We can also put the law **inside** the model: give it all 192 months,
-say which came after the law, and let it estimate the size of the switch.
-This gives 20% fewer drivers hurt each month (95% confidence
+We can also put the law **inside** the model. We give it all 192
+months, say which came after the law, and let it estimate the size of the
+switch. This gives 20% fewer drivers hurt each month (95% confidence
 interval 12% to 27%), close to what the
 forecast said.
 
@@ -585,23 +581,25 @@ The three shapes written out, and which fits best
 
 ## Pretend the law came early
 
-How do we know that this method does not find "effects" wherever we point it?
-Give it a date on which nothing happened.
+The doctor has been listening. "Tell it the law came two years early," the
+doctor says. "If it still finds an effect, I will not believe yours." A date on
+which nothing happened tests whether the method finds effects wherever we point
+it.
 
-Pretend the law began at the end of January 1981. Let the model learn up to
-then, forecast 23 months, all before the real law, and compare. The forecast
-adds up to 37,130 drivers hurt and the count was
-37,135. No effect, as it should be. That looks splendid.
+So we let the model learn up to the end of January 1981, forecast 23 months,
+all before the real law, and compare. The forecast adds up to
+37,130 drivers hurt and the count was
+37,135. There is no effect, as there should be.
 
-It is also one try. So do the same from every month, starting with January
-1974, that leaves 23 months before the law.
+"One date," says the statistician. So we do the same from every month, starting
+with January 1974, that leaves 23 months before the law.
 
 <figure id="fig-false">
 <img src="figures/fig-false-1.svg" alt="Dots for false dates from 1974 to 1981 wander between −15% and +2%, mostly below zero. Far to the right and lower than all of them, a single triangle for the true date sits at −19%." loading="lazy">
 <figcaption>Figure 4: How far the count lay from the forecast over 23 months, from 87 false dates and from the true one.</figcaption>
 </figure>
 
-<a href="#fig-false" class="quarto-xref">Figure 4</a> is humbling. With no law at all, the count came out on average
+In <a href="#fig-false" class="quarto-xref">Figure 4</a>, with no law at all, the count came out on average
 5.5% *below* the forecast, and once
 14.8% below. Forecasts made this way have tended to
 run high over two years. The 95% ranges held the truth
@@ -616,8 +614,9 @@ and 1984 too, the law's share is nearer 15%.
 
 {{% lectures/takeaway %}}
 
-A gap between forecast and count is an effect of the law plus the error of the
-forecast. False dates show how large that error tends to be.
+Drivers hurt came out 19% below the forecast made before the law,
+but false dates ran 5.5% low on average, so part of
+that gap is the forecast's own error.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -685,19 +684,19 @@ ggplot(dots, aes(start, gap, colour = date, shape = date)) +
 
 ## Ask people who wore no belt
 
-A forecast knows nothing of 1983, not even whether the winter was mild.
-Other people in the same traffic would feel it.
+The forecast knows nothing of 1983, not even whether the winter was mild.
+Other people in the same traffic would have felt it.
 
-The law named the driver and the front seat. People in the back did
-not have to wear anything. A series like that, which shares the roads and the
-weather and is not touched by the change, is a **control series**.[^4]
+The law named the driver and the front seat, so people in the back did not have
+to wear anything. Their counts share the roads and the weather and are not
+touched by the change. Such a series is a **control series**.[^4]
 
 {{% lectures/walkthrough id="2" %}}
 How many drivers, for each passenger hurt in the back?
 <!--slot-->
 
-1.  Before the law, February 1981 to December 1982: 37,135 drivers and
-    9,026 rear passengers were hurt.
+1.  From February 1981 to December 1982, before the law, 37,135 drivers
+    and 9,026 rear passengers were hurt.
 
     37,135 / 9,026 = 4.114 drivers for each
 
@@ -757,9 +756,10 @@ yet the ratio kept near the same level until the law.
 With the law inside a model for this ratio, drivers come out
 24% lower (21% to
 27%). And false dates no longer lean to one side: their
-average is +0.2%, between
-−5% and +7%. The control took
-away the forecast's bad habit. <a href="#tbl-answers" class="quarto-xref">Table 1</a> sets the answers side by side.
+average is +0.2%, and they run from
+−5% to +7%. So the control removed
+the forecast's habit of running high. <a href="#tbl-answers" class="quarto-xref">Table 1</a> sets the answers side by
+side.
 
 {{% lectures/table id="tbl-answers" %}}
 
@@ -775,7 +775,7 @@ away the forecast's bad habit. <a href="#tbl-answers" class="quarto-xref">Table�
 </div>
 
 <!--slot-->
-Table 1: Car drivers killed or seriously hurt: percent fewer with the law, by what stands in for the missing world.
+Table 1: Percent fewer car drivers killed or seriously hurt with the law, for each stand-in for the missing world.
 {{% /lectures/table %}}
 {{% lectures/deeper %}}
 What a control takes for granted, and other people hurt
@@ -882,8 +882,8 @@ What a control takes for granted, and other people hurt
 
 ## Something else changed that day
 
-The method needs one thing above all: that **nothing else changed at that
-moment**. The law books say otherwise.
+All of this assumes that **nothing else changed at that moment**, and the law
+books say otherwise.
 
 On the same 31 January, another rule began. A child under 14 could no longer
 ride in the front without a belt or a child seat, with a few
@@ -903,10 +903,11 @@ sounds like nothing. But false dates for the back seat gave
 expect. (The model for the back seat leaves some memory behind, so
 read these ranges as rough.)
 
-Moved children could do that. So could drivers who felt safe in a belt and took
-more risks, an idea called **risk compensation**. Or it was something else.
-These counts cannot choose. If the new rules raised the back seat numbers, the
-control makes the belt law look better for drivers than it was.
+The moved children could explain this, and so could drivers who felt safe in a
+belt and took more risks, which is called **risk compensation**. It could also
+be something else, and these counts cannot tell which. If the new rules raised
+the numbers in the back, the control makes the belt law look better for drivers
+than it was.
 
 {{% lectures/code %}}
 
@@ -937,35 +938,34 @@ round(left_back$p.value, 3)
 
 {{% /lectures/code %}}
 
-## What the officer can be told
+## The officer's answer
 
-"So, did it work?"
+"So did it work?" asks the officer.
 
-For car drivers, yes, as far as such data can say. Up to the end of 1984, our
-estimates of the fall in deaths and serious injuries run from about
-15 to 24 in every 100, and their intervals
-from 10 to 28. No single figure deserves to be
-quoted alone. About 470 fewer
-drivers died than forecast (plausibly 200 to
+For the forecast to stand in for the missing world, the past pattern had to
+carry on, nothing else could change, and people had to be counted as before.
+The first was only roughly true, the second was false, and the third we took on
+trust.
+
+With those doubts, the answer for car drivers is yes, as far as such data can say.
+Up to the end of 1984, our estimates of the fall in deaths and serious injuries
+run from about 15 to 24 in every 100, and
+their intervals from 10 to 28. No single figure
+should be quoted alone. About 470
+fewer drivers died than forecast (plausibly
+200 to
 820). Fewer passengers beside the driver were
 hurt too, though children who moved back may be part of that.
 
-Others at the time did not agree with each other. One researcher reported that
-belt wearing rose to about 90%, and that deaths and serious injuries in the
-front fell by a quarter in the first year.[^7] Another looked at deaths
-from 1976 to 1987, saw a downward trend and little effect of the law, and
-offered risk compensation as one explanation.[^8]
+Researchers at the time disagreed. One reported that belt wearing rose to about
+90%, and that deaths and serious injuries in the front fell by a quarter in the
+first year.[^7] Another looked at deaths from 1976 to 1987, saw a downward
+trend and little effect of the law, and offered risk compensation as one
+explanation.[^8]
 
-Who may not have been helped? Passengers in the back had no new protection, and
-their numbers give some cause for worry. Pedestrians and cyclists are not in
-our figures at all.
-
-For the forecast to stand in, the past pattern had to carry on, nothing else
-could change, and people had to be counted as before. The first was only
-roughly true, the second was false, and the third we took on trust.
-
-A law has a date and a purpose. What about a blow that nobody planned? That is
-[Deaths Nobody Expected](/lectures/time-series/excess/).
+Pedestrians and cyclists are not in our figures at all. The people who worry us
+are the passengers in the back, who had no new protection and whose numbers did
+worse than we had reason to expect.
 
 [^1]: The Motor Vehicles (Wearing of Seat Belts) Regulations 1982, S.I.
     1982/1203, in operation from 31 January 1983:

@@ -26,14 +26,15 @@ plus <- function(x, d = 0) {
 }
 ```
 
-Taking [a line apart](/lectures/time-series/decomposition/) can leave a rest that
-still wanders. Is it going anywhere, or only walking? As you wonder, the doctor
-hands you a sheet with two lines, climbing and stumbling together. "Where one
-goes, the other goes," says the doctor. "Which of them drives the other?"
+The doctor has been handed a chart of two lines that climb and stumble together.
+"Where one goes, the other goes," says the doctor. "Which of them drives the
+other?" You look after the numbers for the district health officer, so the chart
+lands on your desk, on top of [the hospital's
+form](/lectures/time-series/order/).
 
-The statistician confesses. The lines are **simulated**, a trap set that
-morning. Each comes from its own coin, tossed a hundred times by a
-computer: heads is one step up, tails one step down. The two coins never met.
+The statistician, who works with the office and is fond of traps, confesses to
+one set that morning. Both lines are **simulated**. A computer tossed a coin a hundred times for each, taking heads
+as one step up and tails as one step down, and the two coins never met.
 
 ```{r}
 #| chunk: coins
@@ -68,22 +69,20 @@ ggplot(two_lines, aes(toss, height, colour = coin,
 ```
 
 The [correlation](/lectures/biostatistics/cor/) of the two lines in @fig-two is
-`r two(cor(first, second))`, where 1 would mean perfect step along a straight
-line. The trap had help: pair after pair was tossed until one looked this good,
-number `r tries`. Still, **when do two series that move
-together have nothing to do with each other?** And how do we tell a trend from
-mere wandering?
+`r two(cor(first, second))`, where 1 would mean that they rise and fall in
+perfect step along a straight line. The trap had help, since pair after pair was
+tossed until one looked this good, number `r tries`. Before anybody asks what
+drives what, we need to know when **two series that move together** have nothing
+to do with each other, and how a trend differs from mere wandering.
 
-## A walker who forgets where he was going
+## A walker with no memory
 
 Picture someone who has had far too much to drink, setting out from a lamp post.
-Each step goes left or right, whatever the last one did. We wish him a safe way
-home. Where is he likely to be?
-
-His steps are like the tosses: fresh surprises, each with the same odds and no
-memory of the one before. Such a series is called **white noise**. His position
-is something else. It is where he stood a moment ago, plus one more surprise. A
-series built by adding up surprises is a **random walk**.
+Each step goes left or right, whatever the last one did. The steps are like the
+tosses, fresh surprises with the same odds and no memory of the one before. Such
+a series is called **white noise**. The walker's position is something else. It
+is where the walker stood a moment ago, plus one more surprise. A series built
+by adding up surprises is a **random walk**.
 
 ::: {.walkthrough title="How far does a walker get in four steps?"}
 ```{r}
@@ -150,10 +149,10 @@ ggplot(paths, aes(toss, height, group = walker)) +
   labs(x = "Toss", y = "Steps")
 ```
 
-The upper panel of @fig-walkers looks alike wherever you cut it: the same
-level, the same spread, the same lack of memory. A series whose rules do not
-change with time is called **stationary**. The crowd below is not: the later
-you look, the further it may be.
+The upper panel of @fig-walkers has the same level, spread and lack of memory
+wherever you cut it. A series whose rules do not change with time is called
+**stationary**. The crowd below is not stationary, because the later you look,
+the further it may have strayed.
 
 A coin weighted towards heads makes the walker climb on average. That is a
 **walk with drift**.
@@ -190,8 +189,8 @@ In the simulation the standard deviation of the positions is
 
 ## Two walks find each other
 
-Is our pair a freak? We let the computer make a thousand more, and correlate
-each.
+Our pair might be a freak, so we let the computer make a thousand more and
+correlate each.
 
 ```{r}
 #| chunk: pairs
@@ -234,8 +233,8 @@ ggplot(both_kinds, aes(r)) +
   labs(x = "Correlation of the pair", y = "Pairs")
 ```
 
-For pairs of tosses the test keeps its word: `r num(100 * mean(abs(tosses) > limit(100)))`
-in 100 cross the line. For pairs of walks it breaks down (@fig-nonsense).
+For pairs of tosses the test keeps its word, since
+`r num(100 * mean(abs(tosses) > limit(100)))` in 100 cross the line. For pairs of walks it breaks down (@fig-nonsense).
 
 ::: {.keynumber value="`r num(100 * mean(abs(walks) > limit(100)))`"}
 of 100 pairs of unrelated random walks, each a hundred steps long, look
@@ -264,15 +263,10 @@ Udny Yule asked about such "nonsense-correlations" between time series in
 1926.[^yule] Simulations by Granger and Newbold later made the warning well known,
 and Phillips showed why longer series only deepen the trap.[^phillips]
 
-::: {.takeaway}
-That two wandering lines move together is, by itself, no evidence that they are
-linked.
-:::
-
 ## Look at the steps
 
-A position drags its whole past along. A step does not. So take each line and
-keep only the change from one toss to the next. This is called
+A position drags its whole past along and a step does not, so we take each line
+and keep only the change from one toss to the next. This is called
 **differencing**.
 
 ```{r}
@@ -281,9 +275,13 @@ round(c(walks = cor(first, second),
         steps = cor(diff(first), diff(second))), 2)
 ```
 
+::: {.takeaway}
 The doctor's two lines correlate at `r two(cor(first, second))`. Their steps
 correlate at `r two(cor(diff(first), diff(second)))`, which is as good as
-nothing. The steps are the coin tosses again, and pairs of tosses behave.
+nothing.
+:::
+
+The steps are the coin tosses again, and pairs of tosses behave.
 
 Now a real series, carbon dioxide in the air, in parts
 per million (ppm), measured each month at Mauna Loa in Hawaii from 1959 to
@@ -318,8 +316,8 @@ c(month_step = sep96 - aug96, sep_rise = sep96 - sep95,
 
    `r num(aug96, 2)` − `r num(aug95, 2)` = `r plus(aug96 - aug95, 2)`
 
-4. Difference once more: did the yearly rise itself change from August to
-   September?
+4. Difference once more, to see whether the yearly rise itself changed from
+   August to September.
 
    `r num(sep96 - sep95, 2)` − `r num(aug96 - aug95, 2)` =
    `r plus((sep96 - sep95) - (aug96 - aug95), 2)`
@@ -352,8 +350,21 @@ ggplot(air, aes(year, value)) +
   labs(x = NULL, y = NULL)
 ```
 
+```{r}
+#| chunk: remember
+left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]
+round(c(one_month = left[1], twelve_months = left[12]), 2)
+```
+
+The bottom panel is a band around zero, yet it is not quite white noise. Its
+[autocorrelation](/lectures/time-series/order/), the likeness of a series to
+itself some steps earlier, is `r two(left[1])` one month apart and
+`r two(left[12])` twelve months apart. A move one way tends to be followed by a
+partial move back, a month later and a year later.
+
 Where swings grow with the level, as with counts of sick people, take the
-**logarithm** first: equal ratios, such as each doubling, become equal steps.
+**logarithm** first, so that equal ratios such as each doubling become equal
+steps.
 
 ::: {.deeper title="Why walks fool the test, and what differencing costs"}
 Why does the textbook test for a correlation fail on walks? It is the test for
@@ -428,16 +439,14 @@ fit the line and keep what is left over. Which way is right depends on the kind
 of rise.
 :::
 
-But what kind of rise is it?
-
 ## A push that fades and a push that stays
 
 Two series can climb at the same pace in quite different ways. One has a fixed
 path, a **trend**, and strays from it only for a while, as a train sways on its
 rails. The other is a walk with drift, and has no rails.
 
-We make both from the *same* simulated surprises, month by month, and add one
-large push after five years.
+We make both from the *same* simulated surprises and add one large push after
+five years.
 
 ```{r}
 #| chunk: push
@@ -473,13 +482,11 @@ By month 100 in @fig-push, the first series is `r num(forgets[100], 1)` above
 its old path and the second `r num(keeps[100], 1)` above. For planning, a bad
 month on a trend passes. On a walk it is the new starting point.
 
-Can a test tell them apart?
-
 ## Does the line pull back?
 
-A stationary series that stands high tends to step down next, and one that
-stands low tends to step up. Something pulls it back. A walker high above his
-start is as likely to step up as down.
+A test that tells them apart looks for a pull. A stationary series that stands
+high tends to step down next, and one that stands low tends to step up. A walker
+who is high above the start is as likely to step up as down.
 
 So set each step against where the series stood just before it, and draw the
 best straight line through the dots. A downhill slope means a pull.
@@ -524,14 +531,13 @@ ggplot(dots, aes(before, step)) +
   labs(x = "Where the series stood", y = "Next step")
 ```
 
-To judge a slope, divide it by its own uncertainty: the more negative this
+To judge a slope, divide it by its own uncertainty. The more negative this
 score, the clearer the pull. In @fig-pull the returning series scores
 `r num(df_score(returns), 1)` and the walk `r num(df_score(wanders), 1)`.
 
-How low is low enough? The usual bell curve misleads here, because even a pure
-walk tends to slope a little downhill. So we let luck show what it can do:
-simulate 40,000 walks with no pull, score each, and see where the lowest 5 in
-100 begin.
+The usual bell curve misleads about how low is low enough, because even a pure
+walk tends to slope a little downhill. So we simulate 40,000 walks with no pull,
+score each and see where the lowest 5 in 100 begin.
 
 ```{r}
 #| chunk: df-cut
@@ -550,12 +556,12 @@ the pull is too strong for that.
 
 ## How far does it stray?
 
-Or start from the other side: suppose the series stays put, and look for
-evidence that it does not. Add up each value's distance from the average as
+A second test supposes that the series stays put and looks for evidence that it
+does not. Add up each value's distance from the average as
 you go. If the series keeps crossing its average, pluses and minuses cancel. A
 wanderer spends long stretches on one side, and the total piles up.
 
-::: {.walkthrough title="Same eight numbers, two orders: which one strays?"}
+::: {.walkthrough title="Which of two orders of the same eight numbers strays?"}
 ```{r}
 #| chunk: stray
 near <- c(4, 6, 5, 7, 3, 5, 4, 6)
@@ -585,15 +591,15 @@ run_away <- cumsum(away - 5)
 
 2. Keep a running total of the distances from `r mean(near)`.
 
-   As given: `r paste(num(run_near), collapse = ", ")`
+   `r paste(num(run_near), collapse = ", ")` as given
 
-   Sorted: `r paste(num(run_away), collapse = ", ")`
+   `r paste(num(run_away), collapse = ", ")` sorted
 
 3. Square the totals and add them up.
 
-   As given: `r sum(run_near^2)`
+   `r sum(run_near^2)` as given
 
-   Sorted: `r sum(run_away^2)`
+   `r sum(run_away^2)` sorted
 
 4. Divide each by 64, the count squared, and by
    `r num(mean((near - 5)^2), 1)`, the variance of the eight.
@@ -642,9 +648,9 @@ cut_stray <- quantile(replicate(20000,
 round(c(pull_co2, cut_pull, stray_co2, cut_stray), 3)
 ```
 
-Now both tests on the air at Mauna Loa. One average for each year removes the
-season. Are these `r length(yearly)` values noise around a straight line, or a walk with
-drift?
+Both tests now ask whether the `r length(yearly)` yearly averages of the air at
+Mauna Loa, free of the season, are noise around a straight line or a walk with
+drift.
 
 ```{r}
 #| label: tbl-co2
@@ -684,12 +690,8 @@ With 100 values the test notices in only
 `r num(100 * found)` of 100 such series. The other `r num(100 - 100 * found)`
 times it says, in effect, "might be a walk".
 
-::: {.takeaway}
-A test that fails to reject has not shown that a series walks, or that it stays
-put. It may only be too short to tell.
-:::
-
-Both tests take for granted that one level or straight line, and one kind of
+A test that fails to reject has shown neither that a series walks nor that it
+stays put. It may only be too short to tell. Both tests take for granted that one level or straight line, and one kind of
 short memory, hold throughout.
 
 ::: {.deeper title="The two tests written out, checked, and where they bite"}
@@ -836,10 +838,10 @@ Report the plot too.
 ## Two walkers on one leash
 
 One case is left. Picture a tired walker with a dog on a leash. Both wander,
-yet the gap between them stays small. Such series are called **cointegrated**:
-each wanders, and some combination of them does not.[^eg] Here moving together
-means something, and the sign of it is not a high correlation but a gap that
-keeps pulling back.
+yet the gap between them stays small. Such series are called **cointegrated**,
+which means that each wanders and some combination of them does not.[^eg] Here
+moving together does mean something, and the sign of it is a gap that keeps
+pulling back. A high correlation alone shows nothing.
 
 ::: {.deeper title="Finding the leash"}
 Make two simulated series from one shared walk, each with its own noise.
@@ -874,26 +876,17 @@ recipe is Engle and Granger's. Differencing both series and stopping there would
 have thrown the leash away.
 :::
 
-So the doctor has an answer. Two series that each wander, or climb, on their own
-can move together and have nothing to do with each other. Before believing
-a link, look at the steps, or at what is left once each trend is taken out, and
-ask whether the gap between the two stays put. Even then a link is not a cause.
-To tell a trend from a walk, ask whether a push fades, and remember that short
-series rarely say.
+## The question is withdrawn
 
-```{r}
-#| chunk: remember
-left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]
-round(c(one_month = left[1], twelve_months = left[12]), 2)
-```
+The doctor looks at the two lines once more. "Then I withdraw the question about
+which drives which," says the doctor.
 
-One thing remains. The carbon dioxide, differenced twice, is not quite white
-noise. Its [autocorrelation](/lectures/time-series/order/), the likeness of a
-series to itself some steps earlier, is `r two(left[1])` one month apart and
-`r two(left[12])` twelve months apart. A move in one direction tends to be
-followed by a partial move back, a month later and a year later. The wandering
-is gone, and the series still remembers. How long, and in what way? That is for
-[Two Kinds of Memory](/lectures/time-series/arima/).
+Two series that each wander or climb on their own can move together and have
+nothing to do with each other. Before believing a link between two such lines,
+look at their steps, or at what is left once each trend is taken out, and ask
+whether the gap between the two stays put. Even then a link is not a cause. To
+tell a trend from a walk, ask whether a push fades. A short series will rarely
+say.
 
 [^yule]: Yule, G. U. (1926). Why do we sometimes get nonsense-correlations
     between time-series? A study in sampling and the nature of time-series.

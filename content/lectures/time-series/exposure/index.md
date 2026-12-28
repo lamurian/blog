@@ -19,28 +19,29 @@ params:
 ---
 
 
-"My patients do not come by the week," said the nurse at the end of
-[Small Numbers Every Week](/lectures/time-series/counts/). What does one hot
-day do?
+On 15 July 1995, during a heat wave, 411 people died
+in Chicago. A usual day there saw about 115 deaths.
 
-The health centre cannot say, since one day adds too few people to notice. So
-we borrow a city. For each of the 5,114 days from 1987 to
-2000, our file holds the number of people who died in Chicago and the day's
-average temperature.[^1] A usual day saw about 115 deaths. Who
-they were is not in the file.
+The nurse at health centre 5 has come across that summer in some reading and
+brings it to you at the [district health officer's
+office](/lectures/time-series/order/). "What does one hot day do to people?" the
+nurse asks.
+
+One day adds too few people at a health centre to notice. So we turn to
+Chicago, where our file holds, for each of the 5,114 days
+from 1987 to 2000, the number of people who died and the day's average
+temperature.[^1] Who they were is not in the file.
 
 <figure id="fig-july">
 <img src="figures/fig-july-1.svg" alt="Two panels over June to August 1995. Upper panel, daily average temperature, with a sharp peak of 33.3 degrees on 13 July. Lower panel, deaths a day, flat near 110 except for a tall spike reaching 411 on 15 July." loading="lazy">
 <figcaption>Figure 1: Chicago, summer 1995. The worst day for deaths came after the hottest days.</figcaption>
 </figure>
 
-In July 1995 a heat wave lay over the city. The hottest day was 13 July, with
-an average temperature of 33.3 °C. Two days later,
-on 15 July, 411 people died (<a href="#fig-july" class="quarto-xref">Figure 1</a>). The medical examiner
-recorded 514 deaths that month as related to heat.[^2]
-
-So the question is this. **How much of what a hot day does falls on that day,
-how much on the days after, and how do we add it up?**
+The hottest day of that July was the 13th, with an average temperature of
+33.3 °C, and the deaths peaked two days later
+(<a href="#fig-july" class="quarto-xref">Figure 1</a>). The medical examiner recorded 514 deaths that month as related to
+heat.[^2] We want to know **how much of its effect falls on the day itself, how much on the days
+after, and how to add the two up**.
 
 {{% lectures/code %}}
 
@@ -90,10 +91,10 @@ ggplot(july, aes(day, value)) +
 
 First we set each day's deaths against the same day's temperature, over all
 fourteen years. The [correlation](/lectures/biostatistics/cor/) is
-−0.37: warmer days had *fewer* deaths.
+−0.37, which says that warmer days had *fewer* deaths.
 
-That is the season speaking, the trap of
-[Rain Before Fever](/lectures/time-series/regression/) again. January averaged
+The season is behind this, as it was with
+[rain and dengue](/lectures/time-series/regression/). January averaged
 128 deaths a day and July
 109.
 
@@ -107,8 +108,8 @@ day like this one. As with the small weekly counts, each influence
 Now temperature gets a bending curve of its own, still matched only with the
 same day's deaths. A day of 30 °C goes with 1.15 times the
 deaths of a day of 20 °C. A bitter day of −10 °C goes with
-0.96 times, slightly fewer. Is cold
-harmless, or does its harm come later?
+0.96 times, slightly fewer. So
+far cold looks harmless, though we have only looked at the day itself.
 
 {{% lectures/deeper %}}
 The count model and the slow curve
@@ -196,15 +197,15 @@ The count model and the slow curve
 
 ## A hot day does not end at midnight
 
-Think of a river. On Tuesday it carries some of Tuesday's rain, some of
-Monday's and some of Sunday's. Deaths may carry the weather of several days in
+A river on Tuesday carries some of Tuesday's rain and some of what fell on
+Monday and Sunday. Deaths may carry the weather of several days in
 the same way. So we give today's
 temperature a factor, yesterday's another, and so on back. The gap in time is
 the [lag](/lectures/time-series/order/), and an effect shared out over many lags
-is a **distributed lag**. To put the days together, multiply the factors.
+is a **distributed lag**. To put the days together, we multiply the factors.
 
-Suppose we know the factors. Each compares a day with a mild one of
-25.3 °C, the temperature after which Chicago saw the fewest deaths.
+Suppose for now that we know the factors. Each compares a day with a mild one
+of 25.3 °C, the temperature after which Chicago saw the fewest deaths.
 
 {{% lectures/walkthrough id="1" %}}
 What did three hot days put on 15 July?
@@ -215,15 +216,15 @@ What did three hot days put on 15 July?
 
     109
 
-2.  The day itself averaged 30.0 °C. Its factor the same day:
+2.  The day itself averaged 30.0 °C. Its same-day factor is
 
     1.04
 
-3.  The day before averaged 33.1 °C. Its factor one day later:
+3.  The day before averaged 33.1 °C. Its factor a day later is
 
     1.39
 
-4.  Two days before it was 33.3 °C. Its factor two days later:
+4.  Two days before it was 33.3 °C. Its factor two days later is
 
     1.40
 
@@ -298,13 +299,13 @@ three, on top of about 437 (95% confidence interval
 
 {{% /lectures/keynumber %}}
 
-Only 5 of them came on the hot day itself. A
-count taken that evening would miss most of what followed.
+An evening count sees only the first of these four days.
 
 {{% lectures/takeaway %}}
 
-A day's deaths carry the weather of several days. To see what one day did,
-follow it forwards and add.
+In Chicago a day of 30 °C went with about 41 extra deaths over four
+days, and only about 5 of them came on the day
+itself.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -378,8 +379,8 @@ round(c(four, extra = extra, low = extra - 1.96 * extra_se,
 
 ## Two curves, crossed
 
-Where do the factors come from? Each depends on how warm the day was and on how
-long ago it was. Temperature needs a bending curve, because both ends of the
+The factors have to come from the data. Each depends on how warm the day was and
+on how long ago it was. Temperature needs a bending curve, because both ends of the
 thermometer may do harm. Time needs one too, because an effect rises and fades.
 We **cross** the two curves and get a surface over temperature and days. The
 building block is a **cross-basis**, and the model a **distributed lag
@@ -420,8 +421,8 @@ day's, spread over three weeks, and one such hot day with
 39%.
 
 Cool days are far more common than hot ones. Across those 384 places, far
-more deaths were put down to cold than to heat, mostly to days that were cool
-rather than extreme.
+more deaths were put down to cold than to heat, and most of those to days that
+were only cool.
 
 {{% lectures/deeper %}}
 Building the cross-basis by hand
@@ -562,8 +563,8 @@ Building the cross-basis by hand
 
 A surface this flexible can draw shapes that are not there, so we test it where
 the answer is known. We keep Chicago's real temperatures and **simulate** the
-deaths. In this made-up city, each degree above 22 °C raises deaths for four
-days, and lowers them a little for the nine days after, as if some had been
+deaths. In this simulated city each degree above 22 °C raises deaths for four
+days and lowers them a little for the nine days after, as if some had been
 brought forward. The model is told none of this.
 
 <figure id="fig-sim">
@@ -574,7 +575,8 @@ brought forward. The model is told none of this.
 The model finds the delay and the dip (<a href="#fig-sim" class="quarto-xref">Figure 5</a>). Over the first four days the
 planted factor is 1.44 and it finds 1.41. A model that looks only
 at the same day says 1.24, where the truth for that day is
-1.10.
+1.10. That is a test of the method and says nothing about
+Chicago.
 
 {{% lectures/code %}}
 
@@ -732,8 +734,8 @@ extra deaths that summer down to deaths brought forward.[^6] It also found
 that Black residents were at higher risk, and that fewer of their deaths had
 merely been brought forward.
 
-So some deaths were probably early, and most were not made up for within three
-weeks. A death that comes a little early is still a loss.
+So some deaths were probably early by a few days, and most were not made up for
+within three weeks. Those who died early lost those days too.
 
 {{% lectures/deeper %}}
 How much do our choices matter?
@@ -879,9 +881,9 @@ How much do our choices matter?
 ## The same question, with matched days
 
 There is a second way to remove the season, with no smooth curve. Take one
-person who died on Saturday 15 July 1995. Compare that day with the other
-Saturdays of July: same summer, same weekday, same person, same home. Was the
-day of death the hotter one?
+person who died on Saturday 15 July 1995 and compare that day with the other
+Saturdays of July. The summer, the weekday, the person and the home stay the
+same, and we ask whether the day of death was the hotter one.
 
 Each person is their own control. This is a **case-crossover** study, a
 relative of the [case-control study](/lectures/community-epidemiology/case-control/). Taking
@@ -1030,31 +1032,28 @@ One likelihood, two names
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What the nurse can take home
+## For the staff at health centre 5
 
 "So what do I tell my staff?" asks the nurse.
 
-In Chicago, heat was quick: most of its extra deaths came on the hot day and
-the next three. Cold was slow: nothing on the day, then a rise that lasted two
-weeks. A count of one evening misses much of both.
+In Chicago heat was quick, with most of its extra deaths on the hot day and the
+next three. Cold was slow, adding nothing on the day and then raising deaths
+for about two weeks. So the staff should go on counting for days after a hot
+or a cold day.
 
-The worst days went far beyond the usual curve. And the size of the heat effect
-leans on the summer of 1995. Leave that summer out, and the four factors of a
-30 °C day, multiplied, fall from 1.43 to
-1.20.
+A study of the 1995 week found the risk highest among ill people who were cut
+off from others and had no air conditioning.[^8] Those are the people to
+visit.
 
-These are counts of deaths set against a thermometer. Other things travel with
-heat, and these numbers alone cannot show what caused a death. The medical
-examiner's count points the same way. A study of that week found the risk
-highest among ill people who were cut off from others and had no air
-conditioning.[^8] That is a list for home visits.
-
-A warning: the temperature with the fewest deaths differs between climates, so
-Chicago's curve belongs to Chicago.
-
-"Heat comes and goes by itself," says the doctor. "Nobody chooses the day. What
-about a change that somebody made, on a date we know?" That is
-[The Seat Belt Law](/lectures/time-series/intervention/).
+The sizes are less certain than the pattern. Counts of deaths set against a
+thermometer cannot show what caused a death, although the medical examiner's
+count points the same way. The worst days went far beyond the usual curve, and
+the heat effect leans on the summer of 1995.
+Leave that summer out and the four factors of a 30 °C day, multiplied, fall from
+1.43 to
+1.20. The temperature with the fewest
+deaths also differs between climates, so Chicago's curve and its numbers belong
+to Chicago.
 
 [^1]: The National Morbidity, Mortality, and Air Pollution Study, from the R
     package gamair by Simon Wood (GPL). Peng, R. D., & Welty, L. J. (2004).

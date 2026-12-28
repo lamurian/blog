@@ -33,27 +33,23 @@ r_co2 <- acf(left_co2, lag.max = 26, plot = FALSE)$acf[-1]
 round(r_co2[c(1, 12)], 2)
 ```
 
-[The Drunkard's Walk](/lectures/time-series/stationarity/) ended on carbon
-dioxide in the air. Differenced twice, it no longer wandered, and still it was
-not pure noise. Its autocorrelation was `r two(r_co2[1])` one month apart
-and `r two(r_co2[12])` twelve months apart.
-
-Downstairs, the district health officer has a plainer version of the puzzle. "A
-bad month of dengue is followed by a bad month," says the officer. "For how
-long?"
+The district health officer has a question from the desk. "A bad month of dengue
+is followed by a bad month," says the officer. "For how long?" You look after the
+office's numbers, where [a form from the
+hospital](/lectures/time-series/order/) about next year's beds is unanswered.
 
 [Autocorrelation](/lectures/time-series/order/), the correlation of a series
-with its own earlier values, tells us *that* a series remembers. The officer
-needs to know **how a series remembers**.
+with its own earlier values, tells us *that* a series remembers. To answer the
+officer we need to know **how a series remembers**.
 
 ## An echo or a ripple
 
 Shout in a stairwell. The sound comes back weaker, then weaker again, each echo
 made from the one before. Now close a clinic for one stormy afternoon. Some
 patients come the next day instead, and the day after that nothing of the storm
-is left. One surprise, two ways of being remembered.
+is left. So a single surprise can be remembered in two ways.
 
-A monthly series can do either. Each month brings something that the past could
+In a monthly series, each month brings something that the past could
 not foresee, a **surprise**. In an **echo**, this month keeps a share of how far
 last month stood from its usual level, whatever put it there. In a **ripple**,
 this month feels a share of last month's surprise, and of nothing else.
@@ -68,7 +64,7 @@ ripple_left <- c(push, share * push, 0, 0, 0) # of the surprise
 rbind(echo = round(echo_left, 1), ripple = ripple_left)
 ```
 
-1. A made-up clinic has `r push` visits more than expected in one month, and
+1. A simulated clinic has `r push` visits more than expected in one month, and
    no surprise after that. Both memories use a share of `r share`.
 
 2. The echo keeps `r share` of last month's excess, month after month.
@@ -89,8 +85,7 @@ The ripple holds none.
 Statisticians call the echo **autoregressive** memory (AR), because the series
 is predicted from its own past, and the ripple **moving average** memory (MA), a
 poor name for a sum of recent surprises. Either may reach back more than one
-month. How can we tell
-which memory a real series has?
+month.
 
 ## Each memory leaves a fingerprint
 
@@ -110,14 +105,14 @@ We practise where the answer is known. A computer makes two **simulated** series
 of `r n` months from the same surprises, one with an echo of 0.8 and one with a
 ripple of 0.8 that lasts one month.
 
-The echo's autocorrelations fade: `r two(ac(echo)[1])` one month apart,
-`r two(ac(echo)[2])` two months apart, then `r two(ac(echo)[3])`. The ripple's
-stop: `r two(ac(ripple)[1])`, then `r two(ac(ripple)[2])` and
-`r two(ac(ripple)[3])`. Months two apart share no surprise.
+The echo's autocorrelations fade from `r two(ac(echo)[1])` one month apart to
+`r two(ac(echo)[2])` two months apart and `r two(ac(echo)[3])` three apart. The
+ripple's stop after `r two(ac(ripple)[1])`, with `r two(ac(ripple)[2])` and
+`r two(ac(ripple)[3])` following, because months two apart share no surprise.
 
-In the echo, is there a direct link across two months, or only one handed on by
-the month between? You may resemble your grandmother mostly because your mother
-does. The link between months some distance apart, once the months between are
+In an echo, months two apart may be linked only because the month between hands
+the link on. You may resemble your grandmother mostly because your mother does.
+The link between months some distance apart, once the months between are
 allowed for, is the **partial autocorrelation**.
 
 ::: {.walkthrough title="Does the month before last add anything?"}
@@ -166,7 +161,7 @@ $$\phi_{22} = \frac{r_2 - r_1^2}{1 - r_1^2}$$
 
 ```{r}
 #| label: fig-prints
-#| fig-cap: "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. Dashed lines: how far chance usually goes."
+#| fig-cap: "Simulated. The echo fades in one and stops in the other. The ripple does the reverse. The dashed lines show how far chance usually goes."
 #| fig-alt: !expr 'sprintf("Four small bar charts over 1 to 8 months apart. Echo, autocorrelation: bars fading steadily from %s. Echo, partial: one tall bar, the rest near zero. Ripple, autocorrelation: one bar at %s, the rest near zero. Ripple, partial: bars that alternate above and below zero and shrink.", two(ac(echo)[1]), two(ac(ripple)[1]))'
 #| fig-height: 4.4
 library(ggplot2)
@@ -192,14 +187,11 @@ ggplot(prints, aes(apart, r)) +
 | Ripple, 2 months | stops after 2 | fades |
 | Both at once | fades | fades |
 
-: What to look for. The same holds for 1 month or 3.
+: What to look for. The pattern is the same for 1 month or 3.
 
-::: {.takeaway}
-An echo passes on where the series stood. A ripple passes on only the surprise,
-and then it stops.
-:::
-
-Pure noise, too, sends about one bar in twenty past the dashed lines.
+The two differ in what they pass on. An echo passes on the level where the
+series stood, and a ripple passes on only the surprise and then stops. Pure
+noise, too, sends about one bar in twenty past the dashed lines.
 
 ::: {.deeper title="Echo and ripple written out, and the truth recovered"}
 Write \(y_t\) for the value in month \(t\), measured from its usual level, and
@@ -253,7 +245,11 @@ for the score further down.[^fpp]
 
 ## The air remembers a month and a year
 
-@fig-air shows both fingerprints of the carbon dioxide left over.[^co2]
+Differenced twice, the carbon dioxide of
+[The Drunkard's Walk](/lectures/time-series/stationarity/) was still not pure
+noise, with an autocorrelation of `r two(r_co2[1])` one month apart and
+`r two(r_co2[12])` twelve months apart. @fig-air shows both fingerprints of what
+was left.[^co2]
 
 ```{r}
 #| label: fig-air
@@ -278,8 +274,8 @@ ggplot(air, aes(apart, r, fill = year)) +
 ```
 
 Apart from a few small bars, the upper panel stops and the lower one fades,
-month by month and again year by year. That is a ripple, or rather two: one
-lasting a month and one lasting a year.
+month by month and again year by year. That is a ripple, or rather two,
+one lasting a month and one lasting a year.
 
 ```{r}
 #| chunk: air-model
@@ -301,8 +297,8 @@ where the two ripples cross at eleven, `r two(two_ripples[11])`. The data show
 `r two(r_co2[1])`, `r two(r_co2[12])` and `r two(r_co2[11])`.
 
 So what is left of the carbon dioxide remembers for one month, and again one
-year later, as a ripple. The level itself wanders like the drunkard and never
-forgets a step. Does dengue remember the same way?
+year later, as a ripple. The level itself wanders like the walker and never
+forgets a step.
 
 ## Dengue echoes for two months
 
@@ -320,13 +316,13 @@ round(acf(filled, plot = FALSE)$acf[2], 2)
 round(exp(range(yearly)), 2)
 ```
 
-These are real reports of dengue in Indonesia, each month from 2015 to 2024,
-all provinces added up.[^data] As in
+For dengue we go back to the officer's sheet, which has the cases reported each
+month in all of Indonesia from 2015 to 2024.[^data] As in
 [Same as Last Year?](/lectures/statistics/time/), we take logarithms, so that
 equal ratios count as equal steps.
 
-February 2016 and September 2020 are blank in the file. For the pictures we fill
-each halfway between its neighbours, and one month apart the autocorrelation is
+February 2016 and September 2020 are blank, which is not the same as zero. For
+the pictures we fill each halfway between its neighbours, and one month apart the autocorrelation is
 then `r two(acf(filled, plot = FALSE)$acf[2])`. ([Shuffle the Months](/lectures/time-series/order/) found
 `r two(acf(monthly, na.action = na.pass, plot = FALSE)$acf[2])`, on the counts
 themselves.) The models will get the blanks as blanks.
@@ -369,7 +365,7 @@ round(coef(fit), 3)
 
 ```{r}
 #| label: fig-finger
-#| fig-cap: "Year-on-year change in dengue. Bars: the data. Dots: what the chosen model would leave."
+#| fig-cap: "Year-on-year change in dengue. The bars are the data and the dots are what the chosen model would leave."
 #| fig-alt: !expr 'sprintf("Two bar charts over 1 to 26 months apart. Autocorrelation: fading smoothly from %s to zero at eight months, then below zero for over a year. Partial autocorrelation: a bar near %s, one near %s below zero, then small bars, with one at 14 months below zero. Dots follow the bars closely up to about a year, and less well just after.", two(ac(yearly)[1]), two(pc(yearly)[1]), two(-pc(yearly)[2]))'
 #| fig-height: 4.8
 ar <- coef(fit)[c("ar1", "ar2")]
@@ -393,13 +389,13 @@ ggplot(finger, aes(apart, r)) +
 The autocorrelation fades smoothly. The partial one has two large bars,
 `r two(pc(yearly)[1])` and `r two(pc(yearly)[2])`, and then mostly small ones.
 By the table, that is an echo looking back two months. The long dip after a year
-hints at a ripple of a year as well. Reading pictures takes practice. Can a
-score decide?
+hints at a ripple of a year as well. Reading pictures takes practice, so we also
+let a score decide.
 
 ## Six numbers, and a score to choose them
 
-Models built from echoes, ripples and differences are called **ARIMA**:
-autoregressive, integrated, moving average. "Integrated" means that the model
+Models built from echoes, ripples and differences are called **ARIMA**, short
+for autoregressive, integrated, moving average. "Integrated" means that the model
 works on differences and adds them up again. Three numbers describe steps of a
 month and three steps of a year.
 
@@ -448,13 +444,13 @@ knitr::kable(
   align = "lrr", row.names = FALSE)
 ```
 
-The score agrees with the eye: an echo of two months and a ripple of a year
-come first (@tbl-aicc). The runner-up is only
+The score agrees with the eye, since an echo of two months and a ripple of a
+year come first (@tbl-aicc). The runner-up is only
 `r num(behind[["Echo 2, yearly echo"]], 1)` points behind, too close to call, so
 we keep the smaller. The model of Same as Last Year?, an echo of one month, is
 `r num(behind[["Echo 1"]])` points behind. A score on the past is not a test on
-months the model has never seen. That race
-[is run there](/lectures/statistics/time/).
+months the model has never seen.
+[That chapter](/lectures/statistics/time/) runs such a test.
 
 ::: {.deeper title="The score, the differences, and two traps with blank months"}
 With \(L\) the likelihood (how probable the model makes the data), \(k\) the
@@ -595,8 +591,8 @@ their largest values, before you trust a passed test.
 
 ## So, for how long?
 
-Suppose one month comes in higher than the model expected, and nothing
-surprising follows. How much higher are the forecasts of later months?
+For the officer, suppose one month comes in higher than the model expected and
+nothing surprising follows, and ask how much higher the later forecasts are.
 
 ```{r}
 #| chunk: after
@@ -653,8 +649,11 @@ The model works on logarithms, so an excess of `r num(s[3])` means
 :::
 :::
 
-It is as if the model kept most of the gap to last year and added part of its
-latest change, so a new gap opens a little further. @fig-bad follows it.
+"So you take `r two(a1)` of last month," says the doctor, "take away
+`r two(-a2)` of the month before, and correct for last year. Nobody thinks like
+that." The sum can be put in words. The model keeps most of the gap to last year
+and adds part of its latest change, so a new gap opens a little further.
+@fig-bad follows it.
 
 ```{r}
 #| label: fig-bad
@@ -693,19 +692,23 @@ values run from about `r range90[[1]]` to `r num(range90[[2]])` months (an
 approximate 90% interval), and a few reach several years.
 :::
 
-Ten years of data leave that range wide. The second hump, a year on, is the yearly
+The second hump, a year on, is the yearly
 ripple. About `r num(s[25])` of the 100 is still there two years later, because
 the model takes part of any surprise into what it calls usual for that time of
 year.
 
-For the officer: after a bad month, plan for several months above what you would
-otherwise expect. This describes how past reports hang together. It does not show
-that one month's cases cause the next, and the model knows nothing of rain,
-mosquitoes or control work. Where does its forecast go in the end?
+::: {.takeaway}
+After a bad month of dengue, plan for several months above what would otherwise
+be expected. It takes about `r half` months until less than half of the excess
+is left.
+:::
+ This describes how past reports hang together. It
+does not show that one month's cases cause the next, and the model knows nothing
+of rain, mosquitoes or control work.
 
 ## Some forecasts come home, others do not
 
-In **simulation** again, three series get the same surprises, the last one large.
+In a **simulation**, three series get the same surprises, the last one large.
 Each is then forecast with no further surprises.
 
 ```{r}
@@ -725,7 +728,7 @@ sapply(paths, function(p) round(p[c(1, 2, 12)], 2))
 
 ```{r}
 #| label: fig-home
-#| fig-cap: "Simulated. Solid: the past. Dashed: the forecast. The dotted line is the usual level."
+#| fig-cap: "Simulated. The solid line is the past and the dashed line the forecast. The dotted line is the usual level."
 #| fig-alt: "Three line charts of 40 past months and 12 forecast months. Echo: after the last high point the forecast glides back down towards the usual level. Ripple: the forecast stays up for one month and then lies on the usual level. Random walk: the forecast is a flat line at the height of the last value."
 #| fig-height: 5.4
 names3 <- c("Echo", "Ripple", "Random walk")
@@ -747,6 +750,8 @@ ggplot(history, aes(t, value)) +
 
 In @fig-home the echo returns to its usual level by degrees, the ripple is home
 after one month, and the walk stays where it last stood.
+
+## A range on the form
 
 For dengue there is a choice. Our model expects the gap to last year to close.
 The best model with a month-to-month difference keeps it. @fig-ahead asks both
@@ -793,13 +798,9 @@ ggplot(fans, aes(when)) +
   labs(x = NULL, y = "Cases (thousands)")
 ```
 
-For January 2025 they nearly agree: `r thousands(exp(p_fit$pred[1]))` and
+For January 2025 the two nearly agree, at `r thousands(exp(p_fit$pred[1]))` and
 `r thousands(exp(p_other$pred[1]))` reported cases. For January 2027 they say
 `r thousands(exp(p_fit$pred[25]))` and `r thousands(exp(p_other$pred[25]))`.
-The score cannot rank them, since they take different differences. We choose the first
-because the year-on-year change has so far kept coming back, and we say that we
-chose. Whether such ranges hold what they promise is a matter for
-[Seventy Per Cent Sure](/lectures/time-series/scoring/).
 
 ::: {.deeper title="The model in full, and what to report"}
 Write \(w_t = y_t - y_{t-12}\), the year-on-year change of the log of the cases.
@@ -841,17 +842,12 @@ estimate the effect of a new rule; Schaffer and colleagues give a guide, and
 questions.[^schaffer]
 :::
 
-## What the officer can be told
-
-A series can echo or ripple, and its two autocorrelations usually show which. A
-bad month of dengue is followed by more: in our model the excess grows for `r peak` months, and less than half of the surprise is left after
-`r half`, though ten years cannot pin that down well.
-
-"So you take `r two(a1)` of last month," says the doctor, "take
-away `r two(-a2)` of the month before, and correct for last year. Nobody thinks
-like that. The nurse just remembers mostly last week, and a little of the week
-before." Can we simply forget slowly? That is
-[Forgetting Slowly](/lectures/time-series/smoothing/).
+The score cannot rank these two models, since they take different differences,
+and neither range has been tried on months the model had not seen. We choose the
+first, because the year-on-year change has so far kept coming back, and we tell
+the officer that this was our choice. From it you work out a seven-in-ten range
+for December 2025, narrower than the figure's 80% band, and pencil it on the
+form beside the question about beds.
 
 [^fpp]: Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles
     and Practice* (3rd ed.). OTexts. Chapter 9 treats ARIMA models and the

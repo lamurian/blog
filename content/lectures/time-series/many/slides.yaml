@@ -34,7 +34,7 @@ slides:
 
       **54** times a province reports no case at all for a month.
     notes: |
-      Some of these zeros will matter a lot in a few slides.
+      A zero may be a month without cases or a report that never came.
 
   - layout: content
     heading: Slide one line along the other
@@ -167,8 +167,8 @@ slides:
 
       **278 + 2,186 = 2,464**
     notes: |
-      The truth was 382 and 2,792: all three forecasts were too low. Agreement
-      is not accuracy. Top down would give Jakarta 22 per cent of 2,488.
+      The truth was 382 and 2,792, so all three forecasts were too low, although
+      they now agree. Top down would give Jakarta 22 per cent of 2,488.
 
   - layout: content
     heading: With a matrix
@@ -207,12 +207,3 @@ slides:
     notes: |
       Provinces move together. A past that seems to help another often reflects
       shared movement, luck or lost reports.
-
-  - layout: statement
-    heading: Next
-    body: |
-      More tools than one page can hold.
-
-      Which go on it?
-    notes: |
-      The Forecast on One Page.

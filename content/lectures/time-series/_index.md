@@ -18,13 +18,15 @@ params:
         - dir: stationarity
           question: "Two lines rise together. Must they have anything to do with each other?"
           data: [co2]
-          simulated: "lines made by tossing coins"
+          simulated: "lines made by tossing coins, and walks and series built from random surprises"
+          invented: "eight numbers in two orders"
     - title: "Models with a memory"
       chapters:
         - dir: arima
           question: "How does a series remember?"
           data: [dengue, co2]
-          simulated: "series with a known echo"
+          simulated: "series with a known echo or ripple"
+          invented: "a clinic with ten visits more than expected"
         - dir: smoothing
           question: "How much should last week count against last year?"
           data: [weekly-deaths]
@@ -32,6 +34,7 @@ params:
           question: "When is a forecast with a range any good?"
           data: [dengue, weekly-deaths]
           simulated: "months drawn from a bell curve"
+          invented: "a forecaster who games the ranges"
     - title: "What moves the series"
       chapters:
         - dir: regression
@@ -41,6 +44,7 @@ params:
         - dir: counts
           question: "What if the whole week holds seven patients?"
           data: [reports, villages]
+          simulated: "weekly counts with a known share of last week"
         - dir: exposure
           question: "How many days does a hot day last?"
           data: [chicago]
@@ -50,6 +54,7 @@ params:
         - dir: intervention
           question: "Did the law do it, or was it coming anyway?"
           data: [seatbelts]
+          simulated: "20,000 versions of 23 months without the law"
         - dir: excess
           question: "How do you count deaths that should not have happened?"
           data: [weekly-deaths]
@@ -63,10 +68,12 @@ params:
         - dir: many
           question: "Do thirty-three series know more than one?"
           data: [dengue, climate]
-          simulated: "two districts"
+          simulated: "two districts, and rain over two valleys"
         - dir: practice
           question: "What do we tell the hospital, and when do we refuse?"
           data: [dengue]
+          simulated: "20,000 versions of 2025"
+          invented: "a late report that leaves December 2024 only 70% complete"
 ---
 
 The hospital wants to know how many beds to keep free, and the health officer has ten

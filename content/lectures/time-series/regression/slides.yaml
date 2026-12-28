@@ -8,8 +8,8 @@ slides:
 
       "Get the beds ready."
     notes: |
-      The last chapter ended on the doctor's complaint: our forecasts know only
-      their own past. Ask the room: does rain today mean dengue later?
+      The doctor hopes that rain can narrow the range for December 2025. Ask the
+      room: does rain today mean dengue later?
 
   - layout: content
     heading: The question
@@ -56,7 +56,7 @@ slides:
       positive, strongest 3 and 4 months later. But how much to trust this?
 
   - layout: statement
-    heading: A warm year is not twelve witnesses
+    heading: Twelve months are few witnesses
     body: |
       Two **simulated** series, unrelated, each with memory.
 
@@ -142,7 +142,7 @@ slides:
       future to see the most that rain could give.
 
   - layout: content
-    heading: The same score as last chapter
+    heading: The same score
     body: |
       | ARIMA with | 1 month | 3 months |
       |---|---|---|
@@ -191,11 +191,5 @@ slides:
 
       Do not order beds on rain alone.
     notes: |
-      Say that the evidence rests on a few years.
-
-  - layout: statement
-    heading: Seven patients a week
-    body: |
-      That works for a whole country. Can the same tools count that few?
-    notes: |
-      The next chapter: Small Numbers Every Week.
+      Say that the evidence rests on a few years. December 2025 stays as wide as
+      it was, since these tests reach only three months ahead.

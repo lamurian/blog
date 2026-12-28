@@ -18,21 +18,23 @@ params:
 ---
 
 
-"The hospital wants next year's number by four o'clock," the officer says again.
-"One page."
+"Four o'clock, one page," says the district health officer. It is 31 December
+2024. The hospital's form, which arrived when you
+[started looking after the officer's numbers](/lectures/time-series/order/), asks
+how many beds to keep free next year, and it has room for one number.
 
-"Then give them one number," says the doctor. "They are busy."
+The doctor will not give one alone. "How often has a range like yours held, and
+on which months?" the doctor asks. "Find that out, and I will write it beside the
+number."
 
-"Busy people remember a number and forget the doubt," says the statistician.
-
-We have more tools than one page can hold. **What goes on it, how sure may we
-sound, and when should we refuse?**
-
-The figures are real dengue reports from Indonesia, by month from 2015 to 2024, all provinces added up.[^1] February 2016 and
-September 2020 are blank. Where the page's history needs them we use the estimates of
+Everything rests on the officer's sheet, ten years of monthly dengue reports for
+the whole of Indonesia, 2015 to 2024.[^1] February 2016 and September 2020
+were blank. The estimates of
 [The Level Nobody Sees](/lectures/time-series/state-space/), about
-27,300 and 2,800 cases, and no forecast
-is scored against them. In our story it is 31 December 2024.
+27,300 and 2,800 cases, are typed in
+another colour. We use them in the history behind the page and score no forecast
+against them. Before four you have to settle **what goes on the page, how sure it
+may sound, and when to refuse to write one**.
 
 {{% lectures/code %}}
 
@@ -54,20 +56,19 @@ round(annual)
 
 {{% /lectures/code %}}
 
-## First ask what the number is for
+## What the number is for
 
-A forecast serves a decision: here, what to order and whom to roster for 2025,
-in a plan that can still change. So the **target**, the thing
-forecast, is the number of dengue cases reported in Indonesia in 2025, for the
-year and each quarter. The **horizon**, how far ahead we look, runs up to twelve
-months.
+A forecast serves a decision. This one is about what to order and whom to roster
+for 2025, in a plan that can still change. So the **target**, the thing forecast,
+is the number of dengue cases reported in Indonesia in 2025, for the year and
+each quarter. The **horizon**, how far ahead we look, runs up to twelve months.
 
 This is the whole country's count, and a reported case is not an occupied bed.
-To get from one to the other the hospital needs two numbers of its own: what
-share of the country's cases it admits, and how long each patient stays.
+To get from one to the other the hospital needs two numbers of its own, the share
+of the country's cases that it admits and how long each patient stays.
 
-And use only what was known on the day. Our file is the final one. At the end
-of December the latest months would still have been
+Use only what was known on the day. Our file is the final one. At the end of
+December the latest months would still have been
 [filling up](/lectures/community-epidemiology/surveillance/) with late reports.
 
 Suppose that December's count had been only 70% complete, a delay that we have
@@ -139,8 +140,7 @@ c(full = median(total), late = late)
 
 ## The bar to clear is a typical year
 
-Before any model, ask what somebody without one would say. "A year like the
-others."
+"Without any model," says the officer, "I would say a year like the others."
 
 {{% lectures/walkthrough id="1" %}}
 How many cases does a typical year bring?
@@ -188,8 +188,8 @@ This is our **baseline**, the forecast that anything cleverer must beat.
 
 ## One model, named before the answer
 
-Try twenty models on past years, keep the winner, and part of its win is luck.
-So we name one first: the model of
+If we tried twenty models on past years and kept the winner, part of its win
+would be luck. So we name one first, the model of
 [Two Kinds of Memory](/lectures/time-series/arima/), which compares each month
 with the same month a year before and lets the latest months echo.
 
@@ -198,10 +198,9 @@ The ends of twelve monthly ranges cannot be added up. So we let the model tell
 version holds 183,000 cases, and seven in ten hold between
 128,000 and 263,000.
 
-Three answers lie on the desk: a typical year,
-122,000; the model, 183,000; and "the
-same as last year", 257,000. Which should the hospital
-hear?
+So we have three answers. A typical year says
+122,000, the model 183,000, and "the
+same as last year" 257,000.
 
 {{% lectures/deeper %}}
 How the year was drawn
@@ -253,7 +252,7 @@ what came (<a href="#fig-record" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-record">
 <img src="figures/fig-record-1.svg" alt="Six rows, 2019 to 2024, each with two horizontal ranges, one for the model and one for the typical year, and a cross for the reported total. The model range misses the cross in 2019, narrowly, and in 2024, widely, where the cross stands at 257 thousand, far right of both ranges." loading="lazy">
-<figcaption>Figure 1: Each year, forecast at the end of the year before: seven-in-ten ranges and their middles. Cross: what came.</figcaption>
+<figcaption>Figure 1: Seven-in-ten ranges and middles, forecast at the end of the year before. The cross marks what came.</figcaption>
 </figure>
 {{% lectures/keynumber %}}
 4 of 6
@@ -263,18 +262,18 @@ of the model's seven-in-ten ranges held the year that came.
 
 {{% /lectures/keynumber %}}
 
-It missed 2019 narrowly and 2024 widely, when it said about
-144,000 and 257,000 came. Six tries are
+It missed 2019 narrowly and 2024 widely. For 2024 it said about
+144,000, and 257,000 came. Six tries are
 very few. A range that in truth holds only half the time would still manage 4 of
 6 about one time in 3.
 
-So we also mark each forecast with the weighted interval score of
-[Seventy Per Cent Sure](/lectures/time-series/scoring/): the miss in cases, with
-a charge for width. Lower is better. Over the six years the model averages
+So we also give each forecast its
+[weighted interval score](/lectures/time-series/scoring/), which adds a charge
+for width to the miss in cases. Lower is better. Over the six years the model averages
 21,100 and the typical year
 31,200. Most of that lead comes from 2024, when both
-failed and the typical year failed worse. Leave 2024 out and it is
-12,600 against 14,000.
+failed and the typical year failed worse. Without 2024 the averages are
+12,600 and 14,000.
 
 {{% lectures/code %}}
 
@@ -390,18 +389,19 @@ ggplot(six, aes(y = year)) +
 
 {{% /lectures/code %}}
 
-## The further you look, the less you know
+## January is easier than December
 
-Next January and next December are not equally knowable. Seen from the end of
-2024, the model's seven-in-ten range for January runs from
+Seen from the end of 2024, the model's seven-in-ten range for January runs from
 22,800 to
 33,500. For December it runs from
 5,200 to
-18,200.
+18,200. That is the range you pencilled
+on the form, which the doctor left as wide as it was.
 
-How much is the model worth at each distance? We forecast every month of 2020 to
-2024 from one to twelve months before. Beside it we put a **typical month**: the
-middle of the same calendar month in the years before (<a href="#fig-horizon" class="quarto-xref">Figure 2</a>).
+How much the model is worth depends on how far ahead it looks. We forecast every
+month of 2020 to 2024 from one to twelve months before, and beside each forecast
+we put a **typical month**, the middle of the same calendar month in the years
+before (<a href="#fig-horizon" class="quarto-xref">Figure 2</a>).
 
 <figure id="fig-horizon">
 <img src="figures/fig-horizon-1.svg" alt="Two lines over 1 to 12 months ahead. The typical month is flat at about 3,700. The model starts far below, near 1,100 at one month, climbs steeply to about 2,300 at three months, then slowly to 3,300 at twelve, just under the flat line." loading="lazy">
@@ -419,15 +419,10 @@ luck could explain that (plausibly 37% to
 
 {{% lectures/takeaway %}}
 
-What the latest months know goes stale. A year ahead, the model beats a typical
-year by little, and its ranges have held less often than they promise.
+A year ahead the model beats a typical month by 10%, against
+71% a month ahead.
 
 {{% /lectures/takeaway %}}
-
-In an open contest, sixteen teams forecast
-dengue seasons in two cities. Skill was low early in a season, and generally
-lowest for seasons with many cases, when a forecast would matter most.[^2]
-
 {{% lectures/deeper %}}
 The record in full, and choices we did not make
 <!--slot-->
@@ -489,6 +484,10 @@ province usually reports 50 cases or more, almost surely lost reports, as
 [Thirty-Three Provinces](/lectures/time-series/many/) found. They make some
 national counts slightly low, mostly in 2015 and 2016. We kept the reports as
 they are.
+
+**Elsewhere.** In an open contest, sixteen teams forecast
+dengue seasons in two cities. Skill was low early in a season, and generally
+lowest for seasons with many cases, when a forecast would matter most.[^2]
 
 {{% lectures/code %}}
 
@@ -646,12 +645,19 @@ chances in ten that it ends between 130,000 and
 <!--slot-->
 Table 1: Reported cases expected in 2025, in thousands. The quarters add up to the year.
 {{% /lectures/table %}}
+
+The quarters add up because we made them. Their own middles add to
+6,000 less than the year's 183,000, and we shared the
+gap by the size of past misses, as
+[Thirty-Three Provinces](/lectures/time-series/many/) does. So the year reads
+179,000 here.
+
 <figure id="fig-page">
 <img src="figures/fig-page-1.svg" alt="Twelve months, January to December. Dots for 2024 are high, about 11 to 32 thousand. The forecast for 2025 falls from about 28 thousand in January to 8 in September and rises slightly after, inside a band that widens quickly. The dashed typical month lies below the forecast for most of the year." loading="lazy">
-<figcaption>Figure 3: Month by month. Solid line and band: the middle and the seven-in-ten range for 2025. Dashed: a typical month. Dots: 2024.</figcaption>
+<figcaption>Figure 3: Month by month. The line and band are the middle and seven-in-ten range for 2025, the dashed line a typical month, the dots 2024.</figcaption>
 </figure>
 
-**Beside other years.** A typical year brings 122,000; 2024
+**Beside other years.** A typical year brings 122,000 and 2024
 brought 257,000.
 
 **How sure.** Ranges made this way held in 4 of the last 6 years, and
@@ -664,21 +670,16 @@ the range.
 **It leans on** December's reports being complete, and on dengue being counted
 and fought as before.
 
-**It does not say** how many beds, which province, or why.
+**It does not say** how many beds, which province, or why. For beds, the
+hospital needs its share of the country's cases and the length of a stay.
 
-**New page** at the end of March 2025.
+**New page** at the end of March 2025. This page has not been scored yet,
+because our file ends where it begins.
 
-The quarters add up because we made them. Their own middles fall 6,000 short of the year's, and we shared the gap by
-the size of past misses, as
-[Thirty-Three Provinces](/lectures/time-series/many/) does. And this page has
-not been marked: our file ends where it begins.
+The doctor takes the form, crosses out "beds", writes "reported cases, about
+180,000" and adds beside it "seven in ten 130,000 to
+260,000, held 4 years in 6".
 
-{{% lectures/takeaway %}}
-
-A number, a range, the record of such ranges, what it leans on, and the date it
-runs out.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -738,28 +739,29 @@ ggplot(show, aes(month)) +
 ## When to say no
 
 A forecast says what we expect if things carry on much as before. A **scenario**
-says what would follow *if* something that we name came about. What if
-mosquitoes carrying a bacterium called *Wolbachia* were released all over a
-city? The past can no longer stand in for that future. In a trial in Yogyakarta,
-with areas chosen by lot, such releases cut fevers proven to be dengue by 77% in
+says what would follow *if* something that we name came about. Suppose that
+mosquitoes carrying a bacterium called *Wolbachia* were released all over a city.
+The past can no longer stand in for that future. In a trial in Yogyakarta, with
+areas chosen by lot, such releases cut fevers proven to be dengue by 77% in
 people aged 3 to 45 (95% confidence interval 65% to 85%).[^3]
 
-An answer to "what if" states its assumption first, and is judged only if the
-assumption came true. Assumptions age. In a United States
-effort on COVID-19, the scenarios stayed close to reality for 22 weeks on
-average before new variants broke them.[^4]
+A scenario states its assumption first, and is judged only if the assumption came
+true. Assumptions can stop holding. In a United States effort on COVID-19, the
+scenarios stayed close to reality for 22 weeks on average before new variants
+broke them.[^4]
 
 Refuse, too, far past any horizon you have tested, say five years, or when the
 series is broken, such as a province whose last months are missing. If a high
-number and a low one would lead to the same actions, no page is needed. Refusing
-is not silence: show what past years looked like, and call it that.
+number and a low one would lead to the same actions, no page is needed. When you
+refuse you can still show what past years looked like, provided you call it that.
 
 ## A forecast that is heard
 
 Suppose the health office reads "a high year" and clears standing water in every
-district, and cases come in low. Was the page wrong, or did it work? A warning
-can also send more people to be tested, and raise the reports. That people react
-is one reason epidemics are harder to forecast than the weather.[^5]
+district, and cases come in low. The count alone cannot tell whether the page was
+wrong or whether it worked. A warning can also send more people to be tested, and
+raise the reports. That people react is one reason epidemics are harder to
+forecast than the weather.[^5]
 
 So write things down while they are fresh: the date, the last month of data, the
 model and the baseline, the numbers, what was assumed, and what was done in
@@ -855,14 +857,15 @@ round(april)
 
 <figure id="fig-update">
 <img src="figures/fig-update-1.svg" alt="Twelve dots with bars, from no months of 2024 in hand to eleven. The first is near 144 thousand and far below the dashed line at 257 thousand. They climb quickly, reach the line after about five months, and their bars shrink to almost nothing." loading="lazy">
-<figcaption>Figure 4: The forecast of the 2024 total, renewed after each month’s reports, with its seven-in-ten range. Dashed: what the year came to.</figcaption>
+<figcaption>Figure 4: The forecast of the 2024 total, renewed after each month’s reports, with its seven-in-ten range. The dashed line is what came.</figcaption>
 </figure>
 
 By April the range held the truth, and by midyear the middle was within a few in
 a hundred. Partly this is bookkeeping, since more of the year has been counted.
-And in real time, late reports would keep the early pages low.
+In real time, late reports would keep the early pages low.
 
-Change the figures monthly, and the model rarely, on a set date.
+New figures can go out every month. The model should change rarely, and on a
+date set beforehand.
 
 {{% lectures/code %}}
 
@@ -912,8 +915,8 @@ ggplot(steps, aes(months, `50%`)) +
 
 ## Which chapter for which trouble
 
-Before any model: [Shuffle the Months](/lectures/time-series/order/) to see what
-order holds, [Three Things in One Line](/lectures/time-series/decomposition/) to
+Before any model, use [Shuffle the Months](/lectures/time-series/order/) to see
+what order holds, [Three Things in One Line](/lectures/time-series/decomposition/) to
 part season from trend, and
 [The Drunkard's Walk](/lectures/time-series/stationarity/) when two lines rise
 together.
@@ -938,25 +941,20 @@ For missing months and drifting levels,
 that must add up,
 [Thirty-Three Provinces](/lectures/time-series/many/).
 
-## The months, sorted once more
+## The sheet goes back
 
-It is five to four. The officer looks at the doctor. "And if you
-had shuffled my sheet first?"
+At five to four the page goes to the hospital. The officer still has the sheet in
+hand. "And if you had shuffled it first?" the officer asks.
 
-One line of the figure would survive: the dashed one, provided January stayed
-January. A typical month asks only which calendar month a count belongs to. The
-forecast needed the order. A month ahead, reading it lowers the score by
-71%; a year ahead, by 10%. What
-[Shuffle the Months](/lectures/time-series/order/) found in the order also goes
-out of date.
+Of everything in <a href="#fig-page" class="quarto-xref">Figure 3</a> only the dashed line would survive, provided each
+January count stayed a January. A typical month asks only which calendar month a
+count belongs to. The forecast needed the order. Reading it lowers the score by
+71% a month ahead and by 10% a year ahead, so what
+you [found in the order](/lectures/time-series/order/) also goes out of date.
 
-The page goes to the hospital. Then a nurse rings from the ward. "That is the year. The patient
-who came in this morning: how long until they go home?"
-
-No series answers that. It is one person and one wait, and some waits are still
-running when we look. How long until something happens to one person? That is
-the next course, on survival, and it starts by asking from when to count:
-[When Does the Clock Start?](/lectures/survival-analysis/time-zero/)
+The officer puts the sheet back in its place, in date order, with February 2016
+and September 2020 in their other colour, and writes across the top, "Next page,
+end of March 2025".
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

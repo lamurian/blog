@@ -42,13 +42,14 @@ with(subset(weekly, week == week[january]),
      setNames(influenza, year))
 ```
 
-The weekly deaths of the United States are on your screen, the second series
-of [Shuffle the Months](/lectures/time-series/order/). The week ending 9
-September 2017 had `r num(deaths[september])` deaths, the week ending 13
-January 2018 `r num(deaths[january])`. "Are deaths going up," the doctor asks,
-"or is it only winter?"
+The week ending 9 September 2017 had `r num(deaths[september])` deaths in the
+United States, and the week ending 13 January 2018 had
+`r num(deaths[january])`. "Are deaths going up," the doctor asks, "or is it only
+winter?" The doctor has put these weekly deaths on your screen in the district
+health officer's office, where [the hospital's
+form](/lectures/time-series/order/) still waits for its answer.
 
-These are real, final counts of deaths from all causes, 2014 to 2019.[^deaths]
+They are real, final counts of deaths from all causes, 2014 to 2019.[^deaths]
 Each week stands for tens of thousands of people.
 
 One weekly count holds at least three things. The **trend** is the slow drift
@@ -58,9 +59,9 @@ The **rest** is what neither explains. Pulling them apart is called
 
 ## A ruler gives any answer you like
 
-The quickest test is a ruler. Lay a straight line through a full year of weeks
-and see whether it rises. A full year sounds safe, since it holds every season
-once. We do it three times, changing only the month we start in.
+The quickest test lays a straight line through a full year of weeks, which
+sounds safe because it holds every season once. We do it three times, changing
+only the month we start in.
 
 ```{r}
 #| chunk: ruler
@@ -105,9 +106,9 @@ falls by `r hundreds(-rulers$January$a_year)`, in October by
 
 ## Average the year away
 
-Seen from far off, a bumpy road loses its bumps and keeps its slope. We can
-blur a series by replacing each week with the average of itself and its
-neighbours. This is a **moving average**.
+As distance hides the bumps of a road and keeps its slope, we can blur a series
+by replacing each week with the average of itself and its neighbours. This is a
+**moving average**.
 
 ::: {.walkthrough title="How does a moving average work?"}
 ```{r}
@@ -131,7 +132,7 @@ round(as.vector(three), 1)
 
 3. Move on one week, and again, to the end.
 
-   weeks 3, 4 and 5: `r paste(num(three[3:5], 1), collapse = ", ")`
+   weeks 3, 4 and 5 give `r paste(num(three[3:5], 1), collapse = ", ")`
 
 ::: {.result}
 The jagged `r paste(six, collapse = ", ")` become a gentler
@@ -237,12 +238,12 @@ period of 52 the calendar slips by about a week over our six years. 2014 has 53
 weekly reports. Every step is still seven days, so the series itself is regular.
 :::
 
-STL was told how long the season is. Could a series show that by itself?
-
 ## Let the line show its own shapes
 
-That is the aim of **singular spectrum analysis**, or **SSA**. Nina Golyandina of St Petersburg and colleagues wrote
-much of its theory.[^review] It assumes no period and no model in advance.
+STL had to be told how long the season is. **Singular spectrum analysis**, or
+**SSA**, lets the series show that for itself. Nina Golyandina of St Petersburg
+and colleagues wrote much of its theory.[^review] It assumes no period and no
+model in advance.
 
 Picture a card with a slot that shows a few weeks at a time. Copy what shows,
 slide the card on by one week, and copy again. Stand the copies side by side.
@@ -292,19 +293,19 @@ smooth2
    first, add the two numbers in each column, square, total and halve. For the
    second, do the same with their differences.
 
-   same: `r num(weight[["same"]])`
+   `r num(weight[["same"]])` for "both the same"
 
-   step: `r num(weight[["step"]])`
+   `r num(weight[["step"]])` for "one up, one down"
 
 3. "Both the same" has `r num(100 * weight[["same"]] / sum(weight), 1)`% of the
-   weight. Keep it alone: each column becomes its average, twice.
+   weight. Keep it alone, and each column becomes its average, twice.
 
    `r paste(average, collapse = ", ")`
 
 4. Each inner week now sits in two columns. Average those two copies. The
    first and last week have only one.
 
-   week 2: (`r average[1]` + `r average[2]`) / 2 = `r smooth2[2]`
+   (`r average[1]` + `r average[2]`) / 2 = `r smooth2[2]`, for week 2
 
 ::: {.result}
 The smooth line is `r paste(smooth2, collapse = ", ")`, with a value for all six
@@ -384,12 +385,12 @@ series (Toeplitz SSA) and others exist. In real work the R package
 
 ## A series whose parts we know
 
-First a test with a known answer. This series is **simulated**: we wrote a trend
-that climbs with a gentle bend and a season whose swing grows, then added random
-noise. It is as long as the real one, `r n_weeks` weeks.
+For a test with a known answer we **simulated** a series. It has a trend that
+climbs with a gentle bend, a season whose swing grows and random noise, over
+`r n_weeks` weeks like the real one.
 
-The window is 156 weeks, three years. It helps that this is about half the
-series and close to whole years.
+The window is 156 weeks, three years, which is about half the series and close
+to whole years.
 
 ```{r}
 #| chunk: simulate
@@ -413,9 +414,9 @@ round(100 * sim$weights[2:5] / sum(sim$weights[-1]), 1)
 ```
 
 SSA came back with one slowly rising shape and two pairs of waves, a year and
-half a year long. Why pairs? Two copies of a wave, a quarter of a wave apart,
-can be mixed to start anywhere in the window. We put the first shape in the
-trend, the pairs in the season and all else in the rest.
+half a year long. A wave needs a pair because two copies of it, a quarter of a
+wave apart, can be mixed to start anywhere in the window. We put the first shape
+in the trend, the pairs in the season and all else in the rest.
 
 ```{r}
 #| chunk: recover
@@ -561,8 +562,6 @@ season; the w-correlation between trend and season was below 0.01."
 
 ## What the real weeks are made of
 
-Now the real deaths, with the same window.
-
 ```{r}
 #| chunk: real
 fit <- ssa(deaths, 156)
@@ -605,7 +604,8 @@ ggplot(shown, aes(week, value, colour = which,
         panel.grid.major.y = element_blank())
 ```
 
-The first shape in @fig-shapes is the trend. It holds the sheer size of the
+On the real deaths, with the same window, the first shape in @fig-shapes is the
+trend. It holds the sheer size of the
 counts, so it carries almost all the weight. Of what remains, the yearly pair holds
 `r num(100 * sum(rest_share[2:3]))`%, the half-year pair
 `r num(100 * sum(rest_share[4:5]), 1)`% and the quarter-year pair
@@ -632,10 +632,10 @@ round(within, 2)
 round(between, 3)
 ```
 
-Do the parts keep to themselves? A score called the **w-correlation** is near 1
-for two series that belong together and near 0 for two that share nothing.
-Between the two halves of the yearly wave it is `r two(within)`, between trend
-and season `r two(abs(between[1, 2]))`.
+A score called the **w-correlation** says whether the parts keep to themselves.
+It is near 1 for two series that belong together and near 0 for two that share
+nothing. Between the two halves of the yearly wave it is `r two(within)`, and
+between trend and season it is `r two(abs(between[1, 2]))`.
 
 ```{r}
 #| label: fig-parts
@@ -671,8 +671,6 @@ three smooth waves, and part of a narrow peak lands in the rest.
 
 ## Going up, or only winter?
 
-Now compare the doctor's two weeks part by part.
-
 ::: {.walkthrough title="Why were there so many more deaths in that January week?"}
 ```{r}
 #| chunk: two-weeks
@@ -690,7 +688,7 @@ jan <- round(split_weeks[2, ])
 gain <- jan - sep
 ```
 
-1. September 2017: trend, season and rest add up to the count.
+1. In September 2017 the trend, season and rest add up to the count.
 
    `r num(sep$trend)` `r signed(sep$season)` `r signed(sep$rest)` = `r num(sep$trend + sep$season + sep$rest)`
 
@@ -700,11 +698,11 @@ gain <- jan - sep
 
 3. Subtract September from January, part by part.
 
-   trend: `r signed(gain$trend)`
+   `r signed(gain$trend)` from the trend
 
-   season: `r signed(gain$season)`
+   `r signed(gain$season)` from the season
 
-   rest: `r signed(gain$rest)`
+   `r signed(gain$rest)` from the rest
 
 ::: {.result}
 Of about `r hundreds(change[["total"]])` more deaths a week, the trend explains
@@ -717,7 +715,7 @@ about `r hundreds(change[["trend"]])`, the usual season
 So between those two weeks it was nearly all winter, a usual one and on top of
 it a hard one. STL, with its sharper winters, would call more of it usual.
 Neither method says why it was hard. The certificates give a
-hint: influenza or pneumonia was the underlying cause of
+hint, since influenza or pneumonia was the underlying cause of
 `r num(weekly$influenza[january])` deaths that week, more than in the same week
 of any other of these years.
 
@@ -740,8 +738,7 @@ rises <- c(plain = year_mean[["2019"]] - year_mean[["2014"]],
 round(rises)
 ```
 
-Over six years, though, deaths did go up. Here is how far the
-average week of 2019 stood above that of 2014.
+Over six years, though, deaths did go up.
 
 ```{r}
 #| echo: false
@@ -762,21 +759,16 @@ window.
 
 The methods run from `r hundreds(min(rises))` to `r hundreds(max(rises))`. That
 spread shows how much our choices matter. It is no confidence interval, which
-none of them hands out by itself. Part of the rise is only more people: in
-[Shuffle the Months](/lectures/time-series/order/) the yearly count grew, from
-2015 to 2019, about twice as fast as the rate per person. Within one year, SSA's season swings by
+none of them hands out by itself. Part of the rise is only more people, since
+[the yearly count grew](/lectures/time-series/order/) from 2015 to 2019 about
+twice as fast as the rate per person. Within one year, SSA's season swings by
 `r hundreds(min(swing))` to `r hundreds(max(swing))` deaths a week from low to
 high.
 
-::: {.takeaway}
-Deaths went up, and the swing from summer to winter was about twice as large as
-six years of rise. Compare a winter with a winter.
-:::
-
 ## What "seasonally adjusted" hides
 
-Reports often give a **seasonally adjusted** figure: the count with the season
-taken away, which leaves trend and rest.
+Reports often give a **seasonally adjusted** figure, which is the count with the
+season taken away, leaving trend and rest.
 
 ```{r}
 #| chunk: adjusted
@@ -803,11 +795,11 @@ ggplot(weekly, aes(ending, adjusted / 1000)) +
 @fig-adjusted is good for spotting the unusual. The January week reads
 `r num(adjusted[january])`. It also hides three things.
 
-First, the winter: `r num(deaths[january])` people died that week, whatever the
-adjusted figure says. Second, the method: with STL's season the week reads
-`r num(deaths[january] - stl_season[january])`. Third, the newest values still
-move. With data only up to that week, the same recipe puts the trend
-there at `r num(then)`. Two more years of data put it at
+It hides the winter, since `r num(deaths[january])` people died that week
+whatever the adjusted figure says. It hides the method too, because with STL's
+season the week reads `r num(deaths[january] - stl_season[january])`. And the
+newest values still move. With data only up to that week, the same recipe puts
+the trend there at `r num(then)`, and two more years of data put it at
 `r num(ssa_trend[january])`.
 
 ## A season that changes
@@ -835,12 +827,12 @@ round(times(dengue_season), 1)
 round(times(dengue_stl[, "seasonal"]), 1)
 ```
 
-One more line, the monthly dengue cases of Indonesia, 2015 to 2024.[^dengue]
-Two months are blank. To run the method we put into each a value between its
+Dengue in Indonesia has a season too. The officer's sheet has its reported cases
+by month, 2015 to 2024, all provinces together.[^dengue] Two months are blank. To run the method we put into each a value between its
 neighbours, an invention.
 
-Dengue's swing grows with its level: it was far wider in 2016, a high year, than
-in 2018, a quiet one. So the season should multiply the trend, and taking
+Dengue's swing grows with its level, and it was far wider in 2016, a high year,
+than in 2018, a quiet one. So the season should multiply the trend, and taking
 logarithms turns multiplying into adding. SSA also needs two passes here, a
 one-year window for the slow waves and a five-year window on what remains. The
 second pass finds a pair of waves
@@ -930,15 +922,18 @@ that changes only slowly, so the smoothness of SSA's decline is partly the
 method's.
 :::
 
-## What is left over
+## Mostly winter
 
-SSA let the series show its own shapes and left two choices in our hands.[^book]
-What it leaves over in the deaths is not yet noise. One week's rest resembles the
-next's, with an
+::: {.takeaway}
+Deaths did rise over the six years, by about
+`r hundreds(rises[["three_years"]])` a week by SSA. The season swings about twice
+as far within one year, so a winter is judged beside another winter.[^book]
+:::
+
+What SSA leaves over is not yet noise. It wanders above zero for a while and then
+below, and one week's rest resembles the next's, with an
 [autocorrelation](/lectures/time-series/order/) of
-`r two(acf(ssa_rest, plot = FALSE)$acf[2])`. It wanders: above zero for a while,
-then below. Is it going anywhere, or only walking? That is the question of
-[The Drunkard's Walk](/lectures/time-series/stationarity/).
+`r two(acf(ssa_rest, plot = FALSE)$acf[2])`.
 
 [^deaths]: National Center for Health Statistics. Weekly counts of deaths by
     state and select causes, 2014-2019, final counts by the week in which the

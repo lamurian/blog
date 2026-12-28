@@ -8,9 +8,8 @@ slides:
 
       "For how long?"
     notes: |
-      The last chapter ended on carbon dioxide, differenced twice: still an
-      autocorrelation of -0.30 one month apart and -0.42 twelve months apart.
-      Autocorrelation says that a series remembers, not how.
+      A question from the officer's desk. Autocorrelation says that a series
+      remembers. The officer needs to know how.
 
   - layout: content
     heading: An echo or a ripple
@@ -20,7 +19,7 @@ slides:
       | **Echo** | 10 | 8 | 6.4 | 5.1 | 4.1 |
       | **Ripple** | 10 | 8 | 0 | 0 | 0 |
 
-      A made-up clinic, one month with 10 visits too many.
+      A simulated clinic, one month with 10 visits too many.
     notes: |
       Then no further surprise. An echo
       keeps a share of where the series stood (autoregressive, AR). A ripple passes
@@ -137,7 +136,8 @@ slides:
     notes: |
       The surprise is measured on the scale of ratios. If it was 1.5 times the
       expected cases, the forecast two months on is 1.8 times what it would have
-      been.
+      been. The doctor objects that nobody thinks like the formula: 1.37 of last
+      month, minus 0.45 of the month before, corrected for last year.
 
   - layout: figure
     heading: For how long?
@@ -177,10 +177,11 @@ slides:
       mosquitoes or control work.
 
   - layout: statement
-    heading: Nobody thinks like that
+    heading: A range on the form
     body: |
-      1.37 of last month, minus 0.45 of the month before, corrected for last year.
+      The score cannot rank the two models. We choose one, and say that we chose.
 
-      Can we simply forget slowly?
+      A range for December 2025 goes on the form, in pencil.
     notes: |
-      The next chapter: Forgetting Slowly.
+      Reported cases, since the sheet holds no beds. Neither range has been tried
+      on months the model had not seen.

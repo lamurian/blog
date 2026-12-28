@@ -39,51 +39,52 @@ logs <- log(monthly)
 month[is.na(monthly)]
 ```
 
-Every baseline in [Deaths Nobody Expected](/lectures/time-series/excess/) assumed
-a level that we never see: how many would die in a week, season and chance aside. We drew it as an average or a straight line, and had to
-hope.
+The district health officer is scrolling down the sheet of dengue reports and
+stops. "February 2016. Blank, in every province."
 
-The same trouble sits on the district health officer's desk. The officer scrolls
-down the dengue sheet and stops. "February 2016. Blank, in every province."
 "Dengue did not take February off," says the doctor. "Put something in."
 
-What number? **What is the true level behind a noisy count, how does it drift,
-and what do we put in a month that nobody recorded?**
-
-These are real reports of dengue in Indonesia, month by month from 2015 to 2024,
-all provinces added together.[^data] February 2016 and September 2020 are blank.
+Keeping [that sheet](/lectures/time-series/order/) is your job. It runs month by
+month from 2015 to 2024 and counts the dengue cases reported in all of
+Indonesia.[^data] The blanks, February 2016 and September 2020, do not mean that
+there were no cases.
 [Three Things in One Line](/lectures/time-series/decomposition/) put a value
 between the neighbours into each, and called it an invention.
+
+To put something better in, we need to know **the level behind a noisy count,
+how that level drifts, and what belongs in a month that nobody recorded**.
 
 ## A light on a collar
 
 [The Drunkard's Walk](/lectures/time-series/stationarity/) had a tired walker
 with a dog on a leash. Meet them again on a dark night, when all you can see is
 the light on the dog's collar. The light jumps left and right. Somewhere behind
-it the walker goes a slow, wandering way. Where is the walker now?
+it the walker goes a slow, wandering way, and we want to know where the walker
+is now.
 
-The light is the count. The walker is the **level**: where the series really
-stands. Two things move the light. The walker takes a step, and the step stays:
-next month starts from there. The dog darts aside, and next month that is
-forgotten. The walker's steps are called **drift**, the dog's darts **noise**.
+The light is the count. The walker is the **level**, which is where the series
+really stands. Two things move the light. When the walker takes a step, the
+step stays, and next month starts from there. When the dog darts aside, next
+month forgets it. The walker's steps are called **drift** and the dog's darts
+**noise**.
 
 A model with a hidden part that moves by its own rule, and that we see only
 through noise, is a **state-space model**. The simplest, a level that takes
 random steps with counts scattered around it, is the **local level model**. It
-needs two sizes: how far the level steps in a month, and how far a count
-scatters.
+needs two sizes, which say how far the level steps in a month and how far a
+count scatters.
 
 ## Meet in the middle, and remember your doubt
 
 You have a belief about the level, and you are unsure of it. Then a new count
-arrives, which is noisy too. Which do you believe?
+arrives, which is noisy too, and you have to decide how much to believe each.
 
-Both, in shares. The surer you are of the old belief, the less the new count
-moves it. So we carry the belief and its **doubt**, the square of a typical
-miss (the variance). Such squares simply add.
+We believe both, in shares. The surer you are of the old belief, the less the
+new count moves it. So we carry the belief and its **doubt**, the square of a
+typical miss (the variance). Such squares simply add.
 
 We try July to November 2020, counts in thousands, with the blank September in
-the middle. We pick round sizes: a month of drift adds a doubt of 2 to the
+the middle. We pick round sizes. A month of drift adds a doubt of 2 to the
 level, and one count carries a doubt of 4.
 
 ::: {.walkthrough title="What do we believe, month by month?"}
@@ -114,32 +115,32 @@ round(rbind(before, share, level, doubt), 2)
 
    `r doubt[1]` + `r step` = `r before[2]`
 
-3. August says `r y[2]`, with a doubt of `r noise`. Equal doubts, so equal
-   trust: move half the way, and the doubt halves.
+3. August says `r y[2]`, with a doubt of `r noise`. The two doubts are equal,
+   so we move half the way, and the doubt halves.
 
-   share: `r before[2]` / (`r before[2]` + `r noise`) = `r share[2]`
+   share = `r before[2]` / (`r before[2]` + `r noise`) = `r share[2]`
 
-   level: `r level[1]` + `r share[2]` × (`r y[2]` − `r level[1]`) = `r level[2]`
+   level = `r level[1]` + `r share[2]` × (`r y[2]` − `r level[1]`) = `r level[2]`
 
-   doubt: `r before[2]` × `r 1 - share[2]` = `r doubt[2]`
+   doubt = `r before[2]` × `r 1 - share[2]` = `r doubt[2]`
 
-4. September is blank. The level stays and the doubt grows.
+4. September is blank. The level stays at `r level[3]` and the doubt grows.
 
-   level `r level[3]`, doubt `r doubt[2]` + `r step` = `r doubt[3]`
+   doubt = `r doubt[2]` + `r step` = `r doubt[3]`
 
 5. October says `r y[4]`. The doubt is larger now, so the count gets more.
 
-   share: `r before[4]` / (`r before[4]` + `r noise`) = `r share[4]`
+   share = `r before[4]` / (`r before[4]` + `r noise`) = `r share[4]`
 
-   level: `r level[3]` + `r share[4]` × (`r y[4]` − `r level[3]`) = `r level[4]`
+   level = `r level[3]` + `r share[4]` × (`r y[4]` − `r level[3]`) = `r level[4]`
 
-   doubt: `r before[4]` × `r 1 - share[4]` = `r doubt[4]`
+   doubt = `r before[4]` × `r 1 - share[4]` = `r doubt[4]`
 
 6. November says `r y[5]`.
 
-   share: `r before[5]` / (`r before[5]` + `r noise`) = `r two(share[5])`
+   share = `r before[5]` / (`r before[5]` + `r noise`) = `r two(share[5])`
 
-   level: `r level[4]` + `r two(share[5])` × (`r y[5]` − `r level[4]`) =
+   level = `r level[4]` + `r two(share[5])` × (`r y[5]` − `r level[4]`) =
    `r one(level[5])`
 
 ::: {.result}
@@ -178,12 +179,12 @@ nurse <- HoltWinters(ts(cancer), beta = FALSE, gamma = FALSE)
 round(c(filter = gain, smoothing = nurse$alpha), 3)
 ```
 
-This is the nurse's rule from
-[Forgetting Slowly](/lectures/time-series/smoothing/): exponential smoothing
-gives the same forecasts as a settled local level model. The filter also works
-out the share, and raises it after a gap. On the weekly cancer deaths of that
-chapter it gives the newest week `r pct(gain)`. Trying weight after weight
-there gave `r pct(nurse$alpha)`.
+This is the ward nurse's rule of thumb from
+[Forgetting Slowly](/lectures/time-series/smoothing/), because exponential
+smoothing gives the same forecasts as a settled local level model. The filter
+also works out the share by itself and raises it after a gap. On the weekly
+cancer deaths of that chapter it gives the newest week `r pct(gain)`, where
+trying weight after weight gave `r pct(nurse$alpha)`.
 
 ::: {.deeper title="Smoothing, ARIMA, and a forecast that watches other series"}
 With steady sizes the doubt stops changing. Write \(q = Q / H\). The gain
@@ -244,8 +245,8 @@ grows or fades. A step size of zero brings back the fixed share.
 
 ## What we knew then, and what we know now
 
-The filter runs forwards: its belief about September uses nothing later. Today
-we also have October, which came in low. The
+The filter runs forwards, so its belief about September uses nothing later. By now
+we also know October, which came in low. The
 **smoother** runs back from the last month to the first, and lets each month
 learn from those after it.
 
@@ -263,23 +264,23 @@ for (t in 4:1) {
 round(rbind(back, now, unsure), 2)
 ```
 
-1. Nothing comes after November, so there the smoother agrees with the filter:
+1. Nothing comes after November, so there the smoother agrees with the filter at
    `r two(now[5])`.
 
 2. In October the filter believed `r two(level[4])`, and expected the same for
    November. November came out at `r two(now[5])`. October takes a share of that
-   news: its own doubt over the doubt of the expectation.
+   news, equal to its own doubt over the doubt of the expectation.
 
-   share: `r doubt[4]` / `r doubt[4] + step` = `r two(back[4])`
+   share = `r doubt[4]` / `r doubt[4] + step` = `r two(back[4])`
 
    `r two(level[4])` + `r two(back[4])` × (`r two(now[5])` − `r two(level[4])`)
    = `r two(now[4])`
 
 3. September, then August, take their share in the same way.
 
-   September: `r two(now[3])`
+   September = `r two(now[3])`
 
-   August: `r two(now[2])`
+   August = `r two(now[2])`
 
 ::: {.result}
 At the time, September looked like `r level[3]` thousand, with a doubt of
@@ -350,9 +351,10 @@ level. Harvey's book and that of Durbin and Koopman treat the general case.[^boo
 ## Does it find a level that we hid?
 
 A method that reports what nobody sees should first be tried where we can see.
-So we **simulate** a clinic. We set the level and let it take steps of typical
-size 4. Counts scatter around it with typical size 12. We delete eight months,
-and tell the filter the two sizes and the counts, never the level.
+So we **simulate** a clinic. We set its level ourselves and let it
+take steps of typical size 4. Counts scatter around it with typical size 12. We
+delete eight months and tell the filter the two sizes and the counts, never the
+level.
 
 ```{r}
 #| chunk: simulate
@@ -383,7 +385,7 @@ round(c(counts = typical(seen - truth),
 
 ```{r}
 #| label: fig-sim
-#| fig-cap: "Simulated. Dots: counts. Dashed: the level we set. Solid line and band: the estimate and its 95% range. No counts in the shaded months."
+#| fig-cap: "Simulated clinic. Dots are counts, the dashed line the level we set, and the solid line and band the estimate and its 95% range. Shaded months have no counts."
 #| fig-alt: "Two panels over 100 simulated months. In both, noisy dots scatter around a slowly wandering dashed level, and a solid estimate follows it inside a band. In the upper panel, the filter, the band swells through the eight months without counts while the estimate runs flat, then shrinks at once. In the lower panel, the smoother, the line is smoother, lies closer to the dashed level, and crosses the gap in a slope with a lower, rounder band."
 #| fig-height: 5.2
 panels <- c("Filter: what we knew then",
@@ -412,7 +414,7 @@ In @fig-sim the counts typically miss the true level by
 `r num(typical(seen - truth))`, the filter by `r num(typical(filtered - truth))`
 and the smoother by `r num(typical(drop(smoothed$smooth) - truth))`. In the gap
 the filter carries its last level forward, and its range widens. The smoother
-knows where the level came out.
+also uses the months after the gap, so it knows where the level came out.
 
 ```{r}
 #| chunk: many-sims
@@ -434,7 +436,7 @@ never promise.
 ## Dengue keeps a calendar
 
 Dengue rises and falls with the year, so a level alone will not do. We add a
-**season**: a factor for each calendar month, by which the level is multiplied,
+**season**, a factor for each calendar month, by which the level is multiplied,
 and which may itself change slowly. A model built from named parts like these is
 called a **structural model**.
 
@@ -485,11 +487,12 @@ round(100 * c(in_2016 = median(apart[13:24]),
               largest_later = max(apart[25:120])))
 ```
 
-The level's step comes out large: a typical month moves it by about
+The level's step comes out large. A typical month moves it by about
 `r pct(exp(sqrt(sizes[["step"]])) - 1)`. The other two come out at zero.
 
-A season that does not change gives every year the same calendar: January stands
-at `r two(season[1])` times the level, September at `r two(season[9])`.
+A season that does not change gives every year the same calendar, in which
+January stands at `r two(season[1])` times the level and September at
+`r two(season[9])`.
 [Three Things in One Line](/lectures/time-series/decomposition/) drew a season
 that shrank. This model finds no need for that, and ten years cannot settle it.
 
@@ -501,7 +504,7 @@ out.
 
 ```{r}
 #| label: fig-level
-#| fig-cap: "Dengue. Dots: reported cases. Solid: the level with the season taken out, as we see it now. Dashed: as the filter saw it then. Log scale."
+#| fig-cap: "Dengue. Dots are reported cases. The lines are the level with the season taken out, solid as we see it now and dashed as the filter saw it then. Log scale."
 #| fig-alt: !expr sprintf("Monthly dengue cases from 2015 to 2024 as dots, and two nearly coinciding lines for the level, which swings between about %s and %s with the highest peaks in 2016 and 2024. In 2016 the dashed line lies clearly apart from the solid one; later they are close. Each January the dots stand well above the lines, each September below.", hundreds(min(level_now)), hundreds(max(level_now)))
 #| fig-height: 3.8
 whens <- c("Level, now", "Level, then")
@@ -521,7 +524,7 @@ ggplot(levels_seen, aes(month, level)) +
 ```
 
 In @fig-level the two lines part in 2016, when the model had seen each calendar
-month only once: a typical gap of `r pct(median(apart[13:24]))`. From 2017 on it
+month only once, by a typical gap of `r pct(median(apart[13:24]))`. From 2017 on it
 is `r pct(median(apart[25:120]))`.
 
 The effect of rain or of a law can be one more hidden number for the filter to
@@ -715,7 +718,7 @@ For September 2020 the model says `r hundreds(fills$cases[2])`, from
 
 ```{r}
 #| label: fig-blanks
-#| fig-cap: "The two blank months. Circle: the estimate now, with all later months. Triangle: the guess at the time. Bars: 95% ranges."
+#| fig-cap: "The two blank months. The circle is the estimate now, with all later months, and the triangle the guess at the time. Bars are 95% ranges."
 #| fig-alt: !expr sprintf("Two panels of monthly cases around the blanks. Around February 2016 the circle sits near %s with a bar from %s to %s; the triangle beside it has about the same height and a much longer bar, up to %s. Around September 2020 the circle sits near %s, between the recorded August and October, and the triangle is higher with a longer bar.", hundreds(fills$cases[1]), hundreds(fills$low[1]), hundreds(fills$high[1]), hundreds(then_fills[1, "high"]), hundreds(fills$cases[2]))
 #| fig-height: 5
 panels <- c("Around February 2016", "Around September 2020")
@@ -748,26 +751,20 @@ ggplot(around, aes(month, cases)) +
 The later months narrow it. For September 2020 the guess at the time was
 `r hundreds(then_fills[2, "cases"])`.
 
-Keep a filled number apart from the reports, and say so when it goes into a
-total. The year 2016 comes to about
-`r num(round(sum(monthly[year == 2016], na.rm = TRUE) + fills$cases[1], -3))`
-cases, of which about `r num(round(fills$cases[1], -3))` are our estimate and
-nobody's report.
-
 ## Hide what we know
 
 Nobody will ever tell us what February 2016 held. So we hide months that were
 recorded, from 2016 to 2023, one at a time, fill each from the rest, and
-compare. Four ways compete:
+compare four ways of filling.
 
-- our level and season model, its three sizes fitted again each time;
-- halfway between the month before and the month after;
-- the average of the same month in the year before and the year after;
+- Our level and season model, its three sizes fitted again each time.
+- Halfway between the month before and the month after.
+- The average of the same month in the year before and the year after.
 - SSA, the method of
-  [Three Things in One Line](/lectures/time-series/decomposition/): guess the
-  hole, rebuild the series from its main shapes, take the rebuilt value, and
-  repeat until it settles.[^gaps] We chose its window and number of shapes on
-  2015 and 2024, which are not in the test.
+  [Three Things in One Line](/lectures/time-series/decomposition/). It guesses
+  the hole, rebuilds the series from its main shapes, takes the rebuilt value
+  and repeats until that settles.[^gaps] We chose its window and number of
+  shapes on 2015 and 2024, which are not in the test.
 
 ```{r}
 #| chunk: ssa
@@ -872,13 +869,13 @@ knitr::kable(
                   "the fills came closer than the middle miss."))
 ```
 
-The model did best, and the same month in the years beside did badly: dengue's
-level differs too much between years. The model is also a halfway rule, with the
+The model did best, and the same month in the years beside did badly, since
+dengue's level differs too much between years. The model is also a halfway rule, with the
 calendar taken out first. That brought it closer than plain halfway by
 `r tens(mean(gain_cases))` cases a month on average, with plausible values from
 `r tens(edge[1])` to `r tens(edge[2])` (a 95% interval).
 
-Did the ranges hold the truth? The 95% ranges held `r sum(within(0.95))` of the
+The ranges were tested too. The 95% ones held `r sum(within(0.95))` of the
 `r length(test)` hidden counts.
 ```{r}
 #| include: false
@@ -886,20 +883,21 @@ missed <- month[test][!within(0.95)]
 turn <- sum(format(missed, "%m") %in% c("12", "01"))
 ```
 `r if (turn == length(missed)) "All the misses" else paste(turn, "of the", length(missed), "misses")`
-fell in a December or a January: the jump into January differs a lot from year
-to year. The narrower
-ranges were too wide: ranges meant to hold half the counts held
-`r pct(mean(within(0.5)))`. The model expects misses shaped like a bell, and
-dengue gives many small ones and a few large.
+fell in a December or a January, because the jump into January differs a lot
+from year to year. The narrower ranges were too wide, since ranges meant to hold
+half the counts held `r pct(mean(within(0.5)))`. The model expects misses shaped
+like a bell, and dengue gives many small ones and a few large.
 
 SSA gave no range, and it depends heavily on what we ask of it.
 
 ::: {.takeaway}
-Fill a blank with an estimate and its doubt, mark it as an estimate, and test
-the way of filling on months whose answer you know.
+On hidden months the level and season model's middle miss was
+`r pct(scores["middle", "model"], 1)`, against
+`r pct(scores["middle", "halfway"], 1)` for halfway between the neighbours. So
+it fills the two blanks, each with its range and marked as an estimate.
 :::
 
-These results are for single months. Longer holes are harder.
+These results are for single months, and longer holes are harder.
 
 ::: {.deeper title="SSA's choices, and holes of three and six months"}
 The loop used here follows Kondrashov and Ghil. Golyandina and Osipov fill gaps
@@ -1007,16 +1005,15 @@ A sentence for a report: "Missing months were estimated with a structural model
 marked as estimates and given with 95% ranges."
 :::
 
-## One line, and thirty-three
+## Back into the officer's sheet
 
-The officer types the two estimates into the sheet, in another colour, each with
+The officer types the two estimates into the sheet in another colour, each with
 its range. "February," you tell the doctor, "probably brought about
-`r num(round(fills$cases[1], -3))` cases."
-
-We followed one hidden level under one line, the whole country's. That line is a
-sum over thirty-three provinces, each with a level and a season of its own. Do
-they move together, and do thirty-three series know more than one? That is
-[Thirty-Three Provinces](/lectures/time-series/many/).
+`r num(round(fills$cases[1], -3))` cases." The colour stays with the number when
+it goes into a total. The year 2016 comes to about
+`r num(round(sum(monthly[year == 2016], na.rm = TRUE) + fills$cases[1], -3))`
+cases, of which about `r num(round(fills$cases[1], -3))` are our estimate and
+nobody's report.
 
 [^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

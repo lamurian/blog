@@ -8,10 +8,9 @@ slides:
 
       **411 people** died that day. A usual day saw about 115.
     notes: |
-      The nurse of the last chapter asked what one hot day does. The centre is
-      too small to say, so we borrow a city: daily deaths and average
-      temperature, 1987 to 2000. These were people. Who they were is not in the
-      file.
+      The nurse at health centre 5 asks what one hot day does. The centre is too
+      small to say, so we use Chicago's daily deaths and average temperature,
+      1987 to 2000. These were people. Who they were is not in the file.
 
   - layout: figure
     heading: The hottest days came first
@@ -186,7 +185,7 @@ slides:
       the season was removed.
 
   - layout: content
-    heading: What the nurse can take home
+    heading: For the staff at health centre 5
     body: |
       - Heat: the hot day and the next three
       - Cold: from the next day, for two weeks
@@ -206,11 +205,3 @@ slides:
     notes: |
       One extreme week carries much of what we know about days this hot. Who
       died, and of what, is not in the file.
-
-  - layout: statement
-    heading: A change that somebody made
-    body: |
-      Heat comes and goes by itself. What about a change with a date and a
-      purpose?
-    notes: |
-      The next chapter: the seat belt law in Great Britain.

@@ -36,7 +36,7 @@
     },
     "fig-pair": {
       "alt": "Two bar charts over shifts from 6 months behind to 6 ahead. As recorded, a broad hill of bars with its top at the same month, 0.77. Season and memory taken out, one tall bar at the same month, 0.43, a small one where Jakarta leads by one month, 0.13, and the rest near zero.",
-      "caption": "Right of zero, Jakarta leads. Dashed lines: roughly how far chance goes.",
+      "caption": "Right of zero, Jakarta leads. The dashed lines show roughly how far chance goes.",
       "code": "ggplot(bars(real[c(1, 3), ], ways[c(1, 3)]), aes(lag, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_hline(yintercept = c(-line, line), linetype = \"dashed\",\n             linewidth = 0.4) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(breaks = seq(-6, 6, 2)) +\n  labs(x = \"Months by which Jakarta leads\", y = \"Correlation\")",
       "figure": "figures/fig-pair-1.svg",
       "output": ""
@@ -50,7 +50,7 @@
     },
     "fig-sim": {
       "alt": "Three bar charts over shifts from 6 months behind to 6 ahead. As recorded, a smooth wave of bars with its top at -2 months, 0.79. Season taken out, a hill with its top at 2 months, 0.64. Season and memory taken out, one clear bar at 2 months, 0.46, and small bars elsewhere.",
-      "caption": "Simulated. The truth is that the first district leads by two months (dashed line).",
+      "caption": "Simulated districts. The first leads by two months (dashed line).",
       "code": "ways <- c(\"As recorded\", \"Season taken out\",\n          \"Season and memory taken out\")\nbars <- function(r, ways) {\n  data.frame(lag = rep(lags, each = length(ways)), r = c(r),\n    way = factor(ways, levels = ways))\n}\nggplot(bars(made, ways), aes(lag, r)) +\n  geom_col(width = 0.7, fill = \"#0f7981\", colour = NA) +\n  geom_hline(yintercept = 0, linewidth = 0.4) +\n  geom_vline(xintercept = 2, linetype = \"dashed\",\n             linewidth = 0.5) +\n  facet_wrap(~way, ncol = 1) +\n  scale_x_continuous(breaks = seq(-6, 6, 2)) +\n  labs(x = \"Months by which the first district leads\",\n       y = \"Correlation\")",
       "figure": "figures/fig-sim-1.svg",
       "output": ""
@@ -195,8 +195,8 @@
     "content/lectures/time-series/many/figures/fig-pair-1.svg": "42ee9ff9f4fabda0a4b0634f5f9aa438dfa10f42584eb40f23a2007577343940",
     "content/lectures/time-series/many/figures/fig-peaks-1.svg": "4653a3a3705bd3ff748d9d7b35ec6fdb24f7f427a18c9832aceb86fac1c2ff8c",
     "content/lectures/time-series/many/figures/fig-sim-1.svg": "1e687889f2f8893fb3f4052d3d86b790506da584f48fdac19d25902eb28dee0a",
-    "content/lectures/time-series/many/index.md": "627154a1f07033522b125c3aa36d5f210b5c6eedff198d7fd4b14896bf7f179a",
-    "content/lectures/time-series/many/index.qmd": "17841c497432dfcb7c94ab2d0ad2f001d26bc42059bb50016b0b1eeb20463f5e",
+    "content/lectures/time-series/many/index.md": "ea3f487b10804ee368d0c5ca79fc95b7628ce5fc11081c8538b5363668fec872",
+    "content/lectures/time-series/many/index.qmd": "42e56595d5a61a51a79a3925278c7d62e2b5a1ba1642ad0f0f5eafa18cc2eea2",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

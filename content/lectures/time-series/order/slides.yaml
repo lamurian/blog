@@ -4,9 +4,9 @@ subtitle: Ten years of dengue, sorted by size
 slides:
   - layout: statement
     body: |
-      The health officer keeps ten years of dengue, month by month.
+      The hospital's form asks how many beds to keep free next year.
 
-      The doctor sorts them from small to large.
+      The doctor sorts the officer's ten years of dengue from small to large.
 
       "Tidier." The officer turns pale.
     notes: |
@@ -87,7 +87,8 @@ slides:
     heading: Could luck have done this?
     chunk: fig-luck
     notes: |
-      10,000 shuffles. The highest reaches 0.35, the real order gives 0.77.
+      The statistician's challenge. 10,000 shuffles. The highest reaches 0.35,
+      the real order gives 0.77.
       This says the order matters. It does not say why, and it does not show
       that one month caused the next. The sorted sheet gives 0.95, a memory
       made by sorting.
@@ -161,10 +162,9 @@ slides:
       against its own past.
 
   - layout: statement
-    heading: One line, three things
+    heading: Back in date order
     body: |
-      A trend, a season and longer waves, on top of one another.
-
-      Can we pull them apart?
+      The total and the mean could never have said when dengue comes. The order can.
     notes: |
-      The next chapter: Three Things in One Line.
+      The form still asks for beds and the sheet still holds reported cases.
+      It will have to be answered from the sheet in the order in which it came.

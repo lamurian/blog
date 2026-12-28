@@ -18,8 +18,8 @@ slides:
       What is the true level behind a noisy count, how does it drift, and what
       do we put in a month that nobody recorded?
     notes: |
-      The last chapter's baselines assumed a level that we never see. Here we
-      follow it as it drifts.
+      The officer has stopped at a blank month and the doctor wants something in
+      it. A level that nobody sees has to be followed as it drifts.
 
   - layout: content
     heading: A light on a collar
@@ -188,17 +188,18 @@ slides:
 
   - layout: statement
     body: |
-      Fill a blank with an estimate and its doubt, mark it as an estimate, and
-      test the way of filling on months whose answer you know.
+      Hidden months, filled one at a time: the level and season model missed by
+      **6.2%** in the middle, halfway between neighbours by 8.9%.
     notes: |
       Longer holes are harder: with three or six months hidden, the model's 95%
       ranges held 90% and 87% of the counts.
 
   - layout: statement
-    heading: One line, and thirty-three
+    heading: Back into the officer's sheet
     body: |
-      Each province has a level and a season of its own.
+      February 2016: probably about **27,000** cases, typed in another colour.
 
-      Do thirty-three series know more than one?
+      2016 comes to about 199,000, of which 27,000 are nobody's report.
     notes: |
-      Next chapter: Thirty-Three Provinces.
+      Both filled months go in with their ranges, and the colour stays with the
+      number when it goes into a total.

@@ -17,23 +17,25 @@ params:
 ---
 
 
-The models of [Two Kinds of Memory](/lectures/time-series/arima/) weigh the
-past by a formula. The nurse who plans the beds does it by feel. "Mostly last
-week, and a little of the week before."
+Every week the ward nurse has to guess how many beds the next week will need,
+and does it by feel. "Mostly last week," the nurse says, "and a little of the
+week before." It is a small version of the question on [the hospital's
+form](/lectures/time-series/order/), which asks the district health officer's
+office, where you look after the numbers, about beds for a whole year.
 
 The doctor is not satisfied. "And the week before that? Nothing at all?"
 
-**How much should last week count, how much the week before, and how much the
-same week last year?**
+So we put the rule on trial and ask **how much last week should count, how much
+the week before, and how much the same week last year**.
 
-The ward's own numbers are too few to settle this. We practise on weekly
-deaths in the United States, 2014 to 2019, real and final
-counts.[^1] Each week stands for tens of thousands of people.
+The ward's own numbers are too few to settle this. We practise on deaths in the
+United States by week from 2014 to 2019, which are real and final
+counts.[^1]
 
 We start with deaths from cancer, about 11,400 a
-week. Winter lifts them only a little and they drift very slowly, a fair first
-try for the nurse's rule. Then we hide 2019. Whatever we choose, we choose on
-2014 to 2018, and the hidden weeks are kept for the test.
+week. Winter lifts them only a little and they drift very slowly, which makes
+them a fair first try for the nurse's rule. We also hide 2019. Every choice is
+made on 2014 to 2018 alone, and the hidden weeks are kept for the test.
 
 {{% lectures/code %}}
 
@@ -60,23 +62,21 @@ round(tapply(weekly$cancer, weekly$year, mean))
 
 ## Two stubborn ways to guess
 
-Picture two colleagues. The first remembers only the newest week and says "same
-again". The second forgets nothing and weighs everything equally: the guess is
-the average of all the weeks so far.
+Picture two colleagues who could advise the nurse. One remembers only the newest
+week and says "same again". The other forgets nothing and guesses the average of
+all the weeks so far, each counted equally.
 
 <figure id="fig-stubborn">
 <img src="figures/fig-stubborn-1.svg" alt="Dots of weekly cancer deaths over 2017 and 2018, mostly between 11,000 and 12,000, higher in each winter. A jagged line repeats each week one step later. A dashed line, the average of all weeks so far, is almost flat near 11,400." loading="lazy">
 <figcaption>Figure 1: Deaths from cancer by week, 2017 and 2018 (dots), and the two stubborn guesses. One jumps with every chance wobble, the other hardly moves.</figcaption>
 </figure>
 
-To keep score, take each week's miss, the count minus the guess. Square the
-misses, so that large ones count for more, average them and take the square
+To keep score, take each week's miss, which is the count minus the guess. Square
+the misses, so that large ones count for more, average them and take the square
 root. Call that the **typical miss**. Over 2014 to 2018 it is
 208 deaths for "same again" and
-227 for the long average.
-
-One colleague chases noise, the other is slow to notice any change. The nurse
-stands somewhere between.
+227 for the long average. The nurse's rule belongs
+somewhere between them.
 
 {{% lectures/code %}}
 
@@ -119,8 +119,8 @@ Think of a jug of squash. Each week you pour some out and top the jug up from a
 new bottle. The newest bottle tastes strongest, and every older one is still in
 there, ever more diluted.
 
-A forecast can work the same way. Keep one running number. When a new week
-arrives, move the number part of the way towards it. We try four tenths of the
+A forecast can work the same way, with one running number that moves part of the
+way towards each new week. We try four tenths of the
 way, a share picked only to make the sums easy.
 
 {{% lectures/walkthrough id="1" %}}
@@ -197,9 +197,9 @@ as.vector(predict(ready, 1))
 {{% /lectures/walkthrough %}}
 
 This is **simple exponential smoothing**. The share moved towards each new week
-is the **smoothing weight**. The running number is the **level**: where the
-series stands, with the jitter smoothed off. It seems to hold no history, yet
-it holds all of it.
+is the **smoothing weight**. The running number is the **level**, which is where
+the series stands with the jitter smoothed off. It is a single number, and yet
+every past week is still in it.
 
 {{% lectures/walkthrough id="2" %}}
 What is each past week worth in that forecast?
@@ -254,9 +254,9 @@ sum(share * rev(five))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So the doctor has an answer: the week before that counts too, only less. The
-shares shrink by the same factor at each step, which is the "exponential" in
-the name. The weight decides how fast they shrink (<a href="#fig-weights" class="quarto-xref">Figure 2</a>).
+So the doctor's week before that does count, only less. The shares shrink by the
+same factor at each step, which is where "exponential" in the name comes from.
+The weight decides how fast they shrink, as <a href="#fig-weights" class="quarto-xref">Figure 2</a> shows for three weights.
 
 <figure id="fig-weights">
 <img src="figures/fig-weights-1.svg" alt="Three bar charts of the share of the forecast given to the weeks 1 to 12 steps back. With weight 0.1 the bars start low and shrink very gently. With weight 0.4 the first bar is four tenths and the bars are tiny after about eight weeks. With weight 0.8 nearly everything is in the first bar." loading="lazy">
@@ -264,8 +264,8 @@ the name. The weight decides how fast they shrink (<a href="#fig-weights" class=
 </figure>
 
 With a weight of 0.1, the newest five weeks supply only 41% of
-the forecast. With 0.8 they supply nearly all of it. A weight of 1 is the first
-colleague, who remembers one week.
+the forecast. With 0.8 they supply nearly all of it, and a weight of 1 is "same
+again".
 
 {{% lectures/deeper %}}
 The recipe written out, and where it starts
@@ -294,9 +294,6 @@ forecasts, each made for the week just ahead, have the smallest sum of squared
 misses. `HoltWinters` searches between 0 and 1.
 
 {{% /lectures/deeper %}}
-
-The rule is built. Four tenths, though, came from nowhere.
-
 {{% lectures/code %}}
 
 ``` r
@@ -317,9 +314,9 @@ ggplot(fades, aes(back, share)) +
 
 ## Let the past choose the weight
 
-Instead of feeling for the weight, try every one. Walk through 2014 to 2018,
-forecast each week from the weeks before it, and keep the weight with the
-smallest typical miss.
+Four tenths was picked for easy sums, so we now try every weight. For each one we walk through 2014 to 2018, forecasting
+each week from the weeks before it, and we keep the weight with the smallest
+typical miss.
 
 <figure id="fig-choose">
 <img src="figures/fig-choose-1.svg" alt="A curve of typical miss against smoothing weight from 0 to 1. It falls steeply from 226 deaths, has a broad flat bottom between about 0.3 and 0.5 near 174, and rises to 208 at a weight of 1." loading="lazy">
@@ -334,40 +331,39 @@ of the forecast for next week's cancer deaths should come from the newest week.
 {{% /lectures/keynumber %}}
 
 The week before then gets 24%, and the one before that
-15%. "Mostly last week" was too much. The bottom of
-the curve in <a href="#fig-choose" class="quarto-xref">Figure 3</a> is flat, though: plausible weights run from
-0.29 to 0.47 (a 95% confidence interval).
+15%. So "mostly last week" was too much, since more
+than half of the forecast comes from older weeks. The bottom of the curve in
+<a href="#fig-choose" class="quarto-xref">Figure 3</a> is flat, though, and weights from 0.29 to
+0.47 are all plausible (a 95% confidence interval).
 
-Why neither all nor almost nothing? Think of each week's count as a level that
-wanders slowly, plus a jolt that is gone by the next week. If the level hardly
-moves and the jolts are large, average many weeks. If the level wanders far and
+To see why neither colleague had it right, think of each week's count as a
+level that wanders slowly, plus a jolt that is gone by the next week. If the
+level hardly moves and the jolts are large, average many weeks. If the level wanders far and
 the jolts are small, trust the newest one. For a series built in just this way,
-fading weights give the best forecast.[^2] The rule also belongs to
-the [ARIMA](/lectures/time-series/arima/) models, which predict a series from
-its own past values and surprises.
+fading weights give the best forecast.[^2]
 
-Now fix the weight, and forecast each week of 2019 one week ahead.
+With the weight fixed, we forecast each week of 2019 one week ahead.
 
 The smoothed forecast typically misses by 140 deaths,
 "same again" by 157 and the long average by
 192. The nurse's idea wins. Its margin over "same
-again" is modest and, judged on one year, could be anything from
+again" is modest. Judged on one year it could be anything from
 −8 to 35 deaths, so it
-might even be nothing.
+may even be nothing.
 
 A forecast should also say how far out it may be. Standing at the end of 2018,
 the rule says 11,610 cancer deaths for the first week of 2019, with a
 95% range of 11,270 to 11,950. For the
-last week of 2019 it says 11,610 again, having learnt nothing new, but
-the range widens to 10,620 to 12,600.
-The ranges assume that the future behaves like the past. Judging whether they
-keep their promise is the business of the next chapter.
+last week of 2019 it says 11,610 again, but the range widens to 10,620 to
+12,600. The ranges assume that the future behaves like the
+past, and we have not checked how often they hold.
 
 {{% lectures/deeper %}}
 The same forecast as an ARIMA model, and the range
 <!--slot-->
 
-An ARIMA\((0,1,1)\) model says that the **change** from one week to the next is
+[ARIMA](/lectures/time-series/arima/) models predict a series from its own past
+values and surprises. An ARIMA\((0,1,1)\) model says that the **change** from one week to the next is
 a fresh surprise \(e_t\) plus a multiple \(\theta\) of the surprise before:
 
 $$y_t - y_{t-1} = e_t + \theta \, e_{t-1}$$
@@ -556,20 +552,20 @@ Now give the rule the deaths from all causes, which [rise every winter and fall
 every summer](/lectures/time-series/decomposition/), and let the past choose
 again.
 
-The answer is a weight of 1.10: more than everything. In words, take
-the newest week and add a tenth of the miss just made on top. If the weight may
-not go beyond 1, it stops at 1.00, which is "same again".
+The answer is a weight of 1.10, which is more than everything. It means
+taking the newest week and adding a tenth of the miss just made on top. If the
+weight may not go beyond 1, it stops at 1.00, which is "same again".
 
 <figure id="fig-lag">
 <img src="figures/fig-lag-1.svg" alt="Weekly deaths from September 2017 to April 2018 as dots, rising from about 51,000 to a peak near 67,500 in January and falling again. The smoothed forecast is a line that stays below the dots all the way up and above them on the way down." loading="lazy">
 <figcaption>Figure 4: All deaths in the winter of 2017 to 2018, with forecasts one week ahead at the cancer weight, 0.38. While counts climb, the rule trails below them.</figcaption>
 </figure>
 
-<a href="#fig-lag" class="quarto-xref">Figure 4</a> shows why. An average of the past looks backwards. When counts climb
-week after week, it stays behind them: here it fell short in
+<a href="#fig-lag" class="quarto-xref">Figure 4</a> shows why. An average of the past looks backwards, so when counts climb
+week after week it stays behind them. At the cancer weight it fell short in
 every one of the 15 weeks
-from October to mid January. To catch up, the best single weight drops all memory
-and then leans forward. The rule remembers only one thing, a level, and this
+from October to mid January. The best single weight catches up by dropping all
+memory and then leaning forward. A level is all the rule remembers, and this
 series has more going on.
 
 {{% lectures/code %}}
@@ -603,15 +599,15 @@ ggplot(known[winter, ], aes(ending)) +
 
 ## Remember a slope and a season too
 
-So give the rule more running numbers, each nudged towards each new week with a
-weight of its own.
+We can give the rule more running numbers, each nudged towards each new week
+with a weight of its own.
 
-The first addition is a **slope**: how much the level changes from week to
-week. The forecast is the level plus the slope times the number of weeks ahead.
+The first addition is a **slope**, which is how much the level changes from week
+to week. The forecast is the level plus the slope times the number of weeks ahead.
 This is **Holt's method**.[^3] A slope taken at face value goes on for ever,
 so a **damped** version lets it fade as we look further.[^4]
 
-The second is a **season**: for each week of the year, how far that week
+The second is a **season**, which records for each week of the year how far it
 usually stands above or below the level. Level, slope and season make the
 **Holt--Winters** method.[^5]
 
@@ -751,9 +747,6 @@ c(ours = check$level, theirs = holt$coefficients[["a"]])
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Three memories should beat one.
-
 {{% lectures/code %}}
 
 ``` r
@@ -806,10 +799,10 @@ stands at the end of 2018 and forecasts the whole year at once.
 Table 1: Typical miss in deaths a week over 2019, all causes. Smaller is better.
 {{% /lectures/table %}}
 
-<a href="#tbl-test" class="quarto-xref">Table 1</a> is humbling. One week ahead, "same again" is very hard to
-beat: the two recipes with a slope come in under it by only
-17 deaths at most, and Holt--Winters
-does worse. A whole year ahead, the winner is "same week last
+<a href="#tbl-test" class="quarto-xref">Table 1</a> is humbling for the cleverer recipes. One week ahead "same again" is very hard to beat. The two recipes with a
+slope come in under it by only
+17 deaths at most, and Holt--Winters does
+worse. A whole year ahead, the winner is "same week last
 year", which needs no weights at all.
 
 <figure id="fig-year">
@@ -820,7 +813,7 @@ year", which needs no weights at all.
 Holt's method carried the rise of late December on for 52 weeks, straight
 through the summer (<a href="#fig-year" class="quarto-xref">Figure 5</a>).
 
-Holt--Winters is subtler. Its forecast has the shape of 2018, set on the level
+Holt--Winters' forecast has the shape of 2018, set on the level
 of the latest weeks. In December 2017, as the heaviest winter of these six
 years set in, deaths had shot up from 54,762 to
 61,093 in four weeks. In December 2018 they rose only from
@@ -829,23 +822,23 @@ year's rise, did not get it, and concluded that the level had sunk, to
 50,591. So the forecast for 2019 ran too low, on
 average by 3,300 deaths a week.
 
-Is it a poor recipe, then? Stand four weeks earlier, at the start of December
-2018, and forecast the next 52 weeks again.
+Suppose we had stood four weeks earlier, at the start of December 2018.
 
 Now Holt--Winters typically misses by 1,565 deaths, and "same week
-last year" by 2,512. Over 14 starting weeks, one
-every four weeks from the end of 2017, Holt--Winters came closer in 11.
-The forecast years overlap, so these are far from 14 separate
-trials, but the verdict plainly depends on where we stood.
+last year" by 2,512. We tried 14 starting weeks,
+one every four weeks from the end of 2017. Their forecast years overlap, so they
+are far from separate trials, but the verdict plainly depends on where we stood.
 
 {{% lectures/takeaway %}}
 
-A forecast tested from one starting week has been tested once.
+A year ahead, Holt--Winters came closer than "same week last year" from
+11 of 14 starting weeks, so a test from one week can
+mislead.
 
 {{% /lectures/takeaway %}}
 
-[Same as Last Year?](/lectures/statistics/time/) makes this a habit: move the
-starting point along and average, a **rolling origin**.
+Averaging over many starting points is called a **rolling origin**, a habit of
+[Same as Last Year?](/lectures/statistics/time/).
 
 {{% lectures/deeper %}}
 Starting values, long seasons, and other traps
@@ -986,25 +979,21 @@ Starting values, long seasons, and other traps
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Which recipe for the ward
+## What the ward can take from this
 
-The nurse was right that recent weeks should count more, and that older ones
-should fade rather than vanish. How fast depends on the series.
+The nurse was nearly right. Recent weeks should count more and older ones should
+fade, at a pace that depends on the series.
 
-- A level that drifts slowly, like cancer deaths: simple smoothing, about
-  38% on the newest week and 24% on the one
-  before.
-- A strong season, a week ahead: the newest week carries nearly all.
-- A strong season, a year ahead: the same week last year matters most.
-- A steady climb: add a slope, and damp it if you look far.
+- Where the level drifts slowly, as with cancer deaths, simple smoothing puts
+  about 38% on the newest week and 24% on the
+  one before.
+- With a strong season, a week ahead, the newest week carries nearly all.
+- With a strong season, a year ahead, it depends on the week we stand at.
+- For a steady climb, add a slope, and damp it if you look far.
 
-In every case a simple guess is the bar to clear. These weights belong to national counts of deaths. A ward is smaller and
-noisier, so let the ward's own past choose its weight. None of this says why deaths
-rose or fell.
-
-Every recipe here gave a number, and one gave a range. How sure is it, and who
-checks? That is the next chapter,
-[Seventy Per Cent Sure](/lectures/time-series/scoring/).
+A simple guess is always the bar to clear, and none of this says why deaths
+rose or fell. These weights come from national counts, and a ward is smaller and
+noisier, so a ward should let its own past choose its weight.
 
 [^1]: National Center for Health Statistics. Weekly counts of deaths by
     state and select causes, 2014-2019, final counts by the week in which the

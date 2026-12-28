@@ -18,9 +18,11 @@ params:
 ---
 
 
-The Monday number for the last week of 2023 has arrived from health centre 5:
-7 patients with watery diarrhoea. The nurse there is counting
-packets of rehydration salts. "How many next week?"
+We stand at the last week of 2023. In the
+[district health officer's office](/lectures/time-series/order/) you have the
+count from health centre 5, 7 patients with watery diarrhoea. The
+nurse at health centre 5 has packets of rehydration salts to order. "How many
+people next week?" the nurse asks.
 
 You average every week of 2022 and 2023, which gives 4.3, measure
 the spread, 4.2, and draw a bell curve. "Nine weeks in ten," you say, "between −3 and
@@ -28,15 +30,13 @@ the spread, 4.2, and draw a bell curve. "Nine weeks in ten," you say, "between �
 
 "Minus three patients," says the doctor. "Will they bring some salts back?"
 
-[Rain Before Fever](/lectures/time-series/regression/) dealt with a whole
-country's dengue, thousands of cases a month. **When a week brings three cases,
-or none, what replaces the bell curve and the logarithm?**
+A bell curve or a logarithm copes with thousands of cases, so the problem is
+**what takes their place when a week brings three, or none**.
 
-The district is invented, the one of [The Monday
-Report](/lectures/community-epidemiology/surveillance/), and every count here is
+Health centre 5 belongs to the invented district, and every count here is
 **simulated**. We learn from 2022 and 2023 and keep 2024 hidden. In
-3 of those 104 weeks no report came. They are
-blank, which is not zero.
+3 of those 104 weeks no report came. Those
+weeks are blank, and a blank is not a zero.
 
 {{% lectures/code %}}
 
@@ -69,7 +69,7 @@ round(c(average = average, spread = spread, low = bell[1],
 
 ## A bell curve has no floor
 
-A bell curve is symmetrical: it reaches as far below its middle as above it.
+A bell curve is symmetrical, reaching as far below its middle as above it.
 Small counts are lopsided. They stop at zero and trail off upwards, as
 <a href="#fig-bell" class="quarto-xref">Figure 1</a> shows. The curve puts 15% of its belief below zero.
 
@@ -78,10 +78,10 @@ Small counts are lopsided. They stop at zero and trail off upwards, as
 <figcaption>Figure 1: Simulated. How many of 101 weeks at centre 5 had each count, and the bell curve with the same average and spread. The shaded part lies below zero.</figcaption>
 </figure>
 
-The usual repair for a long tail is the logarithm, which
+The usual repair for a long tail is a logarithm, which
 [Two Kinds of Memory](/lectures/time-series/arima/) used for dengue. But zero
-has no logarithm, so people add something first, usually 1. Why 1? No reason in
-particular.
+has no logarithm, so people add something first, usually 1, for no particular
+reason.
 
 {{% lectures/walkthrough id="1" %}}
 What is a typical week of these three?
@@ -127,7 +127,7 @@ c(add_1 = typical(three, 1), add_tenth = typical(three, 0.1))
 {{% /lectures/walkthrough %}}
 
 Hyndman and Athanasopoulos say that whole numbers hardly matter once counts
-are at least 100, and do when they are 0, 1 and 2.[^1] O'Hara and Kotze tested
+reach 100, and do at 0, 1 and 2.[^1] O'Hara and Kotze tested
 logarithms on simulated counts and advise against them.[^2]
 
 {{% lectures/code %}}
@@ -156,15 +156,14 @@ What is a typical week of these three?
 
 So give up the smooth curve. Picture a row of jars labelled 0, 1, 2, 3 and
 onwards, and a hundred marbles to share among them. A forecast says how many
-marbles go into each jar. There is no jar for minus one patient, or for two and
-a half.
+marbles go into each jar. There is no jar for minus one patient.
 
 The plainest way to fill the jars is the
 [**Poisson distribution**](/lectures/biostatistics/glm/). It is what you get
 when many people each have a small chance of falling ill, separately and at a
 steady rate. It needs one number, the average. And it promises that the
 **variance**, the average squared distance from that average, is the same
-number. Do our weeks keep the promise?
+number. We can check our weeks against that promise.
 
 {{% lectures/walkthrough id="2" %}}
 How much do six weeks scatter?
@@ -184,7 +183,8 @@ How much do six weeks scatter?
 
 {{% lectures/result %}}
 
-These weeks vary more than Poisson allows: 8.8 against 5. Six
+These weeks have a variance of 8.8, more than the 5 that Poisson
+allows. Six
 weeks could do that by luck, so look at more.
 
 {{% /lectures/result %}}
@@ -215,7 +215,7 @@ Over all 101 weeks the variance is
 17.9 against an average of 4.3, partly
 because of the season. Counts that spread more than Poisson allows are
 **overdispersed**. The **negative binomial** distribution of [One Child, Thirty
-Others](/lectures/statistics/counts/) makes room for it with that dial k: the
+Others](/lectures/statistics/counts/) makes room for it with that dial k. The
 smaller k is, the wilder the weeks.
 
 ## A line that multiplies, and knows the season
@@ -225,7 +225,7 @@ As in [One Child, Thirty Others](/lectures/statistics/counts/), we draw a line
 for the logarithm of the *expected* count. We never take the logarithm of a single
 week, so a week with no patient is no trouble. Back from logarithms, each influence
 *multiplies* the expected count. The season is a smooth wave one year long, and
-the counts scatter around it as a negative binomial: **negative binomial
+the counts scatter around it as a negative binomial. This is **negative binomial
 regression**.
 
 At centre 5 the model expects
@@ -233,7 +233,7 @@ At centre 5 the model expects
 busiest week of the year as in the quietest (95% interval 2.0 to
 4.5).
 
-A trend was tempting too: growth of 39% a year (95%
+A trend was tempting too, with growth of 39% a year (95%
 interval 6% to 81%). Yet
 this invented district has none. The growth came from five outbreak weeks in
 early 2023. Without them it is 20%, and over all three years
@@ -246,7 +246,6 @@ what remains.
 </figure>
 
 For the first week of 2024, <a href="#fig-chances" class="quarto-xref">Figure 3</a> gives every whole number its chance.
-This replaces the bell.
 
 <figure id="fig-chances">
 <img src="figures/fig-chances-1.svg" alt="Bars for counts from 0 to 18, rising from a small bar at zero to the tallest at 3 and 4 and then falling slowly. Dots for the Poisson stand higher than the bars in the middle and lower at both ends. A dashed line marks the 5 patients who came." loading="lazy">
@@ -511,7 +510,7 @@ round(c(base = base, seven = if_seven, none = if_none,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-At centre 5 the share is 0.26 (a rough 95% interval:
+At centre 5 the share is 0.26 (a rough 95% interval from
 0.10 to 0.44). Before believing that, hide the five
 outbreak weeks and fit again.
 
@@ -527,18 +526,12 @@ of last week's count comes back once the five outbreak weeks are hidden, against
 Plausible values for that smaller share run from 0.00 to
 0.28, and at the other seven centres the share is
 0.05 or less. Here we can peek at
-how the counts were made: a seasonal level, luck, and two outbreaks added by
+how the counts were made, from a seasonal level, luck and two outbreaks added by
 hand. Nobody infected anybody. The extra patients at centre 5 arrived over
 several weeks, so high followed high.
 
-{{% lectures/takeaway %}}
-
-The "epidemic part" is whatever follows last week's count. The name is no proof
-that anybody infected anybody.
-
-{{% /lectures/takeaway %}}
-
-Real outbreaks are a matter for [the Monday
+So the "epidemic part" is whatever follows last week's count, and its name is no
+proof that anybody infected anybody. Real outbreaks are a matter for [the Monday
 report](/lectures/community-epidemiology/surveillance/) and for somebody who goes and looks.
 
 {{% lectures/deeper %}}
@@ -616,21 +609,21 @@ How many patients does the model expect next week?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Would it know a memory if it saw one?
+## A test of the method
 
-Perhaps our method cannot find a memory at all. So we make series whose truth
-we choose: 156 weeks with a season and a share that we set. All are
+Perhaps our method cannot find a memory at all, so we make series whose truth
+we choose, of 156 weeks with a season and a share that we set. All are
 **simulated**, 300 of each kind.
 
 With a true share of 0.4, the middle answer was 0.37, and 95
 in 100 answers lay between 0.17 and
-0.52. So the method finds a memory that is there,
-roughly, and leans a little low.
+0.52. So the method finds a real memory, roughly,
+leaning a little low.
 
 With no memory at all, a model that knows the season answered
 0.00 in the middle. A model that ignores it answered
-0.22: high weeks come in the same months, so last
-week seems to tell something. A season passes for a memory (<a href="#fig-truth" class="quarto-xref">Figure 4</a>).
+0.22. High weeks come in the same months, so last
+week seems to tell something, and a season passes for a memory (<a href="#fig-truth" class="quarto-xref">Figure 4</a>).
 
 <figure id="fig-truth">
 <img src="figures/fig-truth-1.svg" alt="Three histograms of estimated shares from 0 to 0.7. Top, true share 0.4: a hill centred near 0.37. Middle, no memory and season in the model: a tall spike at zero. Bottom, no memory and season left out: a hill centred near 0.22, well away from the dashed line at zero." loading="lazy">
@@ -701,8 +694,8 @@ With that share of 0.26, the echo dies fast. After a week of 22, as in the outbr
 of the next four weeks would be 10.1,
 7.2, 6.5 and 6.5.
 
-The runs also answer what matters for the salts: how many patients in the next
-four weeks *together*? In <a href="#fig-total" class="quarto-xref">Figure 5</a> the middle run has 24,
+The runs also give the number that matters for the salts, the patients of the next
+four weeks *together*. In <a href="#fig-total" class="quarto-xref">Figure 5</a> the middle run has 24,
 and 9 runs in 10 have 38 or fewer.
 
 <figure id="fig-total">
@@ -767,7 +760,7 @@ ggplot(data.frame(total = total), aes(total)) +
 
 One centre gives only 51 weeks of 2024, too few to
 tell good forecasters apart. So all eight centres race, each week forecast from
-the weeks before it: 386 forecasts. The score is
+the weeks before it, 386 forecasts in all. The score is
 the weighted interval score of
 [Seventy Per Cent Sure](/lectures/time-series/scoring/), a miss in patients,
 smaller being better. In an invented district we can also enter a forecaster who
@@ -803,7 +796,7 @@ The truth-teller's held 78%, Poisson's only
 67%, and its score is 0.06 worse
 (0.02 to 0.10).
 
-Adding last week gained nothing we can see: the gap is
+Adding last week gained nothing we can see. The gap is
 0.00 (−0.02 to
 0.01).
 
@@ -814,10 +807,19 @@ go from 1,687 to 2,030, when
 1,705 came. The count model expected 1,652,
 not as close as the first, but with no number to choose.
 
-The count model scores 1.36 and the truth-teller
-1.35. What is left is mostly luck: no model will say
-which week brings none and which brings nine.
+"Has that seven in ten come true before?" asks the doctor. On
+2024 the negative binomial's seven-in-ten ranges held
+78% of the time. Its score of
+1.36 is close to the truth-teller's
+1.35, and what is left is mostly luck.
 
+{{% lectures/takeaway %}}
+
+A negative binomial with a season beats the bell curve by
+0.16 patients a forecast, and adding last week's count gained
+nothing we can see.
+
+{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 How the race was run, and what a report needs
 <!--slot-->
@@ -1025,20 +1027,15 @@ How the race was run, and what a report needs
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What to tell the nurse
+## For the nurse at centre 5
+
+Use a negative binomial when weeks scatter more than Poisson allows, give it the
+season, try last week, and ask what made any memory you find.
 
 "For next week expect about 6 patients. Seven chances in ten say
-2 to 10, and nine in ten say 11 or fewer. If
+2 to 10, and nine in ten say 11 or fewer. Ranges like the first held
+78 times in 100 on 2024. If
 far more come, do not wait for the forecast to catch up. Tell the district."
-
-So a chance for every whole number replaces the bell curve, and a model of the
-average replaces the logarithm of each count. Use a negative binomial when weeks
-scatter more than Poisson allows, give it the season, try last week, and ask
-what made any memory you find.
-
-"My patients do not come by the week," says the nurse. Weekly numbers hide
-single days. What does one hot day do? That is
-[The Heat and the Day After](/lectures/time-series/exposure/).
 
 {{% lectures/code %}}
 

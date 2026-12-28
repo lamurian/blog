@@ -37,7 +37,7 @@ slides:
     body: |
       What would have happened **without** the law?
 
-      The counterfactual. We borrow it from the past.
+      The counterfactual. We take it from the past.
     notes: |
       A growth chart: the old line is a fair guess for where the child would be.
       The model is the kind from Two Kinds of Memory, fitted to January 1969 to
@@ -99,10 +99,11 @@ slides:
     body: |
       A false law at the end of January 1981: the forecast and the count agree.
 
-      It looks splendid. It is one try.
+      That is one date.
     notes: |
-      Forecast 23 months from January 1981, all before the real law. Then do the
-      same from every month from 1974 that leaves 23 months before the law.
+      The doctor proposes it: a law two years early. Forecast 23 months from
+      January 1981, all before the real law. Then do the same from every month
+      from 1974 that leaves 23 months before the law.
 
   - layout: figure
     heading: Every false date
@@ -178,18 +179,6 @@ slides:
       something else. These counts cannot choose. If the law raised the back seat
       numbers, the control flatters the law for drivers.
 
-  - layout: statement
-    heading: So, did it work?
-    body: |
-      For car drivers, yes: about **15 to 24 in 100** fewer killed
-      or seriously injured.
-
-      Passengers in the back may not have been helped.
-    notes: |
-      The intervals run from 10 to 28. About 470 fewer drivers died than
-      forecast (about 200 to 820). Pedestrians
-      and cyclists are not in these figures.
-
   - layout: content
     heading: What must be true
     body: |
@@ -203,10 +192,13 @@ slides:
       forecast may stand in for it.
 
   - layout: statement
-    heading: A blow nobody planned
+    heading: So, did it work?
     body: |
-      A law has a date and a purpose.
+      For car drivers, yes: about **15 to 24 in 100** fewer killed
+      or seriously injured.
 
-      What about a blow that nobody planned?
+      Passengers in the back may not have been helped.
     notes: |
-      The next chapter: Deaths Nobody Expected.
+      The intervals run from 10 to 28. About 470 fewer drivers died than
+      forecast (about 200 to 820). Pedestrians
+      and cyclists are not in these figures.

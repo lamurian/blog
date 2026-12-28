@@ -18,14 +18,15 @@ params:
 ---
 
 
-Taking [a line apart](/lectures/time-series/decomposition/) can leave a rest that
-still wanders. Is it going anywhere, or only walking? As you wonder, the doctor
-hands you a sheet with two lines, climbing and stumbling together. "Where one
-goes, the other goes," says the doctor. "Which of them drives the other?"
+The doctor has been handed a chart of two lines that climb and stumble together.
+"Where one goes, the other goes," says the doctor. "Which of them drives the
+other?" You look after the numbers for the district health officer, so the chart
+lands on your desk, on top of [the hospital's
+form](/lectures/time-series/order/).
 
-The statistician confesses. The lines are **simulated**, a trap set that
-morning. Each comes from its own coin, tossed a hundred times by a
-computer: heads is one step up, tails one step down. The two coins never met.
+The statistician, who works with the office and is fond of traps, confesses to
+one set that morning. Both lines are **simulated**. A computer tossed a coin a hundred times for each, taking heads
+as one step up and tails as one step down, and the two coins never met.
 
 <figure id="fig-two">
 <img src="figures/fig-two-1.svg" alt="Two jagged lines over 100 coin tosses. Both start near zero and drift upwards together, one ending at 14 and the other at 18, rising and dipping at similar times." loading="lazy">
@@ -33,11 +34,11 @@ computer: heads is one step up, tails one step down. The two coins never met.
 </figure>
 
 The [correlation](/lectures/biostatistics/cor/) of the two lines in <a href="#fig-two" class="quarto-xref">Figure 1</a> is
-0.93, where 1 would mean perfect step along a straight
-line. The trap had help: pair after pair was tossed until one looked this good,
-number 38. Still, **when do two series that move
-together have nothing to do with each other?** And how do we tell a trend from
-mere wandering?
+0.93, where 1 would mean that they rise and fall in
+perfect step along a straight line. The trap had help, since pair after pair was
+tossed until one looked this good, number 38. Before anybody asks what
+drives what, we need to know when **two series that move together** have nothing
+to do with each other, and how a trend differs from mere wandering.
 
 {{% lectures/code %}}
 
@@ -73,16 +74,14 @@ ggplot(two_lines, aes(toss, height, colour = coin,
 
 {{% /lectures/code %}}
 
-## A walker who forgets where he was going
+## A walker with no memory
 
 Picture someone who has had far too much to drink, setting out from a lamp post.
-Each step goes left or right, whatever the last one did. We wish him a safe way
-home. Where is he likely to be?
-
-His steps are like the tosses: fresh surprises, each with the same odds and no
-memory of the one before. Such a series is called **white noise**. His position
-is something else. It is where he stood a moment ago, plus one more surprise. A
-series built by adding up surprises is a **random walk**.
+Each step goes left or right, whatever the last one did. The steps are like the
+tosses, fresh surprises with the same odds and no memory of the one before. Such
+a series is called **white noise**. The walker's position is something else. It
+is where the walker stood a moment ago, plus one more surprise. A series built
+by adding up surprises is a **random walk**.
 
 {{% lectures/walkthrough id="1" %}}
 How far does a walker get in four steps?
@@ -151,10 +150,10 @@ After a hundred steps the typical distance is ten. Let 200 walkers set out.
 <figcaption>Figure 2: Above, the steps of one walker: the same picture from start to finish. Below, 200 simulated walkers: the crowd keeps spreading. At toss 100, 98 in 100 are between the dashed lines.</figcaption>
 </figure>
 
-The upper panel of <a href="#fig-walkers" class="quarto-xref">Figure 2</a> looks alike wherever you cut it: the same
-level, the same spread, the same lack of memory. A series whose rules do not
-change with time is called **stationary**. The crowd below is not: the later
-you look, the further it may be.
+The upper panel of <a href="#fig-walkers" class="quarto-xref">Figure 2</a> has the same level, spread and lack of memory
+wherever you cut it. A series whose rules do not change with time is called
+**stationary**. The crowd below is not stationary, because the later you look,
+the further it may have strayed.
 
 A coin weighted towards heads makes the walker climb on average. That is a
 **walk with drift**.
@@ -232,8 +231,8 @@ Noise, walks and drift written out
 
 ## Two walks find each other
 
-Is our pair a freak? We let the computer make a thousand more, and correlate
-each.
+Our pair might be a freak, so we let the computer make a thousand more and
+correlate each.
 
 A textbook test offers a line. If two things have nothing to do with each
 other, and each value is a fresh draw, then with a hundred values a correlation
@@ -245,8 +244,8 @@ beyond the line are called "significant".
 <figcaption>Figure 3: 1,000 simulated pairs of unrelated series. A textbook test calls whatever lies beyond the dashed lines significant.</figcaption>
 </figure>
 
-For pairs of tosses the test keeps its word: 4
-in 100 cross the line. For pairs of walks it breaks down (<a href="#fig-nonsense" class="quarto-xref">Figure 3</a>).
+For pairs of tosses the test keeps its word, since
+4 in 100 cross the line. For pairs of walks it breaks down (<a href="#fig-nonsense" class="quarto-xref">Figure 3</a>).
 
 {{% lectures/keynumber %}}
 76
@@ -269,12 +268,6 @@ Udny Yule asked about such "nonsense-correlations" between time series in
 1926.[^1] Simulations by Granger and Newbold later made the warning well known,
 and Phillips showed why longer series only deepen the trap.[^2]
 
-{{% lectures/takeaway %}}
-
-That two wandering lines move together is, by itself, no evidence that they are
-linked.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -327,13 +320,19 @@ round(setNames(fooled, lengths), 2)
 
 ## Look at the steps
 
-A position drags its whole past along. A step does not. So take each line and
-keep only the change from one toss to the next. This is called
+A position drags its whole past along and a step does not, so we take each line
+and keep only the change from one toss to the next. This is called
 **differencing**.
+
+{{% lectures/takeaway %}}
 
 The doctor's two lines correlate at 0.93. Their steps
 correlate at 0.01, which is as good as
-nothing. The steps are the coin tosses again, and pairs of tosses behave.
+nothing.
+
+{{% /lectures/takeaway %}}
+
+The steps are the coin tosses again, and pairs of tosses behave.
 
 Now a real series, carbon dioxide in the air, in parts
 per million (ppm), measured each month at Mauna Loa in Hawaii from 1959 to
@@ -358,8 +357,8 @@ Carbon dioxide fell in September 1996. Was it falling?
 
     361.54 − 359.50 = +2.04
 
-4.  Difference once more: did the yearly rise itself change from August to
-    September?
+4.  Difference once more, to see whether the yearly rise itself changed from
+    August to September.
 
     1.40 − 2.04 =
     −0.64
@@ -397,8 +396,15 @@ All the months, treated the same way, give <a href="#fig-co2" class="quarto-xref
 <figcaption>Figure 4: Carbon dioxide at Mauna Loa, differenced twice. The rise and the season are gone from the bottom panel.</figcaption>
 </figure>
 
+The bottom panel is a band around zero, yet it is not quite white noise. Its
+[autocorrelation](/lectures/time-series/order/), the likeness of a series to
+itself some steps earlier, is −0.30 one month apart and
+−0.42 twelve months apart. A move one way tends to be followed by a
+partial move back, a month later and a year later.
+
 Where swings grow with the level, as with counts of sick people, take the
-**logarithm** first: equal ratios, such as each doubling, become equal steps.
+**logarithm** first, so that equal ratios such as each doubling become equal
+steps.
 
 {{% lectures/deeper %}}
 Why walks fool the test, and what differencing costs
@@ -497,9 +503,6 @@ round(rbind(level = ac(co2), rise = ac(yearly_rise),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-But what kind of rise is it?
-
 {{% lectures/code %}}
 
 ``` r
@@ -530,6 +533,14 @@ ggplot(air, aes(year, value)) +
   labs(x = NULL, y = NULL)
 ```
 
+``` r
+left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]
+round(c(one_month = left[1], twelve_months = left[12]), 2)
+```
+
+        one_month twelve_months 
+            -0.30         -0.42 
+
 {{% lectures/then %}}
 Why walks fool the test, and what differencing costs
 {{% /lectures/then %}}
@@ -541,8 +552,8 @@ Two series can climb at the same pace in quite different ways. One has a fixed
 path, a **trend**, and strays from it only for a while, as a train sways on its
 rails. The other is a walk with drift, and has no rails.
 
-We make both from the *same* simulated surprises, month by month, and add one
-large push after five years.
+We make both from the *same* simulated surprises and add one large push after
+five years.
 
 <figure id="fig-push">
 <img src="figures/fig-push-1.svg" alt="Two panels over 120 months, each with a dashed straight line rising from 0 to 60 and a solid series that follows it closely or loosely. Both jump at month 61. In the upper panel the series is back on the dashed line within about ten months. In the lower panel it stays well above the line until the end." loading="lazy">
@@ -552,8 +563,6 @@ large push after five years.
 By month 100 in <a href="#fig-push" class="quarto-xref">Figure 5</a>, the first series is 0.7 above
 its old path and the second 14.3 above. For planning, a bad
 month on a trend passes. On a walk it is the new starting point.
-
-Can a test tell them apart?
 
 {{% lectures/code %}}
 
@@ -589,9 +598,9 @@ ggplot(pushed, aes(month, value)) +
 
 ## Does the line pull back?
 
-A stationary series that stands high tends to step down next, and one that
-stands low tends to step up. Something pulls it back. A walker high above his
-start is as likely to step up as down.
+A test that tells them apart looks for a pull. A stationary series that stands
+high tends to step down next, and one that stands low tends to step up. A walker
+who is high above the start is as likely to step up as down.
 
 So set each step against where the series stood just before it, and draw the
 best straight line through the dots. A downhill slope means a pull.
@@ -601,14 +610,13 @@ best straight line through the dots. A downhill slope means a pull.
 <figcaption>Figure 6: Simulated. Each dot is one step. The series that returns slopes clearly downhill; the walk hardly does.</figcaption>
 </figure>
 
-To judge a slope, divide it by its own uncertainty: the more negative this
+To judge a slope, divide it by its own uncertainty. The more negative this
 score, the clearer the pull. In <a href="#fig-pull" class="quarto-xref">Figure 6</a> the returning series scores
 −7.3 and the walk −2.5.
 
-How low is low enough? The usual bell curve misleads here, because even a pure
-walk tends to slope a little downhill. So we let luck show what it can do:
-simulate 40,000 walks with no pull, score each, and see where the lowest 5 in
-100 begin.
+The usual bell curve misleads about how low is low enough, because even a pure
+walk tends to slope a little downhill. So we simulate 40,000 walks with no pull,
+score each and see where the lowest 5 in 100 begin.
 
 They begin at −2.91. The usual bell-curve line, −1.64,
 would have found a pull in 46 of every 100
@@ -671,13 +679,13 @@ round(c(cut = cut_df,
 
 ## How far does it stray?
 
-Or start from the other side: suppose the series stays put, and look for
-evidence that it does not. Add up each value's distance from the average as
+A second test supposes that the series stays put and looks for evidence that it
+does not. Add up each value's distance from the average as
 you go. If the series keeps crossing its average, pluses and minuses cancel. A
 wanderer spends long stretches on one side, and the total piles up.
 
 {{% lectures/walkthrough id="3" %}}
-Same eight numbers, two orders: which one strays?
+Which of two orders of the same eight numbers strays?
 <!--slot-->
 
 1.  One order is 4, 6, 5, 7, 3, 5, 4, 6. The other is the same numbers
@@ -685,15 +693,15 @@ Same eight numbers, two orders: which one strays?
 
 2.  Keep a running total of the distances from 5.
 
-    As given: −1, 0, 0, 2, 0, 0, −1, 0
+    −1, 0, 0, 2, 0, 0, −1, 0 as given
 
-    Sorted: −2, −3, −4, −4, −4, −3, −2, 0
+    −2, −3, −4, −4, −4, −3, −2, 0 sorted
 
 3.  Square the totals and add them up.
 
-    As given: 6
+    6 as given
 
-    Sorted: 74
+    74 sorted
 
 4.  Divide each by 64, the count squared, and by
     1.5, the variance of the eight.
@@ -746,9 +754,9 @@ and Shin.[^6] Simulating long series of plain noise shows that luck exceeds
 about 0.46 only 5 times in 100. Eight numbers only show
 the sum.
 
-Now both tests on the air at Mauna Loa. One average for each year removes the
-season. Are these 39 values noise around a straight line, or a walk with
-drift?
+Both tests now ask whether the 39 yearly averages of the air at
+Mauna Loa, free of the season, are noise around a straight line or a walk with
+drift.
 
 {{% lectures/table id="tbl-co2" %}}
 
@@ -778,14 +786,8 @@ With 100 values the test notices in only
 12 of 100 such series. The other 88
 times it says, in effect, "might be a walk".
 
-{{% lectures/takeaway %}}
-
-A test that fails to reject has not shown that a series walks, or that it stays
-put. It may only be too short to tell.
-
-{{% /lectures/takeaway %}}
-
-Both tests take for granted that one level or straight line, and one kind of
+A test that fails to reject has shown neither that a series walks nor that it
+stays put. It may only be too short to tell. Both tests take for granted that one level or straight line, and one kind of
 short memory, hold throughout.
 
 {{% lectures/deeper %}}
@@ -1006,10 +1008,10 @@ The two tests written out, checked, and where they bite
 ## Two walkers on one leash
 
 One case is left. Picture a tired walker with a dog on a leash. Both wander,
-yet the gap between them stays small. Such series are called **cointegrated**:
-each wanders, and some combination of them does not.[^8] Here moving together
-means something, and the sign of it is not a high correlation but a gap that
-keeps pulling back.
+yet the gap between them stays small. Such series are called **cointegrated**,
+which means that each wanders and some combination of them does not.[^8] Here
+moving together does mean something, and the sign of it is a gap that keeps
+pulling back. A high correlation alone shows nothing.
 
 {{% lectures/deeper %}}
 Finding the leash
@@ -1059,32 +1061,17 @@ round(quantile(eg, 0.05), 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So the doctor has an answer. Two series that each wander, or climb, on their own
-can move together and have nothing to do with each other. Before believing
-a link, look at the steps, or at what is left once each trend is taken out, and
-ask whether the gap between the two stays put. Even then a link is not a cause.
-To tell a trend from a walk, ask whether a push fades, and remember that short
-series rarely say.
+## The question is withdrawn
 
-One thing remains. The carbon dioxide, differenced twice, is not quite white
-noise. Its [autocorrelation](/lectures/time-series/order/), the likeness of a
-series to itself some steps earlier, is −0.30 one month apart and
-−0.42 twelve months apart. A move in one direction tends to be
-followed by a partial move back, a month later and a year later. The wandering
-is gone, and the series still remembers. How long, and in what way? That is for
-[Two Kinds of Memory](/lectures/time-series/arima/).
+The doctor looks at the two lines once more. "Then I withdraw the question about
+which drives which," says the doctor.
 
-{{% lectures/code %}}
-
-``` r
-left <- acf(change, lag.max = 12, plot = FALSE)$acf[-1]
-round(c(one_month = left[1], twelve_months = left[12]), 2)
-```
-
-        one_month twelve_months 
-            -0.30         -0.42 
-
-{{% /lectures/code %}}
+Two series that each wander or climb on their own can move together and have
+nothing to do with each other. Before believing a link between two such lines,
+look at their steps, or at what is left once each trend is taken out, and ask
+whether the gap between the two stays put. Even then a link is not a cause. To
+tell a trend from a walk, ask whether a push fades. A short series will rarely
+say.
 
 [^1]: Yule, G. U. (1926). Why do we sometimes get nonsense-correlations
     between time-series? A study in sampling and the nature of time-series.

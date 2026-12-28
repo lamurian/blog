@@ -17,13 +17,14 @@ params:
 ---
 
 
-The weekly deaths of the United States are on your screen, the second series
-of [Shuffle the Months](/lectures/time-series/order/). The week ending 9
-September 2017 had 50,983 deaths, the week ending 13
-January 2018 67,501. "Are deaths going up," the doctor asks,
-"or is it only winter?"
+The week ending 9 September 2017 had 50,983 deaths in the
+United States, and the week ending 13 January 2018 had
+67,501. "Are deaths going up," the doctor asks, "or is it only
+winter?" The doctor has put these weekly deaths on your screen in the district
+health officer's office, where [the hospital's
+form](/lectures/time-series/order/) still waits for its answer.
 
-These are real, final counts of deaths from all causes, 2014 to 2019.[^1]
+They are real, final counts of deaths from all causes, 2014 to 2019.[^1]
 Each week stands for tens of thousands of people.
 
 One weekly count holds at least three things. The **trend** is the slow drift
@@ -68,9 +69,9 @@ with(subset(weekly, week == week[january]),
 
 ## A ruler gives any answer you like
 
-The quickest test is a ruler. Lay a straight line through a full year of weeks
-and see whether it rises. A full year sounds safe, since it holds every season
-once. We do it three times, changing only the month we start in.
+The quickest test lays a straight line through a full year of weeks, which
+sounds safe because it holds every season once. We do it three times, changing
+only the month we start in.
 
 <figure id="fig-ruler">
 <img src="figures/fig-ruler-1.svg" alt="Weekly deaths from 2014 to 2019, high every winter and low every summer. Three straight lines each cover one year. The one starting in April 2016 rises steeply, about 9,000 a year. Those starting in January and October 2016 fall." loading="lazy">
@@ -122,9 +123,9 @@ ggplot(weekly, aes(ending, deaths / 1000)) +
 
 ## Average the year away
 
-Seen from far off, a bumpy road loses its bumps and keeps its slope. We can
-blur a series by replacing each week with the average of itself and its
-neighbours. This is a **moving average**.
+As distance hides the bumps of a road and keeps its slope, we can blur a series
+by replacing each week with the average of itself and its neighbours. This is a
+**moving average**.
 
 {{% lectures/walkthrough id="1" %}}
 How does a moving average work?
@@ -141,7 +142,7 @@ How does a moving average work?
 
 3.  Move on one week, and again, to the end.
 
-    weeks 3, 4 and 5: 66.3, 65.3, 63.0
+    weeks 3, 4 and 5 give 66.3, 65.3, 63.0
 
 {{% lectures/result %}}
 
@@ -259,9 +260,6 @@ round(c(added = rise(stl_trend),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-STL was told how long the season is. Could a series show that by itself?
-
 {{% lectures/code %}}
 
 ``` r
@@ -310,8 +308,10 @@ Moving averages, STL, and a year of 52.18 weeks
 
 ## Let the line show its own shapes
 
-That is the aim of **singular spectrum analysis**, or **SSA**. Nina Golyandina of St Petersburg and colleagues wrote
-much of its theory.[^3] It assumes no period and no model in advance.
+STL had to be told how long the season is. **Singular spectrum analysis**, or
+**SSA**, lets the series show that for itself. Nina Golyandina of St Petersburg
+and colleagues wrote much of its theory.[^3] It assumes no period and no
+model in advance.
 
 Picture a card with a slot that shows a few weeks at a time. Copy what shows,
 slide the card on by one week, and copy again. Stand the copies side by side.
@@ -336,19 +336,19 @@ What does SSA do with six weeks and a window of two?
     first, add the two numbers in each column, square, total and halve. For the
     second, do the same with their differences.
 
-    same: 41,767
+    41,767 for "both the same"
 
-    step: 23
+    23 for "one up, one down"
 
 3.  "Both the same" has 99.9% of the
-    weight. Keep it alone: each column becomes its average, twice.
+    weight. Keep it alone, and each column becomes its average, twice.
 
     63.5, 67, 66.5, 64, 62
 
 4.  Each inner week now sits in two columns. Average those two copies. The
     first and last week have only one.
 
-    week 2: (63.5 + 67) / 2 = 65.25
+    (63.5 + 67) / 2 = 65.25, for week 2
 
 {{% lectures/result %}}
 
@@ -501,17 +501,17 @@ SSA written out, with two checks on our code
 
 ## A series whose parts we know
 
-First a test with a known answer. This series is **simulated**: we wrote a trend
-that climbs with a gentle bend and a season whose swing grows, then added random
-noise. It is as long as the real one, 313 weeks.
+For a test with a known answer we **simulated** a series. It has a trend that
+climbs with a gentle bend, a season whose swing grows and random noise, over
+313 weeks like the real one.
 
-The window is 156 weeks, three years. It helps that this is about half the
-series and close to whole years.
+The window is 156 weeks, three years, which is about half the series and close
+to whole years.
 
 SSA came back with one slowly rising shape and two pairs of waves, a year and
-half a year long. Why pairs? Two copies of a wave, a quarter of a wave apart,
-can be mixed to start anywhere in the window. We put the first shape in the
-trend, the pairs in the season and all else in the rest.
+half a year long. A wave needs a pair because two copies of it, a quarter of a
+wave apart, can be mixed to start anywhere in the window. We put the first shape
+in the trend, the pairs in the season and all else in the rest.
 
 <figure id="fig-sim">
 <img src="figures/fig-sim-1.svg" alt="Two panels on simulated data over 313 weeks. In the trend panel, the true line climbs with a gentle bend; SSA gives a straighter line close to it and STL follows the bend with more wiggle. In the season panel, the true waves grow over the years; SSA grows with them, while STL repeats the same year, too large early and too small late." loading="lazy">
@@ -707,14 +707,13 @@ Window, grouping, and when parts will not separate
 
 ## What the real weeks are made of
 
-Now the real deaths, with the same window.
-
 <figure id="fig-shapes">
 <img src="figures/fig-shapes-1.svg" alt="Four panels over a window of 156 weeks. The first is a single gently rising line. The second shows two waves a year long, one a quarter of a wave behind the other. The third shows two waves half a year long, and the fourth two waves a quarter of a year long." loading="lazy">
 <figcaption>Figure 4: Shapes SSA found in three-year windows of real deaths: the trend, then three pairs of waves.</figcaption>
 </figure>
 
-The first shape in <a href="#fig-shapes" class="quarto-xref">Figure 4</a> is the trend. It holds the sheer size of the
+On the real deaths, with the same window, the first shape in <a href="#fig-shapes" class="quarto-xref">Figure 4</a> is the
+trend. It holds the sheer size of the
 counts, so it carries almost all the weight. Of what remains, the yearly pair holds
 81%, the half-year pair
 5.2% and the quarter-year pair
@@ -725,10 +724,10 @@ The grouping is our judgement. A pair about
 39 weeks long weighs more than the quarter-year
 pair, but fits no calendar, so it stays in the rest.
 
-Do the parts keep to themselves? A score called the **w-correlation** is near 1
-for two series that belong together and near 0 for two that share nothing.
-Between the two halves of the yearly wave it is 0.99, between trend
-and season 0.00.
+A score called the **w-correlation** says whether the parts keep to themselves.
+It is near 1 for two series that belong together and near 0 for two that share
+nothing. Between the two halves of the yearly wave it is 0.99, and
+between trend and season it is 0.00.
 
 <figure id="fig-parts">
 <img src="figures/fig-parts-1.svg" alt="Three panels, 2014 to 2019. In the first, weekly deaths in grey with two trend lines that rise together from near 50,100 to near 55,600; STL's starts lower and bends more. In the second, two seasonal waves peaking each winter, STL's with sharper peaks. In the third, the rest from SSA, mostly small, with a tall spike in January 2018." loading="lazy">
@@ -845,13 +844,11 @@ ggplot(both, aes(ending, value)) +
 
 ## Going up, or only winter?
 
-Now compare the doctor's two weeks part by part.
-
 {{% lectures/walkthrough id="3" %}}
 Why were there so many more deaths in that January week?
 <!--slot-->
 
-1.  September 2017: trend, season and rest add up to the count.
+1.  In September 2017 the trend, season and rest add up to the count.
 
     53,803 −3,752 +932 = 50,983
 
@@ -861,11 +858,11 @@ Why were there so many more deaths in that January week?
 
 3.  Subtract September from January, part by part.
 
-    trend: +293
+    +293 from the trend
 
-    season: +9,898
+    +9,898 from the season
 
-    rest: +6,327
+    +6,327 from the rest
 
 {{% lectures/result %}}
 
@@ -901,12 +898,11 @@ round(change)
 So between those two weeks it was nearly all winter, a usual one and on top of
 it a hard one. STL, with its sharper winters, would call more of it usual.
 Neither method says why it was hard. The certificates give a
-hint: influenza or pneumonia was the underlying cause of
+hint, since influenza or pneumonia was the underlying cause of
 2,886 deaths that week, more than in the same week
 of any other of these years.
 
-Over six years, though, deaths did go up. Here is how far the
-average week of 2019 stood above that of 2014.
+Over six years, though, deaths did go up.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -935,18 +931,12 @@ window.
 
 The methods run from 3,700 to 4,800. That
 spread shows how much our choices matter. It is no confidence interval, which
-none of them hands out by itself. Part of the rise is only more people: in
-[Shuffle the Months](/lectures/time-series/order/) the yearly count grew, from
-2015 to 2019, about twice as fast as the rate per person. Within one year, SSA's season swings by
+none of them hands out by itself. Part of the rise is only more people, since
+[the yearly count grew](/lectures/time-series/order/) from 2015 to 2019 about
+twice as fast as the rate per person. Within one year, SSA's season swings by
 8,000 to 10,800 deaths a week from low to
 high.
 
-{{% lectures/takeaway %}}
-
-Deaths went up, and the swing from summer to winter was about twice as large as
-six years of rise. Compare a winter with a winter.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -980,8 +970,8 @@ round(rises)
 
 ## What "seasonally adjusted" hides
 
-Reports often give a **seasonally adjusted** figure: the count with the season
-taken away, which leaves trend and rest.
+Reports often give a **seasonally adjusted** figure, which is the count with the
+season taken away, leaving trend and rest.
 
 <figure id="fig-adjusted">
 <img src="figures/fig-adjusted-1.svg" alt="Seasonally adjusted weekly deaths in grey around a smooth rising trend line. The adjusted values mostly stay within about two thousand of it, except for a sharp spike of about seven thousand above it in January 2018." loading="lazy">
@@ -991,11 +981,11 @@ taken away, which leaves trend and rest.
 <a href="#fig-adjusted" class="quarto-xref">Figure 6</a> is good for spotting the unusual. The January week reads
 61,355. It also hides three things.
 
-First, the winter: 67,501 people died that week, whatever the
-adjusted figure says. Second, the method: with STL's season the week reads
-60,257. Third, the newest values still
-move. With data only up to that week, the same recipe puts the trend
-there at 55,089. Two more years of data put it at
+It hides the winter, since 67,501 people died that week
+whatever the adjusted figure says. It hides the method too, because with STL's
+season the week reads 60,257. And the
+newest values still move. With data only up to that week, the same recipe puts
+the trend there at 55,089, and two more years of data put it at
 54,096.
 
 {{% lectures/code %}}
@@ -1034,12 +1024,12 @@ ggplot(weekly, aes(ending, adjusted / 1000)) +
 
 ## A season that changes
 
-One more line, the monthly dengue cases of Indonesia, 2015 to 2024.[^5]
-Two months are blank. To run the method we put into each a value between its
+Dengue in Indonesia has a season too. The officer's sheet has its reported cases
+by month, 2015 to 2024, all provinces together.[^5] Two months are blank. To run the method we put into each a value between its
 neighbours, an invention.
 
-Dengue's swing grows with its level: it was far wider in 2016, a high year, than
-in 2018, a quiet one. So the season should multiply the trend, and taking
+Dengue's swing grows with its level, and it was far wider in 2016, a high year,
+than in 2018, a quiet one. So the season should multiply the trend, and taking
 logarithms turns multiplying into adding. SSA also needs two passes here, a
 one-year window for the slow waves and a five-year window on what remains. The
 second pass finds a pair of waves
@@ -1217,15 +1207,20 @@ Dengue: why one window was not enough
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What is left over
+## Mostly winter
 
-SSA let the series show its own shapes and left two choices in our hands.[^6]
-What it leaves over in the deaths is not yet noise. One week's rest resembles the
-next's, with an
+{{% lectures/takeaway %}}
+
+Deaths did rise over the six years, by about
+4,400 a week by SSA. The season swings about twice
+as far within one year, so a winter is judged beside another winter.[^6]
+
+{{% /lectures/takeaway %}}
+
+What SSA leaves over is not yet noise. It wanders above zero for a while and then
+below, and one week's rest resembles the next's, with an
 [autocorrelation](/lectures/time-series/order/) of
-0.78. It wanders: above zero for a while,
-then below. Is it going anywhere, or only walking? That is the question of
-[The Drunkard's Walk](/lectures/time-series/stationarity/).
+0.78.
 
 [^1]: National Center for Health Statistics. Weekly counts of deaths by
     state and select causes, 2014-2019, final counts by the week in which the
