@@ -168,14 +168,14 @@ slides:
       4 per cent against 52. It says nothing about Indonesia.
 
   - layout: content
-    heading: What to do on Monday
+    heading: What goes on the page now
     steps: true
     body: |
-      - Never send an average out alone
+      - Send no average out alone
       - Look for every child who was missed, and keep the list private
-      - Ask why before deciding what
+      - Ask why before deciding what to do
       - Look for high blood pressure where people do not come
-      - Report average and gap together, next year too
+      - Report average and gap together at the next count too
     notes: |
       A low share is no verdict on the parents. Our data cannot tell why. Offer
       care to those found to have high blood pressure.
@@ -191,10 +191,10 @@ slides:
       and 57 points. Enough to see a gap, too blurred to follow a change of 10.
 
   - layout: statement
-    heading: '"Send the kader to the far villages"'
+    heading: The top line, struck out
     body: |
-      We know who is left behind.
-
-      What helps, and how would we know?
+      **44** in 100 children of the poorest fifth have their vaccines, **83** of
+      the richest. **486** children are without them.
     notes: |
-      Next: Randomise the Village.
+      Simulated district. We know who is left behind. Nothing here says what
+      would help them.

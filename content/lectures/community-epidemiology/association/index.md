@@ -19,29 +19,26 @@ params:
 ---
 
 
-You are on loan from the heart clinic to the district health office. The health
-officer, who answers for everybody in the district, is preparing a talk for the
-villages. The doctor drops by with a sentence for it.
+The health officer is preparing a talk for the villages of our district, which
+is in Indonesia and made up. You are on loan there from the heart clinic (the
+[first chapter](/lectures/community-epidemiology/population/) tells how). The
+doctor who sent you stops at your desk with a sentence for the talk.
 
 "High blood pressure doubles the risk," says the doctor.
 
-"Of what?" asks the health officer. "And from what?"
+"Of what?" asks the officer. "And from what?"
 
-Of death, says the doctor, after a moment, within nine years. Twice as much as
-without high pressure.
+Of death within nine years, says the doctor after a moment. Now there is
+something to count, though our district has no record of who had high pressure
+and who died later.
 
-Now there is something to count. Our district, an invented one in Indonesia, has
-no record of who had high pressure and who died later, so we borrow. A health
-survey in the United States examined adults from 2005 to 2010, and public death
-records say who had died by the end of 2019.
-
-We take the 9,218 people aged 40 to 79 whose blood pressure and
-treatment are known. These US adults can show us how to count, not what the risk
-is in our villages.
+So we count in 9,218 US adults of 40 to 79, examined from 2005
+to 2010 and followed to the end of 2019, whose blood pressure and treatment are
+known. They show us how to count, and cannot tell us the risk in our villages.
 
 **High blood pressure** means here an upper pressure of 140 mm Hg or more, a
 lower one of 90 or more, or treatment for it. Elsewhere in this course, having
-been told about it also counts, but we lack that answer here.
+been told about it also counts, but these records lack that answer.
 
 {{% lectures/code %}}
 
@@ -64,8 +61,9 @@ of the people who died had high pressure. Only
 
 That is 69 in every 100 deaths. But
 45 in every 100 survivors had high
-pressure too. The comparison has to run the other way: of those *with* high pressure, how many
-died, and of those *without*, how many?
+pressure too, so the deaths alone say little about the risk. We have to compare
+the other way round and count how many died among those *with* high pressure and
+among those *without* it.
 
 For that, sort everybody twice, by blood pressure and by death. The four counts
 make a **two by two table**.
@@ -83,7 +81,7 @@ make a **two by two table**.
 </div>
 
 <!--slot-->
-Table 1: Four counts and their totals: US adults of 40 to 79, nine years after their examination.
+Table 1: Four counts and their totals for US adults of 40 to 79, nine years after their examination.
 {{% /lectures/table %}}
 {{% lectures/walkthrough id="1" %}}
 How much more often did people with high pressure die?
@@ -134,9 +132,10 @@ c(risk_high = r1, risk_other = r0, ratio = rr,
 
 The share who die in a given time is the **risk**, as in
 [Count, Then Divide](/lectures/community-epidemiology/frequency/). One risk divided by the
-other is the **risk ratio**, also called the relative risk: 2.38. One
-risk minus the other is the **risk difference**: 10.9 more deaths
-in every 100 people with high pressure. The doctor's "doubles" was a risk ratio.
+other is the **risk ratio**, also called the relative risk, here 2.38.
+One risk minus the other is the **risk difference**, here 10.9
+more deaths in every 100 people with high pressure. The doctor's "doubles" was a
+risk ratio.
 
 {{% lectures/code %}}
 
@@ -162,24 +161,23 @@ How much more often did people with high pressure die?
 
 ## Of what, and from what
 
-The health officer is not satisfied. "A village does not think in ratios. How
-many people?"
-
-Picture a hundred people from each group, one dot each.
+The officer is not satisfied. "A village does not think in ratios. How many
+people?" We can draw them, a hundred from each group with one dot for each
+person.
 
 <figure id="fig-hundred">
 <img src="figures/fig-hundred-1.svg" alt="Two square grids of 100 dots. In the grid for people without high blood pressure, 8 dots are filled, less than one row. In the grid for people with high blood pressure, 19 dots are filled, almost two rows." loading="lazy">
 <figcaption>Figure 1: Out of 100 US adults aged 40 to 79, about 8 without high pressure died within nine years, and about 19 with it.</figcaption>
 </figure>
 
-<a href="#fig-hundred" class="quarto-xref">Figure 1</a> shows what the ratio hides: most people in both groups were alive.
-A ratio does not say where you start. Had the risks been
-1 in 1,000 and 2.4 in 1,000, the ratio would be the same, and the
-difference only 1.4 extra deaths in 1,000.
+In <a href="#fig-hundred" class="quarto-xref">Figure 1</a> most people in both groups were still alive after nine years,
+which the ratio alone would never tell you. Had the risks been
+1 in 1,000 and 2.4 in 1,000, the ratio would be the same, with only
+1.4 extra deaths in 1,000.
 
-The ratio is a **relative** measure, the difference an **absolute** one. A ratio
-helps to judge how strong a link is, a difference how many people it concerns.
-Give both.
+The ratio is a **relative** measure and the difference an **absolute** one. A
+ratio helps to judge how strong a link is, and a difference how many people it
+concerns, so we give both.
 
 {{% lectures/keynumber %}}
 11
@@ -190,12 +188,12 @@ more deaths in nine years for every 100 people with high pressure than for every
 
 {{% /lectures/keynumber %}}
 
-The last step of our first sum said this backwards: over nine years, one extra
-death for about every 9 people with high pressure. This is the **number needed to
-harm**. For a treatment tried in a trial, the same sum gives the **number needed
+The last step of the first sum turned the difference round. Over nine years
+there was one extra death for about every 9 people with high
+pressure. This is the **number needed to harm**. For a treatment tried in a trial, the same sum gives the **number needed
 to treat**, the number treated for one to benefit.
 
-Be careful with ours. It does **not** say that treating 9 people
+Our 9 does **not** say that treating 9 people
 saves one life. We tested no treatment, many in the high group were already
 treated, and much of the difference turns out to be age.
 
@@ -232,9 +230,9 @@ ggplot(dots, aes(x, y, shape = state, colour = state)) +
 
 ## How far chance could move it
 
-Another sample of this size would not give the same counts. So each number gets a
-**95% confidence interval**, a range of plausible values. The method that draws
-it catches the true value in about 95 of 100 studies, if only chance is at work.
+Another sample would not give the same counts, so each number gets a **95%
+confidence interval**, the values that the data leave plausible. The method that
+draws it catches the true value in about 95 of 100 studies, if only chance is at work.
 
 {{% lectures/walkthrough id="2" %}}
 How sure are we of the ratio and the difference?
@@ -250,12 +248,12 @@ How sure are we of the ratio and the difference?
 
 2.  Go 1.96 standard errors to each side of ln 2.382.
 
-    0.8678 ± 0.1145: from
+    0.8678 ± 0.1145 gives
     0.7533 to 0.9824
 
 3.  Undo the logarithm with the "exp" key.
 
-    Risk ratio: 2.12 to 2.67
+    Risk ratio 2.12 to 2.67
 
 4.  The difference needs no logarithm. Its standard error is the square root of
 
@@ -274,7 +272,7 @@ How sure are we of the ratio and the difference?
 
 {{% lectures/result %}}
 
-Plausible risk ratios run from 2.12 to 2.67, and plausible differences from
+The data leave open a risk ratio of 2.12 to 2.67, and a difference of
 9.6 to 12.3 deaths per 100 people.
 
 {{% /lectures/result %}}
@@ -318,7 +316,7 @@ rev(1 / ci_rd) # number needed to harm
 {{% /lectures/walkthrough %}}
 
 "No difference" would be a ratio of 1 and a difference of 0, and neither interval
-comes near. A test agrees. If blood pressure had nothing to do with dying, we
+comes near. A test says the same. If blood pressure had nothing to do with dying, we
 would expect about
 594 deaths in the high
 group, not 846, and a gap that large would turn up by chance in fewer
@@ -404,13 +402,12 @@ ci_area
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-One number is still missing, a favourite of medical journals.
-
 ## The number that gets misread
 
-At the racetrack they count differently: not winners among all horses, but
-winners against losers. Do that with our table, the dead against the living, and
-you have the **odds**. A risk of 1 in 5 is odds of 1 to 4.
+Medical journals like a third ratio, built on the way a racetrack counts,
+winners against losers. Set the dead against the living in our table and you have
+the **odds**. A risk of 1 in 5
+is odds of 1 to 4.
 
 {{% lectures/walkthrough id="3" %}}
 What is the odds ratio, and how sure are we?
@@ -441,7 +438,7 @@ What is the odds ratio, and how sure are we?
 
 {{% lectures/result %}}
 
-The odds ratio is 2.70, with plausible values from 2.38 to 3.08.
+The odds ratio is 2.70 (95% interval 2.38 to 3.08).
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -475,17 +472,12 @@ ci_or
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The **odds ratio** is 2.70, the risk ratio 2.38. Same four
-counts, two answers. The mistake is to read the first as "people with high
-pressure have 2.7 times the risk". Try it: 2.70 times
-the 7.92 in 100 without high pressure would be
-21.4 in 100. The table says 18.9.
+So the same four counts give an **odds ratio** of 2.70 and a risk
+ratio of 2.38. The common mistake is to read the first as "people with
+high pressure have 2.7 times the risk". If that were so,
+2.70 times the 7.92 in 100 without high pressure would
+give 21.4 in 100, but the table says 18.9.
 
-{{% lectures/takeaway %}}
-
-An odds ratio of 2.7 does not mean 2.7 times the risk.
-
-{{% /lectures/takeaway %}}
 {{% lectures/table id="tbl-four" %}}
 
 <div class="table-scroll">
@@ -500,21 +492,21 @@ An odds ratio of 2.7 does not mean 2.7 times the risk.
 </div>
 
 <!--slot-->
-Table 2: One table, four numbers: death within nine years, high blood pressure against not, age not yet considered.
+Table 2: Death within nine years with high blood pressure against without it, age not yet considered.
 {{% /lectures/table %}}
 
 ## Common outcomes pull them apart
 
-Why did the two ratios in <a href="#tbl-four" class="quarto-xref">Table 2</a> differ? Odds divide by the survivors. While
+The two ratios in <a href="#tbl-four" class="quarto-xref">Table 2</a> differ because odds divide by the survivors. While
 death is rare, survivors are almost everybody, and odds and risk are nearly equal.
 As death gets common, survivors run short and the odds shoot up.
 
-To see it, hold the risk ratio at 2, "twice the risk", and change only how common
-death is. (Arithmetic only, no patients.)
+To see it, hold the risk ratio at 2, the doctor's "doubles", and change only how
+common death is. This is pure arithmetic, with no patients in it.
 
 <figure id="fig-drift">
 <img src="figures/fig-drift-1.svg" alt="A line chart. The horizontal axis is the risk in the group without the exposure, from 0 to 40 percent. The risk ratio is a flat dashed line at 2. The odds ratio is a solid curve that starts at 2, is 2.25 at a risk of 10 percent, 2.67 at 20, 3.5 at 30, and 6 at 40 percent." loading="lazy">
-<figcaption>Figure 2: Arithmetic, not data: the risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common.</figcaption>
+<figcaption>Figure 2: Arithmetic without any data. The risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common.</figcaption>
 </figure>
 
 In <a href="#fig-drift" class="quarto-xref">Figure 2</a> the two lines start together. At a risk of 10 in 100 the odds ratio
@@ -523,8 +515,8 @@ is 6. An odds ratio is never closer to 1 than the risk
 ratio.[^1] Read as a risk ratio, it overstates the link, whether harmful or
 protective.
 
-Why keep it? Some studies can give nothing else, and
-[logistic regression](/lectures/biostatistics/glm/), a much used model, hands out
+We keep the odds ratio because some studies can give nothing else, and
+[logistic regression](/lectures/biostatistics/glm/) hands out
 odds ratios in cohort studies and trials too, where readers easily take them for
 risk ratios.[^2]
 
@@ -581,7 +573,7 @@ ggplot(drift, aes(100 * usual, or)) +
 ## Not every study gives every number
 
 Which of these you can have depends on the kind of study. Ours followed people
-forward in time: a **cohort study**.
+forward in time, which makes it a **cohort study**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -599,27 +591,26 @@ Which ratio comes from which study. An odds ratio can be computed from any two
 by two table.
 {{% /lectures/table %}}
 
-Our survey also gives a **cross-sectional** view, the day of the examination
-itself. A single look gives a **prevalence**, the share who have something at that
-moment. Then 25.2 in 100
+The survey also gives a **cross-sectional** view, the day of the examination
+itself. Looking once gives a **prevalence**, the share who have something at that
+moment. At that examination 25.2 in 100
 people with high pressure had been told they have diabetes, against
 8.1 in 100
 without.
 
-Dividing one by the other gives the **prevalence ratio**: this was
+Dividing one by the other gives the **prevalence ratio**. Diabetes was
 3.1 times as common with high pressure (95% confidence interval
 2.8 to 3.5), crudely again. The odds ratio from the same counts is
-3.8. And one look cannot say which of the two came first.
+3.8. Looking once cannot say which of the two came first.
 
 A **case-control study** picks people with a disease and people without it, and
-asks what each had before. The researcher decides how many of each, so the share
-who are sick in the study means nothing: no risk, no risk ratio, no difference.
-An odds ratio can still be computed. In a **randomised trial**, chance decides who gets the treatment, so
+asks what each had before. The researcher decides how many of each, so it can
+give an odds ratio but no risk, risk ratio or difference. In a **randomised trial**, chance decides who gets the treatment, so
 a difference can much more safely be read as what the treatment did.
 
 A **rate ratio** compares deaths per person per year of follow-up, and a **hazard
-ratio** how fast deaths come among those still alive. Both need to know *when*,
-not only *whether*, someone died, so neither comes from a two by two table.
+ratio** how fast deaths come among those still alive. Both need to know *when*
+someone died, as well as *whether*, so neither comes from a two by two table.
 [Eleven Years Later](/lectures/community-epidemiology/cohort/) computes both.
 
 Which number to report depends on the question as well as the design.[^4]
@@ -643,15 +634,15 @@ c(prevalence_ratio = pr, low = ci_pr[1], high = ci_pr[2],
 
 {{% /lectures/code %}}
 
-## Not yet a cause
+## Older on one side
 
-The health officer has been looking at something else. "Who are these people with
+The officer has been looking at something else. "Who are these people with
 high pressure?"
 
 Older people. Half of those with high pressure are 63 or
 older; half of the others are 51 or younger. Older people
-die more, whatever their pressure. Our 2.38 is a **crude** ratio: age
-is still mixed into it.
+die more, whatever their pressure. Our 2.38 is a **crude** ratio, with
+age still mixed into it.
 
 Compare people of about the same age and the picture changes. In their forties,
 2 in 100 died without high pressure and
@@ -659,7 +650,7 @@ Compare people of about the same age and the picture changes. In their forties,
 30 and
 33. In each of the four ten-year age groups
 the extra deaths are only 3 to 5 in
-100, less than half of our 11. Nor is there one ratio: it runs from
+100, less than half of our 11. The ratio changes with age too, from
 1.1 in the oldest group
 to 3.1 in the youngest.
 Each of these smaller comparisons is also less certain.
@@ -740,16 +731,6 @@ ci70
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So, does high blood pressure double the risk? These US adults with it died within
-nine years 2.4 times as often, 19 in 100 against
-8. That compares two groups. It is not yet what high pressure does
-to a person, and not a number for our district.
-
-Still, we can now compare two groups. For our own district we have no such
-table. Somebody has to knock on doors, and not on all of them:
-[Thirty Villages](/lectures/community-epidemiology/survey/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -778,6 +759,21 @@ tapply(cohort$age, cohort$high, median)
 For the formal version: formulas, assumptions, reporting
 {{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## A sentence that can be said aloud
+
+The talk needs a sentence that says what was counted and in whom. The
+2.4 times compares two groups of people and does not yet tell anybody
+what high pressure does to them. You write this.
+
+{{% lectures/takeaway %}}
+
+In a study of US adults of 40 to 79, about 19 in 100 of those with
+high blood pressure died within nine years, and about 8 in 100 of
+those without it. Those with high pressure were also older. We have no such number
+for our villages.
+
+{{% /lectures/takeaway %}}
 
 [^1]: Davies, H. T. O., Crombie, I. K., & Tavakoli, M. (1998). When can
     odds ratios mislead? *BMJ*, 316(7136), 989-991.

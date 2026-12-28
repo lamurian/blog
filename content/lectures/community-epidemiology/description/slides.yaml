@@ -8,7 +8,7 @@ slides:
 
       **Dengue**, ten years, the whole country.
 
-      "Tell me what it usually does."
+      "Tell me what it usually does, so that I know when to be ready."
     notes: |
       Dengue is a viral illness that mosquitoes pass from person to person.
       The data are real reports from 33 provinces of Indonesia, 2015 to 2024
@@ -64,7 +64,7 @@ slides:
     notes: |
       Seven provinces reported exactly zero in December 2016. These may well
       be reports that never arrived. We cannot tell, so we keep them and
-      remember that the end of 2016 is probably too low.
+      the total for the end of 2016 is probably too low.
 
   - layout: figure
     heading: Stack the years, July to June
@@ -198,14 +198,6 @@ slides:
 
       Simulated district: children come most; far villages show less.
     notes: |
-      And: the dengue table cannot say who; one month is too little to rank
-      villages, though a sudden jump still deserves a visit.
-
-  - layout: statement
-    heading: '"Does one thing go with another?"'
-    body: |
-      Far villages record fewer cases. Is it distance?
-
-      For that we put two groups side by side.
-    notes: |
-      The next chapter: Twice the Risk of What?
+      And: the dengue table cannot say who, and no team goes on one month's
+      ranking. A sudden jump still deserves a visit. Whether far villages are
+      ill less or only come less, we cannot tell.

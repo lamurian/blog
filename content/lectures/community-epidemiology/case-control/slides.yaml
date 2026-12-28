@@ -8,9 +8,8 @@ slides:
 
       "And compare them with whom?" asks the health officer.
     notes: |
-      Last chapter we waited eleven years. Let the room say what they would do with
-      a folder of sick people, and write down who they would compare them with.
-      We come back to their answers.
+      Let the room say what they would do with a folder of sick people, and write
+      down who they would compare them with. We come back to their answers.
 
   - layout: content
     heading: A shortcut, tried where we know the answer
@@ -219,11 +218,12 @@ slides:
       vaccine does not change the chance of the other illnesses. Not randomised.
 
   - layout: statement
-    heading: Ratios, not yet causes
+    heading: What we can say from the sick
     body: |
-      With well-chosen controls, starting from the sick finds the **link**.
+      Well-chosen controls find the **link** from far fewer people.
 
-      Is it a cause?
+      Matched on age and sex it is 1.53. It is no proof of a cause.
     notes: |
-      In our replay somebody had already done the waiting. Matching on age and sex
-      shrank the ratio from about 2.5 to 1.5. Next: The Smokers Looked Fine.
+      The doctor withdraws the clinic controls. In our replay somebody had already
+      done the waiting. Matching on age and sex shrank the ratio from about 2.5 to
+      1.5.

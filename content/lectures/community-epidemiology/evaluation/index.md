@@ -18,20 +18,22 @@ params:
 ---
 
 
-The district's health officer has the newspaper open. "The capital made its public places
-smoke-free," the officer says, "and heart attacks fell." In 2020 the hospitals
-there counted 3,718 admissions for a heart attack. In 2021,
-the first year of the rule, they counted 3,450.
+The health officer has the newspaper open. "The capital made its public places
+smoke-free, and heart attacks fell," the officer reads, and looks up. "We
+should do the same."
 
-"Did the new rule work, or would it have happened anyway?"
+In 2020 the hospitals there counted 3,718 admissions for a
+heart attack. In 2021, the first year of the rule, they counted
+3,450. Before anybody copies the rule, you want to know
+whether it worked, or whether the fall would have happened anyway.
 
-In [Randomise the Village](/lectures/community-epidemiology/trial/) a coin decided who got
-what. No coin decides which city gets a law.
+The officer's own district is our
+[invented one](/lectures/community-epidemiology/population/) in Indonesia. No coin decides which city gets a law, so the kind of
+[trial](/lectures/community-epidemiology/trial/) that can test a nurse's work is
+no use here.
 
-The capital and its neighbour, two large cities of the province, are invented,
-and **every number about them is simulated**. They are not our district. We wrote
-the script that made them, so for once there is a true answer to check ourselves
-against.
+A computer program made the capital and its neighbour, two large cities of the
+province, and **every number about them is simulated**. We wrote the program, so for once there is a true answer to check against.
 
 {{% lectures/code %}}
 
@@ -61,7 +63,7 @@ yearly
 
 {{% /lectures/code %}}
 
-## Somebody has tried this
+## What Piedmont saw
 
 In 2005 Italy banned smoking in public places. Researchers in Piedmont, a region
 of about 4 million people, compared admissions for heart attack in February to
@@ -78,7 +80,7 @@ did anything still has to be worked out each time.
 
 ## Before and after says almost nothing
 
-The obvious way is to compare the capital with itself: the three years before the
+The obvious way is to compare the capital with itself, setting the three years before the
 rule, which began in January 2021, against the three years after (<a href="#fig-before" class="quarto-xref">Figure 1</a>).
 
 <figure id="fig-before">
@@ -86,7 +88,7 @@ rule, which began in January 2021, against the three years after (<a href="#fig-
 <figcaption>Figure 1: Simulated data. Heart attack admissions in the capital each month. The two level lines, the average before the rule and the average with it, are nearly the same height.</figcaption>
 </figure>
 
-To put a number on the two lines we need a *rate*: admissions divided by the
+To put a number on the two lines we need a *rate*, which is admissions divided by the
 people who could have had one, as in
 [Count, Then Divide](/lectures/community-epidemiology/frequency/).
 
@@ -94,7 +96,7 @@ people who could have had one, as in
 Did admissions fall after the rule?
 <!--slot-->
 
-1.  Before the rule: add up the admissions of the 36 months. Divide by the
+1.  For the months before the rule, add up the admissions of the 36 months. Divide by the
     people, counting each resident once for every month.
 
     10,794 / 78,253,380 × 100,000 = 13.79
@@ -142,17 +144,16 @@ simple <- glm(attacks ~ after + offset(log(people)),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Has the rule failed, then? Before you tell the officer so, see how far one year
-moves against the next. From 2018 to 2019, with no rule at all, the rate rose
+Before telling the officer that the rule failed, see how far one year moves
+against the next. From 2018 to 2019, with no rule at all, the rate rose
 8%. In the first year of the rule it fell 8%.
-In the second, rule and all, it rose 8%. Pick your two years
-and you can tell almost any story.
+In the second, rule and all, it rose 8%. Pick your two years and you can tell any story.
 
 Three years against three is steadier, but hides something else. Think of a
 patient whose weight has crept up for years. A diet starts, and from then on the
-average weight is what it was before. Did the diet do nothing? Not if the weight
-would otherwise have gone on rising. **The fair comparison is not with how things
-were, but with how they were about to be.** And the capital's rate was creeping
+average weight is what it was before. The diet may still have done a great deal,
+if the weight would otherwise have gone on rising. **So the fair comparison is
+with how things were about to be.** And the capital's rate was creeping
 up before the rule, from 13.1 in 2018 to
 14.1 in 2020.
 
@@ -184,13 +185,12 @@ Did admissions fall after the rule?
 ## Carry the old line forward
 
 What would have happened without the rule is called the **counterfactual**.
-Nobody can ever see it. We can only build a careful guess, and the plainest one
-says: the capital would have carried on as before.
+Nobody can ever see it, and the plainest guess is that the capital would have carried on as before.
 
 So we fit a line to the slow rise, carry it on past January 2021, and ask how far
 the real months drop below it. This is an **interrupted time series**: one
-measure, taken again and again, and broken at a known moment. We also say in
-advance what shape we expect: a step down at once and then the same rise, since
+measure, taken again and again, and broken at a known moment. The shape we expect,
+stated in advance, is a step down at once and then the same rise, since
 the sudden harm of smoke to the heart is thought to fade quickly.[^3]
 
 With the rise allowed for, the rule is followed by 10% fewer
@@ -230,8 +230,8 @@ round(fewer(seasons, "after"), 1)
 
 ## Something else happened in 2020
 
-A pandemic. In our two cities, from April to December 2020, people stayed away
-from hospitals, and fewer heart attacks were admitted. Those nine months sit at
+It was a pandemic. In our two cities, from April to December 2020, people
+stayed away from hospitals, and fewer heart attacks were admitted. Those nine months sit at
 the very end of "before". They drag the end of the old line down, so the line we
 carry forward is too low and the rule looks weaker than it was.
 
@@ -244,9 +244,9 @@ Once the model is told which months those were, the answer is
 <figcaption>Figure 2: Simulated data. The capital, with a model that knows the trend, the seasons and the pandemic months (shaded). The dashed line is its guess of what would have come without the rule.</figcaption>
 </figure>
 
-We knew to look for the pandemic. A model sees only what you tell it. Settle
-such events from the calendar and the news, before you see which choice gives the
-nicest answer.
+Nobody could have missed the pandemic, so we looked for it. A model
+sees only what it is told, so settle such events from the calendar and the
+news, before you see which choice gives the nicest answer.
 
 {{% lectures/deeper %}}
 One city, written as a model
@@ -442,7 +442,7 @@ yardstick. Plausible values run from 10% to
 
 {{% /lectures/keynumber %}}
 
-Now the envelope. The script that made the cities took **12%** off the capital at
+Our script, we can now reveal, took **12%** off the capital at
 once, and our interval holds it. The interval takes for granted that a surprising
 month says nothing about the next one. We checked, and here that holds closely
 enough.
@@ -504,7 +504,7 @@ se <- sqrt(diag(bread %*% middle %*% bread))[2]
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The officer wants a count, not a percentage.
+The officer asks for a number of admissions.
 
 {{% lectures/walkthrough id="3" %}}
 How many admissions did the rule keep away?
@@ -529,8 +529,9 @@ About 1,800 admissions fewer over three years, plausibly from
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-These are admissions, not lives saved and not different people. One person can be
-admitted twice, and some heart attacks never reach a hospital.
+These are counts of admissions, which differ from lives saved and from numbers
+of people. One person can be admitted twice, and some heart attacks never reach
+a hospital.
 
 {{% lectures/code %}}
 
@@ -559,8 +560,8 @@ round(expected - had)
 
 ## Was the yardstick any good?
 
-The comparison rests on one belief: without the rule, the capital would have kept
-its old distance from the neighbour. We can at least look at how the two behaved
+The comparison rests on one belief, that without the rule the capital would have kept
+its old distance from the neighbour. We can look at how the two behaved
 before.
 
 <figure id="fig-ratio">
@@ -649,9 +650,6 @@ apart <- (1 - fewer(pandemic, "after")[1] / 100) /
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Another trap needs no second city.
-
 {{% lectures/code %}}
 
 ``` r
@@ -720,8 +718,9 @@ simulated towns, each with the same true average of 60 heart attacks a year, and
 took the 100 whose first year was worst.
 
 Those 100 averaged 74 in the first year and 60 in the
-second: 19% fewer, and nobody lifted a finger.
-They were not sicker towns, only unluckier ones, and luck does not last. This is
+second. That is 19% fewer, and nobody lifted a finger.
+Their first year was unlucky, and the
+next was ordinary. This is
 [**regression to the mean**](/lectures/statistics/error/). A long series before the rule helps, because there a
 freak year looks like one.
 
@@ -742,8 +741,7 @@ c(first = mean(first[worst]), second = mean(second[worst]))
 
 ## The number cannot say why
 
-Suppose the officer is convinced that the rule held admissions down. By what
-road? A **logic
+Suppose the officer is convinced, and asks how the rule did it. A **logic
 model** writes down, link by link, how a rule is meant to work, so that each link
 can be checked. The early links are its **process**, the last its **outcome**.
 
@@ -767,28 +765,29 @@ nobody kept. Seeing one, we still cannot say whether it was others breathing
 cleaner air or smokers giving up. The Piedmont authors estimated that less smoking
 could account for a fall of only 0.7%, out of the 11% they saw, so that most of it
 might come from less of other people's smoke. Decide what to measure at each link
-*before* the rule starts. Afterwards, last year's air is gone.
+*before* the rule starts, because nobody can measure last year's air
+afterwards.
+
+## What the newspaper left out
+
+The newspaper said only that heart attacks fell. In these simulated cities the
+rule was followed by about 14% fewer admissions for heart attack
+than the neighbour leads us to expect, plausibly 10% to
+19%, and by more if the capital's earlier climb was real. It was
+not a trial. Something else that struck only the capital, at that same moment,
+would look exactly like the rule.
 
 {{% lectures/takeaway %}}
 
-Judge a rule against what would have happened without it, and say what that guess
-rests on.
+Compared with its neighbour, the capital had about 14% fewer
+admissions for heart attack with the rule, about 1,800 in three
+years.
 
 {{% /lectures/takeaway %}}
 
-## "Good. We do the same"
-
-In these simulated cities, the rule was followed by about 14%
-fewer admissions for heart attack than the neighbour leads us to expect,
-plausibly 10% to 19%, and more if the capital's
-earlier climb was real. It was not a trial. Something else that struck only the
-capital, at that same moment, would look exactly like the rule.
-
-"So it worked there," says the officer. "Good. We do the same."
-
-The doctor wonders about that *we*. A district of villages is not a capital: people
-may smoke differently, gather in other places and keep rules differently. That is
-the next question: [Will It Work Here?](/lectures/community-epidemiology/generalizability/)
+The officer can say this at the meeting with its condition attached. The figure
+rests on a guess about what the capital's admissions would have done without the
+rule, and nobody will ever see that.
 
 [^1]: Barone-Adesi F, Vizzini L, Merletti F, Richiardi L (2006).
     Short-term effects of Italian smoking regulation on rates of hospital

@@ -10,14 +10,15 @@ slides:
 
       The cuff says **170 over 96**.
     notes: |
-      She is one of the adults of our district, which is simulated: invented
-      people, so that we know everything about them. High starts at 140 over 90.
-      Ask the room: did she tell us something untrue? No. Nobody had told her.
+      One of the adults of our district, which is simulated, so that we know
+      everything about everybody in it. High starts at 140 over 90. Ask the room
+      whether the answer was untrue. It was not, because nobody had told this
+      adult.
 
   - layout: content
     heading: One question is cheap
     body: |
-      The health officer: "Can we not just count the yeses?"
+      The officer: "Can we not just count the yeses?"
 
       Our district is **simulated**: 20,399 adults, every one asked and every one
       measured.
@@ -78,7 +79,7 @@ slides:
     notes: |
       1,419 of the 1,758 found are on medicine, and could not have been missed.
       This is incorporation bias. The
-      5,257 untreated with a high reading are the people the health officer wants.
+      5,257 untreated with a high reading are the people the officer wants.
       A "no" is never reassurance. Simulated district.
 
   - layout: figure
@@ -206,8 +207,10 @@ slides:
       measures.
 
   - layout: statement
-    heading: '"So should we measure everybody?"'
+    heading: For the district meeting
     body: |
-      A machine on every market square.
+      Asking shows who knows.
+
+      The page takes no figure from answers alone.
     notes: |
-      The next chapter: Test Everybody?
+      Simulated district. Asking misses about 3 in 4 of those with high pressure.

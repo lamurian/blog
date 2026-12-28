@@ -6,26 +6,26 @@ slides:
     body: |
       "High blood pressure doubles the risk," says the doctor.
 
-      "**Of what?** And **from what?**" asks the health officer.
+      "**Of what?** And **from what?**" asks the officer.
     notes: |
       The doctor means death within nine years, and twice as much as without
       high pressure. Ask the room what they would need to check that.
 
   - layout: content
-    heading: We borrow the data
+    heading: US adults to count in
     body: |
       - **9,218 US adults** aged 40 to 79
       - examined 2005 to 2010, deaths known to the end of 2019
       - **high blood pressure**: 140/90 mm Hg or more, or treated
       - outcome: **died within nine years**
     notes: |
-      Our district (an invented one, in Indonesia) has no such records. These
+      Our district, in Indonesia, does not exist and has no such records. These
       are US adults from the National Health and Nutrition Examination Survey.
       They show how to count, not what the risk is in our villages. Elsewhere in
       the course, "ever told" also counts as high pressure; this file lacks it.
 
   - layout: statement
-    heading: A first try that fails
+    heading: Deaths alone are not a risk
     body: |
       **69** in every 100 deaths had high pressure.
 
@@ -213,21 +213,14 @@ slides:
       chapter takes it apart. Age is not the only suspect.
 
   - layout: content
-    heading: What we can say
+    heading: A sentence for the village talk
     body: |
-      - **19** in 100 died with high pressure, **8** in 100 without
-      - risk ratio **2.4**, difference **11** in 100, both crude
-      - US adults, not our district
-      - a comparison of groups, not yet a cause
+      - US adults of 40 to 79, followed for nine years
+      - with high pressure, about **19** in 100 died
+      - without it, about **8** in 100
+      - those with it were older
+      - no such number for our villages
     notes: |
       So does it double the risk? Crudely, more than double. Among people of the
-      same age, mostly less.
-
-  - layout: statement
-    heading: Next
-    body: |
-      For our own district we have no such table.
-
-      Somebody has to knock on doors.
-    notes: |
-      The next chapter, Thirty Villages: whom to visit, and how many.
+      same age, mostly less. This compares two groups of people and does not yet
+      tell anybody what high pressure does to them.

@@ -4,7 +4,7 @@ subtitle: "What made the guests ill?"
 slides:
   - layout: statement
     body: |
-      Your phone rings early.
+      Your phone rings before it is light.
 
       "A church supper last evening. Many of the guests have been ill all night.
       **What do you do first?**"
@@ -203,10 +203,11 @@ slides:
       and what would you leave out? No names of guests or cooks.
 
   - layout: statement
-    heading: '"What if each sick person makes the next one ill?"'
+    heading: What made the guests ill?
     body: |
-      This came from a tub and was over in a night.
+      Most likely the vanilla ice cream, and probably a staphylococcal toxin.
 
-      Next: who gave it to whom?
+      The letter to the guests blames nobody.
     notes: |
-      The next chapter: transmission, with measles in a village in 1861.
+      No toxin was tested for. The table of dishes shows what went with illness,
+      and the laboratory and the child's early taste point the same way.

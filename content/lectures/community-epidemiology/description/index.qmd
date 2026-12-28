@@ -32,34 +32,36 @@ length(unique(dengue$province))
 sum(dengue$cases, na.rm = TRUE)
 ```
 
-The district health officer drops a printout on your desk. It is thick.
-"Dengue," says the officer. "Ten years of it, for the whole country. Before I
-ask what is coming to our district, tell me what it usually does."
+The health officer drops a thick printout on your desk. "Dengue," says the
+officer. "Ten years of it, for the whole country. Tell me what it usually does,
+so that I know when to be ready and where to send a team."
 
-Dengue is a viral illness that mosquitoes pass from person to person. The
-printout holds the cases reported in Indonesia from `r min(dengue$year)` to
-`r max(dengue$year)`: one number for each of
-`r length(unique(dengue$province))` provinces in each month.[^data] These are
-real reports. They describe provinces, not our district.
+The team would go out in our district, an invented one in Indonesia with 96
+villages. You came to its health office on loan from a heart clinic
+([The People Who Never Came](/lectures/community-epidemiology/population/)
+tells how). Dengue is a viral illness that mosquitoes pass from person to
+person. The printout holds the cases reported in Indonesia from `r min(dengue$year)` to
+`r max(dengue$year)`, one number for each of `r length(unique(dengue$province))` provinces in each
+month.[^data] These are real reports. They describe provinces and hold nothing
+about our district.
 
 ## A table nobody can read
 
-Reading it goes badly. `r dengue$province[1]`, January `r dengue$year[1]`:
-`r num(dengue$cases[1])`. February: `r num(dengue$cases[2])`. There are
-`r num(nrow(dengue))` such lines. Adding them all up gives
-`r num(sum(dengue$cases, na.rm = TRUE) / 1e6, 2)` million reported cases, which
-is true and answers nothing.
+The first line is `r dengue$province[1]` in January `r dengue$year[1]`, with `r num(dengue$cases[1])` cases, and
+the next is February, with `r num(dengue$cases[2])`. There are `r num(nrow(dengue))` such lines.
+Added up they give `r num(sum(dengue$cases, na.rm = TRUE) / 1e6, 2)` million reported cases, which is true and
+tells the officer nothing.
 
 A **reported** case is one where somebody fell ill, went for care, was
 recognised as dengue and was written down, and the report travelled all the way
 up. Many infections never get that far, and the share that does can differ from
 province to province.
 
-Epidemiologists ask three things of such a pile: who falls ill, where, and when.
-This is **descriptive epidemiology**, often called *person, place and time*. It
-does not say why. It says where to look. We start with time.
+Epidemiologists ask of such a pile who falls ill, where, and when. This is
+**descriptive epidemiology**, often called *person, place and time*. It shows
+where to look and leaves the why open. We start with time.
 
-## When: two holes and a wave
+## Two holes and a wave
 
 Add the provinces together, one month at a time, and lay the ten years end to
 end.
@@ -99,11 +101,11 @@ ggplot(timeline, aes(date, cases / 1000)) +
 `r colnames(monthly)[which.min(colSums(monthly, na.rm = TRUE))]` there were
 `r num(min(colSums(monthly, na.rm = TRUE)))`.
 
-Now find the two breaks in the line. February 2016 and September 2020 are empty
-for every province. Dengue did not stop; the source simply has no figure. An
-empty box and a zero look alike on a tired afternoon, and mean opposite things.
-So we leave holes: no zero, and no bridge drawn across. Holes change averages
-too.
+The line in @fig-time also breaks twice. February 2016 and September 2020 are
+empty for every province. Dengue did not stop in those months; the source simply
+has no figure. An empty box and a zero look alike on a tired afternoon and mean
+opposite things, so we leave holes, with no zero and no line drawn across. Holes
+change averages too.
 
 ::: {.walkthrough title="What is a typical February?"}
 ```{r}
@@ -150,13 +152,11 @@ bali_end <- subset(dengue, province == "Bali" &
 bali_end
 ```
 
-Some holes do not announce themselves. For December 2016 the table shows
-exactly zero in `r sum(dec16$cases == 0)` provinces. West Nusa Tenggara
-reported `r wnt$cases[1]` cases that September, then `r wnt$cases[2]`,
-`r wnt$cases[3]` and `r wnt$cases[4]`. These may well be reports that never
-arrived. We cannot tell, so we keep them and remember that the end of 2016 is
-probably too low. Bali shows `r bali_end[2]` for December 2019, between
-`r bali_end[1]` and `r bali_end[3]`. In surveillance,
+Some holes are harder to see. For December 2016 the table shows exactly zero in
+`r sum(dec16$cases == 0)` provinces. West Nusa Tenggara reported `r wnt$cases[1]` cases that September, then
+`r wnt$cases[2]`, `r wnt$cases[3]` and `r wnt$cases[4]`. These may well be reports that never arrived. We cannot
+tell, so we keep them, knowing that the total for the end of 2016 is probably too
+low. Bali shows `r bali_end[2]` for December 2019, between `r bali_end[1]` and `r bali_end[3]`. In surveillance,
 [silence is not zero](/lectures/community-epidemiology/surveillance/).
 
 ### Stack the years
@@ -178,8 +178,7 @@ peak
 ```
 
 To see the season, stack the years. The high months sit around New Year, so we
-start each line in July, not to cut a wave in half. July
-to June is a **dengue year**.
+start each line in July to keep a wave whole. July to June is a **dengue year**.
 
 ```{r}
 #| label: fig-season
@@ -206,10 +205,9 @@ ggplot(full, aes(turn, cases / 1000, group = wave)) +
   labs(x = NULL, y = "Cases a month (thousands)")
 ```
 
-In `r sum(peak %in% 1:3)` of the `r length(peak)` complete dengue years in
-@fig-season, the busiest month fell between January and March. Not always:
-2020-21 stayed low and peaked in `r month.name[peak["2021"]]`, and 2022-23 was
-already high in July.
+In `r sum(peak %in% 1:3)` of the `r length(peak)` complete dengue years in @fig-season, the busiest month
+fell between January and March. The other years differed. 2020-21 stayed low and
+peaked in `r month.name[peak["2021"]]`, and 2022-23 was already high in July.
 
 ::: {.keynumber value="`r num(typical[1] / typical[10], 1)`"}
 times as many cases were reported in an average January as in an average
@@ -218,10 +216,10 @@ October, over the whole country.
 
 Mosquitoes breed in standing water, and in much of Indonesia the turn of the
 year is wet. That fits, but this table holds no rainfall, so we have not shown
-it. The officer should be ready before the year ends. How high the next wave
-will be, these pictures cannot say. A study of national records of severe dengue
-lists peaks in 1973, 1988, 1998, 2009 and 2016.[^harapan] High years return, at
-uneven gaps.
+it. The officer should be ready before December. These pictures cannot say how
+high the next wave will be. A study of national records of severe dengue lists
+peaks in 1973, 1988, 1998, 2009 and 2016.[^harapan] High years return, at uneven
+gaps.
 
 ::: {.deeper title="Calendar year or dengue year, and what to do with holes"}
 A surveillance office may count in calendar years. For a disease whose season
@@ -274,15 +272,14 @@ month from its neighbours is possible, but then it is an estimate and must be
 shown as one.
 :::
 
-## Where: the biggest is not the worst
+## Where the biggest is not the worst
 
-"So where is it worst?" Sort the provinces by their count and West Java comes
-first. But West Java is also home to
-`r num(unique(dengue$population[dengue$province == "West Java"]) / 1e6)`
-million people. More people, more cases: that is arithmetic, not danger. As in
-[Count, Then Divide](/lectures/community-epidemiology/frequency/), we divide by the number of
-people and by the time we watched them. The result is a **rate**: here, reported
-cases for every 100,000 people in a year.
+"So where is it worst?" asks the officer. Sort the provinces by their count and
+West Java comes first. But West Java is also home to
+`r num(unique(dengue$population[dengue$province == "West Java"]) / 1e6)` million people, and more people bring more cases without more danger.
+As in [Count, Then Divide](/lectures/community-epidemiology/frequency/), we
+divide by the number of people and by the time we watched them. The result is a
+**rate**, here the reported cases for every 100,000 people in a year.
 
 ```{r}
 #| chunk: rates
@@ -327,8 +324,8 @@ the rate in Bali was `r num(bali$rate / wj$rate, 1)` times as high.
 :::
 :::
 
-The officer needs both: counts to plan beds and staff, rates to see where risk
-is highest.
+The officer needs both, counts to plan beds and staff and rates to see where the
+risk is highest.
 
 ```{r}
 #| label: tbl-rank
@@ -388,17 +385,10 @@ lowest. That study of severe dengue also had Bali highest, West Java with the
 most cases and Papua low.
 
 A low rate can mean little dengue, or that fewer of the ill reach a clinic, a
-test and a report. This table cannot separate the two. And each province has
-one population for all ten years, that of 2016, the last in the source.
+test and a report, and this table cannot separate the two. Each province also
+has one population for all ten years, that of 2016, the last in the source.
 Populations mostly grew, so these rates are a little too high, above all for
 later years.
-
-::: {.takeaway}
-A count tells you how much work there is. A rate tells you how likely somebody
-living there is to become one of the reported cases.
-:::
-
-A student who has to write such a rate in a report needs a little more.
 
 ::: {.deeper title="For a report: the rate, its interval and the sentence"}
 A rate divides new cases by the time that the people at risk were watched.
@@ -442,7 +432,7 @@ missing months. The source here says only "total" cases, without saying how each
 was confirmed.
 :::
 
-## Who: a question this table cannot answer
+## Who needs another list
 
 ```{r}
 #| chunk: list
@@ -454,20 +444,19 @@ head(cases[, c("village", "age", "sex", "visit")], 4)
 mean(cases$age < 5)
 ```
 
-"And who gets it? Children?" Here the table is silent: it has no ages and no
-sexes. No arithmetic can bring out what was never written down, and saying so is
-part of the answer.
+"And who gets it? Children?" The dengue table has no ages and no sexes. No
+arithmetic can bring out what was never written down, and saying so is part of
+the answer.
 
-To see what "who" looks like we need a list with one line for each case. We have
-one from our own district. It is **simulated**, so its patients are nobody, and
-it is not about dengue. It holds `r num(nrow(cases))` cases of watery diarrhoea
-seen from 2022 to 2024 at the eight puskesmas, the public health centres that
-each serve a subdistrict.
+It also stops at provinces, so it cannot send a team to any village. To see what
+"who" looks like we need a list with one line for each case. Our district has
+one, for watery diarrhoea, with `r num(nrow(cases))` cases seen from 2022 to 2024 at the eight
+*puskesmas*, the public health centres that each serve a subdistrict.
 
-Children under five are `r pct(mean(cases$age < 5))`% of them. That is a share
-of the patients, not a risk: for a risk we must know how many children of that
-age live in the district, and our table of villages does not say. It does say
-how many people there are, and how many are adults.
+Children under five are `r pct(mean(cases$age < 5))`% of them. That is a share of the patients. For a
+risk we would need the number of children of that age in the district, and our
+table of villages does not say. It does say how many people there are, and how
+many are adults.
 
 ```{r}
 #| chunk: who
@@ -501,13 +490,12 @@ knitr::kable(
 ```
 
 For their numbers, children under 18 came about
-`r num(per_year[1] / (sum(sick[2:3]) / sum(live[2:3]) / 3 * 1000))` times as
-often as adults (@tbl-who). Among adults, women and men hardly differ:
-`r num(by_sex["female"], 1)` and `r num(by_sex["male"], 1)` cases per 1,000 a
-year. "Came" is the honest verb. A worried parent may bring a child for
-something that an adult would sit out at home.
+`r num(per_year[1] / (sum(sick[2:3]) / sum(live[2:3]) / 3 * 1000))` times as often as adults (@tbl-who). Among adults, women and men
+hardly differ, at `r num(by_sex["female"], 1)` and `r num(by_sex["male"], 1)` cases per 1,000 a year. "Came" is the honest
+verb. A worried parent may bring a child for something that an adult would sit
+out at home.
 
-## Small villages shout
+## Small villages swing most
 
 ```{r}
 #| chunk: village
@@ -535,11 +523,9 @@ mean(tally[small, ] == 0)   # empty months, smaller villages
 mean(tally[!small, ] == 0)  # empty months, larger villages
 ```
 
-Back to "where", much closer. The officer wants the villages ranked for
-December 2024, the latest month on the simulated list, to send a team to the
-worst. That month brought `r num(whole, 1)` cases for every 1,000 people. One
-village had `r num(rate[top], 1)`, and `r sum(dec == 0)` villages had none.
-Worst and best, surely.
+Back to "where", much closer. The officer wants the villages ranked for December
+2024, to send a team to the worst. That month brought `r num(whole, 1)` cases for every
+1,000 people. One village had `r num(rate[top], 1)`, and `r sum(dec == 0)` villages had none.
 
 Think of coins first. Three heads in four tosses would surprise nobody. Three
 hundred in four hundred would be very strange. Small numbers swing widely by
@@ -573,17 +559,16 @@ A handful of cases can carry a small village to the top of the table.
 :::
 :::
 
-December is no oddity. In `r num(sum(first))` of the `r ncol(tally)` months,
-the village at the top was one of the 48 smaller ones. A smaller village also
-had no case in `r pct(mean(tally[small, ] == 0))`% of its months, a larger one
-in `r pct(mean(tally[!small, ] == 0))`%.
+December is no oddity. In `r num(sum(first))` of the `r ncol(tally)` months, the village at the top was
+one of the 48 smaller ones. A smaller village also had no case in `r pct(mean(tally[small, ] == 0))`% of
+its months, a larger one in `r pct(mean(tally[!small, ] == 0))`%.
 
-How far might chance alone carry a village of a given size? A **funnel plot**
-draws that.[^funnel] Each village is a dot, its size across and its rate upward,
-and the flat line is the district's rate. If every village had the same risk,
-about 95 in 100 would fall within the inner curves and about 998 in 1,000 within
-the outer. The curves stand wide apart for small villages and close in for big
-ones, like a funnel on its side.
+A **funnel plot** shows how far chance alone might carry a village of a given
+size.[^funnel] Each village is a dot, its size across and its rate upward, and
+the flat line is the district's rate. If every village had the same risk, about
+95 in 100 would fall within the inner curves and about 998 in 1,000 within the
+outer. The curves stand wide apart for small villages and close in for big ones,
+like a funnel on its side.
 
 ```{r}
 #| chunk: outside
@@ -661,12 +646,10 @@ ggplot(both$dots, aes(n, rate)) +
        y = "Cases per 1,000 a month")
 ```
 
-In the left panel of @fig-funnel, `r sum(outside(dec, e1, 0.05))` villages
-lie outside the inner curves, where luck alone would put one or two. The village
-at the top of December is one of them. Yet over all three years its rate ranks
-`r rank(-k3 / villages$people, ties.method = "min")[top]`th of
-`r nrow(villages)`. A team chosen on December alone would mostly have been
-chasing luck.
+In the left panel of @fig-funnel, `r sum(outside(dec, e1, 0.05))` villages lie outside the inner curves,
+where luck alone would put one or two. The village at the top of December is one
+of them. Yet over all three years its rate ranks `r rank(-k3 / villages$people, ties.method = "min")[top]`th of `r nrow(villages)`. A team chosen
+on December alone would mostly have been chasing luck.
 
 ```{r}
 #| chunk: far
@@ -677,26 +660,18 @@ low <- k3 < qpois(0.025, e3)
 c(low = sum(low), low_and_far = sum(low & away))
 ```
 
-The right panel uses all 36 months. The funnel closes in, and
-`r sum(outside(k3, e3, 0.05))` dots fall outside the inner curves where about
-`r num(by_luck(e3))` would by luck. Differences that luck does not explain
-appear. `r if (sum(low & away) == sum(low)) "All" else sum(low & away)`
-`r sum(low)` villages below the curves are more than 8 km from their health
-centre. Villages that far out recorded
-`r num(sum(k3[away]) / sum(villages$people[away]) / 3 * 1000)` cases per 1,000
-people a year, nearer ones
-`r num(sum(k3[!away]) / sum(villages$people[!away]) / 3 * 1000)`. Are people out
-there ill less often, or do they only come less often? The list cannot say.
+The right panel uses all 36 months. The funnel closes in, and `r sum(outside(k3, e3, 0.05))` dots fall
+outside the inner curves where about `r num(by_luck(e3))` would by luck, so there are
+differences that luck does not explain. `r if (sum(low & away) == sum(low)) "All" else sum(low & away)` `r sum(low)` villages below the curves
+are more than 8 km from their health centre. Villages that far out recorded
+`r num(sum(k3[away]) / sum(villages$people[away]) / 3 * 1000)` cases per 1,000 people a year, nearer ones `r num(sum(k3[!away]) / sum(villages$people[!away]) / 3 * 1000)`. The list cannot
+say whether people out there are ill less often or only come less often.
 
-::: {.takeaway}
-Before ranking small places, ask how far chance alone could move them.
-:::
-
-A dot outside is a reason to look, not a verdict, and a sudden jump in one
-village still deserves a visit, as
-[The Monday Report](/lectures/community-epidemiology/surveillance/) will show. Dengue
-provinces are another matter: with millions of people, luck hardly moves them,
-and nearly every one falls outside such curves.
+A village outside the curves is worth a look, though that alone proves
+nothing, and a sudden jump in one village still deserves a visit, as
+[The Monday Report](/lectures/community-epidemiology/surveillance/) shows.
+Dengue provinces are another matter. With millions of people, luck hardly moves
+them, and nearly every one falls outside such curves.
 
 ::: {.deeper title="How the curves are drawn, and why provinces break the funnel"}
 If every place had the district's (or country's) rate \(r\), place \(i\) with
@@ -780,24 +755,29 @@ knitr::kable(
 ```
 :::
 
-## Back to the officer
+## A note of two paragraphs
 
-The note is short:
+You write the officer a note.
 
 > Reported dengue in Indonesia is usually highest early in the year, and the
-> height of the wave changes greatly from year to year. West Java reports the
-> most cases, Bali the most for its size. These reports cannot say who.
+> height of the wave changes greatly from year to year. Have the district ready
+> before December. West Java reports the most cases, Bali the most for its size.
+> These reports cannot say who falls ill.
 >
-> In our district, which is simulated, children come with diarrhoea far more
-> often than adults, and distant villages record fewer cases. One month is too
-> little to rank villages.
+> In our district, children come with diarrhoea far more often than adults, and
+> distant villages record fewer visits. I would not send a team on one month's
+> ranking of villages.
 
-The officer reads it twice. "Far villages come less. Does distance go with
-illness, or only with coming?"
+::: {.takeaway}
+The village at the top of December 2024 ranks `r rank(-k3 / villages$people, ties.method = "min")[top]`th of `r nrow(villages)` over three years,
+and villages more than 8 km out record `r num(sum(k3[away]) / sum(villages$people[away]) / 3 * 1000)` cases per 1,000 people a year
+against `r num(sum(k3[!away]) / sum(villages$people[!away]) / 3 * 1000)` nearer in.
+:::
 
-Describing shows patterns. To measure how strongly one thing goes with another,
-we put two groups side by side and compare, in
-[Twice the Risk of What?](/lectures/community-epidemiology/association/)
+The officer reads the note twice. "Do the far villages have less illness, or do
+they only come less?"
+
+"We cannot tell," you say.
 
 [^data]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

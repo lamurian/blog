@@ -123,7 +123,7 @@ slides:
       Multiply the scores instead: pressure **36**, vaccines **27**.
     notes: |
       And if each judged score may be one point off, even diarrhoea can come
-      first. A score does not make the choice. It shows the choice you made.
+      first. The weights decide, so say who chose them.
 
   - layout: content
     heading: Ask the villages why
@@ -188,7 +188,7 @@ slides:
       and 7, 3 and 6, or 4 and 5.
 
   - layout: content
-    heading: Monday comes round again
+    heading: The work that returns
     body: |
       | How often | Typical work |
       |---|---|

@@ -14,7 +14,7 @@ slides:
       pressure, or do something for everybody? Come back to the vote at the end.
 
   - layout: statement
-    heading: Borrowed people
+    heading: US adults, for counting
     body: |
       **9,218 US adults** aged 40 to 79, examined 2005 to 2010, followed to the
       end of 2019.
@@ -191,9 +191,9 @@ slides:
       order turns.
 
   - layout: statement
-    heading: Where would prevention save the most lives?
+    heading: What goes on the page
     body: |
-      Not among the worst hundred alone.
+      The worst hundred cannot wait, and they are not the plan.
 
       On paper, pressure and smoking each: **15 deaths in 100**. The figure for
       smoking is firmer.
@@ -205,13 +205,3 @@ slides:
       numbers belong to these US adults, not to the district. In the simulated
       district, 76 of 20,399 adults had an upper reading of 180 or more, and 35 in
       100 smoke.
-
-  - layout: statement
-    heading: '"In whom?"'
-    body: |
-      We know what to prevent.
-
-      A figure for a whole district can look fine while some people are far
-      behind.
-    notes: |
-      The next chapter: The Average Village.

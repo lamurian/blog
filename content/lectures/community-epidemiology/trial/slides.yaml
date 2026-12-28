@@ -111,7 +111,7 @@ slides:
       The estimate of 0.035 is itself uncertain: roughly 0.005 to 0.10.
 
   - layout: statement
-    heading: Remember
+    heading: Count the centres
     body: |
       If the coin was tossed for centres, count the centres, not only the
       patients.
@@ -203,10 +203,11 @@ slides:
       travels with the new care, so the analysis must separate the two.
 
   - layout: statement
-    heading: '"And for a rule?"'
+    heading: What the officer gets
     body: |
-      A city that bans smoking does it for everybody on one day.
+      Ghana: **2.9 mm Hg** by our sum, **3.6** by the authors'.
 
-      Nobody will let us toss a coin for that.
+      A trial of our own would need about **40** centres. We have 8.
     notes: |
-      Next: did the rule work, or would it have happened anyway?
+      The trial was about nurses. It says nothing about kader visits to far
+      villages, so the officer's order for them stays unsigned.

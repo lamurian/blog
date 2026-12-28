@@ -3,7 +3,7 @@ subtitle: "Is the number of this week an alarm?"
 
 slides:
   - layout: statement
-    heading: Monday, at the district health office
+    heading: The week of 13 March 2023
     body: |
       Eight health centres, one number each:
 
@@ -135,7 +135,7 @@ slides:
       running total. Point at the dots outside the shading.
 
   - layout: statement
-    heading: An alarm is a question
+    heading: Most alarms are false
     body: |
       Of **111** alarms from the two-spreads rule, **5** were in a week with a
       planted outbreak.
@@ -202,6 +202,8 @@ slides:
   - layout: statement
     heading: Is the number of this week an alarm?
     body: |
-      Only against what is usual there. And an alarm is where the work **starts**.
+      Compare it with what is usual there. Ask before you announce, and ring the
+      centre.
     notes: |
-      Next: a phone call about guests of a supper who are ill.
+      That week two rules passed their limits at centre 5. The next step is a
+      phone call to the centre, before anybody says outbreak.

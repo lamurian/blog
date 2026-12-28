@@ -50,22 +50,24 @@ jump <- function(y) {
 }
 ```
 
-The district's health officer has the newspaper open. "The capital made its public places
-smoke-free," the officer says, "and heart attacks fell." In 2020 the hospitals
-there counted `r num(in_year("2020"))` admissions for a heart attack. In 2021,
-the first year of the rule, they counted `r num(in_year("2021"))`.
+The health officer has the newspaper open. "The capital made its public places
+smoke-free, and heart attacks fell," the officer reads, and looks up. "We
+should do the same."
 
-"Did the new rule work, or would it have happened anyway?"
+In 2020 the hospitals there counted `r num(in_year("2020"))` admissions for a
+heart attack. In 2021, the first year of the rule, they counted
+`r num(in_year("2021"))`. Before anybody copies the rule, you want to know
+whether it worked, or whether the fall would have happened anyway.
 
-In [Randomise the Village](/lectures/community-epidemiology/trial/) a coin decided who got
-what. No coin decides which city gets a law.
+The officer's own district is our
+[invented one](/lectures/community-epidemiology/population/) in Indonesia. No coin decides which city gets a law, so the kind of
+[trial](/lectures/community-epidemiology/trial/) that can test a nurse's work is
+no use here.
 
-The capital and its neighbour, two large cities of the province, are invented,
-and **every number about them is simulated**. They are not our district. We wrote
-the script that made them, so for once there is a true answer to check ourselves
-against.
+A computer program made the capital and its neighbour, two large cities of the
+province, and **every number about them is simulated**. We wrote the program, so for once there is a true answer to check against.
 
-## Somebody has tried this
+## What Piedmont saw
 
 In 2005 Italy banned smoking in public places. Researchers in Piedmont, a region
 of about 4 million people, compared admissions for heart attack in February to
@@ -82,7 +84,7 @@ did anything still has to be worked out each time.
 
 ## Before and after says almost nothing
 
-The obvious way is to compare the capital with itself: the three years before the
+The obvious way is to compare the capital with itself, setting the three years before the
 rule, which began in January 2021, against the three years after (@fig-before).
 
 ```{r}
@@ -106,7 +108,7 @@ ggplot(capital, aes(day, rate)) +
   labs(x = NULL, y = "Per 100,000 a month")
 ```
 
-To put a number on the two lines we need a *rate*: admissions divided by the
+To put a number on the two lines we need a *rate*, which is admissions divided by the
 people who could have had one, as in
 [Count, Then Divide](/lectures/community-epidemiology/frequency/).
 
@@ -126,7 +128,7 @@ naive <- 100 * (1 - level$rate[2] / level$rate[1])
 naive_ci <- 100 * (exp(confint.default(simple)["after", ]) - 1)
 ```
 
-1. Before the rule: add up the admissions of the 36 months. Divide by the
+1. For the months before the rule, add up the admissions of the 36 months. Divide by the
    people, counting each resident once for every month.
 
    `r num(level$attacks[1])` / `r num(level$people[1])` × 100,000 = `r num(level$rate[1], 2)`
@@ -146,30 +148,28 @@ from `r num(-naive_ci[1])`% fewer to `r num(naive_ci[2])`% more.
 :::
 :::
 
-Has the rule failed, then? Before you tell the officer so, see how far one year
-moves against the next. From 2018 to 2019, with no rule at all, the rate rose
+Before telling the officer that the rule failed, see how far one year moves
+against the next. From 2018 to 2019, with no rule at all, the rate rose
 `r num(jump(2019))`%. In the first year of the rule it fell `r num(jump(2021))`%.
-In the second, rule and all, it rose `r num(jump(2022))`%. Pick your two years
-and you can tell almost any story.
+In the second, rule and all, it rose `r num(jump(2022))`%. Pick your two years and you can tell any story.
 
 Three years against three is steadier, but hides something else. Think of a
 patient whose weight has crept up for years. A diet starts, and from then on the
-average weight is what it was before. Did the diet do nothing? Not if the weight
-would otherwise have gone on rising. **The fair comparison is not with how things
-were, but with how they were about to be.** And the capital's rate was creeping
+average weight is what it was before. The diet may still have done a great deal,
+if the weight would otherwise have gone on rising. **So the fair comparison is
+with how things were about to be.** And the capital's rate was creeping
 up before the rule, from `r num(yearly$rate[1], 1)` in 2018 to
 `r num(yearly$rate[3], 1)` in 2020.
 
 ## Carry the old line forward
 
 What would have happened without the rule is called the **counterfactual**.
-Nobody can ever see it. We can only build a careful guess, and the plainest one
-says: the capital would have carried on as before.
+Nobody can ever see it, and the plainest guess is that the capital would have carried on as before.
 
 So we fit a line to the slow rise, carry it on past January 2021, and ask how far
 the real months drop below it. This is an **interrupted time series**: one
-measure, taken again and again, and broken at a known moment. We also say in
-advance what shape we expect: a step down at once and then the same rise, since
+measure, taken again and again, and broken at a known moment. The shape we expect,
+stated in advance, is a step down at once and then the same rise, since
 the sudden harm of smoke to the heart is thought to fade quickly.[^tutorial]
 
 ```{r}
@@ -205,8 +205,8 @@ surprise, and the interval tightens to between `r num(by_season[2])`% and
 
 ## Something else happened in 2020
 
-A pandemic. In our two cities, from April to December 2020, people stayed away
-from hospitals, and fewer heart attacks were admitted. Those nine months sit at
+It was a pandemic. In our two cities, from April to December 2020, people
+stayed away from hospitals, and fewer heart attacks were admitted. Those nine months sit at
 the very end of "before". They drag the end of the old line down, so the line we
 carry forward is too low and the rule looks weaker than it was.
 
@@ -250,9 +250,9 @@ ggplot(capital, aes(day)) +
   labs(x = NULL, y = "Per 100,000 a month")
 ```
 
-We knew to look for the pandemic. A model sees only what you tell it. Settle
-such events from the calendar and the news, before you see which choice gives the
-nicest answer.
+Nobody could have missed the pandemic, so we looked for it. A model
+sees only what it is told, so settle such events from the calendar and the
+news, before you see which choice gives the nicest answer.
 
 ::: {.deeper title="One city, written as a model"}
 An interrupted time series is usually written as a *segmented regression*. For
@@ -383,7 +383,7 @@ yardstick. Plausible values run from `r num(by_city[2])`% to
 `r num(by_city[3])`% fewer.
 :::
 
-Now the envelope. The script that made the cities took **12%** off the capital at
+Our script, we can now reveal, took **12%** off the capital at
 once, and our interval holds it. The interval takes for granted that a surprising
 month says nothing about the next one. We checked, and here that holds closely
 enough.
@@ -441,7 +441,7 @@ the months do hang together, report an interval of this kind or a model for the
 errors.
 :::
 
-The officer wants a count, not a percentage.
+The officer asks for a number of admissions.
 
 ```{r}
 #| chunk: walk-prevented
@@ -473,13 +473,14 @@ About `r hundred(kept[1])` admissions fewer over three years, plausibly from
 :::
 :::
 
-These are admissions, not lives saved and not different people. One person can be
-admitted twice, and some heart attacks never reach a hospital.
+These are counts of admissions, which differ from lives saved and from numbers
+of people. One person can be admitted twice, and some heart attacks never reach
+a hospital.
 
 ## Was the yardstick any good?
 
-The comparison rests on one belief: without the rule, the capital would have kept
-its old distance from the neighbour. We can at least look at how the two behaved
+The comparison rests on one belief, that without the rule the capital would have kept
+its old distance from the neighbour. We can look at how the two behaved
 before.
 
 ```{r}
@@ -608,8 +609,6 @@ rule; allowing each city its own trend gave `r num(by_own[1])`% (95% CI
 `r num(by_own[2])`% to `r num(by_own[3])`%)."
 :::
 
-Another trap needs no second city.
-
 ## When a rule follows a bad year
 
 A town has a terrible year for heart attacks, the council acts, and next year
@@ -633,15 +632,15 @@ next_year <- mean(second[worst])
 ```
 
 Those 100 averaged `r num(bad)` in the first year and `r num(next_year)` in the
-second: `r num(100 * (1 - next_year / bad))`% fewer, and nobody lifted a finger.
-They were not sicker towns, only unluckier ones, and luck does not last. This is
+second. That is `r num(100 * (1 - next_year / bad))`% fewer, and nobody lifted a finger.
+Their first year was unlucky, and the
+next was ordinary. This is
 [**regression to the mean**](/lectures/statistics/error/). A long series before the rule helps, because there a
 freak year looks like one.
 
 ## The number cannot say why
 
-Suppose the officer is convinced that the rule held admissions down. By what
-road? A **logic
+Suppose the officer is convinced, and asks how the rule did it. A **logic
 model** writes down, link by link, how a rule is meant to work, so that each link
 can be checked. The early links are its **process**, the last its **outcome**.
 
@@ -670,26 +669,27 @@ nobody kept. Seeing one, we still cannot say whether it was others breathing
 cleaner air or smokers giving up. The Piedmont authors estimated that less smoking
 could account for a fall of only 0.7%, out of the 11% they saw, so that most of it
 might come from less of other people's smoke. Decide what to measure at each link
-*before* the rule starts. Afterwards, last year's air is gone.
+*before* the rule starts, because nobody can measure last year's air
+afterwards.
+
+## What the newspaper left out
+
+The newspaper said only that heart attacks fell. In these simulated cities the
+rule was followed by about `r num(by_city[1])`% fewer admissions for heart attack
+than the neighbour leads us to expect, plausibly `r num(by_city[2])`% to
+`r num(by_city[3])`%, and by more if the capital's earlier climb was real. It was
+not a trial. Something else that struck only the capital, at that same moment,
+would look exactly like the rule.
 
 ::: {.takeaway}
-Judge a rule against what would have happened without it, and say what that guess
-rests on.
+Compared with its neighbour, the capital had about `r num(by_city[1])`% fewer
+admissions for heart attack with the rule, about `r hundred(kept[1])` in three
+years.
 :::
 
-## "Good. We do the same"
-
-In these simulated cities, the rule was followed by about `r num(by_city[1])`%
-fewer admissions for heart attack than the neighbour leads us to expect,
-plausibly `r num(by_city[2])`% to `r num(by_city[3])`%, and more if the capital's
-earlier climb was real. It was not a trial. Something else that struck only the
-capital, at that same moment, would look exactly like the rule.
-
-"So it worked there," says the officer. "Good. We do the same."
-
-The doctor wonders about that *we*. A district of villages is not a capital: people
-may smoke differently, gather in other places and keep rules differently. That is
-the next question: [Will It Work Here?](/lectures/community-epidemiology/generalizability/)
+The officer can say this at the meeting with its condition attached. The figure
+rests on a guess about what the capital's admissions would have done without the
+rule, and nobody will ever see that.
 
 [^tutorial]: Lopez Bernal J, Cummins S, Gasparrini A (2017). Interrupted time
     series regression for the evaluation of public health interventions: a

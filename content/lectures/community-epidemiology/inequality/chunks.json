@@ -17,7 +17,7 @@
     },
     "fig-places": {
       "alt": "Two panels with wealth from 1, poorest, to 5, richest, along the bottom. Above, 96 dots for villages and a line that rises with their average wealth. Below, three lines for poorer, middle and richer villages; each falls overall, with small wobbles, from the poorest to the richest households, and the richer villages' line lies highest.",
-      "caption": "Above: villages with richer people have more high blood pressure. Below: within each group of villages, the poorer households have more (simulated district).",
+      "caption": "In the upper panel, villages with richer people have more high blood pressure. In the lower one, within each group of villages, the poorer households have more (simulated district).",
       "code": "panel <- c(\"Village against village\",\n           \"Households, in three village groups\")\ndots <- data.frame(panel = factor(panel[1], panel),\n                   village[c(\"wealth\", \"high\", \"group\")])\ncurves <- data.frame(panel = factor(panel[2], panel), inside)\ntags <- curves[curves$wealth == 5, ]\nggplot(mapping = aes(wealth, 100 * high)) +\n  geom_point(data = dots, alpha = 0.6, size = 2) +\n  geom_smooth(data = dots, method = \"lm\", formula = y ~ x,\n              se = FALSE, colour = \"#161c26\") +\n  geom_line(data = curves, aes(linetype = group),\n            linewidth = 0.8) +\n  geom_point(data = curves, aes(shape = group), size = 2.5,\n             colour = \"#161c26\") +\n  geom_text(data = tags, aes(label = group), hjust = 0,\n            nudge_x = 0.12) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(limits = c(1, 5.8), breaks = 1:5) +\n  scale_y_continuous(limits = c(10, 60)) +\n  guides(linetype = \"none\", shape = \"none\") +\n  labs(x = \"Wealth (1 poorest fifth, 5 richest)\",\n       y = \"Adults with high blood pressure (%)\")",
       "figure": "figures/fig-places-1.svg",
       "output": ""
@@ -83,8 +83,8 @@
     "content/lectures/community-epidemiology/inequality/figures/fig-fifths-1.svg": "35d4c37f8e353b105c591c2d7789f6b98cf8c7f6adb5e65d7cea4b5199dfa1b7",
     "content/lectures/community-epidemiology/inequality/figures/fig-places-1.svg": "710213378d12bd8be1276347492450e3c45c73c0c4352b914732d0747a012bf6",
     "content/lectures/community-epidemiology/inequality/figures/fig-slope-1.svg": "bd41e90a51fbca7709b8134156279287adce8b8346d302552d8c1a4f1587be88",
-    "content/lectures/community-epidemiology/inequality/index.md": "4c0c1fc307558a473dcea1fbb2387908190766b36bcc8ade032e4f25d161d15f",
-    "content/lectures/community-epidemiology/inequality/index.qmd": "02fc5b397f7cc3645470bc97dc30ce23b13300429142dbc883376f211da3578e",
+    "content/lectures/community-epidemiology/inequality/index.md": "ceb115ac6c633a548327b7a040b8fc7cffd91ec54caba217cd3a49c3cc83eef1",
+    "content/lectures/community-epidemiology/inequality/index.qmd": "48c53035d420b4da6206b331f79a22982cd80303d16e761ca386f893886cf658",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

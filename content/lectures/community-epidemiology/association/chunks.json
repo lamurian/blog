@@ -22,7 +22,7 @@
     },
     "fig-drift": {
       "alt": "A line chart. The horizontal axis is the risk in the group without the exposure, from 0 to 40 percent. The risk ratio is a flat dashed line at 2. The odds ratio is a solid curve that starts at 2, is 2.25 at a risk of 10 percent, 2.67 at 20, 3.5 at 30, and 6 at 40 percent.",
-      "caption": "Arithmetic, not data: the risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common.",
+      "caption": "Arithmetic without any data. The risk is always exactly doubled, yet the odds ratio climbs as the outcome gets common.",
       "code": "ggplot(drift, aes(100 * usual, or)) +\n  geom_line(linewidth = 1, colour = \"#8a4b00\") +\n  geom_hline(yintercept = 2, linetype = \"dashed\",\n             linewidth = 0.8, colour = \"#0f7981\") +\n  geom_point(data = marks, size = 2.5, colour = \"#8a4b00\") +\n  geom_text(data = marks, aes(label = round(or, 2)),\n            hjust = c(0.2, 0.9, 0.9, 0.9, 0.9), vjust = -0.6) +\n  annotate(\"text\", x = 29, y = 4.6, label = \"odds ratio\",\n           hjust = 1, colour = \"#8a4b00\") +\n  annotate(\"text\", x = 40, y = 1.6, hjust = 1, colour = \"#0f7981\",\n           label = \"risk ratio: always 2\") +\n  scale_y_continuous(limits = c(1, 6.5), breaks = 1:6) +\n  labs(x = \"Risk without the exposure (%)\", y = \"Ratio\")",
       "figure": "figures/fig-drift-1.svg",
       "output": ""
@@ -67,8 +67,8 @@
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/community-epidemiology/association/figures/fig-drift-1.svg": "80fad285814c0dd3998c4dee8dd262392539290737b169472f384f78f58471f9",
     "content/lectures/community-epidemiology/association/figures/fig-hundred-1.svg": "9a15edcdb3c30f36cc77e26c09a37ac5f5eb0bdc40afd5be9cf31e356d6089e9",
-    "content/lectures/community-epidemiology/association/index.md": "7289896bc5002d0982ca0029fcea406c546c176a42d8e91b505c4cb3d2063d0e",
-    "content/lectures/community-epidemiology/association/index.qmd": "b798d064f91af0b787c565890ca05365c5a82d1a7534833dafba99e03a0d2c11",
+    "content/lectures/community-epidemiology/association/index.md": "91914e22e6bb11a8579a1c1135dfb55f3db13db659c29a897a69c9e1010524d1",
+    "content/lectures/community-epidemiology/association/index.qmd": "964f51a9f4581396e768ee8402fac0253a512196affa5b6af9cae6292b1afb33",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

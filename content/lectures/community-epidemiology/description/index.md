@@ -19,15 +19,18 @@ params:
 ---
 
 
-The district health officer drops a printout on your desk. It is thick.
-"Dengue," says the officer. "Ten years of it, for the whole country. Before I
-ask what is coming to our district, tell me what it usually does."
+The health officer drops a thick printout on your desk. "Dengue," says the
+officer. "Ten years of it, for the whole country. Tell me what it usually does,
+so that I know when to be ready and where to send a team."
 
-Dengue is a viral illness that mosquitoes pass from person to person. The
-printout holds the cases reported in Indonesia from 2015 to
-2024: one number for each of
-33 provinces in each month.[^1] These are
-real reports. They describe provinces, not our district.
+The team would go out in our district, an invented one in Indonesia with 96
+villages. You came to its health office on loan from a heart clinic
+([The People Who Never Came](/lectures/community-epidemiology/population/)
+tells how). Dengue is a viral illness that mosquitoes pass from person to
+person. The printout holds the cases reported in Indonesia from 2015 to
+2024, one number for each of 33 provinces in each
+month.[^1] These are real reports. They describe provinces and hold nothing
+about our district.
 
 {{% lectures/code %}}
 
@@ -54,22 +57,21 @@ sum(dengue$cases, na.rm = TRUE)
 
 ## A table nobody can read
 
-Reading it goes badly. Aceh, January 2015:
-180. February: 142. There are
-3,960 such lines. Adding them all up gives
-1.27 million reported cases, which
-is true and answers nothing.
+The first line is Aceh in January 2015, with 180 cases, and
+the next is February, with 142. There are 3,960 such lines.
+Added up they give 1.27 million reported cases, which is true and
+tells the officer nothing.
 
 A **reported** case is one where somebody fell ill, went for care, was
 recognised as dengue and was written down, and the report travelled all the way
 up. Many infections never get that far, and the share that does can differ from
 province to province.
 
-Epidemiologists ask three things of such a pile: who falls ill, where, and when.
-This is **descriptive epidemiology**, often called *person, place and time*. It
-does not say why. It says where to look. We start with time.
+Epidemiologists ask of such a pile who falls ill, where, and when. This is
+**descriptive epidemiology**, often called *person, place and time*. It shows
+where to look and leaves the why open. We start with time.
 
-## When: two holes and a wave
+## Two holes and a wave
 
 Add the provinces together, one month at a time, and lay the ten years end to
 end.
@@ -85,11 +87,11 @@ end.
 2018 there were
 65,591.
 
-Now find the two breaks in the line. February 2016 and September 2020 are empty
-for every province. Dengue did not stop; the source simply has no figure. An
-empty box and a zero look alike on a tired afternoon, and mean opposite things.
-So we leave holes: no zero, and no bridge drawn across. Holes change averages
-too.
+The line in <a href="#fig-time" class="quarto-xref">Figure 1</a> also breaks twice. February 2016 and September 2020 are
+empty for every province. Dengue did not stop in those months; the source simply
+has no figure. An empty box and a zero look alike on a tired afternoon and mean
+opposite things, so we leave holes, with no zero and no line drawn across. Holes
+change averages too.
 
 {{% lectures/walkthrough id="1" %}}
 What is a typical February?
@@ -142,30 +144,26 @@ sum(feb, na.rm = TRUE) / 10  # the hole taken for a zero
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Some holes do not announce themselves. For December 2016 the table shows
-exactly zero in 7 provinces. West Nusa Tenggara
-reported 72 cases that September, then 0,
-0 and 0. These may well be reports that never
-arrived. We cannot tell, so we keep them and remember that the end of 2016 is
-probably too low. Bali shows 0 for December 2019, between
-96 and 800. In surveillance,
+Some holes are harder to see. For December 2016 the table shows exactly zero in
+7 provinces. West Nusa Tenggara reported 72 cases that September, then
+0, 0 and 0. These may well be reports that never arrived. We cannot
+tell, so we keep them, knowing that the total for the end of 2016 is probably too
+low. Bali shows 0 for December 2019, between 96 and 800. In surveillance,
 [silence is not zero](/lectures/community-epidemiology/surveillance/).
 
 ### Stack the years
 
 To see the season, stack the years. The high months sit around New Year, so we
-start each line in July, not to cut a wave in half. July
-to June is a **dengue year**.
+start each line in July to keep a wave whole. July to June is a **dengue year**.
 
 <figure id="fig-season">
 <img src="figures/fig-season-1.svg" alt="Nine lines of monthly reported dengue cases, one for each dengue year from 2015-16 to 2023-24, running from July to June. A thick middle line, the median, is lowest around September and October and highest in January. The year 2023-24 climbs far above it, to about 32,000 in March. The year 2017-18 stays low and nearly flat." loading="lazy">
 <figcaption>Figure 2: Each thin line is one dengue year, July to June; the thick one marks the middle value of each month (the median). Heights differ enormously. Gaps are missing months.</figcaption>
 </figure>
 
-In 7 of the 9 complete dengue years in
-<a href="#fig-season" class="quarto-xref">Figure 2</a>, the busiest month fell between January and March. Not always:
-2020-21 stayed low and peaked in May, and 2022-23 was
-already high in July.
+In 7 of the 9 complete dengue years in <a href="#fig-season" class="quarto-xref">Figure 2</a>, the busiest month
+fell between January and March. The other years differed. 2020-21 stayed low and
+peaked in May, and 2022-23 was already high in July.
 
 {{% lectures/keynumber %}}
 2.7
@@ -178,10 +176,10 @@ October, over the whole country.
 
 Mosquitoes breed in standing water, and in much of Indonesia the turn of the
 year is wet. That fits, but this table holds no rainfall, so we have not shown
-it. The officer should be ready before the year ends. How high the next wave
-will be, these pictures cannot say. A study of national records of severe dengue
-lists peaks in 1973, 1988, 1998, 2009 and 2016.[^2] High years return, at
-uneven gaps.
+it. The officer should be ready before December. These pictures cannot say how
+high the next wave will be. A study of national records of severe dengue lists
+peaks in 1973, 1988, 1998, 2009 and 2016.[^2] High years return, at uneven
+gaps.
 
 {{% lectures/deeper %}}
 Calendar year or dengue year, and what to do with holes
@@ -375,15 +373,14 @@ Calendar year or dengue year, and what to do with holes
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Where: the biggest is not the worst
+## Where the biggest is not the worst
 
-"So where is it worst?" Sort the provinces by their count and West Java comes
-first. But West Java is also home to
-48
-million people. More people, more cases: that is arithmetic, not danger. As in
-[Count, Then Divide](/lectures/community-epidemiology/frequency/), we divide by the number of
-people and by the time we watched them. The result is a **rate**: here, reported
-cases for every 100,000 people in a year.
+"So where is it worst?" asks the officer. Sort the provinces by their count and
+West Java comes first. But West Java is also home to
+48 million people, and more people bring more cases without more danger.
+As in [Count, Then Divide](/lectures/community-epidemiology/frequency/), we
+divide by the number of people and by the time we watched them. The result is a
+**rate**, here the reported cases for every 100,000 people in a year.
 
 {{% lectures/walkthrough id="2" %}}
 Is dengue worse in West Java or in Bali?
@@ -429,8 +426,8 @@ rbind(wj, bali)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The officer needs both: counts to plan beds and staff, rates to see where risk
-is highest.
+The officer needs both, counts to plan beds and staff and rates to see where the
+risk is highest.
 
 {{% lectures/table id="tbl-rank" %}}
 
@@ -463,19 +460,10 @@ lowest. That study of severe dengue also had Bali highest, West Java with the
 most cases and Papua low.
 
 A low rate can mean little dengue, or that fewer of the ill reach a clinic, a
-test and a report. This table cannot separate the two. And each province has
-one population for all ten years, that of 2016, the last in the source.
+test and a report, and this table cannot separate the two. Each province also
+has one population for all ten years, that of 2016, the last in the source.
 Populations mostly grew, so these rates are a little too high, above all for
 later years.
-
-{{% lectures/takeaway %}}
-
-A count tells you how much work there is. A rate tells you how likely somebody
-living there is to become one of the reported cases.
-
-{{% /lectures/takeaway %}}
-
-A student who has to write such a rate in a report needs a little more.
 
 {{% lectures/deeper %}}
 For a report: the rate, its interval and the sentence
@@ -594,22 +582,21 @@ For a report: the rate, its interval and the sentence
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Who: a question this table cannot answer
+## Who needs another list
 
-"And who gets it? Children?" Here the table is silent: it has no ages and no
-sexes. No arithmetic can bring out what was never written down, and saying so is
-part of the answer.
+"And who gets it? Children?" The dengue table has no ages and no sexes. No
+arithmetic can bring out what was never written down, and saying so is part of
+the answer.
 
-To see what "who" looks like we need a list with one line for each case. We have
-one from our own district. It is **simulated**, so its patients are nobody, and
-it is not about dengue. It holds 5,387 cases of watery diarrhoea
-seen from 2022 to 2024 at the eight puskesmas, the public health centres that
-each serve a subdistrict.
+It also stops at provinces, so it cannot send a team to any village. To see what
+"who" looks like we need a list with one line for each case. Our district has
+one, for watery diarrhoea, with 5,387 cases seen from 2022 to 2024 at the eight
+*puskesmas*, the public health centres that each serve a subdistrict.
 
-Children under five are 44% of them. That is a share
-of the patients, not a risk: for a risk we must know how many children of that
-age live in the district, and our table of villages does not say. It does say
-how many people there are, and how many are adults.
+Children under five are 44% of them. That is a share of the patients. For a
+risk we would need the number of children of that age in the district, and our
+table of villages does not say. It does say how many people there are, and how
+many are adults.
 
 {{% lectures/table id="tbl-who" %}}
 
@@ -628,11 +615,10 @@ Table 2: Simulated district: children come with watery diarrhoea far more often
 {{% /lectures/table %}}
 
 For their numbers, children under 18 came about
-4 times as
-often as adults (<a href="#tbl-who" class="quarto-xref">Table 2</a>). Among adults, women and men hardly differ:
-32.0 and 32.4 cases per 1,000 a
-year. "Came" is the honest verb. A worried parent may bring a child for
-something that an adult would sit out at home.
+4 times as often as adults (<a href="#tbl-who" class="quarto-xref">Table 2</a>). Among adults, women and men
+hardly differ, at 32.0 and 32.4 cases per 1,000 a year. "Came" is the honest
+verb. A worried parent may bring a child for something that an adult would sit
+out at home.
 
 {{% lectures/code %}}
 
@@ -689,13 +675,11 @@ round(by_sex, 1)
 
 {{% /lectures/code %}}
 
-## Small villages shout
+## Small villages swing most
 
-Back to "where", much closer. The officer wants the villages ranked for
-December 2024, the latest month on the simulated list, to send a team to the
-worst. That month brought 6.4 cases for every 1,000 people. One
-village had 27.8, and 16 villages had none.
-Worst and best, surely.
+Back to "where", much closer. The officer wants the villages ranked for December
+2024, to send a team to the worst. That month brought 6.4 cases for every
+1,000 people. One village had 27.8, and 16 villages had none.
 
 Think of coins first. Three heads in four tosses would surprise nobody. Three
 hundred in four hundred would be very strange. Small numbers swing widely by
@@ -734,52 +718,39 @@ A handful of cases can carry a small village to the top of the table.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-December is no oddity. In 25 of the 36 months,
-the village at the top was one of the 48 smaller ones. A smaller village also
-had no case in 35% of its months, a larger one
-in 19%.
+December is no oddity. In 25 of the 36 months, the village at the top was
+one of the 48 smaller ones. A smaller village also had no case in 35% of
+its months, a larger one in 19%.
 
-How far might chance alone carry a village of a given size? A **funnel plot**
-draws that.[^3] Each village is a dot, its size across and its rate upward,
-and the flat line is the district's rate. If every village had the same risk,
-about 95 in 100 would fall within the inner curves and about 998 in 1,000 within
-the outer. The curves stand wide apart for small villages and close in for big
-ones, like a funnel on its side.
+A **funnel plot** shows how far chance alone might carry a village of a given
+size.[^3] Each village is a dot, its size across and its rate upward, and
+the flat line is the district's rate. If every village had the same risk, about
+95 in 100 would fall within the inner curves and about 998 in 1,000 within the
+outer. The curves stand wide apart for small villages and close in for big ones,
+like a funnel on its side.
 
 <figure id="fig-funnel">
 <img src="figures/fig-funnel-1.svg" alt="Two funnel plots, side by side, of cases of watery diarrhoea per 1,000 people a month against the number of people in a village. In December 2024 the dots spread from 0 to 28, widest among the smaller villages, and only two lie outside the inner curves, none outside the outer ones. Over all 36 months the dots lie between 2 and 8, the curves are much narrower, and 24 dots fall outside the inner ones, above and below." loading="lazy">
 <figcaption>Figure 4: Simulated district. In one month the villages scatter widely and luck explains nearly all of it. Over three years the funnel closes and real differences show (triangles lie outside the inner curves).</figcaption>
 </figure>
 
-In the left panel of <a href="#fig-funnel" class="quarto-xref">Figure 4</a>, 2 villages
-lie outside the inner curves, where luck alone would put one or two. The village
-at the top of December is one of them. Yet over all three years its rate ranks
-19th of
-96. A team chosen on December alone would mostly have been
-chasing luck.
+In the left panel of <a href="#fig-funnel" class="quarto-xref">Figure 4</a>, 2 villages lie outside the inner curves,
+where luck alone would put one or two. The village at the top of December is one
+of them. Yet over all three years its rate ranks 19th of 96. A team chosen
+on December alone would mostly have been chasing luck.
 
-The right panel uses all 36 months. The funnel closes in, and
-24 dots fall outside the inner curves where about
-4 would by luck. Differences that luck does not explain
-appear. All
-14 villages below the curves are more than 8 km from their health
-centre. Villages that far out recorded
-48 cases per 1,000
-people a year, nearer ones
-67. Are people out
-there ill less often, or do they only come less often? The list cannot say.
+The right panel uses all 36 months. The funnel closes in, and 24 dots fall
+outside the inner curves where about 4 would by luck, so there are
+differences that luck does not explain. All 14 villages below the curves
+are more than 8 km from their health centre. Villages that far out recorded
+48 cases per 1,000 people a year, nearer ones 67. The list cannot
+say whether people out there are ill less often or only come less often.
 
-{{% lectures/takeaway %}}
-
-Before ranking small places, ask how far chance alone could move them.
-
-{{% /lectures/takeaway %}}
-
-A dot outside is a reason to look, not a verdict, and a sudden jump in one
-village still deserves a visit, as
-[The Monday Report](/lectures/community-epidemiology/surveillance/) will show. Dengue
-provinces are another matter: with millions of people, luck hardly moves them,
-and nearly every one falls outside such curves.
+A village outside the curves is worth a look, though that alone proves
+nothing, and a sudden jump in one village still deserves a visit, as
+[The Monday Report](/lectures/community-epidemiology/surveillance/) shows.
+Dengue provinces are another matter. With millions of people, luck hardly moves
+them, and nearly every one falls outside such curves.
 
 {{% lectures/deeper %}}
 How the curves are drawn, and why provinces break the funnel
@@ -1082,24 +1053,31 @@ How the curves are drawn, and why provinces break the funnel
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Back to the officer
+## A note of two paragraphs
 
-The note is short:
+You write the officer a note.
 
 > Reported dengue in Indonesia is usually highest early in the year, and the
-> height of the wave changes greatly from year to year. West Java reports the
-> most cases, Bali the most for its size. These reports cannot say who.
+> height of the wave changes greatly from year to year. Have the district ready
+> before December. West Java reports the most cases, Bali the most for its size.
+> These reports cannot say who falls ill.
 >
-> In our district, which is simulated, children come with diarrhoea far more
-> often than adults, and distant villages record fewer cases. One month is too
-> little to rank villages.
+> In our district, children come with diarrhoea far more often than adults, and
+> distant villages record fewer visits. I would not send a team on one month's
+> ranking of villages.
 
-The officer reads it twice. "Far villages come less. Does distance go with
-illness, or only with coming?"
+{{% lectures/takeaway %}}
 
-Describing shows patterns. To measure how strongly one thing goes with another,
-we put two groups side by side and compare, in
-[Twice the Risk of What?](/lectures/community-epidemiology/association/)
+The village at the top of December 2024 ranks 19th of 96 over three years,
+and villages more than 8 km out record 48 cases per 1,000 people a year
+against 67 nearer in.
+
+{{% /lectures/takeaway %}}
+
+The officer reads the note twice. "Do the far villages have less illness, or do
+they only come less?"
+
+"We cannot tell," you say.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

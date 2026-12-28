@@ -18,28 +18,27 @@ params:
 ---
 
 
+A map of the district lies on your desk, 96 villages around 8 health centres in
+a part of Indonesia that we made up. The
+[first chapter](/lectures/community-epidemiology/population/) tells how you came
+to work at its health office. Each centre is a **puskesmas**, the public health centre that serves
+a subdistrict.
+
 "Measure everybody," says the health officer. "Every adult's blood pressure, and
 every small child's vaccines."
 
-"With six people and a month?"
+"With six people and twenty working days?" The district has
+20,399 adults, so each of your six people would have to measure
+170 a day. "Then visit thirty villages," says the
+officer, and wants to know whether thirty can speak for all 96.
 
-The district is invented: its villages and people are **simulated** by a
-computer program. It has 20,399 adults in 96 villages,
-around 8 **puskesmas**, the public health
-centres of its subdistricts. In twenty working days, each of your six people
-would have to measure 170 adults a day. There are no figures here
-to [compare](/lectures/community-epidemiology/association/) yet. Somebody has to knock on
-doors.
-
-"Then visit thirty villages," says the officer. But can thirty villages speak
-for a whole district?
-
-Simulation lets us find out, because we hold the true answers. Of the adults,
+Because the district was made by computer, we can find out, since we also hold
+the true answers. Of the adults,
 32.8% have high blood pressure (140/90 mm Hg or
 higher, ever told that it is high, or treated for it). Of the
 1,304 children of 1 to 4 years,
 62.7% have had all their basic vaccines. A real
-survey never learns these numbers, so ours must not peek.
+survey never has these numbers, so the team must not see them.
 
 {{% lectures/code %}}
 
@@ -78,7 +77,7 @@ mean(children$vaccinated) # the truth, children
 
 ## The easy villages give the wrong answer
 
-The first idea is to go where it is easy: take the thirty villages closest to
+The first idea is to go where it is easy. We take the thirty villages closest to
 their puskesmas and, generously, measure everybody there.
 
 {{% lectures/table id="tbl-near" %}}
@@ -93,7 +92,7 @@ their puskesmas and, generously, measure everybody there.
 </div>
 
 <!--slot-->
-Table 1: The nearest villages make the district look better vaccinated than it is (simulated district).
+Table 1: The nearest villages make the district look better vaccinated than it is. Simulated district.
 {{% /lectures/table %}}
 
 We measured 7,191 adults and
@@ -106,13 +105,8 @@ Looking harder cannot help, since we already counted everyone there. An error
 that comes from *who* gets chosen, and does not shrink when you choose more of
 the same kind, is **bias**, as at the
 [clinic door](/lectures/community-epidemiology/population/). The cure is to leave the choice
-to chance.
+to chance. A large sample drawn from the wrong people stays wrong.
 
-{{% lectures/takeaway %}}
-
-A large sample of the wrong people is still the wrong people.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -147,7 +141,7 @@ A typical draw of 360 adults lands in 93 of our
 
 So we draw in stages: 30 villages, then 12 households in each, then one adult
 in each household. That is 360 again, a dozen at every stop.
-This is a **cluster sample**, and each village is a cluster. But which 30?
+This is a **cluster sample**, and each village is a cluster.
 
 {{% lectures/code %}}
 
@@ -174,8 +168,6 @@ at random in the first, then step forward one stretch at a time. Each village
 you step into is in. A long village catches a step more easily than a short one,
 and none is long enough to catch two. So our plan drew its 30.
 
-Does every house now have a fair chance?
-
 {{% lectures/walkthrough id="1" %}}
 Does a house in a small village have the same chance as one in a big village?
 <!--slot-->
@@ -183,24 +175,24 @@ Does a house in a small village have the same chance as one in a big village?
 1.  A village's chance is 30 times its share of the line. Our smallest has
     50 households, our biggest 196.
 
-    Small: 30 × 50 / 9,057 =
+    Small, 30 × 50 / 9,057 =
     16.6%
 
-    Big: 30 × 196 / 9,057 =
+    Big, 30 × 196 / 9,057 =
     64.9%
 
 2.  In a village that is in, 12 households are drawn.
 
-    Small: 12 / 50 = 24.0%
+    Small, 12 / 50 = 24.0%
 
-    Big: 12 / 196 = 6.1%
+    Big, 12 / 196 = 6.1%
 
 3.  A house needs both pieces of luck, so we multiply.
 
-    Small: 16.6% × 24.0% =
+    Small, 16.6% × 24.0% =
     4.0%
 
-    Big: 64.9% × 6.1% =
+    Big, 64.9% × 6.1% =
     4.0%
 
 {{% lectures/result %}}
@@ -242,7 +234,7 @@ village_in * house_in
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Households are now equal. Adults are not. Someone who lives alone is picked
+Households are now equal, but adults still differ. Someone who lives alone is picked
 whenever the house is, while in a house of four adults each has one chance in
 four. So the answer from that house counts four times. The number that says how
 much an answer counts is its **weight**.
@@ -271,7 +263,7 @@ Does a house in a small village have the same chance as one in a big village?
 
 ## Chance must reach the door
 
-Convenience creeps back in at the door, so the team needs rules.
+At the door the easy choice creeps back in, so the team needs these rules.
 
 - List the households with the **kader**, the village health volunteers. A house
   not listed has no chance.
@@ -280,8 +272,8 @@ Convenience creeps back in at the door, so the team needs rules.
 - Anybody may refuse. Decide beforehand where to send an adult whose pressure is
   high.
 
-An old shortcut skips the list: spin a bottle and walk the way it points. In
-The Gambia it gave vaccine coverage close to that of a more careful method,
+An old shortcut skips the list. The team spins a bottle and walks the way it
+points. In The Gambia it gave vaccine coverage close to that of a more careful method,
 which the authors still preferred, because the walk is not a proper draw by
 chance.[^1]
 
@@ -306,11 +298,11 @@ and nobody could count on it.
 
 <figure id="fig-thousand">
 <img src="figures/fig-thousand-1.svg" alt="Four histograms, one above the other, all centred on zero. Vaccine surveys of single children mostly stay within 5 points of the truth, while village surveys of vaccines spread much wider, to beyond 10 points on both sides. For blood pressure the two piles are both narrow, the village one a little wider." loading="lazy">
-<figcaption>Figure 1: How far 4,000 surveys of each kind landed from the truth (simulated district). Darker bars missed by more than 5 points.</figcaption>
+<figcaption>Figure 1: How far 4,000 surveys of each kind landed from the truth. Darker bars missed by more than 5 points. Simulated district.</figcaption>
 </figure>
 
-All four piles in <a href="#fig-thousand" class="quarto-xref">Figure 1</a> centre on zero: chance does not lean. What
-differs is the width.
+All four piles in <a href="#fig-thousand" class="quarto-xref">Figure 1</a> centre on zero, because chance does not lean to
+one side. They differ in width.
 
 {{% lectures/keynumber %}}
 79 in 100
@@ -323,7 +315,8 @@ of children drawn one by one did so 96 times in 100.
 
 For blood pressure, village surveys came that close
 92 times in 100 and one-by-one samples
-95. The same villages send a very different bill.
+95. Drawing by village costs the blood pressure figure
+little and the vaccine figure much.
 
 {{% lectures/deeper %}}
 How the repeated surveys were drawn
@@ -446,35 +439,30 @@ How the repeated surveys were drawn
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## A neighbour is not a stranger
+## Neighbours repeat each other
 
-Why should vaccines pay more? Look at everybody in every village.
+To see why vaccines pay more, we look at everybody in every village.
 
 <figure id="fig-villages">
 <img src="figures/fig-villages-1.svg" alt="Two strips of 96 dots on a scale from 0 to 100 per cent. The shares of adults with high blood pressure crowd between about 20 and 50 per cent. The shares of vaccinated children are spread over the whole scale." loading="lazy">
-<figcaption>Figure 2: Villages differ far more in vaccine coverage than in blood pressure (simulated district, one dot a village). Some of the vaccine scatter is chance: a village has only 5 to 30 children.</figcaption>
+<figcaption>Figure 2: Villages differ far more in vaccine coverage than in blood pressure, one dot a village. Some of the vaccine scatter is chance, since a village has only 5 to 30 children. Simulated district.</figcaption>
 </figure>
 
-In <a href="#fig-villages" class="quarto-xref">Figure 2</a> blood pressure stays fairly close to the district's line.
-Vaccine coverage does not: in this simulated world, some villages trust vaccines
-and some do not.
+In <a href="#fig-villages" class="quarto-xref">Figure 2</a> blood pressure stays fairly close to the district's line, while
+vaccine coverage is spread across the whole scale. In this district some villages
+trust vaccines and some do not.
 
 So a second child from a village tells us less than the first, because we can
-half guess the answer. How alike neighbours are is measured by the
-[**intracluster correlation**](/lectures/statistics/dependence/): 0 when two neighbours are no more alike than two
-strangers, 1 when everybody in a village is the same.
+half guess the answer. The
+[**intracluster correlation**](/lectures/statistics/dependence/) measures how
+alike neighbours are. It is 0 when two neighbours are no more alike than two
+strangers and 1 when everybody in a village is the same.
 
 It is 0.18 for vaccines and 0.03 for blood pressure.
 The first may look small, but it acts on every extra child in every village.
 
-{{% lectures/takeaway %}}
-
-A neighbour tells you less than a stranger.
-
-{{% /lectures/takeaway %}}
-
-How much less? Across the repeated surveys, the results scatter by chance. The
-typical size of that scatter (their standard deviation) is the **standard
+Across the repeated surveys the results vary by chance, and the
+typical size of that variation (their standard deviation) is the **standard
 error**.
 
 {{% lectures/walkthrough id="2" %}}
@@ -483,9 +471,9 @@ How many children is our village survey worth?
 
 1.  Take the standard error of each kind of survey, in percentage points.
 
-    One by one: 2.53
+    One by one, 2.53
 
-    30 villages: 3.99
+    30 villages, 3.99
 
 2.  Divide the second by the first and square it, because halving a standard
     error takes four times as many people.
@@ -538,8 +526,8 @@ n_child / deff["vaccines"]
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That squared ratio is the **design effect**: how many times as many people a
-design needs to match a simple random sample. It is
+That squared ratio is the **design effect**, the number of times as many people
+a design needs to match a simple random sample. It is
 2.5 for vaccines and 1.4 for blood pressure, and
 some of the second comes from the uneven weights.
 
@@ -593,14 +581,14 @@ How many children is our village survey worth?
 
 In real life you get one survey and no answer key. How far off it might be shows
 in how much your own 30 villages differ. That gives a **95%
-confidence interval**: a range made by a recipe that should catch the truth in
-about 95 surveys of 100. The tempting mistake is to treat the children as drawn
+confidence interval**, a range made by a recipe that should catch the truth in
+about 95 surveys of 100. The recipe goes wrong if it treats the children as drawn
 one by one.
 
 For vaccines, the recipe that forgets the villages caught the truth in only
 84 surveys of 100, and the one that counts them in
-97. Forget the villages and you claim to know more
-than you do.
+97. A survey that leaves out the villages claims to
+know more than it does.
 
 This survey also speaks only for the district. Ten children cannot tell you
 whether their village is the one falling behind.
@@ -647,7 +635,7 @@ How many children does that take?
     0.18. The first child counts in full, and each of the nine others repeats
     part of it.
 
-    design effect: 1 + 9 × 0.18 = 2.62
+    Design effect = 1 + 9 × 0.18 = 2.62
 
 3.  So the villages need that many times more.
 
@@ -703,7 +691,7 @@ repeats, 95 surveys in 100 then fell within about
 8 points of the truth for vaccines, and
 6 for blood pressure.
 
-Planners borrow the correlation from earlier surveys. For years the World Health Organization's usual vaccine survey took 30 clusters of 7
+Planners take the correlation from earlier surveys. For years the World Health Organization's usual vaccine survey took 30 clusters of 7
 children, planned on a design effect of 2.[^3] In each state of that Nigerian survey, 101
 children drawn one by one would have done. The planners asked for 210
 households, to make up for clusters and for people not reached. If you can pay
@@ -849,13 +837,12 @@ us + c(-1, 1) * qt(0.975, df) * se_us
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Done that way, plausible values for the US share run from
-35.7% to
-43.1% (a 95% confidence interval), and the
-design effect is about
-6.6, from clusters and very unequal weights. For
-this one question, 5,236 examined adults are worth about
-800 drawn one by one.
+Done that way, the US share is 39.4% with a 95% confidence interval of
+35.7% to 43.1%,
+and the design effect is about 6.6, from clusters and
+very unequal weights. For this one question, 5,236 examined adults
+are worth about 800 drawn one by
+one.
 
 {{% lectures/code %}}
 
@@ -882,22 +869,17 @@ The standard error by hand, from strata and sampling units
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## The plan
-
-To the health officer:
-
-> Thirty villages, drawn by chance in proportion to their households. In each, 12
-> households from a list and one adult in each, and up to 10 small children from
-> a list of their own. Expect the blood pressure figure within about
-> 6 points and vaccine coverage within
-> about 8. Do not rank villages with it.
+## Three sentences for the officer
 
 So thirty villages can speak for a district, if chance picks them and their
-doors, and if we admit that neighbours repeat each other.
+doors. You write the officer three sentences.
 
-Six weeks later a box lands on your desk: 360 adult forms, each typed in twice.
-The plan was good. Whether what comes back is any good is the next chapter,
-[Between the Doorstep and the Table](/lectures/community-epidemiology/fieldwork/).
+> We draw thirty villages by chance, in proportion to their households, then 12
+> households in each from a list with one adult in each, and up to 10 small
+> children from a list of their own. Expect the blood pressure figure within about
+> 6 points of the truth and vaccine
+> coverage within about 8. The survey
+> cannot rank villages.
 
 [^1]: Milligan, P., Njie, A., & Bennett, S. (2004). Comparison of two
     cluster sampling methods for health surveys in developing countries.

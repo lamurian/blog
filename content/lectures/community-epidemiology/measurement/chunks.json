@@ -25,14 +25,14 @@
     },
     "fig-groups": {
       "alt": "Four comparisons, each with a measured and an asked ratio. District, women to men, 0.93 measured and 1.4 asked. District, town to village, 1.2 and 1.7. District, old to young, 3.9 and 6.2. US adults, old to young, 8.3 and 4.5.",
-      "caption": "Asking can stretch a ratio, shrink it or turn it round. The district is simulated. At 1 the two groups are alike; old means 60 and over, young under 40.",
+      "caption": "Asking can stretch a ratio, shrink it or turn it round. At 1 the two groups are alike, and old means 60 and over, young under 40. Simulated district and US survey.",
       "code": "what <- c(\"District:\\nwomen to men\", \"District:\\ntown to village\",\n          \"District:\\nold to young\", \"US:\\nold to young\")\ndots <- data.frame(\n  what = factor(rep(what, 2), levels = rev(what)),\n  how = factor(rep(c(\"Measured\", \"Asked\"), each = 4),\n               levels = c(\"Measured\", \"Asked\")),\n  ratio = c(ratios[, \"measured\"], ratios[, \"asked\"]))\ndots$label <- as.character(signif(dots$ratio, 2))\ndots$above <- ifelse(dots$how == \"Asked\", -0.9, 1.9)\nmoved <- data.frame(what = factor(what, levels = rev(what)),\n                    from = ratios[, \"measured\"],\n                    to = ratios[, \"asked\"])\nggplot(dots, aes(ratio, what, colour = how)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_segment(data = moved, inherit.aes = FALSE,\n               aes(x = from, xend = to, y = what, yend = what),\n               colour = \"#787d85\",\n    arrow = grid::arrow(length = grid::unit(7, \"pt\"))) +\n  geom_point(aes(shape = how), size = 3.5) +\n  geom_text(aes(label = label, vjust = above),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_x_log10(breaks = c(1, 2, 4, 8), limits = c(0.75, 10)) +\n  labs(x = \"Times as common\", y = NULL, colour = NULL,\n       shape = NULL)",
       "figure": "figures/fig-groups-1.svg",
       "output": ""
     },
     "fig-places": {
       "alt": "Bars of the share who said they had been told. In the simulated district, 26% of adults with high or treated pressure, 6% of those high and untreated, and 0.2% of those neither high nor treated. Among US adults, 77%, 27% and 9%.",
-      "caption": "The share who say yes. The same question catches far more among US adults than in the simulated district.",
+      "caption": "The share who say yes. The same question catches far more among US adults than in our district. Simulated district, real US survey.",
       "code": "library(ggplot2)\ngroups <- c(\"High or\\ntreated\", \"High, not\\ntreated\", \"Neither\")\nplaces <- c(\"District (simulated)\", \"US adults, 2017 to 2018\")\nsaid <- data.frame(\n  place = factor(rep(places, each = 3), levels = places),\n  group = factor(rep(groups, 2), levels = rev(groups)),\n  yes = c(sens, mean(untreated$told), 1 - spec,\n          us_sens$p, us_free$p, 1 - us_spec$p))\nsaid$label <- ifelse(said$yes < 0.005, pct(said$yes, 1),\n                     pct(said$yes))\nggplot(said, aes(100 * yes, group, fill = place)) +\n  geom_col(width = 0.65) +\n  geom_text(aes(label = label), hjust = -0.15) +\n  facet_wrap(~place, ncol = 1) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 92)) +\n  labs(x = \"Said yes, out of 100\", y = NULL)",
       "figure": "figures/fig-places-1.svg",
       "output": ""
@@ -99,8 +99,8 @@
     "content/lectures/community-epidemiology/measurement/figures/fig-correct-1.svg": "c164713e8c471c71a757e0766ae98a15dc1a62f14c20d5c518d50fcd11d77376",
     "content/lectures/community-epidemiology/measurement/figures/fig-groups-1.svg": "d63c1e250faf037017a13fb2d1deda8a93ea28b6c7657ce5c84d6fe3ab4dff52",
     "content/lectures/community-epidemiology/measurement/figures/fig-places-1.svg": "9607a91788a9895d9aa1ab6a0ea6ca2fb59d6b93f66c457a2ffc6ef43af7b30b",
-    "content/lectures/community-epidemiology/measurement/index.md": "c9e3b269b9cebbca84bffb5a2a109f8354b615ac952189af1769ad95515a3428",
-    "content/lectures/community-epidemiology/measurement/index.qmd": "d989047988d8b3f067525a3c0b38c81644caf31838d5502ea31f7b47b65d73aa",
+    "content/lectures/community-epidemiology/measurement/index.md": "7e79d0c04b7861c12469f12b2479697b1cea4767268bdd879f2ddccc001b1478",
+    "content/lectures/community-epidemiology/measurement/index.qmd": "82d8d5eac63d7ebe4d7d1aa1b4f26050bb562a4d7221c828469c52758638caad",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

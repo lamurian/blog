@@ -39,34 +39,34 @@ a <- sum(exposed)        # cases with high pressure
 c0 <- sum(!exposed)      # cases without
 ```
 
-At the district health office we have just learned what it costs to
-[follow people for eleven years](/lectures/community-epidemiology/cohort/).
-
-"I have the sick here already," says the doctor. "Why wait?"
+"I have the sick here already," says the doctor. "Why wait years for people to
+fall ill?"
 
 "And compare them with whom?" asks the health officer.
 
-So, can we find a cause by starting from the sick? We try the shortcut where we
-already know the answer: the `r num(nrow(cohort))` US adults of
-[Twice the Risk of What?](/lectures/community-epidemiology/association/), aged 40 to 79 when
-examined between 2005 and 2010, with death records to the end of 2019. Our
-"sick" are the `r num(length(cases))` who died within nine years. What might have
-harmed them, here high blood pressure (140/90 mm Hg or more, or treatment for
-it), is the **exposure**. These are US adults, so no number here is a risk for
-our district.
+The argument is in the health office of our invented
+[district](/lectures/community-epidemiology/population/) in Indonesia, where the
+doctor's heart clinic has lent you. We try the shortcut where the answer is
+already known, on the 9,218 US adults of 40 to 79 whom
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) followed. Their
+risks are not those of our villages.
+
+Our "sick" are the `r num(length(cases))` who died within nine years. What might
+have harmed them is the **exposure**, here high blood pressure (140/90 mm Hg or
+more, or treatment for it).
 
 ## Seven in ten of the dead
 
-Begin with the files of the dead. `r num(a)` of the `r num(length(cases))` had
-high blood pressure: `r pct(mean(exposed))` in every 100. It sounds damning.
+Begin with the files of the dead. `r num(a)` of the `r num(length(cases))`, or
+`r pct(mean(exposed))` in every 100, had high blood pressure. It sounds damning, but means nothing yet.
 
-It is not yet anything. If `r pct(mean(exposed))` in 100 of *everybody* that age
-had high pressure, this would be as useful as noticing that most of the dead had
-owned shoes. We need to know what is usual. So we call the sick the **cases**,
-add people without the sickness as **controls**, and have a **case-control
-study**. A [cohort study](/lectures/community-epidemiology/cohort/) watches the film from the
-first scene. A case-control study walks in at the end and asks what each person
-had at the start.
+If `r pct(mean(exposed))` in 100 of *everybody*
+that age had high pressure, this would be as useful as noticing that most of the
+dead had owned shoes. We need to know what is usual. So we call the sick the
+**cases**, add people without the sickness as **controls**, and have a
+**case-control study**. Where a [cohort study](/lectures/community-epidemiology/cohort/)
+watches the film from the start, this one walks in at the end and asks what
+people had at the first scene.
 
 ## A study in one afternoon
 
@@ -100,7 +100,7 @@ ci_full <- exp(log(or_full) + c(-1.96, 1.96) * se_full)
 
 ```{r}
 #| label: tbl-study
-#| tbl-cap: "One case-control study: all the deaths, and as many survivors drawn by lot."
+#| tbl-cap: "One case-control study, with all the deaths and as many survivors drawn by lot."
 #| echo: false
 knitr::kable(
   data.frame(c("High", "Not high", "All"),
@@ -109,16 +109,18 @@ knitr::kable(
   align = "lrr")
 ```
 
-The first temptation is to read @tbl-study across: of those with high pressure,
-`r pct(a / (a + b))` in 100 died. That is nonsense. *We* took one control for
-each death, so half the table is dead whatever blood pressure does. By itself, a
-study like this gives no risk and no difference in risk.
+It is tempting to read @tbl-study across and say that
+`r pct(a / (a + b))` in 100 of those with high pressure died. That is nonsense.
+*We* took one control for each death, so half the table is dead whatever blood
+pressure does. By itself, a study like this gives no risk and no difference in
+risk.
 
 Read it downwards instead. Among the cases, `r num(a)` had high pressure and
-`r num(c0)` did not: **odds** of `r two(a / c0)` to 1. Among the controls the
-odds were `r two(b / d)` to 1. Divide the first by the second and you have the
-[odds ratio](/lectures/community-epidemiology/association/): `r two(or1)`, with plausible
-values from `r two(ci1[1])` to `r two(ci1[2])` (a 95% confidence interval).
+`r num(c0)` did not, which makes **odds** of `r two(a / c0)` to 1. Among the
+controls the odds were `r two(b / d)` to 1. Divide the first by the second and
+you have the [odds ratio](/lectures/community-epidemiology/association/). It is
+`r two(or1)`, with plausible values from `r two(ci1[1])` to `r two(ci1[2])` (a
+95% confidence interval).
 
 The whole cohort gave `r two(or_full)`. Our draw came out high, as a draw can,
 though its interval still holds that answer. We looked up
@@ -155,12 +157,12 @@ little is gained. The formula is for controls drawn from survivors.
 
 ## Which healthy people?
 
-Without the sickness, but *when*? Somebody who dies in year seven was alive at
-the start. @fig-moments shows three honest answers.
+"Without the sickness" leaves open *when*. Somebody who dies in year seven was
+alive at the start. @fig-moments shows three honest answers.
 
 ```{r}
 #| label: fig-moments
-#| fig-cap: "A drawing, not data: eight people watched for nine years, and three ways to choose who may be a control (large dots)."
+#| fig-cap: "A drawing of eight people watched for nine years, with three ways to choose who may be a control (large dots). It shows no data."
 #| fig-alt: "Three panels, each with eight horizontal lines for eight people over nine years. Three lines end early in a cross, a death. In the first panel, controls from survivors, large dots sit at the end of the five lines that reach year nine. In the second, controls from everybody at the start, all eight lines have a dot at year zero. In the third, controls at the moment of a death in year five, a dashed line marks year five and the six people still alive then have dots."
 #| fig-height: 6.2
 library(ggplot2)
@@ -191,8 +193,8 @@ ggplot(lines) +
 ```
 
 In the third way we pick, at the moment of each death, somebody still alive and
-still being watched: a control **matched on time**, who may die later. To see
-which number each way gives, use the whole cohort as controls.
+still being watched. This control is **matched on time** and may die later. To
+see which number each way gives, we use the whole cohort as controls.
 
 ::: {.walkthrough title="The same deaths, three kinds of healthy: which ratio comes out?"}
 ```{r}
@@ -207,11 +209,11 @@ target <- odds_cases / odds_ctrl
 round(target, 2)
 ```
 
-1. The cases are the same every time. Their odds of high pressure:
+1. The cases are the same every time, so their odds of high pressure are too.
 
    `r num(a)` / `r num(c0)` = `r num(odds_cases, 3)`
 
-2. **Survivors as controls.** Their odds, then the ratio:
+2. **Survivors as controls.** Find their odds and then the ratio.
 
    `r num(sum(cohort$high[survivors]))` / `r num(sum(!cohort$high[survivors]))` = `r num(odds_ctrl[1], 3)`
 
@@ -223,7 +225,7 @@ round(target, 2)
 
    `r num(odds_cases, 3)` / `r num(odds_ctrl[2], 3)` = `r two(target[2])`
 
-4. **Matched on time.** Count years of watching, not people: each year alive was a chance to be picked.
+4. **Matched on time.** Count years of watching in place of people, since each year alive was a chance to be picked.
 
    `r num(py[["TRUE"]])` / `r num(py[["FALSE"]])` = `r num(odds_ctrl[3], 3)`
 
@@ -242,19 +244,15 @@ fit <- coxph(Surv(watched, dead) ~ high, data = cohort)
 hr9 <- exp(coef(fit))[[1]]
 ```
 
-All three are old friends: the whole cohort's odds ratio, its
-[risk ratio](/lectures/community-epidemiology/association/) (one risk divided by the other,
-exactly) and its **rate ratio** of deaths per year of watching. Close to the last
-is the [hazard ratio](/lectures/community-epidemiology/cohort/) over the same nine years,
-`r two(hr9)`, which compares how fast deaths come. Controls matched on time aim
-at exactly that.[^1]
+All three are familiar, namely the whole cohort's odds ratio, its
+[risk ratio](/lectures/community-epidemiology/association/) (one risk divided by
+the other, exactly) and its **rate ratio** of deaths per year of watching. Close
+to the last is the [hazard ratio](/lectures/community-epidemiology/cohort/) over
+the same nine years, `r two(hr9)`, which compares how fast deaths come. Controls
+matched on time aim at exactly that.[^1]
 
-::: {.takeaway}
-Who may be a control decides which ratio a case-control study gives. Say which
-you used.
-:::
-
-How much this matters depends on how common the sickness is.
+A report has to say who could be a control, above all when the sickness is
+common.
 
 ::: {.deeper title="For the formal version: formulas, assumptions, reporting"}
 | | Cases | Controls |
@@ -366,7 +364,7 @@ round(rbind(target = c(target[1:2], time = hr9),
 
 ```{r}
 #| label: fig-repeat
-#| fig-cap: "2,000 case-control studies of each kind from the same cohort: each pile centres on its own target (solid line), but single studies overlap."
+#| fig-cap: "2,000 case-control studies of each kind from the same cohort. Each pile centres on its own target (solid line), but single studies overlap."
 #| fig-alt: !expr 'sprintf("Three histograms of odds ratios, one above the other. Studies with controls from survivors centre on %s. Studies with controls from everybody at the start centre lower, on %s. Studies matched on time centre in between, on %s. Each pile is wide, about 0.3 to each side, so the three overlap.", two(target[1]), two(target[2]), two(hr9))'
 #| fig-height: 5.6
 aims <- c(target[1:2], time = hr9)
@@ -402,9 +400,9 @@ ill. A result alone does not say which ratio it is after.
 "Why draw lots?" says the doctor. "My heart clinic is full of people who did not
 die."
 
-So we take as controls the survivors who already had heart disease when they
-were examined, the kind of people a heart clinic has to hand. The deaths stay as
-before.
+Nobody followed the clinic's own patients. So we take as controls the survivors
+who already had heart disease when they were examined, the kind of people a heart
+clinic has to hand.
 
 ```{r}
 #| chunk: clinic
@@ -423,12 +421,12 @@ is the odds ratio with controls from the heart clinic, with plausible values fro
 `r two(ci_clinic[1])` to `r two(ci_clinic[2])`. The link can no longer be seen.
 :::
 
-Nothing happened to the sick. Only the idea of what is usual changed
+Only the idea of what is usual changed, and nothing happened to the sick
 (@fig-usual).
 
 ```{r}
 #| label: fig-usual
-#| fig-cap: "US adults: high blood pressure is as common among heart patients as among the dead, so next to them the dead look ordinary."
+#| fig-cap: "Among US adults, high blood pressure is as common in heart patients as in the dead, so next to them the dead look ordinary."
 #| fig-alt: !expr 'sprintf("Bar chart of the share with high blood pressure. Cases who died: %s percent. Everybody at the start: %s percent. Survivors: %s percent. Survivors with heart disease: %s percent.", pct(mean(exposed)), pct(mean(cohort$high)), pct(mean(cohort$high[survivors])), pct(mean(cohort$high[clinic])))'
 #| fig-height: 3.6
 groups <- c("Cases\n(died)", "Everybody\nat the start",
@@ -451,24 +449,19 @@ ggplot(share, aes(pct, group, fill = role)) +
 ```
 
 High blood pressure damages hearts, so a heart clinic collects people who have
-it. Its patients are older too. Two questions test any choice of control. Had
-this person fallen ill, would they have been among your cases? And did the
-exposure affect their chance of being picked?[^2] Clinic controls fail when what
-brought them in is tied to the exposure, a cousin of
-[Berkson's bias](/lectures/community-epidemiology/population/), which comes from seeing only
-those who reach a hospital.
-
-::: {.takeaway}
-Controls are not there to be healthy. They are there to show what is usual where
-the cases came from.
-:::
+it. Its patients are older too. A choice of control has to pass two tests. Had the
+person fallen ill, they should have been among your cases, and the exposure should
+not have affected their chance of being picked.[^2] Controls are there to show how
+common the exposure is where the cases came from, so they need not be healthy.
+Clinic controls fail the second test, a cousin of
+[Berkson's bias](/lectures/community-epidemiology/population/).
 
 ## A classic from London wards
 
 In 1950 Richard Doll and Austin Bradford Hill had patients with lung cancer in
 London hospitals interviewed about smoking. For each, a patient without cancer
-was interviewed too: same sex, same five-year age group, same hospital, about
-the same time.
+was interviewed too, of the same sex and five-year age group, in the same
+hospital at about the same time.
 
 ```{r}
 #| chunk: doll
@@ -491,8 +484,9 @@ taken years.
 
 Their controls were patients too. If smoking also caused some of *those*
 illnesses, the controls would have smoked more than other people, and the true
-ratio would be larger: the wrong door again, in a milder form. The authors compared groups of
-other diseases and found no clear difference in smoking.
+ratio would be larger. This is the wrong door again, in a milder form. The
+authors compared groups of other diseases and found no clear difference in
+smoking.
 
 ## Ask the sick, and they remember
 
@@ -501,9 +495,9 @@ Our blood pressures were measured before anybody died. Doll and Hill had to
 reason than others do. When memory differs between cases and controls, it is
 **recall bias**.
 
-Let us invent it. Suppose the study in @tbl-study had asked, the families of the
-cases remembered every high reading, and one control in five who had high
-pressure forgot it.
+To see what it does, we invent some forgetting. Suppose the study in @tbl-study
+had asked, the families of the cases remembered every high reading, and one
+control in five who had high pressure forgot it.
 
 ```{r}
 #| chunk: recall
@@ -519,7 +513,7 @@ round(recall, 2)
 
 ```{r}
 #| label: tbl-recall
-#| tbl-cap: "Invented forgetting, applied to the study above: who forgets decides which way the ratio moves."
+#| tbl-cap: "Invented forgetting, applied to the study above. Who forgets decides which way the ratio moves."
 #| echo: false
 knitr::kable(
   data.frame(c("Nobody", "1 control in 5",
@@ -534,10 +528,9 @@ Forgetting that was the same in both pulled it towards 1, the subject of
 [Nobody Told Me](/lectures/community-epidemiology/measurement/). Records made before the
 illness are the best defence.
 
-Doll and Hill had a neat check. Some patients were thought to have lung cancer
-when interviewed and turned out not to have it. Had the interviewers' belief
-inflated the answers, these people would have sounded like true cases. They
-sounded like the other patients.
+Doll and Hill also checked their interviewers. Patients wrongly thought to have
+lung cancer answered like the other patients, so belief had not swayed the
+answers.
 
 ## A healthy partner for each case
 
@@ -615,11 +608,13 @@ round(c(typical_pair, whole_cohort = hr_like), 2)
 
 Over 1,000 such draws the typical answer is `r two(typical_pair[1])`. The whole
 cohort, comparing people of the same age and sex, gives `r two(hr_like)`. Before
-matching we had `r two(typical[3])`. Much of the gap came with age, a story for
-[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+matching we had `r two(typical[3])`, so much of the gap came with age.
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) takes up
+what age does to a comparison.
 
-Matching has a price. Pairs share their age and sex, so this study can no longer
-say what age or sex does. And the pairs must be kept together in the analysis.
+Matching has a price, because the pairs share their age and sex and the study can
+no longer say what either does. The pairs must also be kept together in the
+analysis.
 
 ::: {.deeper title="Why the pairs must stay paired"}
 The test for matched pairs is **McNemar's test**, built step by step in
@@ -652,17 +647,17 @@ pairs, so our ratio from their counts had to ignore them.
 
 ## A vaccine, judged at the clinic door
 
-"Does the flu vaccine work here?" asks the health officer. These numbers are
-**invented**.
+"Does the flu vaccine work here?" asks the health officer. We have no swabs from
+the district, so the numbers here are invented.
 
 In the flu season, everybody who comes to the **puskesmas** (the public health
-centre of a subdistrict) with fever and cough is swabbed. Those with flu are the
+centre that serves a subdistrict) with fever and cough is swabbed. Those with flu are the
 cases, those without it the controls. Both groups chose to come, so they share the
 habit of seeking care. This is the **test-negative design**. It takes for
 granted that the vaccine does not change the chance of the *other* illnesses.
 
 **Vaccine effectiveness** is the share of the risk that is gone in the
-vaccinated: a risk ratio of 0.6 is an effectiveness of 40%. Here an odds ratio
+vaccinated, so a risk ratio of 0.6 is an effectiveness of 40%. Here an odds ratio
 stands in for that ratio.
 
 ::: {.walkthrough title="How effective was the invented vaccine?"}
@@ -679,11 +674,11 @@ c(odds_ratio = or_v, effectiveness = ve,
   low = 1 - ci_v[2], high = 1 - ci_v[1])
 ```
 
-1. Of `r sum(flu)` people with flu, `r flu[["vaccinated"]]` were vaccinated. Their odds:
+1. Of `r sum(flu)` people with flu, `r flu[["vaccinated"]]` were vaccinated, which gives these odds.
 
    `r flu[["vaccinated"]]` / `r flu[["not"]]` = `r two(flu[[1]] / flu[[2]])`
 
-2. Of `r sum(other_ill)` with something else, `r other_ill[["vaccinated"]]` were vaccinated:
+2. Of `r sum(other_ill)` with something else, `r other_ill[["vaccinated"]]` were vaccinated.
 
    `r other_ill[["vaccinated"]]` / `r other_ill[["not"]]` = `r two(other_ill[[1]] / other_ill[[2]])`
 
@@ -717,19 +712,19 @@ a season. A test that misses flu puts cases among the controls. The formula is
 $$VE = 1 - OR$$
 :::
 
-## Ratios, not yet causes
+## What we can say from the sick
 
-So, can we find a cause by starting from the sick? We can find the **link**,
-from far fewer people, if the controls are well chosen. In our replay somebody
-else had done the waiting; a real study saves it because the cases are already
-there.
+"Take my patients out of the controls," says the doctor, still looking at the bars.
+"They are in my clinic because of their hearts."
 
-With controls from the wrong door the link vanished. With a partner of the same
-age and sex it shrank. Something besides blood pressure may differ between those
-compared.
+::: {.takeaway}
+Starting from `r num(length(cases))` deaths and as many controls, the link between
+high blood pressure and death showed up (odds ratio `r two(or1)`), and with
+controls of the same age and sex it was `r two(or_pair)`.
+:::
 
-We have ratios. Are they causes? Next, smokers who seem to fare better than they
-should: [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+A real study is quicker because its cases are already there. Whether blood pressure caused those deaths we cannot
+yet say, because something else may differ between the people compared.
 
 [^1]: Vandenbroucke, J. P., & Pearce, N. (2012). Case-control studies: basic
     concepts. *International Journal of Epidemiology*, 41(5), 1480-1489.

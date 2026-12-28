@@ -4,7 +4,7 @@ subtitle: "Who dies sooner, and how do we compare lives of different length?"
 slides:
   - layout: statement
     body: |
-      **9,670 adults** were examined once.
+      **Six lines** of different length on a desk.
 
       Who is still alive?
     notes: |
@@ -29,7 +29,7 @@ slides:
     body: |
       Six people, picked by hand to show the cases.
     notes: |
-      Last time: 19 in 100 against 8 in 100 dead within nine years, risk ratio
+      Counted at nine years: 19 in 100 against 8 in 100 dead within nine years, risk ratio
       2.38. The sum ignores what happens after the dashed line (491 of the 1,712
       deaths) and when a death happened before it.
 
@@ -179,10 +179,11 @@ slides:
       stretches also compare survivors only: the frailest have already left.
 
   - layout: statement
-    heading: Is there a quicker way?
+    heading: What the officer can be told
     body: |
-      We waited about eleven years, or the records did it for us.
-
-      The doctor already has the sick. Why not start with them?
+      Among those still alive, high pressure went with death **2.45** times as fast,
+      and **1.40** times at the same age and sex.
     notes: |
-      Next: Start with the Sick, the case-control study.
+      These are US adults. The numbers show how to count and give no risk for our
+      villages. Neither is the chance that a person dies, and neither says what
+      lowering anybody's pressure would do.

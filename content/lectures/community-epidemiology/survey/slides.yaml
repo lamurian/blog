@@ -6,7 +6,7 @@ slides:
     body: |
       "Measure everybody."
 
-      "With six people and a month?"
+      "With six people and twenty days?"
     notes: |
       The health officer wants every adult's blood pressure and every small
       child's vaccines. Ask the room how they would do it.
@@ -220,11 +220,12 @@ slides:
     notes: |
       And only with intervals that admit how much neighbours repeat each other.
 
-  - layout: statement
-    heading: Six weeks later
+  - layout: content
+    heading: Three sentences for the officer
     body: |
-      A box with 360 adult forms, each typed in twice.
-
-      What could have gone wrong on the way?
+      - 30 villages by chance, 12 households in each, small children from their own list
+      - within about **6** points for blood pressure, **8** for vaccines
+      - it cannot rank villages
     notes: |
-      The next chapter: from the doorstep to a clean table.
+      Simulated district. The margins come from the repeated surveys, so
+      a real survey must work them out from its own villages.

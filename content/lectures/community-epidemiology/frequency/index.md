@@ -18,21 +18,21 @@ params:
 ---
 
 
-You have been lent to the district health office. The district is a small one
-in Indonesia, with 96 villages around 8 health
-centres. Each is a **puskesmas**, the public health centre that serves a
-subdistrict. The district does not exist. It was made up for this course, with
-its people and its patients, so every number about it is **simulated**:
-produced by a computer, and no evidence about any real place.
+You have been lent from a heart clinic to the health office of an invented
+district in Indonesia, with 96 villages around 8 health centres.
+[The People Who Never Came](/lectures/community-epidemiology/population/) tells
+how you got there. Each centre is a **puskesmas**, the public health centre that
+serves a subdistrict.
 
-The health officer, who answers for everybody living there, puts a slip of
-paper on your desk. "Watery diarrhoea, September to November 2022. Health
-centre 2 saw 62 patients. Health centre 4 saw 61. Which one
-is worse?"
+The health officer, who answers for everybody living in the district, puts a
+slip of paper on your desk. "Watery diarrhoea, September to November 2022.
+Health centre 2 saw 62 patients. Health centre 4 saw 61. Which one is
+worse?"
 
-"About the same" is the quick answer, and it comes too soon. First we have to
-say how common an illness is and how fast it arrives. We picked these centres
-and months because their counts come out nearly equal and their sizes do not.
+The two counts look about the same, but the two centres serve very different
+numbers of people. We picked these centres and months for that reason. Before we
+can answer the slip we have to say how common an illness is and how fast it
+arrives.
 
 {{% lectures/code %}}
 
@@ -61,8 +61,8 @@ served[c(2, 4)]
 
 Two people count vehicles on one road, and only one includes motorbikes. Their
 totals differ, and the road has nothing to do with it. So a count of patients
-starts with a rule for who is in. It is called a **case definition**, and it
-names a person, a place, a time and the symptoms.
+starts with a rule for who is in. The rule is called a **case definition**, and
+it names a person, a place, a time and the symptoms.
 
 <div class="table-scroll">
 
@@ -76,13 +76,12 @@ names a person, a place, a time and the symptoms.
 </div>
 
 The symptom rule is our own choice for this course, and we take it that both
-centres applied it. Asking for only two stools would let more people in, with
+centres applied it. If two stools were enough, more people would get in, with
 nobody any sicker.
 
 The number of cases is the **numerator**, the top of a division. Ours counts
 visits, so somebody who came twice counts twice. People who stayed at home or
-went elsewhere are missing, as in
-[The People Who Never Came](/lectures/community-epidemiology/population/).
+went elsewhere are not in it.
 
 ## The same count, a different place
 
@@ -90,7 +89,7 @@ Sixty people coughing in one classroom is an emergency. Sixty people coughing
 in a football stadium is an ordinary afternoon.
 
 What changes is the **denominator**, the number below the line. It should hold
-everybody who could have turned up on top, and nobody else. Here that is
+everybody who could have turned up on top, and nobody else. For the slip that is
 everybody living in a centre's villages, children included.
 
 {{% lectures/walkthrough id="1" %}}
@@ -126,27 +125,22 @@ round(per_1000[c(2, 4)], 1)
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-Here are all 8 centres, before and after dividing.
-
 <figure id="fig-centres">
 <img src="figures/fig-centres-1.svg" alt="Two bar charts of the eight health centres. In patients seen, centre 2 has 62 and centre 4 has 61, bars of nearly equal length. In patients for every 1,000 people, centre 4 reaches 18.9 and centre 2 only 13.7." loading="lazy">
 <figcaption>Figure 1: Centres 2 and 4 saw 62 and 61 patients, yet centre 4 saw more for every 1,000 people. September to November 2022, simulated data.</figcaption>
 </figure>
 
-In <a href="#fig-centres" class="quarto-xref">Figure 1</a>, centre 4 saw about 1.4 times as many
-patients as centre 2 for its size. Counts this small jump about by luck, though.
-Plausible values for that "times" run from 0.95 to
-1.99 (a 95% confidence interval). If the two places
-truly had the same frequency, a gap at least this large, either way, would turn
-up in about 8 studies in 100. So we cannot rule out
-that they are alike. This sum also takes for granted that one case does not
-bring another, which is doubtful for diarrhoea, so the real doubt is wider
-still.
+In <a href="#fig-centres" class="quarto-xref">Figure 1</a>, centre 4 saw about 1.4 times as many patients as centre 2
+for its size. Counts this small jump about by luck, though. Plausible values for
+that "times" run from 0.95 to 1.99 (a 95% confidence interval). If the
+two places truly had the same frequency, a gap at least this large, either way,
+would turn up in about 8 studies in 100. So we cannot rule out that they
+are alike. The sum also takes for granted that one case does not bring another,
+which is doubtful for diarrhoea, so the real doubt is wider still.
 
-"Worse" needs care too. We compared visits, and the road from being ill to
-being seen may differ: centre 2 serves mostly town villages, centre 4 mostly
-rural ones.
+The slip asks which centre is worse, and we compared visits. Centre 2 serves
+mostly town villages and centre 4 mostly rural ones, so the road from being ill
+to being seen may differ between them.
 
 {{% lectures/deeper %}}
 How the interval for two counts is found
@@ -179,15 +173,6 @@ round(c(two, four), 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Luck or not, sixty patients are more from a small place than from a large one.
-
-{{% lectures/takeaway %}}
-
-A count does not say how common something is until you say out of whom, and
-over how long.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -234,8 +219,7 @@ How the interval for two counts is found
 ## Ill today, or ill this year?
 
 "How common is it?" holds two questions. Picture ten neighbours, each one's year
-a line that turns thick during an illness. These ten are invented for the
-drawing.
+a line that turns thick during an illness. We made up these ten for the drawing.
 
 <figure id="fig-lines">
 <img src="figures/fig-lines-1.svg" alt="Ten horizontal lines, one for each person, from January to December. Person 1 is ill all year. Person 2 is ill from January to March. Persons 3, 4 and 5 fall ill during the year. Persons 6 to 10 are never ill. A dashed line at 1 July crosses the illness of persons 1 and 3 only." loading="lazy">
@@ -243,11 +227,11 @@ drawing.
 </figure>
 
 One question looks at who is ill. The share of people who have a condition is
-its **prevalence**: **point prevalence** on one day, **period prevalence** at any
-time in a stretch. The other question looks at who *becomes* ill. New cases are
-called **incidence**. Only people who do not already have the illness can fall
-ill with it, and the share of them who do so within a stated time is the
-**risk**, or **cumulative incidence**.
+its **prevalence**, either **point prevalence** on one day or **period
+prevalence** at any time in a stretch. The other question looks at who *becomes*
+ill, and new cases are called **incidence**. Only people who do not already have
+the illness can fall ill with it. The share of them who do so within a stated
+time is the **risk**, or **cumulative incidence**.
 
 {{% lectures/walkthrough id="2" %}}
 How common was the illness among the ten?
@@ -277,26 +261,28 @@ The same ten people give 20%, 50% and
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-The easiest mistake is to read a prevalence as a risk. That 20%
-were ill on 1 July does not give a healthy neighbour a 20% chance
-of falling ill.
+The easiest mistake is to read a prevalence as a risk. That 20% were ill
+on 1 July does not give a healthy neighbour a 20% chance of falling ill.
 
-Now the district. **Hypertension**, or high blood pressure, means one thing in
-this course: a mean pressure of 140/90 mm Hg or higher, or ever told of high
-blood pressure, or on treatment for it. Suppose a census reached every adult on
-one day, which no real census can.
+The officer wants a first figure for the page that goes to the district meeting.
+**Hypertension**, or high blood pressure, means one thing in this course. It is
+a mean pressure of 140/90 mm Hg or higher, or ever told of high blood pressure,
+or on treatment for it. Suppose a census reached every adult on one day, which
+no real census can.
 
 {{% lectures/keynumber %}}
 32.8%
 <!--slot-->
 
 of the district's adults have hypertension: 6,699 of
-20,399. A point prevalence, from simulated data.
+20,399. It is a point prevalence.
 
 {{% /lectures/keynumber %}}
 
-This tells the health office how much care is needed now, month after month.
-Counting every adult removes the luck of sampling, not errors of measurement.
+This is the first figure you put down for the page. It tells the health office how much
+care is needed now, month after month. It cannot say how many people fall ill
+with high blood pressure, because it counts those who already have it. Counting
+every adult also removes the luck of sampling, though not errors of measurement.
 
 {{% lectures/code %}}
 
@@ -352,16 +338,15 @@ round(mean(district$high), 3)
 
 ## A risk needs a deadline
 
-The district has not followed anybody over the years, so we borrow. These people
-are real, but they are US adults, not our district. A US health survey, NHANES,
-examined adults of 40 to 79 between 2005 and 2010, and public records show who
-had died by the end of 2019.
+Nobody has followed the district's adults over the years, so for risk we turn to US adults of 40 to 79, examined from 2005 to 2010
+and followed to the end of 2019. They come from the US health survey NHANES, and public records show
+who had died. They show how to count, never the risk in our villages.
 
 Of 9,218 people with blood pressure and treatment on record,
 1,221 died within 9 years of their examination. The 9-year
-risk of death was 13.2%, about
-13 in every 100. A further 25 were alive
-when last seen, a little short of 9 years, and we count them as alive.
+risk of death was 13.2%, about 13 in every 100. A further
+25 were alive when last seen, a little short of 9 years, and we count
+them as alive.
 
 "Within 9 years" is part of the number. Over a hundred years, the risk of death
 for these adults is 100%.
@@ -454,8 +439,8 @@ c(years = years, deaths = deaths,
 {{% /lectures/walkthrough %}}
 
 A rate is a speed, like kilometres in an hour. The 9-year risk of these five is
-one in five: only person B, since person E died later. The rate uses both deaths
-and every month watched. Here it is for everybody in the survey.
+one in five, since only person B died within 9 years and person E died later.
+The rate uses both deaths and every month watched.
 
 {{% lectures/keynumber %}}
 17.3
@@ -466,14 +451,12 @@ deaths for every 1,000 person-years: 1,712 deaths in
 
 {{% /lectures/keynumber %}}
 
-Now look back at the two centres. A village is no fixed list: babies are born,
-people move in and out. So we take the number living there, times the length of
-the period, as the person-time.[^1] Centre 2 had
-4,523 people for a quarter of a year, about
-1,127 person-years. That makes its autumn pace
-55 visits per 1,000
-person-years, against 76 for
-centre 4, a pace that holds for that season only.
+A village is no fixed list, since
+babies are born and people move in and out, so we take the number living there
+times the length of the period as the person-time.[^1] Centre 2 had
+4,523 people for a quarter of a year, about 1,127 person-years. That makes its
+autumn pace 55 visits per 1,000 person-years, against 76 for
+centre 4. The pace holds for that season only.
 
 {{% lectures/deeper %}}
 The formulas, what they assume, and how to report them
@@ -554,8 +537,8 @@ round(rate_ci, 1)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So we have a share for what people have and a speed for what arrives, and the two
-can move apart.
+A prevalence is a share of what people have, and a rate is the speed at which
+something arrives. The two can move apart.
 
 {{% lectures/code %}}
 
@@ -609,8 +592,8 @@ The formulas, what they assume, and how to report them
 ## A slow drain fills the tub
 
 Picture a bathtub. The tap is new cases, the water is everybody ill now, and the
-drain is the two ways out, recovery and death. Water stands high when the tap
-runs hard, or when the drain is slow.
+drain is the two ways out, recovery and death. The water stands high when the
+tap runs hard or when the drain is slow.
 
 Here are two invented illnesses. Each brings one new patient a month. One lasts
 a month, the other six.
@@ -625,15 +608,14 @@ steady, the number ill at one time is the new cases each month times the months
 each lasts.
 
 Our lists do not say when anybody got better. Suppose a bout of watery diarrhoea
-lasts 5 days, a figure we assume. Then of centre 2's 62 patients in 91
-days, only about 3 were ill on an average day, and a
-one-day survey would hardly meet them. Hypertension lasts for years, so it
-piles up.
+lasts 5 days, a figure we assume. Then of centre 2's 62 patients in 91 days,
+only about 3 were ill on an average day, and a one-day survey would hardly
+meet them. Hypertension lasts for years, so it piles up.
 
-Here is the trap. A treatment that keeps patients alive without curing them
-raises the prevalence, although no more people fall ill. A disease that kills
-within days can stay rare while many catch it. A rising prevalence alone does
-not show that more people are falling ill.
+The water can also rise while the tap stays as it was. A treatment that keeps
+patients alive without curing them raises the prevalence, although no more
+people fall ill. A disease that kills within days can stay rare while many catch
+it. So a rising prevalence alone does not show that more people are falling ill.
 
 {{% lectures/deeper %}}
 Prevalence from incidence and duration
@@ -657,13 +639,9 @@ population ages.
 
 {{% /lectures/deeper %}}
 
-So ask of any figure in a report which of the two it is.
+So ask of any figure in a report whether it is a prevalence or an incidence, the
+water in the tub or the speed of the tap.
 
-{{% lectures/takeaway %}}
-
-Prevalence is how much water is in the tub. Incidence is how fast the tap runs.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -700,18 +678,32 @@ ggplot(tub, aes(y = patient, colour = on)) +
 Instead of dividing those with a condition by everybody, we can divide them by
 those without it.
 
-In the district, 6,699 adults have hypertension and 13,700
-do not. The **odds** are 6,699 / 13,700 =
-0.49, about one adult with it for every two without.
-A share of one in three and odds of one to two describe the same people.
+In the district, 6,699 adults have hypertension and 13,700 do not. The
+**odds** are 6,699 / 13,700 = 0.49, about one adult with it for every two
+without. A share of one in three and odds of one to two describe the same
+people.
 
 For rare things the two nearly agree, since "everybody" and "everybody without
 it" are almost the same crowd. Had centre 2's 62 visits been that many
 different people, the share would be 0.0137 and the odds
-0.0139.
-[Twice the Risk of What?](/lectures/community-epidemiology/association/) compares odds
-between groups.
+0.0139. The chapter
+[Twice the Risk of What?](/lectures/community-epidemiology/association/)
+compares odds between groups.
 
+{{% lectures/table %}}
+<div class="table-scroll">
+
+| Measure    | Divide                  | By                             |
+|:-----------|:------------------------|:-------------------------------|
+| Prevalence | people who have it      | all the people                 |
+| Risk       | new cases in a set time | people free of it at the start |
+| Rate       | new cases               | person-time watched            |
+| Odds       | people with it          | people without it              |
+
+</div>
+<!--slot-->
+Four ways to divide a count.
+{{% /lectures/table %}}
 {{% lectures/code %}}
 
 ``` r
@@ -731,35 +723,22 @@ round(with_it / without, 2)
 
 {{% /lectures/code %}}
 
-## What to write on the slip
+## The slip goes back
 
-Each measure is one count divided by something.
+For the slip you take visits and divide them by people, from September to
+November 2022, and write down the result for watery diarrhoea.
 
-{{% lectures/table %}}
-<div class="table-scroll">
+{{% lectures/takeaway %}}
 
-| Measure    | Divide                  | By                             |
-|:-----------|:------------------------|:-------------------------------|
-| Prevalence | people who have it      | all the people                 |
-| Risk       | new cases in a set time | people free of it at the start |
-| Rate       | new cases               | person-time watched            |
-| Odds       | people with it          | people without it              |
+Centre 4 saw 19 visits per 1,000 people and centre 2 saw 14, about 1.4
+times as many. With counts this small the two centres may not differ at all.
 
-</div>
-<!--slot-->
-Four ways to divide a count.
-{{% /lectures/table %}}
+{{% /lectures/takeaway %}}
 
-So the health officer gets this back. From September to November 2022, centre 4
-saw 19 patients with watery diarrhoea per 1,000 people and
-centre 2 saw 14, about 1.4 times as many.
-With counts this small they may not truly differ. These are visits, not all
-illness, and the data are simulated.
-
-The health officer frowns. "You divide by people as if they were all alike. What
-if one place simply has older people than another?" Age changes who falls ill
-and who dies. How to compare fairly is the next chapter,
-[Old Is Not Sick](/lectures/community-epidemiology/standardisation/).
+Under it you add what a visit leaves out. It counts the people who came, so
+anybody who stayed at home or went elsewhere is missing, and these figures
+cannot say how much illness there was. The health officer reads the slip and keeps
+it.
 
 [^1]: Vandenbroucke, J. P., & Pearce, N. (2012). Incidence rates in dynamic
     populations. *International Journal of Epidemiology*, 41(5), 1472-1479.

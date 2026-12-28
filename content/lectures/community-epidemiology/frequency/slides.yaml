@@ -10,7 +10,7 @@ slides:
 
       Which one is worse?
 
-      An invented district: every number about it is **simulated**.
+      A district that does not exist: its numbers are **simulated**.
     notes: |
       Let the room answer. Simulated numbers are no evidence about any real place. A puskesmas is the public health
       centre that serves a subdistrict. We picked these centres and months because
@@ -207,15 +207,9 @@ slides:
 
   - layout: statement
     body: |
-      A count does not say how common something is until you say **out of whom**,
-      and **over how long**.
-    notes: |
-      Go back to the slip of paper: 62 and 61 were never the same news.
+      Per 1,000 people, centre 4 saw **19** visits and centre 2 saw **14**.
 
-  - layout: statement
-    heading: '"What if one place is older?"'
-    body: |
-      We divided by people as if they were all alike. Age changes who falls ill and
-      who dies.
+      With counts this small they may not differ at all.
     notes: |
-      Next chapter: Old Is Not Sick, comparing places fairly.
+      The slip goes back. A visit counts those who came, so it leaves out anybody
+      who stayed at home or went elsewhere (simulated district).

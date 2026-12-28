@@ -18,14 +18,14 @@
     },
     "fig-alarms": {
       "alt": "Two panels of simulated weekly counts, for centre 5 in 2023 and centre 2 in 2024, each with a shaded band over the planted outbreak. Under the bars, three rows of dots show the weeks in which the two-spreads rule, the chance limit and the running total rang. All three have dots inside the shaded bands, and each also has some outside them.",
-      "caption": "Around the two planted outbreaks (shaded), every rule rings, and rings elsewhere too. Bars are simulated weekly patients; each dot is an alarm, of the two-spreads rule, the chance limit or the running total.",
+      "caption": "Simulated weekly patients. Each rule rings in the planted outbreaks (shaded) and also outside them.",
       "code": "spots <- list(\n  list(centre = 5, weeks = 48:74, name = \"Health centre 5, 2023\"),\n  list(centre = 2, weeks = 109:135,\n       name = \"Health centre 2, 2024\"))\nbars <- do.call(rbind, lapply(spots, function(s) data.frame(\n  name = s$name, week_of = monday[s$weeks],\n  cases = counts[s$weeks, s$centre])))\nrang <- do.call(rbind, lapply(spots, function(s)\n  do.call(rbind, lapply(1:3, function(r) {\n    w <- s$weeks[which(alarms[[r]][s$weeks, s$centre])]\n    data.frame(name = s$name, week_of = monday[w],\n               y = c(-5, -11, -17)[r])\n  }))))\nplanted <- data.frame(name = c(spots[[1]]$name, spots[[2]]$name),\n                      from = monday[c(60, 121)] - 3.5,\n                      to = monday[c(64, 124)] + 3.5)\nggplot(bars) +\n  geom_rect(data = planted, aes(xmin = from, xmax = to),\n            ymin = -Inf, ymax = Inf, fill = \"#8a4b00\",\n            alpha = 0.15) +\n  geom_col(aes(week_of, cases), width = 5, colour = NA,\n           na.rm = TRUE) +\n  geom_hline(yintercept = 0, linewidth = 0.3) +\n  geom_point(data = rang, aes(week_of, y), size = 2,\n             colour = \"#161c26\") +\n  facet_wrap(~factor(name, unique(name)), ncol = 1,\n             scales = \"free_x\") +\n  scale_y_continuous(\n    breaks = c(-17, -11, -5, 0, 10, 20),\n    labels = c(\"Running\", \"Chance\", \"2 spreads\",\n               \"0\", \"10\", \"20\")) +\n  scale_x_date(date_labels = \"%b\", date_breaks = \"1 month\") +\n  labs(x = NULL, y = NULL)",
       "figure": "figures/fig-alarms-1.svg",
       "output": ""
     },
     "fig-centres": {
       "alt": "Eight narrow bar charts, one for each health centre, of simulated weekly patients with watery diarrhoea over three years. Most bars are between zero and ten, with single tall weeks here and there and a few short runs of tall weeks. Orange ticks mark missing reports, a few at seven centres and very many at centre 7.",
-      "caption": "Small numbers that jump about, with holes. Simulated weekly patients at the eight health centres, 2022 to 2024. An orange tick marks a week with no report.",
+      "caption": "Simulated weekly patients at eight health centres, 2022 to 2024. Orange ticks mark missing reports.",
       "code": "library(ggplot2)\nreports$week_of <- as.Date(reports$monday)\nreports$name <- paste(\"Health centre\", reports$centre)\nblank <- reports[reports$sent == 0, ]\nggplot(reports, aes(week_of, cases)) +\n  geom_col(width = 7, colour = NA, na.rm = TRUE) +\n  geom_point(data = blank, aes(y = -3), shape = \"|\",\n             size = 2.5, colour = \"#8a4b00\") +\n  facet_wrap(~name, ncol = 1) +\n  scale_y_continuous(breaks = c(0, 20)) +\n  labs(x = NULL, y = \"Patients in the week\")",
       "figure": "figures/fig-centres-1.svg",
       "output": ""
@@ -95,8 +95,8 @@
     "content/lectures/community-epidemiology/surveillance/figures/fig-centres-1.svg": "da20c391f34428c5215e09ad7110cdd916fdccdcf6c362808ce106ad00d6340e",
     "content/lectures/community-epidemiology/surveillance/figures/fig-late-1.svg": "6c6d46608c194b0f520ec4a4a2c036ba578cf5305912652670515f78775bc7fa",
     "content/lectures/community-epidemiology/surveillance/figures/fig-see-1.svg": "401a1209f694138b5e0693f8d60041bf8577eccf0c8f985b1400510d300b8d79",
-    "content/lectures/community-epidemiology/surveillance/index.md": "76b976361f9e758eaa1f16db47e54844d13032664ef304669f0d2d09db81f4c2",
-    "content/lectures/community-epidemiology/surveillance/index.qmd": "f7d0d9616916b13850c4f11266c0e689a7f672b9734a64fd7d120f96025f10f2",
+    "content/lectures/community-epidemiology/surveillance/index.md": "c63921b184edf21883c2f311840de1132555ba971712e254918c298f1778665a",
+    "content/lectures/community-epidemiology/surveillance/index.qmd": "462bddb7c4aec854b55c6f57ea55f96c8eea712d57b060b2ecbdf9d58e5ca82d",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

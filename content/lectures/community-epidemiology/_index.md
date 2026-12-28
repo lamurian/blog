@@ -14,13 +14,16 @@ params:
         - dir: population
           question: "Who never reached the clinic?"
           data: [heart, district, villages, meps]
+          simulated: "10,000 people, some with a bad knee or poor hearing"
+          invented: "how many people with and without heart disease are sent to be examined"
         - dir: frequency
           question: "How common is it, and how fast does it arrive?"
           data: [cases, villages, district, cohort]
+          invented: "ten people's illnesses over a year, and two illnesses of different length"
         - dir: standardisation
           question: "Is this place sicker, or just older?"
           data: [deaths]
-          invented: "two towns and their death rates"
+          invented: "two towns and their death rates, and one district's count of deaths"
         - dir: description
           question: "Who falls ill, where, and at what time of year?"
           data: [dengue, cases, villages, district]
@@ -38,15 +41,19 @@ params:
         - dir: measurement
           question: "Can we trust what people tell us?"
           data: [district, bp, villages]
+          simulated: "how a blood pressure reading wobbles"
+          invented: "a question that errs equally in the old and the young"
         - dir: screening
           question: "Should we test everybody?"
           data: [district, bp]
-          invented: "a machine that sounds an alarm"
+          simulated: "people with fast and slow diseases who are screened"
+          invented: "a machine that sounds an alarm, and one person's slow disease"
     - title: "Keeping watch"
       chapters:
         - dir: surveillance
           question: "Is the number of this week an alarm?"
           data: [reports, cases, villages]
+          simulated: "extra outbreaks added to the district's reports"
         - dir: outbreak
           question: "What made the guests ill?"
           data: [oswego]
@@ -68,9 +75,11 @@ params:
         - dir: burden
           question: "Where would prevention save the most lives?"
           data: [cohort, lifetable, district]
+          invented: "the risks of two groups of people, deaths from two causes, and a town's strokes and backaches"
         - dir: inequality
           question: "Who is left behind when the average looks fine?"
           data: [children, villages, district, kenya]
+          invented: "five fifths of children before and after a new programme"
     - title: "Acting and reporting"
       chapters:
         - dir: trial
@@ -79,16 +88,19 @@ params:
         - dir: evaluation
           question: "Did the new rule work, or would it have happened anyway?"
           data: [smokefree]
+          simulated: "1,000 towns and their heart attacks"
         - dir: generalizability
           question: "It was true over there. Is it true in our district?"
           data: [bp, population, ghana]
-          invented: "how many people the programme would reach"
+          invented: "a drug's effect on strokes, and how many people the programme would reach"
         - dir: report
           question: "What should the district do first?"
           data: [district, villages, children, cases, cohort, heart]
+          invented: "a health centre's missed children in four villages"
 ---
 
-The district health officer looks at the 303 heart patients and asks about
-everybody else: the people who never came. Twenty-one lectures leave the clinic
-for the villages of an Indonesian district, from counting the sick to the page
-on which a district decides what to do first.
+The health officer of an invented district in Indonesia has to tell a meeting
+what to do first. The heart clinic's folder holds 303 rows on 302 people, all of
+whom came, while the officer answers for everybody who lives there. Twenty-one
+lectures go from counting the sick to the one page that the officer takes to
+that meeting.

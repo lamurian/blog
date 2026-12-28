@@ -19,22 +19,22 @@ params:
 ---
 
 
-You are on loan from the heart clinic to the district health office, where [a
-supper that made its guests ill](/lectures/community-epidemiology/outbreak/) has just been
-traced to what they ate.
+On 30 October 1861, in the German village of Hagelloch, a child
+of 13 felt the first signs of measles. On
+7 November
+others followed, and by the record the first child had probably given it to them.
+Before the winter was over 188 children had been ill and
+12 had died, 9 of them too
+young for school.
 
-"Now take measles," says the health officer. "One child has it. Then thirty. No
-dish does that. Who gave it to whom, and will it stop?"
+"Who gave it to whom," asks the health officer, "and will it stop?" The officer's own
+[district](/lectures/community-epidemiology/population/), in Indonesia, is
+invented, and you are there on loan from the heart clinic. These are real children of another time
+and place, and the officer asks about them to learn how measles behaves.
 
-To learn how to answer, we borrow an unusually full record. At the end of 1861
-measles went through Hagelloch, a village in Germany. Albert Pfeilsticker wrote
-the sick children down one by one, with their house, their school class and the
-day each first felt ill.[^1] These are real children of another time and
-place, not the people of our district.
-
-There were 188 of them, and 12 died,
-9 of them too young for school. Each
-row of the record was somebody's child. We will count with care.
+The record is unusually full. Albert Pfeilsticker wrote the sick children down
+one by one, with their house, their school class and the day each first felt
+ill.[^1] Behind each row is a child, and we will count with care.
 
 {{% lectures/code %}}
 
@@ -61,12 +61,12 @@ table(died = measles$death != "", school = measles$class)
 
 ## A line from each child to the next
 
-The guests at the supper fell ill within a day of each other. These children did
-not: setting one late case aside, the first felt ill on
-30 October and the last on
-15 December. One sick child
-made another sick. So we want something like a family tree: a dot for each
-child, and a line from the child who passed it on.
+The guests at the [church supper drill](/lectures/community-epidemiology/outbreak/)
+fell ill within a day of each other, but these children did not. Setting one late
+case aside, the first felt ill on 30 October and the last on
+15 December, because one sick
+child made another sick. So we want something like a family tree, with a dot for
+each child and a line from the child who passed it on.
 
 Nobody saw measles pass. The sources in this record were worked out long
 afterwards, by Heike Oesterle in 1992.[^2] Read every line as "probably".
@@ -78,10 +78,10 @@ afterwards, by Heike Oesterle in 1992.[^2] Read every line as "probably".
 <figcaption>Figure 1: Who probably gave measles to whom. Each dot is a child, and a line joins it to its likely source; one child, ill in January, is left out.</figcaption>
 </figure>
 
-Read <a href="#fig-tree" class="quarto-xref">Figure 1</a> from left to right: that way time runs. Such a picture is a
+Time runs from left to right in <a href="#fig-tree" class="quarto-xref">Figure 1</a>. Such a picture is a
 **transmission tree**, and one path through it is a **chain**. The brown triangle
-is a boy we will come back to. First, how fast does a chain move? Follow one and
-count the days.
+is a boy who passed measles to many. To see how fast a chain moves, we follow one
+and count the days.
 
 {{% lectures/walkthrough id="1" %}}
 How long from one sick child to the next?
@@ -156,11 +156,9 @@ a child it infected, over all 184 lines.
 
 This time from one case to the next is the **serial interval**, the clock of an
 epidemic. Of every 100 gaps, 64 were 9 to 11
-days, and all lay between 7 and 16. Take it as a good
-guide and no measurement: a likely source is partly chosen because the dates
+days, and all lay between 7 and 16. It is a good
+guide but no measurement, because a likely source is partly chosen because the dates
 fit.
-
-How many did each child make ill?
 
 {{% lectures/code %}}
 
@@ -231,9 +229,9 @@ quantile(gap)
 
 {{% /lectures/code %}}
 
-## The average that says nothing
+## One average for the whole village
 
-The obvious summary is one number: count the lines and share them among the
+The obvious summary is one number. We count the lines and share them among the
 children.
 
 {{% lectures/walkthrough id="2" %}}
@@ -273,13 +271,13 @@ mean(measles$infected)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The sum is right and it tells us nothing. A child is infected only once, so
-when an epidemic is over there are about as many lines as children, and the
-average is close to one for any disease at all. It mixes the early children, who
-had a village to infect, with the late ones, who had hardly anybody left.
+The sum is right, but a child is infected only once. When an epidemic is over
+there are about as many lines as children, so the average is close to one for any
+disease at all. It mixes the early children, who had a village to infect, with
+the late ones, who had hardly anybody left.
 
-So ask about a few children at a time. Start with those who have no known source.
-The children they infected are the first **generation**, the children those
+We therefore take a few children at a time, starting with those who have no known
+source. The children they infected are the first **generation**, the children those
 infected are the second, and so on down the tree.
 
 {{% lectures/table %}}
@@ -296,7 +294,7 @@ infected are the second, and so on down the tree.
 
 </div>
 <!--slot-->
-The chain swells and then dies. Each: the average number of others a child infected.
+The chain swells and then dies. Each is the average number of others a child infected.
 {{% /lectures/table %}}
 
 The 8 children of the first generation infected
@@ -313,8 +311,10 @@ reproduction number**.
 
 {{% lectures/takeaway %}}
 
-An epidemic grows while each case passes it, on average, to more than one other,
-and fades when it passes it to fewer.
+In Hagelloch each child of the first generation infected about
+6 others and each child of the third about
+0.2. An epidemic grows while each case passes it, on average,
+to more than one other, and fades when it passes it to fewer.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -341,7 +341,7 @@ by_step
 ## Most children infected nobody
 
 "6 each" sounds as if every child passed measles to a
-handful. Count who did what.
+handful, which is far from what happened.
 
 <figure id="fig-spread">
 <img src="figures/fig-spread-1.svg" alt="Horizontal bars, one for each number of others infected. The bar for nobody is by far the longest, 126 children. The bars shrink quickly: 21 children infected one, 16 two, 12 three, 6 four, and a few six to eight. After a break in the scale stands a single child who infected 30." loading="lazy">
@@ -356,12 +356,12 @@ nobody. At the other end stands the boy of the brown lines, aged
 14 days later, and
 26 of them were among his
 29 classmates. None of this is a child's
-fault: he was ill among children who could catch it.
+fault, because he was ill among children who could catch it.
 
 In many infections a few cases cause a large part of the spread, which is called
 **superspreading**.[^3] Here, read it with two cautions.
 
-- Many children fell ill when there was hardly anybody left to infect:
+- Many children fell ill when there was hardly anybody left to infect.
   112 of the
   126 who infected nobody felt ill on 27 November or
   later.
@@ -370,8 +370,7 @@ In many infections a few cases cause a large part of the spread, which is called
   analysis could not tell how many children even the busiest child in its own
   tree had infected.
 
-So do not build a story on one child. Does the whole epidemic tell a steadier
-one?
+A story built on one child would be shaky, so we look at the whole epidemic.
 
 {{% lectures/code %}}
 
@@ -415,10 +414,9 @@ sum(measles$class == "first")
 
 ## It runs out of children
 
-A fire dies where the grass is already burnt. A child who has had measles does
-not catch it again, so each new case meets fewer who can.
-
-Group the children by the week they felt ill, and take the average in each week.
+A child who has had measles does not catch it again, so each new case meets fewer
+who can. We group the children by the week they felt ill and take the average in
+each week.
 
 <figure id="fig-decline">
 <img src="figures/fig-decline-1.svg" alt="Two panels over the same dates. The upper one shows children falling ill each day: a few in early November, then many from 21 November to 5 December. The lower one shows, week by week, how many others each of them infected on average: 3.5, 6.2, 4.3, 2.0, 0.2, 0.1 and 0.0. It drops below the dashed line at one in the week from 27 November." loading="lazy">
@@ -433,13 +431,13 @@ rest on a handful of children, so do not read much into their exact heights. The
 fall is plain.
 
 On 27 November, 123 children had not yet felt ill. Yet the chain was
-already failing, because 74 of them felt ill within that week: they had
+already failing, because 74 of them felt ill within that week, so they had
 very likely caught it before. The later analysis counts these
 188 as the village's children who could catch measles, and all of
 them did.
 
-In an epidemic still running, beware: the newest cases have not yet had time to
-infect anybody, so the latest number looks too low. Ours was over long ago.
+In an epidemic still running, the newest cases have not yet had time to infect
+anybody, so the latest number looks too low. Ours was over long ago.
 
 {{% lectures/deeper %}}
 The formal version, and how to report it
@@ -499,7 +497,7 @@ median(gap)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The tree is only as good as its lines. How far could they be wrong?
+The tree is only as good as its lines, and another method draws them differently.
 
 {{% lectures/deeper %}}
 Another method, another tree
@@ -579,14 +577,14 @@ The formal version, and how to report it
 ## How many must be immune
 
 Hagelloch's epidemic ended when the children who could catch it were nearly all
-used up. Is there a kinder way?
+used up. Immunity can do the same without the illness.
 
 Picture a child with measles who would pass it to 12 others if all of them could
 catch it. Now suppose 11 of those 12 are already immune. Only one falls ill. One
 case is followed by one case, and the chain no longer grows.
 
 The number you would get where nobody at all is immune is the **basic
-reproduction number**. Our village does not give it: its adults were immune, and
+reproduction number**. Our village does not give it, because its adults were immune, and
 the number depends on how people live and meet. For measles it is often quoted as 12 to 18, and a review of the studies
 found that estimates vary more than that.[^6]
 
@@ -631,8 +629,7 @@ basic <- c(12, 18)
 
 When enough people are immune, they stand between the sick and those who are
 not, and protect them too. This is **herd immunity**, and the share needed is
-the **herd immunity threshold**. It is a rough guide and no line painted on the
-ground.[^7] It takes for granted that everybody meets everybody alike and
+the **herd immunity threshold**. It is only a rough guide.[^7] It takes for granted that everybody meets everybody alike and
 that the immune are spread evenly. A school or village where few are immune can
 still have an outbreak while the district as a whole looks safe.
 
@@ -669,11 +666,10 @@ and the lines are rebuilt.
 
 {{% /lectures/deeper %}}
 
-That protects the village before measles arrives. What if it is already there?
-
 ## Before the rash gives it away
 
-A health office has three tools against a running chain.
+Once measles is already in a village, a health office has three tools against the
+chain.
 
 - **Contact tracing**: list everyone who was near a sick person while they could
   pass it on, and watch them.
@@ -712,23 +708,16 @@ median(wait)
 
 {{% /lectures/code %}}
 
-## Will it stop?
+## Why this chain stopped
 
-Who gave it to whom? Probably as in our tree, which was rebuilt long
-afterwards.
+The officer asked who gave it to whom. Probably as in our tree, which was rebuilt
+long afterwards. It stopped because each case, in the end, passed it on to fewer
+than one other, and that happened when the children who could catch it were
+nearly used up. Of the 188, 12 died. That share belongs
+to 1861 and is not the risk of a child with measles today.
 
-Will it stop? Yes, once each case passes it, on average, to fewer than one
-other. In
-Hagelloch that happened because the children who could catch it were nearly used
-up, and 12 of them died. That share belongs to 1861 and is not the
-risk of a child with measles today. A health office wants the chain to fail for
-the better reason: enough children immune before the first case arrives.
-
-The health officer closes the file. "Infections come and go in weeks. High blood
-pressure takes years to hurt anybody. How do we study something so slow?"
-
-That takes people who were examined once and then followed for a long time. It
-is the next chapter, [Eleven Years Later](/lectures/community-epidemiology/cohort/).
+The chain failed because it ran out of children. What the district would want is
+enough children immune before the first case.
 
 [^1]: Pfeilsticker, A. (1863), and Oesterle, H. (1992), doctoral theses,
     University of Tübingen. The file is `measles_hagelloch_1861` from the R

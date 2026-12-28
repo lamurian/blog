@@ -19,27 +19,23 @@ params:
 ---
 
 
-Your survey forms are [checked and clean](/lectures/community-epidemiology/fieldwork/). The
-health officer, who answers for everybody in the district, asks how many adults
-have high blood pressure.
-
-The district is invented and everybody in it is simulated, so we can do what no
-health office can: question all 20,399 adults, and measure all
-of them too.
-
-Take one, a woman of
-42. A **kader**, a village health volunteer, asks: "Has anybody
-told you that your blood pressure is high?"
+In one of the villages of our made-up district in Indonesia (the
+[first chapter](/lectures/community-epidemiology/population/) tells how you came
+to work there), a **kader**, a village health volunteer, sits down with an adult
+of 42. "Has anybody told you that your blood pressure is high?"
 
 "No."
 
 The cuff says 170 over 96, in millimetres of mercury
-(mm Hg). High starts at 140 for the top number or 90 for the bottom one.
+(mm Hg). High starts at 140 for the top number or 90 for the bottom one. "No" was
+a true answer, for nobody had told this adult, and in this district nobody
+forgets or fibs.
 
-"No" was a true answer, for nobody had told
-her. In this invented district
-nobody forgets or fibs. "Still," says the health officer, "one question is cheap.
-Can we not just count the yeses?" Can we trust what people tell us?
+The health officer, who answers for everybody in the district, wants to know how
+many adults have high blood pressure. "One question is cheap," says the officer.
+"Can we not just count the yeses?" The district was made by computer, so we can
+question all 20,399 adults and measure every one of them too,
+which no health office can.
 
 {{% lectures/code %}}
 
@@ -57,11 +53,11 @@ asked_one
 
 ## Counting the yeses falls short
 
-Count first. Of every 100 simulated adults,
+Count first. Of every 100 adults,
 9 say yes.
 
-To judge that count we need a yardstick. Ours is the cuff and the medicine box:
-a reading of 140/90 or higher, or medicine for blood pressure. By it,
+To judge that count we need a yardstick. Ours is the cuff and the medicine box,
+which means a reading of 140/90 or higher or medicine for blood pressure. By it,
 33 adults in 100 have high blood pressure, the
 [prevalence](/lectures/community-epidemiology/frequency/). Asking puts it far too low. The
 yardstick can err too, resting on one day, and we come back to that.
@@ -92,7 +88,7 @@ mean(district$ref)  # high or treated
 ## A question can miss in two ways
 
 Think of a smoke alarm. It can stay silent while the kitchen burns, and it can
-scream at a slice of toast. These are different faults.
+scream at a slice of toast.
 
 A question used to find a condition is an alarm too. The adult says yes or no,
 and has high pressure by the yardstick or not. That makes four kinds of people.
@@ -109,7 +105,7 @@ and has high pressure by the yardstick or not. That makes four kinds of people.
 </div>
 
 <!--slot-->
-Table 1: Simulated district: almost every yes is right, but most high pressures answer no.
+Table 1: Almost every yes is right, but most high pressures answer no. Simulated district.
 {{% /lectures/table %}}
 {{% lectures/walkthrough id="1" %}}
 How good is the question at finding high pressure?
@@ -156,27 +152,27 @@ c(sensitivity = sens, specificity = spec)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The first share is the **sensitivity** of the question: of those who have the
-condition, how many it catches. The second is its **specificity**: of those who
-do not, how many it rightly leaves alone. Our alarm hardly ever screams at toast,
+The first share is the **sensitivity** of the question, the part of those who
+have the condition that it catches. The second is its **specificity**, the part of
+those without it that it rightly leaves alone. Our alarm hardly ever screams at toast,
 and it sleeps through most fires.
 
 {{% lectures/keynumber %}}
 26%
 <!--slot-->
 
-of the adults with high or treated blood pressure in the simulated district had
-ever been told of it.
+of the adults with high or treated blood pressure in our district had ever been
+told of it.
 
 {{% /lectures/keynumber %}}
 
 Much of even that comes from medicine. Only people who say yes are then asked
-about it, so everybody on medicine counts as found: 1,419
-of the 1,758. Set them aside.
+about it, so everybody on medicine counts as found, which is
+1,419 of the 1,758. Set them aside.
 
 Of the 5,257 with a high reading and no medicine, only
 6 in 100 had been told. These are the people
-the health officer most needs to find. A "no" must never be heard as "my
+the officer most needs to find. A "no" must never be heard as "my
 pressure is fine".
 
 {{% lectures/code %}}
@@ -212,38 +208,32 @@ mean(untreated$told)
 
 ## The same question, another answer
 
-Does this question always miss three in four? Ask it somewhere else.
-
-A national health survey in the United States, NHANES, asks much the same of
-adults and then takes up to four readings.[^1] We use those of 18 and over,
-examined in 2017 and 2018, who have an answer and readings, weighted to
+We can ask the same question somewhere else. A health survey of US adults in 2017 and 2018, NHANES, asks much the same and
+then takes up to four readings.[^1] We use those of 18 and over who have an
+answer and readings, weighted to
 [speak for US adults](/lectures/community-epidemiology/survey/).
 
 <figure id="fig-places">
 <img src="figures/fig-places-1.svg" alt="Bars of the share who said they had been told. In the simulated district, 26% of adults with high or treated pressure, 6% of those high and untreated, and 0.2% of those neither high nor treated. Among US adults, 77%, 27% and 9%." loading="lazy">
-<figcaption>Figure 1: The share who say yes. The same question catches far more among US adults than in the simulated district.</figcaption>
+<figcaption>Figure 1: The share who say yes. The same question catches far more among US adults than in our district. Simulated district, real US survey.</figcaption>
 </figure>
 
 Among US adults with high or treated pressure, 77 in 100
 had been told (plausible values 74 to
 81, a 95% confidence interval), against
 26 in the district. <a href="#fig-places" class="quarto-xref">Figure 1</a> also shows the figure without
-medicine falling there, to 27.
+medicine falling there, to 27. Later chapters give 81 in
+100 for US adults, because they count those of 20 and over and let being told
+count as high.
 
 The other fault moves the opposite way. Of US adults neither high nor treated,
-9 in 100 said yes. They need not be wrong: somebody
+9 in 100 said yes. They need not be wrong, since somebody
 may have told them, and on this day their readings were lower. Sometimes it is
 the yardstick that errs.
 
 What differs between the two places is mostly how many people with high pressure
-somebody has already told.
-
-{{% lectures/takeaway %}}
-
-A question can only report what a person knows, so how well it works depends on
-where you ask it.
-
-{{% /lectures/takeaway %}}
+somebody has already told, so how well the question works depends on where you
+ask it.
 
 The district's care was set near that of Indonesia's 2023 survey, where 26.9% of
 adults with high blood pressure had ever been diagnosed.[^2] The US
@@ -287,8 +277,8 @@ self-report of a past diagnosis had a sensitivity of 77% (95% CI
 93%)." Add who had no reading.
 
 What a yes or a no is worth for one person, the *predictive values*, depends also
-on how common the condition is. That is the subject of the
-[next chapter](/lectures/community-epidemiology/screening/).
+on how common the condition is.
+[Test Everybody?](/lectures/community-epidemiology/screening/) takes those up.
 
 {{% /lectures/deeper %}}
 {{% lectures/code %}}
@@ -360,23 +350,23 @@ ggplot(said, aes(100 * yes, group, fill = place)) +
 
 ## Repairing the count has a price
 
-"If we know how the question errs," says the health officer, "can we not correct
+"If we know how the question errs," says the officer, "can we not correct
 for it?"
 
 In principle, yes. Even if nobody had high pressure there would be some false
-yeses: call that the floor. Each person who does have it raises the chance of a
+yeses, and we call their share the floor. Each person who does have it raises the chance of a
 yes, from the floor up to the sensitivity. So see how far the count stands above
 the floor, and divide by the height of that step. This is the correction of Rogan
 and Gladen.[^3]
 
-The quick way is to borrow the US sensitivity and specificity. The answer is
+The quick way is to take the US sensitivity and specificity. The answer is
 then -0.5%, less than
 nobody. By the US figures, a district without any high pressure would still give
 9 yeses in 100, and ours gave
-8.7. A borrowed correction can fail loudly like
-this, or quietly, which is worse.
+8.7. A correction taken from elsewhere can
+fail loudly like this, or quietly, which is worse.
 
-So the health officer has 400 adults drawn by lot, asked and measured: a
+So the officer has 400 adults drawn by lot, asked and measured in what is called a
 **validation study**.
 
 {{% lectures/walkthrough id="2" %}}
@@ -387,7 +377,7 @@ What does the share of yeses become once corrected?
 
     29 / 122 = 24%
 
-2.  And the specificity: no false yes turned up.
+2.  And the specificity, with no false yes turned up.
 
     278 / 278 = 100%
 
@@ -436,8 +426,8 @@ c(sens = se_hat, spec = sp_hat, corrected = fixed,
 {{% /lectures/walkthrough %}}
 
 But those 400 people were measured. Their share with high or treated pressure,
-30%, answers the question with no correction at all. Which
-is better? We can draw 2,000 such samples and see.
+30%, answers the question with no correction at all. To see
+which is better, we draw 2,000 such samples.
 
 Nineteen times in twenty, the corrected share fell between
 25% and 46%, and the
@@ -577,16 +567,16 @@ The correction: assumptions, interval, a better route
 
 ## Errors can bend a comparison
 
-The health officer also wants to compare: women with men, town with village, old
-with young. Take the mild case first, with invented numbers, where the question
+The officer also wants to compare women with men, town with village and old with
+young. Take the mild case first, with invented numbers, where the question
 errs equally in both groups.
 
 {{% lectures/walkthrough id="3" %}}
 What do equal errors do to a comparison?
 <!--slot-->
 
-1.  Of 1,000 old people 400 have high pressure, of 1,000 young people 200: twice
-    as common. The question catches half of those who have it, and draws a false
+1.  Of 1,000 old people 400 have high pressure, of 1,000 young people 200, so it is
+    twice as common. The question catches half of those who have it, and draws a false
     yes from 1 in 10 who do not.
 
 2.  Count the yeses among the old.
@@ -627,9 +617,9 @@ c(truly = unname(truly[1] / truly[2]),
 
 When the errors are the same in two groups, this ratio, the
 [prevalence ratio](/lectures/community-epidemiology/association/), is usually pulled towards
-1: the groups look more alike than they are.
+1, so the groups look more alike than they are.
 
-The simulated district is not so polite. The question catches
+In our district the errors differ between groups. The question catches
 32 in
 100 women with high pressure and only
 21 in 100
@@ -637,16 +627,16 @@ men.
 
 <figure id="fig-groups">
 <img src="figures/fig-groups-1.svg" alt="Four comparisons, each with a measured and an asked ratio. District, women to men, 0.93 measured and 1.4 asked. District, town to village, 1.2 and 1.7. District, old to young, 3.9 and 6.2. US adults, old to young, 8.3 and 4.5." loading="lazy">
-<figcaption>Figure 3: Asking can stretch a ratio, shrink it or turn it round. The district is simulated. At 1 the two groups are alike; old means 60 and over, young under 40.</figcaption>
+<figcaption>Figure 3: Asking can stretch a ratio, shrink it or turn it round. At 1 the two groups are alike, and old means 60 and over, young under 40. Simulated district and US survey.</figcaption>
 </figure>
 
-Read the top line of <a href="#fig-groups" class="quarto-xref">Figure 3</a>. Measured, high pressure is a little *less*
+In the top line of <a href="#fig-groups" class="quarto-xref">Figure 3</a>, high pressure as measured is a little *less*
 common in women than in men. Asked, it is 1.4
-times as common in women, and a health officer who trusted the answers would
-think women carry the bigger burden. For town against village, and old against
+times as common in women, and an officer who trusted the answers would think
+women carry the bigger burden. For town against village, and old against
 young, asking exaggerates the district's ratios.
 
-In the US it does the reverse for age: from
+In the US the question does the reverse for age and shrinks the ratio from
 8.3 times as common in the old
 (95% confidence interval 6.7 to
 10) to
@@ -658,12 +648,6 @@ pressure supply plenty of false yeses.
 One sensitivity and one specificity for everybody would not turn women and men
 back round. Each group needs its own, and so a much larger validation study.
 
-{{% lectures/takeaway %}}
-
-When a question errs differently in two groups, the comparison can stretch,
-shrink or turn round.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 When equal errors do not pull towards one
 <!--slot-->
@@ -799,7 +783,8 @@ Of the adults at 140 or more at one visit with a single reading, about
 of three readings it is still 27. More readings calm
 the wobble between readings, and can do nothing about the wobble between days.
 
-So one high reading is not a diagnosis. It is a reason to measure again on
+So one high reading, such as the 170 at that visit, is not a
+diagnosis. It is a reason to measure again on
 another day, and whoever measured owes the person the number and a place to have
 it checked. Some of the question's "errors" are the yardstick's.
 
@@ -838,7 +823,8 @@ in 100. Fewer of them said yes, 27% against 32%,
 but putting them back moves the share of yes only from 31.9% to
 31.7%.
 
-Their pressure is another matter: apart from those on medicine, nobody knows it.
+Their pressure is another matter, because apart from those on medicine nobody
+knows it.
 The share high or treated could be anything from
 32.8% to 36.2%, against
 33.4% among those measured. And those who never came to the
@@ -901,23 +887,22 @@ range_all
 
 {{% /lectures/code %}}
 
-## Asking cannot replace the cuff
+## Nothing from answers alone for the page
 
-So, can we trust what people tell us? Trust the answer to the question that was
-asked. "Has anybody told you?" reports what somebody has been told, not what the
-cuff would say.
-
+An answer can be trusted for the question that was asked. "Has anybody told you?"
+reports what somebody has been told, and the cuff would often say something else.
 Real people can also forget, misunderstand or say what they think we want to
-hear. Nothing here shows how often.
+hear, and nothing here shows how often. In our district asking turns the
+comparison of women with men around, and the cheap repair did worse than
+measuring 400 people.
 
-Asking shows who knows. It cannot stand in for measuring: in our simulated
-district it misses about 3 in 4 of those with high
-pressure and turns the comparison of women with men around, and the cheap repair
-did not help.
+{{% lectures/takeaway %}}
 
-"So," says the health officer, "should we measure everybody? A machine on every
-market square." We will try that, in
-[Test Everybody?](/lectures/community-epidemiology/screening/)
+Asking shows who knows. In our district it misses about 3
+in 4 of those with high pressure, so the page for the district meeting takes no
+figure from answers alone.
+
+{{% /lectures/takeaway %}}
 
 [^1]: National Center for Health Statistics. *National Health and Nutrition
     Examination Survey*, 2017 to 2018, public use files. US government data.

@@ -18,21 +18,27 @@ params:
 ---
 
 
-The health officer's talk for the villages needs a line about smoking. Our
-district, an invented one in Indonesia whose data are simulated, has no record of
-who smoked and who died. So we borrow the US adults of
-[Twice the Risk of What?](/lectures/community-epidemiology/association/) again, aged 40 to
-79, examined from 2005 to 2010 and followed to the end of 2019.
+The doctor has spent years telling patients to stop smoking, and has just added
+up some deaths that seem to say it hardly matters. The health officer needs a
+line about smoking for a talk in the villages of our
+[district](/lectures/community-epidemiology/population/), the invented one in
+Indonesia to which the doctor's clinic has lent you.
 
-The doctor adds them up. Of those who smoked at the time of the examination,
-18 in 100 died within nine years. Of everybody else,
-12 in 100. The smokers' risk is
-1.47 times the others', only about half as high again.
+Our district has no record of who smoked and who died. So the deaths come from
+9,218 US adults of 40 to 79 in
+[Eleven Years Later](/lectures/community-epidemiology/cohort/), followed to the
+end of 2019. What happened to them is not the risk in any village of ours.
 
-The doctor has spent years telling patients to stop. "Is smoking not so bad?"
+Of these, 4 gave no answer about smoking, so the figures on smoking
+rest on 9,214 people. Of those who smoked at the time of the
+examination, 18 in 100 died within nine years,
+against 12 in 100 of everybody else. The smokers'
+risk is 1.47 times the others', only about half as high again.
 
-The table does not say why the groups differ. **Is smoking the cause, or only a
-bystander** beside something else?
+"Is smoking not so bad?" says the doctor, and the officer pencils *not so bad*
+into the draft of the talk, with a question mark. The sum says how often each group died
+and nothing about why they differ. Smoking may be **the cause, or only a
+bystander** beside something else.
 
 {{% lectures/code %}}
 
@@ -64,24 +70,25 @@ crude[["TRUE"]] / crude[["FALSE"]]
 ## The two groups were not the same age
 
 In a primary school, the children with bigger shoes read better. Bigger shoes
-teach nobody to read: older children have both longer feet and more practice.
+teach nobody to read. Older children have longer feet and have also had more
+practice.
 
-So who are our smokers? Half of them are
+Half of our smokers are
 52 or younger, while half of the others are
 59 or older.
 
 <figure id="fig-ages">
 <img src="figures/fig-ages-1.svg" alt="Dot chart of the share who died within nine years, by age group, for current smokers and everybody else. In the forties 7 against 2 in 100, in the fifties 15 against 6, in the sixties 28 against 13, in the seventies 50 against 31. All ages together only 18 against 12. The share who smoke falls from 28% in the forties to 10% in the seventies." loading="lazy">
-<figcaption>Figure 1: US adults, 9,214 people: in every age group current smokers died more often than others within nine years. With all ages together the gap looks small.</figcaption>
+<figcaption>Figure 1: US adults, 9,214 people. In every age group current smokers died more often than others within nine years. With all ages together the gap looks small.</figcaption>
 </figure>
 
-In <a href="#fig-ages" class="quarto-xref">Figure 1</a>, smoking is commoner among the young, and death among the old. So
-the smokers were measured against an older group.
+<a href="#fig-ages" class="quarto-xref">Figure 1</a> shows that smoking is commoner among the young, and death among the
+old, so the smokers were measured against an older group.
 
-This mixing is called **confounding**: a third thing, not caused by the habit we
-study, goes with it and also with the outcome, and the simple ratio credits its
-work to the habit. The third thing is a **confounder**. The simple ratio, with nothing else
-taken into account, is the **crude** one.
+This mixing is called **confounding**. A third thing, which the habit we study
+does not cause, goes with the habit and with the outcome, and the simple ratio
+credits its work to the habit. The third thing is a **confounder**. The simple
+ratio, with nothing else taken into account, is the **crude** one.
 
 {{% lectures/code %}}
 
@@ -152,19 +159,19 @@ How much more often did smokers die, among people of the same age?
     1,934 others. Multiply each count of deaths by the size of the
     *other* group, and divide by all 2,685.
 
-    Smokers: 51 × 1,934 / 2,685 = 36.7
+    For smokers, 51 × 1,934 / 2,685 = 36.7
 
-    Others: 43 × 751 / 2,685 = 12.0
+    For others, 43 × 751 / 2,685 = 12.0
 
-2.  The fifties: 88 of 598, and 100 of 1,753.
+2.  In the fifties, 88 of 598, and 100 of 1,753.
 
     65.6 and 25.4
 
-3.  The sixties: 123 of 439, and 255 of 2,012.
+3.  In the sixties, 123 of 439, and 255 of 2,012.
 
     101.0 and 45.7
 
-4.  The seventies: 85 of 170, and 476 of 1,557.
+4.  In the seventies, 85 of 170, and 476 of 1,557.
 
     76.6 and 46.9
 
@@ -216,23 +223,23 @@ mh_smoke
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is the **Mantel-Haenszel risk ratio**: still one share of deaths divided by
-another. Its confidence interval holds the plausible values, if only chance is at
-work.
+This is the **Mantel-Haenszel risk ratio**, still one share of deaths divided by
+another. Its confidence interval holds the values that are plausible if only
+chance is at work.
 
 {{% lectures/keynumber %}}
 2.15
 <!--slot-->
 
-times as often as others of about the same age: that is how often current smokers
-died within nine years. Crude, it seemed 1.47.
+times as often as others of about the same age did current smokers die within
+nine years. Crude, it seemed 1.47.
 
 {{% /lectures/keynumber %}}
 
-One warning. The four groups do not agree: the ratio is
+The four groups do not agree, however. The ratio is
 3.1 in the forties and only
 1.6 in the seventies, so one number is a kind
-of average. We come back to that.
+of average.
 
 {{% lectures/deeper %}}
 For the formal version: assumptions, error, reporting
@@ -293,7 +300,7 @@ rbind(two_groups = two, four_groups = mh_smoke,
 
 ## The same hand pushes the other way
 
-And blood pressure? Age goes with it too, the other way round. Only
+Age goes with blood pressure too, the other way round. Only
 25 in 100 of those in their forties have high blood
 pressure (140/90 mm Hg or more, or treated), against
 73 in 100 in their seventies. So the high group is
@@ -313,7 +320,7 @@ interval 1.29 to 1.60).
 
 </div>
 <!--slot-->
-US adults, death within nine years: one confounder, two directions.
+US adults, death within nine years. Age pushes the two ratios in opposite directions.
 {{% /lectures/table %}}
 
 A confounder that comes with the **exposure** (what we compare by) and with more
@@ -322,16 +329,18 @@ exposure pushes it down.
 
 {{% lectures/takeaway %}}
 
-A confounder can hide a harm, or make a small one look large.
+Within age groups, smoking's risk ratio rose from 1.47 to
+2.15, and that of high blood pressure fell from
+2.38 to 1.43.
 
 {{% /lectures/takeaway %}}
 
-Age is not the only bystander. Our district is **simulated**, its people made up
-by computer, so we know what causes what. There, smoking was given no effect at
-all on blood pressure.
+Age is not the only bystander. Our district was made up by computer, so there we
+know what causes what, and smoking was given no effect at all on blood
+pressure.
 
 Yet smokers there have high pressure a little more often than others, by a ratio
-of 1.04. Most smokers are men:
+of 1.04. Most smokers are men, since
 68 in 100 men smoke, and
 3 in 100 women. So smokers against others is largely
 men against women.
@@ -447,13 +456,13 @@ A ratio of prevalences from a model, with an error to trust
 
 ## Draw it before you adjust it
 
-Why not take everything in the file into account? Because removing some third
-things does harm. Before any sum, draw what leads to what, with an arrow from
-each cause to its effect: a **causal diagram**.[^5]
+Taking everything in the file into account sounds safest, but removing some
+third things does harm. Before any sum, draw what leads to what, with an arrow from
+each cause to its effect. This is a **causal diagram**.[^5]
 
 <figure id="fig-diagram">
 <img src="figures/fig-diagram-1.svg" alt="Three small diagrams. Confounder: arrows from age to smoking and to death, and from smoking to death. Mediator: an arrow from body weight to blood pressure and from there to death, and another straight from body weight to death. Collider: arrows from a bad knee and from poor hearing both point to a clinic visit, with no arrow between knee and hearing." loading="lazy">
-<figcaption>Figure 2: Three ways a third thing can stand. A drawing of ideas, not data.</figcaption>
+<figcaption>Figure 2: Three ways a third thing can stand. A drawing of ideas, with no data.</figcaption>
 </figure>
 
 At the top of <a href="#fig-diagram" class="quarto-xref">Figure 2</a>, age leads both to smoking habits and to death, and
@@ -461,14 +470,13 @@ smoking cannot change anybody's age. So age is a confounder.
 
 In the middle, extra body weight raises blood pressure, and high pressure can
 kill. Pressure is partly *how* weight does its harm, a step on the way called a
-**mediator**. Ask what weight does among people with the same pressure, and you
-have thrown away part of the answer. Ask about pressure instead, and weight is a
-confounder.
+**mediator**. If we ask what weight does among people with the same pressure, we
+throw away part of the answer. If we ask about pressure, weight is a confounder.
 
 At the bottom is the trap from
-[The People Who Never Came](/lectures/community-epidemiology/population/): look only at
-clinic visitors, and bad knees and poor hearing seem linked when they are not.
-The visit is a common effect, a **collider**. Choosing people by it, or
+[The People Who Never Came](/lectures/community-epidemiology/population/).
+Looking only at clinic visitors makes bad knees and poor hearing seem linked when
+they are not. The visit is a common effect, a **collider**. Choosing people by it, or
 adjusting for it, makes a bias that was not there.
 
 No file says which is which. That comes from what we know about bodies and lives,
@@ -522,22 +530,22 @@ ggplot(nodes, aes(x, y)) +
 
 ## Let a model hold things equal
 
-Strata soon run out: cut by age, sex, weight and diabetes at once, and many
-boxes hold a person or two. A **regression model** gets further by assuming that
+Strata soon run out, because cutting by age, sex, weight and diabetes at once
+leaves many boxes with a person or two. A **regression model** gets further by assuming that
 each thing multiplies the rate of dying by its own factor.
 
 Ours is the Cox model of [Eleven Years Later](/lectures/community-epidemiology/cohort/). It
-gives a **hazard ratio**: how many times as fast deaths come in one group, among
-those still alive, over the whole follow-up. That is not a risk ratio. Here
+gives a **hazard ratio**, which is how many times as fast deaths come in one
+group among those still alive, over the whole follow-up. That is not a risk ratio. Here
 smokers are compared with people who **never** smoked.
 
-Each question gets its own list. For blood pressure: age and sex, then also
-smoking, body weight, diabetes and family income. For smoking: age and sex, then
-income only, since smoking may act through weight and diabetes.
+Each question gets its own list. For blood pressure we take age and sex, then
+also smoking, body weight, diabetes and family income. For smoking we take age and
+sex, then only income, since smoking may act through weight and diabetes.
 
 <figure id="fig-turn">
 <img src="figures/fig-turn-1.svg" alt="Hazard ratios of death with 95% intervals, in two panels. High blood pressure: 2.45 crude, 1.40 with age and sex, 1.28 with more. Current against never smoking: 2.00 crude, 2.69 with age and sex, 2.31 with income added." loading="lazy">
-<figcaption>Figure 3: US adults: taking age and sex into account moves the two hazard ratios opposite ways. The last row of each uses the 8,357 and 8,460 people with every answer.</figcaption>
+<figcaption>Figure 3: Among US adults, taking age and sex into account moves the two hazard ratios opposite ways. The last row of each uses the 8,357 and 8,460 people with every answer.</figcaption>
 </figure>
 
 In <a href="#fig-turn" class="quarto-xref">Figure 3</a>, the hazard ratio for high blood pressure starts at 2.45, falls to
@@ -549,7 +557,7 @@ people smoke more and die sooner, so age and sex still left smoking some of
 poverty's share.
 
 The model also prints numbers for age, sex and income. Do not read them as
-answers about those: it was built for one question.[^6]
+answers about those, because it was built for one question.[^6]
 
 {{% lectures/deeper %}}
 What went into the models, and what they take for granted
@@ -726,15 +734,16 @@ What went into the models, and what they take for granted
 
 One more coin matters a lot in a pocket that holds one, and hardly at all in a
 pocket that holds thirty. A ratio depends on what is there already, and in old
-age a lot of death is there already. So is the ratio for blood pressure smaller
-in the old?
+age a lot of death is there already. So we would expect smaller ratios in the
+old.
 
 <figure id="fig-modify">
 <img src="figures/fig-modify-1.svg" alt="Risk ratios with 95% intervals by age group. High blood pressure: 3.1 in the forties, 1.9 in the fifties, 1.4 in the sixties, 1.1 in the seventies, where the interval reaches 1. Current smoking against everybody else: 3.1, 2.6, 2.2 and 1.6." loading="lazy">
-<figcaption>Figure 4: US adults, death within nine years: both risk ratios are smaller in older age groups, above all for blood pressure.</figcaption>
+<figcaption>Figure 4: US adults, death within nine years. Both risk ratios are smaller in older age groups, above all for blood pressure.</figcaption>
 </figure>
 
-<a href="#fig-modify" class="quarto-xref">Figure 4</a> says yes. Is that more than chance?
+<a href="#fig-modify" class="quarto-xref">Figure 4</a> shows that they are. To test this, we set the forties against the
+seventies.
 
 The ratio in the forties is 2.8 times the ratio in the seventies,
 with plausible values from 1.8 to 4.2. No
@@ -745,15 +754,15 @@ difference would be 1. Subtract instead, and the extra deaths in 100 are
 +6.8, so on this scale we cannot tell.
 
 When the link between exposure and outcome differs between kinds of people, we
-call it **effect modification**. It is not a fault to be removed but a finding,
-to be reported group by group. And it depends on the measure: the smokers' ratio
+call it **effect modification**. It is a finding, to be reported group by group,
+and it depends on the measure. The smokers' ratio
 falls with age, while their extra deaths grow from
 5 in 100 to
 19 in 100.
 
-Others have seen it. A pooling of 61 studies, of a million adults with no earlier
-disease of heart or blood vessels, found that death from those diseases rose with blood
-pressure by proportionally less at older ages, yet by more deaths.[^8]
+A pooling of 61 studies, of a million adults without earlier vascular disease,
+found that deaths from it rose with blood pressure proportionally less at older
+ages, yet by more deaths.[^8]
 
 None of this says that an older patient's blood pressure may be left alone. A
 smaller ratio on a high risk can still mean many people, and our figures tested
@@ -834,19 +843,19 @@ gaps
 
 {{% /lectures/code %}}
 
-## Cause, or only a bystander?
+## Cause or bystander
 
-Both adjusted ratios stay above 1, with intervals clear of 1. That alone does not make a
-cause. In 1965 Austin Bradford Hill set out nine things to look at, as
-viewpoints and not as a list to tick.[^9] Three of them:
+Both adjusted ratios stay above 1, with intervals clear of 1. That alone does not
+make a cause. In 1965 Austin Bradford Hill set out nine things to look at, which
+he meant as viewpoints to weigh.[^9]
 
-**Which came first?** Habit and pressure were recorded before the deaths. Illness
-can come before both: the sick may give up smoking, and their pressure may fall.
+**Order in time.** Habit and pressure were recorded before the deaths. Illness
+can come before both, as when the sick give up smoking or their pressure falls.
 
-**Does more of it do more harm?** For smoking, roughly: with age and sex, former
-smokers stand at 1.38, between
-never (1) and current (2.69). For blood pressure our data
-make no clean staircase.
+**Dose.** For smoking, more exposure roughly does more harm. With age and sex,
+former smokers stand at 1.38, between
+never (1) and current (2.69). Blood pressure
+makes no clean staircase.
 
 Against an upper pressure under 120, the hazard ratios for the 120s, the 130s,
 140 to 159, and 160 or more are 0.85, 0.89, 1.03
@@ -855,7 +864,7 @@ top group stands clearly higher (1.10 to 1.56). Illness and treatment both
 lower readings, which may be why. The pooled studies found those deaths climbing
 steadily from about 115 upwards.
 
-**Does an experiment agree?** Trials that lowered blood pressure with drugs saw
+**Experiment.** Trials that lowered blood pressure with drugs saw
 fewer strokes and heart attacks.[^10] Nobody may be made to smoke for a
 trial, so that case rests on watching people, as ours does.
 
@@ -863,12 +872,6 @@ Adjusting works only with what was measured, and only as well as it was
 measured. This file says nothing about exercise, food, alcohol, or how many
 cigarettes over how many years. Blood pressure was read at one visit. Some
 confounding is surely left, and we cannot say which way it pushes.
-
-{{% lectures/takeaway %}}
-
-Adjusting removes what you measured, as well as you measured it, and no more.
-
-{{% /lectures/takeaway %}}
 
 So do not call 1.28 and 2.31 the
 effect of pressure or of smoking. They compare people alike in the few things we had.
@@ -911,17 +914,6 @@ rbind(smoking = evalue(mh_smoke[1:2]),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So, is it the cause? Smoking was no bystander: our first comparison hid much of
-its harm. High blood pressure borrowed much of its ratio from age, and keeps a
-smaller one. We are ready to treat both as causes, on this and on much more than
-this. How large the harm is in our own villages, these numbers cannot say.
-
-The health officer crosses out "not so bad". "Then if they were gone, how many of
-the deaths would go with them?" We trust the cause. How much would go away with
-it is a different sum, and it starts in
-[Small Risks, Many People](/lectures/community-epidemiology/burden/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -939,6 +931,14 @@ round(exp(coef(stairs))[1:4], 2)
 How strong would a hidden cause have to be?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## A line for the talk
+
+The officer crosses out "not so bad". Among people of about the same age,
+current smokers died 2.15 times as often as others. High blood
+pressure keeps a smaller ratio of 1.43, having borrowed much of
+its first figure from age. We are ready to treat both as causes, on this and much
+more. How large either harm is in our own villages, these numbers cannot say.
 
 [^1]: Mantel, N., & Haenszel, W. (1959). Statistical aspects of the analysis of
     data from retrospective studies of disease. *Journal of the National Cancer

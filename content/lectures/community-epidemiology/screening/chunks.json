@@ -39,7 +39,7 @@
     },
     "fig-thousand": {
       "alt": "Two blocks of 1,000 marks. Under 30: 98 right alarms, 11 missed, 134 false alarms and the rest quiet and not high. At 60 and over: about 58 in 100 are high, and right alarms far outnumber false ones.",
-      "caption": "One mark is one person, 1,000 from each age group of the simulated district. The same invented machine gives mostly false alarms in the young and mostly right ones in the old.",
+      "caption": "Simulated district, 1,000 people per panel. Most alarms in the young are false.",
       "code": "library(ggplot2)\nkinds <- c(\"Right alarm\", \"Missed\", \"False alarm\",\n           \"Rightly quiet\")\ncrowd <- function(share, title) {\n  ill <- round(1000 * share)\n  found <- round(sens * ill)\n  wrong <- round((1 - spec) * (1000 - ill))\n  how_many <- c(found, ill - found, wrong, 1000 - ill - wrong)\n  data.frame(title, kind = factor(rep(kinds, how_many), kinds),\n             x = rep(1:40, 25), y = rep(25:1, each = 40))\n}\ntwo <- rbind(crowd(hidden[1], \"Under 30\"),\n             crowd(hidden[5], \"60 and over\"))\ntwo$title <- factor(two$title, c(\"Under 30\", \"60 and over\"))\nggplot(two, aes(x, y, colour = kind, shape = kind)) +\n  geom_point(size = 1.6, stroke = 0.7) +\n  facet_wrap(~title, ncol = 1) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#8a4b00\",\n                                 \"#0f7981\", \"#b9bdc1\")) +\n  scale_shape_manual(values = c(15, 0, 16, 20)) +\n  guides(colour = guide_legend(ncol = 2)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-thousand-1.svg",
       "output": ""
@@ -71,8 +71,8 @@
     "content/lectures/community-epidemiology/screening/figures/fig-lead-1.svg": "14fb2af371f3166c57d88d04e74e50d303fabc0b1282ac80a925376958df03db",
     "content/lectures/community-epidemiology/screening/figures/fig-length-1.svg": "9ce478ac4b0174047f9765f03f8cae01a953dfe2c25b429f40a724068521ea69",
     "content/lectures/community-epidemiology/screening/figures/fig-thousand-1.svg": "0f99fcc93a73c62b58898f8185382ff3fdf25192aa65a09642a25c9dd2b4ccc1",
-    "content/lectures/community-epidemiology/screening/index.md": "ff8db57966cf4a3fd1f5af294ec93b4cd61077a874d9a53dd8c73e0675a16519",
-    "content/lectures/community-epidemiology/screening/index.qmd": "7d83ba1f587e1cc8c85571429cac0e0e7fc3e6e745fe6717cff0cea3ca984161",
+    "content/lectures/community-epidemiology/screening/index.md": "03fe8dac1934ff577d2b6de44c8abb1fe3115335718b29f017915f0afcb3029a",
+    "content/lectures/community-epidemiology/screening/index.qmd": "3b4746fe62e0e2da1cf7c95ff6cd0c4d81aebc9b4da56a1d7c560a0103bf915d",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

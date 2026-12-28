@@ -10,7 +10,7 @@ slides:
 
       The district, the people, the forms and the faults are **simulated**.
     notes: |
-      The health officer asks. 30 villages, 12 households in each, one adult each,
+      The officer asks. 30 villages, 12 households in each, one adult each,
       six field workers. Because we made the data, we can check at the end what
       we caught. Ask: what would you look at before counting anything?
 
@@ -182,11 +182,12 @@ slides:
 
       It cannot check the paper against the person.
     notes: |
-      98 forms carried a fault already on paper: rounded, copied or contradictory.
+      98 faults were already on paper: rounded, copied or contradictory readings
+      and answers.
       Look at the data while the workers are still in the field.
 
   - layout: content
-    heading: And the health officer's question?
+    heading: And the officer's question?
     body: |
       | High blood pressure, 339 measured | Share |
       |---|---|
@@ -199,13 +200,12 @@ slides:
       because worker 4 saw other villages. These shares are not yet the district
       estimate, which needs the survey weights.
 
-  - layout: statement
-    heading: '"So now it is correct?"'
+  - layout: content
+    heading: Back on the shelf
     body: |
-      It is clean.
-
-      Some who said nobody had ever told them had a high pressure. Can we take
-      their word?
+      - a clean table, **31%** of those measured with high blood pressure
+      - two new items on the next form: consent, reason for a missing measurement
+      - **98 faults** that typing twice could never show
     notes: |
-      A clean table holds faithfully what people said and what the cuff showed.
-      Next chapter: Nobody Told Me.
+      Simulated survey. Somebody reads each worker's figures after the first
+      week and talks them over with the worker.

@@ -19,25 +19,27 @@ params:
 ---
 
 
-Somebody new is waiting at the heart clinic. It is the health officer of the
-district, who answers for the health of everybody who lives there, and not only
-of those who walk through our door.
+The health officer comes to the heart clinic with a meeting ahead. The officer
+answers for everybody who lives in a district in Indonesia that does not exist,
+with 96 villages around 8 health centres. The district meeting
+will decide what to do first. The officer will have ten minutes and one page
+there, and whatever is left off that page is likely to get nothing.
 
-The doctor opens the clinic's folder. "46 in 100 of our patients have heart
-disease," says the doctor.
+You look after the clinic's numbers. On your desk is its folder of 303
+patients, examined at the Cleveland Clinic in the 1980s. In our story they are
+the clinic's.
 
-"And the rest of the district?" asks the health officer.
+"46 in 100 of our patients have heart disease," says the doctor. "The sick
+come to us. Start the page from them."
 
-The folder has no answer. Everybody in it, by definition, arrived. From today you
-are lent to the health office, and the first question is this: **who never
-reached the clinic?**
+"And the people who never came?" asks the officer.
 
-The 303 patients in the folder are real people. They were examined at the
-Cleveland Clinic, in the United States, in the 1980s; in our story they are
-ours.[^1] The district is different. It has 96 villages and
-8 *puskesmas* (public health centres, each
-serving a subdistrict), and we invented all of it. Its data are **simulated**,
-made up by a computer.
+The folder cannot say, because everybody in it arrived, and nobody has counted
+those who stayed away. The doctor lends you to the health office and keeps the folder. Your first job is to find out **who never reached the clinic**.
+
+The patients in the folder are real people.[^1] The district and everybody in it were made up by a computer.
+We call it our district. Each of its health centres is a
+*puskesmas*, the public health centre that serves a subdistrict.
 
 {{% lectures/code %}}
 
@@ -69,27 +71,28 @@ binom.test(sum(heart$disease), nrow(heart))$conf.int
 
 ## The doctor's figure does not travel
 
-The quickest answer is to carry our figure out of the door. The district has
-20,399 adults. If 46 in 100 of them had heart
+The quickest way to fill the page is to carry our figure out of the door. The
+district has 20,399 adults, and if 46 in 100 of them had heart
 disease, that would be about 9,300 people.
 
-The health officer does not believe it, and we have no count of heart disease in
-the district. So we borrow people who were not picked at a clinic: a large
-survey of US households in 2022.[^2] They are not our district either.
+The officer does not believe it. We have no count of heart disease in the
+district, so we look at people who were not picked at a clinic, in a large
+survey of US households in 2022.[^2] They are no more our district than the
+patients are, but nobody had to be ill to get into the survey.
 
 <figure id="fig-two">
 <img src="figures/fig-two-1.svg" alt="Two squares of 100 tiles. For our patients 46 tiles are dark, for US adults 5." loading="lazy">
 <figcaption>Figure 1: Heart disease among 100 of our patients, found by examination: 46. Of every 100 US adults, told of coronary heart disease: about 5.</figcaption>
 </figure>
 
-<a href="#fig-two" class="quarto-xref">Figure 1</a> puts 46 in 100 beside about 5 in 100. Before
-making anything of the gap, notice that the two are not the same measurement.
+<a href="#fig-two" class="quarto-xref">Figure 1</a> puts 46 in 100 beside about 5 in 100. The two were not measured the same way.
 
-Our patients had **angiography**: dye is put into the heart's arteries and X-rays
-are taken. Heart disease here means an artery narrowed by more than
+Our patients had **angiography**, in which dye is put into the heart's arteries
+and X-rays are taken. Heart disease here means an artery narrowed by more than
 half.[^3] The US figure counts people who had ever been told that they have
-coronary heart disease, a disease of those same arteries. Disease that nobody
-has looked for is missing from it. The countries and decades differ too.
+coronary heart disease, a disease of those same arteries. It misses any disease
+that nobody has looked for. The two also come from different countries and
+decades.
 
 {{% lectures/deeper %}}
 The two heart figures, checked
@@ -131,11 +134,10 @@ p_matched
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-So the gap mixes several things. Age and sex are not the answer: US adults of the
-same ages and sexes as our patients still come to about 5 in 100.
-One thing is certain about our folder. These patients were having their arteries
-examined,[^4] and nobody is sent for that without a reason. A few made-up
-round numbers show what this does.
+Age and sex do not explain the gap, since US adults of the same ages and sexes
+as our patients still come to about 5 in 100. What is certain is that these patients were having their arteries examined,[^4]
+and nobody is sent for that without a reason. Some made-up round numbers show
+what a reason to be sent can do.
 
 {{% lectures/walkthrough id="1" %}}
 How can 5 in 100 become 46 in 100?
@@ -147,7 +149,7 @@ How can 5 in 100 become 46 in 100?
 2.  Heart disease gives a strong reason to be examined. Say 30 of the
     50 who have it are sent.
 
-3.  Few of the others are sent: say 35 of the
+3.  Few of the others are sent, say 35 of the
     950, with complaints that turn out to be something
     else.
 
@@ -184,19 +186,13 @@ sent["ill"] / sum(sent)           # share ill among those sent
 {{% /lectures/walkthrough %}}
 
 We chose these numbers to land on our figure. They show that referral alone can
-do it, not that it did exactly this.
-
-{{% lectures/takeaway %}}
-
-A clinic's figure describes the people who got in, through that door.
-
-{{% /lectures/takeaway %}}
+do it. They cannot show that it did.
 
 Our own figure carries some chance as well. For patients sent for this
 examination, plausible values run from 40 to 51 in 100 (a
 95% confidence interval, which takes the patients as independent draws from such
-people). More patients would narrow it. No number of patients would make it speak
-for people who were never sent.
+people). More patients would narrow it, and it would still say nothing about
+people who were never sent.
 
 {{% lectures/deeper %}}
 The formal version, and how to report it
@@ -278,15 +274,15 @@ How can 5 in 100 become 46 in 100?
 
 ## Most of it is out of sight
 
-An iceberg shows a small tip and keeps the rest under water. Think of the sick
-in a district like that, with those whom a health centre knows as the tip.
+An iceberg shows a small tip and keeps the rest under water. In a district, the
+tip is the sick whom a health centre knows about.
 
-We have no heart disease to count there. We do have blood pressure, because our
-simulated district has all 20,399 adults measured, which no real
-district has. Pressure is written as two numbers, such as 140/90 mm Hg (millimetres of
-mercury). A person here counts as having **high blood pressure** with an upper
-number of 140 or more, a lower one of 90 or more, or if they were ever told they
-have it, or are being treated for it.
+We have no heart disease to count in ours, but we have blood pressure, measured
+in all 20,399 adults, which no real district could manage. Pressure is
+written as two numbers, such as 140/90 mm Hg (millimetres of mercury). A person
+here counts as having **high blood pressure** with an upper number of 140 or
+more or a lower one of 90 or more, and also if they were ever told they have it
+or are being treated for it.
 
 <figure id="fig-iceberg">
 <img src="figures/fig-iceberg-1.svg" alt="An iceberg built of tiles. Above the water line 7 tiles for people on treatment. Below it 2 told but not treated and 24 never told." loading="lazy">
@@ -294,21 +290,22 @@ have it, or are being treated for it.
 </figure>
 
 The district's records hold no visits, so we take treatment as our nearest sign
-of somebody a health centre has seen. It is not the same thing: some visit and
-go home untreated, and some get their medicine elsewhere. With that warning,
-<a href="#fig-iceberg" class="quarto-xref">Figure 2</a> is our iceberg.
+of somebody a health centre has seen. Some people visit and go home untreated, and some get their medicine
+elsewhere, so the match is rough.
+<a href="#fig-iceberg" class="quarto-xref">Figure 2</a> draws the iceberg on that footing.
 
 {{% lectures/keynumber %}}
 73 in 100
 <!--slot-->
 
-adults with high blood pressure in the simulated district have never been told
-that they have it.
+adults with high blood pressure in the district have never been told that they
+have it.
 
 {{% /lectures/keynumber %}}
 
-Staying away is no failing of theirs. High blood pressure often causes no
-complaint at all. Now suppose the district office counted only the patients on treatment.
+Staying away is no failing of theirs, as high blood pressure often causes no
+complaint at all. Now suppose the district office counted only the patients on
+treatment.
 
 {{% lectures/walkthrough id="2" %}}
 What if we counted only the people on treatment?
@@ -347,9 +344,8 @@ mean(district$high)        # everybody, measured and asked
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-So a clinic can mislead in both directions. Its share of patients with a disease
-can be far too high for the street, and its count of the sick far too low for
-the district.
+So the clinic can mislead in two directions, with a share of the sick far too
+high for the street and a count of them far too low for the district.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -366,13 +362,14 @@ Simulated district: the treated do not look like all who have high blood pressur
 {{% /lectures/table %}}
 
 Those on treatment are older, and their readings are lower, since treatment
-brings pressure down. Judge the district's pressure from them and you would guess
-too low. Distance counts too. In villages within 3 km of a health centre
-24 in 100 of those with high blood pressure are treated, and beyond
-10 km only 11; those far villages are poorer as well. The levels here were set near a national survey of Indonesia in 2023,
-but an invented district is no evidence about Indonesia.[^6] How people
-drop out between having a disease and controlling it returns in
-[screening](/lectures/community-epidemiology/screening/).
+brings pressure down. A district judged from them would seem to have lower
+pressure than it has. Distance counts too. In villages within 3 km of a health
+centre 24 in 100 of those with high blood pressure are treated, and beyond
+10 km only 11. Those far villages are poorer as well. The levels here were
+set near a national survey of Indonesia in 2023, but an invented district is no
+evidence about Indonesia.[^6]
+[Screening](/lectures/community-epidemiology/screening/) follows how people drop
+out between having a disease and controlling it.
 
 {{% lectures/code %}}
 
@@ -473,13 +470,13 @@ by_km
 
 ## Say who you mean
 
-The officer asks us to be exact about "people". Picture somebody who studies the
-fish of a whole lake, but can cast a net only in one bay, and catches only some
-of the fish there.
+Before a figure goes on the page, the officer wants to know exactly which people
+it is about. Picture somebody who studies the fish of a whole lake, but can cast
+a net only in one bay, and catches only some of the fish there.
 
-The whole lake is the **target population**: everybody you want to speak about.
-The bay is the **source population**: those who could get into your study. The
-catch is the **study population**: those who did.
+The whole lake is the **target population**, everybody you want to speak about.
+The bay is the **source population**, those who could get into your study. The
+catch is the **study population**, those who did.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -503,7 +500,7 @@ group holds in another is called **generalizability**. We take that up in
 
 ## The clinic can invent a link
 
-Selection can do something stranger than raise a figure. It can tie together two
+Selection can do more than raise a figure. It can tie together two
 things that have nothing to do with each other. Joseph Berkson described this
 trap in hospital records in 1946.[^7]
 
@@ -524,9 +521,9 @@ the 1,269 who came, it is 15 in 100 against
 49 (<a href="#fig-berkson" class="quarto-xref">Figure 3</a>). A doctor who saw only visitors might think
 that bad knees protect the ears.
 
-The reason is simple. Somebody at the clinic without a bad knee needed another
-reason to be there, such as poor hearing. Somebody with a bad knee had one
-already. Before believing a link found in patients, ask what brought
+Somebody at the clinic without a bad knee needed
+another reason to be there, such as poor hearing, while somebody with a bad knee
+had one already. So before believing a link found in patients, ask what brought
 them in.
 
 {{% lectures/deeper %}}
@@ -600,7 +597,7 @@ The doctor asks why this patient has high blood pressure. The health officer ask
 why one place has so much of it. Geoffrey Rose argued in 1985 that these are
 different questions with different answers.[^8]
 
-In our simulated district, compare the villages in and around the town with the
+In our district, compare the villages in and around the town with the
 rural ones.
 
 <figure id="fig-shift">
@@ -625,15 +622,9 @@ clinic does, is the **high-risk strategy**. He saw a use for both, and put first
 the causes that make a disease common. The catch in moving everybody is that
 each person may gain little, a puzzle for [the chapter on burden](/lectures/community-epidemiology/burden/).
 
-{{% lectures/takeaway %}}
-
-Why one person is ill and why a village has much illness are two questions.
-
-{{% /lectures/takeaway %}}
-
-Prevention is also sorted into three **levels**: primary stops a disease from
-starting, secondary finds it early and acts, and tertiary limits the harm of a
-disease already there.
+Prevention is also sorted into three **levels**. Primary prevention stops a
+disease from starting, secondary finds it early and acts, and tertiary limits
+the harm of a disease already there.
 
 {{% lectures/code %}}
 
@@ -681,8 +672,8 @@ c(now = now, lower = lower, fewer = now - lower)
 
 ## A diagnosis for a district
 
-The doctor diagnoses a patient. The health officer wants the same for the
-district: a **community diagnosis**.
+The doctor diagnoses a patient. The officer wants the same for the district, a
+**community diagnosis**.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -696,23 +687,31 @@ district: a **community diagnosis**.
 
 </div>
 <!--slot-->
-The same habit of mind, turned on a place.
+A diagnosis for one person and for a place.
 {{% /lectures/table %}}
 
-One difference matters. A district also has strengths to find, such as village
-health volunteers (*kader*), and people who know why their neighbours stay away.
+A district also has strengths that no patient's chart records, such as village
+health volunteers (*kader*) and people who know why their neighbours stay away.
 A review of this work speaks of assessing a community's health needs *and* its
 assets.[^9]
 
-So what do we tell the doctor? The 46 in 100 is a fair description of the people
-who were sent for that examination. It is nobody's chance of heart disease in the
-district, and it should not be quoted as one. For heart disease in the district
-we have no figure at all. For high blood pressure our invented district shows
-most of it out of sight.
+## What goes on the page
 
-The officer nods. "Then we count. All of them, not only yours." We know whom to
-count. Now, how many, and out of whom? That is
-[Count, Then Divide](/lectures/community-epidemiology/frequency/).
+The officer wants to know what can be written down today.
+
+{{% lectures/takeaway %}}
+
+The clinic's 46 in 100 describes patients sent to have their arteries examined.
+The district has no figure for heart disease, and 73 in 100 of its adults with high
+blood pressure have never been told.
+
+{{% /lectures/takeaway %}}
+
+"So the 46 stays in the clinic," you say to the doctor. "It is nobody's chance
+of heart disease out there."
+
+The doctor turns over a few sheets in the folder. "Every one of them was sent,"
+says the doctor. "Leave it off the page."
 
 [^1]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     Heart Disease. UCI Machine Learning Repository.

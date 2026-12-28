@@ -19,32 +19,32 @@ params:
 ---
 
 
-The health officer cannot forget one visit. Had anybody ever said that the
-pressure was high? "No." The cuff said 170. Asking people [misses most high blood
+The health officer is still thinking about one visit. A volunteer asked an adult
+of 42 whether anybody had ever said that the pressure was high. The answer was
+no, and the cuff said 170. Asking people [misses most high blood
 pressure](/lectures/community-epidemiology/measurement/).
 
-"Then we stop asking," says the health officer. "We test. A machine on every
-market square, and anybody can walk up to it."
+"Then we stop asking," the officer says to you across the desk. "We test. A
+machine on every market square, and anybody can walk up to it."
 
-The doctor does not look up. "And who sits beside it?"
+The doctor, who [sent you here from the heart
+clinic](/lectures/community-epidemiology/population/) to look after the numbers,
+does not look up. "And who sits beside it?"
 
 Testing people who have not come with a complaint, to find a disease they do not
-know they have, is called **screening**. Should we test everybody?
+know they have, is called **screening**. The officer wants it for everybody, and
+soon.
 
-We are in the district of this course, with its 8 *puskesmas*, the
-public health centres that each serve a subdistrict. The district is invented
-and its people are simulated. That has one use: we can see who has high blood
-pressure, which no health office can.
+Our district in Indonesia has 8 health centres, each a *puskesmas*, the
+public health centre that serves a subdistrict. Because we made the district up,
+we can see who in it has high blood pressure, which no real health office can.
 
 High blood pressure here means an upper reading of 140 mm Hg or more or a lower
 one of 90 or more (written 140/90), or having been told of it, or taking drugs
 for it. Of the 20,399 adults,
-6,699 have it. And 4,918 of those,
+6,699 have it, and 4,918 of those,
 73 in 100, have never been told.
 They are the people a machine could find.
-
-The machine would be for everybody who has never been told:
-18,618 adults. What happens to them when it beeps?
 
 {{% lectures/code %}}
 
@@ -68,23 +68,23 @@ c(adults = nrow(district), high = sum(district$high),
 
 We invent a machine to try the idea. It measures you once and either sounds an
 alarm or stays quiet. Of 100 people whose pressure is truly high, it sounds for
-90: that is its **sensitivity**. Of 100 people whose pressure is not high, it
-stays quiet for 85: its **specificity**. Both were explained in [Nobody Told
-Me](/lectures/community-epidemiology/measurement/).
+90, and that share is its **sensitivity**. Of 100 people whose pressure is not
+high, it stays quiet for 85, which is its **specificity**. [Nobody Told
+Me](/lectures/community-epidemiology/measurement/) explains both.
 
 To judge it we need a truth: the pressure in the simulated file, which we take
-to be what a careful check would find. High means 140/90 or higher.
+to be what a careful check would find.
 
-It sounds like a good machine. Now a young man walks up, it beeps, and he asks:
-"So do I have it?" Sensitivity cannot answer him. It starts from people already
-known to have high pressure. He starts from an alarm. So we follow
-1,000 people like him: adults under 30 who have never been told.
+Those sound like good figures. Now a young man walks up, the machine beeps, and
+he asks, "So do I have it?" Sensitivity cannot answer him, because it starts
+from people already known to have high pressure, and he starts from an alarm.
+So we follow 1,000 adults like him, under 30 and never told.
 
 {{% lectures/walkthrough id="1" %}}
 The machine beeps for somebody under 30. Is it right?
 <!--slot-->
 
-1.  Of 1,000 such adults, some truly have high pressure and the rest do not.
+1.  Split the 1,000 by their true pressure.
 
     109 high, 891 not high
 
@@ -140,18 +140,9 @@ This share is the **positive predictive value**: of those with a positive test,
 the proportion who have the condition.[^1] In machine learning it is called
 [precision](/lectures/artificial-intelligence/evaluation/).
 
-{{% lectures/keynumber %}}
-42 in 100
-<!--slot-->
-
-alarms are right when our invented machine is used on adults under 30 who have
-never been told.
-
-{{% /lectures/keynumber %}}
-
-The machine is not broken. At that age there are far more people without high
-pressure than with it, and a small share of a large group outnumbers a large
-share of a small one. Would it do better in another crowd?
+The machine is working as designed. At that age there are far more people
+without high pressure than with it, and a small share of a large group
+outnumbers a large share of a small one.
 
 ## The same machine, a different crowd
 
@@ -183,12 +174,13 @@ those the machine passes do have high pressure, and walk home reassured.
 
 <figure id="fig-thousand">
 <img src="figures/fig-thousand-1.svg" alt="Two blocks of 1,000 marks. Under 30: 98 right alarms, 11 missed, 134 false alarms and the rest quiet and not high. At 60 and over: about 58 in 100 are high, and right alarms far outnumber false ones." loading="lazy">
-<figcaption>Figure 1: One mark is one person, 1,000 from each age group of the simulated district. The same invented machine gives mostly false alarms in the young and mostly right ones in the old.</figcaption>
+<figcaption>Figure 1: Simulated district, 1,000 people per panel. Most alarms in the young are false.</figcaption>
 </figure>
 {{% lectures/takeaway %}}
 
-A machine has a sensitivity. Only a machine used on a particular crowd has a
-predictive value.
+The same invented machine is right in 42 alarms of 100 for adults
+under 30 who have never been told, and in 89 of 100 at 60 and over,
+so what an alarm is worth depends on who walks up.
 
 {{% /lectures/takeaway %}}
 
@@ -209,8 +201,8 @@ cases. The others are younger and would not be asked.
 should be told they have high blood pressure, or handed a drug, because a
 machine in a market beeped. A US panel of experts, the Preventive Services Task
 Force, wants readings from outside the clinic before treatment
-starts.[^2] And a real first reading misses far more than our invention
-does. Studies checked a first clinic reading against a cuff that people then wore
+starts.[^2] A real first reading also misses far more than our invented
+machine does. Studies checked a first clinic reading against a cuff that people then wore
 through their day. Pooled, the first reading caught about 54 in 100 of those
 with high pressure (plausible values 37 to 70) and passed 90 in 100 of those
 without (84 to 95). The studies differed a lot.[^3]
@@ -255,9 +247,6 @@ would have a positive predictive value of 42% and a negative
 predictive value of 99%."
 
 {{% /lectures/deeper %}}
-
-Suppose we do all this well. A year later, how would we show that it helped?
-
 {{% lectures/code %}}
 
 ``` r
@@ -330,9 +319,9 @@ round(100 * c(tested = mean(older),
 
 ## Looking early can look like living longer
 
-A tempting report says that people found by screening lived longer after
-diagnosis than people who came feeling ill. That can be true when screening has
-done nothing at all.
+After a year of testing, somebody may report that the people found by screening
+lived longer after diagnosis than people who came feeling ill. That can be true
+when screening has done nothing at all.
 
 Take one invented person with a slow disease, who dies at 68 whatever happens.
 
@@ -342,12 +331,12 @@ Take one invented person with a slow disease, who dies at 68 whatever happens.
 </figure>
 
 In <a href="#fig-lead" class="quarto-xref">Figure 2</a> the screened person has
-7 more years of *knowing*, not one more day of living.
+7 more years of *knowing* and dies on the same day.
 This head start is **lead time**.
 
-There is a second trap. A disease does not run at one speed. A screen on one day
-finds whoever is silently ill on that day, and a slow disease stays silent for
-longer, so it is more likely to be there to be found.
+There is a second trap, because a disease does not run at one speed. A screen on
+one day finds whoever is silently ill on that day, and a slow disease stays
+silent for longer, so it is more likely to be there to be found.
 
 <figure id="fig-length">
 <img src="figures/fig-length-1.svg" alt="Eight short lines, one year long, and eight long lines, five years long, starting at even intervals. A vertical line marks the screening day. It crosses one of the eight short lines and five of the eight long ones." loading="lazy">
@@ -368,8 +357,7 @@ screening changes nobody's date of death. With no screen at all, of those
 diagnosed because of symptoms, 22 in 100 are alive five years later. Of
 those found by one screen, counting from the screen,
 56 in 100 are. And 21 in 100 of the screen's
-finds would never have had symptoms. The sizes depend on what we put in. The
-direction is the lesson.
+finds would never have had symptoms. The sizes depend on what we put in.
 
 {{% lectures/deeper %}}
 The simulation, and how a real programme is judged
@@ -396,9 +384,6 @@ who walk up with those who do not is weak: they may differ in health and habits
 before any test.
 
 {{% /lectures/deeper %}}
-
-Finding people is only the start.
-
 {{% lectures/code %}}
 
 ``` r
@@ -476,8 +461,8 @@ round(100 * c(five, never_symptoms = never))
 
 ## Where the people are lost
 
-Follow people with high blood pressure through care: told, then treated, then
-**controlled**, which here means on drugs and now below 140/90. The steps are
+A screen only finds people. After that they have to be told, then treated, then
+**controlled**, which here means on drugs and now below 140/90. These steps are
 called the **care cascade**. A national survey of Indonesia in 2023 found high
 blood pressure in 31.6 of every 100 adults of 18 and over.[^5]
 
@@ -530,14 +515,6 @@ then fared as those already diagnosed did. About
 and 16 in 100 controlled.
 People found in a market might fare otherwise.
 
-{{% lectures/keynumber %}}
-4.2 in 100
-<!--slot-->
-
-Indonesian adults with high blood pressure had it controlled in 2023.
-
-{{% /lectures/keynumber %}}
-
 We compute the same steps for US adults examined in 2017 and 2018, and for our
 simulated district.
 
@@ -553,8 +530,8 @@ In the US, 81 in 100 had been told (plausible values
 37 controlled
 (34 to 41). These
 are 95% confidence intervals. The surveys differ in years, ages and routines,
-so read the gap as large, not exact. Even in the US, most did not have it
-controlled.
+so the gap is large but its exact size is uncertain. Even in the US, most did
+not have it controlled.
 
 The district was built to resemble Indonesia, and is no evidence about it.
 
@@ -563,7 +540,11 @@ The US figures: how they were counted
 <!--slot-->
 
 We took adults of 18 and over with both pressures on file, weighted each by the
-number of people he or she stands for, and used the paper's definitions. The
+number of people that person stands for, and used the paper's definitions.
+[Nobody Told Me](/lectures/community-epidemiology/measurement/) finds that 77 in
+100 had been told. It counts only people measured high or on drugs, which leaves
+out those once told whose pressure is now normal without drugs, and they are
+counted here. The
 intervals allow for the sampling of areas in the survey, as [Thirty
 Villages](/lectures/community-epidemiology/survey/) explains. The pressure is a mean of up to
 four readings in the US and of two or three in Indonesia. The paper left out
@@ -608,9 +589,6 @@ round(young_us, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So what would the health officer need before testing anybody?
-
 {{% lectures/code %}}
 
 ``` r
@@ -709,12 +687,6 @@ about 9 in 100 fewer hospital admissions for heart and blood vessel disease
 (plausible values 3 to 14). Nothing in this chapter shows that machines
 in our markets would save a life.
 
-So our answer to the health officer is this. Offering adults a blood pressure
-check is reasonable. Machines that beep and leave people to it are not a
-programme. Count the second checks, the treatment places and the drugs
-first, start no faster than the health centres can take people in, and name who
-answers for each person found.
-
 {{% lectures/deeper %}}
 The criteria in full
 <!--slot-->
@@ -734,11 +706,20 @@ access, plan its evaluation from the start, and do more good than harm.
 
 {{% /lectures/deeper %}}
 
-The health officer reads the six questions twice. "Say we do all of it. Next
-year, how would I know whether anything has changed?"
+The health officer goes down the six questions. We can answer the first,
+with 4,918 adults in our district. The second is open,
+since nobody has said who would check about
+810 alarms at each health centre, and so is the third, since
+140/90 is our line for high and no one has agreed how many readings it takes
+before somebody is treated. The other three, on staff and drugs, on the harm and
+cost of a false alarm, and on who never comes, are blank.
 
-We looked once. Noticing a change means looking again and again, the same way
-each time. That is [The Monday Report](/lectures/community-epidemiology/surveillance/).
+The officer gives up the machines on the market squares. What takes their place
+is smaller. Adults are offered a blood pressure check, and a high reading is
+taken again before anybody is told that they have a disease. Treatment places
+and drugs are counted before the first check is offered, people are taken in no
+faster than the health centres can manage, and somebody is named to answer for
+each person found. The officer writes the three blank questions under the new plan.
 
 [^1]: Altman, D. G., & Bland, J. M. (1994). Statistics Notes: Diagnostic
     tests 2: predictive values. *BMJ*, 309(6947), 102.

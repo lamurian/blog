@@ -14,21 +14,21 @@
     },
     "fig-moments": {
       "alt": "Three panels, each with eight horizontal lines for eight people over nine years. Three lines end early in a cross, a death. In the first panel, controls from survivors, large dots sit at the end of the five lines that reach year nine. In the second, controls from everybody at the start, all eight lines have a dot at year zero. In the third, controls at the moment of a death in year five, a dashed line marks year five and the six people still alive then have dots.",
-      "caption": "A drawing, not data: eight people watched for nine years, and three ways to choose who may be a control (large dots).",
+      "caption": "A drawing of eight people watched for nine years, with three ways to choose who may be a control (large dots). It shows no data.",
       "code": "library(ggplot2)\ntoy <- data.frame(who = 1:8, end = c(9, 9, 2, 9, 5, 9, 7, 9))\ntoy$died <- toy$end < 9\nways <- c(\"1. From those alive at the end\",\n          \"2. From everybody at the start\",\n          \"3. From those alive at a death\")\nlines <- do.call(rbind, lapply(ways, function(w) cbind(toy, w)))\ndots <- rbind(\n  data.frame(x = 9, who = toy$who[!toy$died], w = ways[1]),\n  data.frame(x = 0, who = toy$who, w = ways[2]),\n  data.frame(x = 5, who = toy$who[toy$end > 5], w = ways[3]))\nggplot(lines) +\n  geom_segment(aes(x = 0, xend = end, y = who, yend = who),\n               linewidth = 0.7, colour = \"#8a8f96\") +\n  geom_vline(data = data.frame(w = ways[3]), aes(xintercept = 5),\n             linetype = \"dashed\") +\n  geom_point(data = dots, aes(x, who), size = 3.5,\n             colour = \"#0f7981\") +\n  geom_point(data = lines[lines$died, ], aes(end, who), shape = 4,\n             size = 3, stroke = 1.3, colour = \"#8a4b00\") +\n  facet_wrap(~w, ncol = 1) +\n  scale_x_continuous(breaks = c(0, 3, 6, 9)) +\n  labs(x = \"Years since examination (cross: death)\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-moments-1.svg",
       "output": ""
     },
     "fig-repeat": {
       "alt": "Three histograms of odds ratios, one above the other. Studies with controls from survivors centre on 2.70. Studies with controls from everybody at the start centre lower, on 2.38. Studies matched on time centre in between, on 2.53. Each pile is wide, about 0.3 to each side, so the three overlap.",
-      "caption": "2,000 case-control studies of each kind from the same cohort: each pile centres on its own target (solid line), but single studies overlap.",
+      "caption": "2,000 case-control studies of each kind from the same cohort. Each pile centres on its own target (solid line), but single studies overlap.",
       "code": "aims <- c(target[1:2], time = hr9)\ntitles <- paste0(c(\"Controls: survivors\", \"Controls: everybody\",\n                   \"Controls: matched on time\"),\n                 \", aim \", two(aims))\npiles <- data.frame(value = c(t(many)),\n                    kind = factor(rep(titles, each = ncol(many)),\n                                  levels = titles))\nggplot(piles, aes(value)) +\n  geom_histogram(binwidth = 0.04) +\n  geom_vline(data = data.frame(aims,\n               kind = factor(titles, titles)),\n             aes(xintercept = aims), linewidth = 1,\n             colour = \"#8a4b00\") +\n  facet_wrap(~kind, ncol = 1) +\n  labs(x = \"Odds ratio from one study\", y = \"Studies\")",
       "figure": "figures/fig-repeat-1.svg",
       "output": ""
     },
     "fig-usual": {
       "alt": "Bar chart of the share with high blood pressure. Cases who died: 69 percent. Everybody at the start: 49 percent. Survivors: 45 percent. Survivors with heart disease: 71 percent.",
-      "caption": "US adults: high blood pressure is as common among heart patients as among the dead, so next to them the dead look ordinary.",
+      "caption": "Among US adults, high blood pressure is as common in heart patients as in the dead, so next to them the dead look ordinary.",
       "code": "groups <- c(\"Cases\\n(died)\", \"Everybody\\nat the start\",\n            \"Survivors\", \"Survivors with\\nheart disease\")\nshare <- data.frame(\n  group = factor(groups, rev(groups)),\n  role = c(\"case\", \"control\", \"control\", \"control\"),\n  pct = 100 * c(mean(exposed), mean(cohort$high),\n                mean(cohort$high[survivors]),\n                mean(cohort$high[clinic])))\nggplot(share, aes(pct, group, fill = role)) +\n  geom_col(width = 0.65) +\n  geom_text(aes(label = paste0(round(pct), \"%\")), hjust = -0.15) +\n  scale_fill_manual(values = c(case = \"#8a4b00\",\n                               control = \"#0f7981\"),\n                    guide = \"none\") +\n  scale_x_continuous(limits = c(0, 86),\n                     breaks = c(0, 25, 50, 75)) +\n  labs(x = \"With high blood pressure (%)\", y = NULL)",
       "figure": "figures/fig-usual-1.svg",
       "output": ""
@@ -87,8 +87,8 @@
     "content/lectures/community-epidemiology/case-control/figures/fig-moments-1.svg": "2e9ed2af0c7bb5726cbda6c9453c68920b7878d9c87df30c2725ddf32f2b3dd2",
     "content/lectures/community-epidemiology/case-control/figures/fig-repeat-1.svg": "d6d3057db4ec42e43c03b7d27aaf9676a3aba777e00a5ca8aeb00553d605d7cc",
     "content/lectures/community-epidemiology/case-control/figures/fig-usual-1.svg": "fb65c2db63ce12062757172ecc886bec8b306868b762bf9b18984749f10224c3",
-    "content/lectures/community-epidemiology/case-control/index.md": "5fd6c9d1f278ef5f9d1217f6bb43f60fbc6da8f0cb1e439004bdfdc0259bbf46",
-    "content/lectures/community-epidemiology/case-control/index.qmd": "de0b82fb18b6ef8a742d0449383089192477ad7ac95d5874597aebc886f263a2",
+    "content/lectures/community-epidemiology/case-control/index.md": "7f7606336921fc3b8865bafcb664dae4d01c87bba971de37a25c5e6fcc467c89",
+    "content/lectures/community-epidemiology/case-control/index.qmd": "7e4885f9cc8d237fc106a2beab880bfccc41077463c01379ca446ff5992bc850",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

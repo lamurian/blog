@@ -45,14 +45,14 @@
     },
     "fig-share": {
       "alt": "Dot chart of the share that goes with each cause, with intervals. High blood pressure: 15 percent of deaths, 14 percent of years of life lost. Current smoking: 15 percent of deaths, 20 percent of years lost. The intervals for high pressure are much wider than those for smoking.",
-      "caption": "US adults: counted as deaths, the two causes come out level. Counted as years of life lost, smoking moves ahead. Lines are 95% confidence intervals.",
+      "caption": "Among US adults, counted as deaths, the two causes come out level. Counted as years of life lost, smoking moves ahead. Lines are 95% confidence intervals.",
       "code": "counted <- c(\"Deaths\", \"Years of life lost\")\ndots <- data.frame(\n  cause = factor(rep(c(\"High blood\\npressure\",\n    \"Current\\nsmoking\"), 2),\n    c(\"Current\\nsmoking\", \"High blood\\npressure\")),\n  counted = factor(rep(counted, each = 2), counted),\n  value = 100 * c(paf, by_year),\n  low = 100 * c(ci_paf[1, ], ci_yll[1, ]),\n  up = 100 * c(ci_paf[2, ], ci_yll[2, ]))\nside <- position_dodge(width = -0.8)\nggplot(dots, aes(value, cause, colour = counted,\n                 shape = counted)) +\n  geom_linerange(aes(xmin = low, xmax = up), position = side,\n                 linewidth = 0.9) +\n  geom_point(size = 3.5, position = side) +\n  geom_text(aes(label = round(value)), position = side,\n            vjust = -0.6, show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0, 28)) +\n  labs(x = \"Share that goes with the cause (%)\", y = NULL,\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-share-1.svg",
       "output": ""
     },
     "fig-tiles": {
       "alt": "Two squares of 100 tiles, each tile one death in 100. High blood pressure: 68 people who died had it, and 15 of the deaths go with it. Current smoking: 27 who died were smokers, and 15 of the deaths go with it.",
-      "caption": "US adults: of 100 who died, many more had high blood pressure than smoked, yet about as many deaths go with each cause.",
+      "caption": "Among US adults, of 100 who died, many more had high blood pressure than smoked, yet about as many deaths go with each cause.",
       "code": "causes <- c(\"High pressure\", \"Current smoking\")\nhad100 <- round(100 * by_death$exposed)\nwith100 <- round(100 * paf)\nkinds <- c(\"Goes with the cause\",\n           \"Had it, would have died anyway\", \"Did not have it\")\ntile <- function(i) {\n  data.frame(x = rep(1:10, 10), y = rep(10:1, each = 10),\n    cause = causes[i], kind = rep(kinds,\n      c(with100[[i]], had100[[i]] - with100[[i]],\n        100 - had100[[i]])))\n}\ntiles <- rbind(tile(1), tile(2))\ntiles$cause <- factor(tiles$cause, causes)\ntiles$kind <- factor(tiles$kind, kinds)\nggplot(tiles, aes(x, y, fill = kind)) +\n  geom_tile(width = 0.85, height = 0.85) +\n  facet_wrap(~cause) +\n  coord_equal() +\n  scale_fill_manual(values = c(\"#8a4b00\", \"#e3b577\", \"#dadbdb\")) +\n  guides(fill = guide_legend(ncol = 1)) +\n  labs(x = NULL, y = NULL, fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-tiles-1.svg",
       "output": ""
@@ -111,8 +111,8 @@
     "content/lectures/community-epidemiology/burden/figures/fig-bands-1.svg": "1a992ea6fe0676976a6a2f6123be7e45c819309dbc9636565807d8b25e9b83c8",
     "content/lectures/community-epidemiology/burden/figures/fig-share-1.svg": "e13fd9c6523fc8edc0d9c063c4bc929ee9126bb12dbd68ad2c947635e3114e03",
     "content/lectures/community-epidemiology/burden/figures/fig-tiles-1.svg": "945448e6f57abf027f6d471455eaeac988660bb2a56577c175332a492669d5b1",
-    "content/lectures/community-epidemiology/burden/index.md": "4c7fb58fed8954ac2e99b5578a914e94882451f3ac26122310cd0c6d87809a4a",
-    "content/lectures/community-epidemiology/burden/index.qmd": "08192fecd0eadc505ae4a5e8f392e843060b5bec5f2905133f1d437586d12332",
+    "content/lectures/community-epidemiology/burden/index.md": "1ba4d9f89705238e348e27309e3750908cf9becc45cd7552c0730f17d311a745",
+    "content/lectures/community-epidemiology/burden/index.qmd": "7fbdf7b8c5a5bb6f555299fed8b20028ed5aa63188c644b1416e10c6dd8f66ad",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

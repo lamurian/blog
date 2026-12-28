@@ -18,15 +18,18 @@ params:
 ---
 
 
-"More people die in Japan than here, for every thousand who live there," says
-the health officer, who answers for the health of everybody in our district.
-In 2019, Japan lost 12.4 people out of every 1,000. Indonesia
-lost 6.7. "So we are healthier?"
+The health officer of our district has two totals on the desk. "More people die
+in Japan than here, for every thousand who live there," says the officer. In
+2019 Japan lost 12.4 people out of every 1,000 and Indonesia lost 6.7.
+"So we are healthier?"
 
-Our district, in Indonesia, is invented. These two numbers are not: they are
-estimates for two whole countries in the year before the pandemic, a little off
-the official figures.[^1] The question behind them returns whenever two
-places are compared. Is this place sicker, or only older?
+The officer looks after the health of a made-up district in Indonesia, and you
+are there on loan from a heart clinic
+([The People Who Never Came](/lectures/community-epidemiology/population/)
+tells how). The two totals are not from the district. They are estimates for
+two whole countries in the year before the pandemic, a little off the official
+figures.[^1] You want to know whether one of the places is sicker or only
+older.
 
 {{% lectures/code %}}
 
@@ -57,35 +60,34 @@ c(Indonesia = crude(idn), Japan = crude(jpn))
 
 ## Japan loses more people
 
-The obvious first try is what the health officer did. Indonesia has more than
-twice as many people as Japan, so counts of deaths cannot be compared. We
-divide, as in [Count, Then Divide](/lectures/community-epidemiology/frequency/): all the
-deaths of a year by all the people.
+The officer did what most of us would do first. Indonesia has more than twice
+as many people as Japan, so counts of deaths cannot be compared, and we divide
+as in [Count, Then Divide](/lectures/community-epidemiology/frequency/), all
+the deaths of a year by all the people.
 
-The result is the **crude death rate**: deaths in a year for every 1,000
-people, everybody thrown in together. "Crude" is no insult. It means that
-nothing has been adjusted. As a statement about funerals it is right: out of
-1,000 people, Japan did have more. As a statement about health it has a problem.
+The result is the **crude death rate**, the deaths in a year for every 1,000
+people, everybody thrown in together. "Crude" is no insult and only means that
+nothing has been adjusted. As a count of funerals it is right, since Japan did
+have more for every 1,000 people. As a statement about health it has a problem.
 
 ## In every age group, the order flips
 
-Compare like with like: small children with small children, people of 70 with
-people of 70. A death rate for one age group is an **age-specific rate**. We
-have 17 groups, mostly five years wide, from "under 5" to "80 and over".
+Compare small children with small children, and people of 70 with people of 70.
+A death rate for one age group is an **age-specific rate**. We have 17 groups,
+mostly five years wide, from "under 5" to "80 and over".
 
 <figure id="fig-ages">
 <img src="figures/fig-ages-1.svg" alt="Death rates by age for Indonesia and Japan in 2019, on a scale that rises tenfold at each step. Both lines fall after early childhood and then climb steadily with age. The line for Indonesia lies above the line for Japan in every age group. On this scale the gap is widest in small children and narrowest at 80 and over." loading="lazy">
 <figcaption>Figure 1: In every age group the death rate is higher in Indonesia. Each step up the side is ten times the one below.</figcaption>
 </figure>
 
-<a href="#fig-ages" class="quarto-xref">Figure 1</a> shows it. In all 17 groups,
-Indonesia's rate is the higher one. Under the age of 5 it is nearly
-9 times Japan's. At 80 and over, where the two are closest,
-it is still 1.6 times.
+In <a href="#fig-ages" class="quarto-xref">Figure 1</a> Indonesia's rate is the higher one in all 17 groups. Under the age
+of 5 it is nearly 9 times Japan's, and at 80 and over, where the two are
+closest, it is still 1.6 times.
 
 So Japan loses more people out of 1,000, although in each age group a smaller
-share of them died. Both statements are true. Something other than the risk at
-each age must be pushing Japan's total up.
+share of them died. Both statements are true, so something other than the risk
+at each age must be pushing Japan's total up.
 
 {{% lectures/code %}}
 
@@ -126,9 +128,9 @@ ggplot(deaths, aes(age, 1000 * rate, colour = place)) +
 
 ## Japan is a much older country
 
-Look at who is there to die. Death is rare at 20 and common at 80, in both
-countries. A country with many old people will count many deaths, even if each
-of its old people is doing well.
+Death is rare at 20 and common at 80, in both countries. So a country with many
+old people will count many deaths, even if each of its old people is doing
+well.
 
 <figure id="fig-people">
 <img src="figures/fig-people-1.svg" alt="Two bar charts of the share of people in each age group, Indonesia above and Japan below. Indonesia's bars are tallest for children and young adults and shrink steadily towards old age. Japan's bars are low for children, high in the forties and around 70, and highest of all at 80 and over." loading="lazy">
@@ -136,9 +138,9 @@ of its old people is doing well.
 </figure>
 
 The two shapes in <a href="#fig-people" class="quarto-xref">Figure 2</a> could hardly differ more. The crude rate takes the
-death rate of each age and counts it as heavily as there are people of that age.
-It mixes two things: how often people die, and how old they are. We can watch
-the mixing happen with three broad age groups, few enough to do by hand.
+death rate of each age and counts it as heavily as there are people of that age,
+so it mixes how often people die with how old they are. Three broad age groups,
+few enough to do by hand, show the mixing as it happens.
 
 {{% lectures/walkthrough id="1" %}}
 Why does Japan's total come out higher?
@@ -210,15 +212,9 @@ data.frame(band = here$band,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Those totals are the two crude rates again. The arithmetic is fine. The
-comparison is unfair, because the two crowds are not alike.
+Those totals are the two crude rates again. The arithmetic is fine, and the
+comparison is unfair because the two crowds are not alike.
 
-{{% lectures/takeaway %}}
-
-A crude death rate mixes two things: how likely people are to die at each age,
-and how old they are.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -243,13 +239,13 @@ Why does Japan's total come out higher?
 
 To find out which of two runners is faster, we let them run the same course.
 Here the course is the mix of ages. Suppose both countries had exactly the same
-people, so many children, so many grandparents, and each kept its own death
+people, so many children and so many grandparents, and each kept its own death
 rates. Any difference left could not come from age mix.
 
-Such a borrowed set of people is a **standard population**. The World Health
-Organization (WHO) made one to look like the average population of the world
-expected from 2000 to 2025.[^2] It is a list of shares by age, not a real
-country.
+Such a set of people, lent to both, is a **standard population**. The World
+Health Organization (WHO) made one to look like the average population of the
+world expected from 2000 to 2025.[^2] It is a list of shares by age, and no
+real country.
 
 {{% lectures/walkthrough id="2" %}}
 What if both countries had the same people?
@@ -309,40 +305,37 @@ sum(lent * there$rate) / 1000  # Japan
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is **direct standardisation**: the rates of each place, applied to one
-standard set of people. The result is a **directly standardised rate**, here
+This is **direct standardisation**, in which the rates of each place are applied
+to one standard set of people. The result is a **directly standardised rate**, here
 standardised for age.
 
-Three groups are handy, but they are wide. Japan's "65 and over" are much older
-than Indonesia's: 31 in 100 of
-them are 80 or more, against
-15 in 100. Some of age is still
-hiding inside the group, and it counts against Japan. With all 17 groups, the
-standardised rates are 8.0 for Indonesia
-and 3.2 for Japan. Those are the ones to
-quote.
+Three groups are handy but wide. Japan's "65 and over" are much older than
+Indonesia's, with 31 in 100 of them 80 or more against
+15 in 100. Some of age is still hiding inside the group, and it
+counts against Japan. With all 17 groups, the standardised rates are
+8.0 for Indonesia and 3.2 for Japan. Those are
+the ones to quote.
 
 <figure id="fig-order">
 <img src="figures/fig-order-1.svg" alt="Dot chart of deaths per 1,000 people in 2019. With each country's own ages, Indonesia is at 6.7 and Japan at 12.4. With both on the World Health Organization standard population, Indonesia is at 8.0 and Japan at 3.2." loading="lazy">
 <figcaption>Figure 3: With its own ages, Japan has more deaths per 1,000. With the same ages, Indonesia has far more.</figcaption>
 </figure>
 
-<a href="#fig-order" class="quarto-xref">Figure 3</a> is the whole story in four dots.
+<a href="#fig-order" class="quarto-xref">Figure 3</a> shows all four.
 
 {{% lectures/keynumber %}}
 2.5
 <!--slot-->
 
-times as high: Indonesia's death rate compared with Japan's in 2019, once both
-are given the same ages, those of the WHO standard.
+times as high was Indonesia's death rate as Japan's in 2019, once both are given
+the same ages, those of the WHO standard.
 
 {{% /lectures/keynumber %}}
 
-One warning before the health officer writes that down.
-8.0 is not a death rate that anybody in
-Indonesia lived through. It is what the rate *would be* in a population that
-does not exist. To know how many beds or nurses a place needs, use the real
-counts and the crude rate.
+Before the officer writes that down, note what
+8.0 is. Nobody in Indonesia lived through such a death rate. It is what
+the rate *would be* in a population that does not exist. To know how many beds
+or nurses a place needs, use the real counts and the crude rate.
 
 {{% lectures/code %}}
 
@@ -379,9 +372,9 @@ ggplot(flip, aes(rate, view, colour = place)) +
 
 {{% /lectures/code %}}
 
-## Whose people shall we borrow?
+## Whose people shall we use?
 
-Why the WHO's people and not others? We could just as well give both countries
+The WHO's people are one choice among many. We could as well give both countries
 Indonesia's ages, or Japan's.
 
 {{% lectures/table id="tbl-choice" %}}
@@ -400,17 +393,15 @@ Indonesia's ages, or Japan's.
 Table 1: Deaths per 1,000 a year, using all 17 age groups. Every number depends on whose ages are borrowed.
 {{% /lectures/table %}}
 
-In <a href="#tbl-choice" class="quarto-xref">Table 1</a>, Indonesia's rate runs from
-6.7 to 25.2 without
+In <a href="#tbl-choice" class="quarto-xref">Table 1</a>, Indonesia's rate runs from 6.7 to 25.2 without
 anybody's risk changing. The ratio between the countries moves too, from
-2.0 to 2.6 times. Japan's old
-crowd gives much weight to old age, where the two countries are closest.
+2.0 to 2.6 times. Japan's old crowd gives much weight to old age,
+where the two countries are closest.
 
-Indonesia comes out higher every time, and here it has to: its rate is higher in
-every group, so no mix of ages could turn the order round. The WHO's own paper on its
-standard calls the choice of a standard arbitrary. So say
-which one you used, and never set a rate made with one standard beside a rate
-made with another.
+Indonesia comes out higher every time, and here it has to, because its rate is
+higher in every group and no mix of ages could turn the order round. The WHO's
+own paper calls the choice of a standard arbitrary. So say which one you used,
+and never set a rate made with one standard beside a rate made with another.
 
 {{% lectures/code %}}
 
@@ -437,15 +428,14 @@ choice
 ## Turn the question round
 
 Direct standardisation needs a death rate for every age group of the place we
-study. A small district often cannot give a steady one. Imagine 30,000 people with
-Indonesia's ages and death rates. In a year, about
-2,700 of them would be 5 to 9 years old, and only about
-2 of those would be expected to die. One death
-more or fewer would move that rate a long way.
+study. A small district often cannot give a steady one. Imagine 30,000 people
+with Indonesia's ages and death rates. In a year about 2,700 of them would be
+5 to 9 years old, and only about 2 of those would be expected to die. One
+death more or fewer would move that rate a long way.
 
-So we turn the question round. Borrow the *rates* instead of the people. Take
-Japan's death rates as the yardstick, and ask how many deaths Indonesia would
-have had if its own people had died at those rates.
+So we turn the question round and use the *rates* of one country instead of the
+people. Take Japan's death rates as the yardstick, and ask how many deaths
+Indonesia would have had if its own people had died at those rates.
 
 {{% lectures/walkthrough id="3" %}}
 How many deaths would Indonesia have at Japan's rates?
@@ -509,18 +499,17 @@ c(observed = observed, expected = sum(expected),
 
 That ratio of observed to expected deaths is the **standardised mortality
 ratio**, or **SMR**, and the method is **indirect standardisation**. An SMR of 1
-means as many deaths as the yardstick predicts; above 1 means more. Many reports
-multiply it by 100.
+means as many deaths as the yardstick predicts, and above 1 means more. Many
+reports multiply it by 100.
 
-The wide groups mislead again. With all 17, the expected deaths are
-699 thousand, not 963, and the
-SMR is 2.6. To work out an SMR for a district
-you need only its total number of deaths, its people by age, and the yardstick's
+The wide groups mislead again. With all 17, the expected deaths are 699
+thousand rather than 963, and the SMR is 2.6. An SMR for a district
+needs only its total number of deaths, its people by age, and the yardstick's
 rates.
 
-The price is that an SMR compares a place with the yardstick. It does not
-safely compare two places with each other, because each SMR is weighted by its
-own people's ages, as the next box shows.
+The price is that an SMR compares a place with the yardstick. It does not safely
+compare two places with each other, because each SMR is weighted by the ages of
+its own people, as the next box shows.
 
 {{% lectures/deeper %}}
 Why two SMRs should not be compared
@@ -595,8 +584,8 @@ Why two SMRs should not be compared
 Indonesia and Japan are an easy pair, with one country higher in every group.
 Now take two towns with invented death rates, split only into young and old.
 
-Town A has 2 deaths per 1,000 among the young and 40 among the old. Town B has 4
-and 30. A is better for the young, B for the old.
+Town A has 2 deaths per 1,000 among the young and 40 among the old, and town B
+has 4 and 30. A is better for the young and B for the old.
 
 {{% lectures/table id="tbl-towns" %}}
 
@@ -614,15 +603,9 @@ Table 2: Two invented towns. The choice of standard decides which one looks wor
 {{% /lectures/table %}}
 
 <a href="#tbl-towns" class="quarto-xref">Table 2</a> gives two opposite verdicts from the same towns. When age-specific
-rates cross like this, show them age by age. The honest answer is "it depends
-how old you are", and no single number can say that.
+rates cross like this, show them age by age. Which town is worse depends on how
+old you are, and no single number can say that.
 
-{{% lectures/takeaway %}}
-
-A standardised rate is for comparing, not for counting. Look at the rates by age
-before you trust it.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -649,23 +632,20 @@ rbind(mostly_young = sapply(towns[, -1], weighted.mean,
 
 {{% /lectures/code %}}
 
-## What we can tell the health officer
+## What goes to the officer
 
-Do fewer deaths per 1,000 show that Indonesia is healthier than Japan? No.
-Fewer die because Indonesia is younger. At equal ages, its death rate in 2019
-was far higher.
-
-The numbers do not say *why*. Food, smoking, money, the distance to a clinic:
-we have recorded none of this, only age and death. They are no verdict on how
-Indonesia is run. They speak of dying, not of being ill, although the same
-method works for the share of people with high blood pressure. And they describe
-two countries, not any one district or person.
+The officer asks what else the two countries' figures say. You begin with what
+they leave out. They do not say *why*
+more die at each age in Indonesia. We have recorded only age and death, nothing
+of food, smoking, money or the distance to a clinic, so they are no verdict on
+how Indonesia is run. They speak of dying and say nothing about who is ill,
+although the same method works for the share of people with high blood pressure.
+And they describe two countries, with no word about any one district or person.
 
 They are estimates, too. In 2017, researchers wrote that Indonesia had no
 complete, accurate and continuous record of its deaths.[^3] So read these
-figures as rough. The usual margin of error would not show this doubt: with
-over a million deaths it would be tiny, since it covers only the play of
-chance.
+figures as rough. The usual margin of error would not show this doubt. With over
+a million deaths it would be tiny, since it covers only the play of chance.
 
 {{% lectures/deeper %}}
 Where the numbers come from, and why they differ from published ones
@@ -765,12 +745,19 @@ made_up$conf.int
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The health officer reads the note twice. "Older, then, not healthier. Fine. But
-nobody comes to me about deaths from everything. They come about one disease.
-Take dengue: who catches it, where, and in which months?"
+The officer asks for one line to keep. You write that Indonesia's death rate in
+2019 was 2.5 times Japan's at equal ages, those of the WHO standard.
 
-We can now compare places without being fooled by age. Next we look at one
-disease closely, in [Who, Where, When](/lectures/community-epidemiology/description/).
+{{% lectures/takeaway %}}
+
+At the ages of the WHO standard, Indonesia's death rate in 2019 was 8.0 per
+1,000 and Japan's 3.2. The figures serve to compare the two countries and
+count nobody's deaths.
+
+{{% /lectures/takeaway %}}
+
+"Older, then, and not healthier," says the officer, and writes the name of the
+standard beside the figure.
 
 [^1]: People by age: World Bank, World Development Indicators,
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Death rates: from

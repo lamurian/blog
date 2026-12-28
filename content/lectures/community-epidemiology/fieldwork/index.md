@@ -19,19 +19,21 @@ params:
 ---
 
 
-The health officer of the district, who answers for everybody who lives in it,
-puts a box on your desk. These are the forms of the survey planned in
-[Thirty Villages](/lectures/community-epidemiology/survey/). Six field workers each
-visited five villages, one village a day, and saw one adult behind each of
-12 doors. The district, its people, the forms and every
-fault in them are **simulated**, so that at the end we can check what we caught.
+The health officer puts a box on your desk. It holds the forms of the survey
+planned in [Thirty Villages](/lectures/community-epidemiology/survey/) and
+carried out in our invented district in Indonesia (the
+[first chapter](/lectures/community-epidemiology/population/) tells how you came
+to work there). Six field
+workers each visited five villages, one village a day, and saw one adult behind
+each of 12 doors. The forms were made by computer, with
+faults put in on purpose, so that at the end we can check what we caught.
 
-"Two people have typed them all in, separately," says the health officer. "So
-how many have high blood pressure?" You open one of the files and meet a man who
-is 1.66 cm tall. A computer would not mind. It would work out his body
-mass index, weight divided by height squared, as 240,000 instead
-of about 24, and carry on. Before we count anything, we have to ask what happened to each number
-between the doorstep and this table.
+"Two people have typed them all in, separately," says the officer. "So how many
+have high blood pressure?" You open one of the files and meet a man who is
+1.66 cm tall. A computer would not mind. It would work out his body mass
+index, weight divided by height squared, as 240,000 instead of
+about 24, and carry on. Before counting, we ask what
+happened to each number between the doorstep and this table.
 
 {{% lectures/code %}}
 
@@ -60,17 +62,17 @@ first[which(first$height < 2),
 
 ## It starts before the first knock
 
-A number begins as a question. The **questionnaire** is the list of questions
+The **questionnaire** is the list of questions
 and measurements, asked in the same order and words at every door. Ours asks
 "has anybody told you that you have high blood pressure?" *before* the cuff goes
 on, so that the reading cannot colour the answer.
 
 An ethics committee normally sees the plan before anybody knocks. At the door,
-before the first question, comes **consent**: who is asking and why, what will be
-done, that the person may refuse any or all of it without losing any care, and
-who will see the answers. A dangerously high reading also creates a duty that
-cannot wait for the analysis: tell the person, and send them to the health
-centre.
+before the first question, comes **consent**. The person hears who is asking and
+why, what will be done, that they may refuse any or all of it without losing any
+care, and who will see the answers. A dangerously high reading also creates a duty that
+cannot wait for the analysis, which is to tell the person and send them to the
+health centre.
 
 **Confidentiality** means that a form carries a number, not a name. The list
 linking numbers to names is locked away separately. A village, an age and a sex
@@ -91,14 +93,13 @@ Each answer also needs one agreed way of being written. That list is the
 
 </div>
 <!--slot-->
-Four lines of the data dictionary of our simulated survey.
+Four lines of our data dictionary. Simulated survey.
 {{% /lectures/table %}}
 
 A **code** such as 9 is a label that looks like a number. Add up the answers
 about being told as they stand, and every "does not know" counts as nine times
-yes:
-"33% were told", where among those who knew
-it is 11%.
+yes. The sum would report that 33% were told,
+while among those who knew it is 11%.
 
 {{% lectures/code %}}
 
@@ -113,8 +114,8 @@ table(second$told)
 
 ## One row for each person
 
-We want a **line list**: a table with one row for each person. We have two files
-that should both be that table, and they differ even in length.
+We want a **line list**, which is a table with one row for each person. We have
+two files that should both be that table, and they differ even in length.
 
 {{% lectures/walkthrough id="1" %}}
 How do the rows add up to the forms in the box?
@@ -201,11 +202,11 @@ Here they differ in 22 places. A lower pressure reads
 has an upper pressure of 103 in one file
 and 130 in the other, both ordinary.
 
-Which is right? The file cannot tell us, and our opinion does not count. We take
-those forms out of the box and see which typist copied each one right.
+The files cannot tell us which is right, and our opinion does not count, so we
+take those forms out of the box and see which typist copied each one right.
 
-Where both typists made the same slip, though, their files agree. Finding that
-needs another question: does the number make sense?
+Where both typists made the same slip, though, their files agree. To find that
+slip we have to ask whether the number makes sense.
 
 {{% lectures/code %}}
 
@@ -266,21 +267,20 @@ limits are written down before the data arrive.
 
 <figure id="fig-range">
 <img src="figures/fig-range-1.svg" alt="Three strips of dots for height, weight and lower blood pressure. Most dots sit inside a shaded allowed range. Four heights lie near zero, two lower pressures near 800, and no weight lies outside the range in this file." loading="lazy">
-<figcaption>Figure 1: One typist’s file of the simulated survey, before any repair. Values outside the allowed range (shaded) are drawn as triangles.</figcaption>
+<figcaption>Figure 1: One typist’s file before any repair. Values outside the allowed range (shaded) are drawn as triangles. Simulated survey.</figcaption>
 </figure>
 
-The four very short people in <a href="#fig-range" class="quarto-xref">Figure 1</a> were typed in metres. Multiplying by
-100 is tempting. Do not: the form is in the box, and a guess that is usually
-right is sometimes false.
+The four very short people in <a href="#fig-range" class="quarto-xref">Figure 1</a> were typed in metres. We could multiply by 100, but the form is in the box, and a guess that is usually right is
+sometimes false.
 
 A **logic check** asks whether two values can both be true. Age must agree with
 year of birth. A yes to medicine needs a yes to having been told. And two
-readings minutes apart should not differ much: we look at any pair more than
+readings minutes apart should not differ much, so we look at any pair more than
 20 mm Hg apart.
 
-That last rule catches form F133, our short man again: 193, then
-138.
-Both typists typed 193, and the paper says 139. So the two methods cover each other. Of
+That last rule catches form F133, our short man again, who has
+193 and then 138.
+Both typists typed 193, and the paper says 139. Of
 24 typing slips in the two files, comparing found 22, and rules
 on each file alone would have found 21. Together they found all
 24. A study with simulated blood pressures reached a similar view: typing
@@ -290,14 +290,8 @@ On 7 forms a person never told
 of high blood pressure is taking medicine for it. The paper says so too. One
 answer is wrong, or the person does not know what the medicine is for, and we
 cannot tell from a desk. Both answers become missing, and the question goes back
-to the village.
-
-{{% lectures/takeaway %}}
-
-Never fill a doubt with a guess: go back to the paper or to the person, and if
-you cannot, leave it empty.
-
-{{% /lectures/takeaway %}}
+to the village. We never fill a doubt with a guess. We go back to the paper or to
+the person, and if we cannot, the cell stays empty.
 
 Another 21 forms have answers but no measurements.
 Perhaps the person declined the cuff, which is their right. The forms do not
@@ -433,24 +427,24 @@ clean$told[clean$told %in% 9] <- NA # "does not know"
 
 ## Too many round numbers
 
-Every value can be possible and the whole still wrong. So we look at many values
-together, worker by worker. On a cuff that shows every whole number, a pressure
+Each value can be possible while the set of them is still wrong, so we look at
+many values together, worker by worker. On a cuff that shows every whole number, a pressure
 is as likely to end in 3 as in 0, so each last digit should turn up in about one
 reading in ten.
 
 <figure id="fig-digits">
 <img src="figures/fig-digits-1.svg" alt="Two bar charts of the last digit, 0 to 9. For worker 4 there is one bar, at 0, reaching 100 per cent. For the other five workers together all ten bars stand close to the dashed line at 10 per cent." loading="lazy">
-<figcaption>Figure 2: The last digit of every reading in the simulated survey. The dashed line marks one in ten.</figcaption>
+<figcaption>Figure 2: The last digit of every reading. The dashed line marks one in ten. Simulated survey.</figcaption>
 </figure>
 
 In <a href="#fig-digits" class="quarto-xref">Figure 2</a>, all 228 readings of worker 4 end in zero.
-This is **digit preference**: writing a favoured number instead of the one seen.
+This is **digit preference**, writing a favoured number instead of the one seen.
 It is no proof of bad faith. Perhaps nobody showed how precisely to write, or
 the cuff is hard to read. Sit down together, watch a measurement,
 check the cuff.
 
-No reading moves by more than 5. Does it matter? We can round good readings
-ourselves and see.
+Rounding moves no reading by more than 5. To see whether that matters, we can
+round good readings ourselves.
 
 {{% lectures/walkthrough id="2" %}}
 What does rounding do to a count of high blood pressure?
@@ -479,7 +473,7 @@ Rounding alone raises the share from 31% to
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-A true 137 becomes 140 and crosses the line; a true 143 also becomes 140 and
+A true 137 becomes 140 and crosses the line. A true 143 also becomes 140 and
 stays over it. Rounding that looks harmless on one form can push a district's
 count up.
 
@@ -559,16 +553,17 @@ repeats the first.
 
 <figure id="fig-copied">
 <img src="figures/fig-copied-1.svg" alt="A grid of six workers by five village visits. Workers 1, 2, 3 and 5 show 0 in every cell. Worker 4 has a few in each cell. Worker 6 shows none in the first two villages and every measured form in the last three: 10 of 10, 12 of 12 and 12 of 12." loading="lazy">
-<figcaption>Figure 3: Forms of the simulated survey whose second reading is identical to the first, out of those measured, by worker and village in order of visit.</figcaption>
+<figcaption>Figure 3: Forms whose second reading is identical to the first, out of those measured, by worker and village in order of visit. Simulated survey.</figcaption>
 </figure>
 
 In <a href="#fig-copied" class="quarto-xref">Figure 3</a>, workers 1, 2, 3 and 5 never do. Worker 4 does 20 times,
 which rounding explains. Worker 6 never does in the first two villages, and then
-34 times in 34. A broken cuff, no time to wait between
-readings, an illness: we do not know. A kind question, asked that same week,
+34 times in 34. It could be a broken cuff, no time to wait
+between readings or an illness, and we do not know. A kind question, asked that
+same week,
 might have told us.
 
-We cannot take those 34 second readings for measurements, so they
+We cannot count those 34 second readings as measurements, so they
 become missing.
 
 Worker 4's lost digits cannot be recovered. Yet the readings of 57
@@ -603,8 +598,8 @@ clean$rounded <- clean$worker == 4 # kept, but marked
 
 ## What the cleaning did
 
-Every change goes into a **cleaning log**: which form, what was there, what is
-there now, and why. Ours has 77 lines. The files from the field stay untouched and the code makes a
+Every change goes into a **cleaning log**, which records the form, what was
+there, what is there now and why. Ours has 77 lines. The files from the field stay untouched and the code makes a
 clean copy, so anybody can check our work or undo it.[^2]
 
 {{% lectures/table %}}
@@ -620,11 +615,11 @@ clean copy, so anybody can check our work or undo it.[^2]
 
 </div>
 <!--slot-->
-Five lines from the cleaning log of our simulated survey.
+Five lines from our cleaning log. Simulated survey.
 {{% /lectures/table %}}
 
-We made the box ourselves, so we can do what no real study can: compare with the
-list of [planted faults](/lectures/data/district.R).
+Since the faults were put in on purpose, we can compare with the list of
+[planted faults](/lectures/data/district.R), which no real study can.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -640,35 +635,30 @@ list of [planted faults](/lectures/data/district.R).
 
 </div>
 <!--slot-->
-Simulated survey: what each way of looking found. Slips are counted as values, rows as rows, the rest as forms.
+What each way of looking found. Slips are counted as values, rows as rows, the rest as forms. Simulated survey.
 {{% /lectures/table %}}
 
-Found is not repaired. Slips and copied rows could be put right. The rest we
-could only mark or leave empty.
+Slips and copied rows could be put right. The rest we could only mark or leave
+empty.
 
 {{% lectures/keynumber %}}
 98
 <!--slot-->
 
-forms carry a fault that was already on the paper: rounded, copied or
-contradictory. Typing twice showed none of these faults.
+faults were already on the paper, through rounding, copying or contradiction. One
+of worker 4's forms had two of them. Typing twice showed none of them.
 
 {{% /lectures/keynumber %}}
 
-So look at the data while the workers are still in the field.
+Typing twice checks the copy against the paper and cannot check the paper against
+the person. The time to look at the data is while the workers are still in the
+field.
 
-{{% lectures/takeaway %}}
-
-Typing twice checks the copy against the paper. It cannot check the paper
-against the person.
-
-{{% /lectures/takeaway %}}
-
-And the health officer's question? Of the 339 people who were
+Now the officer's question has an answer. Of the 339 people who were
 measured, 31% have high blood pressure in the cleaned
 file, against 34% in one typist's file as it came. The
-difference is 10 people: 5 were counted only for that
-contradictory answer about medicine, 5 for a slipped digit. Without worker
+difference is 10 people, of whom 5 were counted only for that
+contradictory answer about medicine and 5 for a slipped digit. Without worker
 4 it is 31%, hardly different. That does
 not clear the rounding, since worker 4 saw other villages. And all these are
 shares of the people on the forms, not yet of the district, which needs the
@@ -721,7 +711,7 @@ visited other villages, so leaving one out also changes who is counted.
 
 {{% /lectures/deeper %}}
 
-A count of zeros is easy to read here. It will not always be.
+Milder rounding is harder to see than a column of zeros.
 
 {{% lectures/deeper %}}
 Testing for digit preference
@@ -808,18 +798,6 @@ tried
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The box goes back on the shelf, and the health officer gets the table. The next
-round's form gets two new items, consent and the reason for a missing
-measurement, and somebody reads each worker's figures after the first week.
-
-"So now it is correct," says the health officer.
-
-It is clean. It holds faithfully what people said and what the cuff showed. Some
-of these people said that nobody had ever told them of high blood pressure, and
-their pressure was high. Had nobody told them? Can we take their word? That is
-the next chapter, [Nobody Told Me](/lectures/community-epidemiology/measurement/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -900,6 +878,16 @@ Testing for digit preference
 How tight should a check be?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## Back on the shelf
+
+The box goes back on the shelf, and the officer gets a clean table in which
+31% of the people measured have high blood pressure. The
+next round's form gets two new items, consent and the reason for a missing
+measurement, and somebody reads each worker's figures after the first week and
+talks them over with the worker. Behind the table are
+98 faults that typing twice could never have
+shown.
 
 [^1]: Day, S., Fayers, P., & Harvey, D. (1998). Double data entry: what value,
     what price? *Controlled Clinical Trials*, 19(1), 15-24.

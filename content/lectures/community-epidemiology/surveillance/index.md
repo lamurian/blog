@@ -19,19 +19,22 @@ params:
 ---
 
 
-It is Monday at the district health office. In [Test
-Everybody?](/lectures/community-epidemiology/screening/) we looked once, and one look cannot
-show a change. So each of the eight health centres (the **puskesmas**, the
-public health centre that serves a subdistrict) sends a number every week: how
-many patients came with watery diarrhoea. The district and its patients are
-invented. Every count in this chapter is **simulated**.
+The health officer lays eight numbers on your desk, one for each health centre.
+They are the patients with watery diarrhoea who came in during the week of
+13 March 2023, from centre 1 to centre 8,
+**2, 18, blank, 3, 15, 0, 16, 14**. "Suppose it is that Monday again," says the
+officer. "Is any of these an alarm? What would you have told me?"
 
-The health officer reads out this Monday's numbers, centre 1 to centre 8:
-**2, 18, blank, 3, 15, 0, 16, 14**. "Is any of these an alarm?"
+You are on loan to the health office from the heart clinic, to look after the
+numbers of [our district](/lectures/community-epidemiology/population/) in
+Indonesia. Its reports, and the patients behind them, were made up by computer.
+Each of its 8 health centres is a *puskesmas*, the public health centre that
+serves a subdistrict.
 
-"Centre 2," says the doctor. "18 is the biggest."
+"Centre 2," says the doctor, over from the clinic.
+"18 is the biggest."
 
-"Biggest compared with what?"
+"Biggest compared with what?" says the officer.
 
 {{% lectures/code %}}
 
@@ -54,8 +57,8 @@ to see a change in time to act. Every centre must use the same
 [definition of a case](/lectures/community-epidemiology/frequency/), or the numbers cannot be
 compared.
 
-Our centres report the patients who walk in. This is **passive surveillance**:
-the office waits for what arrives. It is cheap, and it misses
+Our centres report the patients who walk in. This is **passive surveillance**,
+in which the office waits for what arrives. It is cheap, and it misses
 [the people who never came](/lectures/community-epidemiology/population/). In **active
 surveillance** somebody goes and asks, say by phoning round or reading through
 the registers. **Sentinel surveillance** picks a few sites to report with more
@@ -64,7 +67,7 @@ care. In **community-based surveillance** the village health volunteers, the
 
 <figure id="fig-centres">
 <img src="figures/fig-centres-1.svg" alt="Eight narrow bar charts, one for each health centre, of simulated weekly patients with watery diarrhoea over three years. Most bars are between zero and ten, with single tall weeks here and there and a few short runs of tall weeks. Orange ticks mark missing reports, a few at seven centres and very many at centre 7." loading="lazy">
-<figcaption>Figure 1: Small numbers that jump about, with holes. Simulated weekly patients at the eight health centres, 2022 to 2024. An orange tick marks a week with no report.</figcaption>
+<figcaption>Figure 1: Simulated weekly patients at eight health centres, 2022 to 2024. Orange ticks mark missing reports.</figcaption>
 </figure>
 
 In <a href="#fig-centres" class="quarto-xref">Figure 1</a> a usual week brings about
@@ -89,12 +92,12 @@ ggplot(reports, aes(week_of, cases)) +
 
 {{% /lectures/code %}}
 
-## A blank is not a zero
+## The weeks with no report
 
-What is in a hole? Think of a friend who does not answer the phone: you have
-learnt nothing about how they are. So judge the reporting before reading a single count. The share of expected
-reports that arrived is its **completeness**. The share that arrived on time
-measures its **timeliness**.
+A hole in the chart tells us nothing about that week, so we judge the reporting
+before we read a single count. The share of expected reports that
+arrived is its **completeness**, and the share that arrived on time measures its
+**timeliness**.
 
 {{% lectures/walkthrough id="1" %}}
 How much of centre 7 do we actually see?
@@ -144,21 +147,17 @@ round(100 * cbind(arrived, in_time) / expected)
 
 The other seven sent between 93 and
 98 in 100. A centre that is often silent
-may need help more than a telling off.
+may need help.
 
-The tempting repair is to type 0 into every hole. Centre 7's average then drops
+The quick repair is to type 0 into every hole. Centre 7's average then drops
 from 4.0 patients a week to
 3.0, and its next
-ordinary week looks high. In an invented district we can peek: in its silent
+ordinary week looks high. In a made-up district we can peek. In its silent
 weeks centre 7 saw 4.0 patients on
-average, as many as usual. The simulation made silence a matter of chance. Real
-silence may come just when a centre is swamped.
+average, as many as usual, because the simulation made silence a matter of
+chance. Real silence may come just when a centre is swamped, so a missing report
+cannot be read as a quiet week.
 
-{{% lectures/takeaway %}}
-
-A missing report is not a quiet week.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -188,14 +187,15 @@ mean(really[is.na(counts[, 7]), 7])               # silent weeks
 ## Compared with what?
 
 A number is high only against what is **usual** there at that time. The rains
-raise the usual level, so our yardstick is each centre's own recent past: the eight weeks that end two
-weeks before the week we judge. The last two are left out, or an outbreak that
-had just begun would hide inside its own yardstick. Blank weeks are left out
-too, not counted as zero. These weeks are the **baseline**.
+raise the usual level, so our yardstick is each centre's own recent past, the
+eight weeks that end two weeks before the week we judge. The last two are left
+out, or an outbreak that had just begun would hide inside its own yardstick.
+Blank weeks are left out too, since counting them as zero would pull the average
+down. These weeks are the **baseline**.
 
-How far above the usual is too far? Counts scatter around their average, and
-the [standard deviation](/lectures/biostatistics/intro/) says by how much: it is
-a typical distance from the average. Call it the spread. The **two-spreads
+Counts scatter around their average even when nothing is going on. The
+[standard deviation](/lectures/biostatistics/intro/), a typical distance from
+the average, says by how much, and we call it the spread. The **two-spreads
 rule** rings when a week is more than two spreads above the average.
 
 {{% lectures/walkthrough id="2" %}}
@@ -254,7 +254,7 @@ counts[61, 5]             # the week of 27 February 2023
 {{% /lectures/walkthrough %}}
 
 The week before, centre 5 had reported 13 and the rule stayed
-quiet: the limit was then exactly
+quiet, because the limit was then exactly
 13, stretched by one old week of
 12.
 
@@ -345,17 +345,20 @@ missing). Not yet verified."
 
 {{% /lectures/deeper %}}
 
-Now hand the Monday of the first page to all three.
-
-The two-spreads rule rings at centres
+On the officer's Monday the two-spreads rule rings at centres
 5 and 7. The chance limit
 rings at centres 2, 5, 7. The
-running total rings at centre 7 only: it had
+running total rings at centre 7 only, since it had
 already rung for centre 5 and started again.
 
-The truth: an outbreak was running at centre 5 and nowhere else. Centre 2's 18, the biggest number
-of the morning, was luck.
+{{% lectures/takeaway %}}
 
+The simulation, which planted the outbreaks, tells us what no rule could. In the
+week of 13 March 2023 an outbreak was running at centre 5, which
+reported 15 patients, and nowhere else. The
+18 at centre 2, the biggest number of the morning, was luck.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -425,7 +428,7 @@ lapply(alarms, function(a) which(a[scene, ]))
 
 {{% /lectures/code %}}
 
-## Every rule cries wolf
+## Every rule raises false alarms
 
 The simulation planted two outbreaks in the three years: at centre 5 for five
 weeks from 20 February 2023, and at centre 2 for four weeks from
@@ -447,7 +450,7 @@ All rules notice both planted outbreaks, and all ring often for nothing. Weeks l
 {{% /lectures/table %}}
 <figure id="fig-alarms">
 <img src="figures/fig-alarms-1.svg" alt="Two panels of simulated weekly counts, for centre 5 in 2023 and centre 2 in 2024, each with a shaded band over the planted outbreak. Under the bars, three rows of dots show the weeks in which the two-spreads rule, the chance limit and the running total rang. All three have dots inside the shaded bands, and each also has some outside them." loading="lazy">
-<figcaption>Figure 2: Around the two planted outbreaks (shaded), every rule rings, and rings elsewhere too. Bars are simulated weekly patients; each dot is an alarm, of the two-spreads rule, the chance limit or the running total.</figcaption>
+<figcaption>Figure 2: Simulated weekly patients. Each rule rings in the planted outbreaks (shaded) and also outside them.</figcaption>
 </figure>
 
 As <a href="#fig-alarms" class="quarto-xref">Figure 2</a> shows, the trouble is the **false alarms**: weeks in which a rule
@@ -474,11 +477,6 @@ outbreaks for false alarms, and no calculation says where to put it. On the same
 dengue reports from Brazil, different definitions of an outbreak disagreed about
 how many there were and when they began.[^1]
 
-{{% lectures/takeaway %}}
-
-An alarm is a question, not an answer.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -614,9 +612,6 @@ round(spread_ratio, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-One more thing hides the truth: time.
-
 {{% lectures/deeper %}}
 How the district was run again
 <!--slot-->
@@ -751,7 +746,8 @@ seems to be fading. When all lines were in, those weeks held 13,
 
 **Nowcasting** estimates what has not reached you yet, from how late lines
 usually are. In <a href="#fig-late" class="quarto-xref">Figure 4</a> it turns the last week's 13 into
-about 22: short of 28, but no longer a collapse.
+about 22, which is short of 28 but no longer a
+collapse.
 
 {{% lectures/deeper %}}
 Guessing what is still on the way
@@ -820,7 +816,7 @@ ggplot(late, aes(week_of)) +
 
 {{% /lectures/code %}}
 
-## Is the system any good?
+## Judging the system
 
 An American guide lists the qualities by which to judge a surveillance
 system.[^4] Here are five checks of our weekly reports.
@@ -841,29 +837,13 @@ system.[^4] Here are five checks of our weekly reports.
 Five checks of the simulated reporting system.
 {{% /lectures/table %}}
 
-The guide also asks whether those who do the work accept it. No rule repairs a form
-that a busy nurse cannot face.
+The guide also asks whether those who do the work accept it. A busy nurse who
+cannot face the form will not send it, and no rule for alarms can repair that.
 
 Indonesia has a national early warning system, called EWARS. In an evaluation
 in West Papua province, most of the eleven people interviewed found it useful,
 but reporting was held back by few staff and little money, little training and
-weak phone and internet links.[^5] That is one province, not our invented district.
-
-So, is this week's number an alarm? Compare it with the centre's own recent
-weeks, keep the blanks blank, and expect late arrivals. If it passes the limit,
-ask before you announce: was it typed right, was the case definition the same,
-what does the centre say?
-
-Then look at where the patients live. In the first two weeks of centre 5's
-outbreak, 25 of its 35 patients came from three of its
-12 villages, which before had sent about
-23 in 100. We picked
-the three after looking, so this is a lead and not a proof. A list that says
-where people live is shared only with those who need it.
-
-The officer takes the alarm seriously. What now? The next chapter begins with a phone call about
-guests who fell ill:
-[Something at the Supper](/lectures/community-epidemiology/outbreak/).
+weak phone and internet links.[^5] That is one province only.
 
 {{% lectures/code %}}
 
@@ -885,6 +865,27 @@ checks <- data.frame(
               sum(marks[1, c("real", "false")])),
     "Only those who come to a centre"))
 ```
+
+{{% /lectures/code %}}
+
+## What you would have said that Monday
+
+The patient list also shows where people live. In the first two weeks of centre
+5's outbreak, 25 of its 35 patients came from three of its
+12 villages, which before had sent about
+23 in 100. We picked
+the three after looking, so this is only a lead, and such a list is shared with
+those who need it and nobody else.
+
+The officer asks again what you would have told them. Centres
+5 and 7 passed both the two-spreads limit
+and the chance limit, and centre
+2 passed the chance limit alone. Before anybody
+said "outbreak", you would have asked whether the number was typed right, whether
+the case definition was the same and what the centre had seen. The officer
+pushes the telephone across the desk, and you ring centre 5.
+
+{{% lectures/code %}}
 
 ``` r
 two <- patients$centre == 5 & patients$week %in% 60:61

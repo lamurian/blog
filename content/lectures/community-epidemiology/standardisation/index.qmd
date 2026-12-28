@@ -36,33 +36,36 @@ crude <- function(x) 1000 * sum(x$people * x$rate) / sum(x$people)
 c(Indonesia = crude(idn), Japan = crude(jpn))
 ```
 
-"More people die in Japan than here, for every thousand who live there," says
-the health officer, who answers for the health of everybody in our district.
-In 2019, Japan lost `r num(crude(jpn))` people out of every 1,000. Indonesia
-lost `r num(crude(idn))`. "So we are healthier?"
+The health officer of our district has two totals on the desk. "More people die
+in Japan than here, for every thousand who live there," says the officer. In
+2019 Japan lost `r num(crude(jpn))` people out of every 1,000 and Indonesia lost `r num(crude(idn))`.
+"So we are healthier?"
 
-Our district, in Indonesia, is invented. These two numbers are not: they are
-estimates for two whole countries in the year before the pandemic, a little off
-the official figures.[^data] The question behind them returns whenever two
-places are compared. Is this place sicker, or only older?
+The officer looks after the health of a made-up district in Indonesia, and you
+are there on loan from a heart clinic
+([The People Who Never Came](/lectures/community-epidemiology/population/)
+tells how). The two totals are not from the district. They are estimates for
+two whole countries in the year before the pandemic, a little off the official
+figures.[^data] You want to know whether one of the places is sicker or only
+older.
 
 ## Japan loses more people
 
-The obvious first try is what the health officer did. Indonesia has more than
-twice as many people as Japan, so counts of deaths cannot be compared. We
-divide, as in [Count, Then Divide](/lectures/community-epidemiology/frequency/): all the
-deaths of a year by all the people.
+The officer did what most of us would do first. Indonesia has more than twice
+as many people as Japan, so counts of deaths cannot be compared, and we divide
+as in [Count, Then Divide](/lectures/community-epidemiology/frequency/), all
+the deaths of a year by all the people.
 
-The result is the **crude death rate**: deaths in a year for every 1,000
-people, everybody thrown in together. "Crude" is no insult. It means that
-nothing has been adjusted. As a statement about funerals it is right: out of
-1,000 people, Japan did have more. As a statement about health it has a problem.
+The result is the **crude death rate**, the deaths in a year for every 1,000
+people, everybody thrown in together. "Crude" is no insult and only means that
+nothing has been adjusted. As a count of funerals it is right, since Japan did
+have more for every 1,000 people. As a statement about health it has a problem.
 
 ## In every age group, the order flips
 
-Compare like with like: small children with small children, people of 70 with
-people of 70. A death rate for one age group is an **age-specific rate**. We
-have 17 groups, mostly five years wide, from "under 5" to "80 and over".
+Compare small children with small children, and people of 70 with people of 70.
+A death rate for one age group is an **age-specific rate**. We have 17 groups,
+mostly five years wide, from "under 5" to "80 and over".
 
 ```{r}
 #| chunk: age-rates
@@ -91,20 +94,19 @@ ggplot(deaths, aes(age, 1000 * rate, colour = place)) +
        colour = NULL, linetype = NULL, shape = NULL)
 ```
 
-@fig-ages shows it. In all `r sum(idn$rate > jpn$rate)` groups,
-Indonesia's rate is the higher one. Under the age of 5 it is nearly
-`r num(ratio[1], 0)` times Japan's. At 80 and over, where the two are closest,
-it is still `r num(min(ratio))` times.
+In @fig-ages Indonesia's rate is the higher one in all `r sum(idn$rate > jpn$rate)` groups. Under the age
+of 5 it is nearly `r num(ratio[1], 0)` times Japan's, and at 80 and over, where the two are
+closest, it is still `r num(min(ratio))` times.
 
 So Japan loses more people out of 1,000, although in each age group a smaller
-share of them died. Both statements are true. Something other than the risk at
-each age must be pushing Japan's total up.
+share of them died. Both statements are true, so something other than the risk
+at each age must be pushing Japan's total up.
 
 ## Japan is a much older country
 
-Look at who is there to die. Death is rare at 20 and common at 80, in both
-countries. A country with many old people will count many deaths, even if each
-of its old people is doing well.
+Death is rare at 20 and common at 80, in both countries. So a country with many
+old people will count many deaths, even if each of its old people is doing
+well.
 
 ```{r}
 #| label: fig-people
@@ -124,9 +126,9 @@ ggplot(deaths, aes(age + 2.5, percent, fill = place)) +
 ```
 
 The two shapes in @fig-people could hardly differ more. The crude rate takes the
-death rate of each age and counts it as heavily as there are people of that age.
-It mixes two things: how often people die, and how old they are. We can watch
-the mixing happen with three broad age groups, few enough to do by hand.
+death rate of each age and counts it as heavily as there are people of that age,
+so it mixes how often people die with how old they are. Three broad age groups,
+few enough to do by hand, show the mixing as it happens.
 
 ::: {.walkthrough title="Why does Japan's total come out higher?"}
 ```{r}
@@ -186,25 +188,20 @@ Indonesia has `r here$of1000[3]`.
 :::
 :::
 
-Those totals are the two crude rates again. The arithmetic is fine. The
-comparison is unfair, because the two crowds are not alike.
-
-::: {.takeaway}
-A crude death rate mixes two things: how likely people are to die at each age,
-and how old they are.
-:::
+Those totals are the two crude rates again. The arithmetic is fine, and the
+comparison is unfair because the two crowds are not alike.
 
 ## Lend both countries the same people
 
 To find out which of two runners is faster, we let them run the same course.
 Here the course is the mix of ages. Suppose both countries had exactly the same
-people, so many children, so many grandparents, and each kept its own death
+people, so many children and so many grandparents, and each kept its own death
 rates. Any difference left could not come from age mix.
 
-Such a borrowed set of people is a **standard population**. The World Health
-Organization (WHO) made one to look like the average population of the world
-expected from 2000 to 2025.[^who] It is a list of shares by age, not a real
-country.
+Such a set of people, lent to both, is a **standard population**. The World
+Health Organization (WHO) made one to look like the average population of the
+world expected from 2000 to 2025.[^who] It is a list of shares by age, and no
+real country.
 
 ::: {.walkthrough title="What if both countries had the same people?"}
 ```{r}
@@ -244,8 +241,8 @@ number of people of that age in the standard population. The sign \(\sum\) means
 :::
 :::
 
-This is **direct standardisation**: the rates of each place, applied to one
-standard set of people. The result is a **directly standardised rate**, here
+This is **direct standardisation**, in which the rates of each place are applied
+to one standard set of people. The result is a **directly standardised rate**, here
 standardised for age.
 
 ```{r}
@@ -257,14 +254,12 @@ c(Indonesia = standardised(idn, idn$standard),
   Japan = standardised(jpn, jpn$standard))
 ```
 
-Three groups are handy, but they are wide. Japan's "65 and over" are much older
-than Indonesia's: `r num(100 * jpn$people[17] / there$people[3], 0)` in 100 of
-them are 80 or more, against
-`r num(100 * idn$people[17] / here$people[3], 0)` in 100. Some of age is still
-hiding inside the group, and it counts against Japan. With all 17 groups, the
-standardised rates are `r num(standardised(idn, idn$standard))` for Indonesia
-and `r num(standardised(jpn, jpn$standard))` for Japan. Those are the ones to
-quote.
+Three groups are handy but wide. Japan's "65 and over" are much older than
+Indonesia's, with `r num(100 * jpn$people[17] / there$people[3], 0)` in 100 of them 80 or more against
+`r num(100 * idn$people[17] / here$people[3], 0)` in 100. Some of age is still hiding inside the group, and it
+counts against Japan. With all 17 groups, the standardised rates are
+`r num(standardised(idn, idn$standard))` for Indonesia and `r num(standardised(jpn, jpn$standard))` for Japan. Those are
+the ones to quote.
 
 ```{r}
 #| label: fig-order
@@ -290,22 +285,21 @@ ggplot(flip, aes(rate, view, colour = place)) +
        colour = NULL, shape = NULL)
 ```
 
-@fig-order is the whole story in four dots.
+@fig-order shows all four.
 
 ::: {.keynumber value="`r num(standardised(idn, idn$standard) / standardised(jpn, jpn$standard))`"}
-times as high: Indonesia's death rate compared with Japan's in 2019, once both
-are given the same ages, those of the WHO standard.
+times as high was Indonesia's death rate as Japan's in 2019, once both are given
+the same ages, those of the WHO standard.
 :::
 
-One warning before the health officer writes that down.
-`r num(standardised(idn, idn$standard))` is not a death rate that anybody in
-Indonesia lived through. It is what the rate *would be* in a population that
-does not exist. To know how many beds or nurses a place needs, use the real
-counts and the crude rate.
+Before the officer writes that down, note what
+`r num(standardised(idn, idn$standard))` is. Nobody in Indonesia lived through such a death rate. It is what
+the rate *would be* in a population that does not exist. To know how many beds
+or nurses a place needs, use the real counts and the crude rate.
 
-## Whose people shall we borrow?
+## Whose people shall we use?
 
-Why the WHO's people and not others? We could just as well give both countries
+The WHO's people are one choice among many. We could as well give both countries
 Indonesia's ages, or Japan's.
 
 ```{r}
@@ -333,17 +327,15 @@ knitr::kable(
   align = "lrrr")
 ```
 
-In @tbl-choice, Indonesia's rate runs from
-`r num(min(choice$Indonesia))` to `r num(max(choice$Indonesia))` without
+In @tbl-choice, Indonesia's rate runs from `r num(min(choice$Indonesia))` to `r num(max(choice$Indonesia))` without
 anybody's risk changing. The ratio between the countries moves too, from
-`r num(min(choice$ratio))` to `r num(max(choice$ratio))` times. Japan's old
-crowd gives much weight to old age, where the two countries are closest.
+`r num(min(choice$ratio))` to `r num(max(choice$ratio))` times. Japan's old crowd gives much weight to old age,
+where the two countries are closest.
 
-Indonesia comes out higher every time, and here it has to: its rate is higher in
-every group, so no mix of ages could turn the order round. The WHO's own paper on its
-standard calls the choice of a standard arbitrary. So say
-which one you used, and never set a rate made with one standard beside a rate
-made with another.
+Indonesia comes out higher every time, and here it has to, because its rate is
+higher in every group and no mix of ages could turn the order round. The WHO's
+own paper calls the choice of a standard arbitrary. So say which one you used,
+and never set a rate made with one standard beside a rate made with another.
 
 ## Turn the question round
 
@@ -354,15 +346,14 @@ c(children = children, deaths = children * idn$rate[2])
 ```
 
 Direct standardisation needs a death rate for every age group of the place we
-study. A small district often cannot give a steady one. Imagine 30,000 people with
-Indonesia's ages and death rates. In a year, about
-`r num(round(children, -2), 0)` of them would be 5 to 9 years old, and only about
-`r num(children * idn$rate[2], 0)` of those would be expected to die. One death
-more or fewer would move that rate a long way.
+study. A small district often cannot give a steady one. Imagine 30,000 people
+with Indonesia's ages and death rates. In a year about `r num(round(children, -2), 0)` of them would be
+5 to 9 years old, and only about `r num(children * idn$rate[2], 0)` of those would be expected to die. One
+death more or fewer would move that rate a long way.
 
-So we turn the question round. Borrow the *rates* instead of the people. Take
-Japan's death rates as the yardstick, and ask how many deaths Indonesia would
-have had if its own people had died at those rates.
+So we turn the question round and use the *rates* of one country instead of the
+people. Take Japan's death rates as the yardstick, and ask how many deaths
+Indonesia would have had if its own people had died at those rates.
 
 ::: {.walkthrough title="How many deaths would Indonesia have at Japan's rates?"}
 ```{r}
@@ -406,8 +397,8 @@ Japan's rates would give its people.
 
 That ratio of observed to expected deaths is the **standardised mortality
 ratio**, or **SMR**, and the method is **indirect standardisation**. An SMR of 1
-means as many deaths as the yardstick predicts; above 1 means more. Many reports
-multiply it by 100.
+means as many deaths as the yardstick predicts, and above 1 means more. Many
+reports multiply it by 100.
 
 ```{r}
 #| chunk: smr-all
@@ -418,15 +409,14 @@ c(observed_thousands = observed_all / 1000,
   SMR = observed_all / expected_all)
 ```
 
-The wide groups mislead again. With all 17, the expected deaths are
-`r num(expected_all / 1000, 0)` thousand, not `r num(sum(expected), 0)`, and the
-SMR is `r num(observed_all / expected_all)`. To work out an SMR for a district
-you need only its total number of deaths, its people by age, and the yardstick's
+The wide groups mislead again. With all 17, the expected deaths are `r num(expected_all / 1000, 0)`
+thousand rather than `r num(sum(expected), 0)`, and the SMR is `r num(observed_all / expected_all)`. An SMR for a district
+needs only its total number of deaths, its people by age, and the yardstick's
 rates.
 
-The price is that an SMR compares a place with the yardstick. It does not
-safely compare two places with each other, because each SMR is weighted by its
-own people's ages, as the next box shows.
+The price is that an SMR compares a place with the yardstick. It does not safely
+compare two places with each other, because each SMR is weighted by the ages of
+its own people, as the next box shows.
 
 ::: {.deeper title="Why two SMRs should not be compared"}
 Take Indonesia's death rates and give them to two different sets of people:
@@ -475,8 +465,8 @@ rbind(mostly_young = sapply(towns[, -1], weighted.mean,
       older = sapply(towns[, -1], weighted.mean, w = older))
 ```
 
-Town A has 2 deaths per 1,000 among the young and 40 among the old. Town B has 4
-and 30. A is better for the young, B for the old.
+Town A has 2 deaths per 1,000 among the young and 40 among the old, and town B
+has 4 and 30. A is better for the young and B for the old.
 
 ```{r}
 #| label: tbl-towns
@@ -494,31 +484,23 @@ knitr::kable(
 ```
 
 @tbl-towns gives two opposite verdicts from the same towns. When age-specific
-rates cross like this, show them age by age. The honest answer is "it depends
-how old you are", and no single number can say that.
+rates cross like this, show them age by age. Which town is worse depends on how
+old you are, and no single number can say that.
 
-::: {.takeaway}
-A standardised rate is for comparing, not for counting. Look at the rates by age
-before you trust it.
-:::
+## What goes to the officer
 
-## What we can tell the health officer
-
-Do fewer deaths per 1,000 show that Indonesia is healthier than Japan? No.
-Fewer die because Indonesia is younger. At equal ages, its death rate in 2019
-was far higher.
-
-The numbers do not say *why*. Food, smoking, money, the distance to a clinic:
-we have recorded none of this, only age and death. They are no verdict on how
-Indonesia is run. They speak of dying, not of being ill, although the same
-method works for the share of people with high blood pressure. And they describe
-two countries, not any one district or person.
+The officer asks what else the two countries' figures say. You begin with what
+they leave out. They do not say *why*
+more die at each age in Indonesia. We have recorded only age and death, nothing
+of food, smoking, money or the distance to a clinic, so they are no verdict on
+how Indonesia is run. They speak of dying and say nothing about who is ill,
+although the same method works for the share of people with high blood pressure.
+And they describe two countries, with no word about any one district or person.
 
 They are estimates, too. In 2017, researchers wrote that Indonesia had no
 complete, accurate and continuous record of its deaths.[^wahab] So read these
-figures as rough. The usual margin of error would not show this doubt: with
-over a million deaths it would be tiny, since it covers only the play of
-chance.
+figures as rough. The usual margin of error would not show this doubt. With over
+a million deaths it would be tiny, since it covers only the play of chance.
 
 ::: {.deeper title="Where the numbers come from, and why they differ from published ones"}
 The people by age are the World Bank's figures for 2019. The death rates are
@@ -598,12 +580,17 @@ was `r num(observed_all / expected_all, 2)`
 age-specific rates.
 :::
 
-The health officer reads the note twice. "Older, then, not healthier. Fine. But
-nobody comes to me about deaths from everything. They come about one disease.
-Take dengue: who catches it, where, and in which months?"
+The officer asks for one line to keep. You write that Indonesia's death rate in
+2019 was `r num(standardised(idn, idn$standard) / standardised(jpn, jpn$standard))` times Japan's at equal ages, those of the WHO standard.
 
-We can now compare places without being fooled by age. Next we look at one
-disease closely, in [Who, Where, When](/lectures/community-epidemiology/description/).
+::: {.takeaway}
+At the ages of the WHO standard, Indonesia's death rate in 2019 was `r num(standardised(idn, idn$standard))` per
+1,000 and Japan's `r num(standardised(jpn, jpn$standard))`. The figures serve to compare the two countries and
+count nobody's deaths.
+:::
+
+"Older, then, and not healthier," says the officer, and writes the name of the
+standard beside the figure.
 
 [^data]: People by age: World Bank, World Development Indicators,
     [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Death rates: from

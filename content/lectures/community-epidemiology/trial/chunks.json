@@ -43,7 +43,7 @@
     },
     "fig-wedge": {
       "alt": "A grid of 8 health centres by 5 periods. In period 1 all have usual care. In each later period two more centres switch to new care, so that the new tiles form a staircase, and in period 5 all 8 have new care.",
-      "caption": "A plan, not data, for the 8 puskesmas of our simulated district. Chance sets the order in which they switch.",
+      "caption": "A plan for the 8 puskesmas of our simulated district, with no data in it. Chance sets the order in which they switch.",
       "code": "set.seed(2025) # the lot that sets the order\nswitch_in <- sample(rep(2:5, each = 2))\nplan <- expand.grid(centre = 1:8, period = 1:5)\nplan$care <- ifelse(plan$period >= switch_in[plan$centre],\n                    \"new\", \"usual\")\nfirst_to_switch <- order(switch_in)\nggplot(plan, aes(period,\n                 factor(centre, levels = rev(first_to_switch)))) +\n  geom_tile(aes(fill = care), colour = \"white\", linewidth = 1.5) +\n  geom_text(data = subset(plan, care == \"new\"), aes(label = care),\n            colour = \"white\") +\n  scale_fill_manual(\n    values = c(new = \"#0f7981\", usual = \"#dadbdb\")) +\n  labs(x = \"Period (grey: usual care)\", y = \"Puskesmas\") +\n  theme(legend.position = \"none\",\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-wedge-1.svg",
       "output": ""
@@ -95,8 +95,8 @@
     "content/lectures/community-epidemiology/trial/figures/fig-counting-1.svg": "e5830b53daa732694916aa52a2e33a5c0e1e2f3f7111537ef1f6b0a628508dbf",
     "content/lectures/community-epidemiology/trial/figures/fig-size-1.svg": "af339badf773cf8c1099161f758b4c74e8afd30fbc1efd760f97c9557d531a93",
     "content/lectures/community-epidemiology/trial/figures/fig-wedge-1.svg": "c89319b233fa58545777f100163dea3fff3b3ec935ef22a0a3d0e37b2d80f433",
-    "content/lectures/community-epidemiology/trial/index.md": "707f9b0605a80c00144b7685be00d351467726e77e4d5fab5820f86234327416",
-    "content/lectures/community-epidemiology/trial/index.qmd": "0472d7c3561a0f150801bf8379f1a486765da02060964ab663c264ad545d7883",
+    "content/lectures/community-epidemiology/trial/index.md": "985c1011668c8daf1741685794a06810b53daa9f04b237a8e5dd1c5509a71eb8",
+    "content/lectures/community-epidemiology/trial/index.qmd": "1a69f9f7f53a75d2add6716873009be96c3c75c616038dc987b8cff96bd4ad8e",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

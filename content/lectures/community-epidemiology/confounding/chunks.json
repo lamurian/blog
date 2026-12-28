@@ -26,28 +26,28 @@
     },
     "fig-ages": {
       "alt": "Dot chart of the share who died within nine years, by age group, for current smokers and everybody else. In the forties 7 against 2 in 100, in the fifties 15 against 6, in the sixties 28 against 13, in the seventies 50 against 31. All ages together only 18 against 12. The share who smoke falls from 28% in the forties to 10% in the seventies.",
-      "caption": "US adults, 9,214 people: in every age group current smokers died more often than others within nine years. With all ages together the gap looks small.",
+      "caption": "US adults, 9,214 people. In every age group current smokers died more often than others within nine years. With all ages together the gap looks small.",
       "code": "library(ggplot2)\nrows <- c(ages, \"All ages\")\nboth <- rbind(known, transform(known, band = \"All ages\"))\nshare <- tapply(both$smokes, factor(both$band, rows), mean)\nnames_y <- paste0(rows, \"\\n\", round(100 * share), \"% smoke\")\ndots <- aggregate(dead ~ band + smokes, both, mean)\ndots$row <- factor(dots$band, rev(rows), rev(names_y))\ndots$who <- ifelse(dots$smokes, \"Current smokers\",\n                   \"Everybody else\")\nggplot(dots, aes(100 * dead, row, colour = who)) +\n  geom_line(aes(group = row), colour = \"#dadbdb\",\n            linewidth = 2) +\n  geom_hline(yintercept = 1.5, linetype = \"dotted\") +\n  geom_point(aes(shape = who), size = 3.5) +\n  geom_text(aes(label = round(100 * dead)), vjust = -0.8,\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0, 55)) +\n  labs(x = \"Dead within nine years (%)\", y = NULL,\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-ages-1.svg",
       "output": ""
     },
     "fig-diagram": {
       "alt": "Three small diagrams. Confounder: arrows from age to smoking and to death, and from smoking to death. Mediator: an arrow from body weight to blood pressure and from there to death, and another straight from body weight to death. Collider: arrows from a bad knee and from poor hearing both point to a clinic visit, with no arrow between knee and hearing.",
-      "caption": "Three ways a third thing can stand. A drawing of ideas, not data.",
+      "caption": "Three ways a third thing can stand. A drawing of ideas, with no data.",
       "code": "kinds <- c(\"Confounder: a common cause\",\n           \"Mediator: a step on the way\",\n           \"Collider: a common effect\")\nkinds <- factor(kinds, levels = kinds)\nnode <- function(k, x, y, label) {\n  data.frame(kind = kinds[k], x, y, label)\n}\nnodes <- rbind(\n  node(1, c(2, 0.6, 3.4), c(2, 1, 1),\n       c(\"Age\", \"Smoking\", \"Death\")),\n  node(2, c(0.6, 2, 3.4), c(2, 1, 2),\n       c(\"Body weight\", \"Blood pressure\", \"Death\")),\n  node(3, c(0.6, 3.4, 2), c(2, 2, 1),\n       c(\"Bad knee\", \"Poor hearing\", \"Clinic visit\")))\n# an arrow from one node to another, stopping short of both\narrow_to <- function(k, from, to, gap = 0.24) {\n  at <- nodes[nodes$kind == kinds[k], ]\n  p <- at[from, c(\"x\", \"y\")]\n  q <- at[to, c(\"x\", \"y\")]\n  data.frame(kind = kinds[k],\n    x = p$x + gap * (q$x - p$x), y = p$y + gap * (q$y - p$y),\n    xend = q$x - gap * (q$x - p$x),\n    yend = q$y - gap * (q$y - p$y))\n}\narrows <- rbind(\n  arrow_to(1, 1, 2), arrow_to(1, 1, 3), arrow_to(1, 2, 3, 0.2),\n  arrow_to(2, 1, 2), arrow_to(2, 2, 3), arrow_to(2, 1, 3, 0.22),\n  arrow_to(3, 1, 3), arrow_to(3, 2, 3))\nggplot(nodes, aes(x, y)) +\n  geom_segment(data = arrows,\n    aes(xend = xend, yend = yend), linewidth = 0.7,\n    arrow = grid::arrow(length = grid::unit(7, \"pt\"),\n                        type = \"closed\")) +\n  geom_label(aes(label = label), fill = \"white\") +\n  facet_wrap(~kind, ncol = 1) +\n  coord_cartesian(xlim = c(0, 4), ylim = c(0.8, 2.2)) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-diagram-1.svg",
       "output": ""
     },
     "fig-modify": {
       "alt": "Risk ratios with 95% intervals by age group. High blood pressure: 3.1 in the forties, 1.9 in the fifties, 1.4 in the sixties, 1.1 in the seventies, where the interval reaches 1. Current smoking against everybody else: 3.1, 2.6, 2.2 and 1.6.",
-      "caption": "US adults, death within nine years: both risk ratios are smaller in older age groups, above all for blood pressure.",
+      "caption": "US adults, death within nine years. Both risk ratios are smaller in older age groups, above all for blood pressure.",
       "code": "both_age <- data.frame(rbind(high_age, smoke_age))\nboth_age$age <- factor(rep(ages, 2), ages)\nboth_age$what <- rep(c(\"High blood pressure\",\n                       \"Current smoking\"), each = 4)\nside <- position_dodge(width = 0.5)\nggplot(both_age, aes(age, ratio, colour = what, shape = what)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\") +\n  geom_errorbar(aes(ymin = ratio * exp(-1.96 * se_ln),\n                    ymax = ratio * exp(1.96 * se_ln)),\n                width = 0.2, position = side) +\n  geom_point(size = 3, position = side) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  scale_y_log10(breaks = 1:5) +\n  labs(x = \"Age\", y = \"Risk ratio (log scale)\",\n       colour = NULL, shape = NULL)",
       "figure": "figures/fig-modify-1.svg",
       "output": ""
     },
     "fig-turn": {
       "alt": "Hazard ratios of death with 95% intervals, in two panels. High blood pressure: 2.45 crude, 1.40 with age and sex, 1.28 with more. Current against never smoking: 2.00 crude, 2.69 with age and sex, 2.31 with income added.",
-      "caption": "US adults: taking age and sex into account moves the two hazard ratios opposite ways. The last row of each uses the 8,357 and 8,460 people with every answer.",
+      "caption": "Among US adults, taking age and sex into account moves the two hazard ratios opposite ways. The last row of each uses the 8,357 and 8,460 people with every answer.",
       "code": "steps <- c(\"Crude\", \"Age and sex\", \"And more\")\npanels <- c(\"High blood pressure\",\n            \"Current smoking, against never\")\nest <- data.frame(rbind(hr_high, hr_smoke))\nnames(est) <- c(\"hr\", \"low\", \"high\")\nest$step <- factor(rep(steps, 2), rev(steps))\nest$panel <- factor(rep(panels, each = 3), panels)\nggplot(est, aes(hr, step)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\") +\n  geom_errorbar(aes(xmin = low, xmax = high), width = 0.25,\n                colour = \"#0f7981\", orientation = \"y\") +\n  geom_point(size = 3) +\n  geom_text(aes(label = sprintf(\"%.2f\", hr)), vjust = -0.8) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_x_continuous(limits = c(0.9, 3.2)) +\n  scale_y_discrete(expand = expansion(add = c(0.6, 0.9))) +\n  labs(x = \"Hazard ratio (1: no difference)\", y = NULL)",
       "figure": "figures/fig-turn-1.svg",
       "output": ""
@@ -91,8 +91,8 @@
     "content/lectures/community-epidemiology/confounding/figures/fig-diagram-1.svg": "2403e0c75613f3c326290fe98edc17e3b966b607dbb341c9ee11db180893408d",
     "content/lectures/community-epidemiology/confounding/figures/fig-modify-1.svg": "2a78bf9e9ed3657e3b3a2c54d1600dc75bb3455e12ecbecdc202bb5e185eab37",
     "content/lectures/community-epidemiology/confounding/figures/fig-turn-1.svg": "72480033b71fec6b1ca103135c442ca83a06d79f65436eea1c6588fa6e21b27f",
-    "content/lectures/community-epidemiology/confounding/index.md": "abd379ff3dbcb825f9bdfb4e860dd580c08e48415c1e1a2b0352066eba181525",
-    "content/lectures/community-epidemiology/confounding/index.qmd": "d554d1a52f642f5b8b284e10bc82f3e4272fc544ddf97e30fc5a65ba50673362",
+    "content/lectures/community-epidemiology/confounding/index.md": "744f8586046413db0256ccc575ee26f018158717213eb6d7265ab4eeaaa1faec",
+    "content/lectures/community-epidemiology/confounding/index.qmd": "0e2715c7c056435a1a5f2bb5ebd579653339f7fc38ea2916228b749c7faecf38",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
     "content/lectures/data/bp.csv": "99712f10523f328f2acc849cfd9785f10ad128690baeaf57a4d12778171920d3",
     "content/lectures/data/cases.csv": "3b3876b572ffffb07adcd0bd75d33f925afe66c6ed82853b34f8a75393d464ed",

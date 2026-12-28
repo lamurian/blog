@@ -39,32 +39,31 @@ mean(district$high)       # the truth, adults
 mean(children$vaccinated) # the truth, children
 ```
 
+A map of the district lies on your desk, 96 villages around 8 health centres in
+a part of Indonesia that we made up. The
+[first chapter](/lectures/community-epidemiology/population/) tells how you came
+to work at its health office. Each centre is a **puskesmas**, the public health centre that serves
+a subdistrict.
+
 "Measure everybody," says the health officer. "Every adult's blood pressure, and
 every small child's vaccines."
 
-"With six people and a month?"
+"With six people and twenty working days?" The district has
+`r num(nrow(district))` adults, so each of your six people would have to measure
+`r num(nrow(district) / 120)` a day. "Then visit thirty villages," says the
+officer, and wants to know whether thirty can speak for all 96.
 
-The district is invented: its villages and people are **simulated** by a
-computer program. It has `r num(nrow(district))` adults in `r nrow(villages)` villages,
-around `r length(unique(villages$centre))` **puskesmas**, the public health
-centres of its subdistricts. In twenty working days, each of your six people
-would have to measure `r num(nrow(district) / 120)` adults a day. There are no figures here
-to [compare](/lectures/community-epidemiology/association/) yet. Somebody has to knock on
-doors.
-
-"Then visit thirty villages," says the officer. But can thirty villages speak
-for a whole district?
-
-Simulation lets us find out, because we hold the true answers. Of the adults,
+Because the district was made by computer, we can find out, since we also hold
+the true answers. Of the adults,
 `r pct(mean(district$high), 1)` have high blood pressure (140/90 mm Hg or
 higher, ever told that it is high, or treated for it). Of the
 `r num(nrow(children))` children of 1 to 4 years,
 `r pct(mean(children$vaccinated), 1)` have had all their basic vaccines. A real
-survey never learns these numbers, so ours must not peek.
+survey never has these numbers, so the team must not see them.
 
 ## The easy villages give the wrong answer
 
-The first idea is to go where it is easy: take the thirty villages closest to
+The first idea is to go where it is easy. We take the thirty villages closest to
 their puskesmas and, generously, measure everybody there.
 
 ```{r}
@@ -78,7 +77,7 @@ c(nrow(easy_children), mean(easy_children$vaccinated))
 
 ```{r}
 #| label: tbl-near
-#| tbl-cap: "The nearest villages make the district look better vaccinated than it is (simulated district)."
+#| tbl-cap: "The nearest villages make the district look better vaccinated than it is. Simulated district."
 #| echo: false
 knitr::kable(
   data.frame(
@@ -102,11 +101,7 @@ Looking harder cannot help, since we already counted everyone there. An error
 that comes from *who* gets chosen, and does not shrink when you choose more of
 the same kind, is **bias**, as at the
 [clinic door](/lectures/community-epidemiology/population/). The cure is to leave the choice
-to chance.
-
-::: {.takeaway}
-A large sample of the wrong people is still the wrong people.
-:::
+to chance. A large sample drawn from the wrong people stays wrong.
 
 ## Let chance choose
 
@@ -131,7 +126,7 @@ A typical draw of 360 adults lands in `r median(visited)` of our
 
 So we draw in stages: 30 villages, then 12 households in each, then one adult
 in each household. That is 360 again, a dozen at every stop.
-This is a **cluster sample**, and each village is a cluster. But which 30?
+This is a **cluster sample**, and each village is a cluster.
 
 ## A big village buys more lottery tickets
 
@@ -158,8 +153,6 @@ at random in the first, then step forward one stretch at a time. Each village
 you step into is in. A long village catches a step more easily than a short one,
 and none is long enough to catch two. So our plan drew its 30.
 
-Does every house now have a fair chance?
-
 ::: {.walkthrough title="Does a house in a small village have the same chance as one in a big village?"}
 ```{r}
 #| chunk: chance
@@ -174,24 +167,24 @@ village_in * house_in
 1. A village's chance is 30 times its share of the line. Our smallest has
    `r size[1]` households, our biggest `r size[2]`.
 
-   Small: 30 × `r size[1]` / `r num(sum(villages$households))` =
+   Small, 30 × `r size[1]` / `r num(sum(villages$households))` =
    `r pct(village_in[1], 1)`
 
-   Big: 30 × `r size[2]` / `r num(sum(villages$households))` =
+   Big, 30 × `r size[2]` / `r num(sum(villages$households))` =
    `r pct(village_in[2], 1)`
 
 2. In a village that is in, 12 households are drawn.
 
-   Small: 12 / `r size[1]` = `r pct(house_in[1], 1)`
+   Small, 12 / `r size[1]` = `r pct(house_in[1], 1)`
 
-   Big: 12 / `r size[2]` = `r pct(house_in[2], 1)`
+   Big, 12 / `r size[2]` = `r pct(house_in[2], 1)`
 
 3. A house needs both pieces of luck, so we multiply.
 
-   Small: `r pct(village_in[1], 1)` × `r pct(house_in[1], 1)` =
+   Small, `r pct(village_in[1], 1)` × `r pct(house_in[1], 1)` =
    `r pct(village_in[1] * house_in[1], 1)`
 
-   Big: `r pct(village_in[2], 1)` × `r pct(house_in[2], 1)` =
+   Big, `r pct(village_in[2], 1)` × `r pct(house_in[2], 1)` =
    `r pct(village_in[2] * house_in[2], 1)`
 
 ::: {.result}
@@ -206,14 +199,14 @@ $$\frac{30\,h}{H} \times \frac{12}{h} = \frac{360}{H}$$
 :::
 :::
 
-Households are now equal. Adults are not. Someone who lives alone is picked
+Households are now equal, but adults still differ. Someone who lives alone is picked
 whenever the house is, while in a house of four adults each has one chance in
 four. So the answer from that house counts four times. The number that says how
 much an answer counts is its **weight**.
 
 ## Chance must reach the door
 
-Convenience creeps back in at the door, so the team needs rules.
+At the door the easy choice creeps back in, so the team needs these rules.
 
 - List the households with the **kader**, the village health volunteers. A house
   not listed has no chance.
@@ -222,8 +215,8 @@ Convenience creeps back in at the door, so the team needs rules.
 - Anybody may refuse. Decide beforehand where to send an adult whose pressure is
   high.
 
-An old shortcut skips the list: spin a bottle and walk the way it points. In
-The Gambia it gave vaccine coverage close to that of a more careful method,
+An old shortcut skips the list. The team spins a bottle and walks the way it
+points. In The Gambia it gave vaccine coverage close to that of a more careful method,
 which the authors still preferred, because the walk is not a proper draw by
 chance.[^gambia]
 
@@ -305,7 +298,7 @@ and nobody could count on it.
 
 ```{r}
 #| label: fig-thousand
-#| fig-cap: "How far 4,000 surveys of each kind landed from the truth (simulated district). Darker bars missed by more than 5 points."
+#| fig-cap: "How far 4,000 surveys of each kind landed from the truth. Darker bars missed by more than 5 points. Simulated district."
 #| fig-alt: "Four histograms, one above the other, all centred on zero. Vaccine surveys of single children mostly stay within 5 points of the truth, while village surveys of vaccines spread much wider, to beyond 10 points on both sides. For blood pressure the two piles are both narrow, the village one a little wider."
 #| fig-height: 5.6
 library(ggplot2)
@@ -324,8 +317,8 @@ ggplot(shots, aes(miss, fill = far)) +
        y = "Surveys")
 ```
 
-All four piles in @fig-thousand centre on zero: chance does not lean. What
-differs is the width.
+All four piles in @fig-thousand centre on zero, because chance does not lean to
+one side. They differ in width.
 
 ::: {.keynumber value="`r num(100 * within5[2])` in 100"}
 village surveys of vaccine coverage landed within 5 points of the truth. Samples
@@ -334,7 +327,8 @@ of children drawn one by one did so `r num(100 * within5[1])` times in 100.
 
 For blood pressure, village surveys came that close
 `r num(100 * within5[4])` times in 100 and one-by-one samples
-`r num(100 * within5[3])`. The same villages send a very different bill.
+`r num(100 * within5[3])`. Drawing by village costs the blood pressure figure
+little and the vaccine figure much.
 
 ::: {.deeper title="How the repeated surveys were drawn"}
 The draw in steps along a list is called **systematic** sampling. It uses a
@@ -366,13 +360,13 @@ household had the same chance. For vaccines it scatters less than the usual
 formulas will claim, and nothing in one survey could tell us so.
 :::
 
-## A neighbour is not a stranger
+## Neighbours repeat each other
 
-Why should vaccines pay more? Look at everybody in every village.
+To see why vaccines pay more, we look at everybody in every village.
 
 ```{r}
 #| label: fig-villages
-#| fig-cap: "Villages differ far more in vaccine coverage than in blood pressure (simulated district, one dot a village). Some of the vaccine scatter is chance: a village has only 5 to 30 children."
+#| fig-cap: "Villages differ far more in vaccine coverage than in blood pressure, one dot a village. Some of the vaccine scatter is chance, since a village has only 5 to 30 children. Simulated district."
 #| fig-alt: "Two strips of 96 dots on a scale from 0 to 100 per cent. The shares of adults with high blood pressure crowd between about 20 and 50 per cent. The shares of vaccinated children are spread over the whole scale."
 #| fig-height: 3.6
 what <- c("Children with all vaccines",
@@ -394,14 +388,15 @@ ggplot(share, aes(share, 0)) +
         panel.grid.major.y = element_blank())
 ```
 
-In @fig-villages blood pressure stays fairly close to the district's line.
-Vaccine coverage does not: in this simulated world, some villages trust vaccines
-and some do not.
+In @fig-villages blood pressure stays fairly close to the district's line, while
+vaccine coverage is spread across the whole scale. In this district some villages
+trust vaccines and some do not.
 
 So a second child from a village tells us less than the first, because we can
-half guess the answer. How alike neighbours are is measured by the
-[**intracluster correlation**](/lectures/statistics/dependence/): 0 when two neighbours are no more alike than two
-strangers, 1 when everybody in a village is the same.
+half guess the answer. The
+[**intracluster correlation**](/lectures/statistics/dependence/) measures how
+alike neighbours are. It is 0 when two neighbours are no more alike than two
+strangers and 1 when everybody in a village is the same.
 
 ```{r}
 #| chunk: icc
@@ -423,12 +418,8 @@ rho
 It is `r num(rho[1], 2)` for vaccines and `r num(rho[2], 2)` for blood pressure.
 The first may look small, but it acts on every extra child in every village.
 
-::: {.takeaway}
-A neighbour tells you less than a stranger.
-:::
-
-How much less? Across the repeated surveys, the results scatter by chance. The
-typical size of that scatter (their standard deviation) is the **standard
+Across the repeated surveys the results vary by chance, and the
+typical size of that variation (their standard deviation) is the **standard
 error**.
 
 ::: {.walkthrough title="How many children is our village survey worth?"}
@@ -445,9 +436,9 @@ n_child / deff["vaccines"]
 
 1. Take the standard error of each kind of survey, in percentage points.
 
-   One by one: `r num(100 * se_child[1], 2)`
+   One by one, `r num(100 * se_child[1], 2)`
 
-   30 villages: `r num(100 * se_child[2], 2)`
+   30 villages, `r num(100 * se_child[2], 2)`
 
 2. Divide the second by the first and square it, because halving a standard
    error takes four times as many people.
@@ -469,8 +460,8 @@ $$\text{design effect} = \frac{\text{SE}_{\text{villages}}^2}{\text{SE}_{\text{o
 :::
 :::
 
-That squared ratio is the **design effect**: how many times as many people a
-design needs to match a simple random sample. It is
+That squared ratio is the **design effect**, the number of times as many people
+a design needs to match a simple random sample. It is
 `r num(deff[1], 1)` for vaccines and `r num(deff[2], 1)` for blood pressure, and
 some of the second comes from the uneven weights.
 
@@ -478,8 +469,8 @@ some of the second comes from the uneven weights.
 
 In real life you get one survey and no answer key. How far off it might be shows
 in how much your own 30 villages differ. That gives a **95%
-confidence interval**: a range made by a recipe that should catch the truth in
-about 95 surveys of 100. The tempting mistake is to treat the children as drawn
+confidence interval**, a range made by a recipe that should catch the truth in
+about 95 surveys of 100. The recipe goes wrong if it treats the children as drawn
 one by one.
 
 ```{r}
@@ -499,8 +490,8 @@ held_adult
 
 For vaccines, the recipe that forgets the villages caught the truth in only
 `r num(100 * held_child[2])` surveys of 100, and the one that counts them in
-`r num(100 * held_child[1])`. Forget the villages and you claim to know more
-than you do.
+`r num(100 * held_child[1])`. A survey that leaves out the villages claims to
+know more than it does.
 
 This survey also speaks only for the district. Ten children cannot tell you
 whether their village is the one falling behind.
@@ -527,7 +518,7 @@ ceiling(alone * planned / 10)
    0.18. The first child counts in full, and each of the nine others repeats
    part of it.
 
-   design effect: 1 + 9 × 0.18 = `r num(planned, 2)`
+   Design effect = 1 + 9 × 0.18 = `r num(planned, 2)`
 
 3. So the villages need that many times more.
 
@@ -551,7 +542,7 @@ repeats, 95 surveys in 100 then fell within about
 `r num(100 * 1.96 * sd(child_30["p", ]))` points of the truth for vaccines, and
 `r num(100 * 1.96 * sd(adult_30["p", ]))` for blood pressure.
 
-Planners borrow the correlation from earlier surveys. For years the World Health Organization's usual vaccine survey took 30 clusters of 7
+Planners take the correlation from earlier surveys. For years the World Health Organization's usual vaccine survey took 30 clusters of 7
 children, planned on a design effect of 2.[^who] In each state of that Nigerian survey, 101
 children drawn one by one would have done. The planners asked for 210
 households, to make up for clusters and for people not reached. If you can pay
@@ -678,30 +669,24 @@ In a paper: "Among US adults in 2017 and 2018, `r pct(us, 1)` had hypertension
 linearisation."
 :::
 
-Done that way, plausible values for the US share run from
-`r pct(us - qt(0.975, df) * se_us, 1)` to
-`r pct(us + qt(0.975, df) * se_us, 1)` (a 95% confidence interval), and the
-design effect is about
-`r num((se_us / se_naive)^2, 1)`, from clusters and very unequal weights. For
-this one question, `r num(nrow(bp))` examined adults are worth about
-`r num(round(nrow(bp) / (se_us / se_naive)^2, -2))` drawn one by one.
+Done that way, the US share is `r pct(us, 1)` with a 95% confidence interval of
+`r pct(us - qt(0.975, df) * se_us, 1)` to `r pct(us + qt(0.975, df) * se_us, 1)`,
+and the design effect is about `r num((se_us / se_naive)^2, 1)`, from clusters and
+very unequal weights. For this one question, `r num(nrow(bp))` examined adults
+are worth about `r num(round(nrow(bp) / (se_us / se_naive)^2, -2))` drawn one by
+one.
 
-## The plan
-
-To the health officer:
-
-> Thirty villages, drawn by chance in proportion to their households. In each, 12
-> households from a list and one adult in each, and up to 10 small children from
-> a list of their own. Expect the blood pressure figure within about
-> `r num(100 * 1.96 * sd(adult_30["p", ]))` points and vaccine coverage within
-> about `r num(100 * 1.96 * sd(child_30["p", ]))`. Do not rank villages with it.
+## Three sentences for the officer
 
 So thirty villages can speak for a district, if chance picks them and their
-doors, and if we admit that neighbours repeat each other.
+doors. You write the officer three sentences.
 
-Six weeks later a box lands on your desk: 360 adult forms, each typed in twice.
-The plan was good. Whether what comes back is any good is the next chapter,
-[Between the Doorstep and the Table](/lectures/community-epidemiology/fieldwork/).
+> We draw thirty villages by chance, in proportion to their households, then 12
+> households in each from a list with one adult in each, and up to 10 small
+> children from a list of their own. Expect the blood pressure figure within about
+> `r num(100 * 1.96 * sd(adult_30["p", ]))` points of the truth and vaccine
+> coverage within about `r num(100 * 1.96 * sd(child_30["p", ]))`. The survey
+> cannot rank villages.
 
 [^gambia]: Milligan, P., Njie, A., & Bennett, S. (2004). Comparison of two
     cluster sampling methods for health surveys in developing countries.

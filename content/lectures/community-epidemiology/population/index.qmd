@@ -29,18 +29,23 @@ n_district <- nrow(read.csv("../../data/district.csv"))
 places_list <- read.csv("../../data/villages.csv") # simulated
 ```
 
-Somebody new is waiting at the heart clinic. It is the health officer of the
-district, who answers for the health of everybody who lives there, and not only
-of those who walk through our door.
+The health officer comes to the heart clinic with a meeting ahead. The officer
+answers for everybody who lives in a district in Indonesia that does not exist,
+with `r nrow(places_list)` villages around `r length(unique(places_list$centre))` health centres. The district meeting
+will decide what to do first. The officer will have ten minutes and one page
+there, and whatever is left off that page is likely to get nothing.
 
-The doctor opens the clinic's folder. "`r pc(p_clinic)` in 100 of our patients have heart
-disease," says the doctor.
+You look after the clinic's numbers. On your desk is its folder of `r num(nrow(folder))`
+patients, examined at the Cleveland Clinic in the 1980s. In our story they are
+the clinic's.
 
-"And the rest of the district?" asks the health officer.
+"`r pc(p_clinic)` in 100 of our patients have heart disease," says the doctor. "The sick
+come to us. Start the page from them."
 
-The folder has no answer. Everybody in it, by definition, arrived. From today you
-are lent to the health office, and the first question is this: **who never
-reached the clinic?**
+"And the people who never came?" asks the officer.
+
+The folder cannot say, because everybody in it arrived, and nobody has counted
+those who stayed away. The doctor lends you to the health office and keeps the folder. Your first job is to find out **who never reached the clinic**.
 
 ```{r}
 #| chunk: clinic
@@ -59,22 +64,20 @@ sick <- sum(heart$disease)
 ci <- binom.test(sick, n_heart)$conf.int
 ```
 
-The `r n_heart` patients in the folder are real people. They were examined at the
-Cleveland Clinic, in the United States, in the 1980s; in our story they are
-ours.[^heart] The district is different. It has `r nrow(places_list)` villages and
-`r length(unique(places_list$centre))` *puskesmas* (public health centres, each
-serving a subdistrict), and we invented all of it. Its data are **simulated**,
-made up by a computer.
+The patients in the folder are real people.[^heart] The district and everybody in it were made up by a computer.
+We call it our district. Each of its health centres is a
+*puskesmas*, the public health centre that serves a subdistrict.
 
 ## The doctor's figure does not travel
 
-The quickest answer is to carry our figure out of the door. The district has
-`r num(n_district)` adults. If `r pc(p_clinic)` in 100 of them had heart
+The quickest way to fill the page is to carry our figure out of the door. The
+district has `r num(n_district)` adults, and if `r pc(p_clinic)` in 100 of them had heart
 disease, that would be about `r num(round(n_district * p_clinic, -2))` people.
 
-The health officer does not believe it, and we have no count of heart disease in
-the district. So we borrow people who were not picked at a clinic: a large
-survey of US households in 2022.[^meps] They are not our district either.
+The officer does not believe it. We have no count of heart disease in the
+district, so we look at people who were not picked at a clinic, in a large
+survey of US households in 2022.[^meps] They are no more our district than the
+patients are, but nobody had to be ill to get into the survey.
 
 ```{r}
 #| chunk: usa
@@ -114,14 +117,14 @@ ggplot(tiles, aes(x, y, fill = disease)) +
         panel.grid.major = element_blank())
 ```
 
-@fig-two puts `r pc(p_clinic)` in 100 beside about `r pc(p_usa)` in 100. Before
-making anything of the gap, notice that the two are not the same measurement.
+@fig-two puts `r pc(p_clinic)` in 100 beside about `r pc(p_usa)` in 100. The two were not measured the same way.
 
-Our patients had **angiography**: dye is put into the heart's arteries and X-rays
-are taken. Heart disease here means an artery narrowed by more than
+Our patients had **angiography**, in which dye is put into the heart's arteries
+and X-rays are taken. Heart disease here means an artery narrowed by more than
 half.[^uci] The US figure counts people who had ever been told that they have
-coronary heart disease, a disease of those same arteries. Disease that nobody
-has looked for is missing from it. The countries and decades differ too.
+coronary heart disease, a disease of those same arteries. It misses any disease
+that nobody has looked for. The two also come from different countries and
+decades.
 
 ::: {.deeper title="The two heart figures, checked"}
 The US figure uses the survey's weights: some kinds of people are asked more
@@ -155,11 +158,10 @@ This copy of the folder holds one patient twice. Counting that row once leaves
 `r pc(mean(unique(heart)$disease))` in 100.
 :::
 
-So the gap mixes several things. Age and sex are not the answer: US adults of the
-same ages and sexes as our patients still come to about `r pc(p_matched)` in 100.
-One thing is certain about our folder. These patients were having their arteries
-examined,[^detrano] and nobody is sent for that without a reason. A few made-up
-round numbers show what this does.
+Age and sex do not explain the gap, since US adults of the same ages and sexes
+as our patients still come to about `r pc(p_matched)` in 100. What is certain is that these patients were having their arteries examined,[^detrano]
+and nobody is sent for that without a reason. Some made-up round numbers show
+what a reason to be sent can do.
 
 ::: {.walkthrough title="How can 5 in 100 become `r pc(p_clinic)` in 100?"}
 ```{r}
@@ -176,7 +178,7 @@ sent["ill"] / sum(sent)           # share ill among those sent
 2. Heart disease gives a strong reason to be examined. Say `r sent["ill"]` of the
    `r street["ill"]` who have it are sent.
 
-3. Few of the others are sent: say `r sent["well"]` of the
+3. Few of the others are sent, say `r sent["well"]` of the
    `r num(street["well"])`, with complaints that turn out to be something
    else.
 
@@ -192,17 +194,13 @@ street has `r pc(street["ill"] / sum(street))`, and nobody made a mistake.
 :::
 
 We chose these numbers to land on our figure. They show that referral alone can
-do it, not that it did exactly this.
-
-::: {.takeaway}
-A clinic's figure describes the people who got in, through that door.
-:::
+do it. They cannot show that it did.
 
 Our own figure carries some chance as well. For patients sent for this
 examination, plausible values run from `r pc(ci[1])` to `r pc(ci[2])` in 100 (a
 95% confidence interval, which takes the patients as independent draws from such
-people). More patients would narrow it. No number of patients would make it speak
-for people who were never sent.
+people). More patients would narrow it, and it would still say nothing about
+people who were never sent.
 
 ::: {.deeper title="The formal version, and how to report it"}
 Call \(p\) the share with disease in the population, \(s_1\) the chance that
@@ -234,15 +232,15 @@ left out. The STROBE checklist lists what an observational study should report.[
 
 ## Most of it is out of sight
 
-An iceberg shows a small tip and keeps the rest under water. Think of the sick
-in a district like that, with those whom a health centre knows as the tip.
+An iceberg shows a small tip and keeps the rest under water. In a district, the
+tip is the sick whom a health centre knows about.
 
-We have no heart disease to count there. We do have blood pressure, because our
-simulated district has all `r num(n_district)` adults measured, which no real
-district has. Pressure is written as two numbers, such as 140/90 mm Hg (millimetres of
-mercury). A person here counts as having **high blood pressure** with an upper
-number of 140 or more, a lower one of 90 or more, or if they were ever told they
-have it, or are being treated for it.
+We have no heart disease to count in ours, but we have blood pressure, measured
+in all `r num(n_district)` adults, which no real district could manage. Pressure is
+written as two numbers, such as 140/90 mm Hg (millimetres of mercury). A person
+here counts as having **high blood pressure** with an upper number of 140 or
+more or a lower one of 90 or more, and also if they were ever told they have it
+or are being treated for it.
 
 ```{r}
 #| chunk: district
@@ -323,17 +321,18 @@ ggplot(berg, aes(x, y)) +
 ```
 
 The district's records hold no visits, so we take treatment as our nearest sign
-of somebody a health centre has seen. It is not the same thing: some visit and
-go home untreated, and some get their medicine elsewhere. With that warning,
-@fig-iceberg is our iceberg.
+of somebody a health centre has seen. Some people visit and go home untreated, and some get their medicine
+elsewhere, so the match is rough.
+@fig-iceberg draws the iceberg on that footing.
 
 ::: {.keynumber value="`r pc((n_high - n_told) / n_high)` in 100"}
-adults with high blood pressure in the simulated district have never been told
-that they have it.
+adults with high blood pressure in the district have never been told that they
+have it.
 :::
 
-Staying away is no failing of theirs. High blood pressure often causes no
-complaint at all. Now suppose the district office counted only the patients on treatment.
+Staying away is no failing of theirs, as high blood pressure often causes no
+complaint at all. Now suppose the district office counted only the patients on
+treatment.
 
 ::: {.walkthrough title="What if we counted only the people on treatment?"}
 ```{r}
@@ -358,9 +357,8 @@ The count through treatment is about `r num(n_high / n_treated)` times too small
 :::
 :::
 
-So a clinic can mislead in both directions. Its share of patients with a disease
-can be far too high for the street, and its count of the sick far too low for
-the district.
+So the clinic can mislead in two directions, with a share of the sick far too
+high for the street and a count of them far too low for the district.
 
 ```{r}
 #| chunk: who
@@ -402,23 +400,24 @@ by_km
 ```
 
 Those on treatment are older, and their readings are lower, since treatment
-brings pressure down. Judge the district's pressure from them and you would guess
-too low. Distance counts too. In villages within 3 km of a health centre
-`r pc(by_km[1])` in 100 of those with high blood pressure are treated, and beyond
-10 km only `r pc(by_km[3])`; those far villages are poorer as well. The levels here were set near a national survey of Indonesia in 2023,
-but an invented district is no evidence about Indonesia.[^indonesia] How people
-drop out between having a disease and controlling it returns in
-[screening](/lectures/community-epidemiology/screening/).
+brings pressure down. A district judged from them would seem to have lower
+pressure than it has. Distance counts too. In villages within 3 km of a health
+centre `r pc(by_km[1])` in 100 of those with high blood pressure are treated, and beyond
+10 km only `r pc(by_km[3])`. Those far villages are poorer as well. The levels here were
+set near a national survey of Indonesia in 2023, but an invented district is no
+evidence about Indonesia.[^indonesia]
+[Screening](/lectures/community-epidemiology/screening/) follows how people drop
+out between having a disease and controlling it.
 
 ## Say who you mean
 
-The officer asks us to be exact about "people". Picture somebody who studies the
-fish of a whole lake, but can cast a net only in one bay, and catches only some
-of the fish there.
+Before a figure goes on the page, the officer wants to know exactly which people
+it is about. Picture somebody who studies the fish of a whole lake, but can cast
+a net only in one bay, and catches only some of the fish there.
 
-The whole lake is the **target population**: everybody you want to speak about.
-The bay is the **source population**: those who could get into your study. The
-catch is the **study population**: those who did.
+The whole lake is the **target population**, everybody you want to speak about.
+The bay is the **source population**, those who could get into your study. The
+catch is the **study population**, those who did.
 
 | Population | For the officer's question and our folder |
 |:--|:--|
@@ -436,7 +435,7 @@ group holds in another is called **generalizability**. We take that up in
 
 ## The clinic can invent a link
 
-Selection can do something stranger than raise a figure. It can tie together two
+Selection can do more than raise a figure. It can tie together two
 things that have nothing to do with each other. Joseph Berkson described this
 trap in hospital records in 1946.[^berkson]
 
@@ -493,9 +492,9 @@ the `r num(sum(clinic))` who came, it is `r pc(visitors[2])` in 100 against
 `r pc(visitors[1])` (@fig-berkson). A doctor who saw only visitors might think
 that bad knees protect the ears.
 
-The reason is simple. Somebody at the clinic without a bad knee needed another
-reason to be there, such as poor hearing. Somebody with a bad knee had one
-already. Before believing a link found in patients, ask what brought
+Somebody at the clinic without a bad knee needed
+another reason to be there, such as poor hearing, while somebody with a bad knee
+had one already. So before believing a link found in patients, ask what brought
 them in.
 
 ::: {.deeper title="Berkson's bias can point either way"}
@@ -521,7 +520,7 @@ The doctor asks why this patient has high blood pressure. The health officer ask
 why one place has so much of it. Geoffrey Rose argued in 1985 that these are
 different questions with different answers.[^rose]
 
-In our simulated district, compare the villages in and around the town with the
+In our district, compare the villages in and around the town with the
 rural ones.
 
 ```{r}
@@ -585,18 +584,14 @@ clinic does, is the **high-risk strategy**. He saw a use for both, and put first
 the causes that make a disease common. The catch in moving everybody is that
 each person may gain little, a puzzle for [the chapter on burden](/lectures/community-epidemiology/burden/).
 
-::: {.takeaway}
-Why one person is ill and why a village has much illness are two questions.
-:::
-
-Prevention is also sorted into three **levels**: primary stops a disease from
-starting, secondary finds it early and acts, and tertiary limits the harm of a
-disease already there.
+Prevention is also sorted into three **levels**. Primary prevention stops a
+disease from starting, secondary finds it early and acts, and tertiary limits
+the harm of a disease already there.
 
 ## A diagnosis for a district
 
-The doctor diagnoses a patient. The health officer wants the same for the
-district: a **community diagnosis**.
+The doctor diagnoses a patient. The officer wants the same for the district, a
+**community diagnosis**.
 
 | | A patient | A district |
 |:--|:--|:--|
@@ -605,22 +600,28 @@ district: a **community diagnosis**.
 | Answer | What is wrong | Which problems, how many, in whom |
 | Next | Treatment and follow-up | Priorities, action, counting again |
 
-: The same habit of mind, turned on a place.
+: A diagnosis for one person and for a place.
 
-One difference matters. A district also has strengths to find, such as village
-health volunteers (*kader*), and people who know why their neighbours stay away.
+A district also has strengths that no patient's chart records, such as village
+health volunteers (*kader*) and people who know why their neighbours stay away.
 A review of this work speaks of assessing a community's health needs *and* its
 assets.[^ravaghi]
 
-So what do we tell the doctor? The `r pc(p_clinic)` in 100 is a fair description of the people
-who were sent for that examination. It is nobody's chance of heart disease in the
-district, and it should not be quoted as one. For heart disease in the district
-we have no figure at all. For high blood pressure our invented district shows
-most of it out of sight.
+## What goes on the page
 
-The officer nods. "Then we count. All of them, not only yours." We know whom to
-count. Now, how many, and out of whom? That is
-[Count, Then Divide](/lectures/community-epidemiology/frequency/).
+The officer wants to know what can be written down today.
+
+::: {.takeaway}
+The clinic's `r pc(p_clinic)` in 100 describes patients sent to have their arteries examined.
+The district has no figure for heart disease, and `r pc((n_high - n_told) / n_high)` in 100 of its adults with high
+blood pressure have never been told.
+:::
+
+"So the `r pc(p_clinic)` stays in the clinic," you say to the doctor. "It is nobody's chance
+of heart disease out there."
+
+The doctor turns over a few sheets in the folder. "Every one of them was sent,"
+says the doctor. "Leave it off the page."
 
 [^heart]: Janosi, A., Steinbrunn, W., Pfisterer, M., & Detrano, R. (1989).
     Heart Disease. UCI Machine Learning Repository.

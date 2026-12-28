@@ -18,21 +18,21 @@ params:
 ---
 
 
-At the district health office we have just learned what it costs to
-[follow people for eleven years](/lectures/community-epidemiology/cohort/).
-
-"I have the sick here already," says the doctor. "Why wait?"
+"I have the sick here already," says the doctor. "Why wait years for people to
+fall ill?"
 
 "And compare them with whom?" asks the health officer.
 
-So, can we find a cause by starting from the sick? We try the shortcut where we
-already know the answer: the 9,218 US adults of
-[Twice the Risk of What?](/lectures/community-epidemiology/association/), aged 40 to 79 when
-examined between 2005 and 2010, with death records to the end of 2019. Our
-"sick" are the 1,221 who died within nine years. What might have
-harmed them, here high blood pressure (140/90 mm Hg or more, or treatment for
-it), is the **exposure**. These are US adults, so no number here is a risk for
-our district.
+The argument is in the health office of our invented
+[district](/lectures/community-epidemiology/population/) in Indonesia, where the
+doctor's heart clinic has lent you. We try the shortcut where the answer is
+already known, on the 9,218 US adults of 40 to 79 whom
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) followed. Their
+risks are not those of our villages.
+
+Our "sick" are the 1,221 who died within nine years. What might
+have harmed them is the **exposure**, here high blood pressure (140/90 mm Hg or
+more, or treatment for it).
 
 {{% lectures/code %}}
 
@@ -55,16 +55,16 @@ c0 <- sum(!exposed)      # cases without
 
 ## Seven in ten of the dead
 
-Begin with the files of the dead. 846 of the 1,221 had
-high blood pressure: 69 in every 100. It sounds damning.
+Begin with the files of the dead. 846 of the 1,221, or
+69 in every 100, had high blood pressure. It sounds damning, but means nothing yet.
 
-It is not yet anything. If 69 in 100 of *everybody* that age
-had high pressure, this would be as useful as noticing that most of the dead had
-owned shoes. We need to know what is usual. So we call the sick the **cases**,
-add people without the sickness as **controls**, and have a **case-control
-study**. A [cohort study](/lectures/community-epidemiology/cohort/) watches the film from the
-first scene. A case-control study walks in at the end and asks what each person
-had at the start.
+If 69 in 100 of *everybody*
+that age had high pressure, this would be as useful as noticing that most of the
+dead had owned shoes. We need to know what is usual. So we call the sick the
+**cases**, add people without the sickness as **controls**, and have a
+**case-control study**. Where a [cohort study](/lectures/community-epidemiology/cohort/)
+watches the film from the start, this one walks in at the end and asks what
+people had at the first scene.
 
 ## A study in one afternoon
 
@@ -85,19 +85,21 @@ years. Then we look up their blood pressure.
 </div>
 
 <!--slot-->
-Table 1: One case-control study: all the deaths, and as many survivors drawn by lot.
+Table 1: One case-control study, with all the deaths and as many survivors drawn by lot.
 {{% /lectures/table %}}
 
-The first temptation is to read <a href="#tbl-study" class="quarto-xref">Table 1</a> across: of those with high pressure,
-62 in 100 died. That is nonsense. *We* took one control for
-each death, so half the table is dead whatever blood pressure does. By itself, a
-study like this gives no risk and no difference in risk.
+It is tempting to read <a href="#tbl-study" class="quarto-xref">Table 1</a> across and say that
+62 in 100 of those with high pressure died. That is nonsense.
+*We* took one control for each death, so half the table is dead whatever blood
+pressure does. By itself, a study like this gives no risk and no difference in
+risk.
 
 Read it downwards instead. Among the cases, 846 had high pressure and
-375 did not: **odds** of 2.26 to 1. Among the controls the
-odds were 0.75 to 1. Divide the first by the second and you have the
-[odds ratio](/lectures/community-epidemiology/association/): 3.01, with plausible
-values from 2.55 to 3.56 (a 95% confidence interval).
+375 did not, which makes **odds** of 2.26 to 1. Among the
+controls the odds were 0.75 to 1. Divide the first by the second and
+you have the [odds ratio](/lectures/community-epidemiology/association/). It is
+3.01, with plausible values from 2.55 to 3.56 (a
+95% confidence interval).
 
 The whole cohort gave 2.70. Our draw came out high, as a draw can,
 though its interval still holds that answer. We looked up
@@ -178,27 +180,27 @@ How many controls for each case?
 
 ## Which healthy people?
 
-Without the sickness, but *when*? Somebody who dies in year seven was alive at
-the start. <a href="#fig-moments" class="quarto-xref">Figure 1</a> shows three honest answers.
+"Without the sickness" leaves open *when*. Somebody who dies in year seven was
+alive at the start. <a href="#fig-moments" class="quarto-xref">Figure 1</a> shows three honest answers.
 
 <figure id="fig-moments">
 <img src="figures/fig-moments-1.svg" alt="Three panels, each with eight horizontal lines for eight people over nine years. Three lines end early in a cross, a death. In the first panel, controls from survivors, large dots sit at the end of the five lines that reach year nine. In the second, controls from everybody at the start, all eight lines have a dot at year zero. In the third, controls at the moment of a death in year five, a dashed line marks year five and the six people still alive then have dots." loading="lazy">
-<figcaption>Figure 1: A drawing, not data: eight people watched for nine years, and three ways to choose who may be a control (large dots).</figcaption>
+<figcaption>Figure 1: A drawing of eight people watched for nine years, with three ways to choose who may be a control (large dots). It shows no data.</figcaption>
 </figure>
 
 In the third way we pick, at the moment of each death, somebody still alive and
-still being watched: a control **matched on time**, who may die later. To see
-which number each way gives, use the whole cohort as controls.
+still being watched. This control is **matched on time** and may die later. To
+see which number each way gives, we use the whole cohort as controls.
 
 {{% lectures/walkthrough id="1" %}}
 The same deaths, three kinds of healthy: which ratio comes out?
 <!--slot-->
 
-1.  The cases are the same every time. Their odds of high pressure:
+1.  The cases are the same every time, so their odds of high pressure are too.
 
     846 / 375 = 2.256
 
-2.  **Survivors as controls.** Their odds, then the ratio:
+2.  **Survivors as controls.** Find their odds and then the ratio.
 
     3,638 / 4,359 = 0.835
 
@@ -210,7 +212,7 @@ The same deaths, three kinds of healthy: which ratio comes out?
 
     2.256 / 0.947 = 2.38
 
-4.  **Matched on time.** Count years of watching, not people: each year alive was a chance to be picked.
+4.  **Matched on time.** Count years of watching in place of people, since each year alive was a chance to be picked.
 
     36,965 / 41,136 = 0.899
 
@@ -241,21 +243,15 @@ round(target, 2)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-All three are old friends: the whole cohort's odds ratio, its
-[risk ratio](/lectures/community-epidemiology/association/) (one risk divided by the other,
-exactly) and its **rate ratio** of deaths per year of watching. Close to the last
-is the [hazard ratio](/lectures/community-epidemiology/cohort/) over the same nine years,
-2.53, which compares how fast deaths come. Controls matched on time aim
-at exactly that.[^1]
+All three are familiar, namely the whole cohort's odds ratio, its
+[risk ratio](/lectures/community-epidemiology/association/) (one risk divided by
+the other, exactly) and its **rate ratio** of deaths per year of watching. Close
+to the last is the [hazard ratio](/lectures/community-epidemiology/cohort/) over
+the same nine years, 2.53, which compares how fast deaths come. Controls
+matched on time aim at exactly that.[^1]
 
-{{% lectures/takeaway %}}
-
-Who may be a control decides which ratio a case-control study gives. Say which
-you used.
-
-{{% /lectures/takeaway %}}
-
-How much this matters depends on how common the sickness is.
+A report has to say who could be a control, above all when the sickness is
+common.
 
 {{% lectures/deeper %}}
 For the formal version: formulas, assumptions, reporting
@@ -401,7 +397,7 @@ that a recipe works. We repeat each recipe 2,000 times, with the same
 
 <figure id="fig-repeat">
 <img src="figures/fig-repeat-1.svg" alt="Three histograms of odds ratios, one above the other. Studies with controls from survivors centre on 2.70. Studies with controls from everybody at the start centre lower, on 2.38. Studies matched on time centre in between, on 2.53. Each pile is wide, about 0.3 to each side, so the three overlap." loading="lazy">
-<figcaption>Figure 2: 2,000 case-control studies of each kind from the same cohort: each pile centres on its own target (solid line), but single studies overlap.</figcaption>
+<figcaption>Figure 2: 2,000 case-control studies of each kind from the same cohort. Each pile centres on its own target (solid line), but single studies overlap.</figcaption>
 </figure>
 
 Each recipe finds its own target (<a href="#fig-repeat" class="quarto-xref">Figure 2</a>). The typical studies give
@@ -476,9 +472,9 @@ ggplot(piles, aes(value)) +
 "Why draw lots?" says the doctor. "My heart clinic is full of people who did not
 die."
 
-So we take as controls the survivors who already had heart disease when they
-were examined, the kind of people a heart clinic has to hand. The deaths stay as
-before.
+Nobody followed the clinic's own patients. So we take as controls the survivors
+who already had heart disease when they were examined, the kind of people a heart
+clinic has to hand.
 
 {{% lectures/keynumber %}}
 0.93
@@ -489,28 +485,22 @@ is the odds ratio with controls from the heart clinic, with plausible values fro
 
 {{% /lectures/keynumber %}}
 
-Nothing happened to the sick. Only the idea of what is usual changed
+Only the idea of what is usual changed, and nothing happened to the sick
 (<a href="#fig-usual" class="quarto-xref">Figure 3</a>).
 
 <figure id="fig-usual">
 <img src="figures/fig-usual-1.svg" alt="Bar chart of the share with high blood pressure. Cases who died: 69 percent. Everybody at the start: 49 percent. Survivors: 45 percent. Survivors with heart disease: 71 percent." loading="lazy">
-<figcaption>Figure 3: US adults: high blood pressure is as common among heart patients as among the dead, so next to them the dead look ordinary.</figcaption>
+<figcaption>Figure 3: Among US adults, high blood pressure is as common in heart patients as in the dead, so next to them the dead look ordinary.</figcaption>
 </figure>
 
 High blood pressure damages hearts, so a heart clinic collects people who have
-it. Its patients are older too. Two questions test any choice of control. Had
-this person fallen ill, would they have been among your cases? And did the
-exposure affect their chance of being picked?[^2] Clinic controls fail when what
-brought them in is tied to the exposure, a cousin of
-[Berkson's bias](/lectures/community-epidemiology/population/), which comes from seeing only
-those who reach a hospital.
+it. Its patients are older too. A choice of control has to pass two tests. Had the
+person fallen ill, they should have been among your cases, and the exposure should
+not have affected their chance of being picked.[^2] Controls are there to show how
+common the exposure is where the cases came from, so they need not be healthy.
+Clinic controls fail the second test, a cousin of
+[Berkson's bias](/lectures/community-epidemiology/population/).
 
-{{% lectures/takeaway %}}
-
-Controls are not there to be healthy. They are there to show what is usual where
-the cases came from.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -555,8 +545,8 @@ ggplot(share, aes(pct, group, fill = role)) +
 
 In 1950 Richard Doll and Austin Bradford Hill had patients with lung cancer in
 London hospitals interviewed about smoking. For each, a patient without cancer
-was interviewed too: same sex, same five-year age group, same hospital, about
-the same time.
+was interviewed too, of the same sex and five-year age group, in the same
+hospital at about the same time.
 
 Of 649 men with lung cancer, 2 had never smoked
 regularly. Of 649 other men, 27 had not. From these
@@ -567,8 +557,9 @@ taken years.
 
 Their controls were patients too. If smoking also caused some of *those*
 illnesses, the controls would have smoked more than other people, and the true
-ratio would be larger: the wrong door again, in a milder form. The authors compared groups of
-other diseases and found no clear difference in smoking.
+ratio would be larger. This is the wrong door again, in a milder form. The
+authors compared groups of other diseases and found no clear difference in
+smoking.
 
 {{% lectures/code %}}
 
@@ -595,9 +586,9 @@ Our blood pressures were measured before anybody died. Doll and Hill had to
 reason than others do. When memory differs between cases and controls, it is
 **recall bias**.
 
-Let us invent it. Suppose the study in <a href="#tbl-study" class="quarto-xref">Table 1</a> had asked, the families of the
-cases remembered every high reading, and one control in five who had high
-pressure forgot it.
+To see what it does, we invent some forgetting. Suppose the study in <a href="#tbl-study" class="quarto-xref">Table 1</a>
+had asked, the families of the cases remembered every high reading, and one
+control in five who had high pressure forgot it.
 
 {{% lectures/table id="tbl-recall" %}}
 
@@ -612,7 +603,7 @@ pressure forgot it.
 </div>
 
 <!--slot-->
-Table 2: Invented forgetting, applied to the study above: who forgets decides which way the ratio moves.
+Table 2: Invented forgetting, applied to the study above. Who forgets decides which way the ratio moves.
 {{% /lectures/table %}}
 
 Memory that differed between the groups made the link look stronger than it is.
@@ -620,10 +611,9 @@ Forgetting that was the same in both pulled it towards 1, the subject of
 [Nobody Told Me](/lectures/community-epidemiology/measurement/). Records made before the
 illness are the best defence.
 
-Doll and Hill had a neat check. Some patients were thought to have lung cancer
-when interviewed and turned out not to have it. Had the interviewers' belief
-inflated the answers, these people would have sounded like true cases. They
-sounded like the other patients.
+Doll and Hill also checked their interviewers. Patients wrongly thought to have
+lung cancer answered like the other patients, so belief had not swayed the
+answers.
 
 {{% lectures/code %}}
 
@@ -699,11 +689,13 @@ c(odds_ratio = or_pair, low = ci_pair[1], high = ci_pair[2])
 
 Over 1,000 such draws the typical answer is 1.47. The whole
 cohort, comparing people of the same age and sex, gives 1.49. Before
-matching we had 2.53. Much of the gap came with age, a story for
-[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+matching we had 2.53, so much of the gap came with age.
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) takes up
+what age does to a comparison.
 
-Matching has a price. Pairs share their age and sex, so this study can no longer
-say what age or sex does. And the pairs must be kept together in the analysis.
+Matching has a price, because the pairs share their age and sex and the study can
+no longer say what either does. The pairs must also be kept together in the
+analysis.
 
 {{% lectures/deeper %}}
 Why the pairs must stay paired
@@ -794,28 +786,28 @@ Why the pairs must stay paired
 
 ## A vaccine, judged at the clinic door
 
-"Does the flu vaccine work here?" asks the health officer. These numbers are
-**invented**.
+"Does the flu vaccine work here?" asks the health officer. We have no swabs from
+the district, so the numbers here are invented.
 
 In the flu season, everybody who comes to the **puskesmas** (the public health
-centre of a subdistrict) with fever and cough is swabbed. Those with flu are the
+centre that serves a subdistrict) with fever and cough is swabbed. Those with flu are the
 cases, those without it the controls. Both groups chose to come, so they share the
 habit of seeking care. This is the **test-negative design**. It takes for
 granted that the vaccine does not change the chance of the *other* illnesses.
 
 **Vaccine effectiveness** is the share of the risk that is gone in the
-vaccinated: a risk ratio of 0.6 is an effectiveness of 40%. Here an odds ratio
+vaccinated, so a risk ratio of 0.6 is an effectiveness of 40%. Here an odds ratio
 stands in for that ratio.
 
 {{% lectures/walkthrough id="3" %}}
 How effective was the invented vaccine?
 <!--slot-->
 
-1.  Of 100 people with flu, 20 were vaccinated. Their odds:
+1.  Of 100 people with flu, 20 were vaccinated, which gives these odds.
 
     20 / 80 = 0.25
 
-2.  Of 300 with something else, 100 were vaccinated:
+2.  Of 300 with something else, 100 were vaccinated.
 
     100 / 200 = 0.50
 
@@ -873,19 +865,21 @@ $$VE = 1 - OR$$
 
 {{% /lectures/deeper %}}
 
-## Ratios, not yet causes
+## What we can say from the sick
 
-So, can we find a cause by starting from the sick? We can find the **link**,
-from far fewer people, if the controls are well chosen. In our replay somebody
-else had done the waiting; a real study saves it because the cases are already
-there.
+"Take my patients out of the controls," says the doctor, still looking at the bars.
+"They are in my clinic because of their hearts."
 
-With controls from the wrong door the link vanished. With a partner of the same
-age and sex it shrank. Something besides blood pressure may differ between those
-compared.
+{{% lectures/takeaway %}}
 
-We have ratios. Are they causes? Next, smokers who seem to fare better than they
-should: [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+Starting from 1,221 deaths and as many controls, the link between
+high blood pressure and death showed up (odds ratio 3.01), and with
+controls of the same age and sex it was 1.53.
+
+{{% /lectures/takeaway %}}
+
+A real study is quicker because its cases are already there. Whether blood pressure caused those deaths we cannot
+yet say, because something else may differ between the people compared.
 
 [^1]: Vandenbroucke, J. P., & Pearce, N. (2012). Case-control studies: basic
     concepts. *International Journal of Epidemiology*, 41(5), 1480-1489.

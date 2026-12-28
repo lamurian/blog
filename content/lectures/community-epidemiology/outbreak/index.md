@@ -19,28 +19,27 @@ params:
 ---
 
 
-Your phone rings before it is light. It is the health officer.
+Your phone rings before it is light. It is the health officer, from the
+[invented district](/lectures/community-epidemiology/population/) in Indonesia
+where you are on loan from the heart clinic.
 
 "A church supper last evening. Many of the guests have been ill all night. What
-do you do first?"
+do you do first?" Before you can answer, the officer adds, "Relax. It is a
+drill, but the supper is real. Our Monday counts say how many came in ill and
+nothing about what they ate, so we practise on somebody who wrote that down."
 
-Then the voice adds: "Relax. It is a drill. But the
-supper is real."
-
-[The Monday Report](/lectures/community-epidemiology/surveillance/) left an alarm ringing. The supper was held on 18 April 1940
-in the basement of a village church in Lycoming, Oswego County, New York. The
-next day the local health officer reported an outbreak of stomach illness, and a
-doctor training in epidemiology went to find the cause. The United States
-Centers for Disease Control and Prevention has long used that file to train
-investigators.[^1]
+The supper was held on 18 April 1940 in the basement of a village church in
+Lycoming, Oswego County, New York. The next day the local health officer
+reported an outbreak of stomach illness, and a doctor training in epidemiology
+went to find the cause. The United States Centers for Disease Control and
+Prevention has long used that file to train investigators.[^1]
 
 About 80 people were known to have attended. The investigator questioned
 75 of them, and 46 had been ill, mainly with
 nausea, vomiting, diarrhoea and belly pain. None of them reported a raised
 temperature, and all recovered within 24 to 30 hours. Nobody in this file is a
-name to us, but each was somebody's neighbour, and each had a wretched night.
-
-So: what made the guests ill?
+name to us, but each was somebody's neighbour and had a wretched night. Your job
+in the drill is to say what made them ill.
 
 {{% lectures/code %}}
 
@@ -62,8 +61,8 @@ sum(supper$ill)
 ## Ten steps before you accuse a pudding
 
 "Easy," says the doctor. "Ask the sick what they ate." We will, and it will
-mislead us. An investigation has an order, which the same agency sets out in ten
-steps:[^2]
+mislead us. An investigation has an order, which the same agency sets out in
+these ten steps.[^2]
 
 1.  Prepare for the field work.
 2.  Confirm the diagnosis.
@@ -77,21 +76,21 @@ steps:[^2]
 10. Tell people what you found.
 
 The steps may overlap or change places. Here the second rests on the
-complaints, which point to something swallowed. The third is quick: a group does
+complaints, which point to something swallowed. The third is quick, because a group does
 not usually spend one night vomiting together, and family members who stayed at
 home did not fall ill.
 
 ## Decide who counts
 
-"Count everybody who felt unwell," says the doctor. Unwell how, and since when?
-We need a **case definition**: a written rule that says who is a case. Ours is a
-guest with nausea, vomiting, diarrhoea or belly pain that began on 18 or 19
+"Count everybody who felt unwell," says the doctor. We first have to settle
+unwell how, and since when. A written rule that says who is a case is a
+**case definition**. Ours is a guest with nausea, vomiting, diarrhoea or belly pain that began on 18 or 19
 April, after eating food made for the supper. It names no dish, or it would
 decide the answer in advance. Our file records only "ill" or "not ill", so we
 take the investigator's word for the complaints.
 
-Each person then gets one row in a **line list**: who they are, what happened to
-them and when. Here are five of the 75 rows.
+Each person then gets one row in a **line list**, which records who they are,
+what happened to them and when. Here are five of the 75 rows.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -146,17 +145,18 @@ and you have an **epidemic curve**.
 
 <a href="#fig-curve" class="quarto-xref">Figure 1</a> rises steeply and falls within a few hours, the shape we expect when
 many people take in the same thing at about the same time. A disease that passes
-from person to person tends to come in waves, as we shall see in
-[the next chapter](/lectures/community-epidemiology/transmission/).
+from person to person tends to come in waves, [generation after
+generation](/lectures/community-epidemiology/transmission/).
 
-Now the child. It is tempting to call an impossible time a slip of the pen and
-cross it out. Look it up instead. The row says that he ate at 11:00, and a note
-in the file explains it: while watching the ice cream being frozen, he was given
+One case stands before the supper. An impossible time looks like a slip of the pen, but we look it up before
+crossing anything out. The row says that he
+ate at 11:00, and a note
+in the file explains it. While watching the ice cream being frozen, he was given
 a dish of the vanilla.
 
-So he counts: our rule asks for food made for the supper, not for a seat at it.
-Had it said "ill after 18:00", we would have thrown away a clue. The final
-answer, as we shall see, does not hang on him.
+So he counts, because our rule asks for food made for the supper and says
+nothing about sitting down to it. Had it said "ill after 18:00", we would have
+thrown away a clue. The final answer does not hang on him.
 
 {{% lectures/code %}}
 
@@ -199,7 +199,7 @@ ggplot(cases) +
 ## Four hours
 
 The time from taking something in to falling ill is the **incubation period**.
-We can work it out only where somebody wrote down when the guest ate: for
+We can work it out only where somebody wrote down when the guest ate, which is so for
 22 of the 46 cases.
 
 <figure id="fig-times">
@@ -213,7 +213,7 @@ In <a href="#fig-times" class="quarto-xref">Figure 2</a> the waits are far more
 4 hours
 <!--slot-->
 
-was the typical wait between eating and falling ill: half of these cases waited
+was the typical wait between eating and falling ill. Half of these cases waited
 no longer, and all of them between 3 and
 7 hours.
 
@@ -222,7 +222,8 @@ no longer, and all of them between 3 and
 The child's wait was 4 hours, well inside that range. A
 wait this short points away from a germ that first has to multiply inside the
 body, and towards a poison already sitting in the food. A poison made by a germ
-is called a **toxin**. The timing cannot say which one. And which food?
+is called a **toxin**. The timing cannot say which toxin it was, or which food
+held it.
 
 {{% lectures/code %}}
 
@@ -264,12 +265,11 @@ ggplot(known, aes(y = row, colour = child)) +
 
 ## Do not ask only the sick
 
-Now for the doctor's plan. Of the 46
-cases, 29 had eaten baked ham. Guilty?
-
-Not yet. Plenty of people who stayed well ate ham too. We need, for each dish,
+The doctor's plan turns up a suspect at once, since
+29 of the 46 cases had eaten baked ham. That
+cannot convict the ham, because plenty of people who stayed well ate it too. We need, for each dish,
 the share of eaters who fell ill, beside the share among those who left it alone.
-In an outbreak this share is the **attack rate**: the
+In an outbreak this share is the **attack rate**, the
 [risk](/lectures/community-epidemiology/frequency/) of falling ill during this one episode.
 Despite its name, it is not a rate per unit of time.
 
@@ -277,7 +277,7 @@ Despite its name, it is not a rate per unit of time.
 Was it the ham, or the vanilla ice cream?
 <!--slot-->
 
-1.  Of those who ate ham, what share fell ill? And of those who did not? (That
+1.  Count the share ill among those who ate ham and among those who did not. (That
     46 ate ham and 46 were ill is a coincidence.)
 
     ate it: 29 / 46 = 63%
@@ -369,12 +369,19 @@ dishes[order(-dishes$ratio), -1]
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Step three gives a [risk ratio](/lectures/community-epidemiology/association/); 1 means
-that eaters and the others fared alike. Had we been unable to reach most guests,
-we could have compared the sick with a sample of the well, in a
-[case-control study](/lectures/community-epidemiology/case-control/). Now do the same for
-every dish on the table.
+Step three gives a [risk ratio](/lectures/community-epidemiology/association/), and a
+value of 1 means that eaters and the others fared alike. Had we been unable to
+reach most guests, we could have compared the sick with a sample of the well, in
+a [case-control study](/lectures/community-epidemiology/case-control/).
 
+{{% lectures/takeaway %}}
+
+Baked ham made next to no difference, although 29 of the 46
+sick had eaten it. Guests who ate vanilla ice cream fell ill
+5.6 times as often as those who did not
+(43 of 54 against 3 of 21).
+
+{{% /lectures/takeaway %}}
 <figure id="fig-dishes">
 <img src="figures/fig-dishes-1.svg" alt="Risk ratios of 14 dishes with their intervals on a stretched scale. Vanilla ice cream is at 5.6, with an interval from 1.9 to 16, wholly to the right of 1. The intervals of all other dishes include 1. Chocolate ice cream is lowest, at 0.72." loading="lazy">
 <figcaption>Figure 3: All 14 dishes. A point is the risk ratio, the line its 95% confidence interval. Only vanilla ice cream stands clear of 1.</figcaption>
@@ -387,7 +394,7 @@ takes for granted that one guest's illness did not cause another's, and that
 people remembered rightly what they ate.
 
 With 14 dishes, chance had 14 tries at fooling us.
-That hardly matters here: if vanilla ice cream had
+That hardly matters here, because if vanilla ice cream had
 nothing to do with the illness, a split this lopsided would turn up about once in
 4 million suppers.
 
@@ -409,17 +416,11 @@ lopsided would arise if the dish made no difference. Vanilla ice cream
 passes easily. The next smallest, chocolate ice cream at
 0.09, does not even pass 0.05.
 
-Nobody had named vanilla ice cream beforehand: the same guests suggested the
+Nobody had named vanilla ice cream beforehand, so the same guests suggested the
 suspect and tested it. So evidence from outside the table, such as a laboratory
 result, carries real weight.
 
 {{% /lectures/deeper %}}
-{{% lectures/takeaway %}}
-
-Do not stop at what the sick ate. Ask how often eaters fell ill, and how often
-the others did.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -463,9 +464,9 @@ p_van <- p_value[["vanilla_ice_cream"]]
 
 ## The ice cream that seemed to protect
 
-One dot in <a href="#fig-dishes" class="quarto-xref">Figure 3</a> leans the other way. Guests who took chocolate ice cream
-fell ill *less* often than the others. Is chocolate good for the stomach? Its
-interval includes 1, so it may be chance. It may also be something else.
+One dot in <a href="#fig-dishes" class="quarto-xref">Figure 3</a> leans the other way, because guests who took chocolate
+ice cream fell ill *less* often than the others. Its interval includes 1, so it
+may be chance, or chocolate may be keeping company with something else.
 
 Many guests who skipped the vanilla took chocolate instead, so the chocolate
 eaters included many who had avoided the dangerous dish. To untangle the two,
@@ -475,8 +476,7 @@ keep vanilla fixed.
 Did chocolate ice cream protect anyone?
 <!--slot-->
 
-1.  All guests: the share ill, with chocolate and without. Chocolate looks
-    safer.
+1.  Compare all guests with and without chocolate. Chocolate looks safer.
 
     ate it: 25 / 47 = 53%
 
@@ -531,24 +531,82 @@ Something that goes with the food in question, and itself changes the risk of
 illness, bends the comparison. It is a **confounder**, and it has
 [a chapter of its own](/lectures/community-epidemiology/confounding/).
 
-Step three of the box holds one more lesson: 3 guests ate no vanilla
-and still fell ill. All had taken chocolate. The investigator noted that one scoop had served both kinds, and
-thought this the most plausible explanation. They had also all eaten cake, so
-the scoop is a likely story rather than a proven one.
+The third step also shows 3 guests who ate no vanilla and still fell
+ill. All had taken chocolate. The investigator noted that one scoop had served
+both kinds, and thought this the most plausible explanation. They had also all
+eaten cake, so the scoop is likely but unproven.
+
+{{% lectures/deeper %}}
+The formal version: what to compute and how to report it
+<!--slot-->
+
+This is a **retrospective cohort study**: the people at one event form the
+[cohort](/lectures/community-epidemiology/cohort/), and both what they ate and whether they
+fell ill are collected afterwards.
+
+With \(a\) ill among \(m\) who ate a food and \(b\) ill among \(n\) who did not,
+the attack rates are \(a/m\) and <span class="lc-nowrap">\(b/n\),</span> and
+
+$$RR = \frac{a/m}{b/n}$$
+
+The interval is built on the logarithm, with standard error
+
+$$s = \sqrt{\tfrac{1}{a} - \tfrac{1}{m} + \tfrac{1}{b} - \tfrac{1}{n}}$$
+
+$$95\% \text{ interval} = RR \times e^{\pm 1.96 s}$$
+
+It assumes independent outcomes, the same risk for everyone within a group apart
+from chance, and counts large enough for a normal curve on the log scale. With
+only 3 ill among those without vanilla, that last one is rough. It also
+takes exposure and illness to be recorded without error, and the guests who were
+not questioned to be much like those who were. The incubation figures rest on
+rough meal times from half the cases, who need not be typical of the rest.
+
+The **odds ratio** compares ill with well instead of ill with everybody.
+
+Here it is 23.5, far from the risk ratio of 5.6,
+because illness was common. It must not be read as "times as likely"
+([why](/lectures/community-epidemiology/association/)). An exact method for the odds ratio
+gives an interval from 5.2 to
+139, also clear of 1.
+
+A sentence for a report: "Of 75 persons interviewed,
+46 (61%) were ill. The attack
+rate was 80% (43 of 54) among those who ate
+vanilla ice cream and 14% (3 of 21) among those
+who did not (risk ratio 5.6, 95% CI 1.9 to
+16.0)." Add the case definition, how many were not interviewed
+and how many dishes were compared.
+
+{{% lectures/code %}}
+
+``` r
+odds_ratio <- with(van, (a / (m - a)) / (b / (n - b)))
+odds_ratio
+```
+
+    [1] 23.45455
+
+``` r
+exact <- fisher.test(table(supper$vanilla_ice_cream == 0,
+                           supper$ill == 0))
+exact$conf.int
+```
+
+    [1]   5.216064 138.865034
+    attr(,"conf.level")
+    [1] 0.95
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
 ## Act first, then finish proving
 
 Step six asks what can protect people today. A health officer with a strong
-suspicion does not wait for the laboratory: nobody is harmed by an uneaten
-dessert. The file says that all the remaining ice cream was condemned, but
-dates this 19 May, a month after the supper. Either that is a
-slip of the pen, or it was late.
-
-{{% lectures/takeaway %}}
-
-Act on a good suspicion at once, and go on testing it.
-
-{{% /lectures/takeaway %}}
+suspicion does not wait for the laboratory, because nobody is harmed by an
+uneaten dessert, so act and go on testing. The
+file says that all the remaining ice cream was condemned, but dates this 19 May,
+a month after the supper. Either that is a slip of the pen, or it was late.
 
 In 1940 both ice creams also went to the state laboratory. It found large
 numbers of staphylococci, a family of round bacteria, in the vanilla, among them
@@ -560,7 +618,7 @@ with or without diarrhoea, and mostly passes within a day or two.[^3] Our
 guests fit well. Still, no toxin was tested for and no stool samples were
 examined. The table of dishes alone could never have named a germ.
 
-How did it get in? The milk was boiled on 17 April, and the mix stood overnight,
+We do not know how the germs got in. The milk was boiled on 17 April, and the mix stood overnight,
 covered, in the church basement before it was frozen. The report reasoned that
 the germs arrived between that evening and the next morning, and could not say
 how. A child ill from an 11:00 dish fits that. Staphylococci also grew from the
@@ -643,8 +701,11 @@ rate <- function(s, v) {
 
 ## Tell the people
 
-Step ten is to tell people. Here is our own draft for the drill. It is not part
-of the 1940 file.
+Step ten is to tell people, so the drill ends with an answer. Most likely it was the vanilla ice cream, with staphylococci
+in it and probably their toxin. Nobody was handed a dessert by lot, so the
+dishes alone show only what went with illness, but the laboratory and the
+child's early taste point the same way. The letter below is our own draft and is
+not part of the 1940 file.
 
 > **To everyone who came to the supper on 18 April**
 >
@@ -657,80 +718,6 @@ of the 1940 file.
 > they are served. Cooking again does not reliably destroy the toxin.
 >
 > If you are still unwell, please see a doctor.
-
-{{% lectures/deeper %}}
-The formal version: what to compute and how to report it
-<!--slot-->
-
-This is a **retrospective cohort study**: the people at one event form the
-[cohort](/lectures/community-epidemiology/cohort/), and both what they ate and whether they
-fell ill are collected afterwards.
-
-With \(a\) ill among \(m\) who ate a food and \(b\) ill among \(n\) who did not,
-the attack rates are \(a/m\) and <span class="lc-nowrap">\(b/n\),</span> and
-
-$$RR = \frac{a/m}{b/n}$$
-
-The interval is built on the logarithm, with standard error
-
-$$s = \sqrt{\tfrac{1}{a} - \tfrac{1}{m} + \tfrac{1}{b} - \tfrac{1}{n}}$$
-
-$$95\% \text{ interval} = RR \times e^{\pm 1.96 s}$$
-
-It assumes independent outcomes, the same risk for everyone within a group apart
-from chance, and counts large enough for a normal curve on the log scale. With
-only 3 ill among those without vanilla, that last one is rough. It also
-takes exposure and illness to be recorded without error, and the guests who were
-not questioned to be much like those who were. The incubation figures rest on
-rough meal times from half the cases, who need not be typical of the rest.
-
-The **odds ratio** compares ill with well instead of ill with everybody.
-
-Here it is 23.5, far from the risk ratio of 5.6,
-because illness was common. It must not be read as "times as likely"
-([why](/lectures/community-epidemiology/association/)). An exact method for the odds ratio
-gives an interval from 5.2 to
-139, also clear of 1.
-
-A sentence for a report: "Of 75 persons interviewed,
-46 (61%) were ill. The attack
-rate was 80% (43 of 54) among those who ate
-vanilla ice cream and 14% (3 of 21) among those
-who did not (risk ratio 5.6, 95% CI 1.9 to
-16.0)." Add the case definition, how many were not interviewed
-and how many dishes were compared.
-
-{{% lectures/code %}}
-
-``` r
-odds_ratio <- with(van, (a / (m - a)) / (b / (n - b)))
-odds_ratio
-```
-
-    [1] 23.45455
-
-``` r
-exact <- fisher.test(table(supper$vanilla_ice_cream == 0,
-                           supper$ill == 0))
-exact$conf.int
-```
-
-    [1]   5.216064 138.865034
-    attr(,"conf.level")
-    [1] 0.95
-
-{{% /lectures/code %}}
-{{% /lectures/deeper %}}
-
-So what made the guests ill? Most likely the vanilla ice cream, with
-staphylococci in it and probably their toxin. Nobody was handed a dessert by
-lot, so the dishes alone show only what went with illness. The laboratory and
-the child's early taste point the same way.
-
-The health officer is satisfied, and then less so. "This came from a tub, and it
-was over in a night. What if each sick person makes the next one ill?" Then we
-need to know who gave it to whom, and that is the next chapter,
-[Who Gave It to Whom?](/lectures/community-epidemiology/transmission/)
 
 [^1]: Centers for Disease Control and Prevention (2003). *Oswego: an outbreak
     of gastrointestinal illness following a church supper*. Case Studies in

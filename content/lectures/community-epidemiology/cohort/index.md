@@ -19,20 +19,28 @@ params:
 ---
 
 
-Measles passes from child to child in days. High blood pressure works over
-years, too slowly to watch. "9,670 adults were examined, once," says
-the health officer. "Who is still alive?"
+Six lines of different length lie on your desk, one for each of six people, and
+the health officer wants to know who is still alive. You are still at the
+health office of our
+[invented district](/lectures/community-epidemiology/population/) in Indonesia,
+on loan from a heart clinic. Nobody in the district has had blood pressure taken and then been followed, so the lines come from
+elsewhere.
 
-They were 40 to 79 years old and were examined in the United States from 2005 to
-2010. Public death records say who had died by the end of 2019, with a few
-details altered to protect people. We borrow them to learn how to follow a group
-over time. We count them as they are, so they do not stand for all US adults, let
-alone for our district.
+<figure id="fig-lines">
+<img src="figures/fig-lines-1.svg" alt="Six horizontal lines starting at year zero, one for each person, A to F. A ends in a death at 3.3 years, C at 10.4 and E at 12.5. B, D and F end alive, at 9.2, 11.2 and 14.6 years. A dashed line at 9 years cuts across all six." loading="lazy">
+<figcaption>Figure 1: Six people from the cohort, chosen to show the cases. Each line is the time we could watch one of them. The nine-year sum stops at the dashed line.</figcaption>
+</figure>
 
-We keep the 9,218 whose blood pressure and treatment are known.
-**High blood pressure** means an upper pressure of 140 mm Hg or more, a lower one
-of 90 or more, or treatment for it. Having been told about it, which also counts
-elsewhere in this course, is not recorded here.
+The six in <a href="#fig-lines" class="quarto-xref">Figure 1</a> were picked by hand from US adults of 40 to 79, examined
+from 2005 to 2010 and followed to the end of 2019. Public death records say who
+had died by then, with a few details altered to protect people. Of the
+9,670 examined we keep the 9,218 whose blood
+pressure and treatment are known. We count them as they are, so they do not stand
+for all US adults. They show how to count, never the risk in our villages.
+
+**High blood pressure** here means an upper pressure of 140 mm Hg or more, a
+lower one of 90 or more, or treatment for it. Elsewhere in this course having been
+told about it also counts, but these records do not hold that.
 
 A group followed forward from a starting point is a **cohort**. A researcher who
 records blood pressure and then waits runs a **prospective** study. One who
@@ -51,42 +59,6 @@ cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
 cohort$dead <- cohort$died == 1 & cohort$months <= 108
 cohort$years <- cohort$months / 12 # time watched
 ```
-
-{{% /lectures/code %}}
-
-## Nine years was our choice
-
-In [Twice the Risk of What?](/lectures/community-epidemiology/association/) we counted who had
-died within nine years: 19 in every 100
-people with high pressure and 8 in every
-100 without. That is a **risk ratio** of
-2.38.
-
-What does that sum throw away? Look at six of the people, picked by hand to show
-the possible endings.
-
-<figure id="fig-lines">
-<img src="figures/fig-lines-1.svg" alt="Six horizontal lines starting at year zero, one for each person, A to F. A ends in a death at 3.3 years, C at 10.4 and E at 12.5. B, D and F end alive, at 9.2, 11.2 and 14.6 years. A dashed line at 9 years cuts across all six." loading="lazy">
-<figcaption>Figure 1: Six people from the cohort, chosen to show the cases. Each line is the time we could watch one of them. The nine-year sum stops at the dashed line.</figcaption>
-</figure>
-
-The nine-year sum in <a href="#fig-lines" class="quarto-xref">Figure 1</a> loses two things. It ignores everything to the
-right of the line, where 491 of the 1,712 deaths
-in the whole cohort happened. And to the left of it, a death in the first month
-counts the same as a death in the ninth year.
-
-Why not simply wait and count at fifteen years? Because few people could be
-watched that long. The records stop at the end of 2019 for everybody, so the
-earlier somebody was examined, the longer we could watch. Those still alive had
-been watched for anything from a little under 9 to
-15 years. The
-average, counting those who died, was about 11 years.
-
-A person who was alive when we stopped watching is called **censored**. We know
-they lived at least that long, and nothing after it. That is half an answer, and
-we want to use the half we have.
-
-{{% lectures/code %}}
 
 ``` r
 # six people picked by hand to show the different endings
@@ -130,6 +102,31 @@ ggplot(few, aes(years, name)) +
 
 {{% /lectures/code %}}
 
+## Nine years was our choice
+
+In [Twice the Risk of What?](/lectures/community-epidemiology/association/) we
+counted who had died within nine years. It was
+19 in every 100 people with high pressure
+and 8 in every 100 without, a **risk
+ratio** of
+2.38.
+
+That sum throws two things away, and the dashed line in <a href="#fig-lines" class="quarto-xref">Figure 1</a> shows both.
+It ignores everything to the right of the line, where 491 of the
+1,712 deaths in the whole cohort happened. To the left of it,
+a death in the first month counts the same as a death in the ninth year.
+
+Counting at fifteen years instead would not work, because few people could be
+watched that long. The records stop at the end of 2019 for everybody, so the
+earlier somebody was examined, the longer we could watch. Those still alive had
+been watched for anything from a little under 9 to
+15 years. The
+average, counting those who died, was about 11 years.
+
+A person who was alive when we stopped watching is called **censored**. We know
+they lived at least that long, and nothing after it. That is half an answer, and
+we want to use the half we have.
+
 ## Count the years, not only the people
 
 A shop open for two months and a shop open all year cannot be compared by their
@@ -140,8 +137,8 @@ watched. One person watched for ten years gives ten
 
 The six lines of <a href="#fig-lines" class="quarto-xref">Figure 1</a> laid end to end make 61
 person-years, with 3 deaths. Deaths divided by person-years is a
-**rate**: how often death came, for each year of life watched. Now do it for
-everybody.
+**rate**, which says how often death came for each year of life watched. Here it
+is for everybody.
 
 {{% lectures/walkthrough id="1" %}}
 How often did death come, for each year of life watched?
@@ -211,9 +208,9 @@ c(ratio = rate_ratio, low = ci_rate[1], high = ci_rate[2])
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Every year anybody gave us is now used. But one rate for fifteen years treats a
-year just after the examination like a year much later, when everybody is older.
-We would like to see *when* people died.
+Every year that anybody was watched is now in the sum. But one rate for fifteen
+years treats a year just after the examination like a year much later, when
+everybody is older, and it cannot show *when* people died.
 
 ## Who is still alive
 
@@ -221,8 +218,8 @@ Think of a row of hurdles. The share of runners who finish is the share that
 clears the first, times the share of *those* that clears the second, and so on. A
 **survival curve** treats every death as a hurdle, faced only by the people
 still being watched. Its recipe is named after Kaplan and Meier, and
-[After the Trial Ends](/lectures/health-economics/survival/) takes it more slowly. Try
-it on our six.
+[After the Trial Ends](/lectures/health-economics/survival/) takes it more slowly.
+Our six show how it works.
 
 {{% lectures/walkthrough id="2" %}}
 What share of the six is still alive after 14 years?
@@ -230,19 +227,20 @@ What share of the six is still alive after 14 years?
 
 1.  At year 3.3 six are watched and one dies.
 
-    share through: 5/6
+    The share that gets through is
+    5/6.
 
 2.  At year 9.2 person B is alive, and the records hold no
     more. The share does not move, but B is no longer counted.
 
 3.  At year 10.4 four are watched and one dies.
 
-    share through: 3/4
+    This time it is 3/4.
 
 4.  D leaves alive at year 11.2, so at year
     12.5 only two are watched, and one dies.
 
-    share through: 1/2
+    Now it is 1/2.
 
 5.  Multiply the shares.
 
@@ -298,8 +296,8 @@ to do with when people died, a gap this large would turn up by chance in fewer
 than 1 study in 1,000 (the **log-rank test**, p \< 0.001). The test takes it that
 the people we stop seeing are no sicker or healthier than those we still see.
 
-The curves also show something the nine-year sum hid: the risk ratio depends on
-when you stop counting.
+The curves also show that the risk ratio depends on when you stop counting, which
+one sum at nine years cannot show.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -316,8 +314,9 @@ when you stop counting.
 Dead per 100 by each year, read from the curves, with and without high blood pressure.
 {{% /lectures/table %}}
 
-Wait long enough and everybody dies, in both groups, and the ratio of the risks
-ends at exactly 1. We want a comparison that asks a different question.
+Wait long enough and everybody in both groups has died, and the ratio of the
+risks is exactly 1. We want a comparison that does not slide towards 1 just
+because we wait longer.
 
 {{% lectures/deeper %}}
 When a curve can mislead
@@ -339,7 +338,8 @@ whole time. Ours did not, because people grow older. The survival curve needs no
 such thing.
 
 Neither curve reaches one half. So there is no **median survival**, the time by
-which half have died, to report. There is the time by which one in ten had died:
+which half have died, to report. We can report the time by which one in ten had
+died.
 
 That is 5.6 years with high pressure and 10.5
 years without.
@@ -451,7 +451,7 @@ When a curve can mislead
 
 A risk is like the distance a car has covered since it set out. There is also the
 speedometer, which says how fast it is going *now*. For death, the speedometer
-reads: among the people still alive at this moment, how fast are deaths arriving?
+shows how fast deaths are arriving among the people still alive at this moment.
 That speed is the **hazard**. Dividing one group's hazard by the other's gives the
 [**hazard ratio**](/lectures/statistics/survival/).
 
@@ -465,7 +465,7 @@ Among those still alive, how much faster did death come?
     pressure were still alive, and 4,705 without.
 
 2.  During that year 70 and 36
-    of them died, or in every 100:
+    of them died. In every 100 that is
 
     1.59 and
     0.77
@@ -540,7 +540,7 @@ the others.
 
 Plausible values run from 2.22 to 2.72 (a 95%
 confidence interval). The words that matter are "among those still alive" and
-"speed". Here is where the number usually gets stretched.
+"speed". People often stretch the number further, as the table shows.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -556,12 +556,6 @@ confidence interval). The words that matter are "among those still alive" and
 <!--slot-->
 How not to read a hazard ratio.
 {{% /lectures/table %}}
-{{% lectures/takeaway %}}
-
-A hazard ratio of 2.45 compares how fast death came among those still alive. It
-is not 2.45 times the chance of dying, and not a life 2.45 times shorter.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -586,8 +580,8 @@ lived # average years alive out of the first 13
 
 ## The same age, the same sex
 
-"Who are these people with high pressure?" asks the health officer again.
-Mostly older ones, and older people die sooner whatever their pressure. The model
+"Is it the pressure, or their age?" asks the officer.
+Partly their age. The high group is mostly older, and older people die sooner whatever their pressure. The model
 can compare people of the same age and sex, which is called **adjusting** for
 them.
 
@@ -601,25 +595,26 @@ them.
 
 </div>
 <!--slot-->
-High blood pressure against not: most of the gap between the two groups goes with age and sex.
+High blood pressure against not. Most of the gap between the two groups goes with age and sex.
 {{% /lectures/table %}}
 
-The ratio shrinks from 2.45 to 1.40. In people rather than
-speeds: give both groups the same ages and sexes, those of the whole cohort, and
+The ratio shrinks from 2.45 to 1.40. In people, give both
+groups the same ages and sexes, those of the whole cohort, and
 the model puts the deaths within 13 years at 23.3 in 100
 with high pressure and 17.7 without, where the curves
 said 29.3 and
 13.4. That leaves
 5.6 extra deaths in 100, with
 plausible values from 3.8 to 7.1 (95%
-confidence interval). Why a number can fall like this is the subject of
-[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+confidence interval).
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows
+why a number can fall like this.
 
 Even 1.40 is not proof that pressure did it. Smoking, weight, diabetes
 and much else still differ between the groups. The high group includes people on
 treatment, and pressure was measured on one day only. The adjusted ratio
-compares more fairly than the first one, and it is still what we saw, not what we
-did.
+compares more fairly than the first, but it still describes what happened to
+people whose pressure we never changed.
 
 {{% lectures/code %}}
 
@@ -666,10 +661,10 @@ gap <- quantile(draws, c(0.025, 0.975))
 ## Does one ratio fit all the years?
 
 A single hazard ratio takes it for granted that the ratio stays about the same
-from the first year to the last. The speeds themselves may rise and fall; only
-their ratio should hold. This is the assumption of **proportional hazards**, and
-it can fail badly: a treatment might harm in the first year and help later. So
-cut the follow-up into pieces and fit each on its own.
+from the first year to the last, although the speeds themselves may rise and
+fall. This is the assumption of **proportional hazards**, and it can fail badly,
+as when a treatment harms in the first year and helps later. So we cut the
+follow-up into pieces and fit each on its own.
 
 <figure id="fig-periods">
 <img src="figures/fig-periods-1.svg" alt="Hazard ratios for four stretches of follow-up: years 0 to 3, 3 to 6, 6 to 9, and 9 onwards. With nothing else considered they are all between 2.2 and 2.7. Comparing the same age and sex they lie between 1.2 and 1.5. All intervals lie above 1, and neighbouring intervals overlap." loading="lazy">
@@ -751,83 +746,6 @@ round(summary(varying)$coefficients, 4)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So who dies sooner? In this cohort, the people with high pressure. Among those
-still alive, they were dying 2.45 times as fast as the others, and
-1.40 times as fast as others of their own age and sex. The first
-number describes two groups as they were. The second comes closer to what blood
-pressure may have to do with it. Neither is a number for our district.
-
-We also learned how to compare lives of different length: count the time, draw
-who is left, and compare speeds among those still there.
-
-{{% lectures/deeper %}}
-For the formal version: the Cox model and how to report it
-<!--slot-->
-
-The model writes the hazard of a person at time \(t\) as
-
-$$h(t) = h_0(t) \, e^{\beta_1 x_1 + \beta_2 x_2 + \dots}$$
-
-Here \(h_0(t)\) is the hazard of a reference person, left free to take any shape,
-\(x_1, x_2, \dots\) describe the person (high pressure or not, age, sex), and
-\(e^{\beta_1}\) is the hazard ratio for the first of them. It is estimated from
-the order of the deaths, comparing at each death the one who died with all who
-were still watched.
-
-**Assumptions.** Censoring unrelated to the risk of death, people independent of
-each other, hazard ratios constant over follow-up, and in the adjusted model each
-year of age multiplying the hazard by the same amount. The model also gives
-blood pressure one ratio for every age and both sexes, and across ages that does
-not hold. Blood pressure and
-treatment are as on the day of the examination, and may have changed since.
-
-**The data.** These people are analysed as they are, without the survey's
-weights, so the results do not speak for all US adults. The death records are the
-public ones, in which a few details are altered to protect people. We count
-deaths from every cause. The survey drew areas first and people within them.
-Allowing the neighbours to resemble each other gives these intervals:
-
-**For a report**: "Of 9,218 adults aged 40 to 79,
-1,712 died during follow-up (median time watched
-11.1 years). Mortality was
-25.1 per 1,000 person-years with high blood pressure and
-10.4 without (crude hazard ratio 2.45, 95%
-confidence interval 2.22 to 2.72; adjusted for age and sex 1.40,
-1.26 to 1.56)." Add how censoring arose, that the assumption was checked, and
-what was found.
-
-When the clock should start is a question of its own:
-[When Does the Clock Start?](/lectures/survival-analysis/time-zero/).
-
-{{% lectures/code %}}
-
-``` r
-area <- with(cohort, interaction(year, stratum, psu, drop = TRUE))
-rows <- function(model) {
-  fit <- coxph(model, data = cohort, cluster = area)
-  c(ratio = exp(coef(fit))[[1]], exp(confint(fit))[1, ])
-}
-wide <- rbind(
-  crude = rows(Surv(years, died) ~ high),
-  adjusted = rows(Surv(years, died) ~ high + age + sex))
-round(wide, 2)
-```
-
-             ratio 2.5 % 97.5 %
-    crude     2.45  2.20   2.74
-    adjusted  1.40  1.24   1.59
-
-{{% /lectures/code %}}
-{{% /lectures/deeper %}}
-
-The health officer has read to the end. "Eleven years. I have to decide things
-this year. Is there a quicker way?"
-
-We did not wait ourselves: the records did it for us. But there is a quicker way,
-and it runs backwards:
-[Start with the Sick](/lectures/community-epidemiology/case-control/).
-
 {{% lectures/code %}}
 
 ``` r
@@ -906,10 +824,85 @@ exp(coef(banded))
 {{% lectures/then %}}
 Testing proportional hazards, and what one ratio still hides
 {{% /lectures/then %}}
-{{% lectures/then %}}
-For the formal version: the Cox model and how to report it
-{{% /lectures/then %}}
 {{% /lectures/code %}}
+
+## What the officer can be told
+
+Most people in both groups were still alive when we stopped watching. By 13 years
+the curves leave 71 in 100 of those with high
+pressure alive, and 87 of the others.
+
+{{% lectures/takeaway %}}
+
+In these US adults, those with high blood pressure were dying 2.45
+times as fast as the others, and 1.40 times as fast as others of their
+own age and sex, among those still alive.
+
+{{% /lectures/takeaway %}}
+
+The first number describes two groups as they were, and the second comes closer to
+what blood pressure may have to do with it. Neither is the chance that a person
+dies, and neither says what lowering anybody's pressure would do.
+
+{{% lectures/deeper %}}
+For the formal version: the Cox model and how to report it
+<!--slot-->
+
+The model writes the hazard of a person at time \(t\) as
+
+$$h(t) = h_0(t) \, e^{\beta_1 x_1 + \beta_2 x_2 + \dots}$$
+
+Here \(h_0(t)\) is the hazard of a reference person, left free to take any shape,
+\(x_1, x_2, \dots\) describe the person (high pressure or not, age, sex), and
+\(e^{\beta_1}\) is the hazard ratio for the first of them. It is estimated from
+the order of the deaths, comparing at each death the one who died with all who
+were still watched.
+
+**Assumptions.** Censoring unrelated to the risk of death, people independent of
+each other, hazard ratios constant over follow-up, and in the adjusted model each
+year of age multiplying the hazard by the same amount. The model also gives
+blood pressure one ratio for every age and both sexes, and across ages that does
+not hold. Blood pressure and
+treatment are as on the day of the examination, and may have changed since.
+
+**The data.** These people are analysed as they are, without the survey's
+weights, so the results do not speak for all US adults. The death records are the
+public ones, in which a few details are altered to protect people. We count
+deaths from every cause. The survey drew areas first and people within them.
+Allowing the neighbours to resemble each other gives these intervals:
+
+**For a report**: "Of 9,218 adults aged 40 to 79,
+1,712 died during follow-up (median time watched
+11.1 years). Mortality was
+25.1 per 1,000 person-years with high blood pressure and
+10.4 without (crude hazard ratio 2.45, 95%
+confidence interval 2.22 to 2.72; adjusted for age and sex 1.40,
+1.26 to 1.56)." Add how censoring arose, that the assumption was checked, and
+what was found.
+
+When the clock should start is a question of its own:
+[When Does the Clock Start?](/lectures/survival-analysis/time-zero/).
+
+{{% lectures/code %}}
+
+``` r
+area <- with(cohort, interaction(year, stratum, psu, drop = TRUE))
+rows <- function(model) {
+  fit <- coxph(model, data = cohort, cluster = area)
+  c(ratio = exp(coef(fit))[[1]], exp(confint(fit))[1, ])
+}
+wide <- rbind(
+  crude = rows(Surv(years, died) ~ high),
+  adjusted = rows(Surv(years, died) ~ high + age + sex))
+round(wide, 2)
+```
+
+             ratio 2.5 % 97.5 %
+    crude     2.45  2.20   2.74
+    adjusted  1.40  1.24   1.59
+
+{{% /lectures/code %}}
+{{% /lectures/deeper %}}
 
 [^1]: Hernán, M. A. (2010). The hazards of hazard ratios. *Epidemiology*,
     21(1), 13-15. <https://doi.org/10.1097/EDE.0b013e3181c1ea43>

@@ -19,16 +19,16 @@ params:
 ---
 
 
-"One page," says the health officer, who answers for the district's health.
-"Ten minutes on Thursday. The people round that table have roads and school roofs
-to think about too."
+"One page," says the health officer. "Ten minutes on Thursday. The people round
+that table have roads and school roofs to think about too."
 
-The doctor writes down everything we have found. It runs to four pages. The
-meeting wants one thing from them: **what should the district do first?**
+The doctor has written down everything we have found, and it runs to four pages.
+The meeting wants to hear one thing, which is **what the district
+should do first**.
 
-The district, in Indonesia, has 96 villages around 8 health centres. It is
-invented: every number about it is **simulated**, made by a computer, and is no
-evidence about Indonesia.
+The district is our
+[invented one](/lectures/community-epidemiology/population/), with 96 villages
+around 8 health centres, and nothing here is evidence about Indonesia.
 
 {{% lectures/code %}}
 
@@ -123,9 +123,9 @@ with 7,174 adults. By share of its own group, hidden pressure
 wins with 73 in 100, though among all adults it is only
 24 in 100. Or ask
 [who is left behind](/lectures/community-epidemiology/inequality/). In the poorest fifth of
-households 56 in 100 children miss a vaccine, in the
+households 56 in 100 children miss a vaccine and in the
 richest 17, a wider gap than for any other problem we
-can split this way. Three questions, three winners.
+can split this way. Each of the three questions picks a different problem.
 
 ## Say what counts, then score it
 
@@ -135,7 +135,8 @@ district this is **priority setting**.
 
 A review in public health gathered more than 300 criteria for it from 40 studies,
 and asked that the choosing be formal, open and shared.[^1] What follows is **our
-own scoring**, not a standard method: four questions, each worth 1 to 3 points.
+own scoring** and no standard method. It has four questions, each worth 1 to 3
+points.
 
 - **How many?** 1 point below 1,000, 2 below 4,000, 3 from 4,000.
 - **How unfair?** How much worse off is the poorest fifth than the richest? 1
@@ -150,15 +151,16 @@ same age and sex (plausibly 1.26 to 1.56, a
 95% confidence interval), and current smokers 2.69 times as
 fast as people who never smoked (2.37 to
 3.05). The first rests
-[mostly on people already treated](/lectures/community-epidemiology/burden/): with a high
+[mostly on people already treated](/lectures/community-epidemiology/burden/). With a high
 reading and no treatment it was 1.19
-(1.01 to 1.39). Score the harm of
+(1.01 to 1.39), again at the same
+age and sex. Score the harm of
 hidden pressure 2, and the missed children lead alone.
 
 A vaccine is a known step, and the hard part is reaching the child. Hidden
 pressure needs a check, a second check and then care. Smoking gets 1 because we
-have not studied how to help people stop, not because nothing works. At 3 it
-would tie at 10. Diarrhoea gets 2 for both: we can
+have not studied how to help people stop, which is no sign that nothing works. At 3 it
+would tie at 10. Diarrhoea gets 2 for both, since we can
 trace an outbreak, but have not studied the everyday cases.
 
 {{% lectures/table id="tbl-scores" %}}
@@ -176,7 +178,7 @@ trace an outbreak, but have not studied the everyday cases.
 </div>
 
 <!--slot-->
-Table 2: Our scores. Points in order: many, unfair, bad, act.
+Table 2: Our scores, with points in the order many, unfair, bad, act.
 {{% /lectures/table %}}
 {{% lectures/walkthrough id="1" %}}
 How does a problem with few people reach the top?
@@ -184,14 +186,14 @@ How does a problem with few people reach the top?
 
 1.  Missed vaccines are 486 children, under 1,000.
 
-    how many: 1 point
+    1 point for how many
 
 2.  Take the richest fifth's share from the poorest's.
 
     56 − 17 =
     39 points
 
-    how unfair: 3 points
+    3 points for how unfair
 
 3.  Add our two judgements, how bad and can we act.
 
@@ -205,7 +207,7 @@ The missed children score 10, level with hidden pressure
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-A tie at the top. The sum will not make the choice for us.
+The two tie at the top, and the sum will not make the choice for us.
 
 {{% lectures/code %}}
 
@@ -266,7 +268,7 @@ round(rbind(hr_high, hr_smoke, hr_untreated), 2)
 
 ## Change what matters and the order changes
 
-So far each question counted the same. Nothing says it should. How much one
+So far each question counted the same, although nothing says that it should. How much one
 counts is its **weight**.
 
 <figure id="fig-places">
@@ -281,19 +283,19 @@ one.
 When does hidden pressure come ahead of the missed children?
 <!--slot-->
 
-1.  Set their points side by side: many, unfair, bad, act.
+1.  Set their points side by side, in the order many, unfair, bad, act.
 
-    never told: 3, 2, 3, 2
+    never told 3, 2, 3, 2
 
-    vaccines: 1, 3, 3, 3
+    vaccines 1, 3, 3, 3
 
 2.  Count "how many" three times. Never told comes first.
 
-    never told: 16, vaccines: 12
+    never told 16, vaccines 12
 
 3.  Count "how unfair" three times instead. Vaccines come first.
 
-    never told: 14, vaccines:
+    never told 14, vaccines
     16
 
 {{% lectures/result %}}
@@ -317,15 +319,16 @@ sets of weights put the missed children first, alone or shared. Just as many,
 
 {{% /lectures/keynumber %}}
 
-Smoking is never first on its own, and diarrhoea never at all. This counts sets
-of weights, not chances of being right. Even the sum is a choice:
-multiply the four scores instead of adding them, and hidden pressure wins
-outright, 36 to 27.
+Smoking is never first on its own, and diarrhoea never at all. The count is of
+sets of weights and says nothing about which of them is right. Even adding is a
+choice. Multiply the four scores instead, and hidden pressure wins outright,
+36 to 27.
 
 {{% lectures/takeaway %}}
 
-A score does not make the choice. It shows the choice you made, so that others
-can argue with it.
+On our four questions the missed children and hidden high pressure tie at
+10 of 12 points. The weights decide which comes first, so the
+page has to say that the order is a choice.
 
 {{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
@@ -503,69 +506,70 @@ The formal version: formula, assumptions, reporting
 
 ## Ask the villages why
 
-The table says how many children were missed, not why: the walk, a lost day of
-work, worry about side effects? Each needs another answer.
+The table counts the children who were missed and is silent on why. It could be
+the walk, a lost day of work or worry about side effects, and each calls for a
+different answer.
 
 How much unfairness should count against numbers is a question of what people
-value. So sit down with the villages before the page is final: the kader (village
-health volunteers), the parents, not only those who always come to meetings.
+value. So before the page is final, sit down with the kader (village health
+volunteers) and with parents, including those who seldom come to meetings.
 
 Principles for research with communities ask for people to take part all the way
-through, not to hear the result at the end.[^2] Does it help? A review pooled 131
-controlled studies of programmes that involved disadvantaged communities, in
+through, which is more than hearing the result at the end.[^2] On whether it
+helps, a review pooled 131 controlled studies of programmes that involved disadvantaged communities, in
 mostly rich countries, 113 of them in the United States. On average they did
 better than their comparisons on behaviour and health.[^3] The comparisons mostly
 differed in more than the involvement, so it cannot say what did the work.
 
-{{% lectures/takeaway %}}
-
-The table can say who is missing. Only the villages can say why.
-
-{{% /lectures/takeaway %}}
-
 ## The page
-
-Here is what we would hand over.
 
 > **For the district meeting. All figures are simulated.**
 >
-> **First: the missed children.** 486 children of 1 to 4 lack
-> some basic vaccine: 56 in 100 in the poorest fifth of
-> households, 17 in the richest. Find them and ask why.
+> **First, the missed children.** 486 children of 1 to 4 lack
+> some basic vaccine. That is 56 in 100 in the poorest fifth of
+> households, against 17 in the richest. Find them and
+> ask why.
 >
-> **With it: pressure still high.** Follow up the 1,138 adults
+> **With them, pressure still high.** Follow up the 1,138 adults
 > told of it and still high. Try
 > [nurse-led care](/lectures/community-epidemiology/generalizability/) in a few centres, to
 > see if it can be done.
 >
-> **As fast as care allows: hidden pressure.** 4,918 adults read
-> high and were never told. One reading is not a diagnosis: check again.
+> **As fast as care allows, hidden pressure.** 4,918 adults read
+> high and were never told. One reading is not a diagnosis, so check again.
 >
-> **Keep: the Monday report** of diarrhoea.
+> **Keep the Monday report** of diarrhoea.
 >
-> **Decide together: smoking.** 7,174 adults, mostly men. We
-> have not studied what would reduce it: find out.
+> **Decide together on smoking.** 7,174 adults smoke, mostly men.
+> We have not studied what would reduce it, so find out.
 >
 > **The order is our choice.** On our scores, hidden pressure ties with the
 > missed children.
 >
-> **Not known:** heart disease, causes of death, costs, and whether these steps
-> work here.
+> **Not known** are heart disease, causes of death, costs, and whether these
+> steps work here.
 >
-> **In a year:** the same counts and definitions, average and gap side by side.
+> **In a year,** count again with the same definitions, average and gap side by
+> side.
 
 <figure id="fig-page">
 <img src="figures/fig-page-1.svg" alt="Dot chart of the poorest against the richest fifth, in percent. Never told 82 against 63. Still high 60 against 64. Smoking 39 against 32. Missed vaccines 56 against 17, by far the widest gap." loading="lazy">
 <figcaption>Figure 2: Poorest and richest fifth of households, each share of its own group (simulated district). Diarrhoea is not recorded by wealth.</figcaption>
 </figure>
 
-Why the children first? In <a href="#fig-page" class="quarto-xref">Figure 2</a> their gap is by far the widest, the step is known, and
-the job has an end: on average 61 children for each health
-centre. A count of healthy years saved might well put pressure first. We have not
-made one.
+The children come first because their gap is by far the widest in <a href="#fig-page" class="quarto-xref">Figure 2</a>, the
+step is known and the job has an end, with on average
+61 children for each health centre. A count of healthy
+years saved might well put pressure first. We have not made one.
 
-Known pressure comes before hidden, though it scores less: finding more people
-helps little while those already found stay high.
+The doctor argues for taking those already found ahead of those not yet found,
+although they score less. "Finding more people helps little while the ones we
+know about are still high."
+The doctor also wants to know who will sit beside
+each new patient, which is why the search goes no faster than the care. The
+adult of 42 whose cuff read
+[170 over 96](/lectures/community-epidemiology/measurement/) is one of the
+4,918.
 
 A real office would not have such full counts. It would have a
 [survey](/lectures/community-epidemiology/survey/), with a range around each figure, and
@@ -597,8 +601,8 @@ ggplot(dots, aes(share, problem)) +
 
 ## A table can give a family away
 
-A village table looks harmless, since it holds no names. But villages are small:
-ours have from 5 to
+A village table looks harmless, since it holds no names. But villages are small.
+Ours have from 5 to
 30 children of this age. Tell a meeting
 that 4 of 5 in one village are unvaccinated, and a neighbour can guess who.
 
@@ -611,8 +615,8 @@ villages have from 1 to 4 children without all their vaccines.
 {{% /lectures/keynumber %}}
 
 So our page prints no count from 1 to 4, a rule we chose ourselves. It goes no
-finer than the district. Counts by health centre would pass our rule too: the
-lowest there is 26. And hiding one number is not
+finer than the district. Counts by health centre would pass our rule too, since
+the lowest there is 26. And hiding one number is not
 always enough.
 
 {{% lectures/walkthrough id="3" %}}
@@ -644,7 +648,7 @@ total.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Somebody will need names to visit. That list is not the page: it goes only to
+Somebody will need names to visit. That list stays off the page. It goes only to
 those who visit, and is kept safe. The World Health Organization has
 published ethical guidelines for public health surveillance.[^4]
 
@@ -690,9 +694,7 @@ by_centre
 
 {{% /lectures/code %}}
 
-## Monday comes round again
-
-Thursday comes once. The work keeps returning.
+## The work that returns
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -709,19 +711,18 @@ Thursday comes once. The work keeps returning.
 Typical work of a district health office, not a rule of any country.
 {{% /lectures/table %}}
 
-Keep the definitions fixed. And a better
-number is [not proof](/lectures/community-epidemiology/evaluation/) that the plan
-did it.
+Keep the definitions fixed from year to year. A number that gets better
+[does not by itself show](/lectures/community-epidemiology/evaluation/) that the
+plan did it.
 
-## Writing it down, and what we left out
+{{% lectures/deeper %}}
+Writing it down, and what we left out
+<!--slot-->
 
-If the page grows into a report, checklists say what to include: STROBE for
+If the page grows into a report, checklists say what to include. STROBE is for
 observational studies, RECORD for those using routine records, and GATHER for
 estimates of a population's health.
 
-{{% lectures/deeper %}}
-STROBE, RECORD and GATHER
-<!--slot-->
 <div class="table-scroll">
 
 | Checklist | For                                              | Items |
@@ -736,33 +737,31 @@ They ask what was done, to whom, from which data and with what limits. GATHER
 also asks for the uncertainty of each estimate.[^5] STROBE's authors stress that
 it is a guide to reporting, not a score of quality.[^6] RECORD extends it.[^7]
 
-{{% /lectures/deeper %}}
-
 The course left out laboratory methods, genomic epidemiology (tracing spread
 through germs' genes), models of epidemics, spatial regression (statistics on
 maps) and qualitative methods (the careful study of what people say). Nor do we
 know what people here die of. Interviews with families can help to find out, as a
 study in one part of Indonesia did.[^8]
 
+{{% /lectures/deeper %}}
+
 ## The folder again
 
-The folder is still on the doctor's desk, with its 303 patients,
-46 in 100 of them with heart disease. They are real patients of an
-American clinic, ours in this story, and every one of them
-[arrived](/lectures/community-epidemiology/population/). The page is mostly about people who
-did not. Of heart disease in the district we still have no figure.
+The page is mostly about people who did not
+[arrive](/lectures/community-epidemiology/population/). The folder's
+303 patients all did, and 46 in 100 of them have heart
+disease. They were examined at the Cleveland Clinic in the 1980s, and in our
+story they are the clinic's. Of heart disease in the district we still have no
+figure.
 
-So what should the district do first? Our answer: find the children who were
-missed, follow up those who know their pressure is high, and look for the rest
-no faster than it can care for them. That order is a choice, made in the open.
+Our answer to the meeting is to find the missed children first, to follow up
+those who know their pressure is high, and to look for the rest no faster than
+the district can care for them. Hidden pressure ties with the children at
+10 points, so that order is a choice, and the page says so.
 
-Next you might ask whether a step
-[is worth its cost](/lectures/health-economics/comparison/), how to draw
-[a figure people read](/lectures/data-visualization/audience/), or when to
-[believe a study](/lectures/biostatistics/appraisal/).
-
-The health officer takes the page. On Monday eight numbers will arrive, one of
-them perhaps missing, and somebody will pick up the phone.
+The health officer takes the page. The folder is still on the doctor's desk. On
+Monday eight numbers will arrive, one of them perhaps missing, and somebody will
+pick up the phone.
 
 {{% lectures/code %}}
 

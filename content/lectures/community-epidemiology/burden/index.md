@@ -19,20 +19,20 @@ params:
 ---
 
 
-The health officer has crossed out "not so bad", and now asks for more than a
-line about smoking. "We trust the causes. But we cannot do everything. Where
-would prevention save the most lives?"
+"Treat the worst hundred," says the doctor, meaning the hundred people with the
+highest blood pressure. The health officer has room for one plan against early
+death on the page for the district meeting, and has asked where prevention would
+save the most lives.
 
-The doctor does not hesitate. "Treat the worst hundred," meaning the hundred
-with the highest blood pressure.
+"And the other thousand deaths?" asks the officer.
 
-"And the other thousand deaths?" asks the health officer.
-
-Our district, an invented one in Indonesia with simulated data, has no record of
-who died. So we borrow again the 9,218 US adults of
-[Twice the Risk of What?](/lectures/community-epidemiology/association/), aged 40 to 79,
-examined from 2005 to 2010 and followed to the end of 2019. They can show us how
-to count, not what will happen in our villages.
+This is the health office of our invented
+[district](/lectures/community-epidemiology/population/) in Indonesia, where you
+are on loan from the doctor's clinic. The district has no record of who died, so
+we count in the 9,218 US adults of 40 to 79 whose deaths were
+followed to the end of 2019 in
+[Eleven Years Later](/lectures/community-epidemiology/cohort/). None of their
+risks is a risk in our villages.
 
 {{% lectures/code %}}
 
@@ -54,20 +54,21 @@ Line everybody up by the upper of the two blood pressure numbers, in mm Hg
 (millimetres of mercury), and take the hundred at the top. Several share a
 reading, so we get 104 people, all at 185 or more.
 
-The doctor is right about their danger: 38 of them died,
-more than one in three. But that is 38 of
+The doctor is right about their danger, since 38 of them
+died, more than one in three. But that is 38 of
 1,221 deaths. Had treatment saved every one of them, which no
 treatment does, 1,183 would remain.
 
-Now sort everybody into four groups by that reading.
+To see where the other deaths are, we sort everybody into four groups by that
+reading.
 
 <figure id="fig-bands">
 <img src="figures/fig-bands-1.svg" alt="Two sets of bars for four groups of upper blood pressure: under 120, 120 to 139, 140 to 159, 160 and over. The share of each group that died rises: 10, 12, 17 and 26 in 100. The number of deaths is 371, 444, 258 and 148, fewest in the top group." loading="lazy">
 <figcaption>Figure 1: US adults, nine years after one examination, by upper blood pressure in mm Hg. The danger to each person is highest at the top. Most deaths are not there.</figcaption>
 </figure>
 
-A person at 160 or more was in far more danger than a person under 120:
-26 in 100 died, against 10. Yet the top group in
+A person at 160 or more was in far more danger than a person under 120, with
+26 in 100 dead against 10. Yet the top group in
 <a href="#fig-bands" class="quarto-xref">Figure 1</a> gave only 148 deaths. The group from 120 to 139 gave
 444, because it holds 3,603 people.
 
@@ -144,24 +145,17 @@ ggplot(both, aes(value, band, fill = ask)) +
 A loose step on a busy staircase can trip more people than a deep hole on a path
 that hardly anybody takes. Risk can be like that, as invented numbers show. Of
 1,000 people, 900 have a slightly raised pressure that brings 2 extra deaths in
-every 100 of them: 18 deaths. The other 100 have a very high pressure that
-brings 10 extra deaths in 100: 10 deaths. Each person at the top has five times
+every 100 of them, which is 18 deaths. The other 100 have a very high pressure
+that brings 10 extra deaths in 100, which is 10 deaths. Each person at the top has five times
 the extra danger, and still the larger group gives more extra deaths.
 
 Yet each of the 900 gains little. Geoffrey Rose called this the **prevention
-paradox**: a measure that does much for a community may do little that any one
-person can notice.[^1] We met his answer, shifting everybody, in
+paradox**, in which a measure that does much for a community may do little that
+any one person can notice.[^1] We met his answer, shifting everybody, in
 [The People Who Never Came](/lectures/community-epidemiology/population/).
 
-{{% lectures/takeaway %}}
-
-Many people with a little extra risk can give more extra deaths than a few with
-a lot.
-
-{{% /lectures/takeaway %}}
-
-Does our cohort show it? For all deaths, counted as they fell, yes. For extra
-deaths that could be pressure's doing, no. The groups differ in age, and older
+Our cohort shows it for all deaths, counted as they fell, but not for extra
+deaths that could be pressure's doing. The groups differ in age, and older
 people die sooner whatever their pressure. Compare people of the same age and
 sex, over all the years they were followed, and readings of 120 to 159 carry no more risk of
 death than readings under 120. Only 160 and over stands above.
@@ -183,7 +177,7 @@ group's risk:
 
 The two middle groups give 165 extra deaths and the top
 group 89, the pattern that Rose described. But age sits in these
-figures. A Cox model compares people of the same age and sex:
+figures. A Cox model compares people of the same age and sex.
 
 Against under 120, the hazard ratios are 0.87 for 120 to
 139 (95% confidence interval 0.78 to 0.98),
@@ -228,7 +222,7 @@ So we need to know how many deaths came on top of those that would have come
 anyway.
 
 Start with the people who have the cause, called the **exposed**. Here they
-have high blood pressure: 140/90 mm Hg or more, or treatment for it. They were
+have high blood pressure, which is 140/90 mm Hg or more, or treatment for it. They were
 dying 1.28 times as fast as people without it who were alike in age, sex,
 smoking, body weight, diabetes and income. That is the adjusted **hazard ratio**
 of [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/). Read it this
@@ -236,8 +230,8 @@ way. In a short stretch of time in which 128 of them die, about 100 would have
 died anyway, and 28 go with the pressure. The share, 28 out of 128, is the
 **attributable fraction in the exposed**.
 
-For all the deaths we need one more fact: how many of those who died had the
-cause. The share of *all* deaths that goes with it is the **population
+For all the deaths we need to know one more thing, which is how many of those
+who died had the cause. The share of *all* deaths that goes with it is the **population
 attributable fraction**.
 
 {{% lectures/walkthrough id="1" %}}
@@ -250,8 +244,8 @@ How many of all the deaths go with high blood pressure?
 
     1,033 / 1,525 = 0.677
 
-2.  Find the part of such a death that goes with the pressure: the ratio less 1,
-    divided by the ratio.
+2.  Find the part of such a death that goes with the pressure. It is the ratio
+    less 1, divided by the ratio.
 
     (1.282 − 1) / 1.282 =
     0.220
@@ -269,7 +263,8 @@ How many of all the deaths go with high blood pressure?
 {{% lectures/result %}}
 
 About 15 in every 100 deaths go with high blood
-pressure: some 230 of them.
+pressure, which is some 230
+of them.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -332,7 +327,7 @@ are fewer. The same sum gives smoking its share.
 
 <figure id="fig-tiles">
 <img src="figures/fig-tiles-1.svg" alt="Two squares of 100 tiles, each tile one death in 100. High blood pressure: 68 people who died had it, and 15 of the deaths go with it. Current smoking: 27 who died were smokers, and 15 of the deaths go with it." loading="lazy">
-<figcaption>Figure 2: US adults: of 100 who died, many more had high blood pressure than smoked, yet about as many deaths go with each cause.</figcaption>
+<figcaption>Figure 2: Among US adults, of 100 who died, many more had high blood pressure than smoked, yet about as many deaths go with each cause.</figcaption>
 </figure>
 
 Each square in <a href="#fig-tiles" class="quarto-xref">Figure 2</a> is one death in 100, and the dark squares come to
@@ -345,13 +340,15 @@ the same share.
 The two are not equally firm. Of the 15 for pressure,
 about 14 come from people already on treatment. Perhaps
 years of high pressure harmed them before it was treated. Perhaps the illness
-that led to treatment killed them. We cannot tell. People with high readings and
-no treatment were dying 1.10 times as fast as those with
-neither (95% confidence interval 0.93 to
+that led to treatment killed them. We cannot tell. In the same model, with age,
+sex, smoking, weight, diabetes and income, people with high readings and no
+treatment were dying 1.10 times as fast as those with neither
+(95% confidence interval 0.93 to
 1.30).
 
 Both numbers also take much for granted. They take the ratio to be the work of
-the cause, while ours only compare people alike in a few things. They imagine people who never had the cause, and a pill or a last cigarette at 60
+the cause, while ours only compare people alike in a few things. They also
+imagine people who never had the cause, and a pill or a last cigarette at 60
 need not give that back. A death that "goes" is a death put off, because
 everybody dies one day. And nobody can say which of the deaths the cause
 brought.[^3]
@@ -523,7 +520,7 @@ The formula that goes wrong
 
 ## Add the shares and you can pass 100
 
-The two shares invite a sum: 15 and 15 make 30. Be careful. A fire needs fuel
+It is tempting to add the two shares, 15 and 15 making 30. A fire needs fuel
 and a spark, and taking away either one stops it. A death that needed two causes
 is claimed by both. Invented numbers show how far this can go.
 
@@ -531,7 +528,7 @@ is claimed by both. Invented numbers show how far this can go.
 Can two causes account for 120 of every 100 deaths?
 <!--slot-->
 
-1.  Take four groups of 100 people: with neither cause, smoking only, high
+1.  Take four groups of 100 people, with neither cause, smoking only, high
     pressure only, and both. In one year their deaths are these.
 
     1 + 2 + 2 + 10 = 15 deaths
@@ -540,16 +537,16 @@ Can two causes account for 120 of every 100 deaths?
     pressure.
 
     1 + 1 + 2 + 2 = 6, so
-    9 of 15 go: 60%
+    9 of 15 go, or 60%
 
 3.  Take high pressure away instead. The sum is the same.
 
-    9 of 15 go:
+    9 of 15 go, or
     60%
 
 4.  Now take both away.
 
-    11 of 15 go: 73%
+    11 of 15 go, or 73%
 
 {{% lectures/result %}}
 
@@ -581,15 +578,9 @@ gone <- 1 - left / sum(dies)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-No sum was wrong. The two answers count many of the same deaths.
-
-{{% lectures/takeaway %}}
-
-Shares for different causes are not slices of one pie. Do not add them.
-
-{{% /lectures/takeaway %}}
-
-In our cohort the overlap is small.
+No sum was wrong, because the two answers count many of the same deaths. So
+shares for different causes are not slices of one pie, and we do not add them. In
+our cohort the overlap is small.
 
 {{% lectures/deeper %}}
 For the formal version: assumptions, checks, reporting
@@ -769,7 +760,7 @@ we do the sum again, weighting each death by its years.
 
 <figure id="fig-share">
 <img src="figures/fig-share-1.svg" alt="Dot chart of the share that goes with each cause, with intervals. High blood pressure: 15 percent of deaths, 14 percent of years of life lost. Current smoking: 15 percent of deaths, 20 percent of years lost. The intervals for high pressure are much wider than those for smoking." loading="lazy">
-<figcaption>Figure 3: US adults: counted as deaths, the two causes come out level. Counted as years of life lost, smoking moves ahead. Lines are 95% confidence intervals.</figcaption>
+<figcaption>Figure 3: Among US adults, counted as deaths, the two causes come out level. Counted as years of life lost, smoking moves ahead. Lines are 95% confidence intervals.</figcaption>
 </figure>
 
 In <a href="#fig-share" class="quarto-xref">Figure 3</a> smoking takes about 20 in 100 of the
@@ -876,10 +867,10 @@ ggplot(dots, aes(value, cause, colour = counted,
 
 A stroke can leave a weak arm for years. An aching back kills nobody. To count
 such things beside deaths, a year lived with a trouble counts as part of a
-year lost. The part is a **disability weight**: 0 is full
-health, and 1 is as bad as death. These are **years lived with disability**. Add
+year lost. The part is a **disability weight**, where 0 is full
+health and 1 is as bad as death. These are **years lived with disability**. Add
 the years of life lost, and you have the **disability-adjusted life year**, or
-**DALY**: one year of healthy life lost.
+**DALY**, which is one year of healthy life lost.
 
 {{% lectures/walkthrough id="3" %}}
 Which takes more healthy life, strokes or aching backs?
@@ -933,8 +924,8 @@ troubles
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A weight is a judgement: 0.18 for back pain in place of 0.2 would put strokes
-first. [How Much Is a Better Year?](/lectures/health-economics/outcomes/) counts
+A weight is a judgement, and 0.18 for back pain in place of 0.2 would put
+strokes first. [How Much Is a Better Year?](/lectures/health-economics/outcomes/) counts
 healthy life gained instead of lost.
 
 {{% lectures/deeper %}}
@@ -985,26 +976,28 @@ round(100 * age_years, 1)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## Back to the health officer
+## What goes on the page
 
-So where would prevention save the most lives? Not among the worst hundred
-alone. On paper, high blood pressure and current smoking each go with about
-15 deaths in 100. We trust the figure for smoking more, and it
-seems to take more of the years. The figure for pressure is shakier, resting
-mostly on people already treated.
+The doctor keeps the worst hundred, as patients who cannot wait. "Treat them
+now," says the doctor, "but do not call it the plan." The plan has to reach the
+many, because the hundred hold few of the deaths.
 
-Still, the worst hundred are in great danger today and must not be neglected.
-Nor is a share of deaths a promise: we have tested no way of removing either
-cause.
+{{% lectures/takeaway %}}
 
-In our simulated district, only 76 of
+In these US adults, high blood pressure and current smoking each went with about
+15 deaths in 100, and the figure for smoking is the firmer one.
+
+{{% /lectures/takeaway %}}
+
+Smoking also seems to take more of the years. The figure for pressure is shakier,
+resting mostly on people already treated, and neither share is a promise, since we
+have tested no way of removing either cause.
+
+Our district has its own mix. Only 76 of its
 20,399 adults had an upper reading of 180 or more, while
-35 in 100 smoke. Its adults are younger than ours and its deaths are not counted. It gets the
-way of counting from us, not the numbers.
-
-The health officer nods. "Then we know what to prevent. In whom?" A figure for a
-whole district can look fine while some people are far behind. That is
-[The Average Village](/lectures/community-epidemiology/inequality/).
+35 in 100 smoke. Its adults are younger than these,
+and their deaths are not counted. So the page takes the way of counting from the
+US adults and none of their numbers.
 
 {{% lectures/code %}}
 

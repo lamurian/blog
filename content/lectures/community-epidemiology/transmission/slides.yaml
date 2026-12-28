@@ -8,7 +8,7 @@ slides:
 
       No dish does that. **Who gave it to whom, and will it stop?**
     notes: |
-      The supper of the last lecture was one meal and one evening. Now one sick
+      At a supper one dish can make many people ill in one evening. Here one sick
       person makes another sick. Ask: what would you write down about each child?
 
   - layout: statement
@@ -120,7 +120,7 @@ slides:
       infect anybody, so the latest number looks too low.
 
   - layout: statement
-    heading: Is there a kinder way?
+    heading: Immunity without the illness
     body: |
       A child would pass measles to 12. If 11 of those 12 are immune, only one
       falls ill.
@@ -178,19 +178,9 @@ slides:
   - layout: statement
     heading: Will it stop?
     body: |
-      Yes, once each case passes it, on average, to fewer than one other.
+      It ran out of children. **12 children** had died.
 
-      Here the price was **12 children**.
+      We want enough children immune before the first case.
     notes: |
       That share belongs to 1861, not to measles today. We want the chain to fail
       because children were immune before the first case.
-
-  - layout: statement
-    heading: '"And something slow?"'
-    body: |
-      Infections come and go in weeks. High blood pressure takes years to hurt
-      anybody.
-
-      **How do we study something so slow?**
-    notes: |
-      The next lecture: people examined once and followed for years.

@@ -20,12 +20,12 @@ slides:
 
       **All numbers about them are simulated.** They are not our district.
     notes: |
-      No coin decides which city gets a law, unlike the trial of the last chapter.
+      No coin decides which city gets a law, unlike a trial.
       Because we wrote the script, there is a true answer. Keep it hidden until
       the comparison with the neighbour.
 
   - layout: content
-    heading: Somebody has tried this
+    heading: What Piedmont saw
     body: |
       Piedmont, Italy, February to June 2005 against the same months of 2004.
 
@@ -60,7 +60,7 @@ slides:
   - layout: statement
     heading: The fair comparison
     body: |
-      Not with how things **were**, but with how they **were about to be**.
+      With how things **were about to be**.
     notes: |
       A patient whose weight has crept up for years starts a diet, and the average
       afterwards equals the average before. Did the diet do nothing? In the
@@ -127,7 +127,7 @@ slides:
 
       The script took **12%** off.
     notes: |
-      Open the envelope. The model compares the two simulated cities month by
+      Now open the script. The model compares the two simulated cities month by
       month. About 1,800 admissions kept away in three years (1,100 to 2,500):
       admissions, not lives and not different people.
 
@@ -174,7 +174,7 @@ slides:
       file holds only link 4. Ask how each link could be measured, and when.
 
   - layout: content
-    heading: What we can tell the officer
+    heading: What the newspaper left out
     body: |
       - In these simulated cities: about 14% fewer admissions than expected
       - More, if the capital's earlier climb was real
@@ -184,8 +184,10 @@ slides:
       The intervals cover chance, not a wrong choice of yardstick.
 
   - layout: statement
-    heading: '"Good. We do the same."'
+    heading: About 14% fewer, on a guess
     body: |
-      It worked in a capital. Is a district of villages the same place?
+      About **1,800** admissions fewer in three years, if the capital would have
+      kept pace with its neighbour.
     notes: |
-      Next chapter: Will It Work Here?
+      Simulated cities. Nobody can see what the capital would have done without
+      the rule.

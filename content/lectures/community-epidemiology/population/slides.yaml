@@ -6,7 +6,7 @@ slides:
     body: |
       "**46 in 100** of our patients have heart disease," says the doctor.
 
-      "And the rest of the district?" asks the health officer.
+      "And the people who never came?" asks the health officer.
     notes: |
       The health officer answers for everybody who lives in the district, also
       for those who never walk in. Ask the room what they would reply.
@@ -202,11 +202,12 @@ slides:
       (kader) and people who know why neighbours stay away.
 
   - layout: statement
-    heading: Now count
+    heading: What goes on the page
     body: |
-      We know whom to count.
+      No figure for heart disease in the district.
 
-      How many, and **out of whom**?
+      High blood pressure: **73 in 100** never told (simulated).
     notes: |
-      The 46 in 100 is nobody's chance of heart disease in the district. Next:
-      Count, Then Divide.
+      The 46 in 100 describes the people who were sent for that examination. It is
+      nobody's chance of heart disease in the district, and the doctor agrees to
+      leave it off the page.

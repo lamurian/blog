@@ -4,13 +4,13 @@ subtitle: "It was true over there. Is it true in our district?"
 slides:
   - layout: statement
     body: |
-      "The plan needs a figure for high blood pressure. This page has one."
+      "Our one page needs a figure for high blood pressure. This has one."
 
       "For Americans," says the doctor.
 
       Our district is **simulated**. The evidence is from real people elsewhere.
     notes: |
-      The health officer has a smoke-free rule from a capital city, a trial of
+      The meeting is on Thursday. The health officer has a smoke-free rule from a capital city, a trial of
       nurses from Ghana, and figures from the US. Ask the room: which of these would you carry
       to an Indonesian district, and why? No number about our invented district serves as
       evidence today.
@@ -80,8 +80,8 @@ slides:
     notes: |
       Of those with hypertension, 81 in 100 US adults were diagnosed, 80 with
       Indonesia's ages, 27 in Indonesia. A diagnosis is made by a health service
-      and the people who use it. Reweighting changes who is counted, not what
-      happened to them.
+      and the people who use it. Reweighting changes who is counted and leaves
+      what happened to them as it was.
 
   - layout: statement
     body: |
@@ -197,12 +197,14 @@ slides:
       Worth it when the doubt is about delivery, the answer could change the
       decision, and there is time to act. Include a centre far from town.
 
-  - layout: statement
-    heading: Is it true in our district?
+  - layout: content
+    heading: Four lines for the page
     body: |
-      A yes to trying. A no to promising.
+      - **Quote** Indonesia's figure for hypertension
+      - **Measure** here how many are diagnosed
+      - **Try** nurse-led care, with a pilot first
+      - **Check** the five things of RE-AIM
 
-      Quote the nearest figure, and measure our own.
+      No American figure goes on the page.
     notes: |
-      Then keep counting. We have everything we are going to have; the district
-      decides on Thursday. Next: The District on One Page.
+      A yes to trying and no promise of a size. Then keep counting.

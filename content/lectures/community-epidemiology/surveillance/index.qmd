@@ -36,19 +36,22 @@ scene <- 63                             # week of 13 March 2023
 counts[scene, ]
 ```
 
-It is Monday at the district health office. In [Test
-Everybody?](/lectures/community-epidemiology/screening/) we looked once, and one look cannot
-show a change. So each of the eight health centres (the **puskesmas**, the
-public health centre that serves a subdistrict) sends a number every week: how
-many patients came with watery diarrhoea. The district and its patients are
-invented. Every count in this chapter is **simulated**.
+The health officer lays eight numbers on your desk, one for each health centre.
+They are the patients with watery diarrhoea who came in during the week of
+`r day(monday[scene])`, from centre 1 to centre 8,
+**`r listing(counts[scene, ])`**. "Suppose it is that Monday again," says the
+officer. "Is any of these an alarm? What would you have told me?"
 
-The health officer reads out this Monday's numbers, centre 1 to centre 8:
-**`r listing(counts[scene, ])`**. "Is any of these an alarm?"
+You are on loan to the health office from the heart clinic, to look after the
+numbers of [our district](/lectures/community-epidemiology/population/) in
+Indonesia. Its reports, and the patients behind them, were made up by computer.
+Each of its 8 health centres is a *puskesmas*, the public health centre that
+serves a subdistrict.
 
-"Centre 2," says the doctor. "`r counts[scene, 2]` is the biggest."
+"Centre 2," says the doctor, over from the clinic.
+"`r counts[scene, 2]` is the biggest."
 
-"Biggest compared with what?"
+"Biggest compared with what?" says the officer.
 
 ## Eight numbers, and who is behind them
 
@@ -57,8 +60,8 @@ to see a change in time to act. Every centre must use the same
 [definition of a case](/lectures/community-epidemiology/frequency/), or the numbers cannot be
 compared.
 
-Our centres report the patients who walk in. This is **passive surveillance**:
-the office waits for what arrives. It is cheap, and it misses
+Our centres report the patients who walk in. This is **passive surveillance**,
+in which the office waits for what arrives. It is cheap, and it misses
 [the people who never came](/lectures/community-epidemiology/population/). In **active
 surveillance** somebody goes and asks, say by phoning round or reading through
 the registers. **Sentinel surveillance** picks a few sites to report with more
@@ -67,7 +70,7 @@ care. In **community-based surveillance** the village health volunteers, the
 
 ```{r}
 #| label: fig-centres
-#| fig-cap: "Small numbers that jump about, with holes. Simulated weekly patients at the eight health centres, 2022 to 2024. An orange tick marks a week with no report."
+#| fig-cap: "Simulated weekly patients at eight health centres, 2022 to 2024. Orange ticks mark missing reports."
 #| fig-alt: "Eight narrow bar charts, one for each health centre, of simulated weekly patients with watery diarrhoea over three years. Most bars are between zero and ten, with single tall weeks here and there and a few short runs of tall weeks. Orange ticks mark missing reports, a few at seven centres and very many at centre 7."
 #| fig-height: 7
 library(ggplot2)
@@ -87,12 +90,12 @@ In @fig-centres a usual week brings about
 `r median(counts, na.rm = TRUE)` patients to a centre. Numbers so small jump
 about with nothing going on, swell a little in the rains, and have holes.
 
-## A blank is not a zero
+## The weeks with no report
 
-What is in a hole? Think of a friend who does not answer the phone: you have
-learnt nothing about how they are. So judge the reporting before reading a single count. The share of expected
-reports that arrived is its **completeness**. The share that arrived on time
-measures its **timeliness**.
+A hole in the chart tells us nothing about that week, so we judge the reporting
+before we read a single count. The share of expected reports that
+arrived is its **completeness**, and the share that arrived on time measures its
+**timeliness**.
 
 ::: {.walkthrough title="How much of centre 7 do we actually see?"}
 ```{r}
@@ -125,7 +128,7 @@ and only `r num(100 * in_time[7] / expected)` in 100 on time.
 
 The other seven sent between `r num(min(100 * arrived[-7] / expected))` and
 `r num(max(100 * arrived[-7] / expected))` in 100. A centre that is often silent
-may need help more than a telling off.
+may need help.
 
 ```{r}
 #| chunk: blanks
@@ -138,25 +141,23 @@ really <- table(factor(patients$week, 1:156), patients$centre)
 mean(really[is.na(counts[, 7]), 7])               # silent weeks
 ```
 
-The tempting repair is to type 0 into every hole. Centre 7's average then drops
+The quick repair is to type 0 into every hole. Centre 7's average then drops
 from `r num(mean(counts[, 7], na.rm = TRUE), 1)` patients a week to
 `r num(mean(ifelse(is.na(counts[, 7]), 0, counts[, 7])), 1)`, and its next
-ordinary week looks high. In an invented district we can peek: in its silent
+ordinary week looks high. In a made-up district we can peek. In its silent
 weeks centre 7 saw `r num(mean(really[is.na(counts[, 7]), 7]), 1)` patients on
-average, as many as usual. The simulation made silence a matter of chance. Real
-silence may come just when a centre is swamped.
-
-::: {.takeaway}
-A missing report is not a quiet week.
-:::
+average, as many as usual, because the simulation made silence a matter of
+chance. Real silence may come just when a centre is swamped, so a missing report
+cannot be read as a quiet week.
 
 ## Compared with what?
 
 A number is high only against what is **usual** there at that time. The rains
-raise the usual level, so our yardstick is each centre's own recent past: the eight weeks that end two
-weeks before the week we judge. The last two are left out, or an outbreak that
-had just begun would hide inside its own yardstick. Blank weeks are left out
-too, not counted as zero. These weeks are the **baseline**.
+raise the usual level, so our yardstick is each centre's own recent past, the
+eight weeks that end two weeks before the week we judge. The last two are left
+out, or an outbreak that had just begun would hide inside its own yardstick.
+Blank weeks are left out too, since counting them as zero would pull the average
+down. These weeks are the **baseline**.
 
 ```{r}
 #| chunk: usual
@@ -174,9 +175,9 @@ usual <- function(y) {   # y: weeks in rows, centres in columns
 u <- usual(counts)
 ```
 
-How far above the usual is too far? Counts scatter around their average, and
-the [standard deviation](/lectures/biostatistics/intro/) says by how much: it is
-a typical distance from the average. Call it the spread. The **two-spreads
+Counts scatter around their average even when nothing is going on. The
+[standard deviation](/lectures/biostatistics/intro/), a typical distance from
+the average, says by how much, and we call it the spread. The **two-spreads
 rule** rings when a week is more than two spreads above the average.
 
 ::: {.walkthrough title="Is 22 patients at centre 5 an alarm?"}
@@ -215,7 +216,7 @@ Yes. The two-spreads rule rings for centre 5.
 :::
 
 The week before, centre 5 had reported `r counts[60, 5]` and the rule stayed
-quiet: the limit was then exactly
+quiet, because the limit was then exactly
 `r num(u$average[60, 5] + 2 * u$spread[60, 5])`, stretched by one old week of
 `r max(counts[50:57, 5], na.rm = TRUE)`.
 
@@ -322,8 +323,6 @@ diarrhoea, above the limit of `r num(usually + 2 * spread, 1)` (average of
 missing). Not yet verified."
 :::
 
-Now hand the Monday of the first page to all three.
-
 ```{r}
 #| chunk: rules
 alarms <- list(
@@ -333,16 +332,20 @@ alarms <- list(
 lapply(alarms, function(a) which(a[scene, ]))
 ```
 
-The two-spreads rule rings at centres
+On the officer's Monday the two-spreads rule rings at centres
 `r paste(which(alarms[[1]][scene, ]), collapse = " and ")`. The chance limit
 rings at centres `r paste(which(alarms[[2]][scene, ]), collapse = ", ")`. The
-running total rings at centre `r which(alarms[[3]][scene, ])` only: it had
+running total rings at centre `r which(alarms[[3]][scene, ])` only, since it had
 already rung for centre 5 and started again.
 
-The truth: an outbreak was running at centre 5 and nowhere else. Centre 2's `r counts[scene, 2]`, the biggest number
-of the morning, was luck.
+::: {.takeaway}
+The simulation, which planted the outbreaks, tells us what no rule could. In the
+week of `r day(monday[scene])` an outbreak was running at centre 5, which
+reported `r counts[scene, 5]` patients, and nowhere else. The
+`r counts[scene, 2]` at centre 2, the biggest number of the morning, was luck.
+:::
 
-## Every rule cries wolf
+## Every rule raises false alarms
 
 The simulation planted two outbreaks in the three years: at centre 5 for five
 weeks from `r day(monday[60])`, and at centre 2 for four weeks from
@@ -387,7 +390,7 @@ knitr::kable(
 
 ```{r}
 #| label: fig-alarms
-#| fig-cap: "Around the two planted outbreaks (shaded), every rule rings, and rings elsewhere too. Bars are simulated weekly patients; each dot is an alarm, of the two-spreads rule, the chance limit or the running total."
+#| fig-cap: "Simulated weekly patients. Each rule rings in the planted outbreaks (shaded) and also outside them."
 #| fig-alt: "Two panels of simulated weekly counts, for centre 5 in 2023 and centre 2 in 2024, each with a shaded band over the planted outbreak. Under the bars, three rows of dots show the weeks in which the two-spreads rule, the chance limit and the running total rang. All three have dots inside the shaded bands, and each also has some outside them."
 #| fig-height: 6
 spots <- list(
@@ -444,10 +447,6 @@ Three spreads in place of two cuts the false alarms from
 outbreaks for false alarms, and no calculation says where to put it. On the same
 dengue reports from Brazil, different definitions of an outbreak disagreed about
 how many there were and when they began.[^brady]
-
-::: {.takeaway}
-An alarm is a question, not an answer.
-:::
 
 ## What an alarm cannot see
 
@@ -586,8 +585,6 @@ model the season and any trend, allow for overdispersion, and give past
 outbreaks less weight.[^salmon] They work best with several years of past data.
 :::
 
-One more thing hides the truth: time.
-
 ::: {.deeper title="How the district was run again"}
 The district's script, `district.R`, draws each centre's weekly count from a
 negative binomial distribution whose mean follows the number of people and the
@@ -658,7 +655,8 @@ ggplot(late, aes(week_of)) +
 
 **Nowcasting** estimates what has not reached you yet, from how late lines
 usually are. In @fig-late it turns the last week's `r seen[8]` into
-about `r num(guess[8])`: short of `r final[8]`, but no longer a collapse.
+about `r num(guess[8])`, which is short of `r final[8]` but no longer a
+collapse.
 
 ::: {.deeper title="Guessing what is still on the way"}
 At this centre, among earlier patients, `r num(100 * share[8])` in 100 were on
@@ -674,7 +672,7 @@ two dates you measure between, here the visit and the day the line reached the
 list.[^jajosky]
 :::
 
-## Is the system any good?
+## Judging the system
 
 An American guide lists the qualities by which to judge a surveillance
 system.[^german] Here are five checks of our weekly reports.
@@ -706,18 +704,15 @@ knitr::kable(
   caption = "Five checks of the simulated reporting system.")
 ```
 
-The guide also asks whether those who do the work accept it. No rule repairs a form
-that a busy nurse cannot face.
+The guide also asks whether those who do the work accept it. A busy nurse who
+cannot face the form will not send it, and no rule for alarms can repair that.
 
 Indonesia has a national early warning system, called EWARS. In an evaluation
 in West Papua province, most of the eleven people interviewed found it useful,
 but reporting was held back by few staff and little money, little training and
-weak phone and internet links.[^ewars] That is one province, not our invented district.
+weak phone and internet links.[^ewars] That is one province only.
 
-So, is this week's number an alarm? Compare it with the centre's own recent
-weeks, keep the blanks blank, and expect late arrivals. If it passes the limit,
-ask before you announce: was it typed right, was the case definition the same,
-what does the centre say?
+## What you would have said that Monday
 
 ```{r}
 #| chunk: where
@@ -728,16 +723,20 @@ c(from_three = sum(top), of = sum(two),
   usual_share = mean(patients$village[before] %in% names(top)))
 ```
 
-Then look at where the patients live. In the first two weeks of centre 5's
-outbreak, `r sum(top)` of its `r sum(two)` patients came from three of its
+The patient list also shows where people live. In the first two weeks of centre
+5's outbreak, `r sum(top)` of its `r sum(two)` patients came from three of its
 `r sum(villages$centre == 5)` villages, which before had sent about
 `r num(100 * mean(patients$village[before] %in% names(top)))` in 100. We picked
-the three after looking, so this is a lead and not a proof. A list that says
-where people live is shared only with those who need it.
+the three after looking, so this is only a lead, and such a list is shared with
+those who need it and nobody else.
 
-The officer takes the alarm seriously. What now? The next chapter begins with a phone call about
-guests who fell ill:
-[Something at the Supper](/lectures/community-epidemiology/outbreak/).
+The officer asks again what you would have told them. Centres
+`r paste(which(alarms[[1]][scene, ] & alarms[[2]][scene, ]), collapse = " and ")` passed both the two-spreads limit
+and the chance limit, and centre
+`r which(alarms[[2]][scene, ] & !alarms[[1]][scene, ])` passed the chance limit alone. Before anybody
+said "outbreak", you would have asked whether the number was typed right, whether
+the case definition was the same and what the centre had seen. The officer
+pushes the telephone across the desk, and you ring centre 5.
 
 [^brady]: Brady, O. J., Smith, D. L., Scott, T. W., & Hay, S. I. (2015). Dengue
     disease outbreak definitions are implicitly variable. *Epidemics*, 11,

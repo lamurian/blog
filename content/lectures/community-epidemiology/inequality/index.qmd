@@ -25,15 +25,17 @@ num <- function(x, d = 0) {
 pc <- function(x, d = 0) num(100 * x, d)
 ```
 
+The top line of your page reads
 "`r pc(mean(read.csv("../../data/children.csv")$vaccinated))` in 100 children
-have their vaccines," you say. It is the top line of your page, and you are
-rather pleased with it.
+have their vaccines", and you are rather pleased with it. It is short, and
+every child is in the count.
 
 "Which children?" says the health officer.
 
-After asking [what is worth preventing](/lectures/community-epidemiology/burden/), the
-officer wants to know in whom we are failing. An average can look fine while
-some people are far behind it.
+The officer answers for everybody in our invented district in Indonesia. You,
+[on loan](/lectures/community-epidemiology/population/) from a heart clinic, are
+filling one page for the district meeting, where a group that the page leaves
+out is likely to get nothing.
 
 ```{r}
 #| chunk: load
@@ -44,12 +46,10 @@ nrow(children)
 mean(children$vaccinated)
 ```
 
-Our district is invented, and its villages and people are **simulated** by a
-computer program, so nothing here is evidence about Indonesia. It has
-`r num(nrow(children))` children of 1 to 4 years, and we know which of them
-have had all the basic vaccines. A real health office seldom knows this for
-every child. We do, so no district figure here hangs on who happened to be
-sampled.
+The district has `r num(nrow(children))` children of 1 to 4 years, and we know
+which of them have had all the basic vaccines. A real health office seldom
+knows this for every child. Because we do, no district figure here depends on
+who happened to be sampled. None of them says anything about Indonesia.
 
 ## Line the households up
 
@@ -99,8 +99,8 @@ if_all <- round(sum(by_fifth$children) * high$share) -
   sum(by_fifth$vaccinated)
 ```
 
-The dashed line in @fig-fifths is the number you were pleased with. How far
-apart are the ends?
+The dashed line in @fig-fifths is the number you were pleased with. The two
+ends of the chart lie far to either side of it.
 
 ::: {.walkthrough title="How big is the gap between the poorest and the richest?"}
 1. In the poorest fifth, count the vaccinated among its children.
@@ -122,7 +122,8 @@ apart are the ends?
 
 ::: {.result}
 A child in the richest fifth is `r num(ratio, 1)` times as likely to be fully
-vaccinated as a child in the poorest: `r pc(gap)` more children in every 100.
+vaccinated as a child in the poorest. That is `r pc(gap)` more children in
+every 100.
 :::
 :::
 
@@ -130,8 +131,8 @@ These are the difference and the ratio that compare
 [any two groups](/lectures/community-epidemiology/association/). Give both, and the two
 shares they come from.
 
-The easy misreading comes next: "so this is a problem of the poorest fifth."
-Count the children without their vaccines.
+Missed vaccines now look like a problem of the poorest
+fifth. Counting the children who lack them shows otherwise.
 
 ```{r}
 #| chunk: without
@@ -154,13 +155,13 @@ The poorest fifth is worst off: it has `r pc(low$children / nrow(children))`
 in 100 of the children, and `r pc(without[1] / sum(without))` in 100 of those
 who lack vaccines. Yet a plan for that fifth alone would walk past most of
 them. Had every fifth done as well as the richest, about `r num(if_all)` more
-children would have their vaccines. That is the size of the gap, not a promise
-of what a programme would achieve.
+children would have their vaccines. This measures how large the gap is. It does
+not promise what a programme would achieve.
 
 ## A line from the bottom to the top
 
-The gap looks at two fifths and throws away the three between them. Can one
-number use all five?
+The gap uses two fifths and throws away the three between them. One number can
+use all five.
 
 Give every child a place on a ladder from 0, the bottom, to 1, the top. All
 children of one fifth share the place in the middle of their group. Draw the
@@ -195,12 +196,12 @@ b <- unname(coef(fit)[2])
    `r pc(a)` + `r pc(b)` = `r pc(a + b)`%
 
 ::: {.result}
-The slope index is `r pc(b)` points: the line runs from `r pc(a)` in 100 at the
-bottom of the ladder to `r pc(a + b)` in 100 at the top.
+The slope index is `r pc(b)` points, with the line running from `r pc(a)` in
+100 at the bottom of the ladder to `r pc(a + b)` in 100 at the top.
 :::
 :::
 
-It is bigger than the gap of `r pc(gap)` points, and no mistake. The gap
+It is bigger than the gap of `r pc(gap)` points, as it should be. The gap
 compares the *middles* of the end fifths, and the line goes on to the very
 ends (@fig-slope).
 
@@ -360,8 +361,12 @@ c(under_40 = sum(by_village < 0.4),
   over_80 = sum(by_village > 0.8))
 ```
 
-Places differ too: from `r pc(min(by_centre))` to `r pc(max(by_centre))` in
-100 between health centres. `r sum(by_village < 0.4)` villages have fewer than
+The villages far from their health centre have come up before, when they
+[recorded fewer visits](/lectures/community-epidemiology/description/) and a
+list of visits could not say why. Their children fare worse as well, with
+`r pc(splits$behind[3])` in 100 fully vaccinated against
+`r pc(splits$ahead[3])` near the centre. Health centres differ too, from
+`r pc(min(by_centre))` to `r pc(max(by_centre))` in 100. `r sum(by_village < 0.4)` villages have fewer than
 40 in 100 vaccinated and `r sum(by_village > 0.8)` have more than 80, though a
 village of `r min(table(children$village))` to
 `r max(table(children$village))` children
@@ -371,8 +376,9 @@ records stays unseen.
 
 ## The average can rise while the gap grows
 
-Suppose next year's average is higher. Good news? Here are **invented** numbers,
-for five fifths of equal size, before and after a new programme.
+A later count with a higher average would sound like good news. It need not be,
+as some **invented** numbers show for five fifths of equal size, before and
+after a new programme.
 
 ::: {.walkthrough title="Can everybody gain and the gap still grow? (invented numbers)"}
 ```{r}
@@ -405,14 +411,10 @@ and the gap grew from `r before[5] - before[1]` to `r after[5] - after[1]`.
 
 This can happen when a new service reaches the better-off first and the others
 later. Victora and colleagues called that the **inverse equity hypothesis** and
-found time trends in child health in Brazil that fitted it.[^victora] It is a
-pattern to watch for, not a law.
-
-::: {.takeaway}
-A rising average can hide a widening gap. Report the two together.
-:::
-
-Whether a gap has grown can depend on how you measure it.
+found time trends in child health in Brazil that fitted it.[^victora] It does
+not always happen, but it is worth watching for. A rising average can hide a
+widening gap, so the two have to be reported together. Whether a gap has grown
+can also depend on how you measure it.
 
 ::: {.deeper title="When the gap and the ratio disagree"}
 Invented numbers again. Coverage goes from 20% and 40% in the poorest and
@@ -437,9 +439,9 @@ your measures before you see the trend.
 
 ## Richer villages, more high blood pressure
 
-"Now blood pressure," says the officer. High blood pressure means here
-[what it has meant before](/lectures/community-epidemiology/survey/): 140/90 mm Hg or
-higher, or ever told that it is high, or treated for it.
+"Now blood pressure," says the officer. It counts as high here, as
+[before](/lectures/community-epidemiology/survey/), at 140/90 mm Hg or more, or
+if the person was ever told that it is high or is treated for it.
 
 The officer sees that villages with richer people have more of it. "A disease
 of the better-off, then. We should look for it among them."
@@ -463,7 +465,7 @@ by their average wealth. High blood pressure is found in
 `r pc(mean(district$high[district$group == "middle"]))` and
 `r pc(mean(district$high[district$group == "richer"]))` in 100 of their adults.
 The officer has read the villages correctly. To speak about people, though,
-we must compare people: households that share the same surroundings.
+we must compare households that share the same surroundings.
 
 ```{r}
 #| chunk: inside
@@ -475,7 +477,7 @@ round(100 * with(district,
 
 ```{r}
 #| label: fig-places
-#| fig-cap: "Above: villages with richer people have more high blood pressure. Below: within each group of villages, the poorer households have more (simulated district)."
+#| fig-cap: "In the upper panel, villages with richer people have more high blood pressure. In the lower one, within each group of villages, the poorer households have more (simulated district)."
 #| fig-alt: "Two panels with wealth from 1, poorest, to 5, richest, along the bottom. Above, 96 dots for villages and a line that rises with their average wealth. Below, three lines for poorer, middle and richer villages; each falls overall, with small wobbles, from the poorest to the richest households, and the richer villages' line lies highest."
 #| fig-height: 6
 panel <- c("Village against village",
@@ -509,30 +511,29 @@ of the poorest households have high blood pressure and
 richest. In richer villages it is
 `r pc(inside$high[inside$wealth == 1 & inside$group == "richer"])` against
 `r pc(inside$high[inside$wealth == 5 & inside$group == "richer"])`. Age does not
-explain it: the fifths have nearly the same average age.
+explain it, since the fifths have nearly the same average age.
 
-Both pictures are true. They answer different questions. We wrote the district
-so: richer, more urban villages give everybody higher pressure (think of salty
-bought food and long hours sitting), and within a village the poorer
-households get more. A real district's data would not come with that
+Both pictures are true, and they answer different questions. We wrote the
+district that way. Richer, more urban villages give everybody higher pressure
+(think of salty bought food and long hours sitting), and within a village the
+poorer households get more. A real district's data would not come with that
 explanation.
 
 Reading a result about places as if it were about the people in them is the
 **ecological fallacy**. Robinson's classic paper warned that what holds for
-places need not hold for people.[^robinson] To choose villages, the first
-picture serves. To choose doors inside a village, it points the wrong way.
+places need not hold for people.[^robinson] The upper picture can help to
+choose villages, but it points the wrong way when you choose doors inside one.
+The officer had read villages as if they were people, on the same morning that
+you read an average as if it described every child.
 
-::: {.takeaway}
-What is true of villages need not be true of the people in them.
-:::
-
-One more trap: take all adults together, ignore their villages, and high blood
-pressure is found in `r pc(mean(district$high[district$wealth == 1]))` in 100 of
-the poorest fifth and `r pc(mean(district$high[district$wealth == 5]))` of the
-richest. The two patterns cancel, and "no difference by wealth" would be wrong
-in every group of villages. Village is a
-[confounder](/lectures/community-epidemiology/confounding/) here: it goes with both wealth
-and blood pressure, and it hid the link between them.
+Taking all adults together and ignoring their villages hides the pattern in
+another way. High blood pressure is then found in
+`r pc(mean(district$high[district$wealth == 1]))` in 100 of the poorest fifth
+and `r pc(mean(district$high[district$wealth == 5]))` of the richest. The two
+patterns cancel, although "no difference by wealth" would be wrong in every
+group of villages. Village is a
+[confounder](/lectures/community-epidemiology/confounding/) here, because it
+goes with both wealth and blood pressure, and it hid the link between them.
 
 ::: {.deeper title="The two levels in models"}
 Three straight-line models of the chance of high blood pressure, each telling
@@ -596,8 +597,7 @@ richest fifth live in the poorer villages.
 
 ## Most need, least care
 
-Now the officer asks the right question. Who with high blood pressure has ever
-been told?
+"Who of those with high pressure has ever been told?" asks the officer.
 
 ```{r}
 #| chunk: told
@@ -622,12 +622,11 @@ are told about half as often.
 
 Tudor Hart named this the **inverse care law**: good medical care tends to be
 scarcest where it is needed most.[^hart] Our district was programmed to behave
-this way, so it proves nothing about the real world. It shows what to look for:
-set a measure of need beside a measure of care, group by group.
+this way, so it proves nothing about the real world. It does show what to look
+for, which is a measure of need set beside a measure of care, group by group.
 
-## A look outside the district
-
-Do real people line up like this? A household survey in Kenya in 2013, in a
+::: {.deeper title="Do real households line up like this?"}
+A household survey in Kenya in 2013, in a
 file prepared by Njagi,[^njagi] asked about health insurance. It holds
 households that had sought care, not all households, and says nothing about
 Indonesia.
@@ -647,30 +646,32 @@ round(100 * insured)
 
 Lined up by what they spend for each adult, `r pc(insured[1])` in 100 of the
 poorest fifth of these households had insurance, and `r pc(insured[5])` of the
-richest: the protection meant for a bad day was rarest where money was
+richest. So the protection meant for a bad day was rarest where money was
 shortest. What a bill then does to a household is the subject of
 [Who Pays?](/lectures/health-economics/equity/)
+:::
 
-## What the officer can do on Monday
+## What goes on the page now
 
 "I have one team and a month," says the officer. "What do I do with all this?"
 
-1. **Never send an average out alone.** Beside it put the worst-off and
-   best-off groups, with their counts.
-2. **Look for every child who was missed**, not only the poorest. The kader,
-   the village health volunteers, can help. Such a list is private, and it
-   should shame no family or village.
-3. **Ask why before deciding what.** Distance, lost work, cost, worry about
-   side effects: our data cannot tell these apart, and a low share is no
-   verdict on the parents.
-4. **Look for high blood pressure where people do not come**, with care ready
-   for those found.
-5. **Next year, report the average and the gap together**, measured the same
-   way.
+1. Send no average out alone. Beside it put the worst-off and best-off groups,
+   with their counts.
+2. Look for every child who was missed, in every fifth. The kader, the village
+   health volunteers, can help. Such a list is private, and it should shame no
+   family or village.
+3. Ask why before deciding what to do. Distance, lost work, cost and worry
+   about side effects could all play a part, and our data cannot tell them
+   apart. A low share is no verdict on the parents.
+4. Look for high blood pressure where people do not come, with care ready for
+   those found.
+5. When the counts are taken again, report the average and the gap together,
+   measured the same way.
 
-What if there is only a survey? We let the computer run the
-[thirty-village survey](/lectures/community-epidemiology/survey/) on our district 2,000
-times and measure the vaccine gap in each.
+A real district would seldom have every child, only a survey. We let the
+computer run the
+[thirty-village survey](/lectures/community-epidemiology/survey/) on our
+district 2,000 times and measure the vaccine gap in each.
 
 ```{r}
 #| chunk: survey
@@ -700,15 +701,19 @@ quantile(seen, c(0.025, 0.5, 0.975))
 The truth is `r pc(gap)` points. In 95 surveys of 100, the measured gap fell
 between `r pc(quantile(seen, 0.025))` and `r pc(quantile(seen, 0.975))`. Such a
 survey would nearly always find the poorest behind. It could hardly tell
-whether the gap had narrowed by 10 points since last year.
+whether the gap had narrowed by 10 points from one count to the next.
 
-We know who is left behind: poorer households, far villages, children of
-mothers with little schooling. None of this yet says what would help.
+You strike out the top line of the page and write the two ends and the number
+of missed children in its place.
 
-"Send the kader to every far village, every month," says the officer. "Will
-that work?" To find out, we would have to try it in some villages and not in
-others, and choose which by chance. That is the next chapter,
-[Randomise the Village](/lectures/community-epidemiology/trial/).
+::: {.takeaway}
+Of the district's children aged 1 to 4, `r pc(low$share)` in 100 in the poorest
+fifth of households have all their vaccines and `r pc(high$share)` in the
+richest, and `r num(sum(without))` children are without them.
+:::
+
+We know who is left behind, in poorer households, in far villages and where
+mothers had little schooling. Nothing here says what would help them.
 
 [^victora]: Victora, C. G., Vaughan, J. P., Barros, F. C., and others (2000).
     Explaining trends in inequities: evidence from Brazilian child health

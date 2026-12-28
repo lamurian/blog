@@ -25,16 +25,6 @@ in100 <- function(x, d = 0) num(100 * x, d)
 everybody <- nrow(read.csv("../../data/cohort.csv"))
 ```
 
-Measles passes from child to child in days. High blood pressure works over
-years, too slowly to watch. "`r num(everybody)` adults were examined, once," says
-the health officer. "Who is still alive?"
-
-They were 40 to 79 years old and were examined in the United States from 2005 to
-2010. Public death records say who had died by the end of 2019, with a few
-details altered to protect people. We borrow them to learn how to follow a group
-over time. We count them as they are, so they do not stand for all US adults, let
-alone for our district.
-
 ```{r}
 #| chunk: read
 cohort <- read.csv("../../data/cohort.csv")
@@ -45,25 +35,6 @@ cohort$high <- with(cohort, sbp >= 140 | dbp >= 90 | treated == 1)
 cohort$dead <- cohort$died == 1 & cohort$months <= 108
 cohort$years <- cohort$months / 12 # time watched
 ```
-
-We keep the `r num(nrow(cohort))` whose blood pressure and treatment are known.
-**High blood pressure** means an upper pressure of 140 mm Hg or more, a lower one
-of 90 or more, or treatment for it. Having been told about it, which also counts
-elsewhere in this course, is not recorded here.
-
-A group followed forward from a starting point is a **cohort**. A researcher who
-records blood pressure and then waits runs a **prospective** study. One who
-rebuilds the story from old records, after everything has happened, runs a
-**retrospective** one. Ours has a bit of both: pressure was measured before
-anybody had died, and we arrive years later to read what became of them.
-
-## Nine years was our choice
-
-In [Twice the Risk of What?](/lectures/community-epidemiology/association/) we counted who had
-died within nine years: `r in100(mean(cohort$dead[cohort$high]))` in every 100
-people with high pressure and `r in100(mean(cohort$dead[!cohort$high]))` in every
-100 without. That is a **risk ratio** of
-`r num(mean(cohort$dead[cohort$high]) / mean(cohort$dead[!cohort$high]), 2)`.
 
 ```{r}
 #| chunk: six
@@ -76,8 +47,12 @@ later <- sum(cohort$died == 1 & cohort$months > 108)
 seen <- range(cohort$years[cohort$died == 0]) # the living
 ```
 
-What does that sum throw away? Look at six of the people, picked by hand to show
-the possible endings.
+Six lines of different length lie on your desk, one for each of six people, and
+the health officer wants to know who is still alive. You are still at the
+health office of our
+[invented district](/lectures/community-epidemiology/population/) in Indonesia,
+on loan from a heart clinic. Nobody in the district has had blood pressure taken and then been followed, so the lines come from
+elsewhere.
 
 ```{r}
 #| label: fig-lines
@@ -102,12 +77,38 @@ ggplot(few, aes(years, name)) +
        shape = NULL, colour = NULL)
 ```
 
-The nine-year sum in @fig-lines loses two things. It ignores everything to the
-right of the line, where `r num(later)` of the `r num(sum(cohort$died))` deaths
-in the whole cohort happened. And to the left of it, a death in the first month
-counts the same as a death in the ninth year.
+The six in @fig-lines were picked by hand from US adults of 40 to 79, examined
+from 2005 to 2010 and followed to the end of 2019. Public death records say who
+had died by then, with a few details altered to protect people. Of the
+`r num(everybody)` examined we keep the `r num(nrow(cohort))` whose blood
+pressure and treatment are known. We count them as they are, so they do not stand
+for all US adults. They show how to count, never the risk in our villages.
 
-Why not simply wait and count at fifteen years? Because few people could be
+**High blood pressure** here means an upper pressure of 140 mm Hg or more, a
+lower one of 90 or more, or treatment for it. Elsewhere in this course having been
+told about it also counts, but these records do not hold that.
+
+A group followed forward from a starting point is a **cohort**. A researcher who
+records blood pressure and then waits runs a **prospective** study. One who
+rebuilds the story from old records, after everything has happened, runs a
+**retrospective** one. Ours has a bit of both: pressure was measured before
+anybody had died, and we arrive years later to read what became of them.
+
+## Nine years was our choice
+
+In [Twice the Risk of What?](/lectures/community-epidemiology/association/) we
+counted who had died within nine years. It was
+`r in100(mean(cohort$dead[cohort$high]))` in every 100 people with high pressure
+and `r in100(mean(cohort$dead[!cohort$high]))` in every 100 without, a **risk
+ratio** of
+`r num(mean(cohort$dead[cohort$high]) / mean(cohort$dead[!cohort$high]), 2)`.
+
+That sum throws two things away, and the dashed line in @fig-lines shows both.
+It ignores everything to the right of the line, where `r num(later)` of the
+`r num(sum(cohort$died))` deaths in the whole cohort happened. To the left of it,
+a death in the first month counts the same as a death in the ninth year.
+
+Counting at fifteen years instead would not work, because few people could be
 watched that long. The records stop at the end of 2019 for everybody, so the
 earlier somebody was examined, the longer we could watch. Those still alive had
 been watched for anything from a little under `r num(seen[1])` to
@@ -128,8 +129,8 @@ watched. One person watched for ten years gives ten
 
 The six lines of @fig-lines laid end to end make `r num(sum(few$years))`
 person-years, with `r sum(few$died)` deaths. Deaths divided by person-years is a
-**rate**: how often death came, for each year of life watched. Now do it for
-everybody.
+**rate**, which says how often death came for each year of life watched. Here it
+is for everybody.
 
 ::: {.walkthrough title="How often did death come, for each year of life watched?"}
 ```{r}
@@ -180,9 +181,9 @@ $$SE_{\ln \text{rate ratio}} = \sqrt{\frac{1}{d_1} + \frac{1}{d_0}}$$
 :::
 :::
 
-Every year anybody gave us is now used. But one rate for fifteen years treats a
-year just after the examination like a year much later, when everybody is older.
-We would like to see *when* people died.
+Every year that anybody was watched is now in the sum. But one rate for fifteen
+years treats a year just after the examination like a year much later, when
+everybody is older, and it cannot show *when* people died.
 
 ## Who is still alive
 
@@ -190,8 +191,8 @@ Think of a row of hurdles. The share of runners who finish is the share that
 clears the first, times the share of *those* that clears the second, and so on. A
 **survival curve** treats every death as a hurdle, faced only by the people
 still being watched. Its recipe is named after Kaplan and Meier, and
-[After the Trial Ends](/lectures/health-economics/survival/) takes it more slowly. Try
-it on our six.
+[After the Trial Ends](/lectures/health-economics/survival/) takes it more slowly.
+Our six show how it works.
 
 ::: {.walkthrough title="What share of the six is still alive after 14 years?"}
 ```{r}
@@ -205,19 +206,20 @@ print(few[, c("who", "years", "died", "watched", "curve")],
 
 1. At year `r num(few$years[1], 1)` six are watched and one dies.
 
-   share through: `r few$watched[1] - 1`/`r few$watched[1]`
+   The share that gets through is
+   `r few$watched[1] - 1`/`r few$watched[1]`.
 
 2. At year `r num(few$years[2], 1)` person B is alive, and the records hold no
    more. The share does not move, but B is no longer counted.
 
 3. At year `r num(few$years[3], 1)` four are watched and one dies.
 
-   share through: `r few$watched[3] - 1`/`r few$watched[3]`
+   This time it is `r few$watched[3] - 1`/`r few$watched[3]`.
 
 4. D leaves alive at year `r num(few$years[4], 1)`, so at year
    `r num(few$years[5], 1)` only two are watched, and one dies.
 
-   share through: `r few$watched[5] - 1`/`r few$watched[5]`
+   Now it is `r few$watched[5] - 1`/`r few$watched[5]`.
 
 5. Multiply the shares.
 
@@ -301,8 +303,8 @@ to do with when people died, a gap this large would turn up by chance in fewer
 than 1 study in 1,000 (the **log-rank test**, p < 0.001). The test takes it that
 the people we stop seeing are no sicker or healthier than those we still see.
 
-The curves also show something the nine-year sum hid: the risk ratio depends on
-when you stop counting.
+The curves also show that the risk ratio depends on when you stop counting, which
+one sum at nine years cannot show.
 
 ```{r}
 #| echo: false
@@ -316,8 +318,9 @@ knitr::kable(
 )
 ```
 
-Wait long enough and everybody dies, in both groups, and the ratio of the risks
-ends at exactly 1. We want a comparison that asks a different question.
+Wait long enough and everybody in both groups has died, and the ratio of the
+risks is exactly 1. We want a comparison that does not slide towards 1 just
+because we wait longer.
 
 ::: {.deeper title="When a curve can mislead"}
 The curve rests on one condition: somebody who drops out of view would have gone
@@ -336,7 +339,8 @@ whole time. Ours did not, because people grow older. The survival curve needs no
 such thing.
 
 Neither curve reaches one half. So there is no **median survival**, the time by
-which half have died, to report. There is the time by which one in ten had died:
+which half have died, to report. We can report the time by which one in ten had
+died.
 
 ```{r}
 #| chunk: tenth
@@ -352,7 +356,7 @@ years without.
 
 A risk is like the distance a car has covered since it set out. There is also the
 speedometer, which says how fast it is going *now*. For death, the speedometer
-reads: among the people still alive at this moment, how fast are deaths arriving?
+shows how fast deaths are arriving among the people still alive at this moment.
 That speed is the **hazard**. Dividing one group's hazard by the other's gives the
 [**hazard ratio**](/lectures/statistics/survival/).
 
@@ -379,7 +383,7 @@ round(fifth, 2)
    pressure were still alive, and `r num(second["alive", "not_high"])` without.
 
 2. During that year `r second["died", "high"]` and `r second["died", "not_high"]`
-   of them died, or in every 100:
+   of them died. In every 100 that is
 
    `r num(second["share", "high"], 2)` and
    `r num(second["share", "not_high"], 2)`
@@ -425,7 +429,7 @@ the others.
 
 Plausible values run from `r num(ci_hr[1], 2)` to `r num(ci_hr[2], 2)` (a 95%
 confidence interval). The words that matter are "among those still alive" and
-"speed". Here is where the number usually gets stretched.
+"speed". People often stretch the number further, as the table shows.
 
 ```{r}
 #| chunk: years-lived
@@ -442,15 +446,10 @@ lived # average years alive out of the first 13
 
 : How not to read a hazard ratio.
 
-::: {.takeaway}
-A hazard ratio of 2.45 compares how fast death came among those still alive. It
-is not 2.45 times the chance of dying, and not a life 2.45 times shorter.
-:::
-
 ## The same age, the same sex
 
-"Who are these people with high pressure?" asks the health officer again.
-Mostly older ones, and older people die sooner whatever their pressure. The model
+"Is it the pressure, or their age?" asks the officer.
+Partly their age. The high group is mostly older, and older people die sooner whatever their pressure. The model
 can compare people of the same age and sex, which is called **adjusting** for
 them.
 
@@ -470,7 +469,7 @@ knitr::kable(
              num(c(hr, ahr), 2), c(ci(ci_hr), ci(ci_ahr))),
   col.names = c("Compared", "Hazard ratio", "95% interval"),
   align = "lrr",
-  caption = paste("High blood pressure against not: most of the",
+  caption = paste("High blood pressure against not. Most of the",
     "gap between the two groups goes with age and sex.")
 )
 ```
@@ -499,30 +498,31 @@ gap <- quantile(draws, c(0.025, 0.975))
 100 * c(same, difference = same[[1]] - same[[2]], gap)
 ```
 
-The ratio shrinks from `r num(hr, 2)` to `r num(ahr, 2)`. In people rather than
-speeds: give both groups the same ages and sexes, those of the whole cohort, and
+The ratio shrinks from `r num(hr, 2)` to `r num(ahr, 2)`. In people, give both
+groups the same ages and sexes, those of the whole cohort, and
 the model puts the deaths within 13 years at `r in100(same[["high"]], 1)` in 100
 with high pressure and `r in100(same[["not_high"]], 1)` without, where the curves
 said `r in100(dead_by["13", "high"], 1)` and
 `r in100(dead_by["13", "not_high"], 1)`. That leaves
 `r in100(same[["high"]] - same[["not_high"]], 1)` extra deaths in 100, with
 plausible values from `r in100(gap[[1]], 1)` to `r in100(gap[[2]], 1)` (95%
-confidence interval). Why a number can fall like this is the subject of
-[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/).
+confidence interval).
+[The Smokers Looked Fine](/lectures/community-epidemiology/confounding/) shows
+why a number can fall like this.
 
 Even `r num(ahr, 2)` is not proof that pressure did it. Smoking, weight, diabetes
 and much else still differ between the groups. The high group includes people on
 treatment, and pressure was measured on one day only. The adjusted ratio
-compares more fairly than the first one, and it is still what we saw, not what we
-did.
+compares more fairly than the first, but it still describes what happened to
+people whose pressure we never changed.
 
 ## Does one ratio fit all the years?
 
 A single hazard ratio takes it for granted that the ratio stays about the same
-from the first year to the last. The speeds themselves may rise and fall; only
-their ratio should hold. This is the assumption of **proportional hazards**, and
-it can fail badly: a treatment might harm in the first year and help later. So
-cut the follow-up into pieces and fit each on its own.
+from the first year to the last, although the speeds themselves may rise and
+fall. This is the assumption of **proportional hazards**, and it can fail badly,
+as when a treatment harms in the first year and helps later. So we cut the
+follow-up into pieces and fit each on its own.
 
 ```{r}
 #| chunk: periods
@@ -633,14 +633,21 @@ from one than from the other. His advice is to show survival curves as well,
 adjusted ones when the groups differ.
 :::
 
-So who dies sooner? In this cohort, the people with high pressure. Among those
-still alive, they were dying `r num(hr, 2)` times as fast as the others, and
-`r num(ahr, 2)` times as fast as others of their own age and sex. The first
-number describes two groups as they were. The second comes closer to what blood
-pressure may have to do with it. Neither is a number for our district.
+## What the officer can be told
 
-We also learned how to compare lives of different length: count the time, draw
-who is left, and compare speeds among those still there.
+Most people in both groups were still alive when we stopped watching. By 13 years
+the curves leave `r in100(1 - dead_by["13", "high"])` in 100 of those with high
+pressure alive, and `r in100(1 - dead_by["13", "not_high"])` of the others.
+
+::: {.takeaway}
+In these US adults, those with high blood pressure were dying `r num(hr, 2)`
+times as fast as the others, and `r num(ahr, 2)` times as fast as others of their
+own age and sex, among those still alive.
+:::
+
+The first number describes two groups as they were, and the second comes closer to
+what blood pressure may have to do with it. Neither is the chance that a person
+dies, and neither says what lowering anybody's pressure would do. 
 
 ::: {.deeper title="For the formal version: the Cox model and how to report it"}
 The model writes the hazard of a person at time \(t\) as
@@ -691,13 +698,6 @@ what was found.
 When the clock should start is a question of its own:
 [When Does the Clock Start?](/lectures/survival-analysis/time-zero/).
 :::
-
-The health officer has read to the end. "Eleven years. I have to decide things
-this year. Is there a quicker way?"
-
-We did not wait ourselves: the records did it for us. But there is a quicker way,
-and it runs backwards:
-[Start with the Sick](/lectures/community-epidemiology/case-control/).
 
 [^hernan]: Hernán, M. A. (2010). The hazards of hazard ratios. *Epidemiology*,
     21(1), 13-15. <https://doi.org/10.1097/EDE.0b013e3181c1ea43>

@@ -19,22 +19,20 @@ params:
 ---
 
 
-"We do the same," said the health officer of the capital's
-[smoke-free rule](/lectures/community-epidemiology/evaluation/), and the doctor wondered
-about that *we*. Since then the officer has read about
-[nurses in Ghana](/lectures/community-epidemiology/trial/), and now holds a page of figures
-from the United States.
-
-"The plan needs a figure for high blood pressure," says the officer. "This page
-has one."
+The health officer puts a printed page on your desk. "The district meeting is
+on Thursday," says the officer, "and our one page needs a figure for high blood
+pressure. This has one." The figures on it are from the United States.
 
 "For Americans," says the doctor. "It was true over there. Is it true in our
 district?"
 
-Our district is invented and its people are **simulated**, so they can settle
-nothing. All the evidence here comes from real people somewhere else.
+The district is our
+[invented one](/lectures/community-epidemiology/population/) in Indonesia. The officer also remembers a capital's
+[smoke-free rule](/lectures/community-epidemiology/evaluation/) and a trial of
+[nurses in Ghana](/lectures/community-epidemiology/trial/). Our district cannot
+settle what carries over, so the evidence here comes from real people elsewhere.
 
-## True there is one thing, true here is another
+## Right for them, and right for us
 
 The figure comes from a large health examination survey of US adults in 2017
 and 2018.[^1] A person counts as having **hypertension**, the medical name
@@ -43,13 +41,12 @@ for high blood pressure, with a measured pressure of 140/90 mm Hg or higher
 drugs for it. Of adults of 20 and over, 40.6%
 had it.
 
-Is that right for the people the study drew from, US adults of those years?
-This is **internal validity**. Does it also hold for other people? This is **external validity**. The people we
-want to speak about, our
+Whether this is right for the people the study drew from, US adults of those
+years, is a matter of **internal validity**. Whether it also holds for other
+people is **external validity**. The people we want to speak about, our
 [target population](/lectures/community-epidemiology/population/), are not Americans.
 
-A figure can do well on the first question and badly on the second. Copying this
-one into the plan has a plain fault: hypertension rises with age, and the two
+A figure can do well on the first question and badly on the second. Copying this one into the plan would ignore that hypertension rises with age, and the two
 countries are not equally old.
 
 <figure id="fig-ages">
@@ -57,7 +54,7 @@ countries are not equally old.
 <figcaption>Figure 1: Indonesia has more young adults than the US, and in the US hypertension climbs steeply with age.</figcaption>
 </figure>
 
-<a href="#fig-ages" class="quarto-xref">Figure 1</a> shows both: hypertension is common in old age, and Indonesia has fewer
+<a href="#fig-ages" class="quarto-xref">Figure 1</a> shows both. Hypertension is common in old age, and Indonesia has fewer
 old people.
 
 {{% lectures/code %}}
@@ -122,8 +119,8 @@ ggplot(both, aes(age, value, colour = who, group = who)) +
 
 ## Give the Americans Indonesia's ages
 
-What would the US figure be if US adults had Indonesia's ages, and kept their
-own risk at each age? As in
+Suppose US adults had Indonesia's ages and kept their own risk at each age. As
+in
 [Old Is Not Sick](/lectures/community-epidemiology/standardisation/), we lend one country the
 other's people.
 
@@ -202,7 +199,7 @@ adults of 18 and over.[^2] A gap of
 2.
 
 The officer looks pleased. "Allow for age, and American figures work here." One
-success is a thin test.
+success is too few to show that.
 
 {{% lectures/deeper %}}
 The reweighting, checked
@@ -332,9 +329,11 @@ The reweighting, checked
 
 ## The same trick, and it fails
 
-The same survey gives a second figure: of US adults with hypertension, how many
-had been **diagnosed**, meaning told so or given drugs for it. We reweight it in
-the same way.
+The same survey gives a second figure, the share of US adults with hypertension
+who had been **diagnosed**, meaning told so or given drugs for it. We count adults of
+20 and over and let being told count as hypertension, which is why the share is
+higher than in
+[Nobody Told Me](/lectures/community-epidemiology/measurement/). We reweight it too.
 
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Two sets of three bars. Share of adults with hypertension: United States 41, United States with Indonesia ages 34, Indonesia 32. Share of those who have it that are diagnosed: United States 81, with Indonesia ages 80, Indonesia 27." loading="lazy">
@@ -350,13 +349,9 @@ tests side by side.
 
 No mix of ages can close that gap. A diagnosis depends on somebody taking your
 pressure and telling you, so it is made by a health service and the people who
-use it. Reweighting changes *who* is counted, not what happened to them.
-
-{{% lectures/takeaway %}}
-
-A figure that a health service makes has to be measured where that service is.
-
-{{% /lectures/takeaway %}}
+use it. Reweighting changes *who* is counted and leaves what happened to them as
+it was. A figure that a health service makes has to be measured where that
+service is.
 
 "So the first figure travels and the second does not," says the officer. That is
 still too kind to the first.
@@ -468,7 +463,7 @@ That is our own arithmetic on the paper's rounded figures.
 <!--slot-->
 
 US adults, given Indonesia's ages, had high pressure when measured. In
-Indonesia about twice as many did: at least
+Indonesia about twice as many did, at least
 29 in 100.
 
 {{% /lectures/keynumber %}}
@@ -481,7 +476,7 @@ Indonesia about twice as many did: at least
 opposite ways. More Indonesians have high readings. More Americans are counted
 for a diagnosis, with a pressure below the line.
 
-One likely reason: even with Indonesia's ages, 53 in 100
+One likely reason is that, even with Indonesia's ages, 53 in 100
 Americans with hypertension take drugs, against
 22 in 100 Indonesians, and drugs bring readings down.
 
@@ -493,15 +488,15 @@ differ too. The closeness of 33.6 and
 
 {{% lectures/takeaway %}}
 
-Two numbers can agree for reasons that cancel out. Look inside before you borrow
-one.
+Given Indonesia's ages, the US figure for hypertension falls to
+33.6%, close to Indonesia's 31.6%.
+High readings and diagnosis show that the two countries differ all the same,
+with 15 against at least
+29 in 100 measured high, and
+80 against 27 in 100
+diagnosed.
 
 {{% /lectures/takeaway %}}
-
-The plan should quote Indonesia's figure, not a converted American one, and say
-that a country is not a district. Ours needs
-[its own survey](/lectures/community-epidemiology/survey/).
-
 {{% lectures/deeper %}}
 For a student: the formula, what it assumes, how to report
 <!--slot-->
@@ -657,22 +652,20 @@ difference did not.
 
 ## Would the Ghana trial work here?
 
-In [Randomise the Village](/lectures/community-epidemiology/trial/), chance chose which of 32
-health centres in Kumasi, Ghana, got nurse-led care. All patients got health
-insurance and nurse visits. In half the centres, nurses also saw them monthly
-and started and adjusted their drugs. After a year the authors found that the
+In [Randomise the Village](/lectures/community-epidemiology/trial/), chance picked 16 of 32
+health centres in Kumasi, Ghana, where nurses also saw patients monthly and
+started and adjusted their drugs, on top of the insurance and nurse visits that
+everybody got. After a year the authors found that the
 upper pressure had fallen by 3.6 mm Hg more there (95% confidence interval 0.5
 to 6.1).[^6] A simpler sum, one average for each centre, gives
 2.9 mm Hg, with an interval that includes zero. If the extra is real,
-chance gives good reason to credit the added care *in those centres*: internal
-validity.
-
+chance gives good reason to credit the added care *in those centres*.
 Pressure fell by about 17 to 20 mm Hg in **both** halves. Do not promise the
 officer 20. No group was left as before, and people picked for a high reading
 tend to read lower [the next time](/lectures/community-epidemiology/evaluation/) anyway.
 
 External validity needs a list of what must be true here. A useful checklist is
-**RE-AIM**: reach, effectiveness, adoption, implementation and
+**RE-AIM**, which stands for reach, effectiveness, adoption, implementation and
 maintenance.[^7]
 
 {{% lectures/table %}}
@@ -735,8 +728,8 @@ effect * reach * adoption
 
 ## When a small pilot is worth it
 
-"Then we try it in a few centres first," says the officer. Such a small first
-run, a **pilot**, is easy to ask the wrong question.
+"Then we try it in a few centres first," says the officer. It is easy to ask
+such a small first run, a **pilot**, the wrong question.
 
 {{% lectures/walkthrough id="3" %}}
 Could a pilot in four centres show that it works here?
@@ -793,27 +786,29 @@ c(spread = spread, people = people,
 With the trial's 16 centres a half, the same sum gives about
 4 mm Hg. A pilot cannot redo that.
 
-It can find out whether the thing can be *done*. Do people come, and come back?
-Are the drugs on the shelf in month six? Who signs the prescription? So a pilot
-is worth it when the doubt is about delivery, the answer could change the
+It can find out whether the thing can be *done*, such as whether people come
+back, whether the drugs are on the shelf in month six and who signs the
+prescription. So a pilot is worth it when the doubt is about delivery, the answer could change the
 decision, and there is time to act on it. Include a centre far from town, not
 only the best. Write down beforehand what would make us stop or change.
 
-## What we can tell the health officer
+## Four lines for the page
 
-Is it true in our district? It depends what "it" is.
+You write down what the district can use.
 
-- **How common hypertension is.** Quote Indonesia's figure as the nearest, and
-  measure our own. Do not convert an American one.
-- **How many are diagnosed.** Take nothing from the US. Measure it here.
-- **The Ghana nurses.** Good reason to try, no right to promise the size. Check
-  the five rows, pilot the delivery, and
+- **Quote** Indonesia's figure for how common hypertension is, as the nearest
+  there is until the district has
+  [its own survey](/lectures/community-epidemiology/survey/). Say that it
+  describes a whole country, and do not convert an American one.
+- **Measure** here how many are diagnosed, because a health service makes that
+  figure.
+- **Try** nurse-led care, with a pilot of the delivery in a few centres first.
+  Promise no size of effect, and
   [keep counting](/lectures/community-epidemiology/surveillance/).
-- **The capital's rule.** That capital was invented. A real rule would face the
-  same five questions.
+- **Check** the five things of RE-AIM before starting. A real smoke-free rule
+  would face the same five, whatever an invented capital showed.
 
-We have everything we are going to have. The district decides on Thursday, and
-it will read one page: [The District on One Page](/lectures/community-epidemiology/report/).
+No American figure goes on the page.
 
 [^1]: NHANES, National Center for Health Statistics. Its
     [analytic guidelines](https://wwwn.cdc.gov/nchs/nhanes/analyticguidelines.aspx)

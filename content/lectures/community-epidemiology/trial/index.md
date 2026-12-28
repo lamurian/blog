@@ -19,26 +19,34 @@ params:
 ---
 
 
-"Toss a coin for each patient," says the doctor. "Heads, the new care. Tails,
-the old. Then compare."
+The health officer has an order half written, for a kader (a village health
+volunteer) to visit every far village once a month. "Before I send anybody out
+like that," says the officer, "I want to know that it helps."
+
+The villages belong to our invented
+[district](/lectures/community-epidemiology/population/) in Indonesia. The
+doctor from the heart clinic that lent you has an answer ready.
+
+"Toss a coin for each patient. Heads, the new care. Tails, the old. Then
+compare."
 
 "They share one nurse," says the health officer.
 
-The health office, where you are on loan, has an idea: let nurses at the
-district's 8 **puskesmas**, its public health centres, treat high blood
-pressure without waiting for a doctor. The district and its people are
-**simulated** by a computer program. Does the idea help?
+We have no trial of kader visits. The real trial on the table trained
+nurses to treat high blood pressure without waiting for a doctor, and the same
+change could be made at each
+**puskesmas**, the public health centre that serves a subdistrict.
 
-The doctor's coin is a fine idea. It makes two groups that differ only by luck,
-even in things nobody wrote down. A difference too large for luck is then the
-doing of the care. That is a **randomised trial**. So why not here?
+The doctor's coin makes two groups that differ only by luck, so a difference
+too large for luck is the doing of the care. That is a **randomised trial**.
+With nurses at a health centre, though, a coin for each patient breaks down.
 
 ## One nurse cannot be two nurses
 
 Picture the nurse on a Monday morning. The first patient drew heads, so the
 nurse checks the pressure, talks about salt and raises the dose. The second
-drew tails and should get the old care. Can a nurse forget a new skill for
-twenty minutes? And the two patients sit on one bench and compare tablets.
+drew tails and should get the old care. A nurse cannot forget a new skill for
+twenty minutes, and the two patients sit on one bench and compare tablets.
 
 When the new care leaks into the group that should not get it, that is
 **contamination**. The groups grow alike, and the trial finds less difference
@@ -47,19 +55,19 @@ than there is.
 The cure is to toss the coin for the whole health centre. Everybody at one
 centre gets the same care, and centres differ.[^1] A group that shares
 one toss is a **cluster**, and the design is a **cluster randomised
-trial**. The cluster can as well be a village, a school or a ward.
+trial**. It can also be a village, a school or a ward.
 
 ## Chance decided for 32 centres
 
-Somebody has tried this in Kumasi, a city in Ghana. These are real patients:
+Somebody has tried this in Kumasi, a city in Ghana. These are real patients,
 757 adults of 40 and older with high blood pressure that was
 not under control.[^2] Chance put their 32
 health centres into two groups of 16.
 
 - **Insurance.** Health insurance for a year, and a nurse who took the pressure
   every three months and sent high readings towards a doctor.
-- **Insurance and nurses.** The same insurance, and nurses trained to treat:
-  advice, tablets they could start and adjust, a visit every month, and the
+- **Insurance and nurses.** The same insurance, and nurses trained to treat.
+  They gave advice, tablets they could start and adjust, a visit every month, and the
   blood pressure medicines free.
 
 The question was how far the upper number of the blood pressure, the
@@ -112,15 +120,15 @@ of each one.
 <figcaption>Figure 1: Each dot is a real health centre in Ghana. Centres with the same care differ a lot, and the two groups overlap.</figcaption>
 </figure>
 
-The upright lines in <a href="#fig-centres" class="quarto-xref">Figure 1</a> are the group averages. The nurse centres sit
-a little further right. How much further, and how sure can we be?
+The upright lines in <a href="#fig-centres" class="quarto-xref">Figure 1</a> are the group averages, and the nurse centres
+sit a little further right.
 
 {{% lectures/walkthrough id="1" %}}
 How much more did the pressure fall with nurses?
 <!--slot-->
 
 1.  Give each centre one number, the average fall of its patients. For the first
-    centre in the file, with 19 patients:
+    centre in the file, with 19 patients, that is
 
     16.9 mm Hg
 
@@ -128,10 +136,11 @@ How much more did the pressure fall with nurses?
 
     19.52 − 16.66 ≈ 2.9
 
-3.  How far might this difference wander in another run of the trial? That is
-    its **standard error**, built from how much the centres of one group differ.
+3.  Work out how far this difference might wander in another run of the trial.
+    This is its **standard error**, built from how much the centres of one group
+    differ.
 
-    Standard error: 1.9 mm Hg
+    1.9 mm Hg
 
 4.  Reach about two standard errors to each side.
 
@@ -192,8 +201,8 @@ qt(0.975, unname(by_centre$parameter)) # the "about two"
 That range is a **95% confidence interval**. If the nurse care made no
 difference at all, a gap this large, either way, would turn up in about
 14 trials in 100
-(p = 0.14). That does not show that nurses do nothing:
-these centres cannot settle it. The sum assumes that one centre tells nothing
+(p = 0.14). That does not show that nurses do nothing,
+since these centres cannot settle it. The sum assumes that one centre tells nothing
 about another, and that centre averages are roughly bell-shaped.
 
 {{% lectures/code %}}
@@ -234,8 +243,9 @@ How much more did the pressure fall with nurses?
 
 ## Count patients, and you grow too sure
 
-"Why 32?" says somebody. "We have 641 patients." So compare the
-patients directly, as if each had been given a coin of their own.
+"Why only 32 numbers?" says the doctor. "We have 641
+patients." So compare the patients directly, as if each had been given a coin
+of their own.
 
 <figure id="fig-counting">
 <img src="figures/fig-counting-1.svg" alt="Two estimates with intervals, for the extra fall in pressure with nurses. One number per centre: 2.9, from -1.0 to 6.8, crossing zero. Patients one by one: 3.0, from 0.1 to 5.9, just clear of zero." loading="lazy">
@@ -249,9 +259,9 @@ announce a success, having learnt nothing new.
 
 The pretence is that patients are strangers. Those of one centre share nurses,
 a queue and a neighbourhood. How alike that makes them is the **intracluster
-correlation**, as in [Thirty Villages](/lectures/community-epidemiology/survey/): 0 if
-neighbours are no more alike than others given the same care, 1 if they are
-copies.
+correlation**, as in [Thirty Villages](/lectures/community-epidemiology/survey/). It
+is 0 if neighbours are no more alike than others given the same care, and 1 if
+they are copies.
 
 {{% lectures/walkthrough id="2" %}}
 What are these patients worth?
@@ -307,14 +317,10 @@ c(icc = icc, per_centre = m, design_effect = deff,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A correlation of 0.035 looks like nothing, but every extra patient in
-a centre pays it.
+A correlation of 0.035 looks close to nothing, but each extra patient
+in a centre adds to its cost. When the coin was tossed for centres, the sum has
+to start from centres.
 
-{{% lectures/takeaway %}}
-
-If the coin was tossed for centres, count the centres, not only the patients.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The formal version, and how to report it
 <!--slot-->
@@ -436,16 +442,16 @@ Extra fall in systolic pressure with nurses, mm Hg.
 
 Their plain comparison of averages matches ours. The 3.6 comes from the
 analysis they had planned, a
-[mixed model](/lectures/psychological-statistics/mixed/): it uses all three visits
+[mixed model](/lectures/psychological-statistics/mixed/) that uses all three visits
 (start, 6 and 12 months), keeps patients who missed one, and lets centres
-stand higher or lower. Neither sum is wrong. They assume different things, and
-theirs, they report, was chosen beforehand, so it is the trial's answer. How
-far it stays from zero depends on choices inside the model, as the box below shows.
+stand higher or lower. The two sums assume different things. Theirs was chosen
+beforehand, they report, so it is the trial's answer, although its distance
+from zero depends on choices inside the model.
 
 Two other findings of theirs temper the news. Pressure was under control at 12
 months in 55 in 100 patients with nurses and 50 without, a gap that could well
 be chance (95% confidence interval from 2 points worse to 12 better). And at
-24 months the groups were about level: 139.6 mm Hg with nurses, 137.9
+24 months the groups were about level, with 139.6 mm Hg under nurses and 137.9
 without.
 
 {{% lectures/deeper %}}
@@ -543,7 +549,7 @@ The last reading is missing for 12
 in 100 patients of the nurse group and
 18 in 100 of the
 other. If those who vanished differ from those who came, every sum above can be
-off. So suppose something harsh: the missing patients of the nurse centres did
+off. So suppose, harshly, that the missing patients of the nurse centres did
 not improve at all, and the other missing ones improved like their group. The
 difference shrinks from 2.9 to 0.6 mm Hg. The authors
 tried a similarly severe supposition, and their interval then included zero.
@@ -582,13 +588,13 @@ left
 
 ## What the coin cannot tell us
 
-Look again at the falls: 16.7 mm Hg with insurance alone,
+Pressure fell 16.7 mm Hg with insurance alone and
 19.5 with nurses too. Some of both would probably have
 happened anyway. People joined because their pressure was high, and an
 unusually high reading tends to be lower next time, which is
 [regression to the mean](/lectures/community-epidemiology/evaluation/). Insurance and the
 visits may have added to it. With no group that got nothing, the trial cannot
-say which did what. Nor can it split the package into nurse, monthly visit and
+tell these apart. Nor can it split the package into nurse, monthly visit and
 free medicine.
 
 The coin also does not choose who joins, and staff and patients knew what kind
@@ -599,10 +605,10 @@ chance or by who was invited, and so had more room to fall. Allow for that, and
 our difference is 2.2 mm Hg (95% confidence interval
 −1.8 to 6.1).
 
-And these are centres in one Ghanaian city, where nurses did not yet have the
-general right to prescribe these medicines. Whether the result carries to our
-district is the subject of [Will It Work
-Here?](/lectures/community-epidemiology/generalizability/)
+These are also centres in one Ghanaian city, where nurses did not yet have the
+general right to prescribe these medicines. Whether the result would hold in
+our district is
+[a separate question](/lectures/community-epidemiology/generalizability/).
 
 {{% lectures/deeper %}}
 Small print from a real trial
@@ -694,17 +700,17 @@ Ghana all patients gave informed consent.
 
 ## Eight centres are not many
 
-"Good," says the health officer. "Eight puskesmas, four each." Could a trial of
-that size see anything? Nobody has measured the spread or the intracluster
-correlation in our district, so we borrow both from Ghana, which is a guess.
+"We have eight puskesmas," says the health officer. "Can we run it with four in
+each group?" Nobody has measured the spread or the intracluster correlation in
+our district, so we take both from Ghana, which is a guess.
 
 {{% lectures/walkthrough id="3" %}}
 How many centres would our trial need?
 <!--slot-->
 
-1.  Say what is worth finding: a fall 5 mm Hg larger, with an 80 in 100 chance
-    of getting p below 0.05. With a coin for each patient, and Ghana's spread of
-    18.7 mm Hg:
+1.  Say what is worth finding, which is a fall 5 mm Hg larger, with an 80 in 100
+    chance of getting p below 0.05. With a coin for each patient, and Ghana's
+    spread of 18.7 mm Hg, this takes
 
     219 patients in each group
 
@@ -753,15 +759,13 @@ c(spread = spread_fall, alone = alone, design_effect = planned,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Then ask each nurse to enrol more patients? <a href="#fig-size" class="quarto-xref">Figure 3</a> shows where that leads.
+The obvious way out is to have each nurse enrol more patients, and <a href="#fig-size" class="quarto-xref">Figure 3</a>
+shows how little that buys.
 
 <figure id="fig-size">
 <img src="figures/fig-size-1.svg" alt="Three curves of the chance of finding the difference against patients per centre, from 5 to 200. With 4 centres in each group the curve flattens below 45 in 100. With 10 it levels off at about 80 to 85. With 20 it passes 80 near 20 patients and nears 100." loading="lazy">
 <figcaption>Figure 3: The chance of finding a true difference of 5 mm Hg. More patients a centre soon stop helping; more centres help.</figcaption>
 </figure>
-
-With four centres a group, the curve stays far below the dotted line.
-
 {{% lectures/keynumber %}}
 40 in 100
 <!--slot-->
@@ -772,12 +776,12 @@ Ghana's.
 
 {{% /lectures/keynumber %}}
 
-Patients of one centre keep saying partly the same thing, and only a new centre
-brings a new voice. The correlation is a rough estimate: across its plausible
-values the answer runs from 13 to 32 centres a group.
-All are far more than 4. The district needs neighbours to join, a bigger
-difference to look for, or another design. And since some patients will not
-return, enrol more than the sum says.
+The correlation is a rough estimate, and
+across its plausible values the answer runs from 13 to
+32 centres a group. All are far more than 4. The district would need
+neighbours to join, a bigger difference to look for, or another design. Since
+some patients will not return, it would also have to enrol more than the sum
+says.
 
 {{% lectures/code %}}
 
@@ -816,26 +820,32 @@ range_k
 
 ## Everybody gets it, in turns
 
-Perhaps the office can train only a few nurses at a time. Then start with every
+If the office can train only a few nurses at a time, start with every
 centre on the usual care, switch two more every few months, in an order drawn
 by chance, and measure every centre in every period. This is a **stepped
 wedge**, named for the shape in <a href="#fig-wedge" class="quarto-xref">Figure 4</a>.[^5]
 
 <figure id="fig-wedge">
 <img src="figures/fig-wedge-1.svg" alt="A grid of 8 health centres by 5 periods. In period 1 all have usual care. In each later period two more centres switch to new care, so that the new tiles form a staircase, and in period 5 all 8 have new care." loading="lazy">
-<figcaption>Figure 4: A plan, not data, for the 8 puskesmas of our simulated district. Chance sets the order in which they switch.</figcaption>
+<figcaption>Figure 4: A plan for the 8 puskesmas of our simulated district, with no data in it. Chance sets the order in which they switch.</figcaption>
 </figure>
 
-Nobody is left out, which makes it easier to accept. The price is time.
+Nobody is left out, which makes it easier to accept, but it takes much longer.
 Anything else that changes as the months pass, such as a new supply of
 medicines, travels with the new care, and the analysis has to pull the two
-apart. And 8 centres are still 8 centres.
+apart. It also still has only 8 centres.
 
-"Fine," says the health officer. "We can toss coins for centres. But a city
-that bans smoking does it for everybody on one day." Nobody will let us toss a
-coin for that. If heart attacks then fall, did the rule do it, or would they
-have fallen anyway? That is the next chapter, [Before and After the
-Rule](/lectures/community-epidemiology/evaluation/).
+{{% lectures/takeaway %}}
+
+In Ghana, nurse-led care lowered the upper pressure by 2.9 mm Hg
+more on our simple sum (95% interval −1.0 to 6.8) and
+by 3.6 on the authors' planned analysis. To find a fall 5 mm Hg larger in our
+district we would need about 40 centres, and we have 8.
+
+{{% /lectures/takeaway %}}
+
+Nothing in that trial tested kader visits, and the officer's order for them
+stays unsigned.
 
 {{% lectures/code %}}
 

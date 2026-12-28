@@ -77,8 +77,8 @@ slides:
     chunk: fig-thousand
     notes: |
       Simulated district. Compare the filled squares with the filled circles in each
-      block. A machine has a sensitivity; only a machine used on a particular crowd
-      has a predictive value.
+      block. The same machine is right in 42 alarms of 100 under 30 and in 89 at 60
+      and over, so what an alarm is worth depends on who walks up.
 
   - layout: content
     heading: Switch on every market square
@@ -196,9 +196,12 @@ slides:
       found.
 
   - layout: statement
+    heading: What is left of the proposal
     body: |
-      "How would I know whether anything has changed?"
+      An offered check, a second reading, treatment places counted first.
 
-      We looked once. How would we notice a change?
+      Three of the six questions are still blank.
     notes: |
-      The next chapter: The Monday Report, on surveillance.
+      The officer gives up the machines on the market squares. Blank: staff and
+      drugs for the newly found, what a false alarm costs a person, and who never
+      comes and who sees the results.

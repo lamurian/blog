@@ -96,7 +96,7 @@ slides:
       By age group: 3.1, 2.6, 2.2, 1.6.
     notes: |
       The interval covers chance only. The four ratios are not alike, so 2.15 is
-      a kind of average. Keep that for later. Single years of age give 2.17, so
+      a kind of average. Single years of age give 2.17, so
       four groups did most of the work.
 
   - layout: content
@@ -229,18 +229,12 @@ slides:
       1.28 and 2.31 are not the effect of pressure or of smoking.
 
   - layout: statement
-    heading: So, is it the cause?
+    heading: A line for the talk
     body: |
-      Smoking was no bystander. High blood pressure borrowed much of its ratio
-      from age.
+      Within age groups, smoking **2.15**, high blood pressure a smaller **1.43**.
 
       We are ready to treat both as causes.
     notes: |
-      On this and on much more than this. Not because a model said so.
-
-  - layout: statement
-    heading: Next
-    body: |
-      If they were gone, how many of the deaths would go with them?
-    notes: |
-      The next chapter: Small Risks, Many People.
+      The officer crosses out "not so bad". We treat both as causes on this and
+      much more. How large the harm is in our own villages, these
+      numbers cannot say.

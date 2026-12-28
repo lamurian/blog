@@ -135,7 +135,7 @@ slides:
       8.0 is what Indonesia's rate would be in a population that does not exist.
 
   - layout: content
-    heading: Whose people shall we borrow?
+    heading: Whose people shall we use?
     body: |
       | Whose ages | Indonesia | Japan |
       |---|--:|--:|
@@ -161,7 +161,7 @@ slides:
 
       **SMR:** observed deaths divided by expected deaths
     notes: |
-      Borrow the rates, not the people: indirect standardisation. Expected is
+      Use the rates of one country instead of its people: indirect standardisation. Expected is
       millions of people times Japan's deaths per 1,000, in three age groups.
       Useful when a place has too few deaths for its own age-specific rates.
 
@@ -213,9 +213,10 @@ slides:
   - layout: statement
     heading: Older, not healthier
     body: |
-      We can now compare places without being fooled by age.
+      At equal ages Indonesia's death rate in 2019 was **2.5 times** Japan's.
 
-      Next, one disease closely: **who, where, when**.
+      WHO standard. For comparing, no count of deaths.
     notes: |
-      The health officer asks about dengue: who catches it, where, and in which
-      months?
+      8.0 against 3.2 deaths per 1,000 at the ages of the WHO World Standard.
+      Name the standard whenever you quote the figure. Real estimates for two
+      whole countries, and no verdict on any district.
