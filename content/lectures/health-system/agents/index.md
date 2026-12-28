@@ -334,7 +334,7 @@ One child is infected, the one who in 1861 fell ill first, and the computer goes
 on day by day until nobody is ill. That is one **run**.
 
 <figure id="fig-runs">
-<img src="figures/fig-runs-1.svg" alt="A bundle of thin grey humps, all rising in November and falling in December, their tops mostly between 62 and 80 children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches 85 about two weeks after the runs reach their top." loading="lazy">
+<img src="figures/fig-runs-1.svg" alt="A bundle of thin humps, all rising in November and falling in December, their tops mostly between 62 and 80 children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches 85 about two weeks after the runs reach their top." loading="lazy">
 <figcaption>Figure 3: 200 simulated runs (thin lines) and the real epidemic of 1861 (thick line). Same rules in every run, different luck.</figcaption>
 </figure>
 

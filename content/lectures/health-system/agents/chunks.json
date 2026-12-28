@@ -38,7 +38,7 @@
       "output": ""
     },
     "fig-runs": {
-      "alt": "A bundle of thin grey humps, all rising in November and falling in December, their tops mostly between 62 and 80 children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches 85 about two weeks after the runs reach their top.",
+      "alt": "A bundle of thin humps, all rising in November and falling in December, their tops mostly between 62 and 80 children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches 85 about two weeks after the runs reach their top.",
       "caption": "200 simulated runs (thin lines) and the real epidemic of 1861 (thick line). Same rules in every run, different luck.",
       "code": "show <- days <= 70\nbundle <- data.frame(date = first_day + days[show],\n  ill = as.vector(curves[show, ]),\n  run = rep(1:200, each = sum(show)))\nreal <- data.frame(date = first_day + days, ill = real_ill)[show, ]\nggplot(bundle, aes(date, ill)) +\n  geom_line(aes(group = run), colour = \"#0f7981\",\n            alpha = 0.12) +\n  geom_line(data = real, colour = \"#8a4b00\", linewidth = 1.2) +\n  annotate(\"text\", x = first_day + 37, y = max(real_ill),\n           label = \"1861\", hjust = 0, colour = \"#8a4b00\") +\n  annotate(\"text\", x = first_day + 42, y = 55,\n           label = \"200 runs\", hjust = 0, colour = \"#0f7981\") +\n  date_axis +\n  labs(x = NULL, y = \"Children ill\")",
       "figure": "figures/fig-runs-1.svg",
@@ -147,10 +147,10 @@
     "content/lectures/health-system/agents/figures/fig-even-1.svg": "b9f672a8bcca4a01b9470680b29509d07a4e14afb1a2dbccf1263f1810a384fb",
     "content/lectures/health-system/agents/figures/fig-runs-1.svg": "2c5534a558a759ee5a97e544507b768a5daec2951db57b4669a1b7fa62a0a1f6",
     "content/lectures/health-system/agents/figures/fig-wave-1.svg": "a8de931b38d3fe5aad8041fa0b2c588f6bff214f52a3692136efb7453d8cc99e",
-    "content/lectures/health-system/agents/index.md": "ececf8465dc5b96e95243f66577d94c4f2e8e6154fb8ed32c88506b59ebea3a8",
-    "content/lectures/health-system/agents/index.qmd": "ebed73828e012eb9a1f655bd448ab8ffe6c46980ca545ce4680e55c2a67e0542",
+    "content/lectures/health-system/agents/index.md": "b0972b75b37a0091dbe40458e52fdcebfb0b2571ff39cf1fec658238237662a5",
+    "content/lectures/health-system/agents/index.qmd": "05379445623ea761cf458615e0a3602678b12af8fdee97f007a11185f027412b",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
-    "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
+    "content/lectures/health-system/files/documents.csv": "2cb569ff660770e42c7a818e45e9e5054a0ada3249af69ee5c27fb85ef504017",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
     "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",

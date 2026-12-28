@@ -359,7 +359,7 @@ little <- sum(is.na(runs) & school == 3) / sum(is.na(runs))
 ```{r}
 #| label: fig-runs
 #| fig-cap: "200 simulated runs (thin lines) and the real epidemic of 1861 (thick line). Same rules in every run, different luck."
-#| fig-alt: !expr 'sprintf("A bundle of thin grey humps, all rising in November and falling in December, their tops mostly between %d and %d children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches %d about two weeks after the runs reach their top.", low(peak), high(peak), max(real_ill))'
+#| fig-alt: !expr 'sprintf("A bundle of thin humps, all rising in November and falling in December, their tops mostly between %d and %d children ill and spread over several weeks. The thick line of 1861 has two humps like them, the second higher, and reaches %d about two weeks after the runs reach their top.", low(peak), high(peak), max(real_ill))'
 #| fig-height: 3.8
 show <- days <= 70
 bundle <- data.frame(date = first_day + days[show],

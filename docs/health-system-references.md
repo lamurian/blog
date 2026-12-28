@@ -249,6 +249,10 @@ Figari (2013) on EUROMOD, <https://microsimulation.pub/articles/00075/>; Li and 
 - Neal, Roberts (2004). The 1861 Hagelloch measles epidemic. <https://doi.org/10.1093/biostatistics/5.2.249>
 - Groendyke, Welch, Hunter (2012). A Network-based Analysis of the 1861 Hagelloch Measles Data. <https://doi.org/10.1111/j.1541-0420.2012.01748.x>
 
+**Read by the writer.** In part: Tracy; Grimm; Groendyke; Cauchemez and others (2009) on closing schools,
+<https://doi.org/10.1016/S1473-3099(09)70176-8>. Abstracts only: Kermack and McKendrick; Engzell and others (2021);
+Christakis and Fowler (2008); Shalizi and Thomas (2011). Not opened: Schelling (1971), told after Tracy; the two theses.
+
 ## 18. `trust`
 
 - Eddy, Hollingworth, Caro et al. (2012). Model Transparency and Validation. <https://doi.org/10.1016/j.jval.2012.04.012>

@@ -1898,7 +1898,7 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   error of a model against the doubt about its inputs; compare with a cohort calculation in which everybody is average; what it leaves out. A death avoided here is a death put off beyond the 20 years: say it.
 - `agents` (`measles`, real, Hagelloch 1861): first the **compartment model** (susceptible, infected, recovered) in ten lines and its even mixing; then children with a house and a class who meet:
   an **agent-based model** in base R (within a house, a class, the village; ill 8 to 13 days after infection); the curve, and why every run differs; **emergence**; close the classes when five are ill: nearly as many children fall ill, but it
-  lasts about twice as long: what that would be worth, and to whom; show that with even mixing the agents give back the compartment model; **ODD** as a way to write a model down; agents who copy habits (salt, smoking) and why
+  lasts about 1.4 times as long (52 and 72 days): what that would be worth, and to whom; show that with even mixing the agents give back the compartment model; **ODD** as a way to write a model down; agents who copy habits (salt, smoking) and why
   that is harder to check; when it is worth the trouble (Tracy 2018). Twelve children died: be plain and kind. The reproduction number is in `comm-epid/transmission`: link.
 - `trust` (`scotland`, real; `measles`; `policy.R`): "The model says" is not an argument; **verification** (built right) and **validation** (built the right thing): faces, parts, against data, against the future (Eddy
   2012); **calibration**: fit the contact in houses and classes of the agent model to the real curve, several answers fit; forecast and facts in Scotland; raw deaths rose;
