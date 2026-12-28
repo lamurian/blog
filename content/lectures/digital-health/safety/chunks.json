@@ -1,5 +1,60 @@
 {
-  "chunks": {},
+  "chunks": {
+    "changes": {
+      "code": "releases <- read.csv(\"../files/releases.csv\")\nwith(releases, table(tried, failed))",
+      "output": "     failed\ntried  0  1\n    0 12  8\n    1 35  5"
+    },
+    "else": {
+      "code": "urgent <- releases$urgent == 1\nlarge <- releases$size == \"large\"\ntable(urgent, tried = releases$tried)\ntable(size = releases$size, tried = releases$tried)\ntapply(releases$failed, releases$urgent, mean)\ntapply(releases$failed, large, mean)\n# among the changes that were not urgent, by tried\ncalm <- tapply(releases$failed[!urgent],\n               releases$tried[!urgent], mean)\ncalm",
+      "output": "       tried\nurgent   0  1\n  FALSE 11 37\n  TRUE   9  3\n        tried\nsize      0  1\n  large   4  7\n  medium 11 12\n  small   5 21\n        0         1 \n0.1875000 0.3333333 \n    FALSE      TRUE \n0.1836735 0.3636364 \n        0         1 \n0.3636364 0.1351351 "
+    },
+    "fig-back": {
+      "alt": "Two panels of horizontal bars, one bar for each stop. The seven stops ended by taking the update back are mostly under an hour, the longest 110 minutes. The six mended with the update in place run from about 100 to 260 minutes.",
+      "caption": "Simulated: every stop that an update caused in 2023. The dashed line is the median of each group.",
+      "code": "library(ggplot2)\nstops <- stops[order(stops$minutes), ]\nways <- c(\"Old version put back\", \"Mended with the new one in\")\nstops$way <- factor(ways[2 - stops$undone], ways)\n# place of each stop within its group, shortest first\nstops$rank <- ave(stops$minutes, stops$way, FUN = seq_along)\nmid <- aggregate(minutes ~ way, data = stops, FUN = median)\nggplot(stops, aes(minutes, rank)) +\n  geom_segment(aes(x = 0, xend = minutes, yend = rank),\n               colour = \"#0f7981\", linewidth = 3.5) +\n  geom_vline(aes(xintercept = minutes), data = mid,\n             linetype = \"dashed\", colour = \"#161c26\") +\n  facet_wrap(~way, ncol = 1, scales = \"free_y\") +\n  scale_x_continuous(breaks = 0:4 * 60) +\n  labs(x = \"Minutes until the platform was back\", y = NULL) +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-back-1.svg",
+      "output": ""
+    },
+    "fig-matrix": {
+      "alt": "A grid of five likelihoods across and five severities up, each square holding a risk from 1 to 5. In the row for major harm, an arrow runs from the square for medium likelihood, risk 3, left to the square for very low likelihood, risk 2.",
+      "caption": "The guidance’s example table, with our judgement of the blank box before and after the remedy.",
+      "code": "cells <- as.data.frame(as.table(risk))\nnames(cells) <- c(\"likely\", \"bad\", \"risk\")\nmarked <- cells$bad == \"Major\" &\n  cells$likely %in% c(\"Very low\", \"Medium\")\nggplot(cells, aes(likely, bad)) +\n  geom_tile(aes(fill = risk), colour = \"white\", linewidth = 1) +\n  geom_tile(data = cells[marked, ], fill = NA,\n            colour = \"#161c26\", linewidth = 1.2) +\n  geom_text(aes(label = risk)) +\n  annotate(\"segment\", x = 2.75, xend = 1.3, y = 4.28, yend = 4.28,\n           linewidth = 0.9,\n           arrow = arrow(length = unit(7, \"pt\"),\n                         type = \"closed\")) +\n  annotate(\"text\", x = c(3, 1), y = 3.74,\n           label = c(\"now\", \"after\")) +\n  scale_fill_gradient(low = \"#eef4f4\", high = \"#d9a066\",\n                      guide = \"none\") +\n  scale_x_discrete(labels = function(x) sub(\" \", \"\\n\", x)) +\n  labs(x = \"How likely\", y = NULL, subtitle = \"How bad\") +\n  theme(panel.grid.major = element_blank(),\n        plot.title.position = \"plot\")",
+      "figure": "figures/fig-matrix-1.svg",
+      "output": ""
+    },
+    "interval": {
+      "code": "n <- tapply(releases$failed, releases$tried, length)  # 0, then 1\nk <- tapply(releases$failed, releases$tried, sum)\np <- k / n                        # share that failed\ngap <- unname(p[\"0\"] - p[\"1\"])    # not tried minus tried\n\n# Newcombe's interval: join the Wilson intervals of the two shares\nwilson <- function(k, n, z = 1.96) {\n  mid <- (k + z^2 / 2) / (n + z^2)\n  half <- z * sqrt(k * (n - k) / n + z^2 / 4) / (n + z^2)\n  c(low = mid - half, high = mid + half)\n}\na <- wilson(k[[\"0\"]], n[[\"0\"]])\nb <- wilson(k[[\"1\"]], n[[\"1\"]])\nci <- unname(c(\n  gap - sqrt((p[\"0\"] - a[\"low\"])^2 + (b[\"high\"] - p[\"1\"])^2),\n  gap + sqrt((a[\"high\"] - p[\"0\"])^2 + (p[\"1\"] - b[\"low\"])^2)))\nround(100 * c(gap = gap, low = ci[1], high = ci[2]))",
+      "output": " gap  low high \n  28    5   50 "
+    },
+    "like": {
+      "code": "count <- function(rows, tried) {\n  f <- releases$failed[rows & releases$tried == tried]\n  paste(sum(f), \"of\", length(f))\n}\ngroups <- list(Small = releases$size == \"small\",\n               Medium = releases$size == \"medium\",\n               Large = large, `Not urgent` = !urgent,\n               Urgent = urgent)\nlike <- data.frame(\n  changes = names(groups),\n  tried = sapply(groups, count, tried = 1),\n  untried = sapply(groups, count, tried = 0))\nlike",
+      "output": "              changes   tried untried\nSmall           Small 3 of 21  2 of 5\nMedium         Medium 1 of 12 3 of 11\nLarge           Large  1 of 7  3 of 4\nNot urgent Not urgent 5 of 37 4 of 11\nUrgent         Urgent  0 of 3  4 of 9"
+    },
+    "matrix": {
+      "code": "severity <- c(\"Minor\", \"Significant\", \"Considerable\", \"Major\",\n              \"Catastrophic\")\nlikelihood <- c(\"Very low\", \"Low\", \"Medium\", \"High\", \"Very high\")\nrisk <- matrix(c(1, 1, 2, 2, 3,\n                 1, 2, 2, 3, 4,\n                 2, 2, 3, 3, 4,\n                 2, 3, 3, 4, 5,\n                 3, 4, 4, 5, 5), nrow = 5, byrow = TRUE,\n               dimnames = list(likelihood, severity))\nrisk\nnow <- risk[\"Medium\", \"Major\"]\nafter <- risk[\"Very low\", \"Major\"]",
+      "output": "          Minor Significant Considerable Major Catastrophic\nVery low      1           1            2     2            3\nLow           1           2            2     3            4\nMedium        2           2            3     3            4\nHigh          2           3            3     4            5\nVery high     3           4            4     5            5"
+    },
+    "more": {
+      "code": "more <- data.frame(\n  hazard = c(\"Part of the list looks like all of it\",\n             \"Yesterday's list is shown as today's\",\n             \"Another patient's list is shown\"),\n  likely = c(\"Low\", \"Low\", \"Very low\"))\nmore$risk <- risk[cbind(more$likely, \"Major\")]\nmore",
+      "output": "                                 hazard   likely risk\n1 Part of the list looks like all of it      Low    3\n2  Yesterday's list is shown as today's      Low    3\n3       Another patient's list is shown Very low    2"
+    },
+    "rare": {
+      "code": "openings <- c(10, 100, 600)\nmissed <- (1 - 1 / 200)^openings\nround(100 * missed)",
+      "output": "[1] 95 61  5"
+    },
+    "stops": {
+      "code": "outages <- read.csv(\"../files/outages.csv\")\nstops <- merge(outages, releases[c(\"release\", \"undone\")],\n               by = \"release\")   # the stops an update caused\nc(stops = nrow(stops), minutes = sum(stops$minutes),\n  of = sum(outages$minutes))\ntapply(outages$minutes, outages$cause, sum)\ntaken <- table(stops$undone)    # 1: taken back\nmiddle <- tapply(stops$minutes, stops$undone, median)\nrbind(stops = taken, median = middle)",
+      "output": "  stops minutes      of \n     13    1495    4422 \nexpired certificate             network               power              server \n                640                 725                 558                 716 \n  too many requests              update \n                288                1495 \n           0  1\nstops    6.0  7\nmedian 209.5 34"
+    },
+    "test": {
+      "code": "test <- fisher.test(with(releases, table(tried, failed)))\ntest$p.value",
+      "output": "[1] 0.02172186"
+    },
+    "years": {
+      "code": "set.seed(90)\nbase <- c(small = 0.10, medium = 0.26, large = 0.52)\nchance <- base[releases$size] *\n  ifelse(releases$tried == 1, 0.5, 1.25)\nworse <- replicate(10000, {\n  failed <- runif(nrow(releases)) < chance\n  mean(failed[releases$tried == 0]) >\n    mean(failed[releases$tried == 1])\n})\nmean(worse)",
+      "output": "[1] 0.9819"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +127,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/safety/index.md": "0abb49dac9c439a45c1ae82ba1303f097fc5d9a1c4fec6ddc9f44bd631557e37",
-    "content/lectures/digital-health/safety/index.qmd": "fa9638d3520c3c46ac156eb072fea0ba6f08cfcbc6678a9ac82d7803769a4f60",
+    "content/lectures/digital-health/safety/figures/fig-back-1.svg": "504b6389bb2f161719036335f3138ef4f50b838473c9c23429be792245e28664",
+    "content/lectures/digital-health/safety/figures/fig-matrix-1.svg": "6c8bd668c34e77129f7dd2bda060cb84dbdc77d0c928abac323344a54db4b867",
+    "content/lectures/digital-health/safety/index.md": "5b4363ce009d0b8ce4d09c8e9a0d6fc85ef45bcdd2cfb127502cd4529ba92860",
+    "content/lectures/digital-health/safety/index.qmd": "c92f92eb9b05316350d1afc9a31350814e1d09a07ac7cd4374649e87eef159e6",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
