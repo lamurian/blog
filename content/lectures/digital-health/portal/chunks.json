@@ -1,5 +1,36 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-countries": {
+      "alt": "A dot for each of 31 countries and one triangle for the European Union, sorted. Finland is at the top with 79 in 100 and Norway close behind. The Union is at 24. Germany, at 2, and Serbia are at the bottom.",
+      "caption": "Who looked at their health record online in the last three months, 2022. Real survey answers; the triangle is the European Union.",
+      "code": "library(ggplot2)\nall22$union <- all22$code == \"EU\"\nggplot(all22, aes(record, reorder(country, record))) +\n  geom_segment(aes(x = 0, xend = record, yend = country),\n               colour = \"#dadbdb\") +\n  geom_point(aes(colour = union, shape = union), size = 2.6) +\n  geom_text(aes(label = sprintf(\"%.0f\", record)), hjust = -0.45) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_x_continuous(limits = c(0, 90), breaks = 0:4 * 20) +\n  labs(x = \"Looked at their record (in 100)\", y = NULL) +\n  theme(legend.position = \"none\",\n        panel.grid.major.y = element_blank())",
+      "figure": "figures/fig-countries-1.svg",
+      "output": ""
+    },
+    "fig-information": {
+      "alt": "A scatter of countries: share who looked up health information against share who looked at their record. The two rise together only loosely. The Netherlands and Norway look up information about equally often, but Norway reads the record about twice as often. Germany, with 37 in 100 looking up information, is almost at zero for the record.",
+      "caption": "The same countries in 2022. Looking things up and reading one’s record are different habits. Real survey answers.",
+      "code": "few <- c(\"FI\", \"NO\", \"DK\", \"NL\", \"DE\", \"RO\")\nnamed <- all22[all22$code %in% few, ]\nnamed$x <- named$information +\n  c(DE = 0, DK = 2, FI = 1, NL = 2, \"NO\" = -2, RO = 0)[named$code]\nnamed$y <- named$record +\n  c(DE = 5, DK = 0, FI = 5, NL = -8, \"NO\" = 3, RO = 5)[named$code]\nnamed$side <- c(DE = 0.5, DK = 0, FI = 0.5, NL = 0.5, \"NO\" = 1,\n                RO = 0.5)[named$code]\nggplot(all22, aes(information, record)) +\n  geom_point(colour = \"#0f7981\", size = 2.4) +\n  geom_text(data = named,\n            aes(x, y, label = country, hjust = side)) +\n  scale_x_continuous(limits = c(20, 90), breaks = 1:4 * 20) +\n  scale_y_continuous(limits = c(0, 90), breaks = 0:4 * 20) +\n  labs(x = \"Looked up health information (in 100)\",\n       y = \"Looked at their record (in 100)\")",
+      "figure": "figures/fig-information-1.svg",
+      "output": ""
+    },
+    "home": {
+      "code": "patients <- 200\nper_day <- 2          # readings each\nglance <- 0.5         # minutes to look at one reading\nflagged <- 1 / 20     # share a rule passes to a person\nhandle <- 6           # minutes to open the record and ring\nreadings <- patients * per_day\nc(all = readings * glance, flagged = readings * flagged * handle)",
+      "output": "    all flagged \n    200     120 "
+    },
+    "jumps": {
+      "code": "all20 <- subset(online, group == \"everybody\" & year == 2020)\nm <- merge(all20, all22, by = c(\"code\", \"country\"),\n           suffixes = c(\"_2020\", \"_2022\"))\nm$change <- m$record_2022 - m$record_2020\njumps <- head(m[order(-m$change), ], 6)\njumps[c(\"country\", \"record_2020\", \"record_2022\")]\nde <- subset(online, code == \"DE\" & group == \"everybody\")\nde[c(\"year\", \"information\", \"record\")]",
+      "output": "     country record_2020 record_2022\n31   Turkiye       19.50       57.90\n17 Lithuania       12.08       48.18\n23    Norway       41.82       77.71\n9     Greece        5.86       38.14\n7    Denmark       33.93       65.51\n1    Albania        1.74       30.42\n    year information record\n105 2020       70.13   2.66\n113 2022       36.56   2.06"
+    },
+    "mistakes": {
+      "code": "invited <- 136815\nanswered <- 29656\nreaders <- 22889   # had read a note and answered\nfound <- 4830      # thought they had found a mistake\nserious <- 2043    # called it somewhat or very serious\nround(100 * c(answered / invited, found / readers,\n              serious / found, serious / readers))",
+      "output": "[1] 22 21 42  9"
+    },
+    "online": {
+      "code": "online <- read.csv(\"../files/online.csv\")   # real, Eurostat\nall22 <- subset(online, group == \"everybody\" & year == 2022 &\n                        !is.na(record))\ncountries <- subset(all22, code != \"EU\")\nnrow(countries)\nmedian(countries$record)\nshare <- function(id, what = \"record\")\n  all22[[what]][all22$code == id]\nsapply(c(\"FI\", \"DK\", \"EU\", \"RO\", \"DE\"), share)",
+      "output": "[1] 31\n[1] 31.06\n   FI    DK    EU    RO    DE \n78.68 65.51 24.35  8.37  2.06 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +103,10 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/portal/index.md": "c961179edfd6a45d4981592122bc2c9ac05ab51fc850e17fe74e5d76a9a31ff0",
-    "content/lectures/digital-health/portal/index.qmd": "8e4ab07ecae6e93288ce3195e1a885f201751bbdb93179dd925ec2e4017466a0",
+    "content/lectures/digital-health/portal/figures/fig-countries-1.svg": "d21ec14f4a904774c7374182e8a680c879db96659ad7d1ca81f98b5d729265d2",
+    "content/lectures/digital-health/portal/figures/fig-information-1.svg": "5f9ac1cd96bda62693ae405e3d0d6db3117834fe8e4574a706f051c68404180f",
+    "content/lectures/digital-health/portal/index.md": "5835d6b576bc65d62edfc7e6cfb9c7a0c7f37c56e3dbabe9c8ac60b16533d49b",
+    "content/lectures/digital-health/portal/index.qmd": "547d09111ec33b9fbde9e3c35cae2218649506787b38a0917ca98deb55b5d125",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
