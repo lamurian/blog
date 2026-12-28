@@ -1,5 +1,43 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-length": {
+      "alt": "Two falling straight lines against the length of a call from 2 to 10 minutes. Without new callers the level share falls from 80 per cent to zero. With two new callers in ten it lies lower, and reaches zero before the call is nine minutes long.",
+      "caption": "Invented. The share of calls that may end in a visit, by the length of a call, when a visit takes 10 minutes.",
+      "code": "length_of_call <- expand.grid(c = seq(2, 10, 0.1), e = c(0, 0.2))\nlength_of_call$share <- 1 / (1 + length_of_call$e) -\n  length_of_call$c / visit\nggplot(subset(length_of_call, share >= 0),\n       aes(c, share, linetype = factor(e))) +\n  geom_line(colour = \"#0f7981\", linewidth = 1) +\n  scale_linetype_manual(values = c(\"solid\", \"22\"),\n    labels = c(\"no new callers\", \"2 new in 10\")) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"Minutes for a call\", y = \"Level share\",\n       linetype = NULL) +\n  theme(legend.position = \"bottom\")",
+      "figure": "figures/fig-length-1.svg",
+      "output": ""
+    },
+    "fig-road": {
+      "alt": "Dots for 120 simulated places, in ten rows, one row for each district. District 1 has round trips of under an hour. The trips grow with the district number, and in district 10 most take more than eight hours. A dashed line marks four hours.",
+      "caption": "Simulated places, invented speed. Each dot is one place of care, and shows the hours to the capital and back.",
+      "code": "ggplot(places, aes(hours, factor(district, levels = 10:1))) +\n  geom_vline(xintercept = 4, linetype = \"dashed\") +\n  geom_point(position = position_jitter(height = 0.2, width = 0,\n                                        seed = 100),\n             colour = \"#0f7981\", size = 2, alpha = 0.7) +\n  scale_x_continuous(breaks = seq(0, 10, 2), limits = c(0, NA)) +\n  labs(x = \"Hours to the capital and back\", y = \"District\")",
+      "figure": "figures/fig-road-1.svg",
+      "output": ""
+    },
+    "fig-workload": {
+      "alt": "The doctor's minutes for ten old visits against the share of calls that end in a visit. A solid rising line, for no new callers, crosses the grey level of 100 minutes at 40 per cent. A dashed line, for two new callers in ten, lies above it and crosses at about 23 per cent.",
+      "caption": "Invented minutes. Above the grey line the telephone costs the doctor time, and new callers bring that point closer.",
+      "code": "curve <- expand.grid(p = seq(0, 1, 0.01), extra = c(0, 0.2))\ncurve$minutes <- minutes(curve$p, curve$extra)\ncurve$who <- ifelse(curve$extra == 0, \"same people\", \"new callers\")\nbreakeven <- function(extra) 1 / (1 + extra) - call / visit\nlevel <- data.frame(p = breakeven(c(0, 0.2)), minutes = 100)\nggplot(curve, aes(p, minutes)) +\n  geom_hline(yintercept = 10 * visit, colour = \"grey55\",\n             linewidth = 1) +\n  geom_line(aes(colour = who, linetype = who), linewidth = 1) +\n  geom_point(data = level, size = 3) +\n  annotate(\"text\", x = 0.68, y = 176, hjust = 1,\n           label = \"2 new in 10\", colour = \"#8a4b00\") +\n  annotate(\"text\", x = 0.99, y = 121, hjust = 1,\n           label = \"no new callers\", colour = \"#0f7981\") +\n  annotate(\"text\", x = 0.98, y = 90, hjust = 1,\n           label = \"everybody visits\") +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_linetype_manual(values = c(\"22\", \"solid\")) +\n  scale_x_continuous(labels = percent) +\n  labs(x = \"Calls that end in a visit\",\n       y = \"Doctor's minutes\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-workload-1.svg",
+      "output": ""
+    },
+    "road": {
+      "code": "places <- read.csv(\"../files/facilities.csv\")\nspeed <- 30                      # km an hour, door to door\nplaces$hours <- 2 * places$km / speed\nc(median = median(places$hours), longest = max(places$hours))\nsum(places$hours >= 4)",
+      "output": "  median  longest \n 3.70000 10.73333 \n[1] 56"
+    },
+    "saved": {
+      "code": "# All three shares are invented.\ntrips <- 0.02 * places$visits    # visits a day that lead there\ncalls <- 0.3 * trips             # that could be a call instead\nhome <- calls * (1 - 0.2)        # calls that need no journey\nc(calls = sum(calls), km = sum(home * 2 * places$km),\n  hours = sum(home * places$hours))",
+      "output": "    calls        km     hours \n  56.0940 5677.0176  189.2339 "
+    },
+    "sorting": {
+      "code": "reason <- c(\"Hear a test result\", \"Talk about giving up smoking\",\n  \"Ask for a letter for work\", \"Get a vaccination\",\n  \"Have blood taken\", \"Have the heart listened to\",\n  \"Show a rash\", \"Show a healing wound\",\n  \"Review blood pressure\", \"Review a week of sugar readings\")\nneeds <- rep(c(\"words\", \"hands\", \"a picture\", \"a number\"),\n             c(3, 3, 2, 2))\nplace <- ifelse(needs == \"words\", \"from home\",\n  ifelse(needs == \"hands\", \"in person\", \"depends\"))\ntable(place)",
+      "output": "place\n  depends from home in person \n        4         3         3 "
+    },
+    "workload": {
+      "code": "visit <- 10                      # minutes, invented\ncall <- 6                        # minutes, invented\n# Doctor's minutes for what used to be ten visits.\nminutes <- function(p, extra = 0) {\n  10 * (1 + extra) * (call + p * visit)\n}\nminutes(c(0.2, 0.4, 0.6))",
+      "output": "[1]  80 100 120"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +110,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/telehealth/index.md": "574664499408b85ba6ef2378ee635c9ffec8f0160aa2bd5c2a7e66d0134b33ed",
-    "content/lectures/digital-health/telehealth/index.qmd": "6ef08835e05b95f321872152f04a575796f30d3af050f1ee9cdb9e798ef506db",
+    "content/lectures/digital-health/telehealth/figures/fig-length-1.svg": "990a484cd2b94793cbb102d09b549957e59aede920351c6b73b884c6448ef7ea",
+    "content/lectures/digital-health/telehealth/figures/fig-road-1.svg": "ec9b9aaf36c68d988711d156e27fbf00780369d92a89066d7dd911c6f141851b",
+    "content/lectures/digital-health/telehealth/figures/fig-workload-1.svg": "222939aaec6bdfd7688773cb6f03f8dd61895cf8dde33e70e8b9701cc378e8aa",
+    "content/lectures/digital-health/telehealth/index.md": "3148b45c0b1c85b0ec453a503ecb4985a57922ff06560fe594e69db5b4b293c1",
+    "content/lectures/digital-health/telehealth/index.qmd": "dd3b2211325a13358ee307ee8533832a3e6f5f4bc9b77b48a7b5185a121323c3",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
