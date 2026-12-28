@@ -1,5 +1,59 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-flow": {
+      "alt": "A flow from top to bottom. Taxes and insurance contributions flow into one box, the pool. From the pool money flows to the purchaser, who pays clinics and hospitals, and on to care for a patient. A third source, paid at the counter, has one long arrow straight down to the patient's care and passes neither the pool nor the purchaser.",
+      "caption": "Money is raised, pooled and used to buy care. What is paid at the counter is never pooled.",
+      "code": "library(ggplot2)\nboxes <- data.frame(\n  xmin = c(0, 3.45, 6.9, 0, 0, 0),\n  xmax = c(3.25, 6.7, 10, 6.7, 6.7, 10),\n  y = c(8, 8, 8, 5.4, 2.8, 0.4),\n  text = c(\"Taxes\", \"Insurance\\ncontributions\", \"Paid at the\\ncounter\",\n           \"money held for many\", \"paying clinics and hospitals\",\n           \"Care for a patient\"),\n  shift = c(0, 0, 0, -0.28, -0.28, 0))\narrows <- data.frame(\n  x = c(1.62, 5.07, 3.35, 3.35, 8.45),\n  y = c(7.3, 7.3, 4.65, 2.05, 7.3),\n  yend = c(6.2, 6.2, 3.6, 1.15, 1.15))\nheads <- data.frame(\n  x = c(0, 3.35, 3.35), y = c(9.1, 5.7, 3.1), across = c(0, 0.5, 0.5),\n  text = c(\"Raise: who pays?\", \"Pool: shared by whom?\",\n           \"Buy: what, from whom?\"))\nggplot(boxes) +\n  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = y - 0.7,\n                ymax = y + 0.7), fill = \"#e4f0f1\",\n            colour = \"#0f7981\") +\n  geom_rect(data = boxes[3, ], aes(xmin = xmin, xmax = xmax,\n            ymin = y - 0.7, ymax = y + 0.7), fill = \"#f6ece0\",\n            colour = \"#8a4b00\", linetype = \"dashed\") +\n  geom_text(aes((xmin + xmax) / 2, y + shift, label = text),\n            lineheight = 0.95) +\n  geom_segment(data = arrows, aes(x, y, xend = x, yend = yend),\n    colour = \"#484d54\", linewidth = 0.8,\n    arrow = arrow(length = unit(0.22, \"cm\"), type = \"closed\")) +\n  geom_text(data = heads, aes(x, y, label = text,\n            hjust = across), fontface = \"bold\") +\n  coord_cartesian(xlim = c(0, 10), ylim = c(-0.4, 9.4),\n                  expand = FALSE) +\n  theme(axis.text = element_blank(), axis.title = element_blank(),\n        panel.grid.major = element_blank(),\n        plot.margin = margin(6, 6, 6, 6))",
+      "figure": "figures/fig-flow-1.svg",
+      "output": ""
+    },
+    "fig-pots": {
+      "alt": "Horizontal bars of the chance that a pot runs out in a year. The ten district pots have chances between about a fifth and a third. One pot for the whole province has a chance of only a few in a hundred.",
+      "caption": "Every small pot is far more likely to run dry than the one large pot. Invented illness and people.",
+      "code": "pots <- data.frame(\n  name = factor(c(paste(\"District\", 1:10), \"One pot\"),\n                rev(c(paste(\"District\", 1:10), \"One pot\"))),\n  chance = 100 * c(own, one),\n  kind = rep(c(\"small\", \"large\"), c(10, 1)))\nggplot(pots, aes(chance, name, fill = kind)) +\n  geom_col(width = 0.7, colour = NA) +\n  geom_text(aes(label = sprintf(\"%.0f%%\", chance)), hjust = -0.2) +\n  scale_fill_manual(values = c(large = \"#8a4b00\",\n                               small = \"#0f7981\")) +\n  scale_x_continuous(limits = c(0, 40)) +\n  labs(x = \"Chance of running dry (%)\", y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-pots-1.svg",
+      "output": ""
+    },
+    "fig-shares": {
+      "alt": "Dot chart of each district's share of one budget under three rules: by beds, by people and by need. By beds, district 4 gets about 20 percent and district 8 about 5. By need both get about 10 percent. District 10 gets about 10 percent by beds, 15 by people and 18 by need. Districts 7 to 10 get the most under need; districts 1 to 6 get less by need than by people.",
+      "caption": "The far districts, 7 to 10, do better by need than by either other rule. Invented people and beds, simulated distances, our weights.",
+      "code": "rules <- c(\"By beds\", \"By people\", \"By need\")\nshares <- data.frame(\n  district = factor(rep(1:10, 3), 10:1),\n  rule = factor(rep(rules, each = 10), rules),\n  share = c(share(by_beds), share(by_heads), share(need)))\nggplot(shares, aes(share, district)) +\n  geom_line(aes(group = district), colour = \"#dadbdb\",\n            linewidth = 2.5) +\n  geom_point(aes(colour = rule, shape = rule), size = 3.4,\n             stroke = 1.3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#161c26\",\n                                 \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 1, 16)) +\n  scale_x_continuous(limits = c(0, 21)) +\n  labs(x = \"Share of the budget (%)\", y = \"District\",\n       colour = NULL, shape = NULL)",
+      "figure": "figures/fig-shares-1.svg",
+      "output": ""
+    },
+    "formula": {
+      "code": "district$km <- as.vector(tapply(places$km, places$district, mean))\ndistrict$far <- district$km > 60      # from the simulated places\nweight <- c(old = 1, poor = 0.5, far = 0.25)   # our choice\npoints <- function(d, w = weight)\n  d$people + w[[\"old\"]] * d$old + w[[\"poor\"]] * d$poor +\n    w[[\"far\"]] * d$far * d$people",
+      "output": ""
+    },
+    "hospitals": {
+      "code": "hospital <- places$kind == \"hospital\"\nof_hospitals <- c(\n  places = sum(hospital),\n  staff = sum(places$staff[hospital]) / sum(places$staff),\n  visits = sum(places$visits[hospital]) / sum(places$visits))\nround(of_hospitals, 2)",
+      "output": "places  staff visits \n 10.00   0.47   0.33 "
+    },
+    "load": {
+      "code": "places <- read.csv(\"../../digital-health/files/facilities.csv\")\nspending <- read.csv(\"../../data/spending.csv\")     # real\nvillages <- read.csv(\"../../data/villages.csv\")     # simulated",
+      "output": ""
+    },
+    "other-weights": {
+      "code": "ten <- function(old, poor, far) {\n  x <- points(district, c(old = old, poor = poor, far = far))\n  round(100 * x[c(4, 10)] / sum(x), 1) # districts 4 and 10\n}\nothers <- rbind(ours = ten(1, 0.5, 0.25), no_far = ten(1, 0.5, 0),\n                poor_twice = ten(1, 1, 0.25), heads = ten(0, 0, 0))\ncolnames(others) <- c(\"district4\", \"district10\")\nothers",
+      "output": "           district4 district10\nours            10.1       17.9\nno_far          10.9       16.5\npoor_twice       9.9       18.7\nheads           11.4       15.1"
+    },
+    "people": {
+      "code": "# people, people aged 60 or over, poor people (thousands), beds\ndistrict <- data.frame(\n  district = 1:10,\n  people = c(29, 40, 38, 42, 34, 30, 36, 34, 31, 56),\n  old  = c(3, 4, 4, 4, 3, 3, 4, 4, 4, 6),\n  poor = c(4, 6, 8, 10, 9, 10, 13, 14, 14, 30),\n  beds = c(70, 90, 100, 140, 60, 50, 50, 35, 45, 70))\n# district 1 is the simulated district of the other courses\ndistrict$people[1] <- round(sum(villages$people) / 1000)",
+      "output": ""
+    },
+    "pots": {
+      "code": "p <- 1 / 1000   # chance that a person needs the stay, invented\ncost <- 5000    # US$ a stay, invented\nruns_out <- function(people, spare = 0.1) {\n  can_pay <- floor(people * p * (1 + spare)) # stays in the pot\n  1 - pbinom(can_pay, people, p)             # chance of more\n}\nown <- runs_out(1000 * district$people)\none <- runs_out(1000 * sum(district$people))\nround(c(highest = max(own), lowest = min(own), one_pot = one,\n        some_district = 1 - prod(1 - own)), 2)",
+      "output": "      highest        lowest       one_pot some_district \n         0.31          0.23          0.03          0.95 "
+    },
+    "three": {
+      "code": "three <- district[c(1, 4, 10), ]\nmoney <- 3.52e6\nbeds_rule <- money * three$beds / sum(three$beds)\npt <- points(three)          # thousands of points\nneed_rule <- money * pt / sum(pt)\ndata.frame(district = three$district, points = pt,\n           beds_rule, need_rule)",
+      "output": "  district points beds_rule need_rule\n1        1     34    880000    680000\n2        4     51   1760000   1020000\n3       10     91    880000   1820000"
+    },
+    "two-rules": {
+      "code": "budget <- 11.1e6   # US$ a year, invented\nby_beds <- budget * district$beds / sum(district$beds)\nby_heads <- budget * district$people / sum(district$people)\na_head <- by_beds / (1000 * district$people)",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +116,18 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/money/index.md": "87ece2e6c9ce0db44f83e1819bd203c983fd32c76d1f9f249a136374278cd22d",
-    "content/lectures/health-system/money/index.qmd": "1ffb34c31e48ce33693b9f4c55ac89015f64259fc098be575055e39b85afff54",
+    "content/lectures/health-system/money/figures/fig-flow-1.svg": "5a6c06bafb982787e6f80a55b372431276dcbc818fb863975e2a5edfab3144dc",
+    "content/lectures/health-system/money/figures/fig-pots-1.svg": "5b0edefd18246eca5712e25fb68981b7308805bb65563a7c99cb53b8abecf5b7",
+    "content/lectures/health-system/money/figures/fig-shares-1.svg": "47c1092c7dfb278edf4b4dcc01a5bc7659ba0b685fd2d8a31fc6774d6a9aec36",
+    "content/lectures/health-system/money/index.md": "ca9d7715663eef5992722f236010447a1b9561000999ef342c97b98b75ae06b4",
+    "content/lectures/health-system/money/index.qmd": "0486d781c941b38fd7ab7d5f54667e2fd4d89cf83752a793ad5749ca3399d8b9",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

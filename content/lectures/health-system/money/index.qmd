@@ -1,12 +1,526 @@
 ---
 title: "Follow the Money"
 description: >-
-  Where does a health budget go before it reaches a patient?
+  The budget is signed in January and the cotton wool arrives in November. We
+  follow the money through three desks, share it among ten invented districts by
+  beds, by heads and by need, and see what paying late and paying blindly cost.
 date: 2024-06-01
 weight: 50
 tags: ["health-policy", "r"]
+math: true
 params:
   kind: lecture
 ---
 
-This chapter is being written.
+```{r}
+#| include: false
+num <- function(x) format(round(x), big.mark = ",", trim = TRUE,
+                          scientific = FALSE)
+pct <- function(x) paste0(round(100 * x), "%")
+mill <- function(x) sprintf("%.2f", x / 1e6)
+```
+
+```{r}
+#| chunk: load
+places <- read.csv("../../digital-health/files/facilities.csv")
+spending <- read.csv("../../data/spending.csv")     # real
+villages <- read.csv("../../data/villages.csv")     # simulated
+```
+
+The budget was signed in January. In November a van stops at a health centre at
+the far end of the province and unloads the cotton wool.
+
+The nurse signs for it. "For which year?"
+
+The [last chapter](/lectures/health-system/workforce/) found nurses where the posts
+are, and posts are paid from a budget. So the adviser asks the next question.
+Where does a health budget go before it reaches a patient? You are to find out.
+
+The province is the invented one of this course, with `r nrow(places)` places of
+care in `r length(unique(places$district))` districts. Its places, staff and
+distances are **simulated**, made by a computer. Its budgets, beds and the people
+of each district we **invented**, except that district 1 keeps its simulated
+population.
+
+## The money passes three desks
+
+The adviser draws a river on the back of an agenda.
+
+At the top the money is collected. People pay taxes. Workers and employers pay
+insurance contributions. Some people buy private insurance, and donors may help.
+Some money never joins the others: a patient pays it at the counter, **out of
+pocket**.
+
+```{r}
+#| include: false
+idn <- spending[spending$code == "IDN" & spending$year == 2022, ]
+```
+
+For a real country, take Indonesia in 2022. Health spending from all sources was
+US$ `r num(idn$health_usd)` a person, in US dollars of 2022 at that year's exchange
+rate. Households paid `r round(idn$oop)`% of it themselves, out of
+pocket.[^spending] What such a payment does to a family is the subject of
+[Who Pays?](/lectures/health-econ/equity/).
+
+In the middle of the river the money is held together before anybody falls ill, so
+that it can be spent on whoever does. At the bottom somebody pays the clinics and
+hospitals. The three steps have names: **revenue raising**, **pooling** and
+**purchasing**. Together they are **health financing**, as the World Health
+Report of 2000, from the World Health Organization (WHO), set it out.[^whr]
+
+```{r}
+#| label: fig-flow
+#| fig-cap: "Money is raised, pooled and used to buy care. What is paid at the counter is never pooled."
+#| fig-alt: "A flow from top to bottom. Taxes and insurance contributions flow into one box, the pool. From the pool money flows to the purchaser, who pays clinics and hospitals, and on to care for a patient. A third source, paid at the counter, has one long arrow straight down to the patient's care and passes neither the pool nor the purchaser."
+#| fig-height: 5.4
+library(ggplot2)
+boxes <- data.frame(
+  xmin = c(0, 3.45, 6.9, 0, 0, 0),
+  xmax = c(3.25, 6.7, 10, 6.7, 6.7, 10),
+  y = c(8, 8, 8, 5.4, 2.8, 0.4),
+  text = c("Taxes", "Insurance\ncontributions", "Paid at the\ncounter",
+           "money held for many", "paying clinics and hospitals",
+           "Care for a patient"),
+  shift = c(0, 0, 0, -0.28, -0.28, 0))
+arrows <- data.frame(
+  x = c(1.62, 5.07, 3.35, 3.35, 8.45),
+  y = c(7.3, 7.3, 4.65, 2.05, 7.3),
+  yend = c(6.2, 6.2, 3.6, 1.15, 1.15))
+heads <- data.frame(
+  x = c(0, 3.35, 3.35), y = c(9.1, 5.7, 3.1), across = c(0, 0.5, 0.5),
+  text = c("Raise: who pays?", "Pool: shared by whom?",
+           "Buy: what, from whom?"))
+ggplot(boxes) +
+  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = y - 0.7,
+                ymax = y + 0.7), fill = "#e4f0f1",
+            colour = "#0f7981") +
+  geom_rect(data = boxes[3, ], aes(xmin = xmin, xmax = xmax,
+            ymin = y - 0.7, ymax = y + 0.7), fill = "#f6ece0",
+            colour = "#8a4b00", linetype = "dashed") +
+  geom_text(aes((xmin + xmax) / 2, y + shift, label = text),
+            lineheight = 0.95) +
+  geom_segment(data = arrows, aes(x, y, xend = x, yend = yend),
+    colour = "#484d54", linewidth = 0.8,
+    arrow = arrow(length = unit(0.22, "cm"), type = "closed")) +
+  geom_text(data = heads, aes(x, y, label = text,
+            hjust = across), fontface = "bold") +
+  coord_cartesian(xlim = c(0, 10), ylim = c(-0.4, 9.4),
+                  expand = FALSE) +
+  theme(axis.text = element_blank(), axis.title = element_blank(),
+        panel.grid.major = element_blank(),
+        plot.margin = margin(6, 6, 6, 6))
+```
+
+At every step of @fig-flow somebody decides. A parliament or a ministry sets taxes
+and contributions. Somebody drew the borders of each pool. Somebody chooses what
+to buy, and somebody in a finance office chooses when the money leaves. Few of
+them ever meet the patient.
+
+## Ten pots or one
+
+The director likes things simple. "Ten districts, ten pots. Each looks after its
+own."
+
+We try it on one costly kind of care. Invent a long stay in hospital that
+1 person in 1,000 needs in a year, at US$ 5,000 a time. Each pot holds what its
+district expects to need, and a tenth more for bad luck.
+
+```{r}
+#| chunk: people
+# people, people aged 60 or over, poor people (thousands), beds
+district <- data.frame(
+  district = 1:10,
+  people = c(29, 40, 38, 42, 34, 30, 36, 34, 31, 56),
+  old  = c(3, 4, 4, 4, 3, 3, 4, 4, 4, 6),
+  poor = c(4, 6, 8, 10, 9, 10, 13, 14, 14, 30),
+  beds = c(70, 90, 100, 140, 60, 50, 50, 35, 45, 70))
+# district 1 is the simulated district of the other courses
+district$people[1] <- round(sum(villages$people) / 1000)
+```
+
+```{r}
+#| chunk: pots
+p <- 1 / 1000   # chance that a person needs the stay, invented
+cost <- 5000    # US$ a stay, invented
+runs_out <- function(people, spare = 0.1) {
+  can_pay <- floor(people * p * (1 + spare)) # stays in the pot
+  1 - pbinom(can_pay, people, p)             # chance of more
+}
+own <- runs_out(1000 * district$people)
+one <- runs_out(1000 * sum(district$people))
+round(c(highest = max(own), lowest = min(own), one_pot = one,
+        some_district = 1 - prod(1 - own)), 2)
+```
+
+```{r}
+#| include: false
+stays <- district$people # expected stays: 1 per thousand people
+needed <- qbinom(1 - one, 1000 * district$people[1], p)
+spare1 <- needed / stays[1] - 1
+```
+
+District 1 has `r district$people[1]` thousand people, so it expects
+`r stays[1]` stays and holds money for `r floor(1.1 * stays[1])`. The chance that
+more arrive, and the pot is empty before the year ends, is `r pct(own[1])`. Put all
+`r num(sum(district$people))` thousand people into one pot, with the same tenth to
+spare, and the chance is `r pct(one)`.
+
+::: {.keynumber value="`r pct(1 - prod(1 - own))`"}
+is the chance that at least one of the ten small pots runs dry in a year. One large
+pot with the same money runs dry with a chance of `r pct(one)`.
+:::
+
+The people and the illness are the same, and so is the money. Only the walls
+differ.
+
+```{r}
+#| label: fig-pots
+#| fig-cap: "Every small pot is far more likely to run dry than the one large pot. Invented illness and people."
+#| fig-alt: "Horizontal bars of the chance that a pot runs out in a year. The ten district pots have chances between about a fifth and a third. One pot for the whole province has a chance of only a few in a hundred."
+#| fig-height: 4.4
+pots <- data.frame(
+  name = factor(c(paste("District", 1:10), "One pot"),
+                rev(c(paste("District", 1:10), "One pot"))),
+  chance = 100 * c(own, one),
+  kind = rep(c("small", "large"), c(10, 1)))
+ggplot(pots, aes(chance, name, fill = kind)) +
+  geom_col(width = 0.7, colour = NA) +
+  geom_text(aes(label = sprintf("%.0f%%", chance)), hjust = -0.2) +
+  scale_fill_manual(values = c(large = "#8a4b00",
+                               small = "#0f7981")) +
+  scale_x_continuous(limits = c(0, 40)) +
+  labs(x = "Chance of running dry (%)", y = NULL) +
+  theme(legend.position = "none")
+```
+
+Money split into pools that cannot help each other is called
+**fragmentation**.[^pooling] To be as safe as the large pot in @fig-pots,
+district 1 alone would need `r pct(spare1)` to spare instead of a tenth, and that
+money would buy nothing else. Why large groups swing less is told in
+[Paying for Bad Luck](/lectures/health-econ/insurance/).
+
+Walls also stop money moving. A pool of well paid workers beside a pool of poor
+farmers cannot share with it, unless a rule says so. Merging pools, or moving money
+between them, is a political act, since somebody's pot gets smaller.
+
+::: {.deeper title="What the sum assumes"}
+We counted the chance of more stays than the pot can pay, with each person falling
+ill on their own, by the binomial distribution. An epidemic breaks that: many fall
+ill together, and even a large pool can run dry. Then a reserve, or a promise from
+the ministry to step in, has to carry what size cannot.
+
+Real pools also differ in who is in them, which we left out: here every person has
+the same chance.
+:::
+
+## The money follows the beds
+
+One pot, then. How much of it goes to each district? Suppose the province has US$
+11.1 million a year to share, and last year's rule is as old as anybody's memory:
+by the number of **beds**.
+
+```{r}
+#| chunk: two-rules
+budget <- 11.1e6   # US$ a year, invented
+by_beds <- budget * district$beds / sum(district$beds)
+by_heads <- budget * district$people / sum(district$people)
+a_head <- by_beds / (1000 * district$people)
+```
+
+Beds cost money to run, so this sounds fair. District 4, with
+`r district$beds[4]` beds for `r district$people[4]` thousand people, gets US$
+`r num(a_head[4])` a person. District 10, far from the capital, with
+`r district$beds[10]` beds for `r district$people[10]` thousand, gets US$
+`r num(a_head[10])`.
+
+The beds are where earlier money put them. Paying by beds sends new money after
+old, and a district with few beds cannot earn more. A WHO working paper notes that
+budgets often follow inputs such as beds and staff, which "reinforce historical patterns favoring large hospitals in wealthier
+urban areas".[^cashin]
+
+"Then share by **heads**," says the director. "Everybody gets US$
+`r num(budget / (1000 * sum(district$people)))`." That is better. But the health
+officer has been to district 10. More of its people are poor, and reaching them
+costs more. Equal money for unequal need is not equal care.
+
+## A formula with its weights on the table
+
+So we count need. Each person counts as one **point**. Some count for more.
+
+| Person | Extra points |
+|:--|--:|
+| aged 60 or over | 1 |
+| poor | half |
+| in a district far from the capital | a quarter |
+
+: **Our choice** of weights. "Far" means its places lie more than 60 km out, on average.
+
+The budget is shared by points. This is a **needs-based formula**. Try it on three
+districts, by hand.
+
+```{r}
+#| chunk: formula
+district$km <- as.vector(tapply(places$km, places$district, mean))
+district$far <- district$km > 60      # from the simulated places
+weight <- c(old = 1, poor = 0.5, far = 0.25)   # our choice
+points <- function(d, w = weight)
+  d$people + w[["old"]] * d$old + w[["poor"]] * d$poor +
+    w[["far"]] * d$far * d$people
+```
+
+::: {.walkthrough title="Share US$ 3.52 million among three districts, twice"}
+```{r}
+#| chunk: three
+three <- district[c(1, 4, 10), ]
+money <- 3.52e6
+beds_rule <- money * three$beds / sum(three$beds)
+pt <- points(three)          # thousands of points
+need_rule <- money * pt / sum(pt)
+data.frame(district = three$district, points = pt,
+           beds_rule, need_rule)
+```
+
+1. **By beds.** The districts have `r three$beds[1]`, `r three$beds[2]` and
+   `r three$beds[3]` beds, `r sum(three$beds)` in all. So district 1 gets a quarter, district 4 a half,
+   district 10 a quarter.
+
+   US$ `r mill(beds_rule[1])`, `r mill(beds_rule[2])` and
+   `r mill(beds_rule[3])` million
+
+2. **Count points**, in thousands: people, plus those aged 60 or over, plus half
+   the poor. District 10 is far, so add a quarter of its people.
+
+   District 1: `r three$people[1]` + `r three$old[1]` + `r three$poor[1] / 2`
+   = `r pt[1]`
+
+   District 4: `r three$people[2]` + `r three$old[2]` + `r three$poor[2] / 2`
+   = `r pt[2]`
+
+   District 10: `r paste(c(three$people[3], three$old[3], three$poor[3] / 2, three$people[3] / 4), collapse = " + ")` = `r pt[3]`
+
+3. Find what one point is worth.
+
+   US$ `r num(money)` / `r num(1000 * sum(pt))` points =
+   US$ `r num(money / (1000 * sum(pt)))`
+
+4. **By need.** Multiply each district's points by that.
+
+   US$ `r mill(need_rule[1])`, `r mill(need_rule[2])` and
+   `r mill(need_rule[3])` million
+
+::: {.result}
+The total is the same. District 10 rises from US$ `r mill(beds_rule[3])` to
+`r mill(need_rule[3])` million, and district 4 falls from
+`r mill(beds_rule[2])` to `r mill(need_rule[2])` million.
+:::
+
+::: {.formula}
+$$\text{points} = \text{people}$$
+$$+\ w_1 \times \text{aged 60 or over}$$
+$$+\ w_2 \times \text{poor}$$
+$$+\ w_3 \times \text{people, if far}$$
+
+Our weights: \(w_1 = 1\), \(w_2 = 0.5\), \(w_3 = 0.25\).
+:::
+:::
+
+Now change a weight in your head. Let a poor person count one extra point instead
+of half. District 10, with `r three$poor[3]` thousand poor, gains
+`r three$poor[3] / 2` thousand points, more than the other two together. Its share
+of the three rises from `r pct(pt[3] / sum(pt))` to
+`r pct(points(three, c(old = 1, poor = 1, far = 0.25))[3] / sum(points(three, c(old = 1, poor = 1, far = 0.25))))`.
+
+```{r}
+#| include: false
+need <- budget * points(district) / sum(points(district))
+share <- function(x) 100 * x / sum(x)
+```
+
+Here are all ten districts under the three rules.
+
+```{r}
+#| label: fig-shares
+#| fig-cap: "The far districts, 7 to 10, do better by need than by either other rule. Invented people and beds, simulated distances, our weights."
+#| fig-alt: "Dot chart of each district's share of one budget under three rules: by beds, by people and by need. By beds, district 4 gets about 20 percent and district 8 about 5. By need both get about 10 percent. District 10 gets about 10 percent by beds, 15 by people and 18 by need. Districts 7 to 10 get the most under need; districts 1 to 6 get less by need than by people."
+#| fig-height: 5.6
+rules <- c("By beds", "By people", "By need")
+shares <- data.frame(
+  district = factor(rep(1:10, 3), 10:1),
+  rule = factor(rep(rules, each = 10), rules),
+  share = c(share(by_beds), share(by_heads), share(need)))
+ggplot(shares, aes(share, district)) +
+  geom_line(aes(group = district), colour = "#dadbdb",
+            linewidth = 2.5) +
+  geom_point(aes(colour = rule, shape = rule), size = 3.4,
+             stroke = 1.3) +
+  scale_colour_manual(values = c("#8a4b00", "#161c26",
+                                 "#0f7981")) +
+  scale_shape_manual(values = c(17, 1, 16)) +
+  scale_x_continuous(limits = c(0, 21)) +
+  labs(x = "Share of the budget (%)", y = "District",
+       colour = NULL, shape = NULL)
+```
+
+In @fig-shares, moving from beds to need takes district 8 from
+`r round(share(by_beds)[8])`% to `r round(share(need)[8])`% of the money, and
+district 4 from `r round(share(by_beds)[4])`% to
+`r round(share(need)[4])`%.
+
+It is tempting to call the result objective, since a formula produced it. It is
+not. Each weight is a judgement about who should count for more, and ours could be
+wrong. A review found formulas using age, sex, poverty, death rates, place of
+residence and more, and advised that the choice be simple, open and in keeping
+with the society's moral norms.[^review] England has long shared health money by
+formula.[^smith] The argument does not end. It moves to the weights, where all can
+see it.
+
+::: {.takeaway}
+A budget shared by beds feeds the places that have beds. A needs-based formula can
+move it, and its weights are somebody's choice.
+:::
+
+Two warnings. Do not measure need by last year's visits: a far district may visit
+less because it is far. And a district that loses almost half in one night would
+struggle to run its hospital, while one that doubles may have nobody to spend it. We would move
+in steps, with a limit on what any district loses in a year.
+
+::: {.deeper title="All ten districts, and other weights"}
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(district$district, district$people, district$beds,
+             sprintf("%.2f", need / 1e6)),
+  col.names = c("District", "People (thousands)", "Beds",
+                "By need (US$ million)"),
+  align = "lrrr", row.names = FALSE,
+  caption = "Invented people and beds, our weights.")
+```
+
+```{r}
+#| chunk: other-weights
+ten <- function(old, poor, far) {
+  x <- points(district, c(old = old, poor = poor, far = far))
+  round(100 * x[c(4, 10)] / sum(x), 1) # districts 4 and 10
+}
+others <- rbind(ours = ten(1, 0.5, 0.25), no_far = ten(1, 0.5, 0),
+                poor_twice = ten(1, 1, 0.25), heads = ten(0, 0, 0))
+colnames(others) <- c("district4", "district10")
+others
+```
+
+```{r}
+#| echo: false
+knitr::kable(
+  data.frame(c("Ours", "No extra for distance",
+               "A poor person counts double", "Heads only"),
+             others[, 1], others[, 2]),
+  col.names = c("Weights", "District 4 (%)", "District 10 (%)"),
+  align = "lrr", row.names = FALSE,
+  caption = "Each set of weights is another answer.")
+```
+:::
+
+## Money in November
+
+Back to the cotton wool. Say the health centre has US$ 1,200 a year for dressings,
+invented, and uses US$ 100 a month. The money comes on 1 November. Two months are
+left, worth US$ 200. The other US$ 1,000 cannot buy back ten months in which the
+patients brought their own, or went without.
+
+A World Bank report puts it plainly: if most funds arrive late in the year, "daily
+operational costs in earlier months cannot be met".[^execution] Money released in
+the last months also leaves little time to spend it. In some systems the rest goes
+back to the treasury, which can give the wrong impression that health did not need
+it. Where nothing may be carried over, it can also be spent in a rush.
+
+Late money is decided too, by whoever releases it. So a good budget names dates as
+well as sums, and lets a centre keep a small stock or carry money over the new
+year. A minister can ask for dates without asking for more money.
+
+## Paying the bill, or buying something
+
+"I pay," says the director, "and every bill that comes is paid."
+
+The report of 2000 calls this **passive purchasing**: "following a predetermined
+budget or simply paying bills when presented". **Strategic purchasing** is a
+continuing search for better results by deciding what to buy, how, and from
+whom. A passive buyer shops with last year's list. A strategic one asks what
+the household needs, compares, and looks into the bag.
+
+```{r}
+#| chunk: hospitals
+hospital <- places$kind == "hospital"
+of_hospitals <- c(
+  places = sum(hospital),
+  staff = sum(places$staff[hospital]) / sum(places$staff),
+  visits = sum(places$visits[hospital]) / sum(places$visits))
+round(of_hospitals, 2)
+```
+
+In our simulated province the `r of_hospitals[["places"]]` hospitals hold
+`r pct(of_hospitals[["staff"]])` of the staff and see
+`r pct(of_hospitals[["visits"]])` of the visits. A hospital visit is not a health
+centre visit, so this convicts nobody. But a passive buyer pays for the staff that
+are there, and never asks what it wanted. For high blood pressure it might want
+regular checks and medicines near home, agree on them with health centres, and
+count who was reached. Paying by the head or by the service pushes a clinic in
+different directions, as
+[Paying for Bad Luck](/lectures/health-econ/insurance/) explains.
+
+Some money arrives with a name on it, such as a tax on tobacco promised to health.
+This is an **earmark**. It can protect a purpose, but the same WHO working paper
+warns that it makes budgets stiff, and that the finance office may simply give
+health less from elsewhere.
+
+Strategic purchasing is easier to write than to do. A review of ten European
+countries found little evidence that purchasing was strategic in any of the usual
+senses.[^klasa] It needs a buyer with the right to choose and figures on what was
+delivered. And in a far district there may be only one seller.
+
+## What we can tell the adviser
+
+The money is raised, pooled and used to buy care, and somebody decides at each
+step. Some of it is never pooled. Ten small pots protect less than one large one.
+A budget shared by beds follows the beds, and a formula with open weights can move
+it towards need. Money that comes in November cannot treat anyone in March.
+
+We cannot say that our weights are right, that district 8 could spend twice the
+money well, or that anybody would be healthier. Nor does a larger budget by itself
+put cotton wool on a shelf. It has to pass the same three desks.
+
+"Fine," says the adviser. "Then give them more money and more nurses."
+
+"Careful," says the health officer. "I have seen more money and more nurses, and a
+queue as long as before." Why? That is the subject of
+[The Cure That Filled the Queue](/lectures/health-system/feedback/).
+
+[^spending]: World Bank. *World Development Indicators*.
+    <https://data.worldbank.org>. Licensed under
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our extract is
+    [spending.csv](/lectures/data/spending.csv): current health expenditure per
+    person and out-of-pocket share, Indonesia, 2022.
+[^whr]: World Health Organization (2000). *The World Health Report 2000. Health
+    Systems: Improving Performance*, chapter 5, pp. 95–97.
+    <https://iris.who.int/handle/10665/42281>
+[^pooling]: Mathauer, I., Vinyals Torres, L., Kutzin, J., Jakab, M., & Hanson, K.
+    (2020). Pooling financial resources for universal health coverage: options for
+    reform. *Bulletin of the World Health Organization*, 98(2), 132–139.
+    <https://doi.org/10.2471/BLT.19.234153>
+[^cashin]: Cashin, C., Bloom, D., Sparkes, S., Barroy, H., Kutzin, J., &
+    O'Dougherty, S. (2017). *Aligning Public Financial Management and Health
+    Financing*. World Health Organization, Health Financing Working Paper 17.4.
+    <https://iris.who.int/handle/10665/254680>
+[^review]: Radinmanesh, M., Ebadifard Azar, F., Aghaei Hashjin, A., Najafi, B., &
+    Majdzadeh, R. (2021). A review of appropriate indicators for need-based
+    financial resource allocation in health systems. *BMC Health Services
+    Research*, 21, 674. <https://doi.org/10.1186/s12913-021-06522-0>
+[^smith]: Smith, P. C. (2008). Resource allocation and purchasing in the health
+    sector: the English experience. *Bulletin of the World Health Organization*,
+    86(11), 884–888. <https://doi.org/10.2471/BLT.07.049528>
+[^execution]: Piatti-Fünfkirchen, M., Barroy, H., Pivodic, F., & Margini, F.
+    (2021). *Budget Execution in Health: Concepts, Trends and Policy Issues*.
+    World Bank.
+    <https://documents1.worldbank.org/curated/en/702061636042313798/pdf/Budget-Execution-in-Health-Concepts-Trends-and-Policy-Issues.pdf>
+[^klasa]: Klasa, K., Greer, S. L., & van Ginneken, E. (2018). Strategic purchasing
+    in practice: comparing ten European countries. *Health Policy*, 122(5),
+    457–472. <https://doi.org/10.1016/j.healthpol.2018.01.014>
