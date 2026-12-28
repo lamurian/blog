@@ -513,7 +513,7 @@ Where the spec is silent, the simplest option was chosen.
     Only openly licensed or public domain questionnaire data are used. Seven R packages
     were added, so all chapters were rendered again; none changed.
 33. **Lectures for readers without R**, at the owner's request. `/lectures/` shows the
-    courses as cards, each with a picture drawn from its data (`mise run covers`). A
+    courses as cards, each with a picture, most drawn from its data (`mise run covers`). A
     course page lists its chapters as a path, in parts and with the question each one
     answers; that order and those questions live in the course's `_index.md`, and the
     build stops if a chapter is missing from it. Every chapter is rewritten in two

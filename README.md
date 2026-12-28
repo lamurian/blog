@@ -61,7 +61,7 @@ mise pins the tools, renv the packages. The figures are drawn in Inter when it i
 installed (`quarto/fonts.conf`); without it their text widths differ.
 
 **Courses.** A course's `_index.md` holds what its pages and cards show: in
-`params`, a `subtitle`, a `coverNote` under the picture if it shows simulated
+`params`, a `subtitle`, a `coverNote` under the picture if it shows simulated or outside
 data, and `parts`, which groups the chapters in reading order and gives each the
 `question` it answers. A new chapter must be added to `parts`, or the build
 stops.
@@ -75,7 +75,7 @@ params:
         - { dir: intro, question: What does a typical patient look like? }
 ```
 
-The covers, `assets/illustrations/<course>.svg`, are drawn from the data by
+The covers, `assets/illustrations/<course>.svg`, are drawn, most from the data, by
 `illustrations/covers.R` and committed: `mise run covers`.
 
 **Chapters.** Data shared by the courses is in `content/lectures/data/`. A file that

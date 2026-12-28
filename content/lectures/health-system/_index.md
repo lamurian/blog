@@ -5,7 +5,7 @@ weight: 130
 params:
   kind: lecture
   subtitle: "What should we do, and who will do it?"
-  coverNote: "The picture is drawn from a simulated district."
+  coverNote: "The money of Indonesia's government in 2023, from what comes in to what it is spent on. Health is in turquoise. Data: IMF, Government Finance Statistics."
   parts:
     - title: "What a health system is"
       chapters:
