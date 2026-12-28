@@ -97,9 +97,16 @@ they do and what they want, and keeps one trait through every course.
 |---|---|---|---|
 | you | look after the clinic's numbers, and are new | to say what the numbers carry and no more | says "we cannot tell" when that is the answer |
 | the doctor | sees the patients; senior | a clear finding | quick with a theory, and honest enough to drop it |
+| the director | holds the budget | to pay only for what helps, so that nobody is harmed unseen | short dry questions about money and about who is left out |
+| the statistician | has an office upstairs and checks what an answer rests on | nothing believed further than the data and the test carry | short questions, seldom a speech |
+| the health officer | answers for everybody in the district | to do something for everybody, soon | practical, counts people and asks who is missed |
+| a nurse | runs a desk, a ward or a health centre; a different nurse from course to course | to get through the day's work | few words, about the work |
+| the psychologist | asks patients how they feel | to measure it, and to know how badly it is measured | answers with a question or an everyday thing |
+| the records officer | looks after the clinic's files | that a record means the same tomorrow | dry, tries it on the desk first |
+| the engineer | keeps the programs and machines running | that it still works when something breaks | dry, counts on fingers |
+| the adviser | puts an answer on a desk upstairs | one line that can be acted on | quick, knows who will be angry, and is not cynical |
 
-Add the others (the director, the statistician and so on) when their course is
-rewritten.
+Each course's subsection lists its own cast, with how each person changes there.
 
 ### A chapter
 
@@ -201,51 +208,125 @@ that the clinic "had" a programme.
 
 ### Statistics
 
-The same clinic, third in order though written last. The report of the first course went
-upstairs, and it came back with four words in the margin: "How do you know?" They are by
-**the statistician** ("the statistician": no name, no gender), who has an office upstairs
-and likes the doctor. The doctor wants an answer, the statistician wants to know what the
-answer rests on; each is sometimes right. A reader may start here.
+**The book.** You look after the numbers at the heart clinic. The clinic's report on a
+folder of 303 patients has come back from upstairs with four words in the margin, "How do
+you know?". They are by the statistician, who likes the doctor. The report says, among
+other things, that disease is found more often in patients who get chest pain in an
+exercise test, and it goes no further until the margin is answered. The doctor wants it
+passed and hopes to start a walking programme afterwards. You carry the questions up and
+down the stairs.
 
-**Biostatistics says which test and what it says. This course says why it works, when it
-breaks and what to do then.** It is the place that other courses link to when a method
-needs an explanation. Simulation comes before formula: the reader sees the thing happen,
-then its name, then, folded, the derivation. Derivations are welcome here, in "Going
-deeper" boxes, short and complete, in steps that a student can follow.
-
-By the end you can say what a number would do in another sample, read and draw a
-distribution, choose and judge an estimator, build an interval or a test for a case that no
-recipe covers, plan a study, fit and question a model, handle blanks, noise and repeated
-readings, and defend an analysis plan. The papers are in
+Biostatistics says which test and what it says. This course says why it works, when it
+breaks and what to do then. It is the place that other courses link to when a method needs
+an explanation. Simulation comes before formula. The reader sees the thing happen, then its
+name, then, folded, the derivation. Derivations are welcome in "Going deeper" boxes, short
+and complete, in steps that a student can follow. The papers are in
 [statistics-references.md](statistics-references.md).
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `variation` | Two Honest Teams | Two teams measure 100 people each in one town. 125, says one. 129, says the other. "Who is wrong?" asks the doctor. Upstairs: "Neither. How do you know?" | We know how far honest answers scatter. Scatter comes from chance. How do you do sums with chance? |
-| 20 | `probability` | The Same Day | Two children of one family fall ill on the same day. "That cannot be chance" | We can work out one chance at a time. How do you hold all of them at once? |
-| 30 | `distributions` | The Shape of Chance | "Draw me chance," says the doctor, and holds out a pen | We can draw the crowd. Which one number should speak for it? |
-| 40 | `estimation` | The Best Guess | Three colleagues, one pile of reaction times, three "typical" times | We compared guesses that somebody handed us. Where do good guesses come from? |
-| 50 | `likelihood` | Which World Fits? | Six of ten patients. What would the world have to be like for that? | It works when somebody can write the formula. What if nobody can? |
-| 60 | `bootstrap` | One Sample, a Thousand Times | "How sure are you?" "Of a median? There is no formula on my sheet" | We can say how sure we are after a study. How sure could we be before it? |
-| 70 | `power` | Before the First Patient | The doctor's plan does not fit the sample size calculator | Bigger is one way. Is there a cleverer one? |
-| 80 | `design` | Two Questions, One Trial | Two drugs, one hospital, money for one trial | The trial runs. The doctor would like to look at the results every month |
-| 90 | `multiplicity` | Looking Too Often | "Just a quick look" | We have asked one question at a time, with a test for each. Are they really so many tests? |
-| 100 | `linear-model` | One Model Underneath | The doctor's sheet of tests: which for what? The statistician crosses out all but one line | One model for everything. When does it lie? |
-| 110 | `diagnostics` | The Country That Bends the Line | Richer countries live longer, and one country drags the line down | The line was bent by one point. What if nature itself bends? |
-| 120 | `curves` | The Line That Saw Nothing | "Age has nothing to do with it": a straight line explains 1 part in 1,000 of the diastolic pressure | Pressure is a measurement. What about things that we count? |
-| 130 | `counts` | One Child, Thirty Others | An average of one, and 126 of 188 who infected nobody | We can model nearly anything now. Which columns belong in the model? |
-| 140 | `selection` | Does It Work in Budapest? | Our own formula is sent to three other hospitals | It worked in one and stumbled in two. In one of them every cholesterol is 0 |
-| 150 | `missing` | What the Blanks Know | A hospital where nobody has any cholesterol | Some values are absent. Others are there, and wrong |
-| 160 | `error` | The Ruler That Wobbles | One patient, two readings, ten points apart | Two readings of one person. Do they count as two? |
-| 170 | `dependence` | Seven Thousand Answers, Twenty-Five People | "Seven thousand answers! We must be sure" | Readings of one person hang together. So do months of one country |
-| 180 | `time` | Same as Last Year? | The hospital asks how many beds to keep free for dengue | We forecast months. Can we do it for a life? |
-| 190 | `survival` | Most Are Still Alive | "How long do they live?" After up to 15 years most have not died | We know who died sooner. Would they have lived longer without the cause? |
-| 200 | `causal` | If They Had Not Quit | Those who quit smoking gained 2.5 kg more. "Because they quit?" | We leaned on what we already believed. May one do that openly? |
-| 210 | `bayes` | What We Believed Before | A health centre with 15 patients and a wonderful result | We have more tools than questions. Which one, and who decides? |
-| 220 | `practice` | Ten Analysts, Ten Answers | The same data go to ten colleagues | The end of the course: the four words in the margin, answered on one page |
+- **Conflict.** The doctor wants to use the numbers, and the statistician wants to know
+  what each one rests on. Sensible first answers keep claiming more than they can, or
+  throwing something away.
+- **Turn**, `selection`. The doctor posts a formula for predicting disease to three other
+  hospitals without waiting to correct it. It travels well to Budapest, ranks worse and
+  sounds too sure in Long Beach, and in Switzerland gives an average risk far below the
+  share who have the disease. It is the first number to leave the building under the
+  clinic's name.
+- **After the turn** the doctor asks, before the statistician does, what is not in the
+  file, how good the ruler was and how many people stand behind the readings. The doctor is
+  still sometimes hasty, and in `bayes` nearly moves patients on one centre's figure.
+- **End**, `practice`. The doctor writes one page answering the margin for the chest pain
+  finding. The statistician holds the red pen over it and puts the cap back. "It is a page
+  I can argue with." Later the first report turns up with four new words under the old
+  ones, "Come up for coffee", and the doctor goes upstairs.
 
-What each one teaches, and with which data. The numbers are ours, to notice when yours
-differ:
+The parts are "The ground rules" (`variation` to `likelihood`), "Inference without recipes"
+(`bootstrap` to `multiplicity`), "One model, many shapes" (`linear-model` to `selection`,
+ending in the turn), "When data misbehave" (`missing` to `dependence`), "Doors to other
+rooms" (`time` to `bayes`) and "The whole road" (`practice`).
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | carry the questions, and want to say what the numbers carry and no more | says "we cannot tell" when that is so | by `practice` your part of the page is written without prompting |
+| the doctor | sees the patients; wants a finding that stands, then a programme | quick and practical, often with a pencilled answer | asks about luck in the first part, about what the file lacks after `selection`, and writes the last page |
+| the statistician | has an office upstairs; wants to know what an answer rests on | short dry questions and a red pen | from answering with questions to accepting a page that can be argued with |
+| the psychologist down the corridor | wants the reaction times read properly | works from the habits of the old laboratory | appears in `estimation` and `dependence` only |
+
+The manager in `bootstrap` and the hospital's form in `time` are passing voices. Nobody
+else gets a role.
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The four words in the margin, and the statistician's coffee | `variation`; coffee in `probability`, `likelihood` | `practice`: the page, and "Come up for coffee" |
+| The patients were sent to one clinic, so they speak for patients like these | `variation` (the waiting room), `likelihood` | `selection`: the formula does worse elsewhere; `practice`: it has not been tried elsewhere |
+| Look everywhere, then ask how rare the thing found is | `probability` (the doctor named no day) | `multiplicity` (looks and star signs), `bayes` (one centre of 32), `practice` (one comparison of many) |
+| The walking programme | `power`: with 9 centres the trial would rarely find the gap, 24 are needed and the clinic knows nowhere near that many | `linear-model` (the 16 beats show no cause), `dependence` (eight centres found, too few), `practice` (nobody chose how many patients) |
+| Every Swiss cholesterol is 0 | `selection`: cholesterol stays out of the formula | `missing`: a code for "not measured" |
+
+**Fixed wording and shared facts.**
+
+- "The report" and "the margin". The four words are quoted in `variation` and `practice`.
+  Elsewhere nobody says "How do you know?" except once, in `missing`, where the doctor says
+  it first.
+- The folder is 303 patients examined at the Cleveland Clinic in the 1980s. Where a chapter
+  counts each person once, it says 302 different patients, one row appearing twice. Each
+  chapter says which it uses.
+- The diagnosis is stored back to front in this copy, in all 303 rows. A chapter that needs
+  it says so in one sentence and uses it repaired. No chapter retells how it was found.
+- The pretend town in `variation` is 9,218 real US adults. Elsewhere they are US adults
+  aged 40 to 79, examined from 2005 to 2010 and followed to the end of 2019, of whom 1,712
+  died. They are not all US adults.
+- High blood pressure is 140/90 mm Hg or more, or treatment for it.
+- The register is from Hagelloch, a German village, 1861. It lists 188 children in 69
+  families, 12 of whom died. Sources of infection are "probably".
+- The reaction times are a real experiment by Freeman and colleagues (25 people, 7,358
+  answers, 7,096 correct), brought by the psychologist from the old laboratory. Nobody in
+  the story ran it. `dependence` uses the geometric mean of correct answers, the others use
+  all answers.
+- The Ghana trial is 757 patients at 32 health centres in Kumasi, insurance against
+  insurance with trained nurses. Its gaps differ by analysis, and each chapter says which
+  one it computes.
+- The walking trial (invented, `power`) and the doctor's two-drug trial (`design`) are
+  different plans. Neither has results.
+- "Rehearsal" is not used as a name in this course.
+- A written note appears only in `power`, `selection`, `time`, `missing` and `practice`.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `variation` | Two Honest Teams | A complaint to be settled | The folder, the report and both people. Two teams, 125 and 129, the pretend town and the waiting room | The one line of the report that can be answered now, an average cholesterol with its range, for patients like these |
+| 20 | `probability` | The Same Day | A claim comes out smaller | The doctor's finger on two lines of the register, and the question which day was meant | A shared day is no surprise in a village full of measles, while the family does show over a fortnight. The deaths are said plainly |
+| 30 | `distributions` | The Shape of Chance | A job, to draw it | "Draw me chance," with the pen held out. PMF, PDF, CDF, quantiles and the Q-Q plot | The doctor gets the pen back with the drawings on one sheet and pins it up |
+| 40 | `estimation` | The Best Guess | A quarrel over three numbers | Three typical times, a vote refused, recipes judged over many samples | The room is booked by the mean and the volunteer is told the median |
+| 50 | `likelihood` | Which World Fits? | Something said too quickly | Ten records, six with pain. Worlds, the likelihood curve, three intervals | The doctor writes the share into the report with its range, for patients sent to that clinic |
+| 60 | `bootstrap` | One Sample, a Thousand Times | A number sent back | The manager's figure comes back with "How sure are you?". Redraws, coverage, Ghana by centre, the largest bill | A range for the median goes up, with a warning not to lean on one for the average |
+| 70 | `power` | Before the First Patient | A job, to plan a study | The doctor arrives with the walking programme and a calculator's answer. Power by simulation, small studies that exaggerate, interaction | The sheet with 24 centres, read twice. The doctor keeps it and starts counting walking groups |
+| 80 | `design` | Two Questions, One Trial | A doubt answered by experiment | Two drugs and money for one trial. Lots redrawn, ISIS-2, pairs, crossover, concealment | The doctor agrees to the whole plan and asks to see the results monthly |
+| 90 | `multiplicity` | Looking Too Often | A rule to be made before a date | The first monthly meeting is in the calendar. Looks, boundaries, false discovery, star signs | The meeting may stay without the results, and the doctor signs the half page before anyone opens them |
+| 100 | `linear-model` | One Model Underneath | A list struck through | The sheet of tests on the doctor's door and the red pen. Switches, ANCOVA, interaction | The sheet comes off the door. The 16 beats are a gap between patients and say nothing about what walking would do |
+| 110 | `diagnostics` | The Country That Bends the Line | A suspect on trial | The doctor has already deleted the United States and likes the slope. Line-up, influence, robust lines | Both slopes are reported, with what a line across countries cannot say |
+| 120 | `curves` | The Line That Saw Nothing | Something odd to explain | "Age has nothing to do with it." Cuts, splines, body mass index | Keep a measurement as a number and let the line bend; the shape of a curve depends on who is in the sample |
+| 130 | `counts` | One Child, Thirty Others | A sentence corrected | "Each sick child infected about one other." Poisson, negative binomial, hurdle | The sentence rewritten, with the many who infected nobody and the one with 30, and no blame on a child |
+| 140 | `selection` | Does It Work in Budapest? | A thing sent out comes back (the turn) | The doctor offers our formula to three hospitals. Stepwise on noise, optimism, external validation | The doctor asks what was in the Swiss file, where every cholesterol reads 0 |
+| 150 | `missing` | What the Blanks Know | A fault found | The Swiss average of zero. Three repairs, multiple imputation, the tipping point | A paragraph for the report. No gain can be shown, nor none, and the estimate would vanish if the absent patients of the nurse centres were much worse |
+| 160 | `error` | The Ruler That Wobbles | A question with no answer of the kind asked | The doctor reads 133 and 123 and wants to know which is the pressure | Neither. Their average is the better guess if nothing changed |
+| 170 | `dependence` | Seven Thousand Answers, Twenty-Five People | A boast tested | "We must be sure." Effective sample size, blocks, few blocks, GEE | The doctor writes "eight" at the top of the walking plan, and after it "centres" |
+| 180 | `time` | Same as Last Year? | A form to return by a date | The hospital's form with two pencilled answers. Autocorrelation, ARIMA, a race with the future hidden | The forecasts go in with their ranges, and the line for beds is left blank |
+| 190 | `survival` | Most Are Still Alive | A question that cannot be taken as asked | A patient has asked how long people live. Kaplan-Meier, hazards, competing risks | No curve says how long one person has, and the doctor names no age |
+| 200 | `causal` | If They Had Not Quit | A patient's question carried upstairs | "Will I put on weight?" Potential outcomes, target trial, propensity, weighting | A few kilos on average, if the nine things cover who stopped, and no reason to keep smoking |
+| 210 | `bayes` | What We Believed Before | A decision about to be made | The doctor wants to send everybody to centre 23. Priors (invented memories), a walker, centres together | Nobody is moved. The doctor will arrange a visit and count the next patients |
+| 220 | `practice` | Ten Analysts, Ten Answers | One job, then the page | Which tool decides? Ten answers to one question, the plan, then the clean page for the heart patients | The cap back on the pen, the four new words, the doctor gone upstairs |
+
+**Anchors to keep.**
+
+- `/lectures/statistics/bayes/#a-walker-in-the-fog` (heading "A walker in the fog").
+
+**Notes on each chapter.** What each one teaches, and with which data. The numbers are
+ours, to notice when yours differ.
 
 - `variation` (`cohort`, 9,218 people as if they were everybody in a town: a pretence, say
   so): population, parameter, sample, statistic, sampling variation, bias against variance
@@ -390,8 +471,7 @@ differ:
 - `practice` (`cohort`): one question ("does high blood pressure shorten life?") and the
   choices on the way: the **estimand**, the plan written first, looking at the data without
   looking at the answer, the main analysis, a small set of reasonable others and how far the
-  answer moves, the report. The studies with many analysts. It closes the course with a map:
-  which chapter of which course for which problem.
+  answer moves, the report. The studies with many analysts.
 
 **Overviews.** `time`, `survival`, `causal` and `bayes` open a door. Each says once that it
 is a short introduction and what it leaves out, and points to a textbook. Each links
@@ -415,21 +495,102 @@ here, it says in a sentence what the method does and links here.
 
 ### Artificial Intelligence
 
-Same clinic, same folder, after the first course. A reader may start here, so
-explain what is needed in a sentence and link to the chapter that has the rest.
+**The book.** You look after the numbers at a heart clinic. The doctor, who sees every new
+patient, asks whether a machine could do what the doctor does, which is to think of all the
+earlier patients and know whether to worry. On the desk are a folder of 303 records, which
+stores the diagnosis backwards, and a card with the doctor's own three signs. The doctor
+wants something that will answer for the next patient who walks in. A wrong answer would
+send a sick person home under the doctor's name and yours.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `introduction` | Could a Machine Do That? | The doctor compares each patient with earlier ones. Could a machine? | It can settle the numbers of a rule. But before the machine looks, we should |
-| 20 | `visualization` | Draw It Honestly | A slide on which cholesterol towers in the sick | A chart holds a few columns. The doctor wants to compare patients on everything |
-| 30 | `mathematics` | How a Machine Sees a Patient | "Find me the patient most like this one" | The machine can measure, improve and update a belief. How would we know it learnt anything? |
-| 40 | `workflow` | Before the Machine Starts | Training takes a second. What will the score mean? | The plan is signed and 90 patients are in the drawer. Let it try |
-| 50 | `algorithms` | Letting the Machine Try | Can a machine learn who is sick? | It gives answers. Are they any good? |
-| 60 | `evaluation` | The Model That Was 95% Right | A model that is right 95 times in 100 and helps nobody | A new brochure: this machine reads X-rays |
-| 70 | `neural-networks` | Can It Read a Picture? | What does it do that ours cannot? | Suppose it is good, and then it misses somebody |
-| 80 | `practice` | Who Answers for It? | "Suppose we switch it on next Monday" | The end of the course: what the machine can and cannot take over from the doctor |
+- **Conflict.** The doctor wants a machine to trust, and each time one does well the trust
+  has to be smaller than the score. The card gains one patient from being tuned
+  (`introduction`), a chart made the sick look far fatter than they are (`visualization`),
+  the machine's idea of a similar patient changes with the unit (`mathematics`), a
+  memorised patient is always right (`algorithms`) and a picture reader learns a mark in
+  the corner (`neural-networks`).
+- **Turn**, `evaluation`. The salesperson offers 95 right in 100, and the doctor expects a
+  score to settle whether to buy. A model which finds nobody scores 95. Then the drawer is
+  opened, once. Our own model does respectably, but the drawer holds only 3 ill women, and
+  with the diagnosis left upside down the same scores come out. A good score cannot say
+  whether the answers it was marked against are right, or for whom the model works.
+- **After the turn** the doctor stops asking how often a machine is right. In
+  `neural-networks` the doctor asks which hospital the pictures came from before anybody
+  has praised the machine. In `practice` the doctor asks whom ours misses, and writes down
+  who answers for it.
+- **End**, `practice`. A machine can compare, fit and repeat. It cannot choose what a
+  missed case is worth or answer for it. The model decides nothing on Monday. It finds 74%
+  of the ill men and 50% of the ill women, and the clinic's own records, which start next
+  year, must hold more women. The folder is still on your desk, and the next patient is not
+  in it.
 
-The first three chapters show the whole folder. `workflow` puts 90 patients in a drawer,
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | to say what a score carries and no more | says "we cannot tell" when that is the answer, and builds the thing before arguing about it | from building rules to being the one who will answer for a model |
+| the doctor | wants a second memory that knows whether to worry | short and practical, quick to be impressed by a number and honest enough to drop it | after the drawer asks "of whom?" and "where did it learn?" before "how often is it right?" |
+| the salesperson (`evaluation`, `neural-networks`, a mention in `practice`) | wants to sell a model | quotes one large number from a glossy brochure; polite, never a fool | promises numbers and leaves; they have not arrived |
+
+The statistician of other courses does not appear.
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The card (man, 55 or older, pain on exercise, two ticks). A woman without exercise pain can never reach two | `introduction` | `neural-networks`: numbers chosen by hand, as 55 was. `practice`: the ill woman with the lowest risk would have been missed by the card too, and the card is the simple rule the model is compared with |
+| The diagnosis written backwards | `introduction` | `evaluation`: trained and tested upside down, same scores. `practice`: the fault that sits between two chairs |
+| The drawer of 90 patients and the signed page | `workflow`: the doctor signs the page and keeps it, with the key | `algorithms` leaves it shut; `evaluation` opens it once; `practice`: too few ill women in it, so everybody is cross-validated |
+| Few ill women (24 against 114 men) | `introduction` (the card's miss), `visualization` | `evaluation`: 3 ill women in the drawer. `practice`: 12 of 24 found, and the end of the book |
+| The unit on the lab report (cholesterol divided by 38.67 names another nearest patient) | `mathematics` | `practice`: in the simulated weeks the laboratory changes the unit and alarms fall |
+| "Find me the patient most like this one" | `introduction`, `mathematics` (patient 216) | `algorithms` (one neighbour, then many); `practice`: the machine can do this, and somebody still has to say what to tell the patient |
+
+**Fixed wording and shared facts.**
+
+- The folder is 303 records of patients examined at the Cleveland Clinic in the 1980s. They
+  are not the clinic's own, and no chapter calls them "our own patients" or says they came
+  to our clinic. One patient is entered twice, so there are 302 patients. Each chapter says
+  this in its own words.
+- The diagnosis is "stored backwards" or "back to front". `introduction` tells it once,
+  with a link to `/lectures/biostatistics/independence/`. Later chapters give it a few
+  words.
+- "The card" is the name for the doctor's three-tick rule. It gets 229 of 302 right. The
+  lazy rule gets 54%. The best rule of this shape asks two points and age 57, one patient
+  better.
+- "The drawer" holds the 90 test patients (36 ill, 3 of them women). There are 212 training
+  patients. "The signed page" is the plan from `workflow`. After `evaluation` the drawer
+  has been opened, so later chapters say the 90 are left out and never that they are still
+  unseen.
+- The seven measurements, in this order, are age, sex, resting blood pressure, cholesterol,
+  highest heart rate, chest pain on exercise and the dip in the heart tracing (ECG).
+- "Our model" is the logistic regression on the seven measurements, alarm at 50%.
+- In the whole folder 138 of 302 are ill, 114 men and 24 women.
+- Made-up data are the town of 1,000 people (`evaluation`), the columns of random numbers
+  (`workflow`), the scattered points (`algorithms`), the artificial pictures, the made-up
+  hospital and the four notes (`neural-networks`) and the simulated forty weeks
+  (`practice`). Each is said in the text, in every caption and on the slide.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `introduction` | Could a Machine Do That? | A thing built in one morning | The doctor's question. The doctor's three signs become the card, the folder is asked for a better age, and the data's holes and false values show | "Partly." People chose the signs and what counts as right. The doctor crosses out 55 on the card and writes 57 |
+| 20 | `visualization` | Draw It Honestly | A draft to review | A slide from a meeting on which cholesterol towers in the sick. The bar is measured, then redrawn | A chart holds few columns. Three questions to put to any chart, and the new slide passes them |
+| 30 | `mathematics` | How a Machine Sees a Patient | An instruction to be made exact | "Find me the one most like this one." Rulers, walking downhill, updating a belief | Measure, improve and update are three things a machine can do. Which columns to measure, and what counts as a miss, we had to tell it |
+| 40 | `workflow` | Before the Machine Starts | A plan to sign before anything runs | Leaks, the drawer, the lazy score, noise learnt by heart, cross-validation | The doctor signs the page and pockets it with the key to the drawer |
+| 50 | `algorithms` | Letting the Machine Try | A contest whose first winner is a fraud | A model right about every patient it has seen. Neighbours, trees, forest, lasso, clusters, PCA | The doctor cannot yet be told which to use. The 90 are still unseen, and nothing is ready to tell a patient anything |
+| 60 | `evaluation` | The Model That Was 95% Right | A decision, to buy or not (the turn) | The salesperson's brochure, the model that says "healthy", the drawer, ROC, calibration and the upside-down run | No score would have told that our labels were backwards. The doctor keeps the brochure without signing it |
+| 70 | `neural-networks` | Can It Read a Picture? | A fault made, found and proved | The second brochure reads X-rays. A small network of our own, and the mark in the corner | Two more questions for the salesperson (which other hospitals, and where does it look), with no answer yet |
+| 80 | `practice` | Who Answers for It? | A page to write before Monday | A blank page headed "Monday" and the doctor's proposal to switch our own model on. Whom it misses, privacy, duty, a checklist, simulated weeks and drift | It decides nothing this Monday. The next records must hold more women, and the next patient is not in the folder |
+
+**Anchors to keep.**
+
+- `visualization`: `#a-picture-finds-what-no-table-showed`, `#colour-has-to-mean-something`,
+  `#draw-for-yourself-then-for-others`, `#show-the-patients`, `#the-bar-that-towers`,
+  `#the-eye-is-better-at-some-things`
+- `mathematics`: `#believing-means-updating`, `#walking-downhill`
+- `algorithms`: `#seven-dimensions-on-a-flat-page`
+
+**Drawer and pictures.** The first three chapters show the whole folder. `workflow` puts 90 patients in a drawer,
 `evaluation` opens it, and `algorithms` and `neural-networks` leave it alone. `practice`
 cross-validates on everybody.
 Pictures are drawn by the chapter's own code. **Say that they are artificial**, in
@@ -437,29 +598,96 @@ the text, on the slide and in the caption.
 
 ### Data Visualization
 
-The study is written up, and the journal sends
-the figures back. Each chapter repairs one figure. The course is about reporting data
-so that a reader gets it at once (chapters 1, 2 and 7) and can check it (3 to 6 and 8).
-It is for health students and researchers. A reader may start here, as in the course
-before. The papers behind each chapter are in
+**The book.** The doctor has written an article about the heart patients in the folder, and
+you drew its figures. The journal's editor accepts the statistics, writes "We could not
+tell what your figures say" and asks for new ones. The doctor wants the article in print and
+thinks the figures only need to make the point harder to miss.
+
+The course is for health students and researchers, about reporting data so that a reader
+gets it at once and can check it. By the end you can choose a figure for a question and a
+reader, show data and uncertainty without distortion, spot a misleading figure, and hand in
+one that others can rebuild. The papers behind each chapter are in
 [data-visualization-references.md](data-visualization-references.md).
 
-By the end you can choose a figure for a question and a reader, show data and
-uncertainty without distortion, spot a misleading figure, and hand in one that others
-can rebuild.
+- **Conflict.** The doctor wants figures that make people sit up, and the editor wants to
+  understand and check them. Each repair also makes the doctor's version of the point
+  smaller.
+- **Turn**, `distortion`. The editor marked every figure except one, two bars from zero
+  with the answer in the title, saying that heart disease was more common with high
+  cholesterol. It keeps every rule taught so far, and you made it, after trying one cut-off
+  after another until one showed a gap. Until now a reader could not see our point. Here
+  the reader sees it at once and the point is hardly there. The repaired figure has no
+  cut-off. "Less exciting," says the doctor, and then "I believe it."
+- **After the turn** both ask what was chosen in a figure, and by whom. The size of the
+  crowd of icons (`audience`) is chosen and said, and in `reporting` the article says what
+  else was tried.
+- **End**, `reporting`. The figures, data and script go to the editor with a plain letter.
+  The message is that of chapter one (77% against 31%), now with every patient on it, an
+  interval for the gap and a subtitle saying who these people were. Nobody knows what the
+  editor will say. The doctor pins the first figure to the wall beside the slip.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `purpose` | What Is This Figure For? | The editor: "We could not tell what your figures say" | We know the message. Why do readers miss it? |
-| 20 | `perception` | What the Eye Does First | A correct chart that nobody understands in ten seconds | It reads easily. But it is still a bar with a mean |
-| 30 | `distribution` | Nobody Lives in the Bar | A mean `oldpeak` of 0.59 without disease, and 73 of those 164 patients at exactly 0 | The patients are visible. How sure are we of the gap? |
-| 40 | `uncertainty` | Which Error Bar? | One gap in heart rate, 158 against 139, and whiskers that nobody named | That was one moment. What happens over time? |
-| 50 | `change` | The Average Went Down | Mean cholesterol falls from 285 to 264, and rises in 8 of 60 patients | Every number is right. Can the picture still lie? |
-| 60 | `distortion` | True Numbers, False Picture | Cut cholesterol at 280: disease in 59% against 42%. Cut it at 300: 48% against 45% | It is honest for a colleague. What does a patient see? |
-| 70 | `audience` | A Figure for the Patient | "So what is my risk?" | They can read it. Can anyone check it? |
-| 80 | `reporting` | Show Your Work | The editor asks for the data, the code and the missing patients | The first figure, handed in again, beside the original |
+**Cast.** There is no statistician and no director in this book.
 
-What each one teaches:
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | draw the figures, and want a stranger to read them correctly | say "we cannot tell" when that is the answer | learn that your own nodding proves nothing (`purpose`) and that your own searching made a finding (`distortion`) |
+| the doctor | sees the patients; wants the article in print, with a clear finding | short, confident, quick with a shortcut, dry | from "people sit up" to "I believe it" and to asking which number was counted |
+| the editor, seen only in writing | wants to understand the figures and then check them | brief notes in the margin | the second letter starts kindly |
+| the nurse at the front desk | wants to get on with the morning | one plain sentence after ten seconds | stays the fresh reader |
+| the patient at the desk (`audience`) | wants to know their own risk | asks which dot they are | leaves knowing that the number is not about them |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The one figure that came back with no remark | `purpose` | `distortion`: it is the cut-off at 280 |
+| 303 rows and 302 patients | `purpose` (the doctor says "303 patients", you drop the repeated row) | `reporting`: the editor finds both numbers; flow chart |
+| The diagnosis was the wrong way round in this copy | `purpose` | `distortion`, `reporting` (declared, and checked against the original) |
+| Ten seconds with somebody who has not been told | `purpose` (the nurse) | `perception`, `distortion` (the line-up needs a fresh witness), `audience` (the patient) |
+| What we left out of the picture | `purpose`, `distortion` (say how many charts were not shown) | `reporting`: the list of what was looked at |
+| Patients on the page, and the gap with its own line | `distribution`, `uncertainty` | `reporting`: the final figure has a dot a patient and a row for the gap |
+
+**Fixed wording and shared facts.**
+
+- "The slip" is the list of five questions written at the end of `purpose` and pinned to
+  the wall. `distortion` writes its seven questions on the back of the slip. Other chapters
+  give advice in prose and add no numbered list. `reporting` has a one-page table that
+  replaces both.
+- The figure without a remark is never given a name of its own. `purpose` gives none of its
+  numbers.
+- "The rehearsal" is the made-up follow-up (`followup.csv`): 60 patients with a cholesterol
+  of 240 mg/dL or more, visits at month 0, 3 and 6, nobody without the programme. `change`
+  tells it once. `reporting` calls it the rehearsal and links to
+  `/lectures/data-visualization/change/`. Captions keep "Simulated data", and nobody says
+  the clinic has had a programme.
+- The setting, once per chapter, is 302 patients examined for a suspected heart problem at
+  the Cleveland Clinic in the 1980s. 303 is always rows, except where the doctor or the
+  article gets it wrong.
+- 138 with heart disease, 164 without. Chest pain in the exercise test is 76 of 99 (77%)
+  with it, 62 of 203 (31%) without. Highest heart rate is 158 and 139, a gap of 19 beats
+  (14 to 24). Mean ST depression is 0.59 and 1.59 mm. The gap of 46 points has the interval
+  35 to 57.
+- Names are "chest pain in exercise", "kind of chest pain", "no symptoms", "highest heart
+  rate", "heart disease", "the editor", "the journal", "the article".
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `purpose` | What Is This Figure For? | A job comes back | The editor's letter. One question for a figure, the sentence first, graph or table | The nurse's sentence, and the slip of five questions on the wall |
+| 20 | `perception` | What the Eye Does First | Something odd to explain | The stacked bars need two subtractions and two divisions. Position, length, area, grouping, sorting, labels | The nurse's sentence, and why the figure is no reason to tell anybody in the street that feeling nothing is a bad sign |
+| 30 | `distribution` | Nobody Lives in the Bar | A result, and what it leaves out | "Where are the patients?" Dots, bins, box, violin, raincloud | The trace typically sank further with disease, but one value does not say who is sick |
+| 40 | `uncertainty` | Which Error Bar? | A query in the margin to answer | The editor's "What are these?". Four whiskers, what 95% promises, the touching-whiskers rule tested | The answer under the editor's words. The doctor reads the new caption twice |
+| 50 | `change` | The Average Went Down | A claim comes out smaller | The doctor's headline on the rehearsal, spaghetti plots, two vertical axes | The headline goes; 8 of 60 were higher and nothing says what lowered the average. The doctor signs |
+| 60 | `distortion` | True Numbers, False Picture | A fault found and repaired (the turn) | "Who says 280 is high?" All the cut-offs, shuffled folders, axes, bins, the line-up | Seven questions on the back of the slip, which goes back up, new side out |
+| 70 | `audience` | A Figure for the Patient | A result told to somebody | The patient asks "So what is my risk?". Icon arrays, absolute before relative, colour, alt text | The patient says it is not about them, folds the sheet and takes it along |
+| 80 | `reporting` | Show Your Work | A job by a time | The editor's second letter. Flow chart, repaired label, captions, what was looked at, data and script | The letter signed without a change, and the old first figure pinned beside the slip |
+
+**Anchors to keep.** None. No page links to a heading in this course. Other courses link to
+the whole pages `purpose`, `uncertainty`, `change`, `distortion`, `audience` and
+`reporting`, and to the course page, some with the chapter title as the link text.
+
+**Notes on each chapter.**
 
 - `purpose`: exploring or explaining, one question for a figure, what the author knows
   and the reader does not, graph or table.
@@ -491,32 +719,98 @@ sentence and a reference, because we have no data on time to an event.
 
 ### Health Economics
 
-The figures are printed, and the doctor wants the exercise programme for everybody. The
-**director** ("the director": no name, no gender) holds the budget and asks the
-questions now. The director is not the villain: every no protects somebody who is not in
-the room. A reader may start here.
+**The book.** You look after the numbers at a heart clinic. The doctor has written one page
+that asks for supervised exercise classes for every heart patient, and has put it on the
+desk of the director, who holds the budget. The director reads to the end and asks, "And
+whom do I send home?" The folder of 303 rows stands in for the clinic's patient list, so
+that 302 people can be counted. In chapter one the classes would take every dollar, stop all
+the clinic's other services and still leave some patients out.
 
-By the end you can say why health care is not an ordinary market, measure costs and
-QALYs, run a within-trial and a model-based evaluation, show their uncertainty, work
-out the effect on a budget, and appraise a published study. The papers are in
+By the end you can say why health care is not an ordinary market, measure costs and QALYs,
+run a within-trial and a model-based evaluation, show their uncertainty, work out the effect
+on a budget, and appraise a published study. The papers are in
 [health-economics-references.md](health-economics-references.md).
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `scarcity` | Nothing Is Free | "Put everybody on the programme." "And whom do I send home?" | Countries choose too. But what do patients do when care has a price? |
-| 20 | `demand` | What a Price Does to a Patient | "Charge a small fee for each session, and we break even" | A price keeps patients away, also those who need care. Then who should pay when somebody falls ill? |
-| 30 | `insurance` | Paying for Bad Luck | A patient whose one bad night cost more than a year's wages | Insurance spreads the risk. What about those who are not covered well? |
-| 40 | `equity` | Who Pays? | Two households, the same bill | We know who pays. Nobody has yet said what the programme costs |
-| 50 | `costs` | What Does It Cost? | "Four dollars a session," says the doctor. The director waits | The average hides something: most patients cost little, a few cost a fortune |
-| 60 | `expenditure` | Most Patients Cost Nothing | A mean cost that describes nobody | We can predict costs. What do we get for them? |
-| 70 | `outcomes` | How Much Is a Better Year? | "They feel better." "How much better?" | Costs on one side, QALYs on the other. Is it worth it? |
-| 80 | `comparison` | Is It Worth It? | Two numbers on a napkin, and what to divide by what | The ratio came from one trial of 302 people. How sure is it? |
-| 90 | `trial` | The Trial with a Price Tag | Costs are skewed, answers are missing, and both sides move together | The trial counted costs for a year. The patients will live longer than that |
-| 100 | `model` | A Thousand Patients Who Do Not Exist | "What happens in year two? And in year twenty?" | The model needs rates from beyond the trial. Where do they come from? |
-| 110 | `survival` | After the Trial Ends | A curve that stops at three years with most patients alive | Every curve was a choice. How wrong could we be? |
-| 120 | `uncertainty` | How Wrong Could We Be? | "Two thousand dollars a QALY. Exactly?" | Probably worth it. But the director has to pay this year |
-| 130 | `budget` | Worth It, but Can We Pay? | Good value, times every patient who could have it | We can say what it costs and what it buys. Would you believe us? |
-| 140 | `appraisal` | Would You Fund It? | The director hands you two reports: a published one and ours | The end of the course: the decision, and the 303 patients of the first folder |
+- **Conflict.** The doctor wants the programme for everybody. The director will not sign
+  until somebody can say what it buys, who goes without and what it costs next year. In
+  chapter after chapter the answer is narrower than the doctor hoped. The director is
+  sometimes wrong too, about the median as a budget (`expenditure`).
+- **Turn**, `budget`. By now the doctor has good news, a QALY for less than one GDP a head
+  over a whole life and "probably worth it". The director takes out the doctor's page and
+  asks about January. For 100 patients the district gives up less health than it gains. For
+  all 2,800 the money reaches into better services and more health is given up than gained.
+  "Everybody" fails on size alone.
+- **After the turn** the doctor stops saying "everybody" and starts to ask who, how many and
+  for how long. The director stops asking what it costs and asks why any of the numbers
+  should be believed.
+- **End**, `appraisal`. The published statin report cannot be rebuilt and ours misses our
+  own trial, so neither is enough on its own. The doctor and the director agree on one year,
+  100 places drawn by lot and counted from the first day. The year is bought to find out the
+  numbers. The director signs and puts the date of the next meeting on the page.
+
+A smaller swing comes in `model`, where the price of a QALY in the first year falls to less
+than half over a life.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry and no more | plain; say "we cannot tell" when that is the answer | from counting things for others to reading your own report as a stranger would |
+| the doctor | sees the patients; wants the programme for everybody who could benefit | quick and warm, argues from the patient in the chair, sometimes right | drops "everybody" at `budget`, and signs up to a first group and to measuring it |
+| the director | holds the budget; wants to spend it so that nobody is harmed unseen | short dry questions about somebody or something left out; never the villain | from "whom do I send home?" to signing a small yes with a date to look again |
+| a nurse (`scarcity`, recalled in `budget`) | wants to reach more patients with the same hours | one practical idea, groups of eight | does not change; the idea returns as an untested assumption behind a cheaper price |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The doctor's one page, "everybody on the programme" | `scarcity` | `budget`: the director costs it; `appraisal`: what gets signed is one year and 100 places |
+| What is given up, starting with the clinic's three services | `scarcity` | `comparison`: a threshold is health lost elsewhere; `budget`: services at the margin; `appraisal`: 100 places against what they take elsewhere |
+| A price of US$ 4 a session that nobody has measured | `demand`, `costs` | `uncertainty`: it is 4 because we said so; `appraisal`: real costs are recorded |
+| Who will come, and who stays away | `demand` | `equity`: a household that never reaches the counter pays nothing; `appraisal`: counting who comes and stops |
+| Does the programme prevent heart attacks | `model` (the range includes no effect) | `survival`, `uncertainty` (worth finding out), `appraisal` (100 patients cannot settle it) |
+| The model lets too few patients die | `model` | `survival`: said again as a failed check; `appraisal`: a reason to mistrust our own report |
+
+**Fixed wording and shared facts.**
+
+- The setting is 303 rows and 302 patients, heart patients examined at the Cleveland Clinic
+  in the 1980s. `scarcity` says that we count them as if they were our own list.
+- The programme is "the exercise programme", made of supervised "sessions". "Classes" are
+  only the groups in `scarcity` and `demand`.
+- "The doctor's page" is never called "the proposal" or "the plan" as a name.
+- Made-up data are called the invented clinic (`scarcity`, `demand`), the invented patient
+  (`insurance`), two invented households (`equity`), the invented district (`budget`),
+  invented prices for unit costs, and the simulated trial. `costs` tells once that the
+  clinic has no trial and so we rehearse one on the computer with our patients' ages.
+- A QALY is "one year lived in full health".
+- "One GDP a head" is US$ 4,731 (2022), and three times that is US$ 14,192. "The range of
+  Woods" is US$ 662 to 2,413, an estimate of what is given up.
+- The first patient in the folder, a man of 63, is the one scored in `outcomes` and is card
+  A in `trial`.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `scarcity` | Nothing Is Free | A claim is costed | "Whom do I send home?" Places priced, a nurse's groups of eight, efficiency and equity, Arrow, other countries | Every yes is paid for by a no. "Now we can choose on purpose" |
+| 20 | `demand` | What a Price Does to a Patient | A scheme put to the test | The director's small fee. Demand, elasticity, MEPS, RAND, who gives up needed care | If the clinic tries a fee, somebody counts who stops coming and finds out who they are |
+| 30 | `insurance` | Paying for Bad Luck | A case to explain | An invented patient's bill. Pooling, adverse selection, moral hazard, ways of paying | What cannot be said about how real people or markets would behave, or about waste |
+| 40 | `equity` | Who Pays? | Something odd to clean, then an answer that turns round | Two households, the Kenyan file, catastrophic payments, two ladders | A flat fee takes a larger share from the poorer household, and one kept away would be counted as protected |
+| 50 | `costs` | What Does It Cost? | A sum that is too quick | "Four dollars a session." The rehearsal trial, perspective, fixed and marginal cost, currencies, discounting | A note to the director with what was not counted. The budget needs the average, although the middle patient cost far less |
+| 60 | `expenditure` | Most Patients Cost Nothing | A wrong shortcut and its repair | The director proposes to budget on the median. The two-part model, a held-out check | What goes with a diagnosis is no measure of what preventing a case would save |
+| 70 | `outcomes` | How Much Is a Better Year? | A word that has to become a number | "They feel better." "How much better?" Utility, EQ-5D-5L, QALYs, DALYs | About 18 days more in full health, and a QALY that counts them the same whoever gains them |
+| 80 | `comparison` | Is It Worth It? | Two readers of one napkin | The doctor writes two average ratios and the director reads them the other way. ICER, frontier, thresholds | The ratio passes the guideline's rule and fails the estimates of what is given up. The director keeps the napkin |
+| 90 | `trial` | The Trial with a Price Tag | A job, to say how sure | "What happens if you run it again?" Bootstrap, missing answers, imputation | At one GDP a head 39% of redrawn trials find it worth it, so from one year we cannot tell |
+| 100 | `model` | A Thousand Patients Who Do Not Exist | A report sent back | "And in year twenty?" States, inputs, trace, the horizon, a check against the trial | One check failed and the reply says so. The model lets too few patients die |
+| 110 | `survival` | After the Trial Ends | Two sheets that do not meet | The curve laid beside the model. Censoring, hazard ratio, five curves, the life table, waning | The other forty years came from a formula, a floor and a view about waning, and none was measured |
+| 120 | `uncertainty` | How Wrong Could We Be? | A question of one word | "Exactly?" Tornado, 2,000 draws, acceptability, value of research | Probably worth it, and the doctor is delighted |
+| 130 | `budget` | Worth It, but Can We Pay? | A bill (the turn) | "And next January?" An invented district, uptake, five years, the margin, the waiting list | The doctor reads the sum for all 2,800 and draws a line through "everybody" |
+| 140 | `appraisal` | Would You Fund It? | Two reports to review, then a decision | A statin report and ours, the same questions put to both, what a first group could look like | One year, 100 places by lot. The director signs and dates the next meeting, and notes that a reader of the lower threshold could reasonably have said no |
+
+**Anchors to keep.**
+
+- `/lectures/health-economics/insurance/#a-group-can-carry-what-one-person-cannot`
+- `/lectures/health-economics/trial/#the-budget-is-paid-in-means`
 
 **Whose money.** The base case takes the view of who pays for the care (sessions, visits,
 nights in hospital). Paid work lost is added only in the societal view. Say which one.
@@ -550,15 +844,13 @@ write that the programme "is cost-effective" without the threshold.
 
 ### Psychological Statistics
 
-The same clinic, one more colleague. The doctor, the director and "you" are joined by
-**the psychologist** ("the psychologist": no name, no gender). The doctor thinks in
-arteries, the director in budgets, the psychologist in what people feel and how badly we
-measure it; each is sometimes right. A reader may start here.
-
-It opens on a fact in the folder: of the 164 patients without heart disease, 125 still
-reported chest pain, 16 of them typical angina. That is a question, not a diagnosis:
-**never say that these patients had anxiety or panic.** `heart.csv` holds no psychological
-measure at all.
+**The book.** You look after the numbers at a heart clinic, where a psychologist has just
+joined. In the folder, 125 of the 164 patients without heart disease reported chest pain,
+and nothing records how any of them felt. The clinic sees people today who hurt although
+their examinations find no heart disease. The psychologist wants to ask them and perhaps to
+offer counselling, the doctor wants a clear finding, and the director will pay only if it
+helps by enough. By the end of chapter one you can put a number on a feeling, but may say
+nothing yet about a patient.
 
 **Practical, not theoretical.** Theory and derivations belong to the statistics course. A chapter goes: question, picture, the result read line by line in
 plain words, the common misreading. The sentence for a paper goes into a "Going
@@ -571,24 +863,106 @@ compare groups fairly, model repeated and nested data, follow an effect through 
 between, pool studies, and report all of it. The papers are in
 [psychological-statistics-references.md](psychological-statistics-references.md).
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `constructs` | You Cannot Weigh Sadness | Pain without disease. "What else could it be?" "Ask them," says the psychologist. "In numbers," says the doctor | We have a score. The counselled patients end about three points lower. Is that a lot? |
-| 20 | `effect` | How Big Is a Point? | "Three points better. Is that a lot?" | We can say how big. But patients answered many times, in two groups |
-| 30 | `anova` | Two Groups, Many Visits | Did the counselled patients improve more than the others? | On average yes. Does the same stress weigh the same on everyone? |
-| 40 | `regression` | It Depends on Whom You Ask | "Stress makes people depressed." "All people equally?" | We averaged answers such as "several days". May we? |
-| 50 | `ordinal` | How Far Is "Often" from "Always"? | The doctor adds up words | The answers are in order. Would the same person give them again tomorrow? |
-| 60 | `reliability` | Ask Again Tomorrow | Two scores of one patient, a week apart, differ by four points | The scale is steady. But is it one thing that it measures? |
-| 70 | `efa` | How Many Things Are We Asking? | 23 questions on one sheet: one distress, or several? | We found a structure by looking. Anyone can find one by looking |
-| 80 | `cfa` | Now Commit to It | "Write it down before you see the new patients" | It holds in students. The clinic treats heart patients |
-| 90 | `invariance` | The Same Question, Another Person | Heart patients score higher. More depressed, or another ruler? | The ruler holds overall. One question looks odd: being tired |
-| 100 | `irt` | Is a Tired Heart a Sad Heart? | "Of course they are tired," says the doctor | We trust the ruler. Now look at the trial again: patients belong to therapists |
-| 110 | `mixed` | Patients Belong to Therapists | "Was it the therapy, or was it the therapist?" | Those who stayed got better. Who comes back at all? |
-| 120 | `glmer` | Who Comes Back Next Week? | An empty chair at three o'clock | We know who comes and that it helps. How does it help? |
-| 130 | `path` | What Carries the Effect? | "It works." "Through what?" | One arrow at a time. And every arrow carries measurement error |
-| 140 | `sem` | Arrows Between Things Unseen | Stress, sleep, anxiety and mood on one napkin | Our model fits our people. What did everyone else find? |
-| 150 | `meta` | One Study Is an Anecdote | The director has 167 trials and one afternoon | The literature agrees on average, differs widely, and hints that small trials report more. And ours? |
-| 160 | `replication` | Would It Happen Again? | The psychologist asks you to attack your own result | The end of the course: the 125 patients with pain, and what the team may say to them |
+- **Conflict.** The doctor, and later the psychologist, want sentences to act on ("three
+  points better", "stress makes people depressed", "it works through avoidance"). You can
+  give only smaller ones with conditions, because the ruler is noisy, the order of analysis
+  is a choice and an arrow can be turned round.
+- **Turn**, `path`. The psychologist's idea is that counselling works because patients stop
+  avoiding stairs and people out of fear for the heart. The practice trial seems to bear it
+  out, and the psychologist drafts a page proposing a cheaper programme on avoidance alone.
+  Then you open the program that made the trial, and 100,000 made patients show that two
+  mistakes nearly cancel. In a real trial nobody can open the program. The psychologist
+  takes the page back. This is a finding about the method, never about avoidance in real
+  people.
+- **After the turn** nobody asks only what the number is. In `sem` the psychologist is the
+  one who draws an arrow backwards, in `meta` the director wants other people's evidence
+  before spending, and in `replication` the doctor lets the draft be attacked and leaves it
+  unsent.
+- **End**, `replication`. All 36 analyses of the practice trial favour counselling, most
+  cannot rule out less than 2 points, and they are still one invented study. The doctor
+  does not send the draft. A registered trial is to be costed, and the team writes what it
+  may say to a patient with pain and no heart disease found. A blank PHQ-9 is clipped to the
+  note, with who will read question nine that same day.
+
+`regression` explains a collider, `reliability` shows that noise weakens a relation, and
+`anova` and `mixed` say that the lot chose the groups and nothing else. These prepare the
+turn without signalling it.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry and no more | plain; say "we cannot tell" when that is so | from being asked for one number to setting the conditions before anybody looks |
+| the doctor | wants a clear finding, and something to offer patients with pain | quick theories, thinks in arteries | from "yes" at a tiny p-value to asking what would have to be true, and holding back the draft |
+| the psychologist | wants to ask people how they feel, and to know how badly we measure it | answers with a question or an everyday thing | strict with others from the start, is caught by their own idea in `path`, then writes the plan |
+| the director | pays only for what helps by enough | short, pencil out, "Is that a lot?" | from asking for one figure to funding the costing of a trial |
+| the planner (`glmer` only) | wants chairs filled | books rooms | gets an average over patients and no names |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The 125 patients, and "Ask them" | `constructs` | `replication`: the folder's patients cannot be asked, the clinic's present ones can |
+| Question nine and who reads it | `constructs` | `replication`: a person follows up the same day; the last image |
+| Two points, the smallest gap worth having | `effect`: written down first | `replication`: most intervals include less than 2, and the next trial is planned for 2 |
+| Being tired | `ordinal`: commoner with a heart condition | `invariance`, `irt`: a small part is extra tiredness, keep the question |
+| The sleep question and the sealed half | `efa`: 1,594 students shut away | `cfa`: the one change allowed in advance |
+| The 70 who left the practice trial | `anova` | `mixed`: how much worse they would have to be; `replication`: then every analysis is wrong together |
+
+**Fixed wording and shared facts.**
+
+- The folder is 303 patients examined at the Cleveland Clinic in the 1980s. It is not the
+  clinic's own and its patients cannot be asked anything. 302 are different people. Of the
+  164 without heart disease, 125 reported chest pain and 16 typical angina. They reported it
+  to their examiners and did not tell our clinic.
+- Never say that any patient had or has anxiety, panic or depression. The folder has no
+  psychological measure.
+- "The practice trial" is `therapy.csv`, 302 patients, counselling or friendly phone calls,
+  16 therapists, weeks 0 to 12. `constructs` introduces it once, inside the story (the
+  clinic has no trial, so a program made one up). Later chapters call it "the practice
+  trial" with a few words and a link to `constructs` (`#is-three-points-a-lot`). Captions
+  say "Practice trial (simulated)". Conclusions are about the method, and nobody says the
+  clinic ran a trial.
+- The students are at a medical university in China and answered online in 2021 (3,188 after
+  cleaning, halves of 1,594). The survey is of US adults, those with a heart condition
+  matched on sex and age to as many without, so it gives no population shares.
+- "Depression score (PHQ-9, 0 to 27)" is screening and no diagnosis. Higher means more
+  symptoms.
+- Each gap in the practice trial is named by how it was worked out. 2.75 (ANCOVA) is the
+  main one, 2.5 is week 12 alone and 2.77 is the path model on 232. "About three points" is
+  the headline.
+- 232 patients have all three visits and 70 left.
+- "Poor sleep" never "amplifies" stress.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `constructs` | You Cannot Weigh Sadness | An odd count and a new colleague | 125 of 164, "Ask them", items and sums, reversed stress items, cleaning, question nine, the practice trial | A number for a feeling, and what the sum forgets. "About three points" is on the director's desk |
+| 20 | `effect` | How Big Is a Point? | A question from whoever pays | Size against p-value, overlap, the 2-point bound, four verdicts | "2.5, could be under 2," writes the director |
+| 30 | `anova` | Two Groups, Many Visits | A habit tried where the answer is known | A test in each arm breaks on the split phone arm. ANCOVA, leavers | The lot decided who was counselled, so the gap can be put down to counselling if the leavers did not spoil it |
+| 40 | `regression` | It Depends on Whom You Ask | A theory comes out smaller | "All people equally?" Moderation, scale, a collider | Steeper in points and flatter in ratios for poor sleepers, and no cause either way |
+| 50 | `ordinal` | How Far Is "Often" from "Always"? | A dispute settled by experiment | Adding up words. Fences, proportional odds, unequal spreads | A sum serves to compare groups whose spreads are about alike |
+| 60 | `reliability` | Ask Again Tomorrow | One patient's two sheets | 8 and then 12. ICC, alpha, omega, kappa, reliable change | The sheets cannot tell either way, so somebody should ask the patient how the week went |
+| 70 | `efa` | How Many Things Are We Asking? | A search with half sealed | Students cut in two before anybody looks. Factors, rotation | What we expect in the other half is written down before the drawer is opened |
+| 80 | `cfa` | Now Commit to It | Predictions, then the drawer opens | The note written first, fit, the rival, patching | Both drawings go into the report, and they are about students |
+| 90 | `invariance` | The Same Question, Another Person | A comparison challenged, and it survives | The doctor's two totals, "or another ruler" | "So I was nearly right," says the doctor, on a screening form that has diagnosed nobody |
+| 100 | `irt` | Is a Tired Heart a Sad Heart? | One question taken apart | "Of course they are tired." Curves, information, DIF | Keep the question, and talk about mood and body with whoever ticks it |
+| 110 | `mixed` | Patients Belong to Therapists | A rival explanation tested | Own lines, shrinkage, therapists, leavers | The therapists did not make the gap, and they are too few to rank |
+| 120 | `glmer` | Who Comes Back Next Week? | A practical request | An empty chair at three o'clock, the planner, words as a sample | No promise that counselling fills chairs |
+| 130 | `path` | What Carries the Effect? | A page drafted, then taken back (the turn) | "It works." "Through what?" Paths, bootstrap, the script | The cheaper programme is an idea to test and nothing anyone should pay for yet |
+| 140 | `sem` | Arrows Between Things Unseen | Rival drawings on a napkin | Three people draw different arrows. Measurement error, equivalent models, growth curve | One sitting cannot say whether poor sleep or low mood comes first |
+| 150 | `meta` | One Study Is an Anecdote | One afternoon, 167 trials | The director asks about a therapy for insomnia. Weights, prediction interval, funnel | A gain on the sleep scale that could be about nothing in one more setting, mostly from people without heart disease |
+| 160 | `replication` | Would It Happen Again? | A draft attacked | Forking paths, 36 analyses, winner's curse, planning the next trial | The note, and the blank PHQ-9 with who will read question nine |
+
+**Anchors to keep.**
+
+- `glmer`: "Words are a sample too"
+- `mixed`: "Two reviews do not make a ranking"
+- `ordinal`: "Does one number serve all three fences?"
+- `constructs`: "Is three points a lot?"
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data:
 
@@ -598,7 +972,7 @@ What each one teaches, and with which data:
   the shared cleaning step. Who answered: students, not our patients.
 - `effect` (`therapy`, `nhanes`): points against standard deviations, d and g, r, overlap,
   the smallest change that matters, equivalence test with two one-sided tests, by hand in
-  base R; "not significant" against "equivalent". Introduce the trial.
+  base R; "not significant" against "equivalent".
 - `anova` (`therapy`, weeks 0, 6, 12): mixed factorial ANOVA (between by within), the
   interaction as the answer, planned contrasts, simple effects, ANCOVA on the last score
   against change scores, partial and generalised eta squared, what `aov` does with people
@@ -669,7 +1043,7 @@ you notice when yours differ.
 | The rival from `explore` (PHQ-9 items 6 to 9 on anxiety, `phq3` on insomnia) | CFI 0.930: as good. `sem` says so | `cfa`, `sem` |
 | PHQ-9 in `nhanes`, one factor, two groups: configural, metric, scalar | CFI 0.943, 0.942, 0.938 | `invariance` |
 | DIF in `nhanes`: `phq4`, tired | clear (chi-squared 31 on 4); no other item | `irt`, `invariance` |
-| Trial, week 12: counselling against calls, given the score at week 0 | -2.75 points (-3.61 to -1.89), 232 of 302 patients | `effect`, `anova`, `path`, `replication` |
+| Trial, week 12: counselling against calls, given the score at week 0 | -2.75 points (-3.61 to -1.89), 232 of 302 patients | `anova`, `path`, `replication` |
 | Trial, mixed model: extra change a week | -0.24 points | `mixed`, `sem` |
 | Trial, through avoidance / directly | -1.47 / -1.30 | `path` |
 | CBT for insomnia, one row a study, REML, Knapp-Hartung | g 0.87 (0.79 to 0.96), prediction -0.03 to 1.78, 167 studies | `meta` |
@@ -714,11 +1088,13 @@ depressed". A score is a screening result, not a diagnosis.
 
 ### Community Epidemiology
 
-The director has decided, and somebody new comes to the clinic: the **health officer** of
-the district ("the health officer": no name, no gender), who is responsible for everybody
-who lives there, not only for those who come. The doctor thinks of the patient in the
-chair, the health officer of the people who are not in the room; each is sometimes right.
-"You" are lent to the health office. A reader may start here.
+**The book.** You look after the numbers at a heart clinic and are lent to the health office
+of a district. The health officer answers for everybody who lives there. The district meets
+to decide what to do first, and the officer will have ten minutes and one page. The doctor,
+who sends you with the clinic's folder of 303 patients, expects the answer to start from the
+sick who come. By the end of chapter one the reader knows that the folder cannot speak for
+the district, that nobody has counted those who stayed away, and that whoever is left off the
+page is likely to get nothing this year.
 
 **The place** is a small Indonesian district: 96 villages around 8 health centres
 (**puskesmas**, explained at first use as the public health centre that serves a
@@ -733,29 +1109,91 @@ case-control studies, look for confounding, count what is preventable, find who 
 behind, evaluate a programme, carry a result to another place, and put it all on one page.
 The papers are in [community-epidemiology-references.md](community-epidemiology-references.md).
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `population` | The People Who Never Came | "46 in 100 of our patients have heart disease," says the doctor. "And the rest of the district?" asks the health officer | We know whom to count. Now, how many, and out of whom? |
-| 20 | `frequency` | Count, Then Divide | Two health centres report 60 cases each. Which one is worse? | We can say how common. But one place has older people than another |
-| 30 | `standardisation` | Old Is Not Sick | More people die in Japan than here, for every thousand. "So we are healthier?" | We can compare places fairly. Now look at one disease closely: who, where, when |
-| 40 | `description` | Who, Where, When | Ten years of dengue in a table nobody can read | We know the pattern. Does one thing go with another? |
-| 50 | `association` | Twice the Risk of What? | "High blood pressure doubles the risk." "Of what, and from what?" | We can compare two groups. For our own district we have no such data. Somebody has to knock on doors |
-| 60 | `survey` | Thirty Villages | "Measure everybody." "With six people and a month?" | The plan is good. The forms come back |
-| 70 | `fieldwork` | Between the Doorstep and the Table | A box with 360 forms, typed in twice, and a man 1.6 cm tall | The table is clean. Are the answers true? |
-| 80 | `measurement` | Nobody Told Me | "Has anybody told you that your blood pressure is high?" "No." It is 170 | Asking misses most of it. So should we measure everybody? |
-| 90 | `screening` | Test Everybody? | A machine on every market square | We looked once. How would we notice a change? |
-| 100 | `surveillance` | The Monday Report | Eight numbers every Monday, one of them missing | An alarm rings. What now? |
-| 110 | `outbreak` | Something at the Supper | A phone call: guests of a supper are ill | One dish made everybody ill at once. Some diseases go from person to person |
-| 120 | `transmission` | Who Gave It to Whom? | One child with measles, then thirty | Infections end. High blood pressure takes years. How do we study something so slow? |
-| 130 | `cohort` | Eleven Years Later | 9,670 people had their blood pressure taken once. Who is still alive? | We waited eleven years. Is there a quicker way? |
-| 140 | `case-control` | Start with the Sick | "I have the sick here already," says the doctor. "Why wait?" | We have ratios. Are they causes? |
-| 150 | `confounding` | The Smokers Looked Fine | Smokers' risk is only half as high again. "Is smoking not so bad?" | We trust the cause. How much would go away with it? |
-| 160 | `burden` | Small Risks, Many People | "Treat the worst hundred." "And the other thousand deaths?" | We know what to prevent. In whom? |
-| 170 | `inequality` | The Average Village | "63 in 100 children have their vaccines." "Which children?" | We know who is left behind. What helps, and how would we know? |
-| 180 | `trial` | Randomise the Village | "Toss a coin for each patient." "They share one nurse" | Some things cannot be randomised, such as a rule |
-| 190 | `evaluation` | Before and After the Rule | The capital banned smoking in public, and heart attacks fell | It worked there. "Good. We do the same" |
-| 200 | `generalizability` | Will It Work Here? | "It was true over there. Is it true in our district?" | We have everything. The district decides on Thursday |
-| 210 | `report` | The District on One Page | One page, ten minutes, and people who have other worries | The end of the course: the routine that starts again on Monday, and the 303 patients of the first folder |
+- **Conflict.** The officer wants one firm figure and one action for the page. The figure
+  keeps turning out to describe somebody else or to leave somebody out. The doctor pulls
+  towards the patient and the officer towards everybody. Each is sometimes right.
+- **Turn**, `inequality`. You have written the top line of the page, "63 in 100 children have
+  their vaccines". The officer asks "Which children?" It is far fewer in the poorest fifth
+  than in the richest, and most of the children who lack vaccines live outside the poorest
+  fifth. Then the villages read the wrong way round as a fact about people. Both of you were
+  wrong on the same morning, and the line is struck out.
+- **After the turn** nobody sends an average out alone. The officer asks who is missing
+  before asking how many, and asks what would help before ordering it. You write every figure
+  with the group it leaves behind.
+- **End**, `report`. The page puts the missed children first, follows up the adults told and
+  still high, and looks for those never told no faster than care allows. It says that this
+  order is a choice. The officer takes the page, the folder is still on the doctor's desk,
+  and on Monday eight numbers will arrive.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | put on one page what the numbers carry | plain; "we cannot tell" when that is so | pleased once with an average; afterwards asks who is inside it |
+| the health officer | answers for the district; wants to do something for everybody, soon | practical, counts people, days and staff | from "count everybody" and "we do the same" to asking who is missed and why |
+| the doctor | wants a clear finding, and care for the patient in the chair | short confident theories, dropped when shown | starts from the folder's 46 in 100 and ends arguing for those already found and still ill |
+
+The village health volunteers (*kader*) appear as helpers.
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The page for the district meeting | `population`, `frequency` | `inequality` (the top line struck out), `generalizability` (no American figure on it), `report` |
+| The folder of those who arrived | `population` (46 in 100, Berkson's trap) | `case-control` (with heart patients as controls the link vanishes), `report` (no figure for heart disease in the district) |
+| The far villages | `population`, `description` | `inequality` |
+| "Who sits beside it?" (care for those found) | `screening` | `trial` (the nurse), `generalizability` (who may prescribe), `report` |
+| The adult of 42 with 170 over 96 whom nobody had told | `measurement` | `screening`, `report` |
+| Age hiding in a comparison | `standardisation` | `association`, `case-control` (matching), `confounding`, `generalizability` |
+
+**Fixed wording and shared facts.**
+
+- "The health officer", then "the officer". "The doctor".
+- On each chapter's first mention, "a district in Indonesia that does not exist, with 96
+  villages around 8 health centres". `population` tells once that it was made up by computer.
+  Captions say "Simulated district", and no conclusion from it is about Indonesia.
+- The folder is 303 patients examined at the Cleveland Clinic in the 1980s; in the story they
+  are the clinic's. 302 are different people.
+- `generalizability` first names the day of the meeting, Thursday, and `report` keeps it.
+- "The cohort" is 9,218 US adults of 40 to 79, examined from 2005 to 2010 and followed to the
+  end of 2019. They show how to count and never the risk in our villages.
+- High blood pressure in the district is 140/90 mm Hg or more, ever told, or treated.
+  `measurement` alone leaves "told" out of its yardstick and says so.
+- The district has no present year. Its records are spoken of by their own dates, never as
+  "this year" or "last month".
+- "The church supper drill", "the invented machine" and "the capital and its neighbour"
+  (simulated) keep these names. The Ghana trial is real.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `population` | The People Who Never Came | A figure that does not travel | The officer comes with a meeting ahead and a page to fill; the doctor offers 46 in 100 | "Every one of them was sent," says the doctor. "Leave it off the page" |
+| 20 | `frequency` | Count, Then Divide | A slip to answer | Which of two health centres is worse, then prevalence for the page | The slip goes back with what a visit leaves out, and the officer keeps it |
+| 30 | `standardisation` | Old Is Not Sick | A claim turns round | "So we are healthier?" | At equal ages the comparison turns; the officer writes the name of the standard beside the figure |
+| 40 | `description` | Who, Where, When | A heap made readable | When to be ready for dengue and where to send a team | "Do the far villages have less illness, or do they only come less?" "We cannot tell" |
+| 50 | `association` | Twice the Risk of What? | A sentence repaired | A sentence for a village talk, "of what and from what" | A sentence about US adults, older on one side, and no number for our villages |
+| 60 | `survey` | Thirty Villages | A plan by a deadline | Six people and twenty days | The plan in three sentences with its margins; the survey cannot rank villages |
+| 70 | `fieldwork` | Between the Doorstep and the Table | Faults found and repaired | The box of forms and the man of 1.66 cm | A clean table, and the faults that typing twice could never have shown |
+| 80 | `measurement` | Nobody Told Me | One visit, then a count | The adult of 42 says no and the cuff says 170 | Asking misses most of those with high pressure, so the page takes no figure from answers alone |
+| 90 | `screening` | Test Everybody? | A proposal cut down | A machine on every market square, and who sits beside it | An offered check with treatment places counted first; the officer writes down the unanswered questions |
+| 100 | `surveillance` | The Monday Report | A morning replayed | Eight numbers, one of them missing | Ask before you announce, and ring centre 5 |
+| 110 | `outbreak` | Something at the Supper | A drill against the clock | A phone call before light, on a real supper | The letter to the guests, which blames nobody |
+| 120 | `transmission` | Who Gave It to Whom? | A record rebuilt | Hagelloch, one child after another. Twelve deaths, told plainly | The chain ran out of children; the district would want enough children immune first |
+| 130 | `cohort` | Eleven Years Later | Lives of different length | Who is still alive | What the two hazard ratios mean, and that neither is one person's chance of dying |
+| 140 | `case-control` | Start with the Sick | A shortcut tried against the answer | "I have the sick here already." Compared with whom | A link found from fewer people, and no cause yet |
+| 150 | `confounding` | The Smokers Looked Fine | An odd result explained | "Is smoking not so bad?" | Both treated as causes; how large the harm is in our villages is unknown |
+| 160 | `burden` | Small Risks, Many People | A choice for the page | "Treat the worst hundred." Rose | The page takes the way of counting from the US adults and none of their numbers |
+| 170 | `inequality` | The Average Village | A top line struck out (the turn) | "Which children?", the villages that read the wrong way round, who has been told | We know who is left behind and nothing about what would help |
+| 180 | `trial` | Randomise the Village | A test designed, and too big | Changed by the turn, the officer wants to know if a visit helps. The Ghana trial of nurses | A trial of our own would need about 40 centres and we have 8; the order for visits stays unsigned |
+| 190 | `evaluation` | Before and After the Rule | A claim in a newspaper | The capital's smoking rule and fewer heart attacks | The officer can quote it with its condition attached |
+| 200 | `generalizability` | Will It Work Here? | A borrowed figure inspected | A US figure for the page, due Thursday | Quote, measure, try and check; no American figure goes on the page |
+| 210 | `report` | The District on One Page | A draft written and argued | The doctor's four pages become one | The officer takes the page; eight numbers will arrive on Monday |
+
+**Anchors to keep.** None inside chapters. Other courses link to chapter addresses, so the
+directories stay.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data:
 
@@ -892,34 +1330,108 @@ counted (18 or 20 and over; with or without missing diastolic readings). Say whi
 
 ### Time Series
 
-The health officer keeps ten years of numbers and trusts their order; the statistician
-trusts nothing that was not tested on days it had not seen; the hospital wants beds.
-[Same as Last Year?](/lectures/statistics/time/) in the statistics course
-is the short version: one series, one ARIMA model, one fair race. **This course says how such
-models work, what else moves a series, and what happens when somebody or something changes
-it.** A reader may start here, so autocorrelation, ARIMA and the race get a sentence of
-explanation and a link, never a second full treatment.
+**The book.** You have just started looking after the numbers in the district health
+officer's office. The officer keeps a sheet with ten years of dengue reports, in the order
+in which they came. The hospital has sent a form that asks how many beds to keep free next
+year, and the doctor wants to write one number on it. The statistician, who works with the
+office, trusts no forecast that has not been tried on months it had not seen. By the end of
+chapter one the form has to be answered from that sheet, and the answer rests on the order of
+its rows.
+
+[Same as Last Year?](/lectures/statistics/time/) in the statistics course is the short
+version, with one series, one ARIMA model and one fair race. This course says how such models
+work, what else moves a series, and what happens when somebody or something changes it. A
+reader may start here, so autocorrelation, ARIMA and the race get a sentence of explanation
+and a link, never a second full treatment.
 
 By the end you can draw and take apart a series, tell a trend from a walk, choose and check a
-model, score a forecast with its range, use a predictor with a delay, estimate the effect of a
-law or of a disaster, follow a hidden level, and forecast many series that must add up.
+model, score a forecast with its range, use a predictor with a delay, estimate the effect of
+a law or of a disaster, follow a hidden level, and forecast many series that must add up.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `order` | Shuffle the Months | The doctor sorts the monthly dengue counts from small to large. "Tidier." The health officer turns pale | The order holds a trend, a season and something else, all in one line. Can we pull them apart? |
-| 20 | `decomposition` | Three Things in One Line | "Are deaths going up, or is it only winter?" | What is left over still wanders. Is it going anywhere, or only walking? |
-| 30 | `stationarity` | The Drunkard's Walk | Two series that move together beautifully, and were made by two coins | Once the wandering is taken out, what remains remembers. How long, and in what way? |
-| 40 | `arima` | Two Kinds of Memory | "A bad month is followed by a bad month. For how long?" | That model weighs the past by a formula. Can we simply forget slowly? |
-| 50 | `smoothing` | Forgetting Slowly | The nurse who forecasts by feel: mostly last week, a little of the week before | Every method gives a number. How sure is it, and who checks? |
-| 60 | `scoring` | Seventy Per Cent Sure | "You said between 5,000 and 18,000. That is not a forecast, that is a shrug" | Our forecasts know only their own past. Rain comes before dengue. Can we use it? |
-| 70 | `regression` | Rain Before Fever | "It rained for weeks. Get the beds ready" | That works for a whole country. One health centre sees seven patients a week |
-| 80 | `counts` | Small Numbers Every Week | A forecast of minus two patients | Weekly numbers hide single days. What does one hot day do? |
-| 90 | `exposure` | The Heat and the Day After | Chicago, July 1995 | Heat comes and goes by itself. What about a change that somebody made? |
-| 100 | `intervention` | The Seat Belt Law | 31 January 1983: from tomorrow, front seat belts are compulsory in Great Britain | A law has a date and a purpose. What about a blow that nobody planned? |
-| 110 | `excess` | Deaths Nobody Expected | "The certificates say one number. The graves say another" | Every baseline assumed a level that we never see. Can we follow it as it drifts? |
-| 120 | `state-space` | The Level Nobody Sees | February 2016 is blank everywhere in the dengue file | One hidden level for one line. We have thirty-three provinces |
-| 130 | `many` | Thirty-Three Provinces | The provinces' forecasts are added up, and they do not add up | We have more tools than one page can hold. Which go on it? |
-| 140 | `practice` | The Forecast on One Page | The hospital wants the number for next year by four o'clock | The end of the course: the beds, the first shuffled months, and the next question, how long until something happens to one person |
+- **Conflict.** The hospital and the doctor want one firm number. The sheet holds reported
+  cases and no beds, it has two blank months, and each way of reading it claims more than has
+  been tested.
+- **Turn**, `scoring`. You have pencilled a range for December 2025 on the form. The doctor
+  calls it a shrug and wants it narrower. So the ranges are checked. One month ahead the
+  seven-in-ten ranges held about as often as promised, and a year ahead they held less often.
+  The range that sounded useless was, if anything, too small.
+- **After the turn** nobody asks for a narrower range for its own sake. The doctor asks how
+  often a range like this has held before asking for the number, and you give no forecast
+  without its record.
+- **End**, `practice`. On 31 December 2024 one page goes to the hospital, with the cases
+  expected in 2025, a range, a record, what it leans on and the date it runs out. It does not
+  say how many beds, which only the hospital can work out. The officer puts the sheet back,
+  in date order, and writes on it the date of the next page.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry and no more | plain; "we cannot tell" when that is so | from handing over ranges to handing over ranges with their record |
+| the doctor | wants one clear number for the hospital | quick theories, dry jokes | from asking for something narrower to asking what it was tested on |
+| the district health officer | wants something to act on | short and practical, from the desk | turns pale over a sorted sheet; ends by dating the next page |
+| the statistician | believes nothing that was not tried on unseen data | sets traps, asks "was it coming anyway?" | changes little; admits that a test can be too weak to decide |
+| the ward nurse (`smoothing`, returns in `state-space`) | wants a simple rule for next week's beds | "mostly last week, a little of the week before" | the rule is nearly borne out |
+| the nurse at health centre 5 (`counts`, `exposure`) | wants enough rehydration salts and staff where the patients are | counts in packets and people | does not change |
+
+The hospital is never a person. It is a form, then a page.
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The form asks for beds, and the sheet holds cases | `order` | `scoring`: the range beside December 2025; `practice`: the page gives cases and names the two numbers the hospital must supply |
+| Two blank months, February 2016 and September 2020 | `order` | `arima` (given to the model as blanks), `state-space` (filled, with ranges, in another colour), `practice` |
+| The doctor's sorted sheet | `order` | `practice`: a typical month survives a shuffle and the forecast does not |
+| The pencilled range | `arima` | `scoring`: checked, the turn; `practice` |
+| The ward nurse's rule of thumb | `smoothing` | `state-space`: the Kalman filter works out the same weight |
+| Deaths brought forward | `exposure` (harvesting) | `excess`: why the later years are hard to judge |
+
+**Fixed wording and shared facts.**
+
+- "The sheet" (or "the officer's sheet") is dengue cases reported in Indonesia each month
+  from 2015 to 2024, all provinces added together. Say "reported cases", never patients or
+  beds. "The form" is the hospital's form. "The page" is what `practice` sends.
+- The blank months are blank and are not zeros.
+- The story has one date, 31 December 2024, given in `practice` only. No earlier chapter says
+  "today" or gives a date of its own. A forecast from a past day is told as standing on that
+  day.
+- "Ranges" are "seven chances in ten" or "seven-in-ten range". The score is the weighted
+  interval score, "a miss in cases with a charge for width", lower is better.
+- Weekly deaths are US deaths by week, final to 2019 and provisional after, files as of 27
+  September 2023. Chicago is daily deaths from 1987 to 2000. The seat belt law covers front
+  seats in Great Britain from 31 January 1983.
+- Made-up data are "the invented district" with "health centre 5" (`counts`), "simulated
+  districts" (`many`), and elsewhere "simulated" and the thing.
+- One value everywhere: autocorrelation one month apart 0.77 on the counts (0.87 only for the
+  logarithms with blanks filled, in `arima`); January 2025 about 27,700, range 22,800 to
+  33,500; December 2025 "about 5,000 to 18,000"; ARIMA score one month ahead 1,052; the
+  nurse's weight 38%; excess 2020 about 481,000, certificates 358,000; typical year 122,000;
+  2024 brought 257,000; 2016 about 199,000.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `order` | Shuffle the Months | A job that goes wrong at the first step | The doctor sorts the sheet. Shuffles, lag plot, season, trend, calendar, blanks | The order can tell when dengue comes, so the form is answered from the sheet as it stands |
+| 20 | `decomposition` | Three Things in One Line | A claim comes out smaller | "Going up, or only winter?" Moving average, STL, SSA | What is left over is not yet noise; it wanders |
+| 30 | `stationarity` | The Drunkard's Walk | A trap set and sprung | Two climbing lines made by coins. Differencing, tests, the leash | Look at the steps and ask whether a push fades; a short series rarely says |
+| 40 | `arima` | Two Kinds of Memory | A question from the desk, then a commitment | "For how long?" Echo and ripple, forecasts that come home or not | One model chosen, and said to be a choice; a December 2025 range pencilled on the form |
+| 50 | `smoothing` | Forgetting Slowly | A rule of thumb put on trial | The ward nurse's rule. Holt, Holt-Winters, the hidden year | A ward should let its own past choose its weight |
+| 60 | `scoring` | Seventy Per Cent Sure | A range attacked from one side fails on the other (the turn) | The doctor reads the pencilled range. Coverage, pinball and interval score, the race | The doctor writes how often it held beside December 2025 and leaves it as wide as it was |
+| 70 | `regression` | Rain Before Fever | A promising witness cross-examined | "It rained for weeks." Anomalies, regression with ARIMA errors, unseen months | Watch warmth and El Niño months out, give a range, and order no beds on rain alone |
+| 80 | `counts` | Small Numbers Every Week | A wrong answer repaired | The nurse ordering salts, and a forecast below zero | A message to the nurse with a range, and "tell the district" if far more come |
+| 90 | `exposure` | The Heat and the Day After | Something odd to explain | 15 July 1995, told plainly. Lags, cross-basis, harvesting, case-crossover | Chicago's curve and numbers belong to Chicago |
+| 100 | `intervention` | The Seat Belt Law | A verdict on a claim of success | "Was it coming anyway?" The forecast as stand-in, false dates, rear seat | It worked for drivers, with a worry about the passengers in the back |
+| 110 | `excess` | Deaths Nobody Expected | Two numbers reconciled, soberly | Certificates against excess deaths, five baselines | The officer's line keeps the words about the trend, so the number travels with its baseline |
+| 120 | `state-space` | The Level Nobody Sees | A hole that has to be filled | "Put something in." Kalman by hand, smoother, filling | The filled months go into a total, part of which is our estimate and nobody's report |
+| 130 | `many` | Thirty-Three Provinces | A clash to settle before sending | Provinces that do not add up to the country. Granger, borrowing, reconciliation | One set that adds up, not much sharper, and two departments plan for one country |
+| 140 | `practice` | The Forecast on One Page | A job by four o'clock | One page for the hospital; which chapter for which trouble | The sheet back in date order, and "Next page, end of March 2025" |
+
+**Anchors to keep.** None inside chapters. Pages in other courses link to chapters, so
+directories and titles stay.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -961,8 +1473,8 @@ differ:
 - `regression` (`dengue` with `climate`): the trap first: month by month, rain and dengue go
   together because both have a season. After taking out the usual season, more rain does **not**
   go with more dengue (correlation of the national anomalies at lags 0 to 2 near 0, at 4 to 6
-  months about -0.3 to -0.45), while warmth (about 0.65 after 2 to 3 months) and El Niño
-  (about 0.55 after 3 to 4) do. Few independent years, so be modest. Regression with ARIMA
+  months -0.22 to -0.40), while warmth (0.64 after 3 months) and El Niño
+  (0.57 after 4) do. Few independent years, so be modest. Regression with ARIMA
   errors, Fourier terms for the season, lags, prewhitening; the future rain is not known, so
   a forecast needs a forecast of the predictor (or only lags long enough). The climate file is
   a reanalysis at one city per province, not a gauge. Association, not cause: link to `causal`.
@@ -999,8 +1511,8 @@ differ:
   (bottom-up, top-down, reconciliation with a small matrix by hand). Small places, many zeros.
 - `practice` (`dengue`, the earlier results): the whole way for one question on one page:
   purpose, horizon, data as they stood, baseline, model, score, range, words; EPIFORGE; when
-  not to forecast; how forecasts change what they forecast; how to update. It closes the
-  course with a map: which chapter for which problem.
+  not to forecast; how forecasts change what they forecast; how to update; which chapter for
+  which trouble.
 
 **Do not repeat, link to it**: the fair race, MASE and the ARIMA box in `statistics/time`;
 alarms, reporting delay and nowcasting in `community-epidemiology/surveillance`; before and after with a
@@ -1010,32 +1522,103 @@ and additive models in `statistics/curves`; clustered errors in `statistics/depe
 
 ### Survival Analysis
 
-The doctor asks "when", and the statistician asks "from when, and who is no longer in the
-room". The files are other people's patients, from old and famous studies: say whose and when.
-[Most Are Still Alive](/lectures/statistics/survival/) in the statistics
-course is the short version. **Kaplan-Meier is worked by hand in three chapters of other
-courses. It is not worked by hand here again**: a sentence, a picture and a link.
+**The book.** You are new at a heart clinic and look after its numbers. The doctor is keen on
+a new drug and wants the clinic to be able to say that its patients live longer. The doctor's
+plan is to prescribe it, write down who gets it and compare them in two years with those who
+do not. The statistician asks from when, and who is no longer in the room. The clinic has 303
+patients examined once and followed by nobody, so the two of you learn on other people's
+studies what the doctor's comparison would be worth. By the end of chapter one the doctor has
+crossed out a boast of two years and kept the plan, with one line of it still blank. The drug
+has no name and no numbers, the clinic has not started it, and no chapter says whether it
+works.
+
+[Most Are Still Alive](/lectures/statistics/survival/) in the statistics course is the short
+version. Kaplan-Meier is worked by hand in chapters of other courses, so it is not worked by
+hand here again. A sentence, a picture and a link are enough.
 
 By the end you can start the clock in the right place, read a curve to its last honest step,
-test and model a difference, check the model, treat what changes on the way, handle several and
-repeated events, judge a prognosis, and plan and report a study.
+test and model a difference, check the model, treat what changes on the way, handle several
+and repeated events, judge a prognosis, and plan and report a study.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `time-zero` | When Does the Clock Start? | "Our patients live two years longer than theirs." "From when?" | The clock runs, and some people leave the room. What can the curve still tell us at its end? |
-| 20 | `curves` | The Last Step of the Curve | The curve drops at the very end, and the doctor takes fright | One curve we can read. There are two |
-| 30 | `logrank` | Two Curves, One Question | Two curves that lie apart, then cross | We can say that they differ. What does danger itself look like, day by day? |
-| 40 | `hazard` | The Shape of Danger | "The worst is behind you." Is it? | Danger has a shape, and every patient has their own. How do we compare people without knowing the shape? |
-| 50 | `cox` | The Baseline Nobody Needs | Thirteen people at risk, one dies. Which one was it likely to be? | The model answers whatever you ask it. Is it right? |
-| 60 | `checks` | What the Residuals Say | One patient alone moves the answer | One promise breaks most often: that the ratio stays the same |
-| 70 | `non-proportional` | When the Ratio Changes | "So it works." "In which year?" | A ratio of dangers is hard to feel. Can we speak in time instead? |
-| 80 | `aft` | Time That Stretches | "Do not tell me about hazards. How much longer?" | All of this was known on day one. What about things that happen on the way? |
-| 90 | `time-dependent` | He Had to Live to Get the Heart | Those who got a new heart lived longer. They had to, to get it | Some people we counted too early. Others we never met |
-| 100 | `truncation` | The People We Never Met | "Nobody in our study died before 40." Of course not | One clock, one end. But there are stations on the way |
-| 110 | `multi-state` | From Well to Ill to Dead | "Will it turn into cancer?" "Something else may come first" | A state one enters once. Some things come back |
-| 120 | `recurrent` | It Came Back | "That was the fourth infection. Do I count one patient or four?" | We know groups. The patient asks about one person |
-| 130 | `prediction` | What Do We Tell This Patient? | "And I? How long do I have?" | We learnt it from others' trials. How would we plan our own? |
-| 140 | `planning` | Counting Events, Not Patients | "Five hundred patients are enough, surely." Three have died | The end of the course: the plan on one page. We say who lives longer. Would they have done so anyway? |
+- **Conflict.** The doctor wants to say "longer", soon and from records. The word keeps
+  turning out to depend on where the clock starts, on who is still watched, or on who chose
+  the treatment.
+- **Turn**, `time-dependent`. The doctor brings the records plan as finished, since the same
+  comparison has worked at Stanford, where patients who got a new heart had a hazard ratio of
+  0.27. To get a heart they had to live until one came. With each day labelled as it was
+  lived, the ratio is 1.14, and in simulated programmes where a heart does nothing the
+  doctor's design usually gives 0.27 or lower. The plan is withdrawn.
+- **After the turn** the doctor stops asking who did better and asks from which day each
+  person carried their label. The statistician begins to offer what can be done, and lots come
+  into the talk.
+- **End**, `planning`. A trial drawn by lot needs 380 deaths, about 1,000 patients and about
+  six years. The doctor writes the plan on one page. The statistician reads to where the clock
+  starts at the draw and has nothing to ask. The sheet with the blank goes in the bin.
+
+**Cast.** The invented patient is "the patient" throughout.
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry and no more | "we cannot tell" where that is the answer | from asking what a curve shows to writing what a study must do |
+| the doctor | wants to say that the clinic's patients, and then the new drug, give longer lives | quick theories and plain wishes | drops the comparison from records and pays for the answer with years and patients |
+| the statistician | wants to know from when, until what, and who has left the room | short dry questions | from objecting to proposing |
+| the patient (`prediction` only, invented) | wants to know how long | "And I?" | hears a share of 100 people |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The sentence for the drug, with the origin blank for those who never get it | `time-zero` | `time-dependent`: the blank is immortal time; `planning`: filled in with the draw |
+| Those who chose are unlike those who did not | `logrank`: chance decided in the colon trial | `non-proportional`, `aft`, `time-dependent`, `planning` |
+| Patients who left the liver trial with a new liver | `cox`: we stop watching them | `multi-state` |
+| The clotting time behind 1.33 | `cox`, with no remark | `checks`: one wrong entry, 17.1 seconds for 10.7 |
+| "How long have they got?" | `curves`, `aft` | `prediction`: about 49 of 100 people like you |
+| The lung trial that looks like nothing | `logrank`: early and late cancel | `hazard`: the score at the start; `non-proportional`: months within a horizon |
+
+**Fixed wording and shared facts.**
+
+- "The room" is those still watched who could have the event just then, also called the risk
+  set. `time-zero` introduces both.
+- "The new drug" is ours and untried. What the doctor wants is "the doctor's comparison" or
+  "the comparison from our records", never "the records trial".
+- "Our patients" means the clinic's own. Patients of a borrowed study are never "ours", and a
+  borrowed trial is never "our trial".
+- The folder is 303 heart patients, each described on the day of one examination, with
+  nothing about what came after.
+- The studies. US cohort: 9,218 US adults of 40 to 79, examined 2005 to 2010, followed to the
+  end of 2019. Colon: 929 patients of a trial after surgery for colon cancer, 1980s. Lung:
+  137 men in a US Veterans' Administration trial. Liver: 312 patients in a Mayo Clinic trial,
+  1974 to 1984. German: 686 patients of a breast cancer trial, 1984 to 1989. Rotterdam: 2,982
+  patients operated on from 1978 to 1993. Stanford: 103 people accepted for a new heart, 1967
+  to 1974. Protein: 1,384 people in Minnesota, 1960 to 1994. Infections: 128 patients in a
+  trial of 1989.
+- Made-up data are "the two hospitals" (simulated), "the invented patient" (`prediction`) and
+  "the rehearsals" or "simulated trials" (`planning`).
+- No chapter says that old figures apply to patients today. Each says it once, in words of
+  that place.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `time-zero` | When Does the Clock Start? | A boast is tested and vanishes | "Our patients live two years longer." The two hospitals, lead time, two clocks, the room, censoring | The doctor's sentence for the drug, with a blank left "for later" |
+| 20 | `curves` | The Last Step of the Curve | Something odd to explain | A cliff at the end of a borrowed curve. Bands, median, follow-up, where to stop | Nothing lies beyond the last step, and one death among few cannot make a dangerous year |
+| 30 | `logrank` | Two Curves, One Question | A claim tested twice | Shuffled labels. Colon and lung, weights, strata | Colon differs and chance allocation says why. The lung treatments cannot be called the same |
+| 40 | `hazard` | The Shape of Danger | A sentence said to patients is checked | "The worst is behind you." Shapes of hazard, frail and sturdy, the lung score | The doctor changes the sentence to speak of a group |
+| 50 | `cox` | The Baseline Nobody Needs | A puzzle solved by hand | Thirteen slips in a hat. Partial likelihood, five measurements, curves | These patients were seen long ago, and none of the numbers forecasts anybody who has the disease now |
+| 60 | `checks` | What the Residuals Say | A fault found, traced and repaired | One patient moves the answer. Residuals, drift, influence | A calm plot says only that nothing was found where we looked |
+| 70 | `non-proportional` | When the Ratio Changes | A result told to somebody who asks what it leaves out | "In which year?" Fading ratios, restricted mean survival time | Shares and months at chosen times, and no claim that the drug set the groups apart |
+| 80 | `aft` | Time That Stretches | A wish met as far as it can be | "How much longer?" Time ratios and shapes | The doctor writes "These are groups" under the two sentences |
+| 90 | `time-dependent` | He Had to Live to Get the Heart | A finished plan is broken (the turn) | Stanford as proof. Immortal time, start and stop rows, landmarks | The doctor rules through the plan and writes that a label must be known on the day it is used |
+| 100 | `truncation` | The People We Never Met | A faulty file is repaired | "Nobody died before 40." Late entry, interval censoring | Count people from when they could be seen, and keep both visits |
+| 110 | `multi-state` | From Well to Ill to Dead | A blood report on the desk | "Will it turn into cancer?" Boxes and arrows | A share in each box, for people like these |
+| 120 | `recurrent` | It Came Back | A report to be filled in | One box for "number of patients", and four infections | "4 infections, 1 patient", with the question named |
+| 130 | `prediction` | What Do We Tell This Patient? | A conversation prepared and then held | "And I?" A score tried in another country, calibration | A sentence about 100 people like you, and no date |
+| 140 | `planning` | Counting Events, Not Patients | A plan for a study | "Five hundred patients are enough, surely." 380 deaths, stopping, reporting | The page, and the old sheet in the bin |
+
+**Anchors to keep.** None. Other courses link to whole pages, and directories stay.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. All but `cohort` come from the R package
 `survival`. The numbers are ours, to notice when yours differ:
@@ -1105,7 +1688,7 @@ What each one teaches, and with which data. All but `cohort` come from the R pac
 - `planning` (simulation, **say so**; design numbers in the spirit of `colon`): events, not
   patients, carry the information; Schoenfeld's formula by hand; accrual and follow-up to reach
   the events; power by simulation when the effect comes late; interim looks (link to
-  `multiplicity`); a reporting checklist; the map that closes the course.
+  `multiplicity`); a reporting checklist.
 
 **Do not repeat, link to it**: Kaplan-Meier by hand, the first Cox model and competing risks
 in `statistics/survival`; person-years and rates in `community-epidemiology/cohort`; extrapolation, life
@@ -1116,8 +1699,13 @@ link with the course.
 
 ### Causal Inference
 
-The director must act, and asks what an action would do. The doctor, the health officer and
-the statistician each hold a different piece of the answer.
+**The book.** You look after the numbers at a heart clinic. The director has read in the
+clinic's file that heart attacks and strokes follow visits with a blood pressure medicine
+about as often as visits without it, and next year's budget line for it is on the desk. The
+doctor has watched it work. The clinic writes its question down in six lines. A program made
+the patients and knows the answer, but the director wants it from the file, and holds the
+line open until somebody can give it.
+
 [If They Had Not Quit](/lectures/statistics/causal/) in the statistics
 course is the short version (two futures, propensity score, weighting, standardising,
 E-value), and [The Smokers Looked Fine](/lectures/community-epidemiology/confounding/)
@@ -1129,22 +1717,88 @@ By the end you can put a causal question into words that data can answer, read a
 who is missing, match and weight, use a lottery that nature or a law provides, copy a trial
 from records, handle treatment that reacts, and say what would overturn the answer.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `question` | What If We Did? | "Those on the medicine have just as many heart attacks. So why do we pay for it?" asks the director | We know what we ask. What must we hold still to answer it? |
-| 20 | `diagrams` | Reading the Arrows | A colleague adjusts for everything in the file, "to be safe" | Leaving a column alone is easy. What if the file has already chosen for us? |
-| 30 | `selection` | The Missing Rows | Among heart patients, the heavier ones live longer | The rows are honest. The groups still differ. Can we find twins? |
-| 40 | `matching` | Twins on Paper | 15,992 people, and we need 185 | Some have no double anywhere. What then? |
-| 50 | `overlap` | Nobody to Compare With | One patient counts for forty-four | We wrote the models by hand. Could a machine do the boring part? |
-| 60 | `robust` | A Machine for the Boring Part | "You chose nine columns and straight lines. Why?" | All this rests on having measured everything. What if we have not? |
-| 70 | `instruments` | Offered Is Not Taken | 450 villages in Aceh, a capsule, and one child in five who never got it | A lottery drew the villages. Sometimes a birthday does it |
-| 80 | `threshold` | The Sixty-Fifth Birthday | A person of 64 and a person of 65 | A line in age. What about a line in time? |
-| 90 | `differences` | The State That Asked Again | "Do you want to be an organ donor?" From July 2011 you must answer | It had twenty-six states to compare with. What if none is like it? |
-| 100 | `synthetic` | The California That Never Was | There is only one California | A law starts on one day. A treatment goes on, and off, and on |
-| 110 | `target-trial` | The Trial We Could Not Run | "It is all in the records. Just compare them" | We followed a rule from day one. In the clinic, the doctor reacts |
-| 120 | `time-varying` | The Doctor Reacts | Visits with the medicine end in a heart attack as often as visits without. The medicine works | It works on average. For whom? |
-| 130 | `heterogeneity` | Better for Whom? | "On average it does nothing. In my patients it does" | We have an answer for everybody. What would it take to break it? |
-| 140 | `sensitivity` | What Would Change Our Mind? | The director signs tomorrow. "Tell me how this could be wrong" | The end of the course: the answer with its doubts on one page. A doubt is a belief with a size. May we calculate with it? |
+- **Conflict.** Nobody drew lots. Each chapter finds another way to a fair comparison, and
+  each asks you to take something on trust. The director wants one number to act on, and you
+  keep having to say what it rests on.
+- **Turn**, `time-varying`. The six lines are answered at last. The medicine spares 5.5 in 100
+  over three years by weighting (95% interval 1.9 to 9.0), where the truth is 8.4. The
+  director's sum was right and answered another question. The doctor was right that the
+  medicine works. The director signs the medicine's line, and then the program is opened.
+- **After the turn** nobody asks only for the number. The doctor, shown a gain in women, asks
+  whether anybody named women before looking. The director asks how an answer could be wrong
+  before signing.
+- **End**, `sensitivity`. The director signs a weight visit for the stop-smoking course on one
+  page that says what would change our mind, then asks for the same page for the medicine. The
+  doctor writes beside a prescription why it was given, because what the doctor sees and
+  nobody records is the doubt the file can never test.
+
+Chapters 4 to 6 test methods on known answers, 7 to 10 take the director's decisions to a
+draw, a birthday or a law, and 11 and 12 return to the six lines.
+
+**Cast.** All five appear in `question`, each introduced in a sentence.
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what a comparison can carry and no more | say "we cannot tell" when that is the answer; write things down | stop treating a carefully adjusted figure as a safe one |
+| the doctor | wants the medicine and the patient in the chair to be judged fairly | has a theory ready from the consulting room | tests the theory before saying it; starts recording why a prescription was given |
+| the director | wants to act, and to know what an action would do | short, about money and signatures | from "why do we pay for it" to "tell me how this could be wrong" |
+| the statistician | wants to know what an answer rests on | asks a question where others give an opinion | from asking about the method to putting a size on each doubt |
+| the health officer | answers for the people who never come to the clinic | brings other places' trials, laws and surveys | from "I adjusted for everything, to be safe" to asking what each column is |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The director's sum, 9.6 against 10.3 in 1,000 visits | `question` | `time-varying`: explained by who was given the medicine |
+| The six lines (who, action, against, outcome, by when, measure) | `question` | `target-trial` (a protocol), `time-varying` (answered), `sensitivity` (out again) |
+| What people notice and nobody writes down | `diagrams` | `target-trial`, `time-varying`, `sensitivity`: the doctor writing |
+| Who stops coming | `selection` | `target-trial`, `time-varying`, `sensitivity` |
+| A kind of patient with nobody on one road | `overlap` | `time-varying`: a strict doctor, and weights that scatter |
+| The smokers' extra kilos | `question` | `robust` (by machine), `sensitivity` (the director's line and signature) |
+
+**Fixed wording and shared facts.**
+
+- The clinic's file is 2,500 patients with high blood pressure, seen every three months for up
+  to three years, all untreated at first. The medicine, once started, is never stopped and has
+  no name.
+- `question` says once, in the story, that a program made these patients. Captions say
+  "Simulated patients". `target-trial` and `time-varying` each say that this shows a method and
+  is no reason to start or stop a medicine.
+- "The director's sum" is 9.6 and 10.3 per 1,000 visits.
+- The two worlds are everybody taking the medicine from the first visit and nobody ever taking
+  it, with 89 and 173 in 1,000 within three years (8.9, 17.3 and a difference of 8.4 in 100).
+  "Start by the second visit" gives 95.
+- "The six lines" are the question sheet.
+- The smokers are US smokers aged 25 to 74 examined 1971 to 1975 and again in 1982; 1,566 were
+  weighed both times, 403 had stopped, and gained 3.4 kg more.
+- The health records are US adults examined 2005 to 2010, deaths followed to the end of 2019.
+- That stopping smoking is worth far more than any kilos is said once each in `question`,
+  `robust` and `sensitivity`.
+- "The practice world" (`diagrams`) and "the invented town" (`selection`).
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `question` | What If We Did? | A budget line to defend | The director reads the sum from the file. Two worlds, ISIS-2, a real action, the six lines | The director keeps the sheet, asks for the figure from the file and leaves the budget line blank |
+| 20 | `diagrams` | Reading the Arrows | A method proved faulty where the answer is known | Holding every column says a walking group does nothing. Paths, the back door, the M trap | The health officer keeps the drawing to argue over |
+| 30 | `selection` | The Missing Rows | Something odd to explain | Heavier heart patients die less. Who is in the table | The advice to patients stays, and the follow-up records who stops coming and why |
+| 40 | `matching` | Twins on Paper | A test with a hidden answer | Job training, where a lot once gave the answer. Matching, balance, many recipes | Write the recipe down before anybody looks at an outcome, and report who found nobody |
+| 50 | `overlap` | Nobody to Compare With | A number that needs explaining | One record counts for 44. Positivity, trimming, overlap weights | For some kinds of patient there are a few who count for many, and for some nobody |
+| 60 | `robust` | A Machine for the Boring Part | A challenger sits an exam | Forests tried first where the truth is known, cross-fitting, then the smokers | A machine may choose the shapes; the columns are still ours to argue for |
+| 70 | `instruments` | Offered Is Not Taken | Three answers to one question | The Aceh trial. Compliers, the Wald estimate, genes | A programme is judged by what offering does, and a patient asks what taking does |
+| 80 | `threshold` | The Sixty-Fifth Birthday | A question about money | What coverage changes at 65. Lines at the cut-off, windows, placebo ages | No change in money or visits can be seen or ruled out, so there is no saving to count on |
+| 90 | `differences` | The State That Asked Again | A letter waiting for a signature | A change at the licence office. Subtract twice, placebo states | The director does not sign on this evidence |
+| 100 | `synthetic` | The California That Never Was | A thing to be built | A tax on tobacco. A California mixed from other states | Sales probably fell because of the law, and no promise that a tax here would do the same |
+| 110 | `target-trial` | The Trial We Could Not Run | A quick count taken apart | The director's quick sum, the six lines as a protocol, late clocks, clones and weights | The right way to count, and a file too small to say whether starting by the second visit helps |
+| 120 | `time-varying` | The Doctor Reacts | A riddle solved, then a box opened (the turn) | Pressure before and after the first prescription. Weights, the g-formula, the director's sum | The director writes what the file found under the six lines and signs the medicine's line |
+| 130 | `heterogeneity` | Better for Whom? | A claim comes out smaller | A patient waiting. The Ghana trial, subgroups, forests | No difference between kinds of patient can be trusted, and nurses are not given to women and kept from men |
+| 140 | `sensitivity` | What Would Change Our Mind? | A page reviewed before signing | Negative controls, hidden causes, misreports, other studies, which design for which question | The signed page, and the doctor writing why beside a prescription |
+
+**Anchors to keep.** None inside chapters. Other courses link to whole chapters, so titles,
+directories and what each chapter covers stay.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -1242,8 +1896,14 @@ in `community-epidemiology/evaluation`; the forecast as counterfactual in `time-
 
 ### Bayesian Statistics
 
-Everybody at the clinic believes something already. The doctor changes opinion too fast, the
-director too slowly, and the statistician writes the opinion down first.
+**The book.** You are new at a heart clinic and look after its numbers. The doctor changes
+opinion after each patient and wants an exercise programme. The director, who would pay for
+it, brings a firm belief from an earlier post. The statistician asks everybody to write their
+belief down first. On the table is the folder of 303 records. By the end of chapter one the
+reader knows that the clinic will have to act on doubtful numbers, that these colleagues would
+act differently on them, and that the statistician has written "How do you know?" beside one
+of the doctor's guesses.
+
 [What We Believed Before](/lectures/statistics/bayes/) in the statistics
 course is the short version (beta and binomial by hand, a Metropolis walker, 32 centres that
 borrow). **This course teaches the craft**: where priors come from, how the engine works, how
@@ -1254,22 +1914,97 @@ By the end you can update by hand where a hand is enough, choose and defend a pr
 through `brms` and see when it failed, fit and check models for the usual outcomes and for
 groups, compare models, monitor a trial, pool evidence, and turn a belief into a decision.
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `updating` | One Patient at a Time | The doctor changes opinion after every patient, by a lot | One curve, one kind of question. What about counts and pressures? |
-| 20 | `families` | Curves That Stay in the Family | "Do I have to start again every month?" | The sums are easy. Where did the first curve come from? |
-| 30 | `priors` | Where Beliefs Come From | "So I can write down anything?" "No" | Two unknowns we can draw. What about two hundred? |
-| 40 | `computation` | From a Grid to a Skateboard | A grid for ten unknowns: one grain of sand a point makes a heap of 12 cubic kilometres | The engine runs. What do we drive? |
-| 50 | `regression` | A Line with a Doubt | "Pressure rises with age. By how much? And for me?" | Pressure can be anything. Many answers cannot |
-| 60 | `outcomes` | Yes, No, How Many | A model that is infinitely sure | One line for everybody. But patients belong to centres |
-| 70 | `hierarchies` | Borrowing, Done Properly | A centre with four patients and a miracle | The models grow. Would we notice if one were nonsense? |
-| 80 | `checking` | Can the Model Fake Our Data? | The model is asked to invent an epidemic | Two models pass. Which one? |
-| 90 | `comparison` | Which Model Deserves the Vote? | Three models, one curve, three opinions | We can judge models. Can we judge a treatment while the trial runs? |
-| 100 | `trials` | May We Stop Now? | "It is working. Why go on tossing coins?" | One trial at a time. What do we do with twenty-two? |
-| 110 | `evidence` | The Magnesium Affair | 1993: cheap, safe, and it halves deaths. 1995: it does nothing | All those tables were complete. Ours never is |
-| 120 | `unknowns` | Everything Unknown Is a Parameter | A hospital where nobody's cholesterol was measured | A blank borrows from its own row. Can a place borrow from next door? |
-| 130 | `maps` | Neighbours Know Something | The reddest province on the map was below the typical one a year before | We know what to believe. What do we do? |
-| 140 | `decisions` | From Belief to Action | "Is it more likely than not? Then why do you hesitate?" | The end of the course: the 303 patients, the four words in the margin, and what we would do on Monday |
+- **Conflict.** The doctor wants to act on what has just been seen and the director wants
+  nothing to change. You have to say how far a number should move each of them.
+- **Turn**, `trials`. The clinic rehearses the trial of its programme on the computer. After
+  six months there are 7 events with the programme and 17 with usual care, and the doctor
+  drafts the page asking the director for money. The sceptic's prior says much less, and by
+  the end of the trial the six months prove to have been luck. The page is torn up. It was the
+  move of the first morning again, when five patients seemed to show that four in five are
+  ill.
+- **After the turn** the doctor writes a belief and a rule down before asking for the number,
+  asks in `evidence` how sceptical one should have been and in `unknowns` what a number takes
+  on trust, and in `maps` will not send anybody after one red square. The director begins to
+  argue in numbers.
+- **End**, `decisions`. The question becomes what each mistake costs. With invented prices the
+  director says no and the doctor yes. A further trial is worth most to the director, who
+  doubts, and nothing to the doctor, and the director agrees to pay for the study that could
+  move a belief. The doctor writes "How do you know?" in the margin of the page for Monday and
+  turns it towards you, and the statistician pulls up a chair.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry and no more | plain, with the doubt attached | from cards counted by hand to an act and its cost on one page |
+| the doctor | wants a clear finding, and the programme | quick, in cases; honest when shown wrong | after `trials` asks what was believed before and what a mistake costs |
+| the director | pays for nothing that will not repay it | short and sure ("Where I worked before") | from a belief with no room above 40 in 100 to a sceptic who pays to find out |
+| the statistician | wants beliefs written and dated before the data | mostly short questions | does not change |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The director's belief that about one patient in five is ill, never above 40 in 100 (folder: 46) | `updating` | `priors` (written down as one that can move), `trials` (the sceptic), `decisions` |
+| The doctor moves too far on too few | `updating` (five patients, four in five) | `hierarchies` (four patients at one centre), `trials` (7 against 17), `decisions` |
+| "How do you know?" | `updating`, written by the statistician | `decisions`, written by the doctor |
+| Sceptic and enthusiast | `priors` | `trials`, `evidence` (a hard sceptic in 1993), `decisions` |
+| The exercise programme | `updating` | `trials` (the practice trial), `decisions` |
+| The child who infected 30 | `outcomes` | `checking`, `comparison` |
+
+**Fixed wording and shared facts.**
+
+- The folder is 303 records of patients examined at the Cleveland Clinic in the 1980s. One is
+  in it twice, which leaves 302 patients. All had an X-ray of the arteries of the heart.
+  "Heart disease" means at least one artery narrowed by more than half. 138 of 302 are ill,
+  46 in 100. A chapter using the outcome says once that our copy had the diagnosis backwards
+  and we use the repaired one. A chapter not using the folder says why.
+- "The practice trial" is `trial`, declared once, in `trials`. A lottery on the computer gives
+  151 of our 302 patients an exercise programme and 151 usual care, and counts a first heart
+  attack or death. Later chapters link to `trials/#seven-against-seventeen`, caption figures
+  "Simulated trial" and draw conclusions about method only. Fixed values: 7 and 17, then 32
+  and 42; odds ratio 0.38, then 0.70; truth about 0.74; sceptic 84, then 82; bar 97.5; band
+  0.9 to 1.11; hoped-for odds ratio 0.6.
+- The sceptic and the enthusiast are the director and the doctor in `priors`, `trials` and
+  `decisions`. The "hard sceptic" of `evidence` is our own prior and is never called the
+  director's.
+- The survey is US adults examined in 2017 and 2018 for NHANES, not our patients, weights
+  ignored.
+- Dengue figures are reported cases by province in Indonesia.
+- The measles record is from Hagelloch, a German village, 1861: 188 children, 126 infected
+  nobody, one infected 30, sources worked out later.
+- Invented memories, answers and prices are named as "Real, simulated, invented" asks.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `updating` | One Patient at a Time | A guess comes out wider | The doctor calls out a share after each record; beta and binomial | The doctor strikes out four in five and pins the note up. "Patients like those" |
+| 20 | `families` | Curves That Stay in the Family | A shortcut and where it fails | Monthly dengue reports the folder cannot help with | One province's figure is sent back and a narrow interval that does not fit is held |
+| 30 | `priors` | Where Beliefs Come From | An interview | The director's middle and limits, flat priors, three priors on a gap | All three put the gap above zero and differ about its size; the director signs under the rule |
+| 40 | `computation` | From a Grid to a Skateboard | A tool built and tested | A grid that would run for millions of years, then Hamiltonian moves | Why the oldest are less often ill stays open |
+| 50 | `regression` | A Line with a Doubt | A forecast before a measurement | A woman of sixty waits, and the reading is to be written down first | To know her pressure, measure it. The doctor picks up the cuff |
+| 60 | `outcomes` | Yes, No, How Many | A fault found and held | "Need not fear heart disease", since none of 4 had it. Counts and tiredness | The doctor strikes it out and writes a share with its range |
+| 70 | `hierarchies` | Borrowing, Done Properly | A claim comes out smaller | Copy the centre with four patients? | "Copy nothing yet. Count the next patients" |
+| 80 | `checking` | Can the Model Fake Our Data? | A game, then an inspection | Six bar charts, one real; the model invents epidemics | The program passed its test, so the faults belong to the model |
+| 90 | `comparison` | Which Model Deserves the Vote? | A contest with two judges | Three forecasts disagree; leave-one-out, Bayes factors | A yes or no depends on what one thought possible, so we give the size |
+| 100 | `trials` | May We Stop Now? | A draft page torn up (the turn) | The practice trial, stopping early, two priors | The rule for the next trial is written before any patient, and nothing says whether exercise works |
+| 110 | `evidence` | The Magnesium Affair | A replay of history | The 1993 claim, 22 trials, a sceptic's view | No single average is safe, and nothing says who should get it |
+| 120 | `unknowns` | Everything Unknown Is a Parameter | Something odd to explain | A Swiss patient with no cholesterol, a wobbling cuff, the living | A figure that holds only if the blanks hide nothing, which nobody can check |
+| 130 | `maps` | Neighbours Know Something | A choice between two lenders | Where should one team go? | Look at the province's own past, and send nobody on one red square |
+| 140 | `decisions` | From Belief to Action | A page for Monday | Losses, expected loss, the value of more data | "How do you know?" in the doctor's writing, and the statistician pulls up a chair |
+
+**Anchors to keep.**
+
+- `updating/#who-walks-in-next`
+- `computation/#did-the-engine-run`
+- `trials/#seven-against-seventeen`
+- `trials/#put-the-doubt-on-the-scales`
+- `trials/#the-winner-looks-too-good`
+
+Other courses also link to whole chapters, so directories stay.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -1336,8 +2071,7 @@ differ:
   asymmetric mistakes; expected loss by drawing; a threshold for treating; the value of more
   data (link to `uncertainty`); the workflow on one page; reporting (Kruschke's BARG); when
   not to bother. It closes this course: back to the 303 patients and to the four words "How
-  do you know?", without inventing new results. Then the telephone rings, which opens the
-  next course, `interoperability`.
+  do you know?", without inventing new results.
 
 **Engine.** `brms` with `rstan`, four chains, `cores = 1`, a fixed `seed`, `refresh = 0`,
 `silent = 2`, at most 2,000 iterations unless needed; no more than four compiled models in a
@@ -1353,15 +2087,12 @@ the lesson. Round so that the text survives another seed.
 
 ### Health Informatics and Interoperability
 
-The telephone rings. One of the patients has fallen ill in another town, and the doctor on
-duty there asks for the folder. It goes out, it opens, and nobody can read it. Somebody new
-comes up from the basement: **the records officer** ("the records officer": no name, no
-gender). The doctor wants the record there now, the records officer wants it to mean the
-same tomorrow; each is sometimes right. The director, the health officer and the
-statistician look in. A reader may start here.
-
-The patient who travelled is the first of the folder, coded male, 63 years old: "the patient"
-or "he". The mother of `context` belongs to another, invented patient.
+**The book.** You are new at a heart clinic with a folder on 303 patients. In the story one of
+them falls ill in another town, and the doctor on duty there asks what we know. Our doctor
+wants the record there now. The records officer, up from the basement, wants it to mean the
+same when it arrives. By the end of chapter one only one cholesterol with its unit has safely
+gone, and the other town has asked for the rest. The patient stays in their care for the whole
+book, so what is at stake is whether they act on something we never meant.
 
 **The other courses ask what a number says. This one asks whether it still says it after a
 move.** It is about records, not about analysis: no test, no model beyond a table and a
@@ -1372,38 +2103,107 @@ out at first use in every chapter.
 
 By the end you can say what a system must know to use a record, tell the four levels of
 interoperability apart, read a message and a FHIR resource, ask a server for one, judge a
-profile, choose between a classification and a terminology, match laboratory lists and
-units, map codes and say what was lost, link people, check data for a purpose, ask a
-question of many hospitals, count an indicator from records, describe a data set, protect
-it, judge an alert, and plan an exchange that people will use. The papers are in
+profile, choose between a classification and a terminology, match laboratory lists and units,
+map codes and say what was lost, link people, check data for a purpose, ask a question of
+many hospitals, count an indicator from records, describe a data set, protect it, judge an
+alert, and plan an exchange that people will use. The papers are in
 [interoperability-references.md](interoperability-references.md).
 
-| Weight | Directory | Title | Opens with | Ends with |
-|---|---|---|---|---|
-| 10 | `information` | What the Folder Does Not Say | The telephone. "The value is 233," says the doctor. "233 what?" asks the voice | We know what one number needs. Who has the rest of the story? |
-| 20 | `records` | One Patient, Five Folders | The clinic, the health centre, the laboratory, the pharmacy and the patient's own telephone each hold a piece | We know where the pieces are. We send ours. It opens at once |
-| 30 | `levels` | Connected Is Not Understood | The file arrived, it opened, and every chest pain in it is wrong | We need more than a wire. But where should the wires go? |
-| 40 | `exchange` | Where Should the Records Live? | "Just connect everybody to everybody" | We have a road. What does a parcel look like? |
-| 50 | `structure` | A Place for Everything | 03/04/50. March or April? 1950 or 2050? | One row has its places. What do two machines say to each other? |
-| 60 | `messages` | A Message at Three in the Morning | A line of bars and carets, sent while everybody slept | The whole parcel every time. "Do I have to send the whole folder?" |
-| 70 | `resources` | Small Pieces That Point at Each Other | "The other doctor only needs the blood pressures" | We can cut a folder into pieces. How does the other side ask for one? |
-| 80 | `requests` | Ask Politely | "Give me the last three blood pressures of this patient" | It answers whatever we ask. And what if the answer is empty and correct? |
-| 90 | `profiles` | Optional Means Missing | A record that passes every check and says nothing | The places are filled. With which words? |
-| 100 | `classification` | The Drawer Called Other | "Which code?" "Which one pays?" | A drawer is for counting. How do we say what the man has? |
-| 110 | `terminology` | A Heart by Any Other Name | Six people write down one disease in six ways | We can name a disease. What about a number from a laboratory? |
-| 120 | `laboratory` | Two Hundred of What? | One tube of blood, three laboratories: 202, 5.3 and "202" with no unit | Three lists became one. Can we do that with anything? |
-| 130 | `mapping` | Lost in Translation | Our chest pain goes to the other code and back, and is not what it was | The codes fit. Then why is the record wrong? |
-| 140 | `context` | Not Her, Her Mother | "Heart attack" is in the record. It was her mother's | We know what was said. Are we sure about whom? |
-| 150 | `identity` | Is This the Same Person? | One name, two birthdays | One person, one record. Is what it says any good? |
-| 160 | `quality` | Good Enough for What? | "The data are bad." "For what?" | Our data are good enough for one question. Four hospitals have it too |
-| 170 | `common-model` | Four Hospitals, One Question | "Nobody may send us their patients" | That was research. Every Monday somebody else wants numbers |
-| 180 | `aggregate` | Typed Again Every Monday | A nurse counts by hand what the computer already knows | The numbers are out. A year later somebody asks which file they came from |
-| 190 | `metadata` | A File Nobody Can Find | "Which version did you use?" | Everybody can find it now. Should everybody? |
-| 200 | `privacy` | Nobody's Name Is in It | The records officer finds the doctor's neighbour in a file without names | Outsiders see less now. What about the people inside? |
-| 210 | `access` | Who Looked? | A well-known patient, and 41 people who read the record | The right people can read. Can the computer read along and help? |
-| 220 | `decision-support` | The Alarm That Cried Wolf | "It beeps at everybody" | The rule is better. Nobody uses it |
-| 230 | `adoption` | The System Nobody Used | A perfect system, with paper notes stuck to the screen | We have all the pieces. The telephone rings again |
-| 240 | `practice` | The Folder Travels | The other hospital, the same question as on the first day | The end of the course: the record is read, and a map of what we used |
+- **Conflict.** Each time the doctor thinks the record is ready, it says something else or
+  nothing. Every chest pain is read wrong (`levels`), it passes a check while empty
+  (`profiles`), a sensible question misses most patients (`terminology`). The doctor expects
+  the next standard to be the last.
+- **Turn**, `context`. The codes fit and the doctor has signed the sheet under which records
+  go out. A woman's record goes, and the other town reads "heart attack", with a right code.
+  "That was my mother," she says. No program complained and no standard was broken.
+- **After the turn** the doctor asks whom a record is about, who said so and what it is for,
+  and in `quality` asks "For what?" before the records officer can. The records officer
+  concedes that waiting has a price (the emergency door in `access`, labelled gaps in
+  `practice`).
+- **End**, `practice`. The record now answers "233 what?" inside itself, and the doctor in the
+  other town reads it back. Asked about medicines, we say that our folder never held any. The
+  folder goes from the doctor to the records officer, who writes a date on the cover.
+
+Part one sends the folder and sees it misread. Part two gives the record a shape and ends well
+formed and empty. Part three gives it meaning and ends on the turn. Part four asks about
+people and numbers in many places. Part five decides who may look and what to say, then sends.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the record carries and no more | "we cannot tell" | come to ask what the reader will take a value to mean |
+| the doctor | wants the record there now | short orders, quick theories | from "has it arrived?" to "who said so, about whom?" |
+| the records officer | looks after the clinic's files; wants the same meaning tomorrow | dry, tries it on the desk first | learns that holding a record back can harm |
+| the director (`classification`, `metadata`, `adoption`, `practice`) | wants to know the cost | money and staff | hears what each step holds up |
+| the health officer (`aggregate`, `privacy`, `metadata`) | wants numbers to act on | plain questions | learns that a number needs its sentence |
+| the statistician (`requests`, `quality`, `decision-support`) | wants to know what a count rests on | "For which question?" | does not change |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| "233 what?" | `information` | `laboratory` (three answers for one tube), `practice` (the code, unit and day go with it) |
+| Reading a patient back | `levels` | `context` (the woman reads her record), `practice` (the other doctor reads it) |
+| Silence is not "no" | `resources` | `profiles`, `context`, `practice` |
+| A rule that goes quiet when a unit is lost | `information` | `laboratory`, `decision-support` |
+| Our copy writes the diagnosis backwards | `levels` | turned round in `profiles`, `terminology`, `mapping`; `metadata`; `practice` (left unrepaired, our check passes it) |
+
+**Fixed wording and shared facts.**
+
+- "The records officer, who looks after the clinic's files", "the other town", "the doctor on
+  duty there".
+- The folder is 303 patients examined at the Cleveland Clinic in the 1980s, whose records were
+  published for research without their names. The 303 rows stand for 302 people. "Our folder"
+  is the clinic's copy (`heart.csv`) and "the original" is `cleveland.csv`.
+- "The patient who travelled" is the first row, coded male, 63, cholesterol 233 mg/dL, blood
+  pressure 145 mm Hg, highest heart rate 150, typical angina, no narrowed vessel. He is "the
+  patient" or "he". A chapter that uses him says once, "The call is our story. The row is
+  real."
+- His invented particulars appear only in `messages` and `practice` (Budi Contoh, born 8
+  August 1959, blood taken and visit on 24 March 2023, identity number 9900000000000017,
+  message sent at three in the morning on 25 March).
+- "The district" is the invented district. "The practice clinic" is the simulated clinic of
+  2,500 patients (`requests`, `decision-support`). "The test bench" is the 60 simulated tubes.
+  "The log" is the simulated access log of 90 days.
+- The woman of `context` is invented for that chapter and is never one of the 303.
+- Disease counts keep their file. The repaired copy has 138 with a narrowed vessel, the
+  original Cleveland file 139, all four hospitals 509 of 920.
+- No chapter dates the story itself. Dates that belong to data stay.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
+|---|---|---|---|---|---|
+| 10 | `information` | What the Folder Does Not Say | A call to answer | "233 what?" Datum, information, knowledge, interoperability | One line we can vouch for, and "Send us the rest" |
+| 20 | `records` | One Patient, Five Folders | Something to find out | One visit in the folder; district registers | We send ours with a note; "not written here" is not "none" |
+| 30 | `levels` | Connected Is Not Understood | A fault found and proved | The file opens and is read wrong. Four levels | Send the code book and have the receiver read a patient back |
+| 40 | `exchange` | Where Should the Records Live? | A proposal comes out smaller | "Connect everybody to everybody." Hub, three homes | The doctor crosses out most wires and keeps one, to the clinic that is waiting |
+| 50 | `structure` | A Place for Everything | A riddle on a form | 03/04/50, places, kinds of nothing, a schema | The records officer telephones the sender |
+| 60 | `messages` | A Message at Three in the Morning | A thing to take apart | A version 2 message read bar by bar | The message cannot say whether the blood in the tube was the patient's |
+| 70 | `resources` | Small Pieces That Point at Each Other | A job while a caller waits | Only the blood pressure is wanted. Pieces and references | The other doctor gets a pressure with no way to tell when it was taken |
+| 80 | `requests` | Ask Politely | A question asked wrongly, then right | The last three pressures, on the practice clinic | An empty answer, explained by reading what the server says was asked |
+| 90 | `profiles` | Optional Means Missing | A success that is hollow | A record passes with no content | "303 pass. 1,212 boxes say unknown" |
+| 100 | `classification` | The Drawer Called Other | A form with one empty box | "Which code?" Drawers, 2020, coders, ICD-11 | A code fit for counting and too coarse to say what the patient has, so the words go along |
+| 110 | `terminology` | A Heart by Any Other Name | A pile to be counted | Concepts, a tree, the obvious question misses | The doctor writes the counting rule beside the number |
+| 120 | `laboratory` | Two Hundred of What? | Three slips to reconcile | One tube, three answers. LOINC, units | Keep what was sent beside the code, and telephone about March |
+| 130 | `mapping` | Lost in Translation | A trial run on the desk | There and back, "how well", rows that fall off | "The codes fit." The doctor signs |
+| 140 | `context` | Not Her, Her Mother | A record read by its subject (the turn) | "That was my mother." One code, five sentences; who, whether, how sure | The doctor asks for every record sent since the signature and reads each line |
+| 150 | `identity` | Is This the Same Person? | A sorting with a cost | Printouts, weights, twins, who is missed | Two filed together and one apart after a call, and a pile that still needs a person |
+| 160 | `quality` | Good Enough for What? | A verdict to be refused | "The data are bad." "For what?" | No mark for the director; what can and cannot be studied |
+| 170 | `common-model` | Four Hospitals, One Question | A job under a ban | The script travels and only counts come back | The answer depends on who was sent for the test, and the files do not say |
+| 180 | `aggregate` | Typed Again Every Monday | A gap to explain | A nurse tallies what the computer holds. DHIS2 | The sentence has to be written first, and two computers allowed to talk |
+| 190 | `metadata` | A File Nobody Can Find | Something that cannot be answered | "Which version?" FAIR, a fingerprint | Which file the old report used cannot be told |
+| 200 | `privacy` | Nobody's Name Is in It | A demonstration that goes too far | The neighbour in a file without names | Three columns go, and nobody opens the neighbour's row again |
+| 210 | `access` | Who Looked? | An inquiry | 41 accounts on one record | Keep the emergency door, and name somebody to read what comes through it |
+| 220 | `decision-support` | The Alarm That Cried Wolf | A complaint to count | "It beeps at everybody." | What to miss is written down, and the doctor puts the doctor's own name beside the first question |
+| 230 | `adoption` | The System Nobody Used | A scene to explain | Notes on the screen and a paper book under the desk | Faults mended, a second pair of hands, and a rule for stopping |
+| 240 | `practice` | The Folder Travels | The first call again | One record end to end, a step left out, a checklist and chapter list, the read-back | The date on the cover |
+
+**Anchors to keep.** None inside chapters. Chapter pages are linked from other courses, and
+`digital-health` leans on `requests`, `adoption` and `practice`.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours
 differ:
@@ -1580,10 +2380,9 @@ differ:
   needed, codes and units, resources, check, send, receive, read, log. What the other doctor sees.
   Count what each step would have lost without it. Common mistakes on a page; who pays, who decides,
   who keeps it alive; national platforms, with Indonesia's circular of May 2023 as an example
-  (below); a checklist; what was left out (genomics, imaging in depth, telemedicine, language models that code text); a
-  map of the course: which chapter for which problem. The author's own project, Konsulin (`/work/konsulin/`), may be
-  named once, as such. It closes this course, and the ministry's call opens `digital-health`:
-  the other courses asked what the numbers say, this one whether they still say it elsewhere.
+  (below); a checklist; what was left out (genomics, imaging in depth, telemedicine, language models that code text);
+  which chapter for which problem. The author's own project, Konsulin (`/work/konsulin/`), may be
+  named once, as such.
 
 **The map that chapters share.** `resources`, `profiles`, `mapping`, `common-model` and
 `practice` turn the clinic's columns into standard codes in the same way. In words:
@@ -1632,12 +2431,12 @@ get to read the regulation behind it, Permenkes 24/2022: name it, do not describ
 
 ### Digital Health Systems and Infrastructure
 
-The folder has arrived in the other town, and somebody could read it. The telephone rings
-again. This time it is the ministry: "Good. Now do it for a whole province, every day."
-Somebody new gets off the bus with a laptop and a torch: **the engineer** ("the engineer":
-no name, no gender). The doctor asks what the patient gets, the engineer what happens when
-it breaks; each is sometimes right. The records officer, the director, the health officer and
-the statistician look in. "You" go along. A reader may start here.
+**The book.** You look after the numbers at a heart clinic in the capital of an invented
+province. The ministry telephones. It wants a record from every place of care in the province,
+every day, and it wants to hear on one page how. The director believes the job is nearly done,
+because the province has a shared platform, a pilot that went well and nearly every place
+joined to it. The doctor asks what a patient gets, and a newly arrived engineer asks what
+happens when it breaks. On the table is the ministry's envelope with a list of 40 programs.
 
 **The course before asks whether a record keeps its meaning. This one asks what must stand
 behind the screen so that the record is there at all**: power, machines, owners, money, law,
@@ -1656,40 +2455,106 @@ whether a place is ready, read a national blueprint, keep a list of facilities t
 where machines stand, turn a percentage into hours, prepare for an attack, release a change
 safely, choose which visits go online, open the record to patients, see who is left out, ask an
 app for evidence, say who decides, price ten years, grow beyond a pilot, compare countries,
-explain the European Health Data Space, find out what users need, build the team, learn from the data
-and judge a model. The papers are in [digital-health-references.md](digital-health-references.md).
+explain the European Health Data Space, find out what users need, build the team, learn from
+the data and judge a model. The papers are in
+[digital-health-references.md](digital-health-references.md).
 
-| Weight | Directory | Title | Date | Opens with | Ends with |
+- **Conflict.** The director, and at first others too, want one thing that settles the matter
+  (an app, a bigger box, a contract, free software, a pilot's figure). Each chapter finds
+  something behind the screen that it does not supply.
+- **Turn**, `scale`. The director has the report ready for the ministry. The pilot places sent
+  86% of their visits to the platform and nearly every place had joined, so the province is
+  done. Counted over all visits, the platform saw 60%. The pilot stood on better ground and
+  had the project team beside it. Connecting a place had been taken for getting its records.
+- **After the turn** people ask what a share is divided by and who is there when the helpers
+  have gone. The director asks what arrived in other countries before asking what was built,
+  and accepts in `models` that a model stays in a drawer.
+- **End**, `practice`. The page answers the ministry's call, starting from one child's missed
+  vaccination and saying when to pause. The last image is Monday with the power out, a charged
+  laptop, a printout and the nurse ringing the first name. Today somebody can read the records.
+
+**Cast.** Made-up patients are also written without "he" or "she".
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry | "we cannot tell" when so | move from the screen to the desk |
+| the doctor | wants something a patient gets | concrete questions, a quick theory | asks what a full-looking screen leaves out |
+| the engineer | wants it to work when it breaks | dry, counts on fingers | pays for their own update and for knowledge kept in one head, then writes it down |
+| the director | wants a thing to announce | likes one number | asks what it is divided by |
+| the records officer | wants true and lawful records | precise, with a pencil | ends counting the list against the book |
+| the health officer | wants everybody reached | asks where people went | gets the power to pause |
+| the statistician (`governance`, `learning`, `practice`) | wants like compared with like | speaks rarely and to the point | does not change |
+| the nurse | wants to get through the queue | few words, about the work | left out, then watched, then at the table |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| The pilot's chart on the director's wall | `landscape` | `scale`: 86% against 60%, and the chart comes down; `practice`: the pause rule |
+| The nurse nobody asked | `architecture` (one name typed seven times) | `governance`, `needs`, `practice` |
+| The drawer of paper forms | `system` | `reliability` (the drill), `security`, `practice` |
+| The copy that has not been brought back | `hosting` | `security`: restore takes 22 hours against a promised 8 (the promise is in `reliability`); `team`; `practice` |
+| The woman expecting a child, typed seven times | `architecture` | `practice`: she is back and the programs have their own lists |
+| Money with a date | `landscape` | `architecture`, `governance`, `ownership`, `practice` |
+
+**Fixed wording and shared facts.**
+
+- "An invented province of ten districts with 120 places of care". Say "places of care".
+- "The platform" is the computers and services that all the province's programs share. It
+  already runs, on a box in the health office by the kettle.
+- The joining is past history in every chapter. Five pilot places from January 2022, then
+  waves 2 to 6 of 23 places, 115 joined by July 2023, 5 with no network.
+- "The list in the envelope" is the 40 invented programs. "Program" is software; a health
+  "programme" keeps that spelling.
+- "The desk" is a health centre with one desk, a fan, a drawer and the nurse. It is never
+  matched to a row of the data.
+- "The folder" is 303 patients examined at the Cleveland Clinic in the 1980s (302 different in
+  `models`).
+- One value everywhere: 51 places on a program and 69 on paper; 1,675 of 4,132 staff trained;
+  18 places with a technician; 5 with no network; 24 of 40 programs with own lists; 17 of 40
+  with money ending by 2024; 44 stops, 4,422 minutes, 99.16%; 13 update stops, 1,495 minutes;
+  3,041 calls, 312 in July 2023; 60% of visits seen in December 2023.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
 |---|---|---|---|---|---|
-| 10 | `landscape` | An App for Everything | 2024-01-06 | The ministry's call. A list of forty programs is in the envelope, and somebody wants a forty-first | We know what they are for. What do they all stand on? |
-| 20 | `system` | Under the Screen | 2024-01-13 | One visit is typed in. It took four seconds. "What had to work for that?" | Everything rests on something. What is at the very bottom? |
-| 30 | `ground` | No Power, No Record | 2024-01-20 | A health centre at noon, the fan stops, and so does the record | We know what each place can carry. Who has a plan for the whole? |
-| 40 | `architecture` | A City Without a Plan | 2024-01-27 | One nurse, seven programs, the same name typed seven times | One shared list, then. Of what, and whose? Start with something simple: the clinics themselves |
-| 50 | `registries` | Three Lists of the Same Clinics | 2024-02-03 | "How many places of care are there?" Three offices, three numbers | The list is right today. On which computer does it live? |
-| 60 | `hosting` | Somebody Else's Computer | 2024-02-10 | A humming box under a desk, next to the kettle | It has a home. How often is it at home? |
-| 70 | `reliability` | Ninety-Nine Per Cent | 2024-02-17 | The contract promises 99%. The director is pleased. The engineer reaches for a calculator | These stops were accidents. What if somebody wants it to stop? |
-| 80 | `security` | The Day the Screens Went Black | 2024-02-24 | A Friday in May 2017, hospitals in England | We can keep strangers out. No cause cost more minutes than our own changes |
-| 90 | `safety` | A Small Update on Tuesday | 2024-03-02 | One line changed, and a list of allergies looks empty | The machine is safe enough. Now, whom does it reach? |
-| 100 | `telehealth` | The Doctor on the Telephone | 2024-03-09 | A patient travels four hours for four minutes | He can hear us from home. Can he also see what we wrote? |
-| 110 | `portal` | My Own Folder | 2024-03-16 | "May I see that?" The patient turns the screen round | Eight in ten in one country look. And the other two? |
-| 120 | `divide` | Who Is Left Outside? | 2024-03-23 | The desk closes, booking is online now, and the queue is gone. So are some patients | We can open the door wider. Is it worth going through? |
-| 130 | `evidence` | Does the App Work? | 2024-03-30 | "Forty-eight thousand downloads!" | We can tell good from popular. Who decides what the province gets? |
-| 140 | `governance` | Who Decides? | 2024-04-06 | Everybody at the table wants a standard. Each has brought one | It is decided. And who pays? |
-| 150 | `ownership` | Who Pays for Year Five? | 2024-04-13 | "The software is free," says the director | We can pay for five places. We have 120 |
-| 160 | `scale` | The Pilot That Never Grew Up | 2024-04-20 | It worked beautifully in five places | Others have done this for whole countries. What did they learn? |
-| 170 | `countries` | Six Roads to One Record | 2024-04-27 | The engineer unrolls a map with six pins | Each country can read its own records now. What if the patient crosses a border? |
-| 180 | `borders` | A Prescription Abroad | 2025-06-07 | A year later. A patient is on holiday, the tablets are at home | His data may cross for his own care. May they also be used for somebody else's? |
-| 190 | `reuse` | May We Ask Your Data? | 2025-06-14 | A letter from a university: "We would like your records" | There is a law and there is a permit. We have still not asked what the nurse needs |
-| 200 | `needs` | Ask the Nurse First | 2025-06-21 | A beautiful drawing of a screen, made by nobody who had seen the desk | We know what to build. Who builds it, and who is there when it breaks? |
-| 210 | `team` | The Engineer Goes on Holiday | 2025-06-28 | A note on the door: "Back on the 15th" | The team is there, and the data come in every night. For what? |
-| 220 | `learning` | What Changed Because of It? | 2025-07-05 | A report nobody opened, for the thirtieth month | People can learn from it. "Could a machine?" asks the director, holding a brochure |
-| 230 | `models` | Can We Plug In an AI? | 2025-07-12 | The brochure promises 95% | We have every piece. The ministry calls again: "So, on Monday?" |
-| 240 | `practice` | The Plan on One Page | 2026-12-28 | "One page," says the ministry | The end of the course. Who decides, and how? That is the last course |
+| 10 | `landscape` | An App for Everything | A call, then a list to sort | The ministry rings; the director wants one app. The 40 sorted by five questions | The director writes "everything" beside "which problem" and crosses it out |
+| 20 | `system` | Under the Screen | A job taken apart | Four seconds to save. Ten things, three layers | A drawer of blank forms as the second tool, which works only if somebody knows who fills one in |
+| 30 | `ground` | No Power, No Record | A fault and what survives it | The fan stops at noon. Five checks, an offline queue | Yes for an afternoon without power, and most places are short of something for a year |
+| 40 | `architecture` | A City Without a Plan | Something odd to explain | One woman, seven programs. Building blocks, X-Road | The first step is one shared list of places, a test of whether the province can run a shared thing |
+| 50 | `registries` | Three Lists of the Same Clinics | A puzzle with a pencil | 125, 101 and 80. What one place is | A master list with a named keeper, and a date on the director's number |
+| 60 | `hosting` | Somebody Else's Computer | A purchase to decide | A bigger box to sign for. Load, peak, cloud, residency | No order placed; three things to find out this week |
+| 70 | `reliability` | Ninety-Nine Per Cent | A claim comes out smaller | The contract on the table. 99.16% by the clock | What to write before signing, including a return time nobody has tried |
+| 80 | `security` | The Day the Screens Went Black | A story, then a drill | A restore tried. 2017, 2021, breaches, a risk register | A list of whom to call, pinned up by the kettle |
+| 90 | `safety` | A Small Update on Tuesday | A fault found and repaired | An update makes allergies look like none. Hazard log, rollback | The engineer's own name and a date against the hazard |
+| 100 | `telehealth` | The Doctor on the Telephone | Two people both right | Four hours' travel for four minutes. Ten visits sorted | The patient agrees to a call, with a number to ring |
+| 110 | `portal` | My Own Folder | A request across the desk | "May I see that?" Release, proxies, corrections | The patient's own sentence goes beside the old line, which stays |
+| 120 | `divide` | Who Is Left Outside? | An absence to explain | The empty bench. Gaps and a ladder | The desk reopens, and the health officer counts who has not come back |
+| 130 | `evidence` | Does the App Work? | A claim under test | 48,000 downloads. A trial and its attrition | No order for the whole province; a trial with a date |
+| 140 | `governance` | Who Decides? | A meeting | Six bring six standards. One name per decision | The sheet is signed, with two chairs still to fill |
+| 150 | `ownership` | Who Pays for Year Five? | A budget | "The software is free." Ten years of cost, lock-in | Five places would cost more than half of what the whole province would |
+| 160 | `scale` | The Pilot That Never Grew Up | A report that cannot be sent (the turn) | The page says done. All visits counted, waves, help calls | A new page begins with 60 of every 100 visits, and the chart comes off the wall |
+| 170 | `countries` | Six Roads to One Record | A survey with fixed questions | Six countries, the same questions | A law can order a record, but what arrives has to be counted |
+| 180 | `borders` | A Prescription Abroad | A traveller at a counter | The European Health Data Space, rights | Tablets the old way, and the doctor will still ask what else there is |
+| 190 | `reuse` | May We Ask Your Data? | A letter to answer | Secondary use, permits, opting out | The notice to patients goes out before the reply is sent |
+| 200 | `needs` | Ask the Nurse First | An afternoon observed | A drawing made without the desk. Testable requirements | The nurse changes one of five, and the drawing goes back in its tube |
+| 210 | `team` | The Engineer Goes on Holiday | A crisis, then a rota | "Back on the 15th." Calls, roles, a log book | A log book in three handwritings, and the engineer starts writing down the rest |
+| 220 | `learning` | What Changed Because of It? | Something that does not happen | A report unread for months. One round timed | One line with a name and a day, and the sending place gets its own curve back |
+| 230 | `models` | Can We Plug In an AI? | A brochure meets the folder | 95% promised. Local check, drift, law | The director puts the passport, weak lines and all, in a drawer with the model |
+| 240 | `practice` | The Plan on One Page | A job by a date | A child who does not come back. Waves, a pause rule, the page, the law | Monday with the power out, and today somebody can read the records |
+
+**Anchors to keep.** None.
 
 **Dates.** The European Health Data Space became law in 2025, so `borders` and what follows it
 come after that, and `practice` last. A chapter speaks from its own date: "in 2023" or "since" only
 where true of that day, and nothing later is called known. `borders` and `reuse` say once, in the
 text, that the regulation was read as published in March 2025. Only `practice` may say what came after.
+The pages are dated January to April 2024
+(`landscape` to `countries`), from June 2025 (`borders` to `models`) and 28 December 2026
+(`practice`).
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours differ.
 All data but `online`, `connect`, `breaches` and those named real are **simulated**:
@@ -1849,10 +2714,8 @@ All data but `online`, `connect`, `breaches` and those named real are **simulate
   when we stop; the steps of the guide; a plan for the province worked out with our numbers; **maturity**
   as a ladder, and its limits; the ten mistakes of this course; twelve questions for Monday; the European law as it stands today: general
   application from 26 March 2027, and three implementing acts of September 2026 (2026/2083, 2026/2098, 2026/2099: read each before naming what it says);
-  what we left out; a map of the course (which chapter for which trouble); the author's own project, Konsulin (`/work/konsulin/`), may be named
-  once, as such. **This closes the course** and hands over to `health-systems`: the others asked what numbers say and whether they still say it elsewhere, this one
-  whether anybody can read them on a Monday morning when the power is out. The last scene returns to the folder and the 303 patients, and to
-  `/lectures/`.
+  what we left out; which chapter for which trouble; the author's own project, Konsulin (`/work/konsulin/`), may be named
+  once, as such.
 
 **Do not repeat, link to it** (all in `/lectures/interoperability/` unless named): kinds of record and copies in `records`; levels of
 interoperability in `levels`; wires, hub, one store or index, chance that a store answers in `exchange`; messages, FHIR, profiles in
@@ -1867,12 +2730,11 @@ characters: no blame, no invented detail. For Indonesia use only the circular HK
 
 ### Health Systems and Policy Analysis
 
-The telephone rings once more, and it is the ministry again. This time nobody asks for records. "We have money for
-one thing," says the voice, "and high blood pressure is killing people. What do we do?" With the call comes **the
-adviser** ("the adviser": no name, no gender), who has to put an answer on a desk upstairs. The adviser is quick, knows
-who will be angry, and is not cynical. The doctor thinks of the patient, the health officer of those who never came, the
-director of the bill, the adviser of who will vote for it; each is sometimes right. "You" do the analysis. A reader may
-start here.
+**The book.** The ministry telephones with money for one thing, US$ 60,000 a year, because
+high blood pressure is killing people. You do the analysis, and the adviser has to put an
+answer on a desk upstairs. Four options are tried on an invented district before anybody pays.
+By the end of chapter one the reader knows that somebody upstairs wants one choice and that no
+one person can order it done.
 
 **The other courses ask whether something works. This one asks how a system behaves, how a decision is made, and what we
 can find out before we act.** The problem comes first, then the idea, then its name. Every abbreviation is written out at
@@ -1900,39 +2762,112 @@ observation do not count the same deaths over the same time: say so. In the raw 
 countries (`scotland.csv`): without the comparison the policy looks like a failure. Critics exist; name their point
 fairly. **Dates:** until 29 June 2024 the 65 pence are decided and not yet in force; from 12 October they are.
 
-By the end you can say what a health system is for, compare systems without a league table, find where care leaks out, judge
-whether there are enough staff and money in the right places, draw a feedback loop, read a policy with the policy triangle,
-explain why its time came, map who can stop it, read documents and interviews with rigour, state a problem, weigh options in
-the open, choose and build a simulation of the right kind, doubt it properly, choose when nobody knows the future, see a policy
-through to the last door, and write it on two pages. The papers are in [health-systems-references.md](health-systems-references.md).
+By the end you can say what a health system is for, compare systems without a league table,
+find where care leaks out, judge whether there are enough staff and money in the right places,
+draw a feedback loop, read a policy with the policy triangle, explain why its time came, map
+who can stop it, read documents and interviews with rigour, state a problem, weigh options in
+the open, choose and build a simulation of the right kind, doubt it properly, choose when
+nobody knows the future, see a policy through to the last door, and write it on two pages. The
+papers are in [health-systems-references.md](health-systems-references.md).
 
-| Weight | Directory | Title | Date | Opens with | Ends with |
+- **Conflict.** The adviser wants an answer that fits on a line, and it keeps growing. The
+  director wants something that can be bought and seen. The health officer asks whom it
+  misses. Visits become the favourite, and every sum that favours them charges nothing for
+  finding the people never told that their pressure is high.
+- **Turn**, `robust`. In five futures visits have the smallest worst regret, and the doctor
+  says the choice holds. The health officer asks who finds these people for nothing. At US$ 10
+  more for each person visited, the worst regret is no longer smallest for visits. The turn
+  comes between US$ 5 and US$ 6, and nobody knows the price.
+- **After the turn** nobody gives the number for visits without the price beside it. The two
+  pages print the missing cost, and the director now reads for price.
+- **End**, `practice`. The council votes eight to one for a year of visits with four triggers.
+  The director votes against, for a reason the adviser cannot fully answer. The decision and
+  the dissent are written on the old plan, now out of its wrapper.
+
+Part one ends knowing that the system pushes back, part two with what people said and how far
+to trust it, part three with four options and no winner, part four with a winner that rests on
+a price, part five with a decision.
+
+**Cast.**
+
+| Who | Does and wants | Trait | How they change |
+|---|---|---|---|
+| you | want to say what the numbers carry | plain; "we cannot tell" | learn to say what was left out |
+| the adviser | wants one line for upstairs | quick, knows who will be angry, not cynical | from one number to two pages with the missing price on the first |
+| the doctor | wants the patient not forgotten | short questions about real use | from "which is best" to "what have you assumed?" |
+| the health officer | answers for those who never came | "Whose?", "Who was asked?" | from an unread table to a question that is heard |
+| the director | wants something buildable | decisive, wants a count; sometimes right | from vans and ribbons to reading the price |
+| the statistician | checks before believing | dry, asks for one picture or test | does not change |
+| the records officer | wants the count to be right | brings files | writes down the dissent |
+| the minister (late, `brief`) | wants to be told what to do | brisk | |
+| a nurse of a far centre | wants to get through the day | "On Tuesdays I go" | speaks in `simulation`, `documents`, `implementation`, `brief` |
+
+**Threads.**
+
+| Thread | Planted | Paid |
+|---|---|---|
+| Finding the never told costs money and the sum charges nothing | `coverage`, without a signal; again in `tradeoffs`, `microsimulation`, `trust` | `robust` (the turn), `brief`, `practice` |
+| The plan for blood pressure still in its wrapper | `policy` | `agenda`, `practice` |
+| The health officer's table, never answered | `agenda` | `brief` |
+| Nobody from the villages is asked | `actors`, `documents`, `problem` | `brief`, `practice` (left open and said) |
+| The food makers nobody telephoned | `policy` | `robust`, `brief`, `practice` |
+| Who will do the visits | `coverage`, `workforce`, `documents` | `implementation` |
+
+**Fixed wording and shared facts.**
+
+- The options, always by these names and in this order, are **carry on as now**, **free
+  tablets**, **nurses and volunteers who visit** and **less salt in food**.
+- "The call" is the ministry's, "the sum" the envelope calculation, "the model" `policy.R`,
+  "the envelopes" the five futures, "the two pages" the brief. "Triggers" are defined in
+  `robust` and linked afterwards.
+- The province has 120 places of care (10 hospitals, 72 health centres), 10 districts and
+  4,132 staff.
+- Of 6,699 with high blood pressure, 1,781 were told, 1,419 treated, 620 controlled and 4,918
+  never told.
+- Visits reach 4,211 at US$ 58,954; tablets add 179 (US$ 38,352); salt reaches 20,399 (US$
+  20,399). Over 40 runs the deaths put off are 59, 38 and 4 (visits, salt, tablets) and the
+  years of life 720, 394 and 59. One run or ten gives 61, 38, 4, so each place says which.
+- Carry on as now means 4,785 dead in 20 years in one run and 4,770 as the mean of 40.
+- "Avoided" means put off beyond the 20 years, said once in each chapter that uses it.
+- 498 nurses are in post and 465 needed, with 26 of 72 centres short; 41 left and 35 were
+  hired in 2023.
+- Every chapter says what is real, simulated or invented.
+
+**The chapters.**
+
+| Weight | Directory | Title | Shape | What happens | Ends on |
 |---|---|---|---|---|---|
-| 10 | `whole` | Nobody Runs It | 2024-05-04 | "Who runs it?" asks the adviser. Everybody at the table points at somebody else | We know what it is for. Is ours any good? |
-| 20 | `performance` | Good, Compared to What? | 2024-05-11 | A newspaper with a league table, and our country in the middle of it | A country's average is fair to nobody in it. Where does care get lost here? |
-| 30 | `coverage` | The Leaking Pipe | 2024-05-18 | A hundred people with high blood pressure at one end of a pipe, nine at the other | One leak has a name: nobody was there. Are there too few nurses? |
-| 40 | `workforce` | Enough Nurses, Wrong Places | 2024-05-25 | "We need more nurses," say all 72 health centres | The nurses follow the posts, and the posts follow the money |
-| 50 | `money` | Follow the Money | 2024-06-01 | A budget is signed in January. The cotton wool arrives in November | More money, more nurses, and the queue is as long as before. Why? |
-| 60 | `feedback` | The Cure That Filled the Queue | 2024-06-08 | An evening clinic opens to shorten the queue. In spring the queue is back | We know how the system moves. Who decides to push it? |
-| 70 | `policy` | The Law on the Shelf | 2024-06-15 | The adviser finds the plan for blood pressure. It is from last time, and still in its wrapper | A good plan lay there for years. What makes somebody pick one up? |
-| 80 | `agenda` | Why Now? | 2024-06-22 | A bus crash fills the front page. The same number died of strokes on Tuesday | The window is open. Who stands in front of it? |
-| 90 | `actors` | Who Can Say No? | 2024-06-29 | Twenty names on a sheet, and a pencil | The map is made of what people told us. How far may we believe it? |
-| 100 | `documents` | What the Paper Says | 2024-10-12 | "Nine in ten centres visit their patients," says the report. The nurse laughs | We have heard what is wrong. Say it in one sentence |
-| 110 | `problem` | The Right Problem | 2024-10-19 | "The problem is that we have no vans," says a letter | Four options on one table. Each is the best at something |
-| 120 | `tradeoffs` | Weigh It in the Open | 2024-10-26 | Three people, one table of facts, three winners | Two options look alike on paper. Can we try them before we pay? |
-| 130 | `simulation` | A Province in a Box | 2024-11-02 | "Try it on somebody else first," says the doctor. There is nobody else | Start with the simplest thing that moves: a bath |
-| 140 | `stocks` | Water in the Bath | 2024-11-09 | A ribbon, a school, a speech, and next year fewer nurses than before | That was years. Now a single morning |
-| 150 | `queues` | The Eight O'Clock Queue | 2024-11-16 | Thirty people at a closed door, and it is raining | All patients were alike there, but for their minutes. Lives are not |
-| 160 | `microsimulation` | Twenty Thousand Lives, One at a Time | 2024-11-23 | The adviser wants one number. The health officer wants to know whose | Everybody lived alone in that computer. People do not |
-| 170 | `agents` | They Talk to Each Other | 2024-11-30 | A village in 1861, a school, and one child with a cough | It looks so real. That is the danger |
-| 180 | `trust` | The Forecast and the Facts | 2024-12-07 | "The model says," says the adviser. "Which one?" asks the doctor | We know how far to trust it. The future still will not sign anything |
-| 190 | `robust` | Good Enough in Every Future | 2024-12-14 | Five envelopes, each with another future | We have a choice that holds. Somebody has to do it |
-| 200 | `implementation` | The Nurse Decides | 2024-12-21 | One rule, two villages, and two nurses who are both right | We know what it takes. Upstairs they have ten minutes |
-| 210 | `brief` | Two Pages for the Minister | 2024-12-28 | "I read the first page in the lift," says the minister | It has been read. Now they vote |
-| 220 | `practice` | The Vote | 2025-01-04 | Raised hands, one kept down | The end of the course, and of all the courses |
+| 10 | `whole` | Nobody Runs It | A job arrives by telephone | The call, four options, "Who runs it?" One invented week | Whichever option wins, people must carry it out, and the minister cannot simply order them all |
+| 20 | `performance` | Good, Compared to What? | A claim comes out smaller | A league table, then a small index of our own | A national figure cannot see the village |
+| 30 | `coverage` | The Leaking Pipe | Something odd to explain | 9 of 100 get through. Five doors, effective coverage | Tablets cannot reach the untold; that nobody had time is so far only hearsay |
+| 40 | `workforce` | Enough Nurses, Wrong Places | A number wanted | "We need more nurses." Work-based need, distance, task sharing | Enough nurses in the wrong places, with hours scarcest where visits would start |
+| 50 | `money` | Follow the Money | Something odd to explain | Cotton wool in November. Pooling, purchasing, a formula | Print a formula's weights, and give every sum a release date |
+| 60 | `feedback` | The Cure That Filled the Queue | A fault explained | An evening clinic and a longer queue. Loops | No fourth evening until somebody has counted who is outside |
+| 70 | `policy` | The Law on the Shelf | A parcel opened | The plan in its wrapper, Scotland, the triangle | The policy is what the desks do and leave alone, and the plan stays on the table |
+| 80 | `agenda` | Why Now? | A result nobody heard | A bus crash and strokes. Streams and frames | The health officer starts on one sentence on the back of the table |
+| 90 | `actors` | Who Can Say No? | A job, to draw the map | Twenty names, one veto, conflict of interest | Visits lead thinly, partly on wishes known only at second hand |
+| 100 | `documents` | What the Paper Says | A claim tested by two readers | "Nine in ten", and coding by hand | "Says who?" Not one village head |
+| 110 | `problem` | The Right Problem | A draft repaired | A letter about vans; a problem sentence and dated criteria | No village head and nobody never told had a hand in the page |
+| 120 | `tradeoffs` | Weigh It in the Open | Three readers, one sheet | Dominance, scores, three winners | On this sheet visits and salt cannot be parted |
+| 130 | `simulation` | A Province in a Box | A drawing for a plan | "Try it on somebody else first." Which kind of model | Start with nurses over years, then the smallest model that can part the options |
+| 140 | `stocks` | Water in the Bath | A result for somebody who wants a ribbon | A new school and halving the leaving | Keep the nurses, train more, expect nothing before year 5 |
+| 150 | `queues` | The Eight O'Clock Queue | A claim tested by replay | The door in the rain, a third nurse, spread times | Try times first and count who keeps them; the third nurse stays as fallback |
+| 160 | `microsimulation` | Twenty Thousand Lives, One at a Time | Two people want two numbers | "One number." "Whose?" | Two numbers for each option, a line on who gains, and the price not counted |
+| 170 | `agents` | They Talk to Each Other | An old record, then a temptation | Hagelloch, boxes and agents, closing classes | "We chose the numbers" goes under the picture |
+| 180 | `trust` | The Forecast and the Facts | A letter redrafted | "The model says." Checks, calibration, Scotland | A longer, truer letter, with nobody yet named to check it |
+| 190 | `robust` | Good Enough in Every Future | A winner finds its price (the turn) | Five envelopes, regret, the finding priced | A year of visits with four triggers, the first a price that can be found out |
+| 200 | `implementation` | The Nurse Decides | Two people, one rule | River and hill, the chain, decision space | The stopping rule would fail, so the plan changes first |
+| 210 | `brief` | Two Pages for the Minister | A draft cut | No answer found on page one; three repairs | The minister turns back to the villages left out. "The council votes next week" |
+| 220 | `practice` | The Vote | A vote | Eight hands up, one down, triggers, a year from now | The decision and the dissent on the old plan. The council does not know who was right |
+
+**Anchors to keep.**
+
+- `/lectures/health-systems/agents/#shake-everybody-together` (linked from `trust`).
 
 **Dates.** Saturdays, with a pause for the course on health economics. A chapter speaks from its own date: nothing later is
 called known. `documents` opens after the summer: one sentence says so.
+
+**Notes on each chapter.**
 
 What each one teaches, and with which data. The numbers are ours, to notice when yours differ.
 
@@ -2031,8 +2966,8 @@ What each one teaches, and with which data. The numbers are ours, to notice when
   (Cairney and Oliver 2017); honest broker or advocate; a plain-language version for the villages; what must not be left out: who paid, who gains, what we do not know. Charts for readers are in `data-visualization/audience`: link.
 - `practice` (everything): the council votes: scene. The whole analysis in one pass, each step with its number and its chapter; visits, the poorest villages first, for a year, with triggers for
   a change to salt: one person votes against and has a point; a year later what would tell us; **twelve questions** of a good analysis; ten common mistakes (of this course); what the course left out (law, global health politics, general equilibrium, participatory
-  methods in depth); a map of the course: which chapter for which trouble. **This closes the course and all courses.** The last scene returns to the folder and the 303 patients of the first chapter, and to `/lectures/`: the first course asked what a typical patient looks like, this one what we owe
-  to people we will never meet.
+  methods in depth); which chapter for which trouble. It ends on the vote and on what we owe to people we will never
+  meet.
 
 **Do not repeat, link to it.** Cohort models, budgets, thresholds: `health-economics/model`, `budget`, `comparison`. Insurance, fees, payment, burden: `health-economics/insurance`, `demand`, `equity`. Priority scores: `community-epidemiology/report`.
 Trials, before and after, carrying results over: `community-epidemiology/trial`, `evaluation`, `generalizability`, `time-series/intervention`. Reproduction number: `community-epidemiology/transmission`. Governance, scale and countries in the digital sense: `digital-health/governance`, `scale`,
