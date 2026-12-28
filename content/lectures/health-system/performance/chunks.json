@@ -1,5 +1,48 @@
 {
-  "chunks": {},
+  "chunks": {
+    "fig-money": {
+      "alt": "Scatter plot on two log scales. A broad band of countries falls from the upper left, where little is spent and often more than 50 children in 1,000 die, to the lower right, where much is spent and fewer than 5 die. Sri Lanka, Thailand, Viet Nam and Indonesia lie in the lower half of the band, Sri Lanka lowest. The United States is at the far right, about level with Sri Lanka.",
+      "caption": "Real figures for 2019, World Bank: child deaths against health spending per person in international dollars. One dot per country. On both axes, equal steps are equal multiples.",
+      "code": "five$x <- c(75, 2200, 2400, 70, 6500)\nfive$y <- c(3.4, 2.1, 40, 9, 22)\nggplot(money, aes(health_ppp, child)) +\n  geom_point(alpha = 0.35) +\n  geom_segment(data = five, aes(x = x, y = y, xend = health_ppp,\n               yend = child), colour = \"#484d54\", linewidth = 0.4) +\n  geom_point(data = five, colour = \"#8a4b00\", size = 3) +\n  geom_label(data = five, aes(x, y, label = country), border.colour = NA,\n             fill = \"white\", label.padding = unit(0.1, \"lines\")) +\n  scale_x_log10(breaks = c(100, 500, 2000, 10000),\n    labels = c(\"100\", \"500\", \"2,000\", \"10,000\")) +\n  scale_y_log10(breaks = c(2, 5, 10, 20, 50, 100, 200)) +\n  labs(x = \"Spending per person (Int$, 2019)\",\n       y = \"Child deaths per 1,000 births\")",
+      "figure": "figures/fig-money-1.svg",
+      "output": ""
+    },
+    "fig-ranks": {
+      "alt": "A chart of ranks under three rules: geometric mean, plain mean, worst service. Most grey lines run nearly level between the first two rules and cross towards the third. Indonesia goes from 49th to 51st to 25th, Romania from 43rd to 46th to 16th, Japan from 32nd and 32nd down to 54th, and Thailand stays near the top at 13th, 12th and 12th.",
+      "caption": "Real figures for 2019, World Bank. The rank of the 77 countries under three rules, 1 at the top. Grey lines are the countries not named.",
+      "code": "library(ggplot2)\npicked <- c(IDN = \"#8a4b00\", JPN = \"#0f7981\",\n            ROU = \"#7a3b8f\", THA = \"#161c26\")\nlong <- data.frame(\n  code = rep(league$code, 3), country = rep(league$country, 3),\n  rule = rep(1:3, each = nrow(league)),\n  rank = c(league$r_geo, league$r_plain, league$r_worst))\nshown <- subset(long, code %in% names(picked))\nleft <- subset(shown, rule == 1)\nright <- subset(shown, rule == 3)\nggplot(long, aes(rule, rank, group = code)) +\n  geom_line(colour = \"#c9cbcd\", linewidth = 0.3) +\n  geom_line(data = shown, aes(colour = code), linewidth = 1.3) +\n  geom_point(data = shown, aes(colour = code), size = 2.5) +\n  geom_text(data = left, aes(x = 0.92, colour = code,\n            label = paste(country, rank)), hjust = 1) +\n  geom_text(data = right, aes(x = 3.08, colour = code,\n            label = paste(rank, country)), hjust = 0) +\n  scale_colour_manual(values = picked) +\n  scale_x_continuous(limits = c(0.1, 3.9), breaks = 1:3,\n    labels = c(\"geometric\\nmean\", \"plain\\nmean\", \"worst\\nservice\")) +\n  scale_y_reverse(breaks = c(1, 20, 40, 60, 77)) +\n  labs(x = NULL, y = \"Rank\") +\n  theme(legend.position = \"none\", panel.grid.major.x = element_blank())",
+      "figure": "figures/fig-ranks-1.svg",
+      "output": ""
+    },
+    "france": {
+      "code": "# typed from WHO's file of treatment outcomes, patients of 2019\ntotal <- 4814; success <- 581; died <- 70; lost <- 38; failed <- 0\nunknown <- total - success - died - lost - failed\nc(success = success / total, unknown = unknown / total)",
+      "output": "  success   unknown \n0.1206897 0.8568758 "
+    },
+    "indonesia": {
+      "code": "four <- unlist(idn[services])\nfour\nc(plain = mean(four), geometric = geometric(four), worst = min(four))",
+      "output": "  vaccinated       births tuberculosis   sanitation \n      85.000       94.700       83.000       80.177 \n    plain geometric     worst \n 85.71925  85.55082  80.17700 "
+    },
+    "load": {
+      "code": "systems <- read.csv(\"../files/systems.csv\")    # real, World Bank\nspending <- read.csv(\"../../data/spending.csv\") # real, World Bank\n\ny2019 <- subset(systems, year == 2019)\nservices <- c(\"vaccinated\", \"births\", \"tuberculosis\", \"sanitation\")\nfull <- complete.cases(y2019[services])\nleague <- y2019[full, ]   # countries with all four numbers\ngone <- y2019[!full, ]    # countries with a gap\n\ngeometric <- function(x) exp(mean(log(x)))  # fourth root of the product\nplace <- function(x) rank(-x, ties.method = \"min\")  # 1 is highest\nleague$geo <- apply(league[services], 1, geometric)\nleague$plain <- rowMeans(league[services])\nleague$worst <- apply(league[services], 1, min)\nleague$r_geo <- place(league$geo)\nleague$r_plain <- place(league$plain)\nleague$r_worst <- place(league$worst)\nranks <- league[c(\"r_geo\", \"r_plain\", \"r_worst\")]\nleague$move <- apply(ranks, 1, max) - apply(ranks, 1, min)\n\nof <- function(code) league[league$code == code, ]\nidn <- of(\"IDN\"); tha <- of(\"THA\"); jpn <- of(\"JPN\")\nrou <- of(\"ROU\"); fra <- of(\"FRA\")\nbiggest <- league[which.max(league$move), ]",
+      "output": ""
+    },
+    "missing": {
+      "code": "income <- table(y2019$income, ifelse(full, \"in\", \"out\"))\nincome\ntapply(y2019$child, ifelse(full, \"in\", \"out\"), median, na.rm = TRUE)\n# accept the latest figure from 2015 to 2019 instead\nrecent <- subset(systems, year %in% 2015:2019)\nrecent <- recent[order(recent$code, recent$year), ]\nlast <- function(x) if (all(is.na(x))) NA else tail(x[!is.na(x)], 1)\nrecent <- aggregate(recent[services], list(code = recent$code), last)\nrecent <- recent[complete.cases(recent), ]\nrecent$r_geo <- place(apply(recent[services], 1, geometric))",
+      "output": "                     \n                      in out\n  High income         35  29\n  Low income           7  17\n  Lower middle income 12  35\n  Upper middle income 23  35\n  in  out \n11.3 21.2 "
+    },
+    "money": {
+      "code": "money <- merge(y2019[c(\"code\", \"country\", \"child\")],\n  subset(spending, year == 2019)[c(\"code\", \"health_ppp\")])\nmoney <- money[complete.cases(money), ]\nfive <- money[match(c(\"LKA\", \"THA\", \"VNM\", \"IDN\", \"USA\"), money$code), ]\nfive",
+      "output": "    code       country child health_ppp\n102  LKA     Sri Lanka   7.2    508.187\n170  THA      Thailand  10.4    756.757\n187  VNM      Viet Nam  20.0    548.604\n77   IDN     Indonesia  21.8    345.046\n183  USA United States   6.5  10550.200"
+    },
+    "weights": {
+      "code": "set.seed(2019)\nw <- matrix(rexp(4000), ncol = 4)\nw <- w / rowSums(w)   # each row adds up to 1\nlogs <- log(as.matrix(league[services]))\ndrawn <- apply(w, 1, function(wi) place(as.vector(logs %*% wi)))\nours <- drawn[league$code == \"IDN\", ]\nquantile(ours, c(0, 0.05, 0.5, 0.95, 1))",
+      "output": "  0%   5%  50%  95% 100% \n  28   35   53   60   68 "
+    },
+    "whr": {
+      "code": "# typed from The World Health Report 2000, annex tables 1, 9 and 10\nwhr <- data.frame(\n  country = c(\"France\", \"Japan\", \"United States\", \"Indonesia\"),\n  spends = c(4, 13, 1, 154), achieves = c(6, 1, 15, 106),\n  performance = c(1, 10, 37, 92))",
+      "output": ""
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +105,17 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/performance/index.md": "bf4e770f3f7166b3ac956f5e0b4ca264a63bc898ce82c2dad5f605a165a67057",
-    "content/lectures/health-system/performance/index.qmd": "abfb987b68df1d43a4d93178bed76d2be0daf9d08bd20c7557c46a5621d1e96f",
+    "content/lectures/health-system/performance/figures/fig-money-1.svg": "dcc598b996b835a07595d1ea8009f0a3766a12933ab961c92d604fae5b84cdf9",
+    "content/lectures/health-system/performance/figures/fig-ranks-1.svg": "2b4ca80345418fedc5bdddabeab1231ae14bccb7f05dcdae340c6eede3ffe530",
+    "content/lectures/health-system/performance/index.md": "a542e365386744c13caa1922e84bf2e487338ea9d3b90255328a35c7295c5fc9",
+    "content/lectures/health-system/performance/index.qmd": "11999e57b27df948cd0f107b2641dd4892a8b05863eb568763f4f30444e18089",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
