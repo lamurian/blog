@@ -1,5 +1,51 @@
 {
-  "chunks": {},
+  "chunks": {
+    "countries": {
+      "code": "keep <- c(\"code\", \"income\", \"child\", \"early\")\nboth <- na.omit(merge(\n  systems[systems$year == 2000, keep],\n  systems[systems$year == 2019, keep],\n  by = c(\"code\", \"income\"), suffixes = c(\"_00\", \"_19\")))\nfaster <- with(both, child_19 / child_00 < early_19 / early_00)\nrich <- both$income == \"High income\"\nc(countries = nrow(both), child_faster = sum(faster),\n  rich = sum(rich), rich_child_faster = sum(faster[rich]))",
+      "output": "        countries      child_faster              rich rich_child_faster \n              183               154                57                37 "
+    },
+    "fig-speeds": {
+      "alt": "Two lines from 2000 to 2019, both starting at 100. Child deaths fall steadily to about 42, with a bump in 2004. Early deaths from four chronic diseases stay near 100 until 2010 and end near 93.",
+      "caption": "Real data, World Bank, Indonesia. Each line starts at 100 in 2000. The bump in 2004 is the year of the Indian Ocean tsunami.",
+      "code": "library(ggplot2)\nspeeds <- rbind(\n  data.frame(year = idn$year, y = 100 * idn$child / first$child,\n             of = \"child\"),\n  data.frame(year = idn$year, y = 100 * idn$early / first$early,\n             of = \"chronic\"))\nwords <- data.frame(year = c(2019, 2000), y = c(108, 34),\n  of = c(\"chronic\", \"child\"), side = c(1, 0),\n  label = c(\"early chronic deaths\", \"child deaths\"))\nggplot(speeds, aes(year, y, colour = of, linetype = of)) +\n  geom_line(linewidth = 1.2) +\n  geom_text(data = words, aes(label = label, hjust = side)) +\n  scale_colour_manual(values = c(child = \"#0f7981\",\n                                 chronic = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(child = \"solid\",\n                                   chronic = \"longdash\")) +\n  scale_y_continuous(limits = c(0, 112), breaks = 0:4 * 25) +\n  scale_x_continuous(breaks = c(2000, 2005, 2010, 2015, 2019)) +\n  labs(x = NULL, y = \"Level (2000 = 100)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-speeds-1.svg",
+      "output": ""
+    },
+    "fig-streams": {
+      "alt": "Three wavy lines run from left to right, labelled problem, solution and politics. Far along they come together inside a narrow shaded band labelled window, and then part again.",
+      "caption": "A drawing, not data. Three streams run apart and meet for a short time. After Kingdon.",
+      "code": "x <- seq(0, 10, by = 0.05)\napart <- 1 - exp(-(x - 7)^2 / 2.5)\nstream <- function(height, shift, name) data.frame(x = x,\n  y = 2 + apart * (height - 2 + 0.15 * sin(2 * x + shift)),\n  of = name)\nstreams <- rbind(stream(3.3, 0, \"problem\"),\n  stream(2, 2, \"solution\"), stream(0.7, 4, \"politics\"))\nnames_at <- data.frame(x = 0, y = c(3.75, 2.45, 1.15),\n  of = c(\"problem\", \"solution\", \"politics\"))\nggplot(streams, aes(x, y, colour = of, linetype = of)) +\n  annotate(\"rect\", xmin = 6.55, xmax = 7.45, ymin = 0.4,\n           ymax = 3.7, fill = \"#0f7981\", alpha = 0.15) +\n  geom_line(linewidth = 1.2) +\n  geom_text(data = names_at, aes(label = of), hjust = 0) +\n  annotate(\"text\", x = 7, y = 3.95, label = \"window\") +\n  scale_colour_manual(values = c(problem = \"#8a4b00\",\n    solution = \"#0f7981\", politics = \"#484d54\")) +\n  scale_linetype_manual(values = c(problem = \"solid\",\n    solution = \"longdash\", politics = \"dotdash\")) +\n  labs(x = \"Time\", y = NULL) +\n  theme(legend.position = \"none\", axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-streams-1.svg",
+      "output": ""
+    },
+    "fig-village": {
+      "alt": "A block of 212 marks. 63 triangles are adults whose high blood pressure is not under control, 6 filled circles have it under control, and the other marks, open circles, do not have high blood pressure.",
+      "caption": "Simulated. An average village of the invented district, 212 adults, one mark each.",
+      "code": "kinds <- c(\"high, not under control\", \"high, under control\",\n           \"no high blood pressure\")\nn <- here[[\"adults\"]]\ndots <- data.frame(x = (seq_len(n) - 1) %% 18,\n  y = -((seq_len(n) - 1) %/% 18),\n  kind = factor(rep(kinds, c(here[[\"loose\"]], here[[\"under\"]],\n    n - here[[\"loose\"]] - here[[\"under\"]])), kinds))\nggplot(dots, aes(x, y, colour = kind, shape = kind)) +\n  geom_point(size = 2.8) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\",\n                                 \"#8b9096\")) +\n  scale_shape_manual(values = c(17, 16, 1)) +\n  guides(colour = guide_legend(ncol = 1),\n         shape = guide_legend(ncol = 1)) +\n  labs(x = NULL, y = NULL, colour = NULL, shape = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-village-1.svg",
+      "output": ""
+    },
+    "frames": {
+      "code": "treated <- sum(people$treated == 1)\nc(pressure = pressure, under = under, loose = loose)\nround(c(loose_share = loose / pressure, of_all = under / adults,\n        of_treated = under / treated), 3)",
+      "output": "pressure    under    loose \n    6699      620     6079 \nloose_share      of_all  of_treated \n      0.907       0.030       0.437 "
+    },
+    "index": {
+      "code": "level <- c(child = 100 * last$child / first$child,\n           chronic = 100 * last$early / first$early)\nround(level)",
+      "output": "  child chronic \n     42      93 "
+    },
+    "load": {
+      "code": "systems <- read.csv(\"../files/systems.csv\")     # real\nidn <- subset(systems, code == \"IDN\" & year <= 2019 & year >= 2000)\nfirst <- idn[idn$year == 2000, ]\nlast <- idn[idn$year == 2019, ]",
+      "output": ""
+    },
+    "scotland": {
+      "code": "scotland <- read.csv(\"../files/scotland.csv\")   # real\ny2007 <- scotland[scotland$year == 2007, c(\"place\", \"rate\")]\ny2007\nrate <- setNames(y2007$rate, y2007$place)",
+      "output": "      place rate\n7   England 10.6\n28 Scotland 25.5\n49    Wales 12.8"
+    },
+    "village": {
+      "code": "people <- read.csv(\"../../data/district.csv\")     # simulated\nvillages <- read.csv(\"../../data/villages.csv\")   # simulated\nhigh <- with(people,\n  sbp >= 140 | dbp >= 90 | told == 1 | treated == 1)\nok <- high & people$treated == 1 &\n  people$sbp < 140 & people$dbp < 90\nadults <- nrow(people)\npressure <- sum(high)\nunder <- sum(ok)\nloose <- pressure - under\nhere <- round(c(adults = adults, loose = loose, under = under) /\n                nrow(villages))\nhere",
+      "output": "adults  loose  under \n   212     63      6 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,13 +104,16 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-system/agenda/index.md": "41e697a3c23026abe5fb72f5fd1682fd6b27a8e18532ce66b906856772964232",
-    "content/lectures/health-system/agenda/index.qmd": "cbbf1992a40634324d819fb3e8db601328774e50b421d792ec2dd2ae903fcc7a",
+    "content/lectures/health-system/agenda/figures/fig-speeds-1.svg": "b417609fd2da52a7fa8c74c038e827824865f6b20cdc11a8f8d2797b28ea4b9a",
+    "content/lectures/health-system/agenda/figures/fig-streams-1.svg": "8bc333131a2f9f1005d11e609d2e7065cdb8b210413a829a5c03e5dc45bed75c",
+    "content/lectures/health-system/agenda/figures/fig-village-1.svg": "73eb508aecfa088a1d9f36567f86c1aeb5b33bf3a597031174adf5ed1811d40f",
+    "content/lectures/health-system/agenda/index.md": "985397ad9a17f95d38820f02b35acd6a31f244507d6658d87e9a0077914df417",
+    "content/lectures/health-system/agenda/index.qmd": "00421e2d45307368c46a4b9673f5a414dad25f1a5cf9cdd0e4e3dd419b3e7901",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
