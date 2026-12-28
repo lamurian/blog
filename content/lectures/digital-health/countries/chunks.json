@@ -1,5 +1,29 @@
 {
-  "chunks": {},
+  "chunks": {
+    "audit": {
+      "code": "# National Audit Office of Estonia, 5 February 2014\nproviders <- 100\nsent_nothing <- 92       # no data at all in 2012\nsent_something <- providers - sent_nothing\na_quarter <- sent_something / 2  # half of those sent a quarter\nmore <- sent_something - a_quarter\nc(sent_something, a_quarter, more)",
+      "output": "[1] 8 4 4"
+    },
+    "australia": {
+      "code": "# Australian National Audit Office, Report 13 of 2019-20\nopted_out <- 9.9   # per cent, reported 22 February 2019\n100 - opted_out    # per cent with a record",
+      "output": "[1] 90.1"
+    },
+    "dates": {
+      "code": "dates <- read.csv(text = \"\ncountry,year,what,kind,side\nEstonia,2008.9,launch,start,0.5\nEstonia,2014.1,audit,turn,0.5\nFinland,2002.3,decided,start,0.5\nFinland,2010.4,first use,start,0.5\nFinland,2024.0,new refusals,turn,0.8\nEngland,2002.5,began,start,0.5\nEngland,2011.5,ended,turn,0.5\nEngland,2023.8,online access,turn,0.8\nAustralia,2012.5,opt-in,start,0.5\nAustralia,2019.1,opt-out,turn,0.5\nIndia,2020.6,pilot,start,0.9\nIndia,2021.7,national,start,0.1\nIndonesia,2023.35,circular,start,0.7\")",
+      "output": ""
+    },
+    "fig-timeline": {
+      "alt": "A time line from 2002 to 2024 with one row for each country. Finland and England start in 2002, Estonia in 2008, Australia in 2012, India in 2020 and Indonesia in 2023. Later events are Estonia's audit in 2014, the end of England's programme in 2011, Australia's opt-out in 2019, and changes in Finland and England in 2023 and 2024.",
+      "caption": "When things happened in the six countries, from the sources of this chapter. A dot is a start, a triangle a later change or finding.",
+      "code": "library(ggplot2)\ndates$country <- factor(dates$country, rev(unique(dates$country)))\nggplot(dates, aes(year, country)) +\n  geom_point(aes(colour = kind, shape = kind), size = 3.5) +\n  geom_text(aes(label = what, hjust = side), nudge_y = 0.38) +\n  scale_colour_manual(values = c(start = \"#0f7981\",\n                                 turn = \"#8a4b00\"), guide = \"none\") +\n  scale_shape_manual(values = c(start = 16, turn = 17),\n                     guide = \"none\") +\n  scale_x_continuous(breaks = c(2004, 2009, 2014, 2019, 2024),\n                     limits = c(2000.5, 2025)) +\n  labs(x = NULL, y = NULL)",
+      "figure": "figures/fig-timeline-1.svg",
+      "output": ""
+    },
+    "online": {
+      "code": "online <- read.csv(\"../files/online.csv\")\nlooked <- subset(online, group == \"everybody\" &\n                   code %in% c(\"FI\", \"EE\", \"UK\"),\n                 c(country, year, record))\nlooked",
+      "output": "           country year record\n137        Estonia 2020  38.52\n145        Estonia 2022  63.88\n201        Finland 2020  61.21\n209        Finland 2022  78.68\n543 United Kingdom 2020   9.11"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,8 +82,9 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/digital-health/countries/index.md": "02a0bbe1e24a0c906d0ef1a401285744a2fcc053d764ca0e8a2c9b3c31fc50bf",
-    "content/lectures/digital-health/countries/index.qmd": "56d3747a39fbc2f821c6ca92194db3ff533f76f2c67b83ff41826dffa2e511b2",
+    "content/lectures/digital-health/countries/figures/fig-timeline-1.svg": "c7a9d9a75ebdc824c1079333a9f5f5e79a60058d36f677b07304e58e846883cf",
+    "content/lectures/digital-health/countries/index.md": "f1469548f3715892a05d832ec58ea2aa4f0305d5cb85ad04edf61c30e1ce587b",
+    "content/lectures/digital-health/countries/index.qmd": "c50f911be216ba65e3df921e035c09f349f246d3248763c2350e3b068023d8b3",
     "content/lectures/digital-health/files/apps.csv": "b62ec21a14dc3431f56a8cd5a3ef23ed4c43c8963b32bbb52a13806131f98da3",
     "content/lectures/digital-health/files/breaches.csv": "a43e7ff451255e242609763d4f1213b1bff5aa6075bc9c77ff2e61dbcd9c657a",
     "content/lectures/digital-health/files/connect.csv": "caa379f5daac03676313a14a88642b316b35f1f9ee2fb7ebf66c2a8edc31ebbd",
