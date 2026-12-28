@@ -223,7 +223,10 @@ public READMEs only. Outcome figures are `[PLACEHOLDERS]`.
     chapter's title and the question it answers. The build stops if a chapter is
     missing from `parts` or listed twice.
   - Chapter: NAME ("Chapter n of m" with a link to the course, title, date, link
-    to the slides), STORY, TAGS, CONTINUE: cards to the previous and next
+    to the slides), DATA (the data sets the chapter lists in `params.parts`, each
+    with its kind from `data/lectures/datasets.yaml`: real, simulated, invented or
+    part real; the build stops on a chapter without a list or on an unknown
+    key), STORY, TAGS, CONTINUE: cards to the previous and next
     chapter, the next one with its question; after the last chapter, the next
     course.
 - A chapter is written in `index.qmd` and `slides.yaml`. Quarto and R compute

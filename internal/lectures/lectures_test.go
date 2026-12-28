@@ -27,6 +27,61 @@ func TestRendered(t *testing.T) {
 	}
 }
 
+// TestDataDeclared fails when a chapter reads a data file that its course does
+// not list for it, so that the line under the chapter's title would leave it out.
+func TestDataDeclared(t *testing.T) {
+	const root = "../.."
+	chapters, err := Chapters(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, chapter := range chapters {
+		missing, err := Undeclared(root, chapter)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		for _, key := range missing {
+			t.Errorf("%s reads %s, which is not in its data list in the course's _index.md", chapter, key)
+		}
+	}
+}
+
+func TestUndeclared(t *testing.T) {
+	root := t.TempDir()
+	course := filepath.Join(root, "content", "lectures", "course")
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(course, "_index.md"), "---\ntitle: Course\nparams:\n  parts:\n    - title: One\n      chapters:\n"+
+		"        - dir: first\n          question: Why?\n          data: [heart]\n"+
+		"        - dir: second\n          question: How?\n          data: [heart, lists]\n---\n\nText.\n")
+	source := "```{r}\nheart <- read.csv(\"../../data/heart.csv\")\nlists <- read.csv(\"../files/lists.csv\")\nsource(\"../files/make.R\")\n```\n"
+	write(filepath.Join(course, "first", "index.qmd"), source)
+	write(filepath.Join(course, "second", "index.qmd"), source)
+
+	missing, err := Undeclared(root, "content/lectures/course/first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(missing, []string{"lists"}) {
+		t.Errorf("first: got %v, want [lists]", missing)
+	}
+	missing, err = Undeclared(root, "content/lectures/course/second")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(missing) != 0 {
+		t.Errorf("second: got %v, want none", missing)
+	}
+}
+
 func TestCheck(t *testing.T) {
 	const chapter = Dir + "/course/a"
 	tests := []struct {

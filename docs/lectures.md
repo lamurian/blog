@@ -37,8 +37,8 @@ awk '/^---$/ && ++m <= 2 { next }  m < 2 { next }
 The main path keeps:
 
 - the question, the idea, and the answer with its uncertainty;
-- the warning that data are simulated or artificial, in the running text where
-  they first appear, and not only in a box or a caption;
+- what the reader may and may not conclude from data that are simulated or
+  invented (see "Real, simulated, invented" under "The data");
 - the cautions about care and ethics (what may not be said or concluded about
   patients, money or a screening score);
 - the misreading that the reader is most likely to fall into.
@@ -1925,16 +1925,16 @@ Trials, before and after, carrying results over: `community-epidemiology/trial`,
 `countries`. Causal diagrams (not causal loops): `causal-inference/diagrams`. Meta-analysis: `psychological-statistics/meta`. Each idea in bold above belongs to its chapter; elsewhere a sentence and a link. **`practice` is also a chapter of other courses, `evaluation` of two**: always link with the course.
 
 **The results of `policy.R` that chapters share.** Load it with `source("../files/policy.R", chdir = TRUE)`, show the call and link to `microsimulation`. Use `try_option(option, s, seed)` for seeds 1 to 40 where a chapter gives
-deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 for the futures of `robust`. Before `microsimulation` a chapter uses `reach_of()` at most. Say each time: simulated people, invented prices, real death rates and trial effects.
+deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 for the futures of `robust`. Before `microsimulation` a chapter uses `reach_of()` at most. Say where a result is reported: simulated people, invented prices, real death rates and trial effects.
 
 ### Names and order
 
 - Name a directory for its topic, in lower case, without a number or the name of an
   institution. It becomes the address.
 - A course's `_index.md` sets the order of its chapters. `params.parts` groups them
-  under titles and names every chapter once, with its directory and the question
-  it answers; the build stops if one is missing or listed twice. A new chapter
-  must be added there. Its title comes from its own front matter.
+  under titles and names every chapter once, with its directory, the question
+  it answers and its data; the build stops if one is missing or listed twice. A
+  new chapter must be added there. Its title comes from its own front matter.
 - Give a chapter a `weight` in the same order, in steps of 10. Courses are ordered
   by their `weight`.
 - A new course also needs `subtitle` (and `coverNote` if its picture shows
@@ -1954,6 +1954,65 @@ deaths avoided (`microsimulation`, `brief`, `practice`: 59, 38, 4), and 1 to 10 
 Shared files, in `content/lectures/data/`. A chapter reads them as
 `../../data/<file>`. A new file there asks for a new render of every chapter of every
 course. A file that one course alone uses goes to `<course>/files/` instead.
+
+### Real, simulated, invented
+
+Some of our data are real and some are made up, and the reader must never take one
+for the other. The page says which, so that the story does not have to stop for it.
+
+**The data line.** Under its title every chapter page lists the data that its numbers
+come from, each marked `real`, `simulated` (made by a program), `invented` (made up by
+hand) or `part real`. The line is built from two places, and neither is the chapter's
+text:
+
+- `data/lectures/datasets.yaml` names every data set once, in words for the reader, with
+  its `kind` (`real`, `simulated`, `invented`, or `mixed`, which shows as "part real" and
+  whose name says which part is real). The key is the name of the file without its
+  ending, or of the data set in its R package (`survexp-us` for `survexp.us`). Numbers
+  typed into a chapter from a published source get an entry too. Write a name as it
+  would follow "the numbers come from": who or what, how many, where, when.
+- In the course's `_index.md`, each chapter under `params.parts` has a `data` list of those
+  keys, in the order in which the chapter uses them. The build stops if the list is
+  missing or names a key that the file does not have; a chapter with no data set writes
+  `data: []`. What the chapter makes up itself goes beside it, as `simulated` or
+  `invented`, in a few words: the town of a million people, the trials of a drug that
+  does nothing, the patient whose record we need for an example. It shows on the line
+  with "(this chapter only)". A number supposed in passing ("say 1 in 100") needs no
+  entry, and neither do the doctor, the clinic and the scenes of the story.
+
+```yaml
+- dir: hypothesis
+  question: "Before blaming cholesterol for chest pain, what must we check?"
+  data: [heart]
+  simulated: "a town around the clinic"
+```
+
+**In the text**, made-up data are named as made up in four places and nowhere else:
+
+1. **Once in a course, inside the story**, where a made-up data set first appears. Tell
+   it as part of what happens (the clinic has no trial, so we rehearse one on the
+   computer with our patients' ages), and give the data set a name that carries the fact
+   from then on: the rehearsal trial, the practice district. Later chapters use the name
+   and do not explain it again.
+2. **Where the chapter makes its own**, as a step of the method: we need to know the
+   truth, so we let the computer make the patients. That sentence is the story, since it
+   gives the reason for simulating, and it needs no second sentence to say that these
+   are not our patients.
+3. **In the caption** of every figure and table drawn from made-up data, in a word or
+   two ("Simulated trial."). A figure travels without its page.
+4. **Where a conclusion is drawn** that somebody could take for evidence: a simulated
+   trial shows how to analyse a trial, and says nothing about whether exercise works.
+   This is the caution about care, and it stays on the main path.
+
+Take out everything else: "which is simulated" as a refrain, the bold type, the
+sentence that says it again at the start of a section, "we invented that too". Do not
+use "borrow" for data; say where the patients come from. On the slides, which have no
+data line, say it on the slide where the data first appear.
+
+Chapters written before this rule repeat the warning at the first use in every
+chapter. Take the repeats out when you rewrite a chapter, and not before its `data`
+line is right. Below and in the course outlines, "say so" means: declare it for the
+data line and follow the four places above.
 
 `heart.csv`: 303 real patients, UCI Heart Disease, Cleveland Clinic, collected in
 the 1980s, CC BY 4.0, <https://doi.org/10.24432/C52P4X>. This is a widely shared
@@ -1992,8 +2051,7 @@ heart$disease <- heart$target == 0
 Rows match on `age`, `sex`, `trestbps`, `chol`, `thalach` and `oldpeak`.
 
 `followup.csv`: a **simulated** follow-up of 60 of these patients, made by
-`followup.R`, for repeated measurements and counts. **Say that it is simulated at
-its first use in every chapter, in the text and on a slide**, and in the caption of every figure drawn from it. Columns:
+`followup.R`, for repeated measurements and counts. It is `simulated` on the data line of every chapter that uses it. Columns:
 `patient` (row in `heart.csv`), `age`, `sex`, `sessions` (weekly exercise
 sessions offered, 1 to 3), `chol_0`, `chol_3`, `chol_6` (month 0, 3, 6),
 `breath_0`, `breath_3`, `breath_6` (breathlessness, 0 none to 4 severe),
@@ -2031,8 +2089,7 @@ we may not pass on (the RAND experiment, the Vietnamese household survey) are no
 RAND's published averages are cited from the paper instead.
 
 `trial.csv`: a **simulated** trial of the 302 different patients, exercise programme or
-usual care. **Say that it is simulated at its first use in every chapter, in the text and
-on a slide, and in the caption of every figure drawn from it.** Only `patient`, `age`,
+usual care. It is `simulated` on the data line of every chapter that uses it. Only `patient`, `age`,
 `sex` and `disease` are real. It says nothing about whether exercise works.
 
 | Column | Meaning |
@@ -2086,8 +2143,7 @@ in `therapy`), students (`mind`), and adults in the United States (`nhanes`). Sa
 chapter whose answers it uses.
 
 `therapy.csv`: a **simulated** trial of the 302 different patients: counselling, or
-friendly phone calls. **Say that it is simulated at its first use in every chapter, in the
-text and on a slide, and in the caption of every figure drawn from it.** Only `patient`,
+friendly phone calls. It is `simulated` on the data line of every chapter that uses it. Only `patient`,
 `age`, `sex` and `disease` are real. It says nothing about whether counselling works. One
 row per patient and week, 0 to 12.
 
@@ -2177,8 +2233,8 @@ the United States (`bp`, `cohort`, `meps`), people of other real places and time
 (`dengue`, `ghana`, `oswego`, `measles`, `deaths`, `population`), and the people of a
 district that does not exist. Say in every chapter whose data it uses.
 
-**The district is simulated.** Say so at its first use in every chapter, in the text and on
-a slide, and in the caption of every figure drawn from it. The truth is written in
+**The district is simulated**, and its files say so on the data line of every chapter
+that uses them. The truth is written in
 `district.R`; a chapter may open that script at its end. Its levels of hypertension and
 care are set near the Indonesian survey of 2023. It is no evidence about Indonesia.
 
@@ -2240,8 +2296,7 @@ Its own files are in `content/lectures/interoperability/files/`, read as
 `../files/<file>`; the shared ones as `../../data/<file>`, with the rules written above.
 `exchange.R` makes the simulated files, `standards.R` the others.
 
-**Say that the simulated files are simulated at their first use in every chapter, in the text
-and on a slide, and in the caption of every figure drawn from them.** Nobody in them exists,
+The simulated files are `simulated` on the data line of every chapter that uses them. Nobody in them exists,
 the names are put together by lot, and the identity numbers begin with 99, which no real one
 does. The truth is written in `exchange.R`; a chapter may open that script at its end.
 
@@ -2259,8 +2314,7 @@ does. The truth is written in `exchange.R`; a chapter may open that script at it
 Its own files are in `content/lectures/digital-health/files/`, read as `../files/<file>`; the shared ones as
 `../../data/<file>`, with the rules written above. `province.R` makes the simulated files, `sources.R` the real ones.
 
-**Say that the simulated files are simulated at their first use in every chapter, in the text and on a slide, and in the caption of every figure
-drawn from them.** The province does not exist. The truth is written in `province.R`; a chapter may open that script at its end.
+The simulated files are `simulated`, and the invented ones `invented`, on the data line of every chapter that uses them. The province does not exist. The truth is written in `province.R`; a chapter may open that script at its end.
 
 | File | Is |
 |---|---|
@@ -2283,8 +2337,7 @@ Its own files are in `content/lectures/health-systems/files/`, read as `../files
 `../../data/<file>`, those of digital health as `../../digital-health/files/<file>`, with the rules written above.
 `system.R` makes the simulated files, `sources.R` the real ones; the invented ones were typed by hand.
 
-**Say that simulated files are simulated, and invented ones invented, at their first use in every chapter, in the text
-and on a slide, and in the caption of every figure drawn from them.** The truth is written in `system.R` and
+Simulated files are `simulated`, and invented ones `invented`, on the data line of every chapter that uses them. The truth is written in `system.R` and
 `policy.R`; a chapter may open them at its end.
 
 | File | Is |
@@ -2316,8 +2369,7 @@ whose data it uses, and say it when we add noise, hide values or invent a trial.
 | `vitamin-a.csv` | a **real** trial in 450 villages of Aceh: `offered`, `received`, `children`, `deaths` within a year. Counts published by Sommer and Zeger (1991), <https://doi.org/10.1002/sim.4780100110>; we compared them with the Stan case study that reprints them, not with the paper itself |
 | `clinic.csv` | **simulated**, 2,500 patients with high blood pressure at visits every three months for three years: `patient`, `visit` (0 to 11), `age`, `female`, `smoker`, `diabetes`, `pressure` (mm Hg, at the visit), `medicine` (1 from the visit at which it starts; never stopped), `event` (heart attack or stroke before the next visit), `left` (stopped coming). Nobody in it exists. The truth is in `clinic.R`: with the medicine from the first visit 8.9% have an event within three years, without it 17.3% |
 
-**Say that `clinic.csv` is simulated at its first use in every chapter, in the text and on a
-slide, and in the caption of every figure drawn from it.** It says nothing about any medicine.
+`clinic.csv` is `simulated` on the data line of every chapter that uses it. It says nothing about any medicine.
 
 Data sets inside R packages (`survival`, `metadat`, base R) are read from there, not copied.
 Give the study behind each, from the help page of the package.
@@ -2654,10 +2706,15 @@ on the one and 21px on the other. So:
 - No figure or table that the main path cites sits in a folded box.
 - `git diff` of its `chunks.json` shows the hashes and only the changes to results
   that you meant and can explain. The numbers that chapters share still hold.
-- The rules on simulated data, care and statistics are kept.
+- Its `data` list in the course's `_index.md` names every data set it uses, and what it
+  makes up itself is there as `simulated` or `invented`. A new data set is in
+  `data/lectures/datasets.yaml`.
+- Made-up data are named as made up in the four places, and in no other.
+- The rules on care and statistics are kept.
 - `mise run render content/lectures/<course>/<chapter>` and `mise run build` pass;
   the build checks `slides.yaml`.
 - You looked at the page on a phone and a desktop width, folded and opened, and
   could read every figure on the phone.
-- A rewrite changes only the chapter's own directory. A wish for another
-  component, other data or a change of `_index.md` goes to whoever asked for it.
+- A rewrite changes only the chapter's own directory and its `data`, `simulated` and
+  `invented` lines in `_index.md`. A wish for another component, other data or any
+  other change of `_index.md` goes to whoever asked for it.
