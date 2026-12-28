@@ -38,42 +38,42 @@
     },
     "fig-coverage": {
       "alt": "Three jagged curves over worlds from 0 to 100 percent. Wald stays mostly below the 95 line and plunges to nearly zero at both ends. Score and likelihood ratio jump up and down around 95, mostly between 85 and 100.",
-      "caption": "Ten patients: how often each range contains the truth. Line: the promised 95.",
+      "caption": "How often each range from ten patients contains the truth. The line marks the promised 95.",
       "code": "caught <- data.frame(\n  p = p, hit = 100 * unlist(covers),\n  ruler = factor(rep(names(covers), each = length(p)),\n                 levels = names(covers)))\nggplot(caught, aes(p, hit)) +\n  geom_hline(yintercept = 95, colour = \"#8a4b00\") +\n  geom_line(colour = \"#0f7981\", linewidth = 0.6) +\n  facet_wrap(~ruler, ncol = 1) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(limits = c(0, 100),\n                     breaks = c(0, 50, 95)) +\n  labs(x = \"True share in that world\",\n       y = \"Ranges that catch it, in 100\")",
       "figure": "figures/fig-coverage-1.svg",
       "output": ""
     },
     "fig-curve": {
       "alt": "A smooth curve over worlds from 0 to 100 percent. It rises from nothing, peaks at 60 percent at a height of about 25 percent, and falls back to nothing. Dots at every tenth: the one at 30 percent is low, at 60 percent on the top, at 90 percent very low.",
-      "caption": "The likelihood: the chance of six in ten, world by world.",
+      "caption": "The likelihood, which is the chance of six in ten, world by world.",
       "code": "curve6 <- data.frame(p = seq(0, 1, 0.005))\ncurve6$chance <- dbinom(6, 10, curve6$p)\nfew <- data.frame(p = (1:9) / 10)\nfew$chance <- dbinom(6, 10, few$p)\nfew$dealt <- (1:9) %in% c(3, 6, 9)\npercent <- function(x) paste0(round(100 * x), \"%\")\nggplot(curve6, aes(p, chance)) +\n  geom_segment(data = few, aes(xend = p, yend = 0),\n               colour = \"#b4b7ba\") +\n  geom_line(linewidth = 1, colour = \"#0f7981\") +\n  geom_point(data = few, aes(colour = dealt), size = 3) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\"),\n                      guide = \"none\") +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(labels = percent) +\n  labs(x = \"World: share who get pain\",\n       y = \"Chance of six in ten\")",
       "figure": "figures/fig-curve-1.svg",
       "output": ""
     },
     "fig-deal": {
       "alt": "Three bar charts, one for each world, of the number of patients with pain among ten. In the world of 3 in 10 the bars peak at 3 and the bar at 6 is small, 4 in 100. In the world of 6 in 10 they peak at 6, which is 25 in 100. In the world of 9 in 10 they peak at 9 and the bar at 6 is barely visible, 1 in 100.",
-      "caption": "Simulated: three worlds, 10,000 groups of ten from each. Brown: six with pain.",
+      "caption": "Simulated groups, 10,000 of ten patients from each of three worlds. Six with pain is in brown.",
       "code": "library(ggplot2)\nworlds <- c(0.3, 0.6, 0.9)\nnames_w <- paste(\"World:\", 10 * worlds, \"in 10 get pain\")\nset.seed(1)\ndealt <- do.call(rbind, lapply(1:3, function(i) {\n  pain <- rbinom(10000, 10, worlds[i])\n  data.frame(pain = 0:10, world = names_w[i],\n             in100 = tabulate(pain + 1, 11) / 100)\n}))\nsix <- dealt[dealt$pain == 6, ]\nggplot(dealt, aes(pain, in100)) +\n  geom_col() +\n  geom_col(data = six, fill = \"#8a4b00\") +\n  geom_text(data = six, vjust = -0.4, colour = \"#8a4b00\",\n            aes(y = pmax(in100, 29),\n                label = paste(\"six:\", round(in100), \"in 100\"))) +\n  facet_wrap(~world, ncol = 1) +\n  scale_x_continuous(breaks = 0:10) +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.3))) +\n  labs(x = \"Patients with pain, out of ten\", y = \"Groups in 100\")",
       "figure": "figures/fig-deal-1.svg",
       "output": ""
     },
     "fig-rate": {
       "alt": "A narrow bell-shaped curve over death rates from 16 to 19 per 1,000 person-years, with its top at 17.3 and a shaded range from about 16.5 to 18.1.",
-      "caption": "A constant death rate, 9,218 US adults. Shaded: the 95% range.",
+      "caption": "A constant death rate, 9,218 US adults. The shading is the 95% range.",
       "code": "grid <- data.frame(h = seq(16, 18.8, 0.005) / 1000)\nlogl <- d * log(grid$h) - grid$h * years\ngrid$rel <- exp(logl - (d * log(rate) - rate * years))\nggplot(grid, aes(1000 * h, rel)) +\n  geom_area(data = grid[grid$rel >= exp(-1.92), ],\n            fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(linewidth = 0.9, colour = \"#0f7981\") +\n  geom_vline(xintercept = 1000 * rate, linetype = \"dashed\") +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"Deaths per 1,000 person-years\",\n       y = \"Relative likelihood\")",
       "figure": "figures/fig-rate-1.svg",
       "output": ""
     },
     "fig-rulers": {
       "alt": "The logarithm of the relative likelihood for six of ten, a hill with its top at 60 percent, and a dashed parabola that matches it at the top. At 30 percent three marks: a horizontal line to the top labelled distance, a short tangent labelled slope, and a vertical line labelled drop. A dotted line at minus 1.92 passes through the point. On the right the parabola lies well above the curve.",
-      "caption": "Six of ten, seen from the world at 30%. Dashed: Wald’s parabola.",
+      "caption": "Six of ten, seen from the world at 30%. The dashed curve is Wald’s parabola.",
       "code": "hill <- data.frame(p = seq(0.1, 0.95, 0.002))\nhill$log <- dbinom(6, 10, hill$p, log = TRUE) -\n  dbinom(6, 10, 0.6, log = TRUE)\nhill$parab <- -(hill$p - 0.6)^2 / (2 * 0.6 * 0.4 / 10)\nat <- dbinom(6, 10, 0.3, log = TRUE) -\n  dbinom(6, 10, 0.6, log = TRUE)\nslope <- 6 / 0.3 - 4 / 0.7\nggplot(hill, aes(p)) +\n  geom_hline(yintercept = -qchisq(0.95, 1) / 2,\n             linetype = \"dotted\") +\n  geom_line(aes(y = parab), linetype = \"dashed\",\n            colour = \"#8a4b00\", linewidth = 0.8) +\n  geom_line(aes(y = log), colour = \"#0f7981\", linewidth = 1) +\n  annotate(\"segment\", x = 0.3, xend = 0.6, y = 0, yend = 0) +\n  annotate(\"segment\", x = 0.3, xend = 0.3, y = at, yend = 0) +\n  annotate(\"segment\", x = 0.23, xend = 0.37,\n           y = at - 0.07 * slope, yend = at + 0.07 * slope,\n           linewidth = 1.4) +\n  annotate(\"point\", x = 0.3, y = at, size = 3) +\n  annotate(\"text\", x = 0.45, y = 0.28, label = \"distance\") +\n  annotate(\"text\", x = 0.28, y = -0.7, label = \"drop\",\n           hjust = 1) +\n  annotate(\"text\", x = 0.34, y = -2.5, label = \"slope\",\n           hjust = 0) +\n  annotate(\"text\", x = 0.62, y = -2.8, label = \"solid: curve\",\n           colour = \"#0f7981\") +\n  annotate(\"text\", x = 0.62, y = -3.4,\n           label = \"dashed: parabola\", colour = \"#8a4b00\") +\n  coord_cartesian(ylim = c(-4, 0.4)) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  labs(x = \"World: share who get pain\",\n       y = \"Log relative likelihood\")",
       "figure": "figures/fig-rulers-1.svg",
       "output": ""
     },
     "fig-width": {
       "alt": "Two curves of relative likelihood, both with their top at 60 percent. The curve for 6 of 10 is broad, with a shaded range from 30 to 85 percent. The curve for 60 of 100 is narrow, shaded from 50 to 69 percent.",
-      "caption": "10 patients, and 100 (invented). Shaded: worlds that reach 0.147 of the best.",
+      "caption": "10 patients, and 100 (invented). The shaded worlds reach at least 0.147 of the best.",
       "code": "sizes <- c(\"6 of 10\", \"60 of 100\")\nhills <- do.call(rbind, lapply(1:2, function(i) {\n  p <- seq(0.001, 0.999, 0.001)\n  k <- c(6, 60)[i]\n  n <- c(10, 100)[i]\n  rel <- dbinom(k, n, p) / dbinom(k, n, k / n)\n  data.frame(p, rel, size = factor(sizes[i], levels = sizes))\n}))\ncut_at <- exp(-qchisq(0.95, 1) / 2) # 0.147\nggplot(hills, aes(p, rel)) +\n  geom_area(data = hills[hills$rel >= cut_at, ],\n            fill = \"#0f7981\", alpha = 0.25) +\n  geom_line(linewidth = 0.9, colour = \"#0f7981\") +\n  geom_hline(yintercept = cut_at, linetype = \"dashed\") +\n  facet_wrap(~size, ncol = 1) +\n  scale_x_continuous(breaks = seq(0, 1, 0.2), labels = percent) +\n  scale_y_continuous(breaks = c(0, 0.5, 1)) +\n  labs(x = \"World: share who get pain\",\n       y = \"Relative likelihood\")",
       "figure": "figures/fig-width-1.svg",
       "output": ""
@@ -211,8 +211,8 @@
     "content/lectures/statistics/likelihood/figures/fig-rate-1.svg": "bcaf16d786491f35b90a43089cf901fed960c5b832e2ed99be2aaeff6f32673e",
     "content/lectures/statistics/likelihood/figures/fig-rulers-1.svg": "cbbb7b5de138086d13d1453758a9f82e806adeb0f085e266943915a1aba076a3",
     "content/lectures/statistics/likelihood/figures/fig-width-1.svg": "658201d3ea3e9363c876de914e6ecd6773d0d92290f3076a295aa029e6a12bc0",
-    "content/lectures/statistics/likelihood/index.md": "b5f2f7b55c1c64e7cea1a085b483f100faa95fdf12fe8379187f6362f83e7d95",
-    "content/lectures/statistics/likelihood/index.qmd": "59b31238f1ba5ef6bb1ac9fd17c3016b341389f8d91a306c40aa971e36b5d379",
+    "content/lectures/statistics/likelihood/index.md": "4fa9987344983aee373fe30fb12a43650394e3d1b8177f5c112ae558bf64f12c",
+    "content/lectures/statistics/likelihood/index.qmd": "c40bd9807f97338cb92146f395de722601310220ca4eb80e921d0e3e5f0c39ef",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

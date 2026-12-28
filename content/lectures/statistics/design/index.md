@@ -27,39 +27,37 @@ is money for one trial. "So which question do I drop?"
 
 "Can it replace a thousand of them?" says the doctor, who does not believe it.
 
-The doctor's two drugs belong to our story. To answer, we borrow two real trials
-and invent one, and we will say which is which.
+Meanwhile the clinic's report on its [folder of
+patients](/lectures/statistics/variation/) is still unsettled. The doctor's two
+drugs belong to our story. To answer, we borrow two real trials and invent one.
 
 ## Two ways to waste patients
 
-The doctor's first idea is generous: give both drugs to everybody, and see
-whether fewer die than last year. If fewer do, which drug did it? Perhaps one,
-perhaps both, or perhaps neither, because this year's patients are
+The doctor's first idea is generous. Give both drugs to everybody, and see
+whether fewer die than last year. If fewer do, nobody can say which drug did it,
+because this year's patients are
 [not last year's](/lectures/biostatistics/hypothesis/).
 
-The second idea is tidier: two trials, each with half the patients. Each is
-fair, and each is small. In [Two Honest
-Teams](/lectures/statistics/variation/), four times the people gave half the
-scatter. Run that backwards, and half the people give about 1.4 times the
-scatter. Both answers come out blurred.
-
-Anything cleverer is built on the lottery. What is it for?
+The second idea is two trials with half the patients in each. Each is fair and
+each is small, and as [Two Honest Teams](/lectures/statistics/variation/)
+showed, half the people give about 1.4 times the scatter. Anything cleverer has
+to be built on the lottery that decides who gets what.
 
 ## The lottery can be drawn again
 
 "Fair groups," says the doctor. True, and
-[worth a great deal](/lectures/biostatistics/hypothesis/). The coin buys a
-second thing: it tells us exactly what else could have happened.
+[worth a great deal](/lectures/biostatistics/hypothesis/). The coin also tells us
+exactly what else could have happened.
 
 Take a real trial from Ghana, met in
 [Randomise the Village](/lectures/community-epidemiology/trial/). Chance split
 32 health centres into two equal groups. One gave patients
 with high blood pressure health insurance and regular checks. The other added
-nurses trained to treat. For each centre we take one number: how far its
+nurses trained to treat. Each centre gives one number, how far its
 patients' systolic (upper) blood pressure fell in a year, on average.
 
-The pressure fell 2.9 mm Hg more in the nurse centres. Luck of the
-draw? Suppose the training made no difference to any centre. Then each would
+The pressure fell 2.9 mm Hg more in the nurse centres, which could be
+the luck of the draw. Suppose the training made no difference to any centre. Then each would
 have shown the same fall in either group, and all that chance decided was which
 centres got the label "nurses". We can draw those lots again. Try it on six
 centres first, as if they were the whole trial.
@@ -71,10 +69,10 @@ Could the lots alone give this gap between six centres?
 1.  Take the first three centres of each group, and average their falls in
     mm Hg.
 
-    insurance: 16.9, 18.5, 6.8; average
+    Insurance, 16.9, 18.5, 6.8, an average of
     14.1
 
-    nurses: 13.4, 17.4, 19.9; average
+    Nurses, 13.4, 17.4, 19.9, an average of
     16.9
 
 2.  Subtract.
@@ -82,7 +80,7 @@ Could the lots alone give this gap between six centres?
     16.9 − 14.1 =
     2.8
 
-3.  Any three of the six could have been "nurses": 20 lotteries.
+3.  Any three of the six could have been "nurses", which makes 20 lotteries.
     Their gaps go up or down, with these sizes.
 
     0.8, 1.6, 1.9, 2.5, 2.8, 3.6, 4.2, 5.2, 5.9, 6.2
@@ -93,9 +91,9 @@ Could the lots alone give this gap between six centres?
 
 {{% lectures/result %}}
 
-A gap like ours turns up in 12 of the 20 lotteries
-(p = 0.6). Six centres cannot tell it from luck.
-Even the largest possible gap would turn up in
+A gap at least as large as ours comes from 12 of the 20
+lotteries (p = 0.6), so six centres cannot tell it
+from luck. Even the largest possible gap would come from
 2 of 20.
 
 {{% /lectures/result %}}
@@ -152,21 +150,14 @@ so we let the computer draw 5,000 of them at random.
 
 If the care had made no difference to any centre, a gap of 2.9 mm
 Hg or more, either way, would come up in about 14 lotteries
-in 100 (p = 0.14). That is not rare. It does not show that the
-nurses did nothing; these centres cannot settle it.
+in 100 (p = 0.14). That is not rare, and these centres cannot
+settle whether the nurses added anything.
 
 The pile in <a href="#fig-shuffle" class="quarto-xref">Figure 1</a> is called a **randomisation distribution**, and
-reading a p-value off it is a **randomisation test**. It needs no bell curve and
-no town from which the centres were drawn.
+reading a p-value off it is a **randomisation test**. It needs no bell curve and no town, only the lots redrawn
+the way they were drawn.
 
-{{% lectures/takeaway %}}
-
-A real lottery supplies its own test, if you redraw the lots the way they were
-drawn.
-
-{{% /lectures/takeaway %}}
-
-That matters here. The Ghana team paired
+The Ghana team paired
 centres by town or countryside and drew within each pair.[^1] The public
 file does not say who was paired with whom, so our free shuffle only
 approximates their lottery.
@@ -310,7 +301,7 @@ The chance in the lottery, with its variance
 ## Two questions, one trial
 
 Back to the doctor's two drugs. Toss one coin for the first drug, and a
-separate coin for the second. Every patient lands in one of four groups: both
+separate coin for the second. Every patient lands in one of four groups, with both
 drugs, one, the other, or neither. Such a trial is **factorial**.
 
 Researchers did exactly this in the 1980s. **ISIS-2** was a real trial in
@@ -344,16 +335,16 @@ What did each drug do, read from one trial?
 1.  For streptokinase, forget aspirin. Set all who got it against all who got
     its dummy.
 
-    791 of 8,592 died: 9.2 in 100
+    791 of 8,592 died, 9.2 in 100
 
-    1,029 of 8,595 died: 12.0 in 100
+    1,029 of 8,595 died, 12.0 in 100
 
 2.  For aspirin, cut the same patients the other way.
 
-    804 of 8,587 died: 9.4 in
+    804 of 8,587 died, 9.4 in
     100
 
-    1,016 of 8,600 died: 11.8 in
+    1,016 of 8,600 died, 11.8 in
     100
 
 3.  Subtract within each question.
@@ -406,8 +397,7 @@ precisely. The factorial plan got it for nothing extra.
 
 There is a price. "What aspirin does" was averaged over patients with and
 without streptokinase. One number is a fair answer only if each drug does about
-the same with the other as without. If not, the drugs **interact**. So we
-look.
+the same with the other as without. If not, the drugs **interact**.
 
 <figure id="fig-isis">
 <img src="figures/fig-isis-1.svg" alt="Two lines falling from no streptokinase to streptokinase, roughly parallel. Without aspirin, deaths fall from 13.2 to 10.4 in 100. With aspirin they fall from 10.7 to 8.0." loading="lazy">
@@ -600,7 +590,7 @@ The factorial trial as a model
 
 ## Compare like with like
 
-A lottery makes groups equal on average, not every time. In the
+A lottery makes groups equal on average, though any single draw may not. In the
 exercise test that our patients took, the highest heart rate falls with age
 (<a href="#fig-age" class="quarto-xref">Figure 4</a>). A lottery that
 happens to put more young patients on one side tilts the comparison.
@@ -610,8 +600,8 @@ happens to put more young patients on one side tilts the comparison.
 <figcaption>Figure 4: Our heart patients, real data. Older patients tend to reach a lower heart rate, with much scatter around the line.</figcaption>
 </figure>
 
-So why leave age to luck? Pair patients of like age, and let the coin decide
-only which of the two gets the drug.
+Age need not be left to luck. We can pair patients of like age and let the coin
+decide only which of the two gets the drug.
 
 {{% lectures/walkthrough id="3" %}}
 What do pairs take away from the lottery?
@@ -622,20 +612,20 @@ What do pairs take away from the lottery?
     157 and 140. Two get a drug that does nothing, so the
     true gap is 0.
 
-2.  A free lottery picks any two: 6 ways, with gaps up or down of
+2.  A free lottery picks any two, in 6 ways, with gaps up or down of
     these sizes.
 
     4.5, 12.5, 29.5
 
-3.  In pairs, one young and one old get it: 4 ways.
+3.  In pairs, one young and one old get it, in 4 ways.
 
     4.5, 12.5
 
 4.  Average the distance from the truth, in beats a minute.
 
-    free: 15.5
+    15.5 with a free lottery
 
-    in pairs: 8.5
+    8.5 in pairs
 
 {{% lectures/result %}}
 
@@ -665,8 +655,8 @@ rbind(free_lottery = miss, in_pairs = ifelse(mixed, miss, NA))
 
 Drawing lots inside small groups of similar patients is **blocking**. A pair is
 the smallest block. Those four were picked to make the point, so now take
-everybody (one row appears twice, so 302) and **invent a
-trial**: a drug that raises each patient's highest heart rate by 8 beats a
+all 302 different patients (one row appears twice) and
+**invent a trial** of a drug that raises each patient's highest heart rate by 8 beats a
 minute. We run it 5,000 times with a free lottery and 5,000 times in pairs.
 
 <figure id="fig-blocks">
@@ -675,14 +665,14 @@ minute. We run it 5,000 times with a free lottery and 5,000 times in pairs.
 </figure>
 
 The spread of the answers in <a href="#fig-blocks" class="quarto-xref">Figure 5</a> shrinks from 2.6 to
-2.4 beats. It sounds small. In patients, about
+2.4 beats, which sounds small. In patients, about
 260 in pairs do the work of 302 in a free lottery, a
-saving of about 14 in 100. Age explains only part of the
-story. Block on something that explains more, and the saving grows.
+saving of about 14 in 100. Blocking on something that
+explains more than age would save more.
 
-An old rule among experimenters says: block what you can, randomise what you
-cannot. Then analyse what you did. A trial drawn in pairs, but read as two loose
-groups, reports too wide an uncertainty and throws the saving away.
+An old rule among experimenters is to block what you can and randomise what you
+cannot, and then to analyse what you did. A trial drawn in pairs but read as two
+loose groups reports too wide an uncertainty and throws the saving away.
 
 {{% lectures/deeper %}}
 How much pairs save, and how lots are drawn in blocks
@@ -958,41 +948,48 @@ square
 
 ## Lotteries leak
 
-All of this rests on chance deciding, and nothing else. Picture the doctor
+All of this rests on chance deciding. Picture the doctor
 enrolling patients with a stack of envelopes, the next treatment inside each.
 Held to the window, one shows "dummy". The patient looks poorly. Perhaps
 enrol them tomorrow instead?
 
-Each such kindness moves sicker patients to one side. The groups are now chosen,
-not drawn, and a test built on the lottery answers for a lottery that never
-happened. The cure is **allocation concealment**: whoever enrols a patient
-cannot know what comes next. A central telephone or computer does it, or sealed
+Each such kindness moves sicker patients to one side. The groups are now chosen
+by somebody, and a test built on the lottery answers for a lottery that never
+happened. The cure is **allocation concealment**, which means that whoever enrols
+a patient cannot know what comes next. A central telephone or computer does it, or sealed
 opaque envelopes kept away from where patients join, as in Ghana. This is not blinding,
 which hides the treatment after it is given.
 
-It matters. A study of 250 trials found that where concealment was poor,
+A study of 250 trials found that where concealment was poor,
 effects (as odds ratios) were overstated by 41% on average.[^5] Later,
 larger work found it mainly where somebody had to judge the outcome, with little
 sign of it for plain ones such as death.[^6]
 
-## What we tell the doctor
+## Two coins for the doctor's two drugs
 
-> Yes. In ISIS-2 a second lottery did the work of
-> 17,187 more patients, because the two drugs did not get
-> much in each other's way. Pairs of like age would save about
-> 14 patients in 100 on our exercise test, and a
-> crossover can save more where the illness allows it. Analyse the trial the way
-> you drew the lots, and keep the next lot hidden.
+The doctor's trial gets a coin for each drug, pairs of like age, concealed
+lots and an analysis that follows the draw. A crossover could save more
+patients, if the illness allows one.
 
-"And if the drugs do get in each other's way?"
+{{% lectures/takeaway %}}
+
+In ISIS-2 a second lottery did the work of 17,187 more
+patients, and pairs of like age would save about 14 in
+100 in our
+exercise test.
+
+{{% /lectures/takeaway %}}
+
+"And if the drugs do get in each other's way?" says the doctor.
 
 "Then you have learned something that two separate trials would never have told
-you, and you need more patients to learn it well."
+you," says the statistician, "and you need more patients to learn it well."
 
 Some **adaptive** plans let a trial change while it runs, say by dropping a
-group, under rules written before the first patient. The doctor has written none. The trial is running, and
-the doctor would like "just a quick look" at the results, once a month. That is
-[Looking Too Often](/lectures/statistics/multiplicity/).
+group, under rules written before the first patient. This plan has no such rule.
+The doctor agrees to all of it and then asks, before the statistician has
+finished writing it down, whether the results could come up once a month while
+the trial runs, for just a quick look.
 
 [^1]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
     insurance coverage with or without a nurse-led task shifting strategy for

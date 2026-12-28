@@ -16,29 +16,32 @@ params:
 ---
 
 
-[The last chapter](/lectures/statistics/distributions/) drew the whole shape of
-chance. Now the statistician wants one number to speak for such a shape.
-
 "How long does it take to decide that a string of letters is a word?" asks the
-doctor. The psychologist has something to practise on from their old laboratory,
-a real experiment by Freeman and colleagues.[^1] 25 people saw
+doctor.
+
+It is an odd question for a heart clinic, where you look after the numbers. The
+psychologist down the corridor, who wants reaction times read properly, has
+brought a file from their old laboratory. It holds a real experiment by Freeman
+and colleagues,[^1] which nobody at the clinic ran. 25 people saw
 strings of letters, one at a time. For each they pressed a button for "word" or
-"not a word", and a clock ran until they did. These are not our patients, and
-their times say nothing about anybody's heart.
+"not a word", and a clock ran until they did. The statistician has come down to
+look too ([the first chapter](/lectures/statistics/variation/) says who is who).
 
 ## Three numbers and a vote
 
-Three colleagues each go away to find the typical time.
+The doctor, the statistician and the psychologist each go away to find the
+typical time.
 
 The doctor adds up all 7,358 times and divides by how many there
 are. That is the [mean](/lectures/biostatistics/intro/),
 1.135 seconds.
 
 The statistician lines the times up and takes the one in the middle, the
-**median**: 0.953 seconds.
+**median**, which is 0.953 seconds.
 
-The psychologist has a habit from the laboratory: set aside the fastest tenth
-and the slowest tenth, and average what is left. This is a **trimmed mean**,
+The psychologist has a habit from the laboratory, which is to set aside the
+fastest tenth and the slowest tenth and average what is left. This is a
+**trimmed mean**,
 here 1.036 seconds.
 
 <figure id="fig-three">
@@ -47,16 +50,17 @@ here 1.036 seconds.
 </figure>
 
 <a href="#fig-three" class="quarto-xref">Figure 1</a> shows why they differ. A time cannot go below zero but can go a long
-way up, so the pile has a long right tail. The tail pulls the mean upwards:
-63 answers in 100 were quicker than it.
+way up, so the pile has a long right tail. The tail pulls the mean so far
+upwards that 63 answers in 100 were quicker
+than it.
 
-The doctor proposes a vote. There are three voters and three candidates, and
-each voter is fond of their own. The doctor then offers the trimmed mean, since
+The doctor proposes a vote, but each of the three voters is fond of their own
+number. The doctor then offers the trimmed mean, since
 it is in the middle and nobody can be offended. "In the middle of three
 opinions," says the statistician. "Opinions about what?"
 
-All three sums are correct. A vote cannot choose between them, because none of
-the three has been given a job.
+All three sums are correct, and a vote cannot choose between them, because
+nobody has said what the number is for.
 
 {{% lectures/code %}}
 
@@ -100,11 +104,11 @@ ggplot(words, aes(rt)) +
 
 {{% /lectures/code %}}
 
-## What did you want to know?
+## What the number is for
 
-Before asking which recipe is best, name the dish. The doctor is booking a room
-for a new volunteer and needs to know how long the answering will take. The
-volunteer asks something else: how long does one decision usually take?
+Before we ask which recipe is best, we have to name the dish. The doctor is
+booking a room for a new volunteer and needs to know how long the answering will
+take. The volunteer asks something else, how long one decision usually takes.
 
 {{% lectures/walkthrough id="1" %}}
 How long will 300 decisions take?
@@ -124,9 +128,8 @@ How long will 300 decisions take?
 
 {{% lectures/result %}}
 
-Book for the mean: about 5.7 minutes of deciding, not
-counting pauses. The median would leave you about
-55 seconds short.
+Book for the mean, which gives about 5.7 minutes of deciding
+with no allowance for pauses.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -146,33 +149,28 @@ Only the mean gives the total back when multiplied by the count, which is also
 why [a budget is paid in means](/lectures/health-economics/trial/#the-budget-is-paid-in-means).
 The volunteer asks about the middle answer, and there the median serves.
 
-Three words keep this straight. The **estimand** is what you want to know, such
-as the mean time of all such answers: the dish you ordered. An **estimator** is
-the recipe, such as "add up and divide". An **estimate** is what the recipe
-makes from the data in front of you, such as 1.135
-seconds: tonight's plate.
-
-{{% lectures/takeaway %}}
-
-Say what you want to know before you choose how to guess it.
-
-{{% /lectures/takeaway %}}
+The **estimand** is what you want to know, such
+as the mean time of all such answers, and it is the dish you ordered. An
+**estimator** is the recipe, such as "add up and divide". An **estimate** is what
+the recipe makes from the data in front of you, such as
+1.135 seconds, and it is tonight's plate. So we say what
+we want to know before we choose how to guess it.
 
 ## Cook it many times
 
-Suppose the target is the mean time, and a small new study has 20 answers. Is
-"add up and divide" still the recipe to use?
+Suppose the target is the mean time, and a small new study has 20 answers. We
+ask whether "add up and divide" is still the recipe to use.
 
-A cook is not judged by one dinner. To judge a recipe we need many samples, and
-a truth to compare them with. So we pretend that the 7,358 times
-are all the answers there are. Then the truth is known:
+A cook is judged over many dinners, and a recipe over many samples, with a truth
+to compare them with. So we pretend that the 7,358 times
+are all the answers there are. Then the truth is known to be
 1.135 seconds. We draw 20 times at random, putting each
 back before the next draw, try all three recipes on them, and do this 10,000
 times.
 
-It is a pretence in another way too. The times come from 25 people, and
-[answers of one person hang together](/lectures/statistics/dependence/). Our
-draws ignore that.
+The times also come from 25 people, and
+[answers of one person hang together](/lectures/statistics/dependence/), which
+our draws ignore.
 
 <figure id="fig-dinners">
 <img src="figures/fig-dinners-1.svg" alt="Three histograms under one another, with a solid line at the target, 1.135 seconds. The mean is centred on the line. The trimmed mean is centred lower, at 1.05, and the median lower still, at 0.97. The trimmed mean is the narrowest." loading="lazy">
@@ -180,20 +178,19 @@ draws ignore that.
 </figure>
 
 Each pile in <a href="#fig-dinners" class="quarto-xref">Figure 2</a> shows what one recipe would have said on other days:
-its [sampling distribution](/lectures/statistics/variation/). Where is its
-centre? The mean's pile is centred on the target. The trimmed
-mean's centre is at 1.05 seconds and the median's at
+which is its [sampling distribution](/lectures/statistics/variation/). The mean's pile is
+centred on the target. The trimmed mean's centre is at 1.05 seconds and the median's at
 0.97, both below it. The gap between a recipe's average
 result and the target is its **bias**.
 
-How widely does it scatter? The square of the pile's
-[standard deviation](/lectures/biostatistics/intro/) is its **variance**. Here
+The square of a pile's [standard deviation](/lectures/biostatistics/intro/), its
+**variance**, measures how widely it scatters. Here
 the mean scatters most, with a standard deviation of 0.131
 seconds, against 0.125 for the median and
 0.115 for the trimmed mean.
 
-So the mean is right on average and jumpy. The trimmed mean is steadier, and it
-aims low.
+So the mean is right on average and jumps about more. The trimmed mean is
+steadier, and it aims low.
 
 {{% lectures/code %}}
 
@@ -246,11 +243,11 @@ ggplot(piles, aes(value)) +
 
 ## One score for two kinds of miss
 
-We want one number to rank them. For each sample, take the distance between the
+For each sample, take the distance between the
 result and the target, and square it. A miss below then counts like a miss
 above, and a large miss counts for much more than a small one. Average over all
 samples. This is the **mean squared error**, and it splits neatly into the
-variance plus the bias squared. Small is good.
+variance plus the bias squared. A small score is good.
 
 Try it on an even smaller study, of ten answers, drawn 40,000 times. Here the
 trimmed mean drops the fastest and the slowest and averages the other eight.
@@ -273,7 +270,7 @@ With ten answers, which recipe scores better for the mean time?
 
     0.0056 + 0.0287 = 0.0343
 
-4.  Take square roots to get back to seconds: a typical size of miss.
+4.  Take square roots to get back to seconds, which gives a typical size of miss.
 
     √0.0359 = 0.189 for the mean
 
@@ -317,8 +314,8 @@ ten
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Read the score for what it is. The trimmed mean was not nearer on most days: it
-beat the mean in only 39 samples in 100. It wins because its
+A better score does not mean that the trimmed mean is usually nearer. It beat
+the mean in only 39 samples in 100, and it wins because its
 bad days are less bad. It missed by more than 0.4 seconds in
 1.6 samples in 100, and the mean in
 3.3.
@@ -328,9 +325,9 @@ bad days are less bad. It missed by more than 0.4 seconds in
 <figcaption>Figure 3: Computer draws from the real times, aiming at the mean. Each bar is a score, split into scatter and bias. Shorter is better; each panel has its own scale.</figcaption>
 </figure>
 
-The win does not last. In <a href="#fig-score" class="quarto-xref">Figure 3</a> the mean is already best with 20 answers.
-Scatter shrinks as answers pile up, but a bias stays where it is. A little
-bias can be a good bargain when data are few, and a poor one when they are many.
+The trimmed mean's lead does not last, and in <a href="#fig-score" class="quarto-xref">Figure 3</a> the mean is already
+best with 20 answers. Scatter shrinks as answers pile up, but a bias stays where
+it is. So a little bias paid off with 10 answers and cost us with 200.
 
 {{% lectures/deeper %}}
 Why the score splits in two, and a bias that pays
@@ -437,16 +434,16 @@ Why the score splits in two, and a bias that pays
 ## A clean bell, then a few wild values
 
 On the lopsided pile the recipes aim at different places. To compare their
-steadiness alone, take a shape that looks the same on both sides. Then all three
-aim at the same centre.
+steadiness alone, take a shape that looks the same on both sides, where all three aim at the same
+centre.
 
 This part is simulated. We draw 20 values from a
 [bell curve](/lectures/statistics/distributions/), 20,000 times, and measure each
 recipe's variance. Count the mean's as 1.
 
 On the clean bell the median's variance is 1.46 and
-the trimmed mean's 1.06. The mean wins. What does
-the difference cost?
+the trimmed mean's 1.06, so the mean wins. The
+difference can be counted in patients.
 
 {{% lectures/walkthrough id="3" %}}
 How many more patients does the median need?
@@ -518,7 +515,7 @@ This is the **Cramér-Rao bound**. \(I(\theta)\) is the **Fisher information** i
 one value, the average of the squared slope of the log density as \(\theta\)
 moves. For the centre of a bell, <span class="lc-nowrap">\(I = 1/\sigma^2\),</span> so the floor is
 \(\sigma^2/n\) and the mean sits on it. Biased estimators are not bound by it.
-[The next chapter](/lectures/statistics/likelihood/) meets this information
+[Which World Fits?](/lectures/statistics/likelihood/) meets this information
 again.
 
 On the bell with wild values the floor is far below what the mean reaches. In
@@ -564,7 +561,7 @@ info <- integrate(function(x) slope(x)^2 / f(x), -60, 60)$value
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Real data are seldom so tidy. Now let 1 value in 10 come from a bell five times
+Now let 1 value in 10 come from a bell five times
 as wide, standing for a sneeze, a phone call or a slip in typing. Wild values
 fall on both sides, so the centre stays where it was.
 
@@ -586,7 +583,7 @@ mean's goes to 1.5 and the median's to
 {{% /lectures/keynumber %}}
 
 A recipe that still does well when the assumptions are a little wrong is
-**robust**. One rough measure is the **breakdown point**: the share of spoilt
+**robust**. One rough measure is the **breakdown point**, the share of spoilt
 values that can drag the result as far as they like. For the mean, one value is
 enough. The 10% trimmed mean holds until more than one value in ten is spoilt,
 and the median until half are.
@@ -621,6 +618,12 @@ values, add a twentieth, and slide it from far left to far right.
 <img src="figures/fig-influence-1.svg" alt="Four panels. For the mean the line climbs straight without limit. For the median it makes a small step and stays flat. For the trimmed mean and for Huber's estimator it climbs near the middle and then goes flat." loading="lazy">
 <figcaption>Figure 5: 19 made-up values and one that moves. How far it shifts each result, times 20, the number of values. Only the mean has no limit.</figcaption>
 </figure>
+
+These answers return in
+[Words are a sample too](/lectures/psychological-statistics/glmer/#words-are-a-sample-too),
+and skewed groups are compared in
+[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+
 {{% lectures/code %}}
 
 ``` r
@@ -713,9 +716,9 @@ Huber's compromise, and how hard one value can pull
 
 ## Does more data help?
 
-Now give the recipes more and more answers. Add a silly one for comparison: the
-mean of the first ten answers, whatever else arrives. We let 40 imagined studies
-grow from 10 answers to 5,000, drawing from the real times.
+Now give the recipes more and more answers. We add a silly one for comparison,
+the mean of the first ten answers, whatever else arrives. We let 40 imagined
+studies grow from 10 answers to 5,000, drawing from the real times.
 
 <figure id="fig-more">
 <img src="figures/fig-more-1.svg" alt="Three panels of thin lines against the number of answers. The mean of all answers narrows like a funnel onto the solid line at 1.135. The mean of the first ten stays as wide as it began. The median narrows onto a lower dashed line at 0.953." loading="lazy">
@@ -729,15 +732,15 @@ as the data grow, the chance of missing it by more than any margin you name
 goes to zero.
 
 The mean of the first ten never gets there, though you collect all year. Its
-average is right, so it has no bias. It just does not listen: unbiased, and not
-consistent.
+average is right, so it has no bias, but it ignores every later answer. It is
+unbiased and not consistent.
 
 The median narrows too, onto 0.953 seconds. It is
 consistent for the median time. As a guess at the mean time, it grows more and
 more sure of the wrong number.
 
-The other combination exists too. The variance divided by the number of values
-is biased and consistent.
+A recipe can also be the other way round. The variance divided by the number of
+values is biased and still consistent.
 
 {{% lectures/deeper %}}
 Why divide by one less, and should we?
@@ -880,7 +883,7 @@ Why divide by one less, and should we?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What to tell the doctor
+## Which recipe for which question
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -894,33 +897,32 @@ Why divide by one less, and should we?
 
 </div>
 <!--slot-->
-Which recipe for which question.
+Each recipe answers a different question.
 {{% /lectures/table %}}
 
-For booking the room, answer with the mean, 1.135
-seconds a decision. For the volunteer, the median,
-0.953. "Best" belongs to a recipe, for a target, on a
-certain shape of data, with a certain amount of it.
+A recipe is only "best" for a target, on a certain shape of data, with a certain
+amount of it. Decide before looking whether you will trim
+and what you will leave out. Trying several cuts and keeping the number you like
+is a different recipe, and no score above describes it. The choice matters.
+Ratcliff found the mean and standard deviation much more affected by stray
+values and cut-offs than robust measures are,[^4] and Whelan warns that
+comparing means alone can miss real differences.[^5]
 
-Two cautions. Decide before looking whether you will trim and what you will
-leave out. Trying several cuts and keeping the number you like is a different
-recipe, and no score above describes it. The choice matters: Ratcliff found the
-mean and standard deviation much more affected by stray values and cut-offs than
-robust measures are,[^4] and Whelan warns that comparing means alone can
-miss real differences.[^5]
-
-And an odd value is a question, to be looked at before anything is done with it.
-All times in our file lie between 0.2 and 5
+An odd value also has to be looked at before anything is done with it. All times
+in our file lie between 0.2 and 5
 seconds, which suggests that somebody set limits before it reached us. Its
 description does not say.
 
-These answers return in
-[Words are a sample too](/lectures/psychological-statistics/glmer/#words-are-a-sample-too),
-and skewed groups are compared in
-[When the Bell Curve Breaks](/lectures/biostatistics/nonpar-meandiff/).
+## The room and the volunteer
 
-Somebody handed us these three recipes. Where do good ones come from? The next chapter,
-[Which World Fits?](/lectures/statistics/likelihood/), starts to answer.
+{{% lectures/takeaway %}}
+
+The doctor books the room by the mean, 1.135 seconds a
+decision, which makes about 5.7 minutes for 300
+decisions. The volunteer is told that one decision usually takes about
+0.95 seconds, which is the median.
+
+{{% /lectures/takeaway %}}
 
 [^1]: `words.csv`, the lexical decision part of the data set `fhch2010` of
     the R package `afex` (GPL);

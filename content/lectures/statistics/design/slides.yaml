@@ -157,17 +157,12 @@ slides:
       others, 1995). Later work found this mainly for judged outcomes.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Two coins for the doctor's two drugs
     body: |
-      Yes. A second lottery did the work of **17,187** more patients.
-    notes: |
-      As long as the drugs do not get much in each other's way. Pairs of like age
-      save about 14 in 100 in our invented trial. A crossover can save more where
-      the illness allows. Keep the next lot hidden.
+      A second lottery did the work of **17,187** more patients in ISIS-2.
 
-  - layout: statement
-    heading: Next
-    body: |
-      "Just a quick look at the results. Once a month."
+      "Could the results come up once a month?"
     notes: |
-      The next chapter: Looking Too Often.
+      As long as the drugs do not get much in each other's way. The plan has a
+      coin for each drug, pairs by age (about 14 in 100 saved in our invented
+      trial) and concealed lots. The doctor agrees, and asks for a monthly look.

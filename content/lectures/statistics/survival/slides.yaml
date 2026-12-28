@@ -4,13 +4,13 @@ subtitle: "How long do people live, when most are still alive?"
 slides:
   - layout: statement
     body: |
-      "Patients do not ask about months."
+      A patient asks the doctor:
 
       **How long do people live?**
     notes: |
-      Last time we forecast months of dengue. Now the doctor asks about a life.
-      A short introduction to survival analysis. Take a guess at how one would
-      work this out from records.
+      The doctor asks first whether the ones who have died can tell us. A short
+      introduction to survival analysis. Take a guess at how one would work this
+      out from records.
 
   - layout: content
     heading: The records
@@ -160,20 +160,15 @@ slides:
       What will happen to people: cumulative incidence. Report both.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What the doctor can say
     body: |
       No average lifetime yet.
 
       **85 in 100** were alive after ten years.
-    notes: |
-      91 without high blood pressure, 79 with it. Counting age from birth, half of
-      those alive at 40 would be dead by about 83, with larger assumptions. No
-      curve says how long one person has.
 
-  - layout: statement
-    heading: Next
-    body: |
-      Would they have lived longer without the cause?
+      No age for one person.
     notes: |
-      Watching cannot say by itself. The next chapter, If They Had Not Quit, asks
-      it of people who quit smoking.
+      91 without high blood pressure, 79 with it. From 70, 12 in 100 had died of
+      heart disease 13 years on. Counting age from birth, half of those alive at
+      40 would be dead by about 83, with larger assumptions. No curve says how
+      long one person has.

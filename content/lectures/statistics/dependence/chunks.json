@@ -26,14 +26,14 @@
     },
     "fig-curves": {
       "alt": "Nine thin S-shaped curves of the chance of a correct answer against how long the word is shown, shifted sideways against each other. A thick curve through their middle, the average of all people, rises clearly more gently than each thin one. A dashed S-curve marks the middle person.",
-      "caption": "Invented people. The thin curves are equally steep; their average, the thick line, is flatter. Dashed: the middle person.",
+      "caption": "Invented people. The thin curves are equally steep and their average, the thick line, is flatter. The dashed curve is the middle person.",
       "code": "time <- seq(-5, 5, length.out = 101)\nshift <- qnorm((1:9) / 10, sd = 2) # nine people, middle one is 0\neach_curve <- data.frame(\n  time = rep(time, 9), person = rep(1:9, each = 101),\n  chance = plogis(rep(time, 9) + rep(shift, each = 101)))\neveryone <- data.frame(time = time, chance = sapply(time,\n  function(t) mean(plogis(t + qnorm(ppoints(1000), sd = 2)))))\nggplot(each_curve, aes(time, 100 * chance)) +\n  geom_line(aes(group = person), colour = \"#b4b7ba\") +\n  geom_line(data = each_curve[each_curve$person == 5, ],\n            linetype = \"dashed\", linewidth = 0.8) +\n  geom_line(data = everyone, colour = \"#0f7981\",\n            linewidth = 1.5) +\n  labs(x = \"Time the word is shown (invented units)\",\n       y = \"Chance of a correct answer (%)\")",
       "figure": "figures/fig-curves-1.svg",
       "output": ""
     },
     "fig-few": {
       "alt": "Three lines over the number of centres, from 6 to 32. A dashed line marks 95. Intervals that count patients as strangers stay near 83 in 100 throughout. Block errors with 1.96 rise from 81 at 6 centres to 93 at 32. Repaired block errors stay between 92 and 94.",
-      "caption": "Simulated trials: block errors fail with few centres unless repaired. Counting patients as strangers fails at every size.",
+      "caption": "In simulated trials, block errors fail with few centres unless repaired. Counting patients as strangers fails at every size.",
       "code": "recipe <- c(\"Patients as strangers\", \"Centre blocks\",\n            \"Blocks, repaired\")\nlines <- data.frame(centres = rep(centres, each = 3),\n  holds = as.vector(holds),\n  recipe = factor(rep(recipe, length(centres)), recipe))\nggplot(lines, aes(centres, holds, colour = recipe,\n                  shape = recipe, linetype = recipe)) +\n  geom_hline(yintercept = 95, linetype = \"dashed\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(size = 3) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\",\n                                 \"#161c26\")) +\n  scale_x_continuous(breaks = centres) +\n  scale_y_continuous(breaks = c(80, 85, 90, 95),\n                     limits = c(79, 96)) +\n  labs(x = \"Number of centres\", y = \"Holding the truth (%)\",\n       colour = NULL, shape = NULL, linetype = NULL) +\n  guides(colour = guide_legend(ncol = 2))",
       "figure": "figures/fig-few-1.svg",
       "output": ""
@@ -54,7 +54,7 @@
     },
     "fig-people": {
       "alt": "Twenty-five rows of dots, one for each person, sorted by typical answer time, on a scale of seconds. Within a row the dots spread widely, but whole rows are shifted against each other: the typical time runs from 0.72 seconds in the bottom row to 1.65 in the top row.",
-      "caption": "One row a person: 60 of their answers picked by lot, and a mark at their typical time.",
+      "caption": "One row a person, with 60 of their answers picked by lot and a mark at their typical time.",
       "code": "each <- data.frame(person = as.integer(names(own)),\n                   typical = exp(as.vector(own)),\n                   row = rank(as.vector(own)))\nset.seed(2)\nshown <- do.call(rbind, lapply(split(right, right$person),\n  function(p) p[sample(nrow(p), 60), ]))\nshown$row <- each$row[match(shown$person, each$person)]\nggplot(shown, aes(rt, row)) +\n  geom_point(size = 0.9, alpha = 0.35) +\n  geom_point(data = each, aes(typical), shape = 124, size = 5,\n             colour = \"#8a4b00\", stroke = 2) +\n  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4)) +\n  labs(x = \"Time to answer (seconds)\", y = \"Person\") +\n  theme(axis.text.y = element_blank(),\n        panel.grid.major.y = element_blank())",
       "figure": "figures/fig-people-1.svg",
       "output": ""
@@ -191,8 +191,8 @@
     "content/lectures/statistics/dependence/figures/fig-gaps-1.svg": "9ee8ef6cd905adcbc76440ec6b8a2f6f02c2806081ff30311bba2bc79695a1c0",
     "content/lectures/statistics/dependence/figures/fig-lottery-1.svg": "d2847920bdadb524045c437d493ca97af5b3eea25cfa046d79319ade2cb21fc6",
     "content/lectures/statistics/dependence/figures/fig-people-1.svg": "11e3ce0b7c6d75f53607fec0874c83a9f8063f0d534b3dd7a1bc4717992c4f78",
-    "content/lectures/statistics/dependence/index.md": "0b0dbf2de6d6b713ddd5fbefa1d5019e7c9e162a5d865d98939680d7989224c0",
-    "content/lectures/statistics/dependence/index.qmd": "e22a9547e97f9a1a51c0a09fb66ca6578b3f844751f5cc6f687072bd5f5b1e6b",
+    "content/lectures/statistics/dependence/index.md": "99b2c046d0d0011cd40f0b5d4e78c90e6d378f98634dc68a18bf0228922c8abf",
+    "content/lectures/statistics/dependence/index.qmd": "78feacf0274994ebaf94d8193a7747f79be047f4013884b4288363aa65725ca7",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

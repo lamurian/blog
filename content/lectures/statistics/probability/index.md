@@ -17,11 +17,15 @@ params:
 
 
 The doctor has borrowed an old register and will not give it back. It comes from
-Hagelloch, a village in Germany, where measles went from house to house at the
-end of 1861. It lists 188 children in 69 families, and for each
-child the day they first felt ill.[^1] Of those children,
-12 died. Every line is somebody's child, and we will
-count with care.
+Hagelloch, a German village where measles went from house to house at the end of
+1861, and it lists 188 children in 69 families, with the day each
+first felt ill.[^1] Of those children, 12 died. Every
+line is somebody's child, and we will count with care.
+
+The doctor sees the patients at the heart clinic where you look after the
+numbers, and the statistician has an office upstairs ([the first
+chapter](/lectures/statistics/variation/) introduces them both). Measles is not
+their line of work.
 
 Late one afternoon the doctor puts a finger on two lines. One family, two
 children, first ill on the same day.
@@ -51,8 +55,8 @@ The doctor has a sum to prove it. From the first child to fall ill, on
 30 October, to the last, on 15 December, are
 47 days. (One more child fell ill in January. We leave that one out when we
 count days.) So the chance that one child falls ill on a given day is 1 in
-47. For two children, multiply: 1 in 47 times 1 in 47, which
-is 1 in 2,209.
+47. For two children, multiply 1 in 47 by 1 in 47, which gives
+1 in 2,209.
 
 "Which day," asks the statistician, who has come downstairs for coffee, "did you
 have in mind?"
@@ -61,9 +65,9 @@ The sum gives the chance that both children fall ill on one day named in
 advance. The doctor named no day. Any of the 47 would have raised the same
 eyebrow, so together they make 1 in 47.
 
-That is 47 times less astonishing, and still wrong twice. It treats every
-day as equally likely, which <a href="#fig-days" class="quarto-xref">Figure 1</a> denies. And nobody named the family
-either.
+That is 47 times less astonishing and still not right, for two reasons. The
+sum treats every day as equally likely, which <a href="#fig-days" class="quarto-xref">Figure 1</a> denies. And nobody named
+the family either.
 
 <figure id="fig-days">
 <img src="figures/fig-days-1.svg" alt="Bar chart of the number of children first ill on each day from late October to mid December 1861. A few children a day at first, a tall group around 21 November, a taller one around 1 December, then a tail." loading="lazy">
@@ -92,10 +96,11 @@ ggplot(data.frame(day = main), aes(day)) +
 
 ## Put every pair in a hat
 
-To do sums with chance, we must say what a chance is a chance *of*. Picture
-every way things could have turned out, each as easy to draw as any other. The **probability** of an event is
-the share of those ways in which it happens. In the first course we
-[drew one patient from a hat](/lectures/biostatistics/data/#chance-is-counting-patients).
+To do sums with chance we must say what a chance is a chance *of*. Picture every
+way things could have turned out, each as easy to draw as any other. The
+**probability** of an event is the share of those ways in which it happens. A
+course on biostatistics
+[draws one patient from a hat](/lectures/biostatistics/data/#chance-is-counting-patients).
 Here the hat holds every possible pair of children.
 
 That full list is the **sample space**. An **event** is any part of it, such as
@@ -133,13 +138,13 @@ $$P(\text{same day}) = \frac{\text{pairs on the same day}}{\text{all pairs}}$$
 
 The number can be read in two ways. Draw a pair, put it back and draw again, many
 thousands of times, and the share of same-day pairs settles near
-4.9%: probability as what happens **in the long run**. The
-other reading is a **degree of belief**, how sure you are of something that
+4.9%. This is probability as what happens **in the long
+run**. The other reading is a **degree of belief**, how sure you are of something that
 happens only once, such as that one of the two children on the doctor's page
 caught measles from the other.
 
-Why so much more than 1 in 47? Line the children up in the order they fell
-ill, along the bottom of a square and again up its side. Every point inside is
+That is far more than 1 in 47, and a drawing shows why. Line the children
+up in the order they fell ill, along the bottom of a square and again up its side. Every point inside is
 one way of drawing a child and then a child (<a href="#fig-square" class="quarto-xref">Figure 2</a>).
 
 <figure id="fig-square">
@@ -293,9 +298,8 @@ The rules, built from two
 
 ## With enough children, a match is certain
 
-The doctor did not draw one pair from a hat. With the register open, the doctor
-could have stopped at any two lines. So ask a different question: among several
-children, what is the chance that **at least two** share a day?
+With the register open, the doctor could have stopped at any two lines, so we ask
+what the chance is that **at least two** of several children share a day.
 
 Let the computer try it. Draw a handful of the 188 children at random, look for
 a shared day, and repeat many times. Then do the same in the invented village.
@@ -307,18 +311,19 @@ a shared day, and repeat many times. Then do the same in the invented village.
 
 With a handful of 6, a shared day is already more likely than not, at
 53%. With equal days it would take 9. At 14 the
-chance is 99%, and with all 188 children a match cannot fail: there
-are more children than days.
+chance is 99%, and with all 188 children a match cannot fail,
+because there are more children than days.
 
 {{% lectures/takeaway %}}
 
-A match between *these two* on *that day* is rare. A match between *some two* on
-*some day* can be next to certain.
+That two named children fall ill on one named day has a chance of 1 in
+2,209. Among 6 children drawn from the register, some two share
+some day more often than not (53%).
 
 {{% /lectures/takeaway %}}
 
-Pairs pile up much faster than children: 6 children make
-15 pairs, 20 make
+Pairs pile up much faster than children, since 6 children make
+15 pairs and 20 make
 190. It is the old surprise that among 23 people two
 probably share a birthday.[^2]
 
@@ -424,8 +429,8 @@ The birthday sum, with and without equal days
 "Some pair somewhere, I grant you," says the doctor. "But these two live under
 one roof."
 
-A fair point. It needs the chance of one thing **given** that we know another.
-Sort all the pairs twice, by family and by day, as in <a href="#tbl-family" class="quarto-xref">Table 1</a>.
+Answering that needs the chance of one thing **given** that we know another, so
+we sort all the pairs by family and by day (<a href="#tbl-family" class="quarto-xref">Table 1</a>).
 
 {{% lectures/table id="tbl-family" %}}
 <div class="table-scroll">
@@ -441,10 +446,10 @@ Sort all the pairs twice, by family and by day, as in <a href="#tbl-family" clas
 Table 1: Pairs from one family share the day about as often as other pairs.
 {{% /lectures/table %}}
 
-A share taken inside one row like this is a **conditional probability**: the
-chance of a shared day, given one family. When knowing one thing leaves the
-chance of another where it was, the two are **independent**. There is a second
-way to check that, by multiplying.
+A share taken inside one row like this is a **conditional probability**, here the
+chance of a shared day given one family. When knowing one thing leaves the
+chance of another where it was, the two are **independent**. Multiplying gives a
+second way to check that.
 
 {{% lectures/walkthrough id="2" %}}
 What would we count if family and day had nothing to do with each other?
@@ -511,8 +516,8 @@ knitr::kable(data.frame(
 
 ## A fortnight tells another story
 
-It would be odd if measles did not care who shares a home. Ask about a fortnight
-instead of a day.
+We would be surprised if measles did not care who shares a home, so we ask about
+a fortnight instead of a day.
 
 Of the pairs from one family, 98% fell ill within 14 days of each
 other. Of the other pairs, 83%. Knowing the family moves this chance a
@@ -531,9 +536,10 @@ more than a week later, which fits the second hump. The first fits children who
 caught it at about the same time from somebody else. Who gave it to whom is a
 [story of its own](/lectures/community-epidemiology/transmission/).
 
-Independence belongs to two *events*, not to two children. Could the gap
-between 98% and 83% be luck? That can be checked without
-pretending that the pairs are separate.
+Independence belongs to a pair of *events*, so the same two children can be in
+events that are independent and in others that are not. The gap between
+98% and 83% could in principle be luck, and that can be
+checked without pretending that the pairs are separate.
 
 {{% lectures/deeper %}}
 Judging the difference by shuffling
@@ -636,7 +642,7 @@ Judging the difference by shuffling
 
 Deal the 188 days to the 188 children at random, keep the families, and count
 the family pairs that land on the same day. These are invented epidemics,
-simulated by us, and the counts make a pile, like the team averages in
+simulated by us, and the counts make a pile, like the averages of many teams in
 [Two Honest Teams](/lectures/statistics/variation/).
 
 <figure id="fig-shuffle">
@@ -646,10 +652,9 @@ simulated by us, and the counts make a pile, like the team averages in
 
 A number that depends on how chance falls, like this count, is a **random
 variable**. Its long-run average is the **expected value**, here
-11.4. No shuffling was needed to find it: 234 family
-pairs, each matching with chance 4.9%, make
-11.4. Expected values simply add, even though these pairs
-share children.
+11.4. No shuffling was needed to find it, because 234
+family pairs, each matching with chance 4.9%, make
+11.4.
 
 {{% lectures/keynumber %}}
 11
@@ -719,9 +724,8 @@ independent, and step 2 got away with it because family pairs overlap very
 little. Count the matches among *all* pairs and it fails badly. In 10,000
 simulated epidemics, where each child draws a day from the shape of <a href="#fig-days" class="quarto-xref">Figure 1</a>,
 the count averaged 943, as adding predicts. Its standard
-deviation was 84, not the
-30 that independent pairs would give. A
-child who lands on a busy day matches many others at once, so the pairs rise and
+deviation was 84, where independent pairs would give
+30. A child who lands on a busy day matches many others at once, so the pairs rise and
 fall together.
 
 {{% lectures/deeper %}}
@@ -785,14 +789,13 @@ c(formula = sqrt(choose(n, 2) * s2 * (1 - s2) + extra),
 {{% /lectures/deeper %}}
 
 Independence is also why averages calm down. Add 100 independent measurements of
-one kind and the variance grows 100 times, the standard deviation only 10 times. So their
-average scatters a tenth as much as one of them. Four times the people, half the
-scatter, as
+one kind and the variance grows 100 times while the standard deviation grows only
+10 times. So their average scatters a tenth as much as one of them, and four
+times the people give half the scatter, as
 [Two Honest Teams](/lectures/statistics/variation/) found by sending many teams.
-The same arithmetic lets
-[a large insurance pool](/lectures/health-economics/insurance/#a-group-can-carry-what-one-person-cannot)
-sleep at night, as long as bad luck does not strike everybody at once. An
-epidemic does.
+The same arithmetic protects
+[a large insurance pool](/lectures/health-economics/insurance/#a-group-can-carry-what-one-person-cannot),
+as long as bad luck does not strike everybody at once, as an epidemic does.
 
 {{% lectures/code %}}
 
@@ -849,34 +852,32 @@ Why expectations always add and variances do not
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Found after looking everywhere
+
+The doctor found something after looking everywhere and then asked how rare
+*that very thing* was. With enough people, days and ways to be surprised, rare
+things turn up reliably. Diaconis and Mosteller, two statisticians who studied
+coincidences, call this the law of truly large numbers.
+
+We can work out the chance of a shared day
+*if* family plays no part. The doctor wants the chance that family plays no part,
+*given* a shared day, and these are different numbers. Getting from one to the
+other takes [Bayes' theorem](/lectures/artificial-intelligence/mathematics/#believing-means-updating)
+and a view of how likely a family link was before we looked. A
+[screening alarm](/lectures/community-epidemiology/screening/) raises the same
+difficulty.
+
+## The two lines again
 
 "Well," says the doctor. "Coincidence?"
 
 For the shared day, yes, as far as this register can tell. With 234 family
 pairs to look through, about 11 matches were to be expected,
-and it would have been stranger to find none. The two children did share
-something, a village full of measles that made some days very busy. Family shows
-in the fortnight, not in the day. All this describes one village in 1861.
-
-The trap is easy to fall into. The doctor found something after looking
-everywhere, then asked how rare *that very thing* was. With enough people,
-days and ways to be surprised, rare things turn up reliably. Diaconis and
-Mosteller, two statisticians who studied coincidences, call this the law of truly
-large numbers.
-
-There is one more twist. We can work out the chance of a shared day *if* family
-plays no part. The doctor wants the chance that family plays no part, *given* a
-shared day. These are different numbers. Getting from one to the
-other takes [Bayes' theorem](/lectures/artificial-intelligence/mathematics/#believing-means-updating)
-and a view of how likely a family link was before we looked. A
-[screening alarm](/lectures/community-epidemiology/screening/) sets the same trap.
-
-The doctor closes the register and looks once more at <a href="#fig-shuffle" class="quarto-xref">Figure 5</a>. "That is not
-one chance," the doctor says. "That is all of them, side by side. Can you do that
-for anything?" So far we have mostly worked out one chance at a time. How to hold all of them
-at once is the business of
-[The Shape of Chance](/lectures/statistics/distributions/).
+and it would have been stranger to find none. Those two children did share
+something, a village full of measles that made some days very busy. So the
+shared day is no surprise there, while the family does show over a fortnight.
+This describes one village in 1861, where 12 of these
+children died.
 
 [^1]: Pfeilsticker, A. (1863), and Oesterle, H. (1992), doctoral theses,
     University of Tübingen. The file is `measles_hagelloch_1861` from the R

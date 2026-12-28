@@ -139,8 +139,9 @@ slides:
     chunk: fig-shuffle
     notes: |
       Simulated, 10,000 times: the days are dealt to the children at random and
-      the families kept. The counts make a pile, like the team averages of the
-      last chapter. The count of family pairs on one day is a random variable. It averages 11.4; the register has 11.
+      the families kept. The counts make a pile, like the averages of many
+      teams measuring one town. The count of family pairs on one day is a random
+      variable. It averages 11.4 and the register has 11.
 
   - layout: content
     heading: Expect eleven, give or take three
@@ -180,16 +181,6 @@ slides:
       Divide by 100. This holds only when they do not lean on each other, and in
       an epidemic they do.
 
-  - layout: statement
-    heading: Coincidence?
-    body: |
-      For the shared day, yes, as far as this register can tell.
-
-      About **11** such family pairs were to be expected.
-    notes: |
-      The children did share something, a village full of measles. Family shows in
-      the fortnight, not in the day. One village, 1861.
-
   - layout: content
     heading: Two chances that are not one
     body: |
@@ -204,9 +195,13 @@ slides:
       looking everywhere.
 
   - layout: statement
+    heading: Coincidence?
     body: |
-      "That is all of them, side by side," says the doctor.
+      For the shared day, yes, as far as this register can tell.
 
-      "Can you do that for anything?"
+      About **11** such family pairs were to be expected.
+
+      The family shows over a fortnight.
     notes: |
-      Next chapter: the shape of chance.
+      The children did share something, a village full of measles. One village,
+      1861, where 12 of the children in the register died.

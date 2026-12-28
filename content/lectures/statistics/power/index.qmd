@@ -22,26 +22,30 @@ num <- function(x, d = 0) {
 heart <- read.csv("../../data/heart.csv")
 ```
 
-[The bootstrap](/lectures/statistics/bootstrap/) says how sure we are after a
-study. The doctor wants to know that before one, and lays a page on the
-statistician's desk.
+The doctor comes into the statistician's office with a plan for a walking
+programme and a number already worked out at the bottom.
 
 "A walking programme, run by health centres. We measure the highest heart rate
-on an exercise test, with the programme and without. How many patients?"
+on an exercise test, with the programme and without. I make it enough patients."
+
+The [report on your folder of patients](/lectures/statistics/variation/) is
+still being questioned upstairs, and the doctor hopes to start the programme
+once it passes.
 
 A walking group belongs to its centre, so whole centres are drawn by lot, two
 to get the programme for each one that does not. About a fifth of the patients,
 the doctor expects, will not come back for the test.
 
 This trial is **invented**, and nothing here says whether walking helps anybody.
-The patients we borrow to plan it are real: the `r nrow(heart)` in our folder.
+The patients we borrow to plan it are real, the `r nrow(heart)` in our folder.
 
 ## The calculator has no box for that
 
-The doctor has already tried the sample size calculator of [How Sure, How
-Many?](/lectures/biostatistics/power/). It wants the difference worth finding,
-10 beats a minute; the **standard deviation**, a patient's typical distance from
-the average, about `r num(sd(heart$thalach))` beats in our folder; and the **power**, the chance of
+The number comes from the calculator of
+[How Sure, How Many?](/lectures/biostatistics/power/). It wants the difference
+worth finding, and the doctor typed 10 beats a minute. It wants the **standard
+deviation**, a patient's typical distance from the average, about
+`r num(sd(heart$thalach))` beats in our folder, and the **power**, the chance of
 finding that difference if it is there, by custom 80 in 100.
 
 ```{r}
@@ -63,15 +67,15 @@ the doctor. "Nine centres of 19. Done."
 "Which of your groups has `r n_calc`?" asks the statistician.
 
 The calculator takes for granted two equal groups, that everybody returns, and
-that patients are strangers to one another. The plan breaks all three. Pretend
-that it fits, and we get a number with no hint of how wrong it is. And where did the 10 come from?
+that patients are strangers to one another. The plan breaks all three, and
+nobody has yet said where the 10 came from.
 
-## Ten beats, says who?
+## Where the 10 beats come from
 
 "Let us not guess," says the doctor. "A small trial run first, a **pilot**, with
 10 patients a group. Whatever difference it shows, we plan for that."
 
-We can test this. In our **simulated** world the
+We test this. In our **simulated** world the
 programme adds exactly 10 beats to everybody. Each pilot draws patients at
 random from our folder, adds the 10 to one group, and reports what it sees.
 
@@ -101,7 +105,7 @@ asked_range <- ceiling(quantile(asked, c(0.025, 0.975)))
 
 ```{r}
 #| label: fig-pilot
-#| fig-cap: "5,000 simulated pilots with 10 patients a group, drawn from our folder. Lines: the truth we built in (top) and the spread in the folder (bottom)."
+#| fig-cap: "5,000 simulated pilots with 10 patients a group, drawn from our folder. The lines show the truth we built in (top) and the spread in the folder (bottom)."
 #| fig-alt: !expr 'sprintf("Two histograms. Above, the differences that the pilots report: a wide bell centred on 10 beats, reaching from below minus 10 to above 30. Below, the standard deviations they report: centred near %.0f beats and reaching from about 12 to 33.", sd(y))'
 #| fig-height: 4.6
 library(ggplot2)
@@ -125,26 +129,25 @@ The truth is 10, yet the middle 95 pilots in 100 report anything from
 `r num(100 * mean(pilots["difference", ] <= 0))` pilots of 100 the programme
 seems to add nothing, or to lower the heart rate.
 
-The spread behaves better, and still poorly: from `r num(sd_range[1])` to
+The spread behaves better, and still poorly, running from `r num(sd_range[1])` to
 `r num(sd_range[2])` beats. Planning for the same 10 beats, one pilot would ask
 for `r asked_range[1]` patients a group and another for `r asked_range[2]`. Our
 whole folder is a much steadier guide.
 
-So the difference to plan for comes from people: what a patient would notice,
-or what would change what the doctor does. British guidance for trials asks for
+So the difference to plan for has to come from what a patient would notice or what would change the
+doctor's practice. British guidance for trials asks for
 a difference that matters to a group such as patients or clinicians, and warns
 that pilots are typically too small to say what difference is realistic.[^cook]
-The doctor stays with 10 beats. It is a judgement, and it is written down as
-one.
+The doctor stays with 10 beats, written down as a judgement.
 
-## One number is not enough
+## Power is a curve
 
-A test is a rule, fixed before any data: declare a difference if the p-value
-falls below 0.05, that is, if a gap this large would turn up less than 5 times
-in 100 were there no difference at all.
+A test is a rule fixed before any data, which says to declare a difference if
+the p-value falls below 0.05. That means a gap this large would arise less than
+5 times in 100 by chance if there were no difference at all.
 
 Power is the chance that the rule declares a difference. It depends on what is
-true, which nobody knows. So a study has no single power. It has a curve.
+true, which nobody knows, so a study has a curve of powers.
 
 ```{r}
 #| chunk: curve-rule
@@ -161,7 +164,7 @@ sapply(c(20, 85, 200), function(n) power_at(c(0, 5, 10), n))
 
 ```{r}
 #| label: fig-curves
-#| fig-cap: "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). Dotted line: 80 in 100."
+#| fig-cap: "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). The dotted line is at 80 in 100."
 #| fig-alt: "Three valley-shaped curves of the chance of declaring a difference against the true difference, from minus 20 to plus 20 beats. All three touch 5 in 100 at zero. The curve for 200 a group is narrow and reaches 100 near plus and minus 12. The curve for 85 passes 80 at 10 beats. The curve for 20 is shallow and is still below 80 at 20 beats."
 #| fig-height: 3.8
 sizes <- c(20, 85, 200)
@@ -188,12 +191,13 @@ ggplot(curves, aes(delta, power)) +
        y = "Found, in 100 studies")
 ```
 
-At a true difference of zero, all three curves in @fig-curves sit at 5: the
-false alarms that the rule allows, however many patients there are. A true difference of 10 beats is found
+At a true difference of zero, all three curves in @fig-curves sit at 5. These are
+the false alarms that the rule allows, however many patients there are. A true
+difference of 10 beats is found
 `r num(100 * power_at(10, 20))` times in 100 with 20 patients a group,
 `r num(100 * power_at(10, 85))` times with 85, and
-`r num(100 * power_at(10, 200))` times with 200. To plan is to pick a curve that
-is high where it matters. That is easy with a formula, and the doctor's plan has none.
+`r num(100 * power_at(10, 200))` times with 200. A formula draws the curve for
+simple plans, and the doctor's is not one.
 
 ::: {.deeper title="Is there a better rule? Neyman, Pearson and the curve"}
 In the 1930s Jerzy Neyman and Egon Pearson asked which rule, among all with the
@@ -286,13 +290,13 @@ low.
 
 ## Play the study before you run it
 
-A computer can run the trial first: invent the patients, analyse them
-exactly as we plan to analyse the real ones, note whether the difference was
-found, and repeat thousands of times. The share of runs that find it is the
-power. This is **power by simulation**.[^arnold] First try it where the
-calculator does work: two groups of `r n_calc`, nobody lost.
+A computer can run the trial first. It invents the patients, analyses them
+exactly as we plan to analyse the real ones, notes whether the difference was
+found, and repeats this thousands of times. The share of runs that find it is the
+power. This is **power by simulation**.[^arnold] We try it first where the
+calculator does work, on two groups of `r n_calc` with nobody lost.
 
-::: {.walkthrough title="What do ten rehearsals of the study find?"}
+::: {.walkthrough title="What do ten invented runs of the study find?"}
 ```{r}
 #| chunk: ten
 set.seed(3)
@@ -307,8 +311,8 @@ found <- as.integer(ten["p", ] < 0.05)
 found
 ```
 
-1. Run ten invented trials, adding 10 beats to one group of each. The
-   differences they see, in beats:
+1. Run ten invented trials, adding 10 beats to one group of each. Note the
+   differences they see, in beats.
 
    `r paste(num(ten["difference", ], 1), collapse = ", ")`
 
@@ -321,8 +325,8 @@ found
    `r sum(found)` / 10 = `r num(mean(found), 1)`
 
 ::: {.result}
-The difference is found in `r sum(found)` rehearsals of 10. Ten are too few to
-tell a power of 70 in 100 from one of 90.
+The difference is found in `r sum(found)` runs of 10. Ten are too few to tell a
+power of 70 in 100 from one of 90.
 :::
 :::
 
@@ -346,9 +350,9 @@ same <- power_of(function() two_groups(85, 85))
 same
 ```
 
-Ten thousand rehearsals say `r num(100 * same)` in 100, and the calculator said
-80. Other random numbers would give a slightly different share: with 1,000 runs,
-about 2.5 points either way near 80; with 10,000, less than 1.[^morris]
+Ten thousand runs say `r num(100 * same)` in 100, and the calculator said 80.
+With 1,000 runs other random numbers would move it by about 2.5 points either
+way, with 10,000 by less than 1.[^morris]
 
 Now add what the calculator could not take, one thing at a time.
 
@@ -361,17 +365,16 @@ c(two_to_one = uneven, fifth_lost = lost)
 ```
 
 **Two in the programme for one without.** The same `r 2 * n_calc` patients, and
-one more so that they split in three: 114 and 57. Power `r num(100 * uneven)`.
+one more, split as 114 and 57. Power `r num(100 * uneven)`.
 
 **A fifth do not come back.** We assume that who stays away has nothing to do
-with their heart, which is hopeful. [Missing
-values](/lectures/statistics/missing/) are a chapter of their own. Power
+with their heart, which is hopeful ([Missing
+values](/lectures/statistics/missing/) looks at what happens otherwise). Power
 `r num(100 * lost)`.
 
 **Health centres.** Patients of one centre share a neighbourhood, a nurse and a
-walking path, so they resemble one another a little. The measure of that is the
-**intracluster correlation**: 0 if centre makes no difference, 1 if its patients
-are copies.
+walking path, so they resemble one another a little, as measured by the
+**intracluster correlation**. It is 0 if the centre makes no difference and 1 if its patients are copies.
 
 ```{r}
 #| chunk: ghana
@@ -451,14 +454,10 @@ is the chance that the doctor's plan, with its 6 centres against 3, finds a true
 :::
 
 Such a study would more likely than not miss what it was built to find, after
-asking its patients for their time.
+asking its patients for their time. Any plan that says how the data will arise
+and how they will be analysed can be tried out like this.
 
-::: {.takeaway}
-If you can say how the data will arise and how you will analyse them, you can
-find the power: play the study many times and count.
-:::
-
-## How many, then?
+## How many centres
 
 Add centres, two with the programme for each one without, until
 the difference is found 80 times in 100.
@@ -490,10 +489,14 @@ ggplot(grown, aes(centres, power)) +
        y = "Found, in 100 trials")
 ```
 
-The curve in @fig-centres gets past 80 at **`r centres_need` centres**,
-`r 2 * need` with the programme and `r need` without. That is
-`r num(patients_need)` patients, about
-`r num(patients_need / (2 * n_calc), 1)` times what the calculator said.
+@fig-centres shows the climb.
+
+::: {.takeaway}
+To find 10 beats 80 times in 100, the doctor's plan needs **`r centres_need`
+centres**, `r 2 * need` with the programme and `r need` without. That is
+`r num(patients_need)` patients, about `r num(patients_need / (2 * n_calc), 1)`
+times what the calculator said.
+:::
 
 ```{r}
 #| chunk: fuller
@@ -504,10 +507,10 @@ fuller <- c(
 fuller
 ```
 
-Could nine centres simply take more patients? With 50 each the power is
-`r num(100 * fuller["m50"])` in 100, with 1,000 each still only
-`r num(100 * fuller["m1000"])`. Only more centres iron out the differences
-between centres.
+Giving the nine centres more patients does not rescue them. With 50 each the
+power is `r num(100 * fuller["m50"])` in 100, and with 1,000 each still only
+`r num(100 * fuller["m1000"])`, because only more centres iron out the
+differences between centres.
 
 ```{r}
 #| chunk: other-icc
@@ -526,10 +529,10 @@ c(icc_0.02 = k_low, icc_0.10 = k_high)
 ```
 
 "And if your 0.05 is wrong?" says the statistician. With 0.02 the plan needs
-about `r k_low` centres, with 0.10 about `r k_high`. An honest plan gives its
-number and says how far it moves when the guesses do.
+about `r k_low` centres, with 0.10 about `r k_high`. So the plan should give its
+number and say how far it moves when the guesses do.
 
-::: {.deeper title="The rehearsal function: checks, a formula, other plans"}
+::: {.deeper title="The simulation function: checks, a formula, other plans"}
 `power_of()` takes a plan: any function that invents one study, analyses it and
 returns a p-value. To study another design, write another such function. For
 planning a simulation, running it and reporting it, see Morris and others.
@@ -565,7 +568,7 @@ alarms
 
 Both lines are false alarm rates. The planned analysis raises
 `r num(100 * alarms["per_centre"])` in 100, the wrong one
-`r num(100 * alarms["per_patient"])`. A rehearsal with the wrong analysis would
+`r num(100 * alarms["per_patient"])`. A simulation with the wrong analysis would
 have reported a high power, falsely.
 
 **A formula to compare with.** A centre with \(m\) patients has an average whose
@@ -625,8 +628,6 @@ would have been wrong here. The two also ask slightly different questions, so
 choose by the question first.
 :::
 
-The doctor finds a cheaper answer.
-
 ## What a small study does to its winners
 
 "Or forty patients," says the doctor. "We can always try. If it comes out
@@ -653,7 +654,7 @@ c(power = mean(sig), size = mean(abs(winners)),
 
 ```{r}
 #| label: fig-small
-#| fig-cap: "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). Dark: studies with p below 0.05."
+#| fig-cap: "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). The dark parts are studies with p below 0.05."
 #| fig-alt: "Two histograms of the differences found. Above, all studies: a wide bell centred near 5 beats, reaching from about minus 20 to 30, dark only in its far tails. Below, only the studies with p below 0.05: a large lump above about 11 beats and a very small one below about minus 11, with nothing near the true value of 5."
 #| fig-height: 4.8
 panels <- c("All studies", "Only those with p below 0.05")
@@ -676,8 +677,8 @@ ggplot(rbind(tried, kept), aes(difference)) +
   labs(x = "Difference found (beats a minute)", y = "Studies")
 ```
 
-Only `r num(100 * mean(sig))` studies in 100 find anything. Look at what those
-few report (@fig-small). Whatever their direction, their differences average
+Only `r num(100 * mean(sig))` studies in 100 find anything. Whatever their direction (@fig-small), the
+differences that those report average
 `r num(mean(abs(winners)))` beats, about `r num(mean(abs(winners)) / 5, 1)` times the truth. And
 `r num(100 * mean(winners < 0))` in 100 of them say that the programme *lowers*
 the heart rate.
@@ -690,15 +691,12 @@ sign, and advise working them out before a study is run.[^gelman] The same
 overstatement, the winner's curse, appears in [Would It Happen
 Again?](/lectures/psychological-statistics/replication/).
 
-::: {.takeaway}
-When a study that is too small does find something, it finds too much, and
-sometimes the opposite.
-:::
+
 
 ## When the question is how much
 
-"Suppose," says the statistician, "you want not a yes or a no, but the number:
-how many beats does it add?"
+"Suppose," says the statistician, "you do not want a yes or a no. You want to
+know how many beats it adds."
 
 ```{r}
 #| chunk: width
@@ -714,12 +712,12 @@ beats to each side needs `r ceiling(n_width)` patients in each group. With
 enough to declare 10 beats can still leave the doctor unsure whether the gain is
 3 or 17.
 
-## Who gains more? That costs four times as much
+## Finding who gains more costs four times as much
 
 "And I want to know," says the doctor, "whether it works better in women than in
 men."
 
-That is an **interaction**: a difference between two differences. Take 160
+That is an **interaction**, which is a difference between two differences. Take 160
 patients, and suppose for the sum that half are women.
 
 ::: {.walkthrough title="How much less sure is a difference between differences?"}
@@ -731,13 +729,13 @@ c(main = se_main, interaction = se_inter,
   ratio = se_inter / se_main)
 ```
 
-1. The programme's effect compares two averages of 80 patients. Its
-   **standard error**, how far an estimate typically misses:
+1. The programme's effect compares two averages of 80 patients. Find its
+   **standard error**, which is how far an estimate typically misses.
 
    23 × √(1/80 + 1/80) = `r num(se_main, 2)` beats
 
-2. The interaction compares four averages of 40: the effect in women minus the
-   effect in men. All four bring their own error.
+2. The interaction, the effect in women minus the effect in men, compares four
+   averages of 40. All four bring their own error.
 
    23 × √(4/40) = `r num(se_inter, 2)` beats
 
@@ -849,7 +847,8 @@ below 80. The small differences that the belief allows lose more than the large
 ones gain.
 :::
 
-One plan turns the question round.
+The doctor may one day want to show that a programme without a supervisor does as
+well as one with, which needs a plan of another kind.
 
 ::: {.deeper title="Showing that two things are alike, and power after the fact"}
 "Not significant" is not "no difference". To show that a cheaper programme, say
@@ -863,6 +862,14 @@ between \(-\Delta\) and \(+\Delta\).
 For **non-inferiority** only one side matters: the new way is not worse by
 \(\Delta\) or more. Usually one asks that the lower limit of a 95% interval lie
 above \(-\Delta\).
+
+With a true difference of zero and equal groups, the size for 80% power of an
+equivalence study is about
+
+$$n = \frac{2 \sigma^2 (1.645 + 1.282)^2}{\Delta^2}$$
+
+The second number is for power 90% on each side, since both tests must succeed.
+With \(\Delta = 5\) beats, we work out the size and try it:
 
 ```{r}
 #| chunk: tost
@@ -878,15 +885,7 @@ c(n = n_eq, alike = power_of(function() tost(0), 4000),
   at_margin = power_of(function() tost(5), 4000))
 ```
 
-With a true difference of zero and equal groups, the size for 80% power of an
-equivalence study is about
-
-$$n = \frac{2 \sigma^2 (1.645 + 1.282)^2}{\Delta^2}$$
-
-The second number is for power 90% on each side, since both tests must succeed.
-With \(\Delta = 5\) beats it is `r n_eq` patients a group, which we try:
-
-The last number is the false alarm: at a true difference of exactly the margin,
+That is `r n_eq` patients a group. The last number is the false alarm: at a true difference of exactly the margin,
 "equivalent" is claimed about 5 times in 100.
 
 **Power after the fact** adds nothing. Computed from the difference that a study
@@ -912,16 +911,13 @@ invented trial:
 > 80% power. With a correlation of 0.02 or 0.10, about `r k_low` or `r k_high`
 > centres are needed.
 
-The code goes with it, so that anybody can rehearse the rehearsal. Its power
-holds only as far as its guesses do.
+The code goes with it. The
+80% holds only as far as the guesses behind it.
 
-The doctor reads it again. `r centres_need` centres. The clinic knows nowhere
-near that many walking groups.
-
-"Then we go bigger," says the doctor, and does not sound sure.
-
-"Bigger is one way," says the statistician. "Is there a cleverer one?" That is
-the subject of [Two Questions, One Trial](/lectures/statistics/design/).
+The doctor reads the sheet twice. The clinic knows nowhere
+near `r centres_need` walking groups. The doctor keeps the sheet all the same and
+starts counting the walking groups that the clinic does
+know.
 
 [^cook]: Cook, J. A., Julious, S. A., Sones, W., and others (2018). DELTA2
     guidance on choosing the target difference and undertaking and reporting the

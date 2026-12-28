@@ -16,23 +16,26 @@ params:
 ---
 
 
-The doctor has a note about one patient with high blood pressure. At one visit
-the systolic pressure, the upper number, was 133 mm Hg. Six
-months later it was 123.
+The doctor has written two numbers on a card, both the systolic pressure, the
+upper number, of one patient with high blood pressure. At one visit it was
+133 mm Hg and six months later 123. "Ten points
+apart," says the doctor. "Which one is the pressure?"
 
-"Ten points apart," says the doctor. "Which one is the pressure?"
+"Neither one, by itself," says **the statistician** from upstairs. "Your ruler
+wobbles."
 
-"Neither one, by itself," says the statistician. "Your ruler wobbles."
+This patient is not in [our folder](/lectures/statistics/variation/) at the
+heart clinic. The card comes from a real trial in 757 people
+with high blood pressure at 32 health centres in Kumasi, Ghana, which compared
+health insurance with insurance plus trained nurses.[^1] There, ten points
+was nothing special. Of the 552 patients measured at both
+visits, half differed by 12 mm Hg or more. Some of that is
+real change over six months. The rest depends on the day, on whether the patient
+had just climbed stairs or was talking, and on the cuff. That part we call
+**noise**, or wobble.
 
-This patient is from a real trial in 757 people with high blood
-pressure at 32 health centres in Ghana.[^1] There, ten points was nothing
-special. Of the 552 patients measured at both visits, half
-differed by 12 mm Hg or more. Some of that is real change over
-six months. The rest is the day: the stairs, the talk, the cuff. That part we
-call **noise**, or wobble.
-
-The doctor is not worried. "For one patient, maybe. We study thousands. Surely
-the wobbles cancel."
+The doctor is not worried. "For one patient it may matter. We study thousands, so
+surely the wobbles cancel."
 
 {{% lectures/code %}}
 
@@ -59,24 +62,21 @@ one
 
 ## Noise in the result only blurs
 
-Sometimes they do. It depends on where the noisy number sits.
+Whether they cancel depends on where the noisy number sits. Seeing this takes more people than our clinic has, so we use
+9,218 US adults aged 40 to 79, examined from 2005 to 2010 in a national
+health survey and followed to the end of 2019. We draw a line of their systolic
+pressure against age, as in [One Model
+Underneath](/lectures/statistics/linear-model/).
 
-For this we need more people than our clinic has: 9,218 real US adults,
-aged 40 to 79, examined from 2005 to 2010 in a national health survey and then
-followed up. Draw a line of their systolic pressure against age, as in
-[One Model Underneath](/lectures/statistics/linear-model/).
-
-Now spoil the pressures. **This noise is our own invention**: to every recorded
-pressure we add a random number, up or down, with a standard deviation of
-10 mm Hg. We do it 200 times over and average.
+Then we spoil the pressures on the computer, with noise of our own making. To
+every recorded pressure we add a random number, up or down, with a standard
+deviation of 10 mm Hg. We do it 200 times over and average.
 
 As recorded, pressure rises by 5.2 mm Hg for every ten
-years of age. With our noise it rises by 5.2. The line
-has not moved. It is only less sure of itself. Its margin of error grows, and to
-win that back you would need about 30% more people.
-
-Noise in the result blurs, and more people cure a blur. Now move the noise to
-the other side.
+years of age. With our noise it rises by 5.2. The slope
+is where it was, but its margin of error has grown, and winning that back would
+take about 30% more people. So noise in a result blurs the
+picture, and more people sharpen it again.
 
 {{% lectures/code %}}
 
@@ -118,23 +118,23 @@ rowMeans(noisy)
 
 ## Noise in the cause flattens the line
 
-The doctor's real question: do people with higher pressure die sooner? Within
-nine years of the examination 1,221 of the
-9,218 had died. (A few who were alive were followed for less than nine
+What the doctor wants to know is whether people with higher pressure die sooner,
+and here the noisy number is the cause. Within nine years of the examination 1,221 of the
+9,218 adults had died. (A few who were alive were followed for less than nine
 years, and count as alive.)
 
 A [logistic regression](/lectures/biostatistics/glm/) turns this into one
 number: how much higher the odds of death are for each 10 mm Hg more. (Odds are
 the chance of dying divided by the chance of not dying.)
 
-It is 16% higher odds for each 10 mm Hg. Here the recorded pressure
+The answer is 16% higher odds for each 10 mm Hg. Here the recorded pressure
 plays the truth, though it wobbles too.
 
-Now loosen the cuff. With our noise of 10 mm Hg, two readings of one person
+Then we loosen the cuff. With our noise of 10 mm Hg, two readings of one person
 typically differ by about 10, no wilder than in Ghana. The answer drops to
 13%.
 
-"More people cured the last one," says the doctor. So we hand the loose cuff to
+"More people cured it last time," says the doctor. So we hand the loose cuff to
 studies of 200, 2,000 and 9,218 people, drawn from
 these adults.
 
@@ -145,7 +145,15 @@ these adults.
 
 Each dot in <a href="#fig-people" class="quarto-xref">Figure 1</a> is the middle answer of 200 studies, and the bar holds
 nine in ten of them. The dashed line is the answer without added noise. Large
-studies agree closely, and agree on too little. The first attempt fails.
+studies agree closely with one another, on a figure that is too small.
+
+{{% lectures/takeaway %}}
+
+With our noise of 10 mm Hg on each reading, the higher odds of death per 10 mm
+Hg fall from 16% to 13%, and more people do not
+bring them back.
+
+{{% /lectures/takeaway %}}
 
 A noisy cause drags its slope towards nothing. This is **regression
 dilution**.[^2] MacMahon and colleagues pooled nine
@@ -153,9 +161,9 @@ studies with 420,000 people and corrected for it: the links of diastolic
 pressure with stroke and heart disease came out about 60% stronger than in
 earlier, uncorrected analyses.[^3]
 
-Why? Yes or no makes a poor picture, so take a line that can be seen:
-the lower (diastolic) pressure against the upper one. Then shake the upper
-number with a very loose cuff.
+The reason is easier to see on a line than on a yes or no, so we plot the lower
+(diastolic) pressure against the upper one and then shake the upper number with a
+very loose cuff.
 
 <figure id="fig-stretch">
 <img src="figures/fig-stretch-1.svg" alt="Two scatter plots of diastolic against systolic pressure. The upper shows the readings as recorded, a rising cloud with a rising line. In the lower, noise has been added to the systolic pressure: the cloud is clearly wider from left to right and its line is much flatter." loading="lazy">
@@ -228,16 +236,7 @@ exp(alone)^lambda
 That share, between 0 and 1, is the **reliability ratio**, the same idea as the
 [reliability of a questionnaire](/lectures/psychological-statistics/reliability/). It
 belongs to a cuff *and* a group. Among people much alike, the same cuff does
-more harm.
-
-{{% lectures/takeaway %}}
-
-Noise in the result blurs. Noise in the cause shrinks the effect, and more
-people do not bring it back.
-
-{{% /lectures/takeaway %}}
-
-The rule has limits.
+more harm, and testing more people does not bring back what is lost.
 
 {{% lectures/deeper %}}
 Why the slope shrinks, and when it does not
@@ -285,7 +284,7 @@ groups, and a difference in risk becomes
 
 $$\Delta_{\text{recorded}} = (\text{PPV} + \text{NPV} - 1)\,\Delta$$
 
-We **pretend** that the diabetes record catches 8 in 10 and wrongly flags 5 in
+We pretend that the diabetes record catches 8 in 10 and wrongly flags 5 in
 100.
 
 The true difference in the risk of death, 12.9
@@ -378,9 +377,6 @@ exp(c(truth = alone, tilt))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Back to the dots at the far right. They have a second trick.
-
 {{% lectures/code %}}
 
 ``` r
@@ -550,8 +546,9 @@ death (95% confidence interval 0.5% to
 7.2%). Most of the 16% was age. Loosen the
 cuff as before and 3.8% becomes 3.1%.
 
-Now leave the cuff alone and spoil the age. The survey knows how old people are.
-**Pretend** that it did not, and had to guess, typically missing by 10 years.
+Age can wobble too. The survey knows how old people are, but suppose that it had
+to guess, typically missing by 10 years, while the pressures stayed as
+recorded.
 
 <figure id="fig-age">
 <img src="figures/fig-age-1.svg" alt="A rising curve. The higher odds of death per 10 mm Hg are 3.8% when age is exact, 9.5% when age is off by typically 10 years, and about 12% when off by 15, approaching a dashed line at 16% marked age ignored. A second dashed line at 3.8% is marked age exact." loading="lazy">
@@ -567,12 +564,11 @@ pressure and the higher risk. The model credits pressure.
 46%
 <!--slot-->
 
-of the confounding by age comes back when age is typically wrong by 10 years. A
-rough yardstick holds only part equal.
+of the confounding by age comes back when age is typically wrong by 10 years.
 
 {{% /lectures/keynumber %}}
 
-So noise does not always shrink an effect. Here it swells one. It can even
+So noise does not always shrink an effect. Here it swells one, and it can even
 create one from nothing.
 
 In a world we invented, where only age and sex kill, a model with the true age
@@ -581,15 +577,6 @@ rightly finds nothing for pressure. With the guessed age it finds
 
 Age is usually recorded well. Smoking, income, diet and exercise often are not,
 and they are just what studies "adjust for".
-
-{{% lectures/takeaway %}}
-
-A noisy confounder is only partly held equal. Noise can hide an effect, and it
-can make one.
-
-{{% /lectures/takeaway %}}
-
-There is a formula for how much gets through.
 
 {{% lectures/deeper %}}
 A second column: what the noise leaves behind
@@ -715,9 +702,6 @@ round(by_band, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Can a wobbly ruler be repaired after the fact?
-
 {{% lectures/code %}}
 
 ``` r
@@ -783,7 +767,7 @@ A second column: what the noise leaves behind
 
 ## Measure a few people twice
 
-Picture a clinic that owns only the loose cuff: one noisy reading for each of the
+A wobbly ruler can be partly repaired after the fact. Picture a clinic that owns only the loose cuff: one noisy reading for each of the
 9,218 adults, and no truth to compare with. It can draw 500 of them by lot
 and read them a second time.
 
@@ -866,11 +850,10 @@ redraw the people many times and redo every step
 Per 10 mm Hg, age and sex not held equal. The repair moves the answer back and widens it.
 {{% /lectures/table %}}
 
-The repaired interval is wider than the unrepaired one. That is honest. The
-repair removes the lean, not the lost information.
-
-And the reliability ratio cannot be borrowed from just anywhere. It belongs to
-one cuff and one group of people.
+The repaired interval is wider than the unrepaired one, because the repair
+removes the lean and cannot restore the information that was lost. The
+reliability ratio also has to come from the same cuff and the same kind of
+people.
 
 {{% lectures/deeper %}}
 The repair by hand: more columns, and how many repeats
@@ -967,8 +950,8 @@ round(setNames(ratio_k, k), 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-A second method uses the same guess in a stranger way. If noise is the trouble,
-add more of it.
+A second method uses the size of the noise in a stranger way, by adding more of
+it.
 
 <figure id="fig-simex">
 <img src="figures/fig-simex-1.svg" alt="A falling curve of higher odds of death against the amount of noise, where 1 is the loose cuff and 0 is none. Measured points run from 13% at 1 down to 9% at 3. A dashed extension runs back to 17% at 0, close to the hidden truth, marked with a cross, at 16%." loading="lazy">
@@ -1019,9 +1002,6 @@ exp(c(parabola = simex, one_over = one_over, calibration = fixed))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The doctor is delighted. "Correct everything."
-
 {{% lectures/code %}}
 
 ``` r
@@ -1098,35 +1078,32 @@ SIMEX step by step
 
 ## When to leave the wobble in
 
-Not so fast. Suppose the clinic only wants to **predict** who, among people read
-with this cuff, is at higher risk. Then the loose cuff is part of the question.
+The doctor is delighted and wants everything corrected. But suppose the
+clinic only wants to **predict** who, among people read with this cuff, is at
+higher risk. Then the loose cuff is part of the question.
 Across new readings from the same cuff, the odds climb by
 13% per 10 mm Hg, the unrepaired figure. The repaired
 line is steeper than the one those readings follow. So use the model on the kind
 of reading it was built from.
 
-Repair when the question is about the pressure itself. Even then the answer
-describes who died. It does not show that lowering a pressure saves anyone, and
+The repair is for questions about the pressure itself. Even then the answer
+describes who died and does not show that lowering a pressure saves anyone, and
 some of these people were already being treated. And our "truth" was one day's
 average. The link with a person's usual pressure is probably steeper still, by
 an amount this file cannot tell.
 
-## What we tell the doctor
+## The card again
 
-> A ruler that wobbles does different harm in different places. In the result, it
-> costs precision. In the cause, it shrinks the effect. In something we hold
-> equal, it lets the confounding back in, and can make an effect look bigger or
-> appear from nothing. Read some people twice, learn the size of the wobble, and
-> repair, with a wider interval. To predict from the same ruler, leave it be.
+The doctor picks up the card again. The thousands of patients showed that the
+harm depends on where the wobble sits. In a result it costs precision, and in a cause it shrinks the
+effect. In something that is held equal it lets the confounding back in, which
+can make an effect look bigger than it is or produce one where there is none.
 
-And the patient with two readings, ten points apart? Neither is the pressure.
-Both are evidence about it. If nothing changed in between, their average is a
-better guess than either, and one high reading is
-[no diagnosis yet](/lectures/community-epidemiology/measurement/).
-
-The statistician picks up the two numbers. "Two readings of one person. Do they
-count as two?" That is the trouble with
-[seven thousand answers from twenty-five people](/lectures/statistics/dependence/).
+"And my patient?" says the doctor. Neither reading is the pressure, you say,
+although both are evidence about it, and one high reading is [no diagnosis
+yet](/lectures/community-epidemiology/measurement/). If nothing changed between
+the two visits, their average of 128 mm Hg is
+a better guess than either.
 
 [^1]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
     insurance coverage with or without a nurse-led task shifting strategy for

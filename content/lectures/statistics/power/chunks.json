@@ -37,21 +37,21 @@
     },
     "fig-curves": {
       "alt": "Three valley-shaped curves of the chance of declaring a difference against the true difference, from minus 20 to plus 20 beats. All three touch 5 in 100 at zero. The curve for 200 a group is narrow and reaches 100 near plus and minus 12. The curve for 85 passes 80 at 10 beats. The curve for 20 is shallow and is still below 80 at 20 beats.",
-      "caption": "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). Dotted line: 80 in 100.",
+      "caption": "Power of the t-test with 20, 85 and 200 patients in each group (standard deviation 23 beats). The dotted line is at 80 in 100.",
       "code": "sizes <- c(20, 85, 200)\ncurves <- expand.grid(delta = seq(-20, 20, 0.25), n = sizes)\ncurves$power <- 100 * mapply(power_at, curves$delta, curves$n)\ncurves$size <- factor(curves$n, levels = sizes)\ntags <- data.frame(delta = c(12.3, 9, 7.8),\n                   power = c(33, 60, 90),\n                   label = c(\"20\", \"85\", \"200\"))\nggplot(curves, aes(delta, power)) +\n  geom_hline(yintercept = 80, linetype = \"dotted\") +\n  geom_hline(yintercept = 5, colour = \"#8a4b00\",\n             linewidth = 0.4) +\n  geom_line(aes(linetype = size), linewidth = 0.9,\n            colour = \"#0f7981\") +\n  geom_text(data = tags, aes(label = label), hjust = 0) +\n  annotate(\"text\", x = -20, y = 10, label = \"5 in 100\",\n           hjust = 0, vjust = 0) +\n  scale_linetype_manual(values = c(\"dashed\", \"solid\", \"longdash\"),\n                        guide = \"none\") +\n  scale_y_continuous(breaks = c(0, 20, 40, 60, 80, 100),\n                     limits = c(0, 100)) +\n  labs(x = \"True difference (beats a minute)\",\n       y = \"Found, in 100 studies\")",
       "figure": "figures/fig-curves-1.svg",
       "output": ""
     },
     "fig-pilot": {
       "alt": "Two histograms. Above, the differences that the pilots report: a wide bell centred on 10 beats, reaching from below minus 10 to above 30. Below, the standard deviations they report: centred near 23 beats and reaching from about 12 to 33.",
-      "caption": "5,000 simulated pilots with 10 patients a group, drawn from our folder. Lines: the truth we built in (top) and the spread in the folder (bottom).",
+      "caption": "5,000 simulated pilots with 10 patients a group, drawn from our folder. The lines show the truth we built in (top) and the spread in the folder (bottom).",
       "code": "library(ggplot2)\nwhat <- c(\"Difference between the groups (beats)\",\n          \"Standard deviation (beats)\")\nwhat <- factor(what, levels = what)\nshown <- data.frame(\n  value = c(pilots[\"difference\", ], pilots[\"spread\", ]),\n  what = rep(what, each = 5000))\ntruth <- data.frame(value = c(10, sd(y)), what = what)\nggplot(shown, aes(value)) +\n  geom_histogram(binwidth = 1.5) +\n  geom_vline(data = truth, aes(xintercept = value),\n             linewidth = 0.9) +\n  facet_wrap(~what, ncol = 1, scales = \"free\") +\n  labs(x = NULL, y = \"Pilots\")",
       "figure": "figures/fig-pilot-1.svg",
       "output": ""
     },
     "fig-small": {
       "alt": "Two histograms of the differences found. Above, all studies: a wide bell centred near 5 beats, reaching from about minus 20 to 30, dark only in its far tails. Below, only the studies with p below 0.05: a large lump above about 11 beats and a very small one below about minus 11, with nothing near the true value of 5.",
-      "caption": "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). Dark: studies with p below 0.05.",
+      "caption": "20,000 simulated studies of 20 patients a group. The true difference is 5 beats (line). The dark parts are studies with p below 0.05.",
       "code": "panels <- c(\"All studies\", \"Only those with p below 0.05\")\npanels <- factor(panels, levels = panels)\ntried <- data.frame(difference = small[\"difference\", ], sig,\n                    panel = panels[1])\nkept <- tried[tried$sig, ]\nkept$panel <- panels[2]\nwords <- data.frame(difference = c(-24, 31), panel = panels[2],\n                    label = c(\"wrong\\nway\", \"too\\nbig\"))\nggplot(rbind(tried, kept), aes(difference)) +\n  geom_histogram(aes(fill = sig), binwidth = 1, boundary = 0) +\n  geom_vline(xintercept = 5, linewidth = 0.9) +\n  geom_text(data = words, aes(y = Inf, label = label),\n            hjust = c(0, 1), vjust = 1.3, lineheight = 0.9) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_fill_manual(values = c(\"#b4b7ba\", \"#8a4b00\"),\n                    guide = \"none\") +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +\n  labs(x = \"Difference found (beats a minute)\", y = \"Studies\")",
       "figure": "figures/fig-small-1.svg",
       "output": ""
@@ -191,8 +191,8 @@
     "content/lectures/statistics/power/figures/fig-pilot-1.svg": "4600fe40519b209112611dbd278316cd86026762f90fca70ae6a4a7e64f47094",
     "content/lectures/statistics/power/figures/fig-small-1.svg": "57ae59bd4b419929e8caea82cca2d3a3ccf34f76a7ac74e75a72f7a6e77499c1",
     "content/lectures/statistics/power/figures/fig-steps-1.svg": "c865fe97a1d9489f0efd7d63dc0fe143aafebba738a255ae5252bb1ea7a1c16a",
-    "content/lectures/statistics/power/index.md": "84280de3e9566f6ca395d3811df79656f8072d987352b211f4ce78d4d85e34c6",
-    "content/lectures/statistics/power/index.qmd": "7af4c4e3fa65bdfb4056233948a2282f627e9e5ff8e81c8fafeb1647b771a62c",
+    "content/lectures/statistics/power/index.md": "4083eab994af7756b610529c136819ee928dffb020a16a790e3bf4df21d73144",
+    "content/lectures/statistics/power/index.qmd": "231fac5fc54580e57b482cdfc8532ae441dcc5a1df514aa24a42e00758360f8d",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

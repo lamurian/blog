@@ -160,8 +160,11 @@ slides:
       the file does not say.
 
   - layout: statement
-    heading: Where do good recipes come from?
+    heading: The room and the volunteer
     body: |
-      We judged three that somebody handed us.
+      The room is booked by the **mean**: about **5.7 minutes** for 300 decisions.
+
+      The volunteer is told the **median**: about **0.95 s** a decision.
     notes: |
-      The next chapter: likelihood.
+      Deciding time only, no pauses. "Best" belongs to a recipe for a target, on
+      a certain shape of data, with a certain amount of it.

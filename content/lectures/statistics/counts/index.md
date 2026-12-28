@@ -17,27 +17,29 @@ params:
 ---
 
 
-The doctor has moved on to counting. On the desk is a
-measles record of Hagelloch, a German village, from 1861, known from [two
-children who fell ill on the same day](/lectures/statistics/probability/). It
-lists 188 real children, and for nearly every one the child who
-probably passed it on. Nobody saw measles pass. A researcher worked the sources
-out long afterwards, so read each as "probably".[^1] Twelve of the
-children died.
+The doctor has written one sentence about measles and is rather pleased with
+it. "Each sick child infected about one other."
 
-The doctor adds up, divides, and writes: "Each sick child infected about one
-other." That is 184 infections over 188
-children, 0.98.
+It has reached your desk at the heart clinic, and [the statistician
+upstairs](/lectures/statistics/variation/) will want to know what it rests on.
+The answer is a register from Hagelloch, a German village, where measles went
+round in 1861.[^1] It lists 188 children in
+69 families, and 12 of
+them died. For nearly every child it also names the one who probably passed the
+disease on. Nobody saw measles pass, and the sources were worked out long
+afterwards, so read each one as "probably".
 
-"How do you know?" says **the statistician**, reading upside down. "Show me the
-child who infected one."
+The sentence comes from 184 infections shared over
+188 children, which makes 0.98. **The
+statistician**, reading upside down, says, "Show me the child who infected
+one."
 
 There are 21 such children. But 126
 infected nobody, and one child is the likely source for 30
-others. The average had to be near one, since a
-child catches measles only once ([Who Gave It to
-Whom?](/lectures/community-epidemiology/transmission/) says why). But the infections are
-shared very unevenly. Could that be luck?
+others. The average was bound to be near one, since a child catches measles only
+once ([Who Gave It to
+Whom?](/lectures/community-epidemiology/transmission/) says why). It says very
+little about how the infections were shared, which was very unevenly.
 
 {{% lectures/code %}}
 
@@ -62,18 +64,18 @@ table(infected)
 
 {{% /lectures/code %}}
 
-## A count has its own bell
+## What luck alone would do
 
-What does luck alone do to a count? Picture one sick child among 100
-healthy ones, each with a small chance, 1 in 100, of catching it from this
-child, whatever happens to the rest. A computer can play this 10,000 times.
+Luck alone would let some children infect more than others. Picture one sick child among 100 healthy ones, each with a small
+chance, 1 in 100, of catching it from this child, whatever happens to the rest.
+A computer can play this 10,000 times.
 
 In 37 of 100 runs nobody catches it, in
 36 one child does, in 19 two do. What
 many small and separate chances produce is the **Poisson distribution**.
 
 One number, the average, settles its whole shape. The **variance** (the average
-squared distance from the mean) comes out equal to the mean: here
+squared distance from the mean) comes out equal to the mean, here
 1.00 and 1.01. So a Poisson model is a
 promise that the two are equal.
 
@@ -132,7 +134,8 @@ dpois(0, m) # the same from R's own Poisson
 
 <a href="#fig-poisson" class="quarto-xref">Figure 1</a> shows far more zeros than luck allows, too few ones and twos, and a
 tail that should not be there. The variance is 6.9, about
-7 times the mean. The promise is broken.
+7 times the mean, so these children break
+the Poisson's promise.
 
 {{% lectures/code %}}
 
@@ -181,16 +184,16 @@ ggplot(counts, aes(made, seen)) +
 The Poisson assumed equal chances. But one child falls ill early, in a full
 classroom, and another near the end, when nearly everybody around has had it.
 
-So build a village in two steps. Give every child an expected number of
-their own, close to zero for most and large for a few. Then let Poisson luck work
-on each child's number.
+We can build a village like that on the computer, in two steps. First every
+child gets an expected number of their own, close to zero for most and large for
+a few. Then Poisson luck works on each child's number.
 
-In one such village, 125 of 188 infect nobody and the busiest
+In one such made-up village, 125 of 188 infect nobody and the busiest
 child infects 15.
 
 Counts that spread more than the Poisson allows are **overdispersed**. When the
 expected numbers follow the lopsided curve used above (a gamma curve), the counts
-follow the **negative binomial** distribution. It has two numbers: the average,
+follow the **negative binomial** distribution. Its two numbers are the average
 and a dial called **k**. A large k means nearly equal chances, the Poisson again.
 A small k means very unequal ones.
 
@@ -204,13 +207,13 @@ The best k for these children is 0.25. With it the model expects
 nobody, and <a href="#fig-nb" class="quarto-xref">Figure 2</a> follows the rest reasonably well too.
 
 The fifth of the children who infected most account for about
-85 of every 100 infections. Blame no child: the model says that
-chances differed, not why. The child with 30 is the likely source
+85 of every 100 infections. No child is to blame for that.
+The model says that chances differed and is silent about why. The child with 30 is the likely source
 for 26 of 29 classmates, and whoever rebuilt the chain had many
 possible sources to choose among. The number may tell more about a school
 class than about a child.
 
-Now suppose one sick child arrives where everybody can catch it, and each case
+Unequal chances also change what an outbreak does. Suppose one sick child arrives where everybody can catch it, and each case
 infects 3 others on average, a number we pick. The chain can still die by chance.
 
 If all cases are alike, that happens about 6 times in
@@ -376,9 +379,6 @@ rbind(k = c(0.16, k, 1),
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Who, then, counts more?
-
 {{% lectures/code %}}
 
 ``` r
@@ -441,13 +441,14 @@ Where the two counts come from, and when a chain dies
 
 ## A line that multiplies
 
-For that we change folders. A large US household survey recorded how often each
+The clinic also wants to know how often people with heart disease need to be
+seen. The folder never recorded visits, but a large US household survey recorded how often each
 person visited a doctor or other health provider in an office in 2022, and
 whether they had ever been told that they had coronary heart disease.[^3] We
 take 17,264 real adults, count each one once and ignore the survey's
 weights, so we speak of these people, not of the US.
 
-Those told of heart disease made 12.6 visits on average, the
+Adults told of heart disease made 12.6 visits on average, the
 others 7.3. But they are also older, and age alone brings more
 visits.
 
@@ -459,7 +460,8 @@ around it is taken to be Poisson. This is **Poisson regression**, and the
 logarithm is its **link**, the bridge between the line and the average.
 
 At equal age and sex, adults with heart disease visit
-1.33 times as often: a **rate ratio**. Ten more years of
+1.33 times as often, and a number of this kind is called a
+**rate ratio**. Ten more years of
 age multiply the visits by 1.19, and being a man by
 0.69.
 
@@ -484,8 +486,8 @@ What does a ratio do to two women's visits?
 
 {{% lectures/result %}}
 
-One ratio, two gaps: 2.4 extra visits at 45,
-3.4 at 65.
+The same ratio adds 2.4 visits a year at 45
+and 3.4 at 65.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -498,11 +500,10 @@ age and \(s\) is 1 for a man. The ratio is <span class="lc-nowrap">\(e^{\beta_1}
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-One ratio for all ages is a simplification: the raw ratio is
+One ratio for all ages is a simplification. The raw ratio is
 2.4 under 50 and
 1.2 from 65 on. It is also only an association,
-and going to doctors is how people get told of heart disease. How sure may we be
-of 1.33?
+since going to doctors is how people get told of heart disease.
 
 {{% lectures/code %}}
 
@@ -535,10 +536,11 @@ round(exp(coef(pois)), 3)
 
 ## The Poisson is far too sure
 
-For that ratio the Poisson model gives plausible values from
+For the ratio of 1.33 the Poisson model leaves
 1.30 to
-1.35 (a 95% confidence interval).
-So narrow a range rests on the promise. Check the promise.
+1.35 plausible (a 95% confidence
+interval). A range that narrow is only as good as the Poisson's promise, so we
+have to check it.
 
 {{% lectures/keynumber %}}
 22 times
@@ -548,7 +550,7 @@ as much scatter around the line as the Poisson promises.
 
 {{% /lectures/keynumber %}}
 
-The zeros show it too. The Poisson expects about
+The zeros tell the same. The Poisson expects about
 5 adults in 1,000 to make no visit, and
 240 in 1,000 made none.
 
@@ -557,8 +559,8 @@ The zeros show it too. The Poisson expects about
 <figcaption>Figure 3: Visits in a year (bars, up to 30; 5 in 100 adults had more). The Poisson line misses both ends. The negative binomial line follows the bars.</figcaption>
 </figure>
 
-The Poisson treats every visit as a separate event. Visits come in bunches: one
-complaint, then five follow-ups. A person with 40 visits is not 40 pieces of
+The Poisson treats every visit as a separate event. Visits come in bunches, such as one
+complaint and then five follow-ups. A person with 40 visits is not 40 pieces of
 evidence, so the data know less than the Poisson thinks.
 
 There are three common repairs.[^4] **Quasi-Poisson** keeps the line and
@@ -585,8 +587,8 @@ How wide is the interval once we admit the scatter?
 
 {{% lectures/result %}}
 
-Plausible values run from 1.22 to
-1.45, not the narrow Poisson range.
+The interval now runs from 1.22 to
+1.45, far wider than the Poisson's.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -615,9 +617,6 @@ exp(est + c(-1.96, 1.96) * se * sqrt(phi))
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-All three repairs tell one story.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -633,20 +632,17 @@ All three repairs tell one story.
 Heart disease and visits, equal age and sex. Last column: the standard error as a multiple of the Poisson's.
 {{% /lectures/table %}}
 
-The Poisson's standard error was about 5 times
-too small. The negative binomial gives a slightly different ratio, because it
-gives less weight to people who are expected to visit often. Under every method, heart disease goes
-with more visits.
+The negative binomial gives a slightly different ratio, because it gives less
+weight to people who are expected to visit often.
 
 {{% lectures/takeaway %}}
 
-A Poisson interval is only as good as the promise that the variance equals the
-mean. Check it before you quote it.
+At equal age and sex, adults told of heart disease made
+1.33 times as many visits. Every method finds more visits, and
+the Poisson's standard error was about 5 times
+too small.
 
 {{% /lectures/takeaway %}}
-
-Choosing among the repairs takes a little more.
-
 {{% lectures/deeper %}}
 Testing the scatter, and choosing a repair
 <!--slot-->
@@ -772,9 +768,6 @@ c(model = exp(coef(rate))[[1]],
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-One thing in <a href="#fig-visits" class="quarto-xref">Figure 3</a> still itches the doctor. All those zeros.
-
 {{% lectures/code %}}
 
 ``` r
@@ -853,13 +846,14 @@ Testing the scatter, and choosing a repair
 
 ## Going at all, and going often
 
-"A quarter made no visit," says the doctor. "Surely zeros need a model of their
-own. Some people never go."
+The doctor keeps looking at the tall bar at zero in <a href="#fig-visits" class="quarto-xref">Figure 3</a>. "A quarter
+made no visit," the doctor says. "Surely they need a model of their own. Some
+people never go."
 
 "Look before you add," says the statistician. The negative binomial expects
 25 adults in 100 with no
-visit, and there are 24. That looks settled.
-"In total," says the statistician. "Now look at who they are."
+visit, and there are 24. The doctor takes
+that as settled. "In total," says the statistician. "Now look at who they are."
 
 <figure id="fig-zeros">
 <img src="figures/fig-zeros-1.svg" alt="Two panels, without and with heart disease, each with three age groups, showing the share with no visit, dots as seen and triangles as the model says. Without heart disease the dots fall with age from 37 in 100 to 9, while the triangles fall much less. With heart disease the dots lie at 17, 10 and 5 in 100, each well left of its triangle." loading="lazy">
@@ -870,26 +864,21 @@ Of those with heart disease, 7 in 100 made no visit, and the model
 says 18. In <a href="#fig-zeros" class="quarto-xref">Figure 6</a> errors in one group cancel errors in
 another, so the total comes out right.
 
-The doctor's question was really two. Does a person go at all? And if so, how
-often? A **hurdle model** answers them one at a time: a [logistic
-regression](/lectures/biostatistics/glm/) for any visit, then a negative binomial
-for those who went, adjusted for the fact that they cannot have zero. [Spending
+So the doctor was asking two things, whether a person goes at all and, for those
+who go, how often. A **hurdle model** takes them one at a time. A [logistic
+regression](/lectures/biostatistics/glm/) deals with any visit, and then a negative
+binomial deals with those who went, adjusted for the fact that they cannot have
+zero. [Spending
 is split the same way](/lectures/health-economics/expenditure/).
 
 Take two women of 65. Without heart disease, 89 in 100 are
 expected to make at least one visit, and those who go make about
 12. With it, 95 in 100 go, and they make about
-15. Heart disease goes with both: going at all, and going more.
+15. Heart disease goes with going at all and with going more.
 
-A related **zero-inflated** model tells another story: some people could never have a visit, and others merely had
-none this year. Choose by which story makes sense.
-
-{{% lectures/takeaway %}}
-
-A model can get the total number of zeros right and still put them on the wrong
-people.
-
-{{% /lectures/takeaway %}}
+A related **zero-inflated** model supposes that some people could never have a
+visit and that others merely had none this year. Which of the two to use depends
+on which account makes sense for the people concerned.
 
 The hurdle's first part misses none of the six groups by more than
 2 in 100.
@@ -1047,8 +1036,8 @@ The two parts written out, and the zero-inflated cousin
 
 ## One recipe behind them all
 
-Each time we chose three things: a **distribution** for the scatter, a **line**
-that adds up what we know, and a **link** that connects the line to the average.
+Each model here needed a **distribution** for the scatter, a **line** that adds up
+what we know, and a **link** that connects the line to the average.
 That is a **generalised linear model**, which [logistic
 regression](/lectures/biostatistics/glm/) already introduced.
 
@@ -1146,26 +1135,18 @@ round(rbind(ours = irls(X, adults$any, binomial()),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## What we tell the doctor
+## The sentence, rewritten
 
-"What do I write instead?" asks the doctor.
+The statistician's advice for any count is to ask whether the variance equals the
+mean, and if not, to widen the errors or change the distribution. Then see
+whether the zeros land on the right people.
 
-> On average a child was the likely source of just under one other, but
-> 126 of 188 were the source of none and a
-> few of many. A negative binomial with k about 0.25 describes this. The
-> sources were inferred, and the numbers do not say why children differed.
-
-For any count, the statistician adds, ask three things. Does the variance equal
-the mean? If not, widen the errors or change the distribution. And do the zeros
-land on the right people?
-
-When a few make up most of a count, the average still adds up but describes
-almost nobody, and a model that takes everybody to be alike is far too sure of
-itself.
-
-"We can model nearly anything now," says the doctor, who has brought a list of
-everything the clinic ever wrote down. Which columns belong in the model? That is
-[Does It Work in Budapest?](/lectures/statistics/selection/).
+The doctor goes back to the measles, strikes out "about one other" and takes some
+trouble over what goes underneath. "Of 188 children, 126 are
+recorded as the probable source of nobody, and one as the probable source of
+30. The average is just under one, and a negative binomial with k
+about 0.25 describes how unevenly they were shared. The sources were
+worked out afterwards, and nothing here says that any child was to blame."
 
 [^1]: The record of Albert Pfeilsticker (1863), with sources worked out
     by Heike Oesterle (1992), as distributed in the R package outbreaks.

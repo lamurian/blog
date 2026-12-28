@@ -25,18 +25,14 @@ percent <- function(v) paste0(100 * v, "%")
 
 "Draw me chance," says the doctor, and holds out a pen.
 
-The statistician upstairs keeps saying that our numbers could have come out
-otherwise. The pile of team averages in
-[Two Honest Teams](/lectures/statistics/variation/) was one picture of that.
-The doctor can live with one chance at a time, and now wants all of them at
-once, on one sheet of paper. **How do you draw chance itself?**
+The pen is offered to you, who look after the numbers at the doctor's heart
+clinic. The statistician upstairs has been saying that our numbers could have
+come out otherwise, as [two teams measuring one
+town](/lectures/statistics/variation/) did. The doctor can live with one chance
+at a time, and now wants to see all of them at once, drawn on one sheet of
+paper.
 
 ## A list is not a drawing
-
-In 1861 measles swept through Hagelloch, a German village. The records say who
-probably infected each sick child, so we can count how many others each child
-passed it on to. A number that chance decides, like this one, is a **random
-variable**. The obvious way to draw it is to write down what can happen.
 
 ```{r}
 #| chunk: kids
@@ -47,6 +43,12 @@ infected <- as.vector(table(source_child))
 sort(unique(infected))
 table(infected)
 ```
+
+In 1861 measles swept through Hagelloch, a German village, and a register lists
+`r length(infected)` children in `r length(unique(measles$family))` families,
+`r sum(measles$death != "")` of whom died. It says who probably infected each
+sick child, so we can count how many others each child passed it on to. A number that chance decides, like this one, is a **random
+variable**. The obvious way to draw it is to write down what can happen.
 
 ```{r}
 #| chunk: pmf
@@ -62,14 +64,14 @@ kids_n <- length(infected)
 zero <- sum(infected == 0)
 ```
 
-The list reads: `r paste(sort(unique(infected)), collapse = ", ")`. It puts
-"nobody" and "thirty others" side by side, as if one were as likely as the
-other.
+The values that occur are `r paste(sort(unique(infected)), collapse = ", ")`.
+That list puts "nobody" and "thirty others" side by side, as if one were as
+likely as the other.
 
-So give each value a bar, as tall as its chance. Pick one of the `r kids_n`
-children by lot: `r zero` of them infected nobody, a chance of
-`r in100(zero / kids_n)` in 100. One child infected `r max(infected)`, a chance
-of about `r num(1 / kids_n * 100, 1)` in 100.
+So give each value a bar, as tall as its chance. Of the `r kids_n` children,
+`r zero` infected nobody, so a child picked by lot has a chance of
+`r in100(zero / kids_n)` in 100 of being one of them. One child infected
+`r max(infected)`, a chance of about `r num(1 / kids_n * 100, 1)` in 100.
 
 ```{r}
 #| label: fig-pmf
@@ -89,12 +91,13 @@ ggplot(bars, aes(others, chance)) +
 ```
 
 @fig-pmf is a drawing of chance. Its name is the **probability mass function**,
-or **PMF**: a rule that puts a chance on every value. Think of one whole unit of
+or **PMF**, a rule that puts a chance on every value. Think of one whole unit of
 chance, cut into lumps and set down on the values.
 
-It answers "how often exactly this?", and shows that the average,
-`r num(mean(infected), 2)` others a child, describes few of them. A bar for
-each value works because we can count the values. What about a measurement?
+It shows that the average,
+`r num(mean(infected), 2)` others a child, describes few of the children. A bar
+for each value works because we can count the values, which we cannot do with a
+measurement.
 
 ## Nobody has a heart rate of exactly 150
 
@@ -109,11 +112,12 @@ s <- sd(rate)
 c(mean = m, sd = s)
 ```
 
-Our folder holds the highest heart rate that each patient reached in an
-exercise test, in beats a minute. One row appears twice, so we have
-`r nrow(heart)` different patients.[^heart]
+The clinic's folder of 303 patients, examined at the Cleveland Clinic in the
+1980s, holds the highest heart rate that each reached in an exercise test, in
+beats a minute. One row appears twice, so there are `r nrow(heart)` different
+patients.[^heart]
 
-How many reached exactly 150? The folder says `r sum(rate == 150)`. But it
+The folder says that `r sum(rate == 150)` of them reached exactly 150. But it
 records whole beats, so a 150 stands for anything from about 149.5 to 150.5.
 Measured to three decimals, we would expect nobody at 150.000.
 
@@ -148,8 +152,8 @@ knitr::kable(
 ```
 
 At no width at all there is no chance left. What survives the shrinking is the
-chance *per beat*, so draw that. A histogram can, if each bar's *area* is the
-share of patients in it. Narrow bars need far more patients than we have, so we
+chance *per beat*, so that is what we draw. A histogram can show it if each
+bar's *area* is the share of patients in it. Narrow bars need far more patients than we have, so we
 make them up from the model.
 
 ```{r}
@@ -196,9 +200,8 @@ clinic, "exactly 150" means a window, and a window has an area.
 
 ## A height that passes one
 
-Here is the trap. The curve in @fig-bins peaks near
-`r num(dnorm(0) / s, 3)`, which looks like a small chance. It is no chance at
-all.
+The curve in @fig-bins peaks near `r num(dnorm(0) / s, 3)`, which looks like a
+small chance although it is not a chance at all.
 
 A district can have 5,000 people per square kilometre and only 200 people in
 it. A density is a rate, so much per unit, and it changes with the unit.
@@ -209,9 +212,10 @@ words <- read.csv("../../data/words.csv")
 length(unique(words$person))
 ```
 
-In an experiment, `r length(unique(words$person))` people saw strings of letters
-and decided as fast as they could whether each was a word.[^words] Take the
-person with the quickest middle time.
+In a real experiment by Freeman and colleagues,
+`r length(unique(words$person))` people saw strings of letters and decided as
+fast as they could whether each was a word.[^words] Take the person with the
+quickest middle time.
 
 ::: {.walkthrough title="How tall is chance for a quick person?"}
 ```{r}
@@ -248,10 +252,13 @@ No probability passes one, so a height of `r num(share / 0.1, 1)` cannot be
 one. The area, `r num(share / 0.1, 1)` &times; 0.1, can.
 
 ::: {.takeaway}
-The height of a density is not a chance. Only an area under it is.
+The quickest person's bar is `r num(share / 0.1, 1)` tall per second and holds
+`r in100(share)` answers in 100. The height of a density is not a chance, and
+only an area under it is.
 :::
 
-Moving a curve to another unit follows one rule.
+Changing units follows a single rule, which also explains where the log-normal
+shape comes from.
 
 ::: {.deeper title="Changing the ruler, and where the log-normal comes from"}
 Let \(X\) have density \(f_X\), and let \(Y = g(X)\), where \(g\) only rises or
@@ -303,14 +310,12 @@ Simulated values near there, their share divided by the width of the stretch,
 give `r num(mean(made > 1.4 & made < 1.6) / 0.2, 3)`.
 :::
 
-Areas are awkward to judge by eye. There is a way to turn each into a height.
-
 ## Walk along and add up
 
-Walk along the drawing from left to right and keep adding up the chance you
-pass. The running total starts at zero, never falls and ends at one. It is the
-**cumulative distribution function**, or **CDF**: for any value, the chance of
-getting that much *or less*.
+Areas are awkward to judge by eye. Walk along the drawing from left to right,
+adding up the chance you pass, and each area becomes a height. The running total starts at zero, never falls and ends at one. It is
+the **cumulative distribution function**, or **CDF**, which gives for any value
+the chance of getting that much *or less*.
 
 ```{r}
 #| label: fig-area
@@ -388,16 +393,13 @@ ggplot(stairs, aes(x, y)) +
   labs(x = NULL, y = "Chance of this much or less")
 ```
 
-On the lower staircase of @fig-stairs, go up at 140 beats and across to the
-left: `r in100(mean(rate <= 140))` patients in 100 are at or below. The normal
+On the lower staircase of @fig-stairs, go up at 140 beats and across to the left,
+where you find that `r in100(mean(rate <= 140))` patients in 100 are at or below. The normal
 model said `r in100(pnorm(140, m, s))`. Our patients are a little lopsided, and
 the curve is not.
 
-::: {.takeaway}
-Counts have a PMF, measurements have a PDF, and everything has a CDF.
-:::
-
-One kind of number has neither a PMF nor a PDF.
+Some numbers are part count and part measurement. They have a CDF, but neither a
+PMF nor a PDF describes them.
 
 ::: {.deeper title="The three definitions, and a number that is half count, half measure"}
 For a random variable \(X\), the CDF is defined for every real number \(x\):
@@ -456,10 +458,9 @@ same arithmetic. The folder records depth to a tenth of a millimetre, so strictl
 tenths. As a description of the sinking itself, the mixture is the better one.
 :::
 
-So far we gave a value and got a chance. The doctor asks the opposite.
-
 ## Read it backwards
 
+Now the doctor puts the question the other way round.
 "Which heart rate do 95 patients in 100 stay at or below?"
 
 Start on the left of the staircase at 95%, walk across to a step and go down.
@@ -473,16 +474,16 @@ qnorm(0.95, m, s)              # curve
 quantile(rate, c(0.25, 0.5, 0.75))
 ```
 
-This is the **quantile function**: you give it a share and it gives back a
-value. At one half it returns the **median** of
-[Meet the Patients](/lectures/biostatistics/intro/),
-the patient in the middle: `r num(median(rate), 1)` beats. At a quarter and three quarters it returns the
-**quartiles**, `r num(quantile(rate, 0.25))` and
+This is the **quantile function**, which takes a share and gives back a value.
+At one half it returns the **median**, the patient in the middle, at
+`r num(median(rate), 1)` beats
+([Meet the Patients](/lectures/biostatistics/intro/) builds it up). At a quarter
+and three quarters it returns the **quartiles**, `r num(quantile(rate, 0.25))` and
 `r num(quantile(rate, 0.75))`, with half the patients between them.
 
 ::: {.keynumber value="`r num(quantile(rate, 0.95, type = 1))`"}
-beats a minute: at least 95 in 100 of our patients peaked there or lower. It is
-about this folder, and says nothing about what is healthy.
+beats a minute or less was the peak of at least 95 in 100 of our patients. The
+figure is about this folder and says nothing about what is healthy.
 :::
 
 Reading backwards is also how a computer invents patients, as for @fig-bins. It
@@ -563,8 +564,6 @@ is one reason that two of them can report slightly different
 quartiles.[^types]
 :::
 
-On a busy morning the hard part is picking the tool.
-
 ## Four questions, four tools
 
 ```{r}
@@ -576,10 +575,11 @@ mean(rate >= 140 & rate <= 160)
 quantile(rate, 0.95, type = 1)
 ```
 
-The first uses a count: `r sum(heart$exang == 1)` of `r nrow(heart)` patients
-had chest pain during the test. Give each of the next ten that chance,
-independently, and the PMF is the **binomial** one of
-[What Counts as Unusual?](/lectures/biostatistics/data/).
+Four questions about our patients show which tool to pick. The first starts from
+a count, since
+`r sum(heart$exang == 1)` of `r nrow(heart)` had chest pain during the test.
+Give each of the next ten that chance, independently, and the PMF is the
+**binomial** one of [What Counts as Unusual?](/lectures/biostatistics/data/).
 
 ```{r}
 #| echo: false
@@ -601,7 +601,7 @@ knitr::kable(
 )
 ```
 
-"Between" takes one subtraction.
+"Between" needs one subtraction.
 
 ::: {.walkthrough title="What is the chance of a highest rate from 140 to 160?"}
 ```{r}
@@ -613,7 +613,7 @@ pnorm(c(160.5, 139.5), m, s)
 diff(pnorm(c(139.5, 160.5), m, s))
 ```
 
-1. Read the staircase at 160: the share of patients with 160 or less.
+1. Read the staircase at 160, which gives the share with 160 or less.
 
    `r up_to_160` / `r nrow(heart)` = `r pct(up_to_160 / nrow(heart), 1)`
 
@@ -652,8 +652,8 @@ They agree closely here, though at 140 alone the curve was a few patients in
 
 ## Every shape has a story
 
-There are many more shapes, and nobody learns them as a list. Each comes from a
-story about how the number arose.
+There are many more shapes, and each comes from a story about how the number
+arose.
 
 | The story | The shape | Drawn as |
 |:--|:--|:--|
@@ -676,8 +676,9 @@ We found `r zero`. Children differ, and
 [One Child, Thirty Others](/lectures/statistics/counts/) takes that up.
 
 For measurements there is a good test by eye. A **quantile plot**, or Q-Q plot,
-asks the curve and the data the same backwards questions: which value has 1% at
-or below, which has half, which has 99%?[^qq] Each pair of answers is one dot.
+asks the curve and the data the same backwards questions, such as which value
+has 1% at or below, which has half and which has 99%.[^qq] Each pair of answers
+is one dot.
 If the curve is right, the dots lie on a straight line.
 
 ```{r}
@@ -785,23 +786,16 @@ Both carry the same information as \(F\).
 [Most Are Still Alive](/lectures/statistics/survival/) works with them.
 :::
 
-## What we tell the doctor
+## Everything on one sheet
 
-The doctor gets the pen back, with a note:
+The drawings go onto one sheet. For counts, a bar on each value makes the PMF.
+For measurements, a curve read by its areas is the PDF. Added up from the left,
+either becomes a CDF, which answers "at most" and "between" and, read backwards,
+says which value. The drawings show one village, one clinic and one experiment,
+and we chose the smooth curves ourselves.
 
-> To draw chance, spread one unit of it over everything that can happen. For
-> counts, stand a bar on each value: that is the PMF. For measurements, lay a
-> curve and read areas: the PDF. Add up from the left and you have the CDF, which
-> answers "at most" and "between", and read backwards says which value.
-
-Our drawings show one village, one clinic and one experiment, and we chose the
-smooth curves.
-
-The doctor studies the reaction times. "Now I have to report them, and there is
-room for one number." The average is
-`r num(mean(rt), 2)` seconds and the median `r num(median(rt), 2)`, and both
-claim to be typical. We can draw the crowd. Which one number should speak for
-it? That is [The Best Guess](/lectures/statistics/estimation/).
+The doctor gets the pen back with the sheet, reads it through and pins it up
+above the desk.
 
 [^heart]: Real patients of the Cleveland Clinic, from the 1980s: Heart Disease
     data, UCI Machine Learning Repository, CC BY 4.0,

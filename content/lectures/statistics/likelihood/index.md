@@ -17,25 +17,26 @@ params:
 ---
 
 
-The doctor has drawn ten records from the folder of heart patients. Six of the
-ten had chest pain during the exercise test, in which the patient works hard
-while the heart is watched.
+The doctor is going through ten records from the folder over coffee. Six of the ten had chest pain during the exercise test, in which the
+patient works hard while the heart is watched.
 
 "Six in ten," says the doctor. "So that is the share among patients like these."
 
-**The statistician**, down from upstairs for coffee, looks over the doctor's
-shoulder. "Could be. Or the share is three in ten, and you met an unusual
-handful. Or nine in ten. Ten patients cannot say which. They can say which of
-those stories they would find least strange."
+The statistician, down from upstairs for coffee, looks over the doctor's
+shoulder. "Could be. Or the share is three in ten, and you met an
+unusual handful. Or nine in ten. Ten patients cannot say which. They can say
+which of those stories they would find least strange."
 
-The folder holds 302 real patients of the Cleveland Clinic, from the
-1980s (a record that sits there twice is counted once). The ten are picked
-for the story: the computer drew ten by lot with seed 1, then 2, and so on (a
-seed fixes which random numbers come out), and we kept the first draw with six.
+The folder on your desk holds 303 patients examined at the Cleveland Clinic in
+the 1980s. We count 302 different patients, because one row appears
+twice. The statistician has been [questioning the clinic's
+report](/lectures/statistics/variation/) on them. The ten are picked for the
+story. The computer drew ten by lot with seed 1, then 2, and so on, and we kept
+the first draw with six. A seed fixes the random numbers.
 
-Call each possible share a **world**: a way things might be, in which that share
-of all such patients get pain on exercise. In every world each patient has the
-same chance of it, independently of the others.
+Call each possible share a **world**, a way things might be in which that share
+of all such patients get pain on exercise. In every world each patient
+has the same chance of it, independently of the others.
 
 {{% lectures/code %}}
 
@@ -59,20 +60,20 @@ ten
 
 {{% /lectures/code %}}
 
-## How probable is your world?
+## The doctor asks for a probability
 
 "Then how probable is the world of six in ten?" asks the doctor.
 
-The ten cannot say. Suppose (we invent this) that there are two kinds of clinic,
-where 3 and where 6 patients in 10 get pain, and yours could be either.
+The ten patients cannot say. Suppose there are two kinds of clinic, where 3 and
+where 6 patients in 10 get pain, and yours could be either.
 
 The first kind hands you six in ten 4 times in 100, the
 second 25 times. If the two kinds are equally common, your
 six comes from the second kind with probability 87%. If only
 one clinic in a hundred is of the second kind, that falls to 6%. How
 probable a world is depends on what was known before the patients walked in,
-which is the road taken in
-[What We Believed Before](/lectures/statistics/bayes/).
+as [What We Believed Before](/lectures/statistics/bayes/)
+shows.
 
 {{% lectures/code %}}
 
@@ -97,12 +98,12 @@ c(equal = equal, rare = rare)
 
 ## Turn the question round
 
-The patients cannot say how probable a world is. Each world can say how probable
-*they* are. So let each hand us ten patients, again and again.
+We can ask the opposite, how often each world would hand us six in ten, by
+letting three worlds deal ten patients again and again.
 
 <figure id="fig-deal">
 <img src="figures/fig-deal-1.svg" alt="Three bar charts, one for each world, of the number of patients with pain among ten. In the world of 3 in 10 the bars peak at 3 and the bar at 6 is small, 4 in 100. In the world of 6 in 10 they peak at 6, which is 25 in 100. In the world of 9 in 10 they peak at 9 and the bar at 6 is barely visible, 1 in 100." loading="lazy">
-<figcaption>Figure 1: Simulated: three worlds, 10,000 groups of ten from each. Brown: six with pain.</figcaption>
+<figcaption>Figure 1: Simulated groups, 10,000 of ten patients from each of three worlds. Six with pain is in brown.</figcaption>
 </figure>
 
 In <a href="#fig-deal" class="quarto-xref">Figure 1</a>, six of ten is a rarity in the world of 3 in 10, an everyday thing
@@ -114,24 +115,18 @@ in ten for any share.
 
 <figure id="fig-curve">
 <img src="figures/fig-curve-1.svg" alt="A smooth curve over worlds from 0 to 100 percent. It rises from nothing, peaks at 60 percent at a height of about 25 percent, and falls back to nothing. Dots at every tenth: the one at 30 percent is low, at 60 percent on the top, at 90 percent very low." loading="lazy">
-<figcaption>Figure 2: The likelihood: the chance of six in ten, world by world.</figcaption>
+<figcaption>Figure 2: The likelihood, which is the chance of six in ten, world by world.</figcaption>
 </figure>
 
-The curve in <a href="#fig-curve" class="quarto-xref">Figure 2</a> is the **likelihood**: for each world, the chance that
-it would give the data we saw. The data stay fixed and the world varies. So it
-does not give the probabilities of the worlds. The area under it is
-0.09, not 1, and means nothing. R. A. Fisher, who gave the
-likelihood its name, warned in 1922 that it is no loose synonym for
-probability.[^1] What has a meaning is one height against another: the
-world of 6 in 10 gives our ten 6.8 times the chance that the world
-of 3 in 10 gives them.[^2]
+The curve in <a href="#fig-curve" class="quarto-xref">Figure 2</a> is the **likelihood**. It gives, for each world, the
+chance that the world would produce the data we saw, so the data stay fixed while
+the world varies. It does not give the probabilities of the worlds, and the area
+under it, 0.09 where a set of probabilities would add up to 1, means
+nothing. R. A. Fisher, who gave the likelihood its name, warned in 1922 that it
+is no loose synonym for probability.[^1] Only heights compared with one
+another carry meaning. The world of 6 in 10 gives our ten
+6.8 times the chance that the world of 3 in 10 gives them.[^2]
 
-{{% lectures/takeaway %}}
-
-A likelihood says how well each world explains the data. It does not say how
-probable the world is.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -184,10 +179,10 @@ ggplot(curve6, aes(p, chance)) +
 The curve is highest at 60%. That world, the one that gives your data the best
 chance, is the **maximum likelihood estimate**.
 
-"I said that before the coffee," says the doctor. Now the answer has a reason,
-and the reason works where nobody can tell what to divide by what.
+"I said that before the coffee was cold," says the doctor. It is the same number, now with a reason that still works where nobody can see
+what to divide by what.
 
-Nor is the top the truth. Among all 302 patients, only
+The top need not be the true share. Among all 302 patients, only
 33 in 100 had pain. Exactly six in ten comes up about once in
 19 draws from them, and we went looking for it.
 
@@ -281,28 +276,27 @@ Finding the top without looking
 
 ## A sharp hill and a blunt one
 
-Suppose (invented again) the doctor had found 60 in 100. Same top, different
-hill. Divide each hill by its own height. This **relative likelihood** says what
-fraction of the best chance each world gives the data.
+Suppose the doctor had found 60 in 100. The top stays and the hill changes, so
+to compare we divide each hill by its own height. This **relative likelihood** says what fraction of the best
+chance each world gives the data.
 
 <figure id="fig-width">
 <img src="figures/fig-width-1.svg" alt="Two curves of relative likelihood, both with their top at 60 percent. The curve for 6 of 10 is broad, with a shaded range from 30 to 85 percent. The curve for 60 of 100 is narrow, shaded from 50 to 69 percent." loading="lazy">
-<figcaption>Figure 3: 10 patients, and 100 (invented). Shaded: worlds that reach 0.147 of the best.</figcaption>
+<figcaption>Figure 3: 10 patients, and 100 (invented). The shaded worlds reach at least 0.147 of the best.</figcaption>
 </figure>
 
-The hill from ten patients in <a href="#fig-width" class="quarto-xref">Figure 3</a> is blunt: many worlds explain them
-nearly as well as the best one. The width of the hill is how unsure we are. How
-much worse is the statistician's first proposal?
+The hill from ten patients in <a href="#fig-width" class="quarto-xref">Figure 3</a> is blunt, since many worlds explain
+them nearly as well as the best one, and its width shows how unsure we are.
 
 {{% lectures/walkthrough id="1" %}}
 How much worse does the world of 3 in 10 explain the ten?
 <!--slot-->
 
-1.  The chance of six in ten in the best world, 6 in 10:
+1.  Take the chance of six in ten in the best world, 6 in 10.
 
     0.251
 
-2.  The same chance in the world of 3 in 10:
+2.  Find the same chance in the world of 3 in 10.
 
     0.037
 
@@ -346,11 +340,11 @@ log(other / best)
 {{% /lectures/walkthrough %}}
 
 A common custom keeps every world that reaches at least 0.147 of the
-best (on the scale of logarithms, a drop of at most 1.92). In large samples such
-a range catches the truth about 95 times in 100: it is a 95% confidence
-interval. The world of 3 in 10 sits just inside. For six of ten the range runs
-from
-30% to 85%, for 60 of 100 from
+best (on the scale of logarithms, a drop of at most 1.92). These are the values
+that the data leave plausible, a 95% confidence interval, and in large samples
+such a range catches the truth about 95 times in 100. The world of 3 in 10 sits
+just inside. For six of ten the range runs from
+30% to 85%, and for 60 of 100 from
 50% to 69%.
 
 {{% lectures/code %}}
@@ -407,21 +401,21 @@ There are three common ways to measure how far a world lies from the top
 
 <figure id="fig-rulers">
 <img src="figures/fig-rulers-1.svg" alt="The logarithm of the relative likelihood for six of ten, a hill with its top at 60 percent, and a dashed parabola that matches it at the top. At 30 percent three marks: a horizontal line to the top labelled distance, a short tangent labelled slope, and a vertical line labelled drop. A dotted line at minus 1.92 passes through the point. On the right the parabola lies well above the curve." loading="lazy">
-<figcaption>Figure 4: Six of ten, seen from the world at 30%. Dashed: Wald’s parabola.</figcaption>
+<figcaption>Figure 4: Six of ten, seen from the world at 30%. The dashed curve is Wald’s parabola.</figcaption>
 </figure>
 
 The **Wald** ruler measures the distance sideways, in standard errors (the
 typical miss of an estimate, met in
 [Two Honest Teams](/lectures/statistics/variation/)), judged from how sharply
-the curve bends at the top. The **score** ruler looks at the slope underfoot: a
-steep slope says the top is far off. The **likelihood ratio** ruler measures the
-drop.
+the curve bends at the top. The **score** ruler looks at the slope underfoot,
+because a steep slope means that the top is far off. The **likelihood ratio**
+ruler measures the drop.
 
 On the world of 3 in 10 they disagree. Wald finds it
 1.94 standard errors away, within the 1.96
 allowed, and keeps it. Score finds it
 2.07 away and throws it out. The likelihood
-ratio keeps it by a hair. Ask the same of every world, and each hands back a
+ratio keeps it by a hair. Put to every world, the question gives each ruler a
 range.
 
 {{% lectures/table %}}
@@ -436,25 +430,26 @@ range.
 
 </div>
 <!--slot-->
-Six of ten: plausible shares, 95% intervals.
+Plausible shares from six of ten, 95% intervals.
 {{% /lectures/table %}}
 
 Edwin Wilson worked out the score range for a share in 1927.[^3] The fourth
 recipe, often called exact, adds up binomial chances and is built to be
 cautious. All reach down to the 33% of the whole folder.
 
-Suppose instead that none of the ten had pain (invented).
+Suppose instead that none of the ten had had pain.
 
-The top is now at 0, and Wald's range runs from 0% to 0%: after ten patients, certainty that nobody
-anywhere gets pain. The score range runs up to 28%,
-the likelihood ratio range up to 17%.
+The top is now at 0, and Wald's range runs from 0% to 0%. After ten patients it
+claims to be certain that nobody anywhere gets pain. The score range runs up to
+28% and the likelihood ratio range up to
+17%.
 
-And away from the edge? For each world we can add up how often, in ten patients,
-a ruler's range contains it. That is its **coverage**.
+Away from the edge we can judge the rulers by their **coverage**. For each world
+we add up how often, in ten patients, a ruler's range contains it.
 
 <figure id="fig-coverage">
 <img src="figures/fig-coverage-1.svg" alt="Three jagged curves over worlds from 0 to 100 percent. Wald stays mostly below the 95 line and plunges to nearly zero at both ends. Score and likelihood ratio jump up and down around 95, mostly between 85 and 100." loading="lazy">
-<figcaption>Figure 5: Ten patients: how often each range contains the truth. Line: the promised 95.</figcaption>
+<figcaption>Figure 5: How often each range from ten patients contains the truth. The line marks the promised 95.</figcaption>
 </figure>
 
 Averaged over all worlds in <a href="#fig-coverage" class="quarto-xref">Figure 5</a>, the Wald range catches the truth
@@ -464,7 +459,7 @@ ranges both average about 95, though in some worlds both fall into the low
 "exact" one more often than asked, and the score interval about as
 promised.[^4]
 
-With all 302 patients, the argument is over.
+With all 302 patients the choice hardly matters.
 
 All three say about 28% to
 38%, and differ by less than half a point.
@@ -696,11 +691,12 @@ Slope, curvature and three rulers
 
 ## Nobody handed us a formula
 
-Now a case where no plain average will do. We borrow 9,218 US adults, aged 40
-to 79, examined from 2005 to 2010 and followed to the end of 2019 through public
-death records (a few details are altered to protect people). They do not stand
-for all US adults. Most were still alive at the end. Such a person is **censored**: we know that
-they lived so long, and not how much longer.
+The folder records no deaths, so we borrow 9,218 US adults
+aged 40 to 79, examined from 2005 to 2010 and followed to the end of 2019
+through public death records, of whom 1,712 died (a few details are altered to
+protect people). They do not stand for all US adults. Most were still alive at
+the end. Such a person is **censored**, meaning that we know they lived so long
+and do not know how much longer.
 
 Likelihood asks only for worlds, and for the chance of each person's record in
 each. Take worlds with a **constant death rate**, the same risk at every moment
@@ -711,10 +707,10 @@ for the top.
 
 <figure id="fig-rate">
 <img src="figures/fig-rate-1.svg" alt="A narrow bell-shaped curve over death rates from 16 to 19 per 1,000 person-years, with its top at 17.3 and a shaded range from about 16.5 to 18.1." loading="lazy">
-<figcaption>Figure 6: A constant death rate, 9,218 US adults. Shaded: the 95% range.</figcaption>
+<figcaption>Figure 6: A constant death rate, 9,218 US adults. The shading is the 95% range.</figcaption>
 </figure>
 
-The hill in <a href="#fig-rate" class="quarto-xref">Figure 6</a> is narrow. Where is its top?
+The hill in <a href="#fig-rate" class="quarto-xref">Figure 6</a> is narrow, and its top can be found by hand.
 
 {{% lectures/walkthrough id="2" %}}
 How often did death come?
@@ -760,13 +756,14 @@ c(deaths = sum(cohort$died), years = sum(cohort$years))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is the sum of [Eleven Years Later](/lectures/community-epidemiology/cohort/).
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) does the same
+sum.
 
 {{% lectures/keynumber %}}
 17.3
 <!--slot-->
 
-deaths per 1,000 person-years: the constant rate under which the records of the
+deaths per 1,000 person-years is the constant rate under which the records of the
 living and the dead, taken together, are least surprising.
 
 {{% /lectures/keynumber %}}
@@ -776,8 +773,8 @@ the rate never changes. The second is plainly false.
 
 In the first five years after the examination the rate was 12.6 per
 1,000 person-years, after the tenth year 24.3, for people grow
-older. Likelihood finds the best of the worlds we offer. It does not warn us
-that all of them are poor.
+older. Likelihood picks the best of the worlds we offer and gives no warning when
+every one of them is poor, as they are here.
 [Most Are Still Alive](/lectures/statistics/survival/) offers better ones.
 
 {{% lectures/deeper %}}
@@ -968,32 +965,32 @@ Censoring, and the same answer on another scale
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Two stories, one judge
+## One share for men and women, or two
 
 "The men in the folder seem to get pain more often than the women," says the
 doctor. "Is that real?"
 
-Tell it as two stories, one share for everybody or one for each sex, and compare
-the tops of their likelihoods.
+Compare the tops of two stories, one share for everybody or one for each sex.
 
 Pain came to 37% of the 206 men and
 23% of the 96 women. Two shares make the
 data 25 times as probable as one.
 
-That sounds a lot. But more knobs never fit worse: even a split by coin toss fits
-at least as well as one share. The **likelihood ratio test** asks how often a
-useless knob gains this much. If men and women had the same share, a gap this
-large would turn up about 1 time in 100
-(p = 0.011). It takes independent patients and enough of each kind
-for granted, and it does not say why the two differ.
+But a story with one more number to adjust, or knob, never
+fits worse, even if it splits by coin toss. The **likelihood ratio test** asks how often a useless knob gains as much
+as this one did. If men and women had the same share, chance would produce a
+difference at least this large about 1 time in 100
+(p = 0.011). The test assumes that patients are independent and that
+there are enough of each sex, and it says nothing about why they differ.
 
-Another way is to charge for every knob. **AIC** is minus twice the logarithm of
-the likelihood at its top, plus 2 for each number estimated, and smaller is better:
-384.1 for one share, 379.7 for two. It turns up in
+**AIC** is minus twice the logarithm of
+the likelihood at its top, plus 2 for each number estimated, and smaller is
+better. It comes to 384.1 for one share and
+379.7 for two. It turns up in
 [Predicting Yes or No](/lectures/biostatistics/glm/) and
 [After the Trial Ends](/lectures/health-economics/survival/).
 
-In the cohort, people with high blood pressure (or treatment for it) died at
+Among the borrowed adults, those with high blood pressure (140/90 mm Hg or more, or treatment for it) died at
 25.1 per 1,000
 person-years, the others at
 10.4. No
@@ -1150,26 +1147,23 @@ Why 1.92, and what a knob costs
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Six in ten stays out of the report
 
-> Six of ten patients are least surprising in a world where 6 in 10 get pain on
-> exercise. Worlds from about 30 to
-> 85 in 100 explain them nearly as well. All
-> 302 patients put the share at 33 in 100, with
-> plausible values from 28 to
-> 38 (a 95% confidence interval), for patients like these.
+The doctor gets out the clinic's report. Ten records would give 6 in 10, with
+worlds from 30 to 85 in 100 nearly as
+good, which is little use when the whole folder is on the desk.
 
-They had been sent to one clinic, decades ago. No likelihood turns them into
-everybody.
+{{% lectures/takeaway %}}
 
-The report on these patients once came back with "How do you know?" in the
-margin. One answer: write down how probable the data are in every world, take
-the world at the top, and say how far down the hill you still believe.
+Of 302 patients, 33 in 100 had chest pain during
+the exercise test, and for patients like these plausible values run from
+28 to 38 in 100 (a 95% confidence
+interval).
 
-"And how sure are we of a median?" asks the doctor. Nothing on the statistician's
-sheet says what world a median comes from. What if nobody can write the formula?
-Then we let
-[one sample speak a thousand times](/lectures/statistics/bootstrap/).
+{{% /lectures/takeaway %}}
+
+The doctor writes it in, range and all, and adds that it is
+about patients sent to that clinic in the 1980s with a suspected heart problem.
 
 [^1]: Fisher, R. A. (1922). On the mathematical foundations of theoretical
     statistics. *Philosophical Transactions of the Royal Society of London.

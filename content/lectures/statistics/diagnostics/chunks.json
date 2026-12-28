@@ -68,7 +68,7 @@
     },
     "fig-three": {
       "alt": "Three panels with the same cloud of rich countries. In the first, an invented dot far to the right lies on the line, and the line with it covers the line without it. In the second, an invented dot far below the middle of the cloud barely shifts the line down. In the third, the United States, far to the right and far below, pulls the line flatter.",
-      "caption": "Solid line: with the added dot. Dashed: without it. Only the dot that is both far out and far off tilts the line. The first two dots are invented; the third is the United States.",
+      "caption": "The solid line includes the added dot and the dashed line leaves it out. Only the dot that is both far out and far off tilts the line. The first two dots are invented and the third is the United States.",
       "code": "titles <- c(\"Far out, but on the line (invented)\",\n            \"Far off, but in the middle (invented)\",\n            \"Far out and far off: United States\")\ntitles <- factor(titles, levels = titles)\nadded <- cbind(extra, panel = titles)\ncloud <- do.call(rbind, lapply(titles, function(p) {\n  cbind(base[c(\"k\", \"life\")], panel = p)\n}))\nlines <- data.frame(panel = titles,\n  slope = slopes,\n  start = sapply(1:3, function(i) coef(lm(life ~ k,\n    rbind(base[c(\"k\", \"life\")], extra[i, ])))[[1]]),\n  label = sprintf(\"slope %.2f, with dot %.2f\", a1, slopes))\nggplot(cloud, aes(k, life)) +\n  geom_point(colour = \"#9aa0a6\", size = 1.3) +\n  geom_abline(data = lines, aes(slope = slope, intercept = start),\n              linewidth = 0.9) +\n  geom_abline(slope = a1, intercept = a0, linetype = \"dashed\",\n              linewidth = 0.9, colour = \"#8a4b00\") +\n  geom_point(data = added, colour = \"#8a4b00\", shape = 17,\n             size = 4) +\n  geom_text(data = lines, aes(x = 11, y = 66, label = label),\n            hjust = 1) +\n  facet_wrap(~panel, ncol = 1) +\n  coord_cartesian(xlim = c(0, 11), ylim = c(59, 93)) +\n  labs(x = \"Health spending a person (1,000 Int$)\",\n       y = \"Life expectancy (years)\")",
       "figure": "figures/fig-three-1.svg",
       "output": ""
@@ -215,8 +215,8 @@
     "content/lectures/statistics/diagnostics/figures/fig-rich-1.svg": "88bbf1a186042591c33a5b582a873724ecd083c74f11003896c1b66586bbd117",
     "content/lectures/statistics/diagnostics/figures/fig-three-1.svg": "f5d06d29ab8a5ec159ac860fc2603f39d32a97c85069ea6edaf1c2b4fc0d23e5",
     "content/lectures/statistics/diagnostics/figures/fig-weights-1.svg": "f95c8e1b672acde97d97ccb2379015dd91b69107056bb4d0946188a475169d9e",
-    "content/lectures/statistics/diagnostics/index.md": "290420d1d848707fd91e97c2ac3b0cc0a5b77d5140fc45f1d8d55a531a8b65d4",
-    "content/lectures/statistics/diagnostics/index.qmd": "45b7f94c903e816f8e2398a850aca039c14ea5ebee6ac0956a7f5f2ac5700564",
+    "content/lectures/statistics/diagnostics/index.md": "0db1238d53912c77fbf267f19bb5dd700140e0cd123a66ec10f7196b7993cef5",
+    "content/lectures/statistics/diagnostics/index.qmd": "8b78fb5f59b70e1eda6d9431beed90a2b9810ae51035c4b813f45a50162406d0",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

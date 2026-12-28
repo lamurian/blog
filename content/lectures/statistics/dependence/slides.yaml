@@ -186,23 +186,15 @@ slides:
       that the two kinds of word are equally easy.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Eight, at the top of the plan
     body: |
-      A hundred readings of ten people are not a hundred facts.
+      A hundred readings of ten people, hanging together as these do, are worth
+      about **28**.
 
-      Here they are worth about **28**.
-
-      Count the people first.
+      The walking plan: **eight centres**.
     notes: |
       100 / (1 + 9 × 0.29) = 28, for an average over people, with the
       correlation of these reaction times. Other measurements have their own.
       Report people and readings, and compute the error in blocks of people.
-
-  - layout: statement
-    heading: Next
-    body: |
-      Months of one country hang together too.
-
-      Can last year tell us about next month?
-    notes: |
-      The next chapter: Same as Last Year? Forecasting dengue and hospital beds.
+      The doctor has found eight centres for walking, far fewer than the 24 on
+      the planning sheet.

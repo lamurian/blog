@@ -22,21 +22,22 @@ num <- function(x, d = 0) {
 heart <- unique(read.csv("../../data/heart.csv"))
 ```
 
-The doctor has drawn ten records from the folder of heart patients. Six of the
-ten had chest pain during the exercise test, in which the patient works hard
-while the heart is watched.
+The doctor is going through ten records from the folder over coffee. Six of the ten had chest pain during the exercise test, in which the
+patient works hard while the heart is watched.
 
 "Six in ten," says the doctor. "So that is the share among patients like these."
 
-**The statistician**, down from upstairs for coffee, looks over the doctor's
-shoulder. "Could be. Or the share is three in ten, and you met an unusual
-handful. Or nine in ten. Ten patients cannot say which. They can say which of
-those stories they would find least strange."
+The statistician, down from upstairs for coffee, looks over the doctor's
+shoulder. "Could be. Or the share is three in ten, and you met an
+unusual handful. Or nine in ten. Ten patients cannot say which. They can say
+which of those stories they would find least strange."
 
-The folder holds `r nrow(heart)` real patients of the Cleveland Clinic, from the
-1980s (a record that sits there twice is counted once). The ten are picked
-for the story: the computer drew ten by lot with seed 1, then 2, and so on (a
-seed fixes which random numbers come out), and we kept the first draw with six.
+The folder on your desk holds 303 patients examined at the Cleveland Clinic in
+the 1980s. We count `r nrow(heart)` different patients, because one row appears
+twice. The statistician has been [questioning the clinic's
+report](/lectures/statistics/variation/) on them. The ten are picked for the
+story. The computer drew ten by lot with seed 1, then 2, and so on, and we kept
+the first draw with six. A seed fixes the random numbers.
 
 ```{r}
 #| chunk: ten
@@ -50,16 +51,16 @@ seed
 ten
 ```
 
-Call each possible share a **world**: a way things might be, in which that share
-of all such patients get pain on exercise. In every world each patient has the
-same chance of it, independently of the others.
+Call each possible share a **world**, a way things might be in which that share
+of all such patients get pain on exercise. In every world each patient
+has the same chance of it, independently of the others.
 
-## How probable is your world?
+## The doctor asks for a probability
 
 "Then how probable is the world of six in ten?" asks the doctor.
 
-The ten cannot say. Suppose (we invent this) that there are two kinds of clinic,
-where 3 and where 6 patients in 10 get pain, and yours could be either.
+The ten patients cannot say. Suppose there are two kinds of clinic, where 3 and
+where 6 patients in 10 get pain, and yours could be either.
 
 ```{r}
 #| chunk: kinds
@@ -76,17 +77,17 @@ second `r num(100 * chance[2])` times. If the two kinds are equally common, your
 six comes from the second kind with probability `r num(100 * equal)`%. If only
 one clinic in a hundred is of the second kind, that falls to `r num(100 * rare)`%. How
 probable a world is depends on what was known before the patients walked in,
-which is the road taken in
-[What We Believed Before](/lectures/statistics/bayes/).
+as [What We Believed Before](/lectures/statistics/bayes/)
+shows.
 
 ## Turn the question round
 
-The patients cannot say how probable a world is. Each world can say how probable
-*they* are. So let each hand us ten patients, again and again.
+We can ask the opposite, how often each world would hand us six in ten, by
+letting three worlds deal ten patients again and again.
 
 ```{r}
 #| label: fig-deal
-#| fig-cap: "Simulated: three worlds, 10,000 groups of ten from each. Brown: six with pain."
+#| fig-cap: "Simulated groups, 10,000 of ten patients from each of three worlds. Six with pain is in brown."
 #| fig-alt: "Three bar charts, one for each world, of the number of patients with pain among ten. In the world of 3 in 10 the bars peak at 3 and the bar at 6 is small, 4 in 100. In the world of 6 in 10 they peak at 6, which is 25 in 100. In the world of 9 in 10 they peak at 9 and the bar at 6 is barely visible, 1 in 100."
 #| fig-height: 5.2
 library(ggplot2)
@@ -126,7 +127,7 @@ times <- dbinom(6, 10, 0.6) / dbinom(6, 10, 0.3)
 
 ```{r}
 #| label: fig-curve
-#| fig-cap: "The likelihood: the chance of six in ten, world by world."
+#| fig-cap: "The likelihood, which is the chance of six in ten, world by world."
 #| fig-alt: "A smooth curve over worlds from 0 to 100 percent. It rises from nothing, peaks at 60 percent at a height of about 25 percent, and falls back to nothing. Dots at every tenth: the one at 30 percent is low, at 60 percent on the top, at 90 percent very low."
 #| fig-height: 3.6
 curve6 <- data.frame(p = seq(0, 1, 0.005))
@@ -148,27 +149,22 @@ ggplot(curve6, aes(p, chance)) +
        y = "Chance of six in ten")
 ```
 
-The curve in @fig-curve is the **likelihood**: for each world, the chance that
-it would give the data we saw. The data stay fixed and the world varies. So it
-does not give the probabilities of the worlds. The area under it is
-`r num(area, 2)`, not 1, and means nothing. R. A. Fisher, who gave the
-likelihood its name, warned in 1922 that it is no loose synonym for
-probability.[^fisher] What has a meaning is one height against another: the
-world of 6 in 10 gives our ten `r num(times, 1)` times the chance that the world
-of 3 in 10 gives them.[^etz]
-
-::: {.takeaway}
-A likelihood says how well each world explains the data. It does not say how
-probable the world is.
-:::
+The curve in @fig-curve is the **likelihood**. It gives, for each world, the
+chance that the world would produce the data we saw, so the data stay fixed while
+the world varies. It does not give the probabilities of the worlds, and the area
+under it, `r num(area, 2)` where a set of probabilities would add up to 1, means
+nothing. R. A. Fisher, who gave the likelihood its name, warned in 1922 that it
+is no loose synonym for probability.[^fisher] Only heights compared with one
+another carry meaning. The world of 6 in 10 gives our ten
+`r num(times, 1)` times the chance that the world of 3 in 10 gives them.[^etz]
 
 ## The world at the top
 
 The curve is highest at 60%. That world, the one that gives your data the best
 chance, is the **maximum likelihood estimate**.
 
-"I said that before the coffee," says the doctor. Now the answer has a reason,
-and the reason works where nobody can tell what to divide by what.
+"I said that before the coffee was cold," says the doctor. It is the same number, now with a reason that still works where nobody can see
+what to divide by what.
 
 ```{r}
 #| chunk: all
@@ -183,7 +179,7 @@ with_pain <- sum(heart$exang)
 one_in <- 1 / dhyper(6, with_pain, nrow(heart) - with_pain, 10)
 ```
 
-Nor is the top the truth. Among all `r nrow(heart)` patients, only
+The top need not be the true share. Among all `r nrow(heart)` patients, only
 `r num(100 * allshare)` in 100 had pain. Exactly six in ten comes up about once in
 `r num(one_in)` draws from them, and we went looking for it.
 
@@ -244,9 +240,9 @@ close to the truth as data pile up, but in small samples they need not be unbias
 
 ## A sharp hill and a blunt one
 
-Suppose (invented again) the doctor had found 60 in 100. Same top, different
-hill. Divide each hill by its own height. This **relative likelihood** says what
-fraction of the best chance each world gives the data.
+Suppose the doctor had found 60 in 100. The top stays and the hill changes, so
+to compare we divide each hill by its own height. This **relative likelihood** says what fraction of the best
+chance each world gives the data.
 
 ```{r}
 #| chunk: ranges
@@ -269,7 +265,7 @@ line <- exp(-qchisq(0.95, 1) / 2)
 
 ```{r}
 #| label: fig-width
-#| fig-cap: "10 patients, and 100 (invented). Shaded: worlds that reach 0.147 of the best."
+#| fig-cap: "10 patients, and 100 (invented). The shaded worlds reach at least 0.147 of the best."
 #| fig-alt: !expr sprintf("Two curves of relative likelihood, both with their top at 60 percent. The curve for 6 of 10 is broad, with a shaded range from %.0f to %.0f percent. The curve for 60 of 100 is narrow, shaded from %.0f to %.0f percent.", 100 * small[1], 100 * small[2], 100 * large[1], 100 * large[2])
 #| fig-height: 4.8
 sizes <- c("6 of 10", "60 of 100")
@@ -293,9 +289,8 @@ ggplot(hills, aes(p, rel)) +
        y = "Relative likelihood")
 ```
 
-The hill from ten patients in @fig-width is blunt: many worlds explain them
-nearly as well as the best one. The width of the hill is how unsure we are. How
-much worse is the statistician's first proposal?
+The hill from ten patients in @fig-width is blunt, since many worlds explain
+them nearly as well as the best one, and its width shows how unsure we are. 
 
 ::: {.walkthrough title="How much worse does the world of 3 in 10 explain the ten?"}
 ```{r}
@@ -306,11 +301,11 @@ c(best = best, other = other, relative = other / best)
 log(other / best)
 ```
 
-1. The chance of six in ten in the best world, 6 in 10:
+1. Take the chance of six in ten in the best world, 6 in 10.
 
    `r num(dbinom(6, 10, 0.6), 3)`
 
-2. The same chance in the world of 3 in 10:
+2. Find the same chance in the world of 3 in 10.
 
    `r num(dbinom(6, 10, 0.3), 3)`
 
@@ -333,11 +328,11 @@ share at the top.
 :::
 
 A common custom keeps every world that reaches at least `r num(line, 3)` of the
-best (on the scale of logarithms, a drop of at most 1.92). In large samples such
-a range catches the truth about 95 times in 100: it is a 95% confidence
-interval. The world of 3 in 10 sits just inside. For six of ten the range runs
-from
-`r num(100 * small[1])`% to `r num(100 * small[2])`%, for 60 of 100 from
+best (on the scale of logarithms, a drop of at most 1.92). These are the values
+that the data leave plausible, a 95% confidence interval, and in large samples
+such a range catches the truth about 95 times in 100. The world of 3 in 10 sits
+just inside. For six of ten the range runs from
+`r num(100 * small[1])`% to `r num(100 * small[2])`%, and for 60 of 100 from
 `r num(100 * large[1])`% to `r num(100 * large[2])`%.
 
 ## One curve, three rulers
@@ -347,7 +342,7 @@ There are three common ways to measure how far a world lies from the top
 
 ```{r}
 #| label: fig-rulers
-#| fig-cap: "Six of ten, seen from the world at 30%. Dashed: Wald's parabola."
+#| fig-cap: "Six of ten, seen from the world at 30%. The dashed curve is Wald's parabola."
 #| fig-alt: "The logarithm of the relative likelihood for six of ten, a hill with its top at 60 percent, and a dashed parabola that matches it at the top. At 30 percent three marks: a horizontal line to the top labelled distance, a short tangent labelled slope, and a vertical line labelled drop. A dotted line at minus 1.92 passes through the point. On the right the parabola lies well above the curve."
 #| fig-height: 4.6
 hill <- data.frame(p = seq(0.1, 0.95, 0.002))
@@ -387,15 +382,15 @@ ggplot(hill, aes(p)) +
 The **Wald** ruler measures the distance sideways, in standard errors (the
 typical miss of an estimate, met in
 [Two Honest Teams](/lectures/statistics/variation/)), judged from how sharply
-the curve bends at the top. The **score** ruler looks at the slope underfoot: a
-steep slope says the top is far off. The **likelihood ratio** ruler measures the
-drop.
+the curve bends at the top. The **score** ruler looks at the slope underfoot,
+because a steep slope means that the top is far off. The **likelihood ratio**
+ruler measures the drop.
 
 On the world of 3 in 10 they disagree. Wald finds it
 `r num(0.3 / sqrt(0.6 * 0.4 / 10), 2)` standard errors away, within the 1.96
 allowed, and keeps it. Score finds it
 `r num(0.3 / sqrt(0.3 * 0.7 / 10), 2)` away and throws it out. The likelihood
-ratio keeps it by a hair. Ask the same of every world, and each hands back a
+ratio keeps it by a hair. Put to every world, the question gives each ruler a
 range.
 
 ```{r}
@@ -422,14 +417,14 @@ knitr::kable(
              paste0(num(100 * ranges[, 1]), "%"),
              paste0(num(100 * ranges[, 2]), "%")),
   col.names = c("Ruler", "From", "To"), align = "lrr",
-  caption = "Six of ten: plausible shares, 95% intervals.")
+  caption = "Plausible shares from six of ten, 95% intervals.")
 ```
 
 Edwin Wilson worked out the score range for a share in 1927.[^wilson] The fourth
 recipe, often called exact, adds up binomial chances and is built to be
 cautious. All reach down to the `r num(100 * allshare)`% of the whole folder.
 
-Suppose instead that none of the ten had pain (invented).
+Suppose instead that none of the ten had had pain.
 
 ```{r}
 #| chunk: none
@@ -437,12 +432,13 @@ rbind(wald = wald(0, 10), score = score(0, 10),
       ratio = lr_range(0, 10), exact = exact(0, 10))
 ```
 
-The top is now at 0, and Wald's range runs from 0% to 0%: after ten patients, certainty that nobody
-anywhere gets pain. The score range runs up to `r num(100 * score(0, 10)[2])`%,
-the likelihood ratio range up to `r num(100 * lr_range(0, 10)[2])`%.
+The top is now at 0, and Wald's range runs from 0% to 0%. After ten patients it
+claims to be certain that nobody anywhere gets pain. The score range runs up to
+`r num(100 * score(0, 10)[2])`% and the likelihood ratio range up to
+`r num(100 * lr_range(0, 10)[2])`%.
 
-And away from the edge? For each world we can add up how often, in ten patients,
-a ruler's range contains it. That is its **coverage**.
+Away from the edge we can judge the rulers by their **coverage**. For each world
+we add up how often, in ten patients, a ruler's range contains it.
 
 ```{r}
 #| chunk: coverage
@@ -469,7 +465,7 @@ low <- sapply(covers, min)
 
 ```{r}
 #| label: fig-coverage
-#| fig-cap: "Ten patients: how often each range contains the truth. Line: the promised 95."
+#| fig-cap: "How often each range from ten patients contains the truth. The line marks the promised 95."
 #| fig-alt: "Three jagged curves over worlds from 0 to 100 percent. Wald stays mostly below the 95 line and plunges to nearly zero at both ends. Score and likelihood ratio jump up and down around 95, mostly between 85 and 100."
 #| fig-height: 5.4
 caught <- data.frame(
@@ -494,7 +490,7 @@ ranges both average about `r num(100 * avg[2])`, though in some worlds both fall
 "exact" one more often than asked, and the score interval about as
 promised.[^agresti]
 
-With all `r nrow(heart)` patients, the argument is over.
+With all `r nrow(heart)` patients the choice hardly matters.
 
 ```{r}
 #| chunk: full
@@ -591,11 +587,12 @@ stay the same if the share is rewritten as odds; Wald's does not.
 
 ## Nobody handed us a formula
 
-Now a case where no plain average will do. We borrow 9,218 US adults, aged 40
-to 79, examined from 2005 to 2010 and followed to the end of 2019 through public
-death records (a few details are altered to protect people). They do not stand
-for all US adults. Most were still alive at the end. Such a person is **censored**: we know that
-they lived so long, and not how much longer.
+The folder records no deaths, so we borrow 9,218 US adults
+aged 40 to 79, examined from 2005 to 2010 and followed to the end of 2019
+through public death records, of whom 1,712 died (a few details are altered to
+protect people). They do not stand for all US adults. Most were still alive at
+the end. Such a person is **censored**, meaning that we know they lived so long
+and do not know how much longer.
 
 Likelihood asks only for worlds, and for the chance of each person's record in
 each. Take worlds with a **constant death rate**, the same risk at every moment
@@ -621,7 +618,7 @@ rate_ci <- rate * exp(c(-1.96, 1.96) / sqrt(d))
 
 ```{r}
 #| label: fig-rate
-#| fig-cap: "A constant death rate, 9,218 US adults. Shaded: the 95% range."
+#| fig-cap: "A constant death rate, 9,218 US adults. The shading is the 95% range."
 #| fig-alt: !expr sprintf("A narrow bell-shaped curve over death rates from 16 to 19 per 1,000 person-years, with its top at %.1f and a shaded range from about %.1f to %.1f.", 1000 * rate, 1000 * rate_ci[1], 1000 * rate_ci[2])
 #| fig-height: 3.2
 grid <- data.frame(h = seq(16, 18.8, 0.005) / 1000)
@@ -637,7 +634,7 @@ ggplot(grid, aes(1000 * h, rel)) +
        y = "Relative likelihood")
 ```
 
-The hill in @fig-rate is narrow. Where is its top?
+The hill in @fig-rate is narrow, and its top can be found by hand.
 
 ::: {.walkthrough title="How often did death come?"}
 ```{r}
@@ -672,10 +669,11 @@ person-years.
 :::
 :::
 
-This is the sum of [Eleven Years Later](/lectures/community-epidemiology/cohort/).
+[Eleven Years Later](/lectures/community-epidemiology/cohort/) does the same
+sum.
 
 ::: {.keynumber value="`r num(1000 * rate, 1)`"}
-deaths per 1,000 person-years: the constant rate under which the records of the
+deaths per 1,000 person-years is the constant rate under which the records of the
 living and the dead, taken together, are least surprising.
 :::
 
@@ -697,8 +695,8 @@ c(first_5 = early, after_10 = late)
 
 In the first five years after the examination the rate was `r num(early, 1)` per
 1,000 person-years, after the tenth year `r num(late, 1)`, for people grow
-older. Likelihood finds the best of the worlds we offer. It does not warn us
-that all of them are poor.
+older. Likelihood picks the best of the worlds we offer and gives no warning when
+every one of them is poor, as they are here.
 [Most Are Still Alive](/lectures/statistics/survival/) offers better ones.
 
 ::: {.deeper title="Censoring, and the same answer on another scale"}
@@ -796,13 +794,12 @@ coef(summary(glm(exang ~ 1, binomial, heart)))[1:2]
 ```
 :::
 
-## Two stories, one judge
+## One share for men and women, or two
 
 "The men in the folder seem to get pain more often than the women," says the
 doctor. "Is that real?"
 
-Tell it as two stories, one share for everybody or one for each sex, and compare
-the tops of their likelihoods.
+Compare the tops of two stories, one share for everybody or one for each sex.
 
 ```{r}
 #| chunk: groups
@@ -826,20 +823,21 @@ Pain came to `r num(100 * mean(men))`% of the `r length(men)` men and
 `r num(100 * mean(women))`% of the `r length(women)` women. Two shares make the
 data `r num(ratio)` times as probable as one.
 
-That sounds a lot. But more knobs never fit worse: even a split by coin toss fits
-at least as well as one share. The **likelihood ratio test** asks how often a
-useless knob gains this much. If men and women had the same share, a gap this
-large would turn up about `r num(100 * p_sex)` time in 100
-(p = `r num(p_sex, 3)`). It takes independent patients and enough of each kind
-for granted, and it does not say why the two differ.
+But a story with one more number to adjust, or knob, never
+fits worse, even if it splits by coin toss. The **likelihood ratio test** asks how often a useless knob gains as much
+as this one did. If men and women had the same share, chance would produce a
+difference at least this large about `r num(100 * p_sex)` time in 100
+(p = `r num(p_sex, 3)`). The test assumes that patients are independent and that
+there are enough of each sex, and it says nothing about why they differ.
 
-Another way is to charge for every knob. **AIC** is minus twice the logarithm of
-the likelihood at its top, plus 2 for each number estimated, and smaller is better:
-`r num(AIC(one), 1)` for one share, `r num(AIC(two), 1)` for two. It turns up in
+**AIC** is minus twice the logarithm of
+the likelihood at its top, plus 2 for each number estimated, and smaller is
+better. It comes to `r num(AIC(one), 1)` for one share and
+`r num(AIC(two), 1)` for two. It turns up in
 [Predicting Yes or No](/lectures/biostatistics/glm/) and
 [After the Trial Ends](/lectures/health-economics/survival/).
 
-In the cohort, people with high blood pressure (or treatment for it) died at
+Among the borrowed adults, those with high blood pressure (140/90 mm Hg or more, or treatment for it) died at
 `r num(1000 * with(cohort, sum(died[high]) / sum(years[high])), 1)` per 1,000
 person-years, the others at
 `r num(1000 * with(cohort, sum(died[!high]) / sum(years[!high])), 1)`. No
@@ -935,26 +933,21 @@ sum((first - middle)^2 + (second - middle)^2) / 10000
 ```
 :::
 
-## What we tell the doctor
+## Six in ten stays out of the report
 
-> Six of ten patients are least surprising in a world where 6 in 10 get pain on
-> exercise. Worlds from about `r num(100 * small[1])` to
-> `r num(100 * small[2])` in 100 explain them nearly as well. All
-> `r nrow(heart)` patients put the share at `r num(100 * allshare)` in 100, with
-> plausible values from `r num(100 * whole[1])` to
-> `r num(100 * whole[2])` (a 95% confidence interval), for patients like these.
+The doctor gets out the clinic's report. Ten records would give 6 in 10, with
+worlds from `r num(100 * small[1])` to `r num(100 * small[2])` in 100 nearly as
+good, which is little use when the whole folder is on the desk.
 
-They had been sent to one clinic, decades ago. No likelihood turns them into
-everybody.
+::: {.takeaway}
+Of `r nrow(heart)` patients, `r num(100 * allshare)` in 100 had chest pain during
+the exercise test, and for patients like these plausible values run from
+`r num(100 * whole[1])` to `r num(100 * whole[2])` in 100 (a 95% confidence
+interval).
+:::
 
-The report on these patients once came back with "How do you know?" in the
-margin. One answer: write down how probable the data are in every world, take
-the world at the top, and say how far down the hill you still believe.
-
-"And how sure are we of a median?" asks the doctor. Nothing on the statistician's
-sheet says what world a median comes from. What if nobody can write the formula?
-Then we let
-[one sample speak a thousand times](/lectures/statistics/bootstrap/).
+The doctor writes it in, range and all, and adds that it is
+about patients sent to that clinic in the 1980s with a suspected heart problem.
 
 [^fisher]: Fisher, R. A. (1922). On the mathematical foundations of theoretical
     statistics. *Philosophical Transactions of the Royal Society of London.

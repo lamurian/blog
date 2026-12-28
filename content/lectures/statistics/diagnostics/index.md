@@ -17,11 +17,17 @@ params:
 ---
 
 
-The statistician has pinned a new plot to the wall. Each dot is a country that
-the World Bank counts as high income today.[^1] Across is what it spent on
-health for each person in 2019, in international dollars (Int\$), which buy about
-the same everywhere. Up is its life expectancy at birth: the years a newborn
-would live if the death rates of that year stayed as they were.
+When you get up to the statistician's office, the doctor is already there,
+holding a thumb over one dot on a plot pinned to the wall. "Without that one the line is much better," says the doctor. The plot
+has nothing to do with the [folder of 303 patients](/lectures/statistics/variation/)
+that you look after at the heart clinic. The statistician put it up to show what
+one point can do to a line, and every line we have drawn for those patients rests
+on the same promises.
+
+Each dot is a country that the World Bank now counts as high income.[^1]
+Across is what it spent on health for each person in 2019, in international
+dollars (Int\$), which buy about the same everywhere. Up is life expectancy at birth, the years a newborn would live at that year's
+death rates.
 
 <figure id="fig-rich">
 <img src="figures/fig-rich-1.svg" alt="Scatter plot of life expectancy against health spending per person. A straight line rises from about 75 years at the left to about 88 at the right. Most dots cluster near it between 1,000 and 8,500 international dollars. The United States stands alone at the far right, near 79 years, well below the line. Naoero is far below the line at the left." loading="lazy">
@@ -29,12 +35,14 @@ would live if the death rates of that year stayed as they were.
 </figure>
 
 The line in <a href="#fig-rich" class="quarto-xref">Figure 1</a> climbs by 1.33 years for each extra 1,000 Int\$.
-One dot sits far to the right of the others, well below the line: the United
-States. The line describes how countries differ. It says nothing about any one
-person, or about what spending more would do.
+The dot under the doctor's thumb sits far to the right of the others and well
+below the line, and it is the United States. Without it the line is steeper,
+climbing by 1.59 years, and the doctor likes that much better. The line only describes how countries differ.
 
-"My trouble is that dot," says the doctor. "Can one country spoil the line for
-all the others?"
+The statistician asks by what rule the dot left. "It did not fit," says the
+doctor. By that rule you can remove dot after dot until what is left agrees with
+you. Keeping the dot and saying nothing would hide how much say it has. So before
+we judge the dot, we judge the line.
 
 {{% lectures/code %}}
 
@@ -92,27 +100,12 @@ ggplot(rich, aes(k, life)) +
 
 {{% /lectures/code %}}
 
-## Two quick answers, both poor
-
-The doctor's first answer is to take the dot out. Without the United States the
-line is steeper, 1.59 years, and the doctor likes it much better.
-
-"By what rule did it leave?" asks the statistician.
-
-"It did not fit."
-
-By that rule you can remove dot after dot until what is left agrees with you.
-
-The second answer, keeping the dot and saying nothing, is no better. A reader
-would not know that one country in 64 has a large say in
-1.33. So before we judge the dot, we judge the line.
-
 ## The line made four promises
 
-A dot's **residual** is its height above or below the line: observed minus what
-the line says. A straight line, as in
+A dot's **residual** is its height above or below the line, which is the
+observed value minus what the line says. A straight line, as in
 [One Model Underneath](/lectures/statistics/linear-model/), with its usual
-margin of error, promises four things about them.
+margin of error, promises four things about these residuals.
 
 1.  **Straight.** The middle of the dots follows the line all the way.
 2.  **Equal scatter.** Dots stray about as far at one end as at the other.
@@ -130,7 +123,7 @@ each promise broken, in simulated data.
 
 Eyes find patterns even in pure noise, so here is a fair test of the line
 through all 193 countries, rich and poor. In <a href="#fig-lineup" class="quarto-xref">Figure 3</a>, eight panels are
-simulated to keep every promise: that line plus random, bell-shaped misses. One
+simulated to keep every promise, as that line plus random, bell-shaped misses. One
 panel is real. Find it.
 
 <figure id="fig-lineup">
@@ -138,12 +131,10 @@ panel is real. Find it.
 <figcaption>Figure 3: Residuals of a straight line for 193 countries, spending across on a stretched scale, with a smooth curve through each panel. Eight panels are simulated, one is real.</figcaption>
 </figure>
 
-Ours is panel 4. Its curve arches: countries lie low where spending is
-smallest, high further along, and low again at the far end. The line in dollars
-has the wrong shape. This test is called a **line-up**, after the one at a
-police station.[^2] Had you failed to pick out the real panel, the plot would
-have given you little reason to doubt the line, which is not proof that the line
-is right. The third promise is doubtful from the start, since neighbouring
+Ours is panel 4. Its curve arches, because countries lie low where
+spending is smallest, high further along and low again at the far end. The line in dollars
+has the wrong shape. This test is called a **line-up**, after the one at a police station.[^2] Had
+you missed the real panel, that would not have proved the line right. The third promise is doubtful from the start, since neighbouring
 countries share history and trade.
 
 {{% lectures/deeper %}}
@@ -352,19 +343,19 @@ near 3,800 Int\$. A child sitting over that
 point can be as heavy as you like and the plank will not tilt. At the far end,
 a child tilts it.
 
-**Leverage** is how far out a point is along the bottom: how much say it *can*
-have. The **residual** is how far off the line it is. **Influence** is how much
-the line changes when the point is left out: the say it does have. <a href="#fig-three" class="quarto-xref">Figure 6</a>
+**Leverage** is how far out a point is along the bottom, and so how much say it
+*can* have. The **residual** is how far off the line it is. **Influence** is the
+say it does have, measured by how much the line changes when the point is left
+out. <a href="#fig-three" class="quarto-xref">Figure 6</a>
 takes the other 63 countries and adds one dot at a time.
 
 <figure id="fig-three">
 <img src="figures/fig-three-1.svg" alt="Three panels with the same cloud of rich countries. In the first, an invented dot far to the right lies on the line, and the line with it covers the line without it. In the second, an invented dot far below the middle of the cloud barely shifts the line down. In the third, the United States, far to the right and far below, pulls the line flatter." loading="lazy">
-<figcaption>Figure 6: Solid line: with the added dot. Dashed: without it. Only the dot that is both far out and far off tilts the line. The first two dots are invented; the third is the United States.</figcaption>
+<figcaption>Figure 6: The solid line includes the added dot and the dashed line leaves it out. Only the dot that is both far out and far off tilts the line. The first two dots are invented and the third is the United States.</figcaption>
 </figure>
 
-The dot far out but on the line leaves the slope as it was. The dot far off in
-the middle lowers the whole line a little, without tilting it. The United States
-is both far out and far off.
+The dot far out but on the line leaves the slope as it was, and the dot far off
+in the middle lowers the line without tilting it.
 
 {{% lectures/walkthrough id="1" %}}
 How much does the United States move the line?
@@ -400,7 +391,7 @@ says for its spending.
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-One number for influence is **Cook's distance**:[^3] how far the whole line
+One number for influence is **Cook's distance**,[^3] which says how far the whole line
 moves when a point is left out, on a fixed scale. The United States scores
 0.86. The next highest is 0.34, for Naoero, the
 island better known as Nauru. The leverage of the United States is 0.17,
@@ -415,15 +406,8 @@ the United States. With it, 1.33.
 
 {{% /lectures/keynumber %}}
 
-So the answer to the doctor's question is yes. One country can.
-
-{{% lectures/takeaway %}}
-
-To tilt a line, a point must be far out and far off at once.
-
-{{% /lectures/takeaway %}}
-
-In a small study of patients, one patient can do the same.
+So one country can bend the line, if it is far out and far off at once. So can
+one patient in a small study.
 
 {{% lectures/deeper %}}
 Leverage, residual and Cook's distance in formulas
@@ -632,7 +616,7 @@ it is treated as chance.
 
 Delete a point only when you can name what is wrong with its value, or when it
 falls outside the question, and settle that rule before you see which way the
-answer moves. "It does not fit" is neither.
+answer moves.
 
 {{% lectures/code %}}
 
@@ -698,14 +682,14 @@ c(low = log2(2000 / 1000), high = log2(11000 / 10000))
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The Central African Republic stands at 31.5 years. A typing
-error? Not one of ours: the World Bank publishes exactly that, between
-52.3 for the year before and 50.6 for
-the year after. A swing like that is a reason to ask the makers of the estimate
+The Central African Republic stands at 31.5 years. That looks
+like a typing error, and if it is one it is not ours. The World Bank publishes
+exactly this figure, between 52.3 for the year before and
+50.6 for the year after. A swing like that is a reason to ask the makers of the estimate
 before building on it. We keep it, and note that without it a doubling goes
 with 3.25 years instead of 3.38.
 
-And does the United States still bend the rich-country line?
+We also redraw the rich-country line on the new ruler.
 
 {{% lectures/table id="tbl-rulers" %}}
 
@@ -719,13 +703,13 @@ And does the United States still bend the rich-country line?
 </div>
 
 <!--slot-->
-Table 2: Rich countries: the United States bends less on the ruler of doublings.
+Table 2: Among rich countries the United States bends less on the ruler of doublings.
 {{% /lectures/table %}}
 
-It does, by less (<a href="#tbl-rulers" class="quarto-xref">Table 2</a>), and the largest Cook's distance now belongs to
-Naoero, 0.53. Influence belongs to a point and a line
-together. We chose the new ruler because of the arch. Choosing one because it
-quietens an awkward dot would be deleting the dot politely.
+It still bends the line, by less (<a href="#tbl-rulers" class="quarto-xref">Table 2</a>), and the largest Cook's distance
+now belongs to Naoero, at 0.53. Influence belongs to a point
+and a line together. We chose the new ruler because of the arch. Choosing it to quieten an awkward
+dot would have been deletion by another route.
 
 {{% lectures/code %}}
 
@@ -815,8 +799,8 @@ rich[names(sort(d_log, decreasing = TRUE)[1:2]), "country"]
 
 ## A right line with the wrong certainty
 
-Look at <a href="#fig-log" class="quarto-xref">Figure 7</a> again. The second promise is broken: in the third of countries
-that spend least, the typical miss is about twice that in the third that spend
+Look at <a href="#fig-log" class="quarto-xref">Figure 7</a> again. The second promise is still broken. In the third of
+countries that spend least, the typical miss is about twice that in the third that spend
 most.
 
 Unequal scatter does not push the slope up or down on average. It spoils the
@@ -928,9 +912,6 @@ round(caught, 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Why not a line that is harder to push around?
-
 {{% lectures/code %}}
 
 ``` r
@@ -1008,11 +989,10 @@ In <a href="#tbl-robust" class="quarto-xref">Table 3</a> it goes the other way.
 weight of 0.41. It also turns down Naoero, to 0.26, and
 Naoero, low and far to the left, had been making the line steeper.
 
-Comparing the columns shows a limit: the United States still moves Huber's line.
-The recipe judges a point by how far off it is, not how far out, and a far-out
-point drags the line towards itself until it looks less far off. A later recipe,
-MM, holds better. A robust line is a useful second opinion. It cannot tell you
-whether the odd point belongs.
+The United States still moves Huber's line, because the recipe judges a point only by how far off it is and takes no
+account of how far out it lies, and a far-out point drags the line towards itself
+until it looks less far off. A later recipe,
+MM, holds better. A robust line is a second opinion and cannot say whether the odd point belongs.
 
 {{% lectures/deeper %}}
 Huber's and Tukey's weights, and their limit
@@ -1119,20 +1099,22 @@ Huber's and Tukey's weights, and their limit
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Two slopes under the plot
 
-> Yes, one country can bend the line. Among 64 high-income countries in
-> 2019, each extra 1,000 Int\$ of health spending a person went with
-> 1.33 more years of life expectancy (95% interval 0.68
-> to 1.98, allowing for unequal scatter), and 1.59 without
-> the United States. We report both. A line in doublings fits better and is bent less. This compares
-> countries. It does not say what spending more would do, or anything about one
-> person.
+{{% lectures/takeaway %}}
 
-The statistician nods, and points at the arch in the line-up. Here a ruler of
-doublings straightened the cloud. What if nature itself bends, up and then
-down, and no change of ruler helps? That is
-[The Line That Saw Nothing](/lectures/statistics/curves/).
+Among 64 high-income countries in 2019, each extra 1,000 Int\$ of health
+spending a person went with 1.33 more years of life expectancy (95%
+interval 0.68 to 1.98, allowing for unequal
+scatter), or 1.59 without the United States.
+
+{{% /lectures/takeaway %}}
+
+The doctor takes the thumb off the dot and finds a pencil. Under the plot go
+both slopes, 1.33 with the United States and 1.59 without
+it, and a note that a line in doublings fits better and is bent less. Beside
+them the doctor writes what neither slope can say. Both compare countries.
+Neither says what spending more would do, or how long any one person will live.
 
 [^1]: World Bank. *World Development Indicators*. Current health expenditure
     per person in international dollars, life expectancy at birth, and the

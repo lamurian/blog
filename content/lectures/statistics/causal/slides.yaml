@@ -172,21 +172,14 @@ slides:
       that.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What to tell the patient
     body: |
       Had all stopped rather than none: about **3.4 kg** more, if nothing is
       missing from our list.
 
       It is no reason to keep smoking.
     notes: |
-      Left out: mediation. The course Causal Inference takes up instruments,
-      matching and treatments that change over time. Hernán and Robins go further, and their book is free.
-
-  - layout: statement
-    heading: Next
-    body: |
-      We leaned on what we already believed.
-
-      May one do that openly?
-    notes: |
-      The next chapter: What We Believed Before.
+      95% confidence interval 2.5 to 4.4. It speaks of people in the 1970s who
+      lived to be asked, and not of what one patient's scales will show. Left
+      out: mediation. The course Causal Inference takes up instruments, matching
+      and treatments that change over time.

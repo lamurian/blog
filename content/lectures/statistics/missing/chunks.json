@@ -22,28 +22,28 @@
     },
     "fig-guesses": {
       "alt": "Eight rows of dots. Each row spreads over a wide range of pressures, roughly 100 to 180 mm Hg. Rows of patients with a higher reading at month 6 lie somewhat further right, but much less far than their own reading.",
-      "caption": "Eight real patients with no 12-month reading: 50 guesses each. Triangle: their own reading at month 6.",
+      "caption": "Fifty guesses for each of eight real patients with no 12-month reading. The triangle is their own reading at month 6.",
       "code": "absent <- which(ghana$gone)\nhad6 <- absent[!is.na(ghana$sbp_6[absent])]\nhad6 <- had6[order(ghana$sbp_6[had6])]\npick <- c(had6[round(seq(1, length(had6), length.out = 6))],\n          setdiff(absent, had6)[1:2])\nsaid <- ifelse(is.na(ghana$sbp_6[pick]), \"missed\",\n               round(ghana$sbp_6[pick]))\nlabel <- paste0(LETTERS[1:8], \": \", said)\nlabel <- factor(label, levels = rev(label))\nguesses <- data.frame(\n  who = rep(label, 50),\n  value = unlist(lapply(tables, function(t) t$sbp_12[pick])))\nown <- data.frame(who = label, value = ghana$sbp_6[pick])\nggplot(guesses, aes(value, who)) +\n  geom_point(alpha = 0.3, size = 1.6,\n             position = position_jitter(0, 0.2, seed = 1)) +\n  geom_point(data = own, shape = 17, size = 4,\n             colour = \"#8a4b00\", na.rm = TRUE) +\n  labs(x = \"Pressure (mm Hg)\", y = \"Patient: month 6\")",
       "figure": "figures/fig-guesses-1.svg",
       "output": ""
     },
     "fig-repairs": {
       "alt": "Three scatter plots of the 12-month against the 6-month pressure. With the average for all, the filled values form a flat row. With month 6 copied, they form a straight diagonal line. With guesses with scatter, they form a cloud much like the real readings.",
-      "caption": "One of our hidings. Triangles: what each repair made up.",
+      "caption": "One of our hidings, with what each repair made up shown as triangles.",
       "code": "set.seed(2)\ngone <- runif(length(m6)) < high6\none <- repair(gone)\nkinds <- c(\"Average for all\", \"Month 6 copied\",\n           \"Guess with scatter\")\nshown <- data.frame(\n  m6 = rep(m6, 3), m12 = unlist(one, use.names = FALSE),\n  repair = factor(rep(kinds, each = length(m6)), levels = kinds),\n  cell = ifelse(rep(gone, 3), \"filled in\", \"kept\"))\nggplot(shown, aes(m6, m12, shape = cell, colour = cell)) +\n  geom_point(alpha = 0.6, size = 1.6) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  scale_shape_manual(values = c(17, 16)) +\n  facet_wrap(~repair, ncol = 1) +\n  labs(x = \"Month 6 (mm Hg)\", y = \"Month 12 (mm Hg)\",\n       shape = NULL, colour = NULL)",
       "figure": "figures/fig-repairs-1.svg",
       "output": ""
     },
     "fig-stories": {
       "alt": "Three panels. When a page is lost by chance, dropping, filling in the average and guessing all sit on the truth, and copying is slightly high. When hiding follows month 6, only guessing sits on the truth. When hiding follows the missing value itself, no repair does: dropping, averaging and guessing are too low, copying less low.",
-      "caption": "What each repair finds in 1,000 hidings of our own. Dot: average. Line: 95 results in 100. Upright line: the truth.",
+      "caption": "What each repair finds in 1,000 hidings of our own. A dot is the average, its line holds 95 results in 100, and the upright line is the truth.",
       "code": "stories <- c(\"Lost by chance\", \"Depends on month 6\",\n             \"Depends on the missing value\")\nrepairs <- c(\"Drop the row\", \"Average for all\",\n             \"Copy month 6\", \"Guess with scatter\")\nspread_of <- function(r, story) data.frame(\n  story = story, repair = repairs, mid = rowMeans(r[, 1, ]),\n  low = apply(r[, 1, ], 1, quantile, 0.025),\n  high = apply(r[, 1, ], 1, quantile, 0.975))\ndots <- rbind(spread_of(water, stories[1]),\n              spread_of(runs, stories[2]),\n              spread_of(unwell, stories[3]))\ndots$story <- factor(dots$story, levels = stories)\ndots$repair <- factor(dots$repair, levels = rev(repairs))\nggplot(dots, aes(mid, repair)) +\n  geom_vline(xintercept = mean(m12), linewidth = 0.8) +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 0.9,\n                 colour = \"#0f7981\") +\n  geom_point(size = 2.8) +\n  facet_wrap(~story, ncol = 1) +\n  labs(x = \"Average at month 12 (mm Hg)\", y = NULL)",
       "figure": "figures/fig-stories-1.svg",
       "output": ""
     },
     "fig-tipping": {
       "alt": "Three panels. Shifting only the nurse group raises the line from about -2 towards zero, which it crosses near 17 mm Hg. Shifting only the insurance group lowers it, and the whole band drops below zero near 10. Shifting both groups moves it only slightly downwards.",
-      "caption": "The gap as guesses are made worse. Below zero favours the nurses. Band: 95% confidence interval.",
+      "caption": "The gap as guesses are made worse, with its 95% confidence interval as a band. Below zero favours the nurses.",
       "code": "moved$who <- factor(moved$who, levels = names(groups))\nggplot(moved, aes(add, gap)) +\n  geom_ribbon(aes(ymin = low, ymax = high), fill = \"#0f7981\",\n              alpha = 0.2) +\n  geom_hline(yintercept = 0, linetype = \"dashed\") +\n  geom_line(colour = \"#0f7981\", linewidth = 1.1) +\n  facet_wrap(~who, ncol = 1) +\n  labs(x = \"mm Hg added to the guesses\", y = \"Gap (mm Hg)\")",
       "figure": "figures/fig-tipping-1.svg",
       "output": ""
@@ -57,7 +57,7 @@
     },
     "fig-zeros": {
       "alt": "Four histograms. Cleveland and Budapest form humps between about 150 and 400 mg/dL. Switzerland is a single bar at zero holding all 123 patients. Long Beach has a bar of 49 at zero beside a hump of ordinary values.",
-      "caption": "The bars at zero are not measurements.",
+      "caption": "Cholesterol as recorded. The bars at zero are not measurements.",
       "code": "library(ggplot2)\nplaces <- c(cleveland = \"Cleveland (ours)\", budapest = \"Budapest\",\n            switzerland = \"Switzerland\", longbeach = \"Long Beach\")\npiles <- data.frame(\n  chol = c(ours$chol, other$chol),\n  at = c(rep(\"cleveland\", nrow(ours)), other$hospital))\npiles$at <- factor(places[piles$at], levels = places)\nnone <- aggregate(chol ~ at, data = piles,\n                  FUN = function(x) sum(x == 0))\nnone <- none[none$chol > 0, ]\nggplot(piles, aes(chol)) +\n  geom_histogram(binwidth = 20, center = 0, na.rm = TRUE) +\n  geom_text(data = none, hjust = 0, vjust = 1.2,\n            aes(x = 20, y = Inf, label = paste(chol, \"zeros\"))) +\n  facet_wrap(~at, ncol = 1, scales = \"free_y\") +\n  scale_y_continuous(breaks = function(l) pretty(l, 2),\n                     expand = expansion(mult = c(0, 0.1))) +\n  labs(x = \"Recorded cholesterol (mg/dL)\", y = \"Patients\")",
       "figure": "figures/fig-zeros-1.svg",
       "output": ""
@@ -199,8 +199,8 @@
     "content/lectures/statistics/missing/figures/fig-tipping-1.svg": "c32f5ab924dc6c1815aa744bc47169e81758770f631b7326750e01824d702069",
     "content/lectures/statistics/missing/figures/fig-who-1.svg": "ba2ea16834ff994373f756edad96f33556d4c118fcca6b3f5a7b0e0335530342",
     "content/lectures/statistics/missing/figures/fig-zeros-1.svg": "9b7a4e0b5e9586eae501c337451035e7238d892360e4d0fec6f9636f7fbe4ced",
-    "content/lectures/statistics/missing/index.md": "c976bc7db4fd2efddc6d1bb21d58268194c4651d9123991f6261aa46512d8ce6",
-    "content/lectures/statistics/missing/index.qmd": "5305a95c48094034da234fd9acac4333e09b243e13b703b0637d79fa6bf2c6c9",
+    "content/lectures/statistics/missing/index.md": "a018c69b2999526c588f266152a7616460fbae4ca647ca1d754eb3c4060eeb1f",
+    "content/lectures/statistics/missing/index.qmd": "2a89bc1f57b9bf3092617011c73c9656ded9af603713e6d956edd146b351fce0",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

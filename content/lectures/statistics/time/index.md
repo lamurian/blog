@@ -17,30 +17,31 @@ params:
 ---
 
 
-A form has arrived from the hospital. How many beds should be kept free for
-dengue next month? And next year, for the budget? The doctor has pencilled in
-"same as last month" for the first and "same as last year" for the second.
+A form from the hospital lands on your desk, to be returned by Friday. It asks
+how many beds to keep free for dengue next month and, for the budget, how many
+next year. The doctor, who sees the patients at the
+[heart clinic where you look after the numbers](/lectures/statistics/variation/),
+has pencilled in "same as last month" for the first and "same as last year" for
+the second.
 
-You carry the form upstairs, where the months of one country have just been
-found to [hang together](/lectures/statistics/dependence/). "Those are two
-forecasts," says the statistician. "How do you know how good they are?"
+You take the form upstairs. "Those are two forecasts," says the statistician.
+"Has anybody ever marked them?" This short introduction to forecasting does so
+and fills in the form.
 
-This chapter is a short introduction to forecasting, and it leaves much out.
-
-Dengue is a viral illness that mosquitoes pass from person to person. Our file
-holds the cases reported in Indonesia each month from 2015 to 2024, the same
-file as in [Who, Where, When](/lectures/community-epidemiology/description/). We add its
-provinces up, to one number a month.[^1] Such a sum can fall while some
+Dengue is a viral illness that mosquitoes pass from person to person, and our
+folder of heart patients has nothing to say about it. We take a file of the cases
+reported in Indonesia each month from 2015 to 2024, the same one as in
+[Who, Where, When](/lectures/community-epidemiology/description/), and add its
+provinces up to one number a month.[^1] Such a sum can fall while some
 provinces rise, [as an average can](/lectures/data-visualization/change/).
 
 A **reported** case is somebody who fell ill, sought care, was recognised and
-was written down. That is not every infection, and it is not a bed: the file
-knows nothing about this hospital.
+was written down. That leaves out many infections, and a case is not a bed,
+since the file knows nothing about this hospital.
 
-February 2016 and September 2020 are blank in every province, and a blank is not
-a zero. (Some zeros in single provinces may be reports never sent.) The file
-ends in December 2024, so for us "next month" is January 2025
-and "next year" runs to December 2025.
+February 2016 and September 2020 are blank in every province, and we do not read
+a blank as zero. (Some zeros in single provinces may be reports never sent.) The file ends in December 2024, so for us
+"next month" is January 2025 and "next year" runs to December 2025.
 
 {{% lectures/code %}}
 
@@ -65,22 +66,22 @@ day[is.na(monthly)]
 
 ## Two easy answers and a ruler
 
-Try the doctor's two answers on January 2025. December 2024 had
-14,212 reported cases. January 2024 had 26,945,
-nearly twice as many. A ward planned on the wrong one is overflowing or half
-empty.
+We try the doctor's two answers on January 2025. December 2024 had
+14,212 reported cases, and January 2024 had
+26,945, nearly twice as many, so a ward planned on the wrong one
+would be overflowing or half empty.
 
-Something more scientific, perhaps: draw a straight line through all ten years
-and follow it one step further.
+We could instead draw a straight line through all ten years and follow it one
+step further.
 
 <figure id="fig-line">
 <img src="figures/fig-line-1.svg" alt="Monthly reported cases from 2015 to 2024, between about 2,000 and 32,000, rising and falling in large waves. An almost flat straight line runs through the middle and follows none of them." loading="lazy">
-<figcaption>Figure 1: Reported dengue, with a straight line through all ten years. Grey bands: the blank months.</figcaption>
+<figcaption>Figure 1: Reported dengue, with a straight line through all ten years. Grey bands mark the blank months.</figcaption>
 </figure>
 
 For January 2025 the ruler says 12,830. It does not know that it is
 January, or whether last month was high or low. In <a href="#fig-line" class="quarto-xref">Figure 1</a> it strolls through
-the middle of waves that it cannot follow. We will let it compete anyway.
+the middle of waves that it cannot follow.
 
 {{% lectures/code %}}
 
@@ -105,8 +106,8 @@ ggplot(past, aes(day, cases)) +
 
 ## A line made of three things
 
-Dengue numbers move by factors: an outbreak doubles them, a quiet year halves
-them. So we compare months by their ratio. On a **log scale**, the step from
+Dengue numbers move by factors, doubling in an outbreak and halving in a quiet
+year, so we compare months by their ratio. On a **log scale** the step from
 5,000 to 10,000 is as tall as the step from 10,000 to 20,000.
 
 On that scale the series comes apart into a slow rise and fall, a pattern that
@@ -120,8 +121,8 @@ returns every year (the **season**), and what is left.
 The slow level in <a href="#fig-parts" class="quarto-xref">Figure 2</a> wanders up and down. The season is steadier: a
 typical January has 1.76 times as many reported cases as the
 slow level alone would give, and September 0.63 times. For
-this picture we filled each blank month with a value between its neighbours, an
-invention that no forecast is ever marked against.
+this picture each blank month is filled in from its neighbours, and no forecast
+is marked against those values.
 
 {{% lectures/code %}}
 
@@ -163,21 +164,20 @@ ggplot(apart, aes(day, value)) +
 
 ## This month remembers last month
 
-A hot day is usually followed by another. Do months of dengue behave like that?
-Set every month beside the one before it and compute their
-[correlation](/lectures/biostatistics/cor/): 1 if the two move in perfect step
-along a straight line, 0 if there is no such link. Then do the same for months
-two apart, three apart, and so on.
+Months of dengue may follow one another as hot days do. We set every month beside the one before it and compute their
+[correlation](/lectures/biostatistics/cor/), which is 1 if the two move in
+perfect step along a straight line and 0 if there is no such link. Then we do
+the same for months two apart, three apart and so on.
 
 <figure id="fig-memory">
 <img src="figures/fig-memory-1.svg" alt="Bars for gaps of 1 to 24 months. The first is high, at 0.87, and the bars fall to near zero by 6 months. A small rise at 12 months, to 0.21, then bars below zero around 18 months." loading="lazy">
 <figcaption>Figure 3: The likeness between months fades within half a year and returns faintly at one year.</figcaption>
 </figure>
 
-This is **autocorrelation**: the correlation of a series with its own earlier
-self. One month apart it is 0.87, four months apart
-0.29, twelve months apart 0.21. Last month is a
-strong clue, the same month last year a weak one.
+The correlation of a series with its own earlier self is called
+**autocorrelation**. It is 0.87 for months one apart,
+0.29 for four apart and 0.21 for twelve apart. So
+last month is a strong clue to this one, and the same month last year a weak one.
 
 {{% lectures/deeper %}}
 Memory on paper, and what it does to a standard error
@@ -289,9 +289,6 @@ round(pairwise, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So a forecast should lean hard on last month, and somehow also know the season.
-
 {{% lectures/code %}}
 
 ``` r
@@ -320,9 +317,9 @@ Memory on paper, and what it does to a standard error
 
 ## A model with a memory
 
-There is an old family of models for exactly this, with a long name:
-autoregressive integrated moving average, or **ARIMA**. Its members predict a
-series from its own past values and past surprises. Ours compares each month
+There is an old family of models for exactly this, called autoregressive
+integrated moving average, or **ARIMA**. Its members predict a series from its
+own past values and past surprises. Ours compares each month
 with the same month a year before, leans on the month just gone, and discounts
 whatever was a surprise a year ago.
 
@@ -523,22 +520,23 @@ The model written out, checked, and put to another use
 
 ## A fair race, with the future hidden
 
-A model marked on the months it was built from has seen the answers, as
-[the honest test of a formula](/lectures/statistics/selection/) warns. So we
-hide the future. Stand at the end of some month, give each contestant only what
-was known then, and let it forecast the next twelve months. Then open the
-envelope.
+A model marked on the months it was built from has seen the answers, a trap that
+[the honest test of a formula](/lectures/statistics/selection/) also had to get
+round. So we hide the future. We stand at the end of some month, give each
+contestant only what was known then, let it forecast the next twelve months and
+only then look at what happened.
 
-One starting point could be lucky, so we move on a month and do it again, with
-the model fitted afresh: a **rolling origin**.[^3] We start at the end of
-2019, with five years to learn from, and go on to November 2024.
+One starting point could be lucky, so we move on a month and do it again with
+the model fitted afresh, which is called a **rolling origin**.[^3] We
+start at the end of 2019, with five years to learn from, and go on to November
+2024.
 
 The contestants are the model, "same as last month", "same month a year
 earlier" and the ruler.
 
-How big is a miss? Divide the larger of forecast and truth by the smaller: 1 is
-perfect, and 1.2 means that one is a fifth above the other. Here is one starting
-point, picked because its misses are close to the usual ones.
+We measure a miss by dividing the larger of forecast and truth by the smaller,
+so that 1 is perfect and 1.2 means that one is a fifth above the other. The
+starting point below was picked because its misses are close to the usual ones.
 
 {{% lectures/walkthrough id="1" %}}
 Standing at the end of February 2022, who came closest to March?
@@ -548,17 +546,16 @@ Standing at the end of February 2022, who came closest to March?
     11,849 cases, March 2021 had 5,712, and the
     model, knowing nothing later than February, said 11,268.
 
-2.  Open the envelope. March 2022 had 10,082 cases.
+2.  Now look at March 2022, which had 10,082 cases.
 
-3.  Divide the larger by the smaller, for each.
+3.  Divide the larger by the smaller for each guess, in the order last month,
+    a year earlier and the model.
 
-    Last month: 11,849 / 10,082 =
-    1.18
+    11,849 / 10,082 = 1.18
 
-    A year earlier: 10,082 / 5,712 =
-    1.77
+    10,082 / 5,712 = 1.77
 
-    Model: 11,268 / 10,082 = 1.12
+    11,268 / 10,082 = 1.12
 
 {{% lectures/result %}}
 
@@ -568,8 +565,8 @@ far behind.
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-Now repeat that from every starting point and average the factors, separately
-for each distance ahead.
+We repeat that from every starting point and average the factors for each
+distance ahead.
 
 <figure id="fig-race">
 <img src="figures/fig-race-1.svg" alt="Four lines over 1 to 12 months ahead. The model starts lowest, at a factor of 1.20, just under same as last month at 1.23, the ruler at 1.59 and same month a year earlier at 1.82. The first two climb steeply; at 12 months all four lie between 1.8 and 1.9." loading="lazy">
@@ -588,15 +585,15 @@ is the factor by which the model typically misses when it looks one month ahead.
 
 {{% /lectures/keynumber %}}
 
-The model wins, modestly. Against "a year earlier" the win is clear: it was
-closer in 51 of the 59 months. Against "last month" it
+The model wins, modestly. It was closer than "a year earlier" in
+51 of the 59 months, a clear win. Against "last month" it
 was closer in only 30, a coin toss, and its small edge on average
 could easily be luck.
 
 A year ahead, hardly anybody wins. The model is typically off by
 1.83, the ruler by 1.88, and the two
-simple guesses by 1.94. Those two are now one guess: twelve
-months before the target, the last month known *is* the same month a year
+simple guesses by 1.94. Those two are now one guess, since
+twelve months before the target the last month known *is* the same month a year
 earlier. A miss by a factor near 2 means that where the forecast says 10,000,
 the truth may well be 5,000 or 20,000.
 
@@ -804,13 +801,9 @@ could stop here and recommend the doctor's pencil.
 </figure>
 
 In <a href="#fig-years" class="quarto-xref">Figure 5</a> each method wins at least once. The pandemic years may have changed
-who sought care and what was reported, one more way for years to differ.
+who sought care and what was reported, which is one more way for years to differ,
+and a reason to test a forecast from many starting points.
 
-{{% lectures/takeaway %}}
-
-Test a forecast on months it has not seen, from many starting points.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -848,24 +841,25 @@ ggplot(dots, aes(year, miss, colour = who, shape = who)) +
 
 ## A forecast is a range
 
-"About 29,000" is half an answer. The model also says how far
-it expects to be wrong, and so gives a range (<a href="#fig-fan" class="quarto-xref">Figure 6</a>).
+A hospital told "about 29,000" would not know how far off that
+might be. The model also says how far it expects to be wrong, and so gives a
+range (<a href="#fig-fan" class="quarto-xref">Figure 6</a>).
 
 <figure id="fig-fan">
 <img src="figures/fig-fan-1.svg" alt="Reported cases from 2022 to 2024, then a forecast line for 2025 that starts near 29,000 in January, falls to about 9,000 by September and ends near 11,000 in December. Two shaded bands around it grow wider month by month, in proportion." loading="lazy">
 <figcaption>Figure 6: The forecast for 2025, with the model’s 80% range (dark) and 95% range (light).</figcaption>
 </figure>
 
-The further ahead, the wider the range. But a range is a promise about a
-recipe, as with the intervals of
-[Two Honest Teams](/lectures/statistics/variation/): used again and again, it
-should hold the truth 80 times in 100. The race can check that.
+The further ahead, the wider the range. As with the intervals of
+[Two Honest Teams](/lectures/statistics/variation/), an 80% range is a claim
+about the recipe that made it, which should hold the truth 80 times in 100 when
+used again and again. The race can check that.
 
 A month ahead, the 80% range held the truth 45 times out of 59,
-or 76 in 100. Close enough. A year ahead it managed
-27 out of 49: 55 in 100, where
-80 had been promised. (These forecasts overlap, so they are far fewer separate
-tries than they look.)
+or 76 in 100, which is close enough. A year ahead it
+managed only 55 in 100 where 80 had been
+promised. (These forecasts overlap, so they are far fewer separate tries than
+they look.)
 
 The model's range counts the surprises it expects. It does not count that its
 own numbers are estimates, that it may be the wrong model, or that the future
@@ -900,12 +894,19 @@ Its record says 21,000 to
 {{% /lectures/result %}}
 {{% /lectures/walkthrough %}}
 
-For December 2025 the gap between the two is large. The model says
+For December 2025 the two differ much more. The model says
 5,600 to 21,900. To have held
-80 in 100 of the year-ahead misses, the factor had to be 2.9:
-about 4,000 to
+80 in 100 of the year-ahead misses, the factor had to be 2.9,
+which gives about 4,000 to
 32,000.
 
+{{% lectures/takeaway %}}
+
+A month ahead the model's 80% ranges held the truth
+76 times in 100, and a year ahead only
+55.
+
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -947,56 +948,45 @@ held[c(1, 12), ]
 
 {{% /lectures/code %}}
 
-## What to tell the hospital
-
-> **January 2025:** about 29,000 reported cases in the
-> country. Plan for 21,000 to
-> 40,000.
->
-> **December 2025:** our central guess is 11,000, but anything
-> from 4,000 to 32,000
-> would be no great surprise. Ask us again each month.
-
-Both ranges are meant to hold the truth about 8 times in 10, going by past
-misses, and have not themselves been tested on new months. And the beds are
-still missing: for those, the hospital needs its own dengue admissions, month by
-month, and the same race run on them.
-
-As for the doctor's pencil, simple guesses are hard to beat. In the M4
-competition, on 100,000 series of many kinds, five of the six entries that
-relied on machine learning alone were no more accurate than repeating the last
-value with an allowance for the season.[^6] So make every clever forecast race
-"same as last month" first.
-
-A forecast also says nothing about *why* dengue rises. A month far above the
-range is a question to take to the field, as in
-[The Monday Report](/lectures/community-epidemiology/surveillance/).
-
-{{% lectures/takeaway %}}
-
-Give the range with the number, and check how often such ranges have held.
-
-{{% /lectures/takeaway %}}
-
-## What this short tour leaves out
+## Beyond one series
 
 We forecast one series from its own past. The course
-[Time Series](/lectures/time-series/) goes on from here: with
-[rain](/lectures/time-series/regression/), with
-[all the provinces](/lectures/time-series/many/), with a level that
-[drifts unseen](/lectures/time-series/state-space/) and with
-[a law](/lectures/time-series/intervention/), as in
-[Before and After the Rule](/lectures/community-epidemiology/evaluation/). Free online:
-Hyndman and Athanasopoulos,
-[*Forecasting: Principles and Practice*](https://otexts.com/fpp3/).
+[Time Series](/lectures/time-series/) brings in
+[rain](/lectures/time-series/regression/),
+[all the provinces](/lectures/time-series/many/), a level that
+[drifts unseen](/lectures/time-series/state-space/) and
+[a law](/lectures/time-series/intervention/), and Hyndman and Athanasopoulos's
+[*Forecasting: Principles and Practice*](https://otexts.com/fpp3/) is free
+online.
 
-So, can last year tell us about next month? By itself, poorly. It tells us which
-way the season usually turns, and last month tells us where we stand. A model
-that uses both does a little better than "same as last month".
+Nor does a forecast say *why* dengue rises. A month far above the range is a
+question to take to the field, as in
+[The Monday Report](/lectures/community-epidemiology/surveillance/). And simple
+guesses are harder to beat than they look. In the M4 competition, on 100,000
+series of many kinds, five of the six entries that relied on machine learning
+alone were no more accurate than repeating the last value with an allowance for
+the season.[^6] Any clever forecast should first have to beat "same as last
+month".
 
-"You forecast months," says the doctor. "Can you do it for a life?" Most of the
-people we would learn from are still alive, which is the whole difficulty:
-[Most Are Still Alive](/lectures/statistics/survival/).
+## The filled form
+
+Last year by itself tells us little about next month. It says which way the
+season usually turns, last month says where we stand, and a model that uses both
+does a little better than the doctor's pencil. You write this on the form.
+
+> For **January 2025** we expect about 29,000 reported cases
+> in the country. Plan for 21,000 to
+> 40,000.
+>
+> For **December 2025** our central guess is 11,000, but
+> anything from 4,000 to
+> 32,000 would be no great surprise. Ask us again
+> each month.
+
+Both ranges are meant to hold the truth about 8 times in 10, going by past
+misses, and they have not themselves been tested on new months. For beds, the
+hospital would need its own dengue admissions month by month and the same race
+run on them. So where the form asks for beds, you leave it blank.
 
 [^1]: Clarke, J., Lim, A., Gupte, P., Pigott, D. M., van Panhuis, W. G., &
     Brady, O. J. (2024). A global dataset of publicly available dengue case

@@ -67,7 +67,7 @@ slides:
       redraw's 5,482. Let the room do one with ten slips of paper.
 
   - layout: figure
-    heading: It copies the scatter, not the truth
+    heading: The redraws copy the scatter
     chunk: fig-piles
     body: |
       About the same width. A different centre.
@@ -176,20 +176,13 @@ slides:
       samples are beyond the bootstrap.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: What goes back upstairs
     body: |
-      A sample can stand in for the town.
+      Median **1,536** dollars, plausible values **1,046 to 2,371**.
 
-      It shows how far answers scatter, not where the truth is.
+      Do not lean on such a range for the average.
     notes: |
-      The median: 1,536 dollars, plausible values 1,046 to 2,371. For the average
-      from a small group we trust no such range.
-
-  - layout: statement
-    heading: Next
-    body: |
-      We can say how sure we are after a study.
-
-      How sure could we be before it?
-    notes: |
-      The next chapter: Before the First Patient.
+      The sample has stood in for the town. It shows roughly how far answers
+      scatter. It says nothing about where the truth lies or about bills that none
+      of the 200 had. From teams of 30, a 95% range for the average caught it 81
+      times in 100.

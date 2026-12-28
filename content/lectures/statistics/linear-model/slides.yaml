@@ -189,23 +189,14 @@ slides:
       outside.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: The sheet comes off the door
     body: |
-      Largely one test: a sum of columns.
+      One model, different columns.
 
-      What changes is which columns, and what we ask.
+      The 16 beats say nothing about what walking would do.
     notes: |
       A switch gives a difference, several an analysis of variance, a measurement
       a slope, products let one effect depend on another. One model also means one
       set of promises: independent patients, straight lines where drawn, similar
-      scatter, a rough bell curve when patients are few.
-
-  - layout: statement
-    heading: Next
-    body: |
-      One model for everything.
-
-      When does it lie?
-    notes: |
-      The next chapter: The Country That Bends the Line. One dot for each rich
-      country, and one of them drags the line down.
+      scatter, a rough bell curve when patients are few. The 16 beats are a gap
+      between patients, seeming to narrow with age.

@@ -81,63 +81,68 @@ tidy <- transform(roads, label = gsub("\n", " ", label))
 print(tidy[, -2], digits = 3, row.names = FALSE)
 ```
 
-"So many tools," says the doctor. "Who decides which one?" To find out, the
-doctor asks around. The file of `r num(nrow(cohort))` adults from
-[Most Are Still Alive](/lectures/statistics/survival/) goes to ten colleagues
-with one question: "Does high blood pressure shorten life?"
+"We have so many tools now," says the doctor. "Who decides which one?"
 
-These are real people in the United States, aged 40 to 79, surveyed from 2005 to
-2010 and followed through death records to the end of 2019.[^data] They do not
-stand for all US adults, or for the doctor's patients.
+At the heart clinic [our report on 303 heart
+patients](/lectures/statistics/variation/) still has four words in its margin,
+"How do you know?". The statistician upstairs wrote them and will not pass the
+report until they are answered. First, though, the doctor's question gets a
+test.
 
-Ten answers come back. Each is a **hazard ratio**: how many times as fast death
-came among people with high blood pressure as among those without. At 1 there is
-no difference. The lowest answer is `r num(min(roads$hr), 2)`, the highest
-`r num(max(roads$hr), 2)`.
+The doctor gives a second file to ten colleagues with one question, "Does high
+blood pressure shorten life?" It holds `r num(nrow(cohort))` US adults aged 40 to
+79, examined from 2005 to 2010 and followed to the end of 2019, of whom
+`r num(sum(cohort$died))` died.[^data] They are real people, though they do not
+stand for all US adults or for the doctor's patients.
+
+Ten answers come back. Each is a **hazard ratio**, which says how many times as
+fast death came among people with high blood pressure as among those without. At 1
+there is no difference. The lowest answer is `r num(min(roads$hr), 2)` and the
+highest is `r num(max(roads$hr), 2)`.
 
 "Somebody cannot count," says the doctor.
 
-"How do you know," says the statistician, "that they were asked the same thing?"
+"Were they all asked the same thing?" says the statistician.
 
-There are no ten colleagues. We play all ten, and every answer is our
-own analysis of that one file.
+The ten colleagues are invented, and all ten answers are our own analyses of that
+file.
 
 ## Nobody cheated
 
-Outside our story, in one study, 29 teams got the same data and one
-question: do football referees give more red cards to players with darker skin?
-Their **odds ratios** (how many times the odds of a red card, 1 meaning no
-difference) ran from 0.89 to 2.93. Twenty teams found a "statistically
-significant" link and nine did not.[^silberzahn] In another study, 70 teams
-analysed the same brain scans to test the same nine hypotheses. No two worked
-the same way, and their results varied considerably.[^botvinik]
+In one real study, 29 teams got the same data and one question, whether football
+referees give more red cards to players with darker skin. Their
+**odds ratios** (how many times the odds of a red card, 1 meaning no difference)
+ran from 0.89 to 2.93. Twenty teams found a "statistically significant" link and
+nine did not.[^silberzahn] In another study, 70 teams analysed the same brain
+scans to test the same nine hypotheses. No two worked the same way, and their
+results varied considerably.[^botvinik]
 
-A question in one sentence leaves many choices open, and somebody has to make
+A question of one sentence leaves many choices open, and each team has to make
 them.
 
 ## A vote will not help
 
-The doctor wants the correct answer, but there is no truth to mark against.
-"Then take the middle one: `r num(median(roads$hr), 2)`."
+The doctor wants the correct answer, and there is none to mark the ten against.
+"Then take the middle one, `r num(median(roads$hr), 2)`," says the doctor.
 
-"The middle of ten answers to how many questions?" says the statistician. A
-[vote cannot choose](/lectures/statistics/estimation/) between recipes that were
-given no job.
+"The middle of ten answers to how many questions?" says the statistician. As with
+the [three typical times](/lectures/statistics/estimation/), a vote cannot choose
+between answers that were not given the same job.
 
-We ask what each did. One compared the groups just as they were.
-One counted only heart deaths. One called 130/80 "high". One left out everybody
-on blood pressure medicine. They answered other questions.
+So we ask what each colleague did. One compared the groups just as they were, and
+one counted only heart deaths. One called 130/80 "high". One left out everybody on
+blood pressure medicine. Those four had answered other questions.
 
-The other six kept to the doctor's question and still differ, from
+The other six kept to the doctor's question, and they still differ, from
 `r num(min(roads$hr[roads$kind == same]), 2)` to
-`r num(max(roads$hr[roads$kind == same]), 2)`. One kind of difference is cured
-by agreeing on the question. The other has to be shown.
+`r num(max(roads$hr[roads$kind == same]), 2)`. Agreeing on the question removes the
+first kind of difference. The second kind stays, and a report has to show it.
 
 ## Five parts of a question
 
-[The Best Guess](/lectures/statistics/estimation/) called what you want to know
-the **estimand**: the dish you ordered. For a question about patients it has five
-plain parts. Change one and you have ordered something else.
+The thing you want to know is called the **estimand**, as in
+[The Best Guess](/lectures/statistics/estimation/). For a question about patients
+it has five parts, and changing any one of them changes the question.
 
 | Part | Our choice |
 |:-----------------------|:------------------------------------------------|
@@ -149,14 +154,15 @@ plain parts. Change one and you have ordered something else.
 
 : The question, spelled out.
 
-"I asked whether it *shortens* life," says the doctor. That asks about the same
-people without it, which watching cannot answer
-[by itself](/lectures/statistics/causal/). We can ask something narrower: do
-people with high pressure die sooner than others like them?
+"I asked whether it *shortens* life," says the doctor. That would mean comparing
+these people with themselves without high pressure, which watching them cannot do
+[by itself](/lectures/statistics/causal/). We can ask something narrower, whether
+people with high pressure die sooner than others like them.
 
-"Like them" means alike in age, sex, smoking, body mass index (weight for
-height), diabetes and family income. We chose these by
-[drawing what leads to what](/lectures/community-epidemiology/confounding/), not by p-values.
+"Like them" means alike in age, sex, smoking, body mass index (weight for height),
+diabetes and family income. We chose these by
+[drawing what leads to what](/lectures/community-epidemiology/confounding/), and no
+p-value had a say in it.
 
 ::: {.deeper title="Estimands, and what happens after the start"}
 ```{r}
@@ -230,30 +236,29 @@ it all again, as in [the bootstrap](/lectures/statistics/bootstrap/).
 ## Write the plan before looking
 
 A choice made after seeing the answers can lean towards the one somebody hoped
-for. The cure is a **statistical analysis plan**: the choices written down and
-dated before anybody touches the outcome. Trials have guidance for it.[^gamble] We
+for. So the choices are written down and dated before anybody touches the outcome,
+in a **statistical analysis plan**. Trials have guidance for it,[^gamble] and we
 borrow the habit.
 
 | Decision | Our plan |
 |:------------------|:--------------------------------------------------|
 | Who is analysed | those with [every answer](/lectures/statistics/missing/); nobody chose [how many](/lectures/statistics/power/) |
 | The model | [Cox](/lectures/statistics/survival/), which can use the people still alive |
-| Held equal | chosen by knowledge, not [by a computer](/lectures/statistics/selection/) |
+| Held equal | chosen from what we know, with no [computer search](/lectures/statistics/selection/) |
 | Age and weight | numbers, [never cut in two](/lectures/statistics/curves/); straight lines first |
 | Other analyses | named beforehand, and all of them shown |
 | Not claimed | that [lowering pressure](/lectures/statistics/causal/) would save anybody |
 
 : Our plan, and where each line is explained.
 
-This plan was not written before the data: our main answer is
-[already printed](/lectures/community-epidemiology/confounding/) in another course. A plan
-made after a peek has to say so, which makes our analysis **exploratory**.
+Ours was not written in time. We had already seen the main answer,
+[printed elsewhere in these lectures](/lectures/community-epidemiology/confounding/),
+so our analysis is **exploratory** and the report has to say so.
 
 ## Look at the data, not the answer
 
-In **initial data
-analysis** we look at blanks, odd values and who drops out, and not at how any
-of it goes with death.[^baillie]
+Before the analysis comes **initial data analysis**, a look at blanks, odd values
+and who drops out. It stays away from how any of these goes with death.[^baillie]
 
 ```{r}
 #| chunk: left
@@ -270,7 +275,7 @@ c(bmi_over_70 = sum(cohort$bmi > 70, na.rm = TRUE),
 ```
 
 ::: {.walkthrough title="Who is left to answer the question?"}
-1. Adults of 40 to 79 in the file.
+1. Count the adults of 40 to 79 in the file.
 
    `r num(everybody)`
 
@@ -290,10 +295,11 @@ The plan can use `r num(nrow(full))` people. About
 :::
 :::
 
-Some values are odd: a body mass index above 70 in
-`r sum(cohort$bmi > 70, na.rm = TRUE)` people, and a lower (diastolic) pressure
-of `r min(cohort$dbp)` mm Hg. We keep them and [say so](/lectures/statistics/diagnostics/). The best find is
-about "high" (@fig-made).
+A few values are odd. A body mass index above 70 turns up in
+`r sum(cohort$bmi > 70, na.rm = TRUE)` people, and the lowest diastolic (lower)
+pressure is `r min(cohort$dbp)` mm Hg. We keep them and
+[say so](/lectures/statistics/diagnostics/). The most useful find concerns the word
+"high" (@fig-made).
 
 ```{r}
 #| label: fig-made
@@ -321,9 +327,9 @@ c(high = sum(cohort$high),
 ```
 
 Of the `r num(sum(cohort$high))` people we call high,
-`r num(sum(below & cohort$treated == 1))`, about half, read below 140/90 that
-day. They take medicine. So "high" mixes pressure that is high with pressure
-that was. We learnt this without counting a single death.
+`r num(sum(below & cohort$treated == 1))`, about half, read below 140/90 that day
+because they take medicine. So "high" mixes pressure that is high now with
+pressure that was high before. We learnt this without counting a single death.
 
 ## One main answer
 
@@ -364,18 +370,18 @@ range_lost <- quantile(redrawn, c(0.025, 0.975))
 range_lost
 ```
 
-Now the planned analysis: `r num(roads$people[1])` people, of whom
+The planned analysis uses `r num(roads$people[1])` people, of whom
 `r num(roads$deaths[1])` died.
 
 ::: {.keynumber value="`r num(roads$hr[1], 2)`"}
-times as fast: how death came to people with high blood pressure, compared with
-others alike in age, sex, smoking, body mass index, diabetes and income
-(95% confidence interval `r num(roads$low[1], 2)` to
-`r num(roads$up[1], 2)`).
+times as fast came death to people with high blood pressure as to others alike in
+age, sex, smoking, body mass index, diabetes and income (95% confidence interval
+`r num(roads$low[1], 2)` to `r num(roads$up[1], 2)`).
 :::
 
-A hazard ratio holds no years. For those, the model pictures everybody twice,
-with high pressure and without, all else unchanged, and averages.
+A hazard ratio holds no years. To get years, the model pictures everybody twice,
+once with high pressure and once without, with all else unchanged, and takes the
+average of each.
 
 ```{r}
 #| chunk: curves
@@ -420,20 +426,18 @@ ggplot(both, aes(years, alive, colour = status,
        colour = NULL, linetype = NULL)
 ```
 
-As they were, an estimated
+Taking people as they were, an estimated
 `r num(100 * at13$alive[at13$view == views[1] & !at13$high])` in 100 without high
-pressure and `r num(100 * at13$alive[at13$view == views[1] & at13$high])` with
-it were alive after 13 years (@fig-alive). Alike in the rest, the model says
-`r num(100 * at13$alive[at13$view == views[2] & !at13$high])` and
-`r num(100 * at13$alive[at13$view == views[2] & at13$high])`. That is about
-`r num(lost)` months less of life in the first 13 years, with plausible values
-from `r num(range_lost[[1]])` to `r num(range_lost[[2]])` months (a 95%
-confidence interval). It compares people, and is not what treatment would give
-back.
+pressure and `r num(100 * at13$alive[at13$view == views[1] & at13$high])` with it
+were alive after 13 years (@fig-alive). For people alike in the rest, the model
+says `r num(100 * at13$alive[at13$view == views[2] & !at13$high])` and
+`r num(100 * at13$alive[at13$view == views[2] & at13$high])`. That comes to about
+`r num(lost)` months less of life in the first 13 years, with plausible values from
+`r num(range_lost[[1]])` to `r num(range_lost[[2]])` months (a 95% confidence
+interval). It is a comparison between people, and what treatment would give back is
+another matter.
 
 ## Where the ten came from
-
-Now the other nine.
 
 ```{r}
 #| label: fig-roads
@@ -460,31 +464,35 @@ ggplot(plot_roads, aes(hr, reorder(label, -hr))) +
 
 The upper panel of @fig-roads holds choices that another careful person might
 make, such as letting age and weight [bend](/lectures/statistics/curves/), or
-leaving out the first two years' deaths, in case illness had already changed
-those pressures. No interval there reaches 1. The direction does not hang on
-these choices. The size does, a little.
+leaving out deaths in the first two years, in case illness had already changed
+those pressures. No interval there reaches 1. These choices leave the direction
+alone and move the size a little.
 
 The lower panel changes the question.
 
-- Nothing held equal asks who dies sooner, people as they come. Age does much
-  of that `r num(roads$hr[7], 2)`.
-- Heart deaths only is another outcome, `r num(roads$hr[8], 2)`, from
-  `r num(roads$deaths[8])` deaths, so its range is wide.
-- From 130/80 is another "high": `r num(roads$hr[9], 2)`.
-- Nobody on medicine is another "who": `r num(roads$hr[10], 2)`
-  (`r num(roads$low[10], 2)` to `r num(roads$up[10], 2)`).
+- With nothing held equal, we ask who dies sooner among people as they come, and
+  the answer is `r num(roads$hr[7], 2)`, much of which is age.
+- Counting heart deaths only changes the outcome. The answer is
+  `r num(roads$hr[8], 2)`, from `r num(roads$deaths[8])` deaths, so its range is
+  wide.
+- Calling 130/80 "high" changes what is compared, and gives
+  `r num(roads$hr[9], 2)`.
+- Keeping only people on no medicine changes who is asked about, and gives
+  `r num(roads$hr[10], 2)` (`r num(roads$low[10], 2)` to
+  `r num(roads$up[10], 2)`).
 
-The last needs care. That its range includes 1 does not show that untreated high
-pressure is harmless, and it is no reason to stop a medicine. It rests on one
-visit's readings. A review of trials of blood pressure medicines found that each
-10 mm Hg off the upper pressure cut the risk of death by about 13% in the people
-studied.[^ettehad]
+The last of these needs care. That its range includes 1 does not show that
+untreated high pressure is harmless, and it is no reason to stop a medicine. It
+rests on one visit's readings. A review of trials of blood pressure medicines
+found that each 10 mm Hg off the upper pressure cut the risk of death by about 13%
+in the people studied.[^ettehad]
 
-Some choices are changes of question in disguise. Holding equal the heart
-disease people already had would hold equal something high pressure may have
-caused, so it is not on our list. Weight and diabetes sit on the border, which
-depends on the [arrows you draw](/lectures/community-epidemiology/confounding/). A shorter
-list also shifts what "like them" means.
+A choice can also change the question without looking as if it does. High pressure
+may have caused some of the heart disease that people already had, so holding that
+disease equal would remove part of what we are asking about, and it is not on our
+list. Weight and diabetes sit on the border, depending on the
+[arrows you draw](/lectures/community-epidemiology/confounding/). A shorter list
+also changes what "like them" means.
 
 ::: {.deeper title="A hundred roads, and why they are not a hundred witnesses"}
 Why stop at ten? Cross the choices: three meanings of "high"; three lists held
@@ -547,8 +555,8 @@ ggplot(curve, aes(rank, hr, colour = meaning,
 ```
 
 In @fig-curve, `r if (all(curve$low > 1)) "every one" else num(sum(curve$low > 1))`
-of the `r nrow(curve)` intervals lies above 1.
-Do not read that as 108 confirmations.
+of the `r nrow(curve)` intervals lies above 1. They are far from 108
+confirmations, for these reasons.
 
 - **The roads share their travellers.** Redraw the people, as in
   [the bootstrap](/lectures/statistics/bootstrap/), and roads rise and fall
@@ -589,24 +597,25 @@ through one trial.
 
 ## Write it so that others can argue
 
-The doctor's draft reads: "High blood pressure shortens life (p < 0.001)." That
+The doctor's draft reads "High blood pressure shortens life (p < 0.001)." That
 p-value says that a gap this large would seldom turn up if there were no
 difference and the model were right. It says nothing about size or cause, and a
-conclusion should not rest only on passing a threshold.[^asa] Reporting guidelines ask for the estimate with its range,
-what was held equal, and the other analyses.[^report]
+conclusion should not rest only on passing a threshold.[^asa] Reporting guidelines
+ask for the estimate with its range, what was held equal, and the other
+analyses.[^report]
 
 ::: {.walkthrough title="How does one sentence become a report?"}
-1. Say who, and what against what: US adults, high pressure against not.
+1. Say who is compared, US adults with high pressure and without.
 
-2. Claim only what watching can show: "died sooner", not "shortens life".
+2. Claim only what watching can show, so "died sooner" replaces "shortens life".
 
-3. Give number and range, and count who was lost.
+3. Give the number and its range, and count who was lost.
 
    `r num(roads$hr[1], 2)` (`r num(roads$low[1], 2)` to
    `r num(roads$up[1], 2)`), `r num(nrow(full))` of
    `r num(nrow(cohort))` people
 
-4. Say how far other choices move it, and what it is not.
+4. Say how far other choices move it, and what it does not show.
 
 ::: {.result}
 Among US adults aged 40 to 79, examined from 2005 to 2010, those with high blood
@@ -621,12 +630,17 @@ seen, and does not show that lowering pressure would have saved these people.
 :::
 :::
 
-Send the code too, so a reader who disagrees can point to a line.
+Send the code too.
 
 ::: {.takeaway}
-Agree on the question first. Then give one answer, chosen beforehand where you
-can, and show how far other reasonable choices move it.
+Ten answers from one file ran from `r num(min(roads$hr), 2)` to
+`r num(max(roads$hr), 2)`. Once the question was agreed, the six that answered it
+ran only from `r num(min(roads$hr[roads$kind == same]), 2)` to
+`r num(max(roads$hr[roads$kind == same]), 2)`, around our main answer of
+`r num(roads$hr[1], 2)`.
 :::
+
+The same habits work for a study of your own.
 
 ::: {.deeper title="A plan and a script to copy"}
 A short plan for your own study. Write it, date it, and give it to somebody who
@@ -669,54 +683,9 @@ Many kinds of study have a checklist for the report.[^lists]
 : Find the checklist before you collect, not after you write.
 :::
 
-## How do you know?
+Most troubles met on the way have a chapter of their own.
 
-The report on 303 heart patients still has "How do you know?" in its margin. It
-said that chest pain in exercise goes with disease. The doctor takes a clean
-page.
-
-```{r}
-#| chunk: margin
-heart <- unique(read.csv("../../data/heart.csv"))
-heart$disease <- heart$target == 0 # the label is reversed
-ill <- tapply(heart$disease, heart$exang, sum)
-all <- table(heart$exang)
-both <- rbind(ill, all, share = round(ill / all, 2))
-colnames(both) <- c("no pain", "pain")
-both
-gap <- prop.test(rev(ill), rev(all))$conf.int
-round(100 * as.vector(gap)) # pain minus no pain, in 100
-```
-
-> We looked at `r nrow(heart)` patients examined for heart disease in
-> Cleveland in the 1980s. Disease was found in `r num(100 * ill[["1"]] / all[["1"]])` of
-> 100 with chest pain in exercise and `r num(100 * ill[["0"]] / all[["0"]])` of
-> 100 without. [Another such group would give other
-> figures](/lectures/statistics/variation/); for patients like these,
-> [plausible values](/lectures/statistics/likelihood/) for the gap run from
-> `r num(100 * gap[1])` to `r num(100 * gap[2])` patients in 100 (a 95% confidence
-> interval). We [counted the patient listed twice
-> once](/lectures/statistics/dependence/), and found the diagnosis [stored back
-> to front](/lectures/biostatistics/independence/). Nobody [chose how many
-> patients](/lectures/statistics/power/) to study, and this was [one comparison
-> of many](/lectures/statistics/multiplicity/), not named beforehand. [No lot
-> decided](/lectures/statistics/design/) who had pain, so it [cannot show
-> a cause](/lectures/statistics/causal/). We [have not tried it
-> elsewhere](/lectures/statistics/selection/). It says nothing about [how long
-> anybody lived](/lectures/statistics/survival/).
-
-The statistician reads it, uncaps the red pen, holds it over the page for some
-time, and puts the cap back.
-
-"Is that a yes?" asks the doctor.
-
-"It is a page I can argue with."
-
-Later the first report turns up on the doctor's desk. Under the four old words
-in its margin are four new ones: "Come up for coffee."
-
-## Which chapter for which trouble
-
+::: {.deeper title="Which chapter for which trouble"}
 - Two answers differ: [Two Honest Teams](/lectures/statistics/variation/)
 - A coincidence: [The Same Day](/lectures/statistics/probability/)
 - All that could happen: [The Shape of Chance](/lectures/statistics/distributions/)
@@ -746,21 +715,60 @@ in its margin are four new ones: "Come up for coffee."
 - What we knew before:
   [What We Believed Before](/lectures/statistics/bayes/)
 
-In the other courses:
+The STRATOS initiative writes guidance for studies that watch people without
+assigning anything.[^stratos] All chapters are on the
+[lectures page](/lectures/).
+:::
 
-- Which test: [Biostatistics](/lectures/biostatistics/)
-- A questionnaire:
-  [Psychological Statistics](/lectures/psychological-statistics/)
-- A machine that predicts:
-  [Artificial Intelligence](/lectures/artificial-intelligence/)
-- A figure: [Data Visualization](/lectures/data-visualization/)
-- Worth the money: [Health Economics](/lectures/health-economics/)
-- A district or an outbreak:
-  [Community Epidemiology](/lectures/community-epidemiology/)
+## One page for upstairs
 
-The STRATOS initiative writes guidance for studies that
-watch people without assigning anything.[^stratos] All chapters are on the
-[lectures page](/lectures/). The doctor has gone upstairs.
+Now for the margin, and the report's finding that disease is found more often in
+patients who get chest pain in an exercise test. Its folder of 303 patients
+examined at the Cleveland Clinic in the 1980s holds 302 different ones, one row
+appearing twice. The doctor takes a clean page and writes, and you add the
+limits before anybody has to ask for them.
+
+```{r}
+#| chunk: margin
+heart <- unique(read.csv("../../data/heart.csv"))
+heart$disease <- heart$target == 0 # the label is reversed
+ill <- tapply(heart$disease, heart$exang, sum)
+all <- table(heart$exang)
+both <- rbind(ill, all, share = round(ill / all, 2))
+colnames(both) <- c("no pain", "pain")
+both
+gap <- prop.test(rev(ill), rev(all))$conf.int
+round(100 * as.vector(gap)) # pain minus no pain, in 100
+```
+
+> We looked at `r nrow(heart)` patients examined for heart disease in
+> Cleveland in the 1980s. Disease was found in `r num(100 * ill[["1"]] / all[["1"]])` of
+> 100 with chest pain in exercise and `r num(100 * ill[["0"]] / all[["0"]])` of
+> 100 without. [Another such group would give other
+> figures](/lectures/statistics/variation/). For patients like these,
+> [plausible values](/lectures/statistics/likelihood/) for the gap run from
+> `r num(100 * gap[1])` to `r num(100 * gap[2])` patients in 100 (a 95% confidence
+> interval). We [counted the patient listed twice
+> once](/lectures/statistics/dependence/), and we used the diagnosis repaired,
+> because this copy [stores it back to
+> front](/lectures/statistics/linear-model/). Nobody [chose how many
+> patients](/lectures/statistics/power/) to study, and this was [one comparison
+> of many](/lectures/statistics/multiplicity/), not named beforehand. [No lot
+> decided](/lectures/statistics/design/) who had pain, so it [cannot show
+> a cause](/lectures/statistics/causal/). We [have not tried it
+> elsewhere](/lectures/statistics/selection/). It says nothing about [how long
+> anybody lived](/lectures/statistics/survival/).
+
+The statistician reads it, uncaps the red pen, holds it over the page for some
+time, and puts the cap back.
+
+"Is that a yes?" asks the doctor.
+
+"It is a page I can argue with."
+
+Later the first report turns up on the doctor's desk. Under the four old words in
+its margin are four new ones, "Come up for coffee." The doctor reads them, picks up
+the page and goes upstairs.
 
 [^data]: National Center for Health Statistics. [National Health and Nutrition
     Examination Survey](https://wwwn.cdc.gov/nchs/nhanes/), 2005 to 2010, with

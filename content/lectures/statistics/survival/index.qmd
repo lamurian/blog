@@ -33,35 +33,34 @@ cohort$years <- cohort$months / 12 # time watched
 c(people = nrow(cohort), died = sum(cohort$died))
 ```
 
-"We can forecast months," says the doctor, who has been looking at your dengue
-chart. "Patients do not ask about months. So: how long do people live?"
+A patient has asked the doctor how long people live, and the doctor brings the
+question to you, who
+[look after the numbers at the heart clinic](/lectures/statistics/variation/).
+"Can we tell from the ones who have died?"
 
-Our 303 heart patients cannot say: their folder holds one day of each. The
+The folder of 303 heart patients cannot help, since it holds one day of each. The
 statistician brings down records of `r num(nrow(cohort))` adults in the United
 States, aged 40 to 79, examined in a national health survey from 2005 to 2010.
 Public death records say who had died by the end of 2019, with a few details
 altered to protect people. We count these people without the survey's weights,
-so what follows speaks for them, not for all US adults or the doctor's
-patients.
+so what follows speaks for them and may not hold for the doctor's patients.
 
-They were watched for up to 15 years. At the end,
-`r in100(mean(cohort$died == 0))` in every 100 were still alive.
-
-This is a short introduction to **survival analysis**, the handling of times
-until something happens. [Eleven Years Later](/lectures/community-epidemiology/cohort/)
-draws curves for these same people; here we ask why the curves work.
+They were watched for up to 15 years, and at the end
+`r in100(mean(cohort$died == 0))` in every 100 were still alive. This is a short
+introduction to **survival analysis**, the handling of times until something
+happens. [Eleven Years Later](/lectures/community-epidemiology/cohort/) draws
+curves for these same people.
 
 ## The average of the dead
 
-The doctor's first idea: add up how long they lived, and divide, starting each
-clock at the examination. For the `r num(sum(cohort$died))` who died we know the
-time exactly. It averages `r num(mean(cohort$years[cohort$died == 1]), 1)`
-years. "Under seven years? Half of these people were under
-`r median(cohort$age) + 1`."
+The doctor's suggestion is to add up how long they lived and divide, starting
+each clock at the examination. For the `r num(sum(cohort$died))` who died we
+know the time exactly, and it averages
+`r num(mean(cohort$years[cohort$died == 1]), 1)` years. "Under seven years?"
+says the doctor. "Half of these people were under `r median(cohort$age) + 1`."
 
-A second idea throws nobody away: treat the living as if they had died on the
-last day we saw them. To test both ideas, we pretend that the records had
-stopped earlier.
+Another way treats the living as if they had died on the last day we saw them.
+To test both ideas, we pretend that the records had stopped earlier.
 
 ```{r}
 #| chunk: wrong
@@ -88,10 +87,11 @@ knitr::kable(
   align = "lrr", row.names = FALSE)
 ```
 
-@tbl-wrong gives both away. These averages measure how long we looked.
+Both columns of @tbl-wrong grow when we watch for longer, so each average
+mostly measures how long we looked.
 
-So ask something smaller: how many die within ten years? Some living people had
-been watched for less than ten, because the records stopped. Leave them out.
+We can ask how many die within ten years. Some living people had been watched
+for less than ten, so the obvious move is to leave them out.
 
 ```{r}
 #| chunk: drop
@@ -103,11 +103,11 @@ km10 <- 1 - summary(survfit(Surv(years, died) ~ 1, cohort),
 c(left_out = mean(dead10[!short]), kaplan_meier = km10)
 ```
 
-That gives `r in100(mean(dead10[!short]))` deaths in 100, and it is too high: the
-method below gets `r in100(km10)`. We removed `r num(sum(short))` people, every one of them alive, and kept those
-examined in the same years who had died.
+That gives `r in100(mean(dead10[!short]))` deaths in 100, too high beside the
+`r in100(km10)` of the method below. We removed `r num(sum(short))` people, all
+of them alive, and kept those examined in the same years who had died.
 
-Now take eight people of 70 or older, picked by hand to show the endings.
+Eight people of 70 or older, picked by hand, show the different endings.
 
 ```{r}
 #| chunk: eight
@@ -141,9 +141,9 @@ ggplot(few, aes(years, name)) +
        shape = NULL, colour = NULL)
 ```
 
-The circles in @fig-lines are the trouble. Such a time is called **censored**:
-the person lived at least so long, and we know nothing after that. It is half an
-answer.
+The circles in @fig-lines are the trouble. Such a time is called **censored**,
+which means that the person lived at least so long and that we know nothing
+after that.
 
 ## Count only those still watched
 
@@ -161,9 +161,10 @@ print(few[, c("who", "years", "died", "watched", "alive")],
       digits = 2, row.names = FALSE)
 ```
 
-1. At year `r num(few$years[1], 1)` all eight are watched, and A dies.
+1. At year `r num(few$years[1], 1)` all eight are watched, and A dies. The share
+   that gets past this moment is
 
-   share past: 7/8
+   7/8
 
 2. B dies at year `r num(few$years[2], 1)` and C at year `r num(few$years[3])`,
    with seven and then six watched.
@@ -173,14 +174,15 @@ print(few[, c("who", "years", "died", "watched", "alive")],
 3. At year `r num(few$years[4], 1)` the records on D end, with D alive. Nothing
    changes, but D is no longer counted.
 
-4. At year `r num(few$years[5])` E dies. Four were still watched.
+4. At year `r num(few$years[5])` E dies. Four were still watched, so the share
+   that gets past is
 
-   share past: 3/4
+   3/4
 
 5. F drops out of view alive. At year `r num(few$years[7])` G dies, with two
-   watched.
+   watched, and the share is
 
-   share past: 1/2
+   1/2
 
 6. Multiply the shares.
 
@@ -206,8 +208,9 @@ we could see them. It takes for granted that those who drop out of view go on to
 live like those who stay. Here the watching stopped because the records did. A
 patient who stops coming because of feeling worse would break it.
 
-A computer does the same for everybody. We split them by **high blood
-pressure**: 140/90 mm Hg or higher, or under treatment.
+A computer does the same for everybody. We split them by whether they had
+**high blood pressure**, which means 140/90 mm Hg or higher, or treatment for
+it.
 
 ```{r}
 #| chunk: km
@@ -367,13 +370,12 @@ because death is near gives `r num(100 * spoiled[["lost_when_ill"]], 1)`%. The
 records alone cannot say which kind of loss they hold.
 :::
 
-"Fine," says the doctor. "And the one who has already got through eight years?"
-
 ## The danger at this moment
 
-For that person, what counts is how fast death comes among those still there.
-So take each year of follow-up on its own, and divide its deaths by the years
-that people were watched in it.
+"And somebody who has already got through eight years?" asks the doctor. For
+that person, what counts is how fast death comes among those still there. So we
+take each year of follow-up on its own and divide its deaths by the years that
+people were watched in it.
 
 ```{r}
 #| chunk: yearly
@@ -410,8 +412,8 @@ ggplot(long, aes(year, rate, colour = group, shape = group)) +
        colour = NULL, shape = NULL, linetype = NULL)
 ```
 
-What @fig-hazard shows is the **hazard**: the danger at this moment, for those
-who are still there. It climbs in both groups, as the people grow older.
+What @fig-hazard shows is the **hazard**, the danger at this moment for those
+who are still there. It climbs in both groups as the people grow older.
 
 Divide one group's hazard by the other's and you have a **hazard ratio**. Year by
 year it jumps between `r num(min(yearly$ratio), 1)` and
@@ -434,15 +436,17 @@ interval). People with high pressure are older, though. For people of the same
 age and sex it is `r num(hr(adj)[[1]], 2)` (`r num(hr(adj)[[2]], 2)` to
 `r num(hr(adj)[[3]], 2)`).
 
-This does not mean that `r num(hr(crude)[[1]], 2)` times as many die: wait long
-enough and everybody has, in both groups. Nor that they die
-`r num(hr(crude)[[1]], 2)` times sooner: it holds no years. And neither ratio
-shows what lowering the pressure would do. We watched, and changed nothing.
+A ratio of `r num(hr(crude)[[1]], 2)` does not mean that
+`r num(hr(crude)[[1]], 2)` times as many die, because given long enough
+everybody dies in both groups. It does not mean that they die
+`r num(hr(crude)[[1]], 2)` times sooner either, since it holds no years. And
+neither ratio shows what lowering the pressure would do, for we watched and
+changed nothing.
 
-A single ratio also makes a promise, **proportional hazards**: the two hazards
-may rise and fall, but their ratio stays put. In @fig-hazard the gap wanders
-without drifting one way, so here the promise holds well enough. Across ages it
-does worse: the ratio is larger in the young than in the old.
+A single ratio also assumes **proportional hazards**, meaning that the two
+hazards may rise and fall while their ratio stays put. In @fig-hazard the gap
+wanders without drifting one way, so here the assumption holds well enough.
+Across ages it does worse, with a larger ratio in the young than in the old.
 
 ::: {.deeper title="What the Cox model maximises, the check, and another clock"}
 The model is \(h(t \mid x) = h_0(t)\, e^{\beta x}\), with the baseline hazard
@@ -518,12 +522,10 @@ death rates of 2005 to 2019 stay. The survey also leaves out people in nursing
 homes and other institutions.
 :::
 
-So far every death is the same death. The doctor has a narrower question.
-
 ## Two ways to die
 
-"My patients are old," says the doctor, "and it is the heart they ask about. How
-many will die of it?"
+"My patients are old," says the doctor,
+"and it is the heart they ask about. How many will die of it?"
 
 Of these people, `r num(sum(cohort$age >= 70))` were 70 or older at the start.
 By the end `r sum(cohort$age >= 70 & cohort$heart_death == 1)` of them had died
@@ -551,20 +553,20 @@ round(100 * real, 1)
 round(100 * c(naive, sum_of_both = sum(naive), all = all13), 1)
 ```
 
-The tempting way: draw Kaplan-Meier for heart deaths, and treat every other
+A tempting way is to draw Kaplan-Meier for heart deaths and treat every other
 death like D above, as lost from view. One minus the curve then says
 `r in100(naive[["heart"]], 1)` in 100 by year 13. In fact
 `r in100(real[["heart"]], 1)` in 100 had died of the heart by then.
 
-Why the gap? "Lost from view" means still out there, living like the rest.
-Somebody who died of cancer is not. The method shares their future among the
-living, heart deaths and all. It answers for a world in which nobody dies of
-anything else.
+The gap comes from what "lost from view" means. Somebody lost from view is still
+out there, living like the rest, and somebody who died of cancer is not. The
+method shares the future of the dead among the living, heart deaths and all, so
+it answers for a world in which nobody dies of anything else.
 
 ::: {.walkthrough title="How many of the eight died of the heart?"}
-A and E died of heart disease; B, C and G of something else. At each death,
-take the share alive just before, from the first walkthrough, times the share of
-those watched who die of this cause.
+A and E died of heart disease, and B, C and G of something else. At each death,
+we take the share alive just before, from the first walkthrough, times the share
+of those watched who die of this cause.
 
 ```{r}
 #| chunk: cif-eight
@@ -589,9 +591,9 @@ round(one_minus, 3)
 
 3. Add the two for the heart. The same for B, C and G gives the rest.
 
-   heart: 18/64
+   18/64
 
-   other: 31/64
+   31/64
 
 4. With the 15/64 still alive, everybody is there once.
 
@@ -645,7 +647,7 @@ that forgets the other causes says `r in100(naive[["heart"]])`.
 
 Plausible values for that share run from `r in100(at13$lower[1, 2])` to
 `r in100(at13$upper[1, 2])` in 100 (a 95% confidence interval). The error shows
-most plainly when both causes are added up, as in @fig-sum.
+most plainly when both causes are added, as in @fig-sum.
 
 ```{r}
 #| label: fig-sum
@@ -673,26 +675,26 @@ ggplot(bars, aes(share, way, fill = cause)) +
        fill = NULL)
 ```
 
-Where other deaths are fewer, the two ways nearly agree. In the whole cohort at
-ten years the heart took
-`r in100(summary(survfit(Surv(years, cause) ~ 1, cohort), times = 10)$pstate[1, 2], 1)`
-in 100, and the tempting way says
-`r in100(1 - summary(survfit(Surv(years, cause == "heart") ~ 1, cohort), times = 10)$surv, 1)`.
-
 ::: {.takeaway}
-To say how many will die of one cause, use cumulative incidence. One minus
-Kaplan-Meier says too many when something else can get there first.
+When something else can get there first, count each cause by cumulative
+incidence. One minus Kaplan-Meier put heart deaths from 70 at
+`r in100(naive[["heart"]], 1)` in 100, and there were
+`r in100(real[["heart"]], 1)`.
 :::
 
-## Which question are you asking?
+Where other deaths are fewer, as in the whole cohort at ten years, the two ways
+nearly agree
+(`r in100(summary(survfit(Surv(years, cause) ~ 1, cohort), times = 10)$pstate[1, 2], 1)`
+against
+`r in100(1 - summary(survfit(Surv(years, cause == "heart") ~ 1, cohort), times = 10)$surv, 1)`).
 
-"So does high pressure matter for the heart or not?" There are two questions in
-that.
+## High pressure and the heart
 
-One is about what drives the disease: among those still alive, does this kind of
-death come faster with high pressure? That is a hazard for one cause, and here
-censoring the other deaths is right, since it asks only about the living. The
-other asks how many will in the end die this way: cumulative incidence.
+"So does high pressure matter for the heart or not?" asks the doctor. That holds
+two questions. One is whether, among those still alive, this kind of death comes
+faster with high pressure. It takes a hazard for one cause, and censoring the
+other deaths is right here. The other is how many will in the end die this way,
+which is the cumulative incidence.
 
 ```{r}
 #| chunk: both-questions
@@ -737,8 +739,9 @@ The two answers can even point different ways, because the share who die of one
 thing also depends on how fast everything else takes people. In patients
 admitted to hospital with heart failure, Austin and colleagues found that cancer
 hardly changed the rate of heart death among the living, yet fewer of those with
-cancer came to die of the heart.[^austin] That is no shield for the
-heart. Cancer gets there first. So report both, for every cause.[^latouche]
+cancer came to die of the heart.[^austin] Cancer does not protect the heart. It
+merely gets there first. So a report should give both kinds of answer, for every
+cause.[^latouche]
 
 ::: {.deeper title="The estimator for competing risks, and Fine and Gray"}
 With causes \(k\), write \(d_{ki}\) for the deaths from cause \(k\) at time
@@ -799,7 +802,14 @@ for one cause gives `r num(specific[["heart"]], 2)` (heart) and
 The model assumes its own ratio is steady over time.
 :::
 
-## What we tell the doctor
+## Further than these curves
+
+[After the Trial Ends](/lectures/health-economics/survival/) carries a curve past
+the last day watched. The course [Survival Analysis](/lectures/survival-analysis/)
+takes up [ratios that change](/lectures/survival-analysis/non-proportional/) and
+[states between well and dead](/lectures/survival-analysis/multi-state/).[^read]
+
+## What the doctor can say
 
 ```{r}
 #| chunk: answer
@@ -808,31 +818,22 @@ lived <- summary(all_km, rmean = 13)$table[["rmean"]]
 c(alive_at_10 = all10, years_of_13 = lived)
 ```
 
-> Most are still alive, so there is no average lifetime to give. Ten years after
-> their examination `r in100(all10)` in 100 were alive: `r in100(ten$surv[1])`
-> without high blood pressure, `r in100(ten$surv[2])` with it. Of the first 13
-> years they were alive for `r num(lived, 1)` years on average. Of those who
-> started at 70 or older, `r in100(real[["heart"]])` in 100 had died of heart
-> disease 13 years on, `r in100(real[["other"]])` of something else, and
-> `r in100(real[["(s0)"]])` were alive.
+Most of these people are still alive, so there is no average lifetime to give the
+patient. Ten years after their examination `r in100(all10)` in 100 were alive,
+`r in100(ten$surv[1])` of those without high blood pressure and
+`r in100(ten$surv[2])` of those with it. Of the first 13 years they were alive
+for `r num(lived, 1)` years on average. Of those who started at 70 or older,
+`r in100(real[["heart"]])` in 100 had died of heart disease 13 years on,
+`r in100(real[["other"]])` of something else, and
+`r in100(real[["(s0)"]])` were alive.
 
-"And if I must name an age?" Start the clock at birth instead of at the
-examination, and half of those alive at 40 would be dead by about
+"And if the patient wants an age?" asks the doctor. With the clock started at
+birth instead of at the examination, half of those alive at 40 would be dead by
+about
 `r num(quantile(survfit(Surv(age, age + years, died) ~ 1, cohort), 0.5)$quantile)`.
-That takes larger assumptions, and it describes a crowd. No curve says how long
-one person has.
-
-We have left out how to carry a curve past the last
-day watched ([After the Trial Ends](/lectures/health-economics/survival/)). The course
-[Survival Analysis](/lectures/survival-analysis/) takes up
-[ratios that change over time](/lectures/survival-analysis/non-proportional/) and
-[moving between well, ill and dead](/lectures/survival-analysis/multi-state/). A textbook
-goes further.[^read]
-
-The doctor is still looking at the two curves. "People with high pressure died
-sooner than others of their age and sex. Would they have lived longer without
-it?" Watching cannot say by itself. The next chapter asks the same of
-[people who quit smoking](/lectures/statistics/causal/).
+That assumes more and describes a crowd. No curve says how
+long one person has. The doctor goes back to the patient with the shares out of
+100 and names no age.
 
 [^km]: Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
     incomplete observations. *Journal of the American Statistical Association*,

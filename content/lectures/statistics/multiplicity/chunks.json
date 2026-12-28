@@ -42,7 +42,7 @@
     },
     "fig-slant": {
       "alt": "Sorted p-values rising from left to right, with a straight line rising more slowly. The first 11 points are marked as kept. Circles, which are real effects, dominate on the left and crosses, which are nothing, on the right.",
-      "caption": "A simulated study, picked as typical, its 20 smallest p-values. Kept: 11, of which 1 false.",
+      "caption": "A simulated study, picked as typical, its 20 smallest p-values. The rule keeps 11, of which 1 false.",
       "code": "o <- order(one)[1:20]\nranked <- data.frame(rank = 1:20, p = one[o],\n  truth = ifelse(real[o], \"Real effect\", \"Nothing there\"))\nggplot(ranked, aes(rank, p)) +\n  annotate(\"rect\", xmin = 0.3, xmax = sum(found) + 0.5,\n           ymin = -Inf, ymax = Inf, fill = \"#0f7981\",\n           alpha = 0.1) +\n  geom_abline(slope = 0.05 / 200, intercept = 0) +\n  geom_point(aes(shape = truth, colour = truth), size = 2.6,\n             stroke = 1.1) +\n  annotate(\"text\", x = 1, y = max(ranked$p), hjust = 0,\n           label = \"Kept\") +\n  scale_shape_manual(values = c(4, 16)) +\n  scale_colour_manual(values = c(\"#8a4b00\", \"#0f7981\")) +\n  labs(x = \"Rank\", y = \"p-value\", shape = NULL, colour = NULL)",
       "figure": "figures/fig-slant-1.svg",
       "output": ""
@@ -179,8 +179,8 @@
     "content/lectures/statistics/multiplicity/figures/fig-signs-1.svg": "1e9c5493d5c09d3bb7c8fdeea1df4bed6bf095509903ed96e95832a0754c77a7",
     "content/lectures/statistics/multiplicity/figures/fig-slant-1.svg": "9b7d5f134f9d127092bdedf520ab82ed66b407254451764594ddac063052a341",
     "content/lectures/statistics/multiplicity/figures/fig-spend-1.svg": "c0583cdd0f2ca64321aa79156360c1cddf688d89f667c20afcc30f7647ae7b47",
-    "content/lectures/statistics/multiplicity/index.md": "1c78669d2a4027471bc5267293c9085a7e00ea9853cfb8321977a62fe66806bc",
-    "content/lectures/statistics/multiplicity/index.qmd": "7d83911453c75d0ea83f776b0635ef59530a0824f15c285af59b04ec4d198500",
+    "content/lectures/statistics/multiplicity/index.md": "2a7986926014f99f975075912e7da408aecb2003be8f16b488e20564f7ec2452",
+    "content/lectures/statistics/multiplicity/index.qmd": "bd854c913d4e566922a6a4bcca10eb6e1cd368603df273e58b255edb33c1e412",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

@@ -18,27 +18,29 @@ params:
 
 "Draw me chance," says the doctor, and holds out a pen.
 
-The statistician upstairs keeps saying that our numbers could have come out
-otherwise. The pile of team averages in
-[Two Honest Teams](/lectures/statistics/variation/) was one picture of that.
-The doctor can live with one chance at a time, and now wants all of them at
-once, on one sheet of paper. **How do you draw chance itself?**
+The pen is offered to you, who look after the numbers at the doctor's heart
+clinic. The statistician upstairs has been saying that our numbers could have
+come out otherwise, as [two teams measuring one
+town](/lectures/statistics/variation/) did. The doctor can live with one chance
+at a time, and now wants to see all of them at once, drawn on one sheet of
+paper.
 
 ## A list is not a drawing
 
-In 1861 measles swept through Hagelloch, a German village. The records say who
-probably infected each sick child, so we can count how many others each child
-passed it on to. A number that chance decides, like this one, is a **random
+In 1861 measles swept through Hagelloch, a German village, and a register lists
+188 children in 69 families,
+12 of whom died. It says who probably infected each
+sick child, so we can count how many others each child passed it on to. A number that chance decides, like this one, is a **random
 variable**. The obvious way to draw it is to write down what can happen.
 
-The list reads: 0, 1, 2, 3, 4, 6, 7, 8, 30. It puts
-"nobody" and "thirty others" side by side, as if one were as likely as the
-other.
+The values that occur are 0, 1, 2, 3, 4, 6, 7, 8, 30.
+That list puts "nobody" and "thirty others" side by side, as if one were as
+likely as the other.
 
-So give each value a bar, as tall as its chance. Pick one of the 188
-children by lot: 126 of them infected nobody, a chance of
-67 in 100. One child infected 30, a chance
-of about 0.5 in 100.
+So give each value a bar, as tall as its chance. Of the 188 children,
+126 infected nobody, so a child picked by lot has a chance of
+67 in 100 of being one of them. One child infected
+30, a chance of about 0.5 in 100.
 
 <figure id="fig-pmf">
 <img src="figures/fig-pmf-1.svg" alt="Bar chart from 0 to 30 others infected. One very tall bar at 0, about 67 percent. Bars near 11 percent at 1 and below 10 percent at 2, 3 and 4, tiny bars at 6, 7 and 8, and one tiny bar far out at 30." loading="lazy">
@@ -46,12 +48,13 @@ of about 0.5 in 100.
 </figure>
 
 <a href="#fig-pmf" class="quarto-xref">Figure 1</a> is a drawing of chance. Its name is the **probability mass function**,
-or **PMF**: a rule that puts a chance on every value. Think of one whole unit of
+or **PMF**, a rule that puts a chance on every value. Think of one whole unit of
 chance, cut into lumps and set down on the values.
 
-It answers "how often exactly this?", and shows that the average,
-0.98 others a child, describes few of them. A bar for
-each value works because we can count the values. What about a measurement?
+It shows that the average,
+0.98 others a child, describes few of the children. A bar
+for each value works because we can count the values, which we cannot do with a
+measurement.
 
 {{% lectures/code %}}
 
@@ -100,11 +103,12 @@ ggplot(bars, aes(others, chance)) +
 
 ## Nobody has a heart rate of exactly 150
 
-Our folder holds the highest heart rate that each patient reached in an
-exercise test, in beats a minute. One row appears twice, so we have
-302 different patients.[^1]
+The clinic's folder of 303 patients, examined at the Cleveland Clinic in the
+1980s, holds the highest heart rate that each reached in an exercise test, in
+beats a minute. One row appears twice, so there are 302 different
+patients.[^1]
 
-How many reached exactly 150? The folder says 7. But it
+The folder says that 7 of them reached exactly 150. But it
 records whole beats, so a 150 stands for anything from about 149.5 to 150.5.
 Measured to three decimals, we would expect nobody at 150.000.
 
@@ -129,8 +133,8 @@ The chance shrinks with the window. The chance per beat stays put.
 {{% /lectures/table %}}
 
 At no width at all there is no chance left. What survives the shrinking is the
-chance *per beat*, so draw that. A histogram can, if each bar's *area* is the
-share of patients in it. Narrow bars need far more patients than we have, so we
+chance *per beat*, so that is what we draw. A histogram can show it if each
+bar's *area* is the share of patients in it. Narrow bars need far more patients than we have, so we
 make them up from the model.
 
 <figure id="fig-bins">
@@ -218,16 +222,16 @@ ggplot(steps) +
 
 ## A height that passes one
 
-Here is the trap. The curve in <a href="#fig-bins" class="quarto-xref">Figure 2</a> peaks near
-0.017, which looks like a small chance. It is no chance at
-all.
+The curve in <a href="#fig-bins" class="quarto-xref">Figure 2</a> peaks near 0.017, which looks like a
+small chance although it is not a chance at all.
 
 A district can have 5,000 people per square kilometre and only 200 people in
 it. A density is a rate, so much per unit, and it changes with the unit.
 
-In an experiment, 25 people saw strings of letters
-and decided as fast as they could whether each was a word.[^2] Take the
-person with the quickest middle time.
+In a real experiment by Freeman and colleagues,
+25 people saw strings of letters and decided as
+fast as they could whether each was a word.[^2] Take the person with the
+quickest middle time.
 
 {{% lectures/walkthrough id="1" %}}
 How tall is chance for a quick person?
@@ -280,11 +284,14 @@ one. The area, 2.6 × 0.1, can.
 
 {{% lectures/takeaway %}}
 
-The height of a density is not a chance. Only an area under it is.
+The quickest person's bar is 2.6 tall per second and holds
+26 answers in 100. The height of a density is not a chance, and
+only an area under it is.
 
 {{% /lectures/takeaway %}}
 
-Moving a curve to another unit follows one rule.
+Changing units follows a single rule, which also explains where the log-normal
+shape comes from.
 
 {{% lectures/deeper %}}
 Changing the ruler, and where the log-normal comes from
@@ -364,9 +371,6 @@ mean(made > 1.4 & made < 1.6) / 0.2
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Areas are awkward to judge by eye. There is a way to turn each into a height.
-
 {{% lectures/code %}}
 
 ``` r
@@ -386,10 +390,10 @@ Changing the ruler, and where the log-normal comes from
 
 ## Walk along and add up
 
-Walk along the drawing from left to right and keep adding up the chance you
-pass. The running total starts at zero, never falls and ends at one. It is the
-**cumulative distribution function**, or **CDF**: for any value, the chance of
-getting that much *or less*.
+Areas are awkward to judge by eye. Walk along the drawing from left to right,
+adding up the chance you pass, and each area becomes a height. The running total starts at zero, never falls and ends at one. It is
+the **cumulative distribution function**, or **CDF**, which gives for any value
+the chance of getting that much *or less*.
 
 <figure id="fig-area">
 <img src="figures/fig-area-1.svg" alt="Two panels on the same heart rate axis. Above, a bell curve with the area left of 140 shaded. Below, an S-shaped curve rising from 0 to 100 percent, with a point at 140 beats about a third of the way up and a dashed line leading from it to the vertical axis." loading="lazy">
@@ -409,18 +413,13 @@ the **empirical CDF**, "taken from what we saw".
 <figcaption>Figure 4: Both staircases climb from 0 to 100%. The counts take a few big steps. Our patients take many small ones, near the normal curve (dashed). Dotted lines mark a quarter, half and three quarters.</figcaption>
 </figure>
 
-On the lower staircase of <a href="#fig-stairs" class="quarto-xref">Figure 4</a>, go up at 140 beats and across to the
-left: 30 patients in 100 are at or below. The normal
+On the lower staircase of <a href="#fig-stairs" class="quarto-xref">Figure 4</a>, go up at 140 beats and across to the left,
+where you find that 30 patients in 100 are at or below. The normal
 model said 34. Our patients are a little lopsided, and
 the curve is not.
 
-{{% lectures/takeaway %}}
-
-Counts have a PMF, measurements have a PDF, and everything has a CDF.
-
-{{% /lectures/takeaway %}}
-
-One kind of number has neither a PMF nor a PDF.
+Some numbers are part count and part measurement. They have a CDF, but neither a
+PMF nor a PDF describes them.
 
 {{% lectures/deeper %}}
 The three definitions, and a number that is half count, half measure
@@ -496,9 +495,6 @@ zeros + (1 - zeros) * mean(others <= 1)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So far we gave a value and got a chance. The doctor asks the opposite.
-
 {{% lectures/code %}}
 
 ``` r
@@ -568,25 +564,26 @@ The three definitions, and a number that is half count, half measure
 
 ## Read it backwards
 
+Now the doctor puts the question the other way round.
 "Which heart rate do 95 patients in 100 stay at or below?"
 
 Start on the left of the staircase at 95%, walk across to a step and go down.
 You land at 182 beats. The normal curve says
 187.
 
-This is the **quantile function**: you give it a share and it gives back a
-value. At one half it returns the **median** of
-[Meet the Patients](/lectures/biostatistics/intro/),
-the patient in the middle: 152.5 beats. At a quarter and three quarters it returns the
-**quartiles**, 133 and
+This is the **quantile function**, which takes a share and gives back a value.
+At one half it returns the **median**, the patient in the middle, at
+152.5 beats
+([Meet the Patients](/lectures/biostatistics/intro/) builds it up). At a quarter
+and three quarters it returns the **quartiles**, 133 and
 166, with half the patients between them.
 
 {{% lectures/keynumber %}}
 182
 <!--slot-->
 
-beats a minute: at least 95 in 100 of our patients peaked there or lower. It is
-about this folder, and says nothing about what is healthy.
+beats a minute or less was the peak of at least 95 in 100 of our patients. The
+figure is about this folder and says nothing about what is healthy.
 
 {{% /lectures/keynumber %}}
 
@@ -672,9 +669,6 @@ quantile(pnorm(rnorm(1e5, m, s), m, s), c(0.1, 0.5, 0.9))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-On a busy morning the hard part is picking the tool.
-
 {{% lectures/code %}}
 
 ``` r
@@ -722,10 +716,11 @@ Why running the CDF backwards works, and R's four letters
 
 ## Four questions, four tools
 
-The first uses a count: 99 of 302 patients
-had chest pain during the test. Give each of the next ten that chance,
-independently, and the PMF is the **binomial** one of
-[What Counts as Unusual?](/lectures/biostatistics/data/).
+Four questions about our patients show which tool to pick. The first starts from
+a count, since
+99 of 302 had chest pain during the test.
+Give each of the next ten that chance, independently, and the PMF is the
+**binomial** one of [What Counts as Unusual?](/lectures/biostatistics/data/).
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -742,13 +737,13 @@ independently, and the PMF is the **binomial** one of
 The first answer comes from a model, the other three are counted in our patients.
 {{% /lectures/table %}}
 
-"Between" takes one subtraction.
+"Between" needs one subtraction.
 
 {{% lectures/walkthrough id="2" %}}
 What is the chance of a highest rate from 140 to 160?
 <!--slot-->
 
-1.  Read the staircase at 160: the share of patients with 160 or less.
+1.  Read the staircase at 160, which gives the share with 160 or less.
 
     193 / 302 = 63.9%
 
@@ -846,8 +841,8 @@ What is the chance of a highest rate from 140 to 160?
 
 ## Every shape has a story
 
-There are many more shapes, and nobody learns them as a list. Each comes from a
-story about how the number arose.
+There are many more shapes, and each comes from a story about how the number
+arose.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -876,8 +871,9 @@ We found 126. Children differ, and
 [One Child, Thirty Others](/lectures/statistics/counts/) takes that up.
 
 For measurements there is a good test by eye. A **quantile plot**, or Q-Q plot,
-asks the curve and the data the same backwards questions: which value has 1% at
-or below, which has half, which has 99%?[^5] Each pair of answers is one dot.
+asks the curve and the data the same backwards questions, such as which value
+has 1% at or below, which has half and which has 99%.[^5] Each pair of answers
+is one dot.
 If the curve is right, the dots lie on a straight line.
 
 <figure id="fig-qq">
@@ -1020,23 +1016,16 @@ Averages from shapes, two numbers at once, and the other side of F
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Everything on one sheet
 
-The doctor gets the pen back, with a note:
+The drawings go onto one sheet. For counts, a bar on each value makes the PMF.
+For measurements, a curve read by its areas is the PDF. Added up from the left,
+either becomes a CDF, which answers "at most" and "between" and, read backwards,
+says which value. The drawings show one village, one clinic and one experiment,
+and we chose the smooth curves ourselves.
 
-> To draw chance, spread one unit of it over everything that can happen. For
-> counts, stand a bar on each value: that is the PMF. For measurements, lay a
-> curve and read areas: the PDF. Add up from the left and you have the CDF, which
-> answers "at most" and "between", and read backwards says which value.
-
-Our drawings show one village, one clinic and one experiment, and we chose the
-smooth curves.
-
-The doctor studies the reaction times. "Now I have to report them, and there is
-room for one number." The average is
-1.14 seconds and the median 0.95, and both
-claim to be typical. We can draw the crowd. Which one number should speak for
-it? That is [The Best Guess](/lectures/statistics/estimation/).
+The doctor gets the pen back with the sheet, reads it through and pins it up
+above the desk.
 
 [^1]: Real patients of the Cleveland Clinic, from the 1980s: Heart Disease
     data, UCI Machine Learning Repository, CC BY 4.0,

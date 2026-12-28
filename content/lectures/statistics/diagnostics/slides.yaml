@@ -8,9 +8,9 @@ slides:
 
       One dot drags the line down.
 
-      "Can one country spoil the line for all the others?"
+      "Without that one the line is much better."
     notes: |
-      The doctor's question. Each dot is a country in 2019, World Bank data, the
+      The doctor, with a thumb over one dot on the plot. Each dot is a country in 2019, World Bank data, the
       64 that the Bank counts as high income today. Spending is per person, in
       international dollars. Countries, not people, and no causes.
 
@@ -169,19 +169,12 @@ slides:
       how far off, not how far out. MM holds better.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: Two slopes under the plot
     body: |
-      Yes, one country can bend the line.
+      **1.33** with the United States, **1.59** without it.
 
-      Look at what the line leaves over, and report it with and without.
+      Countries only, and nothing about what spending would do.
     notes: |
-      1.33 years per extra 1,000 Int$ (HC3 95% interval 0.68 to 1.98), 1.59
-      without the United States. Countries only. Nothing about what spending
-      more would do.
-
-  - layout: statement
-    heading: Next
-    body: |
-      What if nature itself bends?
-    notes: |
-      The Line That Saw Nothing: curves.
+      Years of life expectancy per extra 1,000 Int$ (HC3 95% interval 0.68 to
+      1.98 for the first). A line in doublings fits better and is bent less. Look
+      at what the line leaves over, and report it with and without.

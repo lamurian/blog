@@ -17,9 +17,11 @@ params:
 ---
 
 
-"If I stop smoking, will I put on weight?" The doctor hears it often, has found
-some numbers, and carries them upstairs. "Smokers who stopped gained two and a
-half kilos more than smokers who did not. Because they stopped?"
+"If I stop smoking, will I put on weight?" a patient has asked the doctor. The
+doctor has found some numbers and takes them, and you, [upstairs from the heart
+clinic](/lectures/statistics/variation/). "Smokers who stopped gained two and a
+half kilos more than smokers who did not," says the doctor. "Because they
+stopped?"
 
 "You mean, what if the same people had not stopped?" says the statistician.
 
@@ -28,15 +30,15 @@ half kilos more than smokers who did not. Because they stopped?"
 "Not for any one of them. For all of them together, perhaps."
 
 The numbers come from US smokers aged 25 to 74, examined between 1971 and 1975
-and again in 1982, in the follow-up of a national health survey. The example is
-borrowed from Hernán and Robins, whose free book *Causal Inference: What If*
-works through it.[^1]
+and again in 1982, in the follow-up of a national health survey. The example
+follows Hernán and Robins, whose free book *Causal Inference: What If* works
+through it.[^1]
 
 Of their 1,629 smokers, 63 have no weight for 1982, and we
 set them aside for now. Of the other 1,566, 403 had stopped
-smoking by 1982. This chapter is only a short introduction to asking about
-causes when no lot decided who did what. And to be clear from the start:
-stopping smoking is worth far more than some kilos.
+smoking by 1982. We go only a little way here into asking about causes when no
+lot decided who did what. Stopping smoking, it should be said at once, is worth
+far more than some kilos.
 
 {{% lectures/code %}}
 
@@ -82,8 +84,8 @@ crude_ci
 
 ## One person, two futures
 
-Picture one smoker at the first examination. Two roads lead from there, one
-where they stop and one where they carry on. Each ends in 1982 on the scales.
+Picture one smoker at the first examination, with two roads ahead, to stop or to
+carry on. Each ends in 1982 on the scales.
 What stopping does to this person's weight is the difference between the two.
 
 {{% lectures/table id="tbl-futures" %}}
@@ -105,8 +107,9 @@ Each person in <a href="#tbl-futures" class="quarto-xref">Table 1</a> shows us 
 outcomes**, and the one that did not happen is the **counterfactual**. No test
 and no larger study fills in a question mark.[^2]
 
-We can hope for an average: the mean change if all these smokers had stopped,
-minus the mean change if none had. This is the **average causal effect**.
+What we can hope for is an average, the mean change if all these smokers had
+stopped minus the mean change if none had. This is the **average causal
+effect**.
 
 {{% lectures/code %}}
 
@@ -145,8 +148,8 @@ confidence interval 1.6 to 3.5). The
 interval allows for the play of chance and knows nothing about who chose to
 stop.
 
-Chance did not choose. At the first examination, when all still smoked, the
-future quitters were older (46 years against
+No lot chose them. At the first examination, when all still smoked, the future
+quitters were older (46 years against
 43), smoked fewer cigarettes a day
 (19 against
 21) and were a little heavier.
@@ -169,11 +172,12 @@ What is the gap when ages are compared like with like?
 1.  Under 50, those who stopped gained 6.29 kg and the others
     3.06.
 
-    gap: 3.23 kg
+    The gap is 3.23 kg.
 
-2.  From 50 on: 2.18 against -0.49, a loss.
+2.  From 50 on it is 2.18 against -0.49, a
+    loss.
 
-    gap: 2.68 kg
+    The gap is 2.68 kg.
 
 3.  Of 1,566 smokers, 1,041 are under 50. Mix the gaps in the
     shares of the two ages.
@@ -315,15 +319,15 @@ The trial we would run, and what we have instead.
 To read our data as if they came from that trial, three things must hold.
 
 First, among people alike in what we measured, who stopped must be as good as
-drawn by lot: whatever else made one of them stop has nothing to do with how
-their weight would have gone. This is **exchangeability**, the large
+drawn by lot, so that whatever else made one of them stop has nothing to do with
+how their weight would have gone. This is **exchangeability**, the large
 assumption, and the data cannot show it.
 
 Second, everybody must have had some chance of going either way, or we cannot
 learn what the other way would do for people like them. This is **positivity**.
 
 Third, "stopping" must mean one thing. This is **consistency**, and ours is
-shaky: stopping in 1972 and stopping last week both count.
+shaky, since stopping in 1972 and stopping last week both count.
 
 {{% lectures/deeper %}}
 The same in symbols, and why weighting works
@@ -407,13 +411,13 @@ hidden
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Grant the three for now. How do we compare like with like on nine things?
+We grant the three for now.
 
 ## One number for each smoker
 
-Ask one question about all nine together: for a smoker like this, how likely was
-stopping? A [logistic regression](/lectures/biostatistics/glm/) gives a chance
-for every smoker, the **propensity score**. People with the same score who did
+The nine can be boiled down to how likely stopping was for a smoker like this
+one. A [logistic regression](/lectures/biostatistics/glm/) gives that chance for
+every smoker, and it is called the **propensity score**. People with the same score who did
 and did not stop are, on average, alike in all that went into it.[^4]
 
 <figure id="fig-piles">
@@ -505,8 +509,9 @@ tapply(weight, q, sum)
 
 Do this for all 1,566, and the weights of each group add up to about
 1,566, the size of everybody. Each group now stands for everybody and, if the model is
-right, looks like everybody. On paper we have built the two worlds. This is
-**inverse probability weighting**. Did it work, at least for what we measured?
+right, looks like everybody. On paper we have built the two worlds, a method
+called **inverse probability weighting**. We can check whether it worked, at
+least for what we measured.
 
 <figure id="fig-balance">
 <img src="figures/fig-balance-1.svg" alt="Dot chart of twelve characteristics. Before weighting several gaps lie outside the dashed lines at plus and minus 0.1, the largest for age at 0.28 and for cigarettes a day at -0.22. After weighting all twelve dots sit close to zero, none further than 0.03." loading="lazy">
@@ -777,10 +782,10 @@ The two roads lean on different models and end close together
 (<a href="#fig-answer" class="quarto-xref">Figure 4</a>). That is some comfort about the models, and none about what both
 left out.
 
-Why was the simple figure too small? Those who stopped were older and heavier at
-the start, and in these data older and heavier people gained less.
+The simple figure was too small because those who stopped were older and heavier
+at the start, and in these data older and heavier people gained less.
 
-Read 3.4 kg as an average. It says little about one person: among
+Read 3.4 kg as an average. It says little about one person. Among
 those who stopped, the changes ran from a loss of
 22 kg to a gain of
 48 kg. It is also small beside what stopping
@@ -790,14 +795,9 @@ about 60 some 3.[^7]
 
 "So stopping causes 3.4 kilos," says the doctor.
 
-"If nothing is missing from our list," says the statistician.
+"If nothing is missing from our list," says the statistician. Weighting made our
+two groups alike in what we measured, and it can promise nothing about the rest.
 
-{{% lectures/takeaway %}}
-
-Adjusting can make two groups alike in what was measured. About the rest it
-promises nothing.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -898,16 +898,16 @@ range(smokers$gain[q == 1])
 
 Suppose an illness, which nobody wrote down, led some to give up smoking and
 took weight off them too. Weighting cannot balance what it has never seen. We
-can only ask how strong such a thing would have to be. Take a yes-or-no version of the question: did a person gain
-more than 10 kg?
+can only ask how strong such a thing would have to be. We take a yes-or-no
+version of the question, whether a person gained more than 10 kg.
 
 Weighted, 27 in 100 would have gained that much had all
 stopped, and 9 in 100 had none, a risk ratio of
 2.9. For something hidden to produce all of that, with stopping
 doing nothing, it would have to be tied both to stopping and to a large gain,
 over and above the nine. If the two ties are equally strong, each needs a risk
-ratio of at least 5.2: say, a trait 5.2 times as common
-among those who stopped, which makes a large gain 5.2 times as
+ratio of at least 5.2, for example a trait 5.2 times as
+common among those who stopped, which makes a large gain 5.2 times as
 likely.
 
 This number is the **E-value**.[^8] Nothing we measured is tied to stopping
@@ -1036,8 +1036,8 @@ ggplot(curve, aes(au, uy)) +
 
 Two holes are of another kind. The 63 without a weight in 1982 had been
 heavier at the start, and a weight was missing more often among those who
-stopped. We can weigh for that too: those who were weighed speak for people like them who were not. The answer
-is then 3.5 kg. And smokers who died before 1982 are not in the
+stopped. We can weigh for that too, by letting those who were weighed speak for
+people like them who were not, and the answer is then 3.5 kg. And smokers who died before 1982 are not in the
 file at all, since nobody could ask them whether they had stopped. If stopping
 changes who survives, comparing survivors misleads, and no weighting of ours
 mends it.
@@ -1170,28 +1170,32 @@ Two chances to be right: the doubly robust estimate
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Other roads to a cause
 
-> Among these smokers, those who stopped gained 2.5 kg more than
-> those who did not, but they were different people. Had all of them stopped,
-> rather than none, we estimate 3.4 kg more on average by 1982
-> (95% confidence interval 2.5 to 4.4). That
-> holds if what we measured accounts for who stopped, and it speaks of people in
-> the 1970s who lived to be asked. It is no reason to keep smoking.
-
-We left out [mediation](/lectures/psychological-statistics/path/) (by what route an effect
-travels). The course [Causal Inference](/lectures/causal-inference/) takes up
-[instruments](/lectures/causal-inference/instruments/) (nudges towards a treatment that
-touch the outcome in no other way),
+We have said nothing about
+[mediation](/lectures/psychological-statistics/path/), which asks by what route
+an effect travels. The course [Causal Inference](/lectures/causal-inference/)
+takes up [instruments](/lectures/causal-inference/instruments/) (nudges towards
+a treatment that touch the outcome in no other way),
 [treatments that change over time](/lectures/causal-inference/time-varying/) and
-[matching](/lectures/causal-inference/matching/).
+[matching](/lectures/causal-inference/matching/), and
 [Hernán and Robins](https://miguelhernan.org/whatifbook) go much further.
 
-The statistician looks once more at the list of nine. "Who chose those?" We did,
-from what we already believed about who stops smoking and what moves weight.
-Nothing in the file could have told us. We leaned on what we already believed.
-May one do that openly, with numbers? That is
-[What We Believed Before](/lectures/statistics/bayes/).
+## What to tell the patient
+
+The doctor goes downstairs with an answer.
+
+{{% lectures/takeaway %}}
+
+Among these smokers, those who stopped gained 2.5 kg more than
+those who did not, but they were different people. Had all of them stopped instead of none, we estimate
+3.4 kg more on average by 1982 (95% confidence interval
+2.5 to 4.4). That holds if the nine things
+cover who stopped. It speaks of people in the 1970s who lived to be asked, and it
+cannot say what one patient's scales will show. A few kilos on average are no
+reason to keep smoking.
+
+{{% /lectures/takeaway %}}
 
 [^1]: Hernán, M. A., & Robins, J. M. (2020). *Causal Inference: What If*.
     Chapman & Hall/CRC. Free at <https://miguelhernan.org/whatifbook>. We read

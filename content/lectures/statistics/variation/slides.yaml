@@ -10,9 +10,10 @@ slides:
 
       "Who is wrong?" asks the doctor.
     notes: |
-      The report on our 303 heart patients came back with "How do you know?" in
-      the margin, from the statistician. The doctor brings them a side problem
-      first. Systolic pressure is the upper number. Take a vote: who is wrong?
+      The clinic's report on a folder of 303 patients came back with "How do you
+      know?" in the margin, from the statistician. The doctor brings them a side
+      problem first. Systolic pressure is the upper number. Take a vote on who
+      is wrong.
 
   - layout: statement
     heading: '"Probably neither"'
@@ -180,22 +181,12 @@ slides:
       crooked sample is made at the plan, before anybody adds anything up.
 
   - layout: statement
-    heading: What we tell the doctor
+    heading: One line of the report
     body: |
-      Neither team need be wrong.
+      Cholesterol averages **246 mg/dL**, plausibly **240 to 252**.
 
-      Report each answer with its range, and check how the people were chosen.
+      For patients **like these**, who are a waiting room.
     notes: |
-      And the margin: our 303 patients have a mean cholesterol of 246 mg/dL,
-      plausible values 240 to 252, for patients like these. They were referred, so
-      they are not a town.
-
-  - layout: statement
-    heading: Next
-    body: |
-      Scatter comes from chance.
-
-      How do you do sums with chance?
-    notes: |
-      The next chapter: The Same Day. Two children of one family fall ill on the
-      same day.
+      Neither team need be wrong: report each answer with its range, and check
+      how the people were chosen. Our 303 rows (one patient appears twice) were
+      patients sent to one clinic, so they are not a town.

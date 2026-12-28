@@ -17,17 +17,20 @@ params:
 ---
 
 
-The doctor comes up the stairs with a printout about a real trial in Kumasi, a
-city in Ghana. In it 32 public health centres looked after adults whose high
-blood pressure was not under control.[^1] A year later some had it below
-140/90 mm Hg, which counts as under control, and some did not.
+The doctor has just put a printout on your desk at the heart clinic. It reports
+a real trial in Kumasi, a city in Ghana, in which 32 public health centres
+looked after adults whose high blood pressure was not under control.[^1] A
+year later some had it below 140/90 mm Hg, which counts as under control, and
+some did not.
 
-"All centres together: about half," says the doctor. "Centre number 23:
-16 of 19. That is 84 in 100. Whatever they are
-doing, it works. Send everybody there."
+"All the centres together managed about half," says the doctor. "Centre number
+23 managed 16 of 19. That is 84 in 100. Whatever
+they are doing, it works. If it were up to me, I would send everybody there."
 
-**The statistician** reads the line twice. "What would you have said about that
-centre yesterday, before you saw this?"
+You take it upstairs together. The statistician, who has been asking us awkward
+things since [our own report](/lectures/statistics/variation/) went up there,
+reads the line twice. "What would you have said about that centre yesterday,
+before you saw this?"
 
 "Nothing. I had never heard of it."
 
@@ -37,11 +40,12 @@ centre yesterday, before you saw this?"
 
 "Then you did believe something. Let us write it down."
 
-Writing it down is the start of **Bayesian** statistics, after Thomas Bayes.
-This chapter is a short introduction, and its
-end says what it leaves out. (We count only patients with a full reading at 12
-months. [What the Blanks Know](/lectures/statistics/missing/) would ask about
-the other 119 of 757.)
+Writing such a belief down is the start of **Bayesian** statistics, named after
+Thomas Bayes. This chapter only introduces it, and the course [Bayesian
+Statistics](/lectures/bayesian-statistics/) goes further. Patients without both
+pressure numbers at 12 months, 119 of 757, are
+left out here, and [What the Blanks Know](/lectures/statistics/missing/) is
+about people like them.
 
 {{% lectures/code %}}
 
@@ -75,26 +79,26 @@ c(k = k[23], n = n[23], share = k[23] / n[23]) # centre 23
 
 ## Somebody has to be top
 
-The doctor's method is everybody's: rank the centres and take the winner. To
-test it, we **simulate** a district with nothing to find. Its 32 centres have the sizes of the real ones, and in
-every one of them each patient has the same chance of control,
-51 in 100.
+The doctor ranks the centres and takes the winner, as most of us would. But centre
+23 caught the eye only after all 32 had been looked at, so we need to know how
+high the best of 32 gets when there is nothing to find. We **simulate** such a
+district, with 32 centres of the real sizes in which every patient has the same
+chance of control, 51 in 100.
 
 <figure id="fig-luck">
 <img src="figures/fig-luck-1.svg" alt="Two panels of 32 dots, sorted from lowest to highest share of patients with controlled pressure. The real centres rise from 16 to 84 in 100. The simulated identical centres also rise steadily, from 27 to 79 in 100. In each panel the top dot is marked." loading="lazy">
 <figcaption>Figure 1: One dot, one health centre. Identical centres (below, simulated) also line up from poor to splendid.</figcaption>
 </figure>
 
-The lower panel of <a href="#fig-luck" class="quarto-xref">Figure 1</a> has a winner and a loser too, and neither earned it.
-Over 10,000 such districts the top centre typically shows
-74 in 100 and the bottom one
-27, from luck alone.
+The identical centres in <a href="#fig-luck" class="quarto-xref">Figure 1</a> have a winner and a loser too. Over 10,000 such
+districts the top centre typically shows 74 in 100 and
+the bottom one 27, from luck alone.
 
-Centre 23, with 84, does beat that: only about
-5 of 100 such districts have a winner
-so high, so luck alone rarely does that. But the ranking cannot say how much of
-the 84 is luck. For that we need the belief from before, and
-we practise on something small.
+Centre 23 does beat that, since only about
+5 of 100 such districts have a winner as
+high as 84. The ranking still cannot say how much of the
+84 is luck. For that we need what we believed before, and we
+practise on something small.
 
 {{% lectures/code %}}
 
@@ -146,40 +150,38 @@ ggplot(ladder, aes(place, share)) +
 
 ## A belief, drawn as a curve
 
-Remember the ten patients of
-[Which World Fits?](/lectures/statistics/likelihood/), from our heart folder:
-six had chest pain during the exercise test. A **world** was a possible share
-of all such patients who get the pain.
+The ten patients of [Which World Fits?](/lectures/statistics/likelihood/) are
+small enough. They were drawn from our folder of 303 patients examined at the
+Cleveland Clinic in the 1980s, and six of them had chest pain during the exercise
+test. A **world** is a possible share of all such patients who get that pain.
 
-The doctor had an idea before those ten. "At my last clinic it was about 3 in
-10," says the doctor (a memory we invented), without being sure.
+The doctor had an idea before seeing those ten. "At my last clinic it was about 3
+in 10," says the doctor (a memory we invented).
 
-So draw it. Over every world, put a height that says how much you believe in it
-before seeing a patient. This curve is the **prior**. The patients give a second
-curve, the likelihood: how often each world would hand us six of ten. Multiply
+Over every world we draw a height that says how much we believe in it before
+seeing a patient. This curve is the **prior**. The patients give a second one, the
+likelihood, which shows how often each world would hand us six of ten. We multiply
 the two, world by world, so that a world stays high only if it was believable
-*and* explains the data. Then stretch the result until the area under it is 1
-again. This third curve is the **posterior**: what to believe afterwards.
+*and* explains the data. Stretched until the area under it is 1 again, the result is the **posterior**, what to believe afterwards.
 
 <figure id="fig-update">
 <img src="figures/fig-update-1.svg" alt="Three humps over the share of patients with pain, from 0 to 100 percent. The dashed prior peaks near 25 percent, the dotted likelihood at 60 percent, and the solid posterior between them near 44 percent, taller and narrower than the other two." loading="lazy">
 <figcaption>Figure 2: Before (dashed, invented), the ten patients (dotted) and after (solid). After lies between, and is narrower.</figcaption>
 </figure>
 
-In <a href="#fig-update" class="quarto-xref">Figure 2</a> the patients pull the belief to the right, and the old belief holds
-it back. For curves of this family the multiplying comes down to counting. A
-prior is worth some imaginary patients: here the doctor has "seen" ten, three
-with pain.
+In <a href="#fig-update" class="quarto-xref">Figure 2</a> the posterior lies between the old belief and the ten patients. For
+curves like these the multiplying is only counting, because a prior is worth a
+number of imaginary patients. The doctor's is worth ten, three of them with pain.
 
 {{% lectures/walkthrough id="1" %}}
 What does the doctor believe after the ten patients?
 <!--slot-->
 
-1.  The patients the doctor imagines, with and without pain:
+1.  Take the patients the doctor imagines, with and without pain.
 
     3 with, 7 without
 
-2.  The patients we have seen:
+2.  Take the patients we have seen.
 
     6 with, 4 without
 
@@ -227,15 +229,6 @@ after[["pain"]] / sum(after)
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-[How a Machine Sees a Patient](/lectures/artificial-intelligence/mathematics/#believing-means-updating)
-used the same rule on a test, with two worlds, diseased or not.
-
-{{% lectures/takeaway %}}
-
-A posterior is what you believed before, reshaped by what you have seen.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -283,22 +276,23 @@ What does the doctor believe after the ten patients?
 
 ## Now you may say it
 
-Now refuse to lean, and start with every share equally believable: a
-**flat prior**, a level line. After six of ten, the middle of the posterior,
-with half of the area on each side, is at 59 in 100.
+Suppose you refuse to favour any share beforehand and start with all of them
+equally believable. This is a **flat prior**, drawn as a level line. After six of
+ten, the posterior has half of its area below 59 in 100 and
+half above.
 
-The central 95% of the area gives the sentence that everybody wants to say about
-an interval, and now may: **given this prior and this model, the share lies
-between 31 and 83 in 100 with a
-probability of 95%.** It is called a 95% **credible interval**.
+The central 95% of the area allows the sentence that everybody wants to say about
+an interval. **Given this prior and this model, the share lies between
+31 and 83 in 100 with a
+probability of 95%.** This range is a 95% **credible interval**.
 
 The confidence interval of [Two Honest Teams](/lectures/statistics/variation/)
 promises only that its recipe catches the truth in about 95 samples of 100, and
 gives no probability to the range in your hand.
 
-The price is "given this". The model says that our ten are a fair
-draw, each with the same chance of pain. No prior turns patients sent to one
-heart clinic into everybody.
+"Given this model" is a real condition. The model takes our ten to be a fair draw,
+each with the same chance of pain, and no prior turns patients sent to one heart
+clinic into everybody.
 
 {{% lectures/code %}}
 
@@ -314,8 +308,8 @@ qbeta(c(0.025, 0.5, 0.975), 1 + 6, 1 + 4)
 ## Two colleagues, two beliefs
 
 A colleague from the ward for the very ill would have said 7 in 10, just as
-firmly (invented too). Ten imaginary patients each, pointing opposite ways. Show
-both of them our data.
+firmly (invented too), which is ten imaginary patients pointing the other way. We
+show both of them our data.
 
 <figure id="fig-priors">
 <img src="figures/fig-priors-1.svg" alt="Two panels. After 10 patients the two posterior curves are broad and clearly apart, centred near 45 and 65 in 100. After 302 patients both are tall, narrow and almost on top of each other, near 33 and 34." loading="lazy">
@@ -324,18 +318,18 @@ both of them our data.
 
 After ten patients the doctor stands at
 45 in 100 and the colleague at
-65. That disagreement is
-honest. After all 302 in the folder, 99 of them with pain
-(<a href="#fig-priors" class="quarto-xref">Figure 3</a>), the two stand at
-33 and
-34. Enough data shout down
-a moderate prior.
+65. The folder has 302 different patients, one row appearing
+twice, and 99 of them had pain. After all of them (<a href="#fig-priors" class="quarto-xref">Figure 3</a>) the two
+stand at 33 and
+34, so a moderate prior has
+little say once there is much data.
 
-With little data the prior matters. Write it down before seeing results. Say where it comes from:
-earlier studies, experts asked in a structured way, or a deliberately mild one
-that only rules out the absurd. Then try other reasonable priors and report how
-far the answer moves, a **sensitivity analysis**.[^2] And beware: a world
-that the prior calls impossible stays impossible, whatever the data say.
+With little data the prior matters. Write it down before seeing results and say
+where it comes from, such as earlier studies, experts asked in a
+structured way or a deliberately mild choice that only rules out the absurd. Then
+try other reasonable priors and report how far the answer moves, which is called a
+**sensitivity analysis**.[^2] A world that the prior calls impossible stays
+impossible, whatever the data say.
 
 {{% lectures/deeper %}}
 Curves that stay in their family
@@ -358,6 +352,10 @@ $$\frac{a+k}{a+b+n} = w \, \frac{a}{a+b} + (1-w) \, \frac{k}{n}$$
 
 with <span class="lc-nowrap">\(w = (a+b)/(a+b+n)\).</span> The answer is a weighted average of the prior mean
 and the data, and the weight of the prior falls as \(n\) grows.
+
+**Two worlds only.**
+[How a Machine Sees a Patient](/lectures/artificial-intelligence/mathematics/#believing-means-updating)
+used the same rule on a test, with the two worlds diseased or not.
 
 **What did the prior expect?** Before the data, a prior and a model together say
 how often each count should turn up. This is the **prior predictive**
@@ -402,10 +400,6 @@ max(abs(h / sum(h * 0.001) - dbeta(grid, 9, 11)))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-The doctor objects. "You could do that with a pencil. What if the
-curves will not multiply so nicely?"
-
 {{% lectures/code %}}
 
 ``` r
@@ -452,23 +446,25 @@ Curves that stay in their family
 
 ## A walker in the fog
 
-For most models they will not. One thing stays easy: for any single world we can
-work out prior times likelihood, the height of the hill at one point.
+"You did that with a pencil," says the doctor, who doubts that every pair of curves
+is so obliging. Most are not. For any single world, though, we can still work out
+prior times likelihood, which is the height of the hill at one point.
 
-So picture a walker on that hill in thick fog, who feels the height underfoot
-and can probe one other spot with a stick. Pick a spot a random step away. If it
-is higher, go there. If it is lower, go there with a chance equal to the ratio
-of the heights. Otherwise stay, and count this spot once more.
+Picture a walker on that hill in thick fog, who feels the height underfoot and can
+probe one other spot with a stick. The walker picks a spot a random step away. If
+it is higher, the walker goes there. If it is lower, the walker goes there with a
+chance equal to the ratio of the heights, and otherwise stays and counts the old
+spot once more.
 
 {{% lectures/walkthrough id="2" %}}
 The walker is at 5 in 10 and probes 3 in 10. Does the walker go?
 <!--slot-->
 
-1.  The height where the walker stands, the chance of six in ten in that world:
+1.  Find the height where the walker stands, the chance of six in ten in that world.
 
     0.205
 
-2.  The height at the probed spot:
+2.  Find the height at the probed spot.
 
     0.037
 
@@ -546,6 +542,12 @@ matters both ways: tiny steps crawl, huge ones are nearly always refused.
 Neighbouring footprints are alike, so 18,000 of them are worth
 far fewer independent draws, the **effective sample size**.
 
+**Bigger hills.** [Engines such as Stan](/lectures/bayesian-statistics/computation/)
+send far cleverer walkers over far larger hills, and the same course goes on to
+[comparing models](/lectures/bayesian-statistics/comparison/). *Bayes Rules!* by
+Johnson, Ott and Dogucu is a gentle next step,
+[free to read online](https://www.bayesrulesbook.com/).
+
 {{% lectures/code %}}
 
 ``` r
@@ -605,15 +607,16 @@ rbind(walkers = quantile(kept, c(0.025, 0.5, 0.975)),
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Send four walkers, from four corners of the map.
+We send four walkers, from far apart, onto the hill for six of ten with a flat
+prior.
 
 <figure id="fig-walk">
 <img src="figures/fig-walk-1.svg" alt="Four traces, one below the other, of a walker's position over 100 steps. The walkers start at 2, 35, 75 and 98 percent. Each is soon inside the shaded band from 31 to 83 percent and then wanders up and down within and around it, with flat stretches where a step was refused." loading="lazy">
 <figcaption>Figure 4: Simulated: four walkers, their first 100 steps. The band holds the middle 95% of the posterior.</figcaption>
 </figure>
 
-Even those who start far out in <a href="#fig-walk" class="quarto-xref">Figure 4</a> soon find the hill. Now let each take
-5,000 steps, drop the first 500 and pile up the footprints.
+In <a href="#fig-walk" class="quarto-xref">Figure 4</a> even those who start far out soon find the hill. Let each take 5,000
+steps, drop the first 500 and pile up the footprints.
 
 <figure id="fig-draws">
 <img src="figures/fig-draws-1.svg" alt="A histogram of the walkers' positions over shares from 0 to 100 percent, with a smooth curve on top. The bars follow the curve closely: a single broad hill with its top at 60 percent." loading="lazy">
@@ -623,9 +626,8 @@ Even those who start far out in <a href="#fig-walk" class="quarto-xref">Figure 
 The footprints of <a href="#fig-draws" class="quarto-xref">Figure 5</a> put the middle at 59 in 100 and the
 95% range from 32 to 83, where the formula said
 31 to 83. Without a formula the
-first check is that several walkers tell the same story. If they
-end up in different places, trust none of them. If they agree, that is good news
-and still no proof.
+first check is that several walkers agree. Walkers that end up in different places
+cannot be trusted, and agreement is still no proof.
 
 {{% lectures/code %}}
 
@@ -662,26 +664,27 @@ ggplot(prints, aes(at)) +
 
 ## The centres borrow from each other
 
-What should we have believed about centre 23 yesterday? It is one of 32 centres
-in one city. The others can tell us what such centres are like: how they do on average, and how much they truly differ once luck is
-allowed for. That is a prior that nobody had to invent. A model with these two
-floors, patients inside centres and centres inside a city, is a **hierarchical
-model**. Fitted here, it says what a centre is worth before its own patients:
+Now the statistician's question about yesterday has an answer. Centre 23 is one of
+32 in one city, and together they tell us how such centres do on average and how
+much they truly differ once luck is allowed for. That is a prior that nobody had to
+invent. A model with these two floors, patients inside centres and centres inside a
+city, is a **hierarchical model**. Fitted here, it says what a centre is worth
+before its own patients are counted.
 
-23 imaginary patients, 12 of them with their pressure under
-control. That is 51 in 100 on average, with 95 centres in 100
-between 31 and 70. Now count as
-before.
+It is worth 23 imaginary patients, 12 of them with their
+pressure under control. That is 51 in 100 on average, with 95
+centres in 100 between 31 and
+70. Now we count as before.
 
 {{% lectures/walkthrough id="3" %}}
 What is left of 16 out of 19?
 <!--slot-->
 
-1.  What every centre borrows from the others, as controlled out of all:
+1.  Take what every centre borrows from the others, as controlled out of all.
 
     11.6 of 23.0
 
-2.  What centre 23 has seen itself:
+2.  Take what centre 23 has seen itself.
 
     16 of 19
 
@@ -715,26 +718,23 @@ borrowed + own
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-Do the same for all 32.
-
 <figure id="fig-pull">
 <img src="figures/fig-pull-1.svg" alt="32 rows, one for each centre, sorted by their own share. Each has a ring at its own share and a dot nearer to the average of 51 in 100. The rings reach from 16 to 84, the dots only from 35 to 66. The longest moves are at both ends. Centre 23, at the top, moves from 84 to 66 and stays highest." loading="lazy">
 <figcaption>Figure 6: Each line is a centre, from its own share (ring) to the figure that borrows from the others (dot). Brown: centre 23.</figcaption>
 </figure>
 
 Every centre in <a href="#fig-pull" class="quarto-xref">Figure 6</a> moves towards the average, the far-out ones most of all.
-Those with few patients give up the largest part of their own story: with
+With
 14 patients 62 in 100 of the answer is
-borrowed, with 26 patients 47. This pull
+borrowed, and with 26 patients 47. This pull
 is **shrinkage**, the same caution as with a
 [restaurant with two reviews](/lectures/psychological-statistics/mixed/#two-reviews-do-not-make-a-ranking)
 or a [small study with a huge effect](/lectures/psychological-statistics/meta/).
 
-Does the wonderful centre stay wonderful? Partly. It is still first, and
-given the model it is better than the average centre with a probability of
-about 98 in 100. The probability that it is
-the best of all 32 is only about 34 in 100.
+"Is it still the wonderful one?" asks the doctor. Partly. It is still first, and
+given the model it is better than the average centre with a probability of about
+98 in 100. The probability that it is the
+best of all 32 is only about 34 in 100.
 
 {{% lectures/keynumber %}}
 66 in 100
@@ -796,15 +796,16 @@ vague prior of their own and add up over a grid.
 The mixed model says 66, pulling towards the average of its own
 kind of care says 67, and the full version says 64,
 from 48 to 82. The middle
-holds. The range widens, as announced.
+holds, and the range is wider once \(a\) and \(b\) are no longer treated as
+known.
 
 **Does the model make data like ours?** A **posterior predictive** check invents
 new data from the fitted model and compares them with the real ones.
 Here we invent 10,000 districts of 32 centres each.
 
 The spread, the top and the bottom of the real district all lie inside what the
-model produces. That does not prove the model. It could have failed, and did
-not.
+model produces. The model could have failed this check and did not, which still
+does not prove it.
 
 **What to report.** Kruschke's guidelines ask, in short, for: the model and each
 prior with its reason; how the posterior was computed, with the checks on the
@@ -996,38 +997,34 @@ How centres lend patients, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## Nobody is moved yet
 
-> Before its patients were counted, centre 23 was one of 32. We would have said
-> 51 in 100, with 95 chances in 100 that its share lay between
-> 31 and 70. After 16 of
-> 19 it is 66. It is probably a good centre, and probably
-> less good than it looks. Do not move anybody yet. Go and see what they do, and
-> count their next patients.
+You tell the doctor that before its patients were counted we would have said
+51 in 100 about centre 23, with 95 chances in 100 between
+31 and 70.
 
-Nothing here says *why* centre 23 does well. Chance decided which centres got
-nurses trained to treat, and centre 23 is one of 16 that did. Nobody was
-assigned by chance to this one, so its patients, staff or cuff may differ.
+{{% lectures/takeaway %}}
 
-"And the next time," says the doctor, "do I have to do it this way?"
+After 16 of 19 patients under control, our figure for centre 23 is
+66 in 100. It is probably a good centre, and probably less good
+than it looks.
 
-It pays when data are few and there is real knowledge from before, when many
-small groups can lend to one another, and when no formula fits. With much data
-and a mild prior the answers usually come close to the other kind. Experts still
-argue about where priors should come from and how to choose between hypotheses.
-And [looking again and again](/lectures/statistics/multiplicity/) until the
-posterior pleases still raises false alarms.
+{{% /lectures/takeaway %}}
 
-The course [Bayesian Statistics](/lectures/bayesian-statistics/) goes on to
-[engines such as Stan](/lectures/bayesian-statistics/computation/), which send far cleverer
-walkers over far larger hills, and to
-[comparing models](/lectures/bayesian-statistics/comparison/). *Bayes Rules!* by Johnson, Ott
-and Dogucu is a gentle next step,
-[free to read online](https://www.bayesrulesbook.com/).
+Nothing here says *why* it does well. Chance decided which centres got nurses
+trained to treat, and centre 23 is one of 16 that did. Nobody was assigned by
+chance to this one, so its patients, staff or cuff may differ.
 
-We now have more tools than the doctor has questions. Which one, and who
-decides? That is for the last chapter,
-[Ten Analysts, Ten Answers](/lectures/statistics/practice/).
+"Do I have to do it this way every time?" asks the doctor. It pays when data are
+few and there is real knowledge from before, when many small groups can lend to one
+another, and when no formula fits. With much data and a mild prior the answers
+usually come close to those of the other kind. Experts still argue about where
+priors should come from and how to choose between hypotheses, and
+[looking again and again](/lectures/statistics/multiplicity/) until the posterior
+pleases still raises false alarms.
+
+Nobody will be moved on the strength of a printout. The doctor will write to centre 23 to arrange a visit, watch what they do
+there and count their next patients.
 
 [^1]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
     insurance coverage with or without a nurse-led task shifting strategy for

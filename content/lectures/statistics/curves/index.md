@@ -17,20 +17,19 @@ params:
 ---
 
 
-The doctor comes up the stairs with a finding. "Age has nothing to do with the
-diastolic pressure." That is the lower of the two numbers, the pressure between
-heartbeats. "I ran a line through 5,236 adults. It is flat."
+The doctor, leaving the [folder of 303 patients](/lectures/statistics/variation/)
+for once, comes up
+the stairs from the heart clinic with a finding for the statistician. "Age has
+nothing to do with the diastolic pressure," says the doctor, meaning the lower of
+the two numbers, the pressure between heartbeats. "I ran a line through
+5,236 adults and it is flat."
 
-"How do you know?" says the statistician.
-
-"The line explains 1 part in 1,000."
-
+The statistician asks what the finding rests on. The doctor says that the line
+explains 1 part in 1,000, and the statistician replies,
 "That tells me about the line."
 
-The adults are real: people of 18 and over from NHANES, a US national health
-survey, examined in 2017 and 2018 (297 had no reading). We
-ignore the survey's weights, so what follows speaks of these people and not of
-the whole US.
+The adults are real, aged 18 and over, from NHANES, a US health survey of
+2017 and 2018, and 297 of them had no reading. We ignore the survey's weights, so we speak only of these people.
 
 {{% lectures/code %}}
 
@@ -62,9 +61,9 @@ summary(line)$r.squared
 ## A flat line through a hill
 
 The doctor's [straight line](/lectures/biostatistics/cor/) rises by
-0.2 mm Hg for every ten years of age. How much of
-the differences between people goes with a line is measured by **R squared**: 0
-for none of it, 1 for all. Here it is 0.001.
+0.2 mm Hg for every ten years of age. **R
+squared** measures how much of the differences between people goes with a line,
+from 0 for none of it to 1 for all. Here it is 0.001.
 
 The slope is small, yet more than luck would easily give. If there were no
 straight-line trend at all, a slope at least this steep would turn up in about
@@ -80,19 +79,13 @@ straight-line trend at all, a slope at least this steep would turn up in about
 
 The lower panel is anything but flat. People of 18 average
 64 mm Hg, people of 50 average 78, and people
-of 80 are back to 66. The line was asked one question: up or
-down, per year of age? Up for thirty years and then down for thirty comes to
-roughly neither.
+of 80 are back to 66. A straight line can only say whether
+pressure goes up or down with each year of age, and going up for thirty years and
+down for thirty comes to roughly neither.
 
-{{% lectures/takeaway %}}
-
-A line that finds nothing has looked only for a line.
-
-{{% /lectures/takeaway %}}
-
-A warning before the hill gets a story. The picture compares different people at
-one moment, and does not follow anyone growing old. The older ones were born in other
-decades, they are the ones still alive, and 6 in 10 of
+The hill compares different people at one moment and does not follow anyone
+growing old. The older ones were born in other decades, they are the ones still
+alive, and 6 in 10 of
 those aged 70 and over take medicine for blood pressure. A study that did follow
 untreated people over the years also saw diastolic pressure rise and, after 50 to
 60, fall.[^1] (In our file 80 means 80 or older.)
@@ -185,18 +178,17 @@ half".
 
 With 100 patients, the number finds the link 81
 times in 100, the two halves only 61 times. To
-get level again, the halves need about 157 patients. Altman and Royston put it
-this way: splitting at the middle costs as much as throwing away a third of the
-data.[^2]
+get level again, the halves need about 157 patients. Altman and Royston compare
+splitting at the middle with throwing away a third of the data.[^2]
 
-"Then," says the doctor, "I will find the cut where the difference shows." That
-is worse.
+The doctor offers to find the cut where the difference shows, which is worse
+still.
 
 In simulated studies where there is nothing to find, trying every cut and keeping
 the best gives a "significant" difference (p below 0.05)
 41 times in 100; a single cut fixed beforehand,
-5. The hunt is
-[many tests in a coat](/lectures/statistics/multiplicity/).
+5. Trying every cut is running
+[many tests and reporting the best one](/lectures/statistics/multiplicity/).
 
 {{% lectures/deeper %}}
 Why a split at the middle costs a third
@@ -253,9 +245,6 @@ cor(x > 0, y)^2 / cor(x, y)^2 # by simulation
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So the doctor keeps the number and asks for a line that bends.
-
 {{% lectures/code %}}
 
 ``` r
@@ -318,12 +307,13 @@ Why a split at the middle costs a third
 
 ## A polynomial bends everywhere at once
 
-The oldest way is to give the line a second ingredient, age times age, which
-draws one smooth arch.
+The doctor gives up the cut and asks for a line that can bend, with age kept as a
+number. The oldest way is to give the line a second ingredient, age times age,
+which draws one smooth arch.
 
 Its R squared is 0.138. Add higher powers of age for more
-freedom. Such a curve, a **polynomial**, has a flaw: every power runs across all
-ages, so one end pulls at the other. To watch that, we *invent* a change.
+freedom. Such a curve is a **polynomial**, and its flaw is that every power runs
+across all ages, so one end pulls at the other. To watch that, we *invent* a change.
 Pretend that everybody of 70 and over had read 10 mm Hg higher, and fit again.
 An honest curve should move for the old only.
 
@@ -393,22 +383,22 @@ ggplot(shift, aes(age, change)) +
 
 ## A ruler that bends where you let it
 
-We want a ruler with joints. Start with one.
+We want a ruler with joints, and we begin with a single joint.
 
 {{% lectures/walkthrough id="2" %}}
 What does a ruler with one hinge at 50 say at 30 and at 70?
 <!--slot-->
 
-1.  At the hinge, age 50, the ruler reads, in mm Hg:
+1.  Read the ruler at the hinge, age 50, in mm Hg.
 
     80.12
 
-2.  Below 50 it climbs 0.478 a year. At 30, twenty years earlier:
+2.  Below 50 it climbs 0.478 a year, so go back twenty years to 30.
 
     80.12 − 20 × 0.478 =
     70.6
 
-3.  Above 50 it falls 0.474 a year. At 70:
+3.  Above 50 it falls 0.474 a year, so go on twenty years to 70.
 
     80.12 − 20 × 0.474 =
     70.6
@@ -448,14 +438,13 @@ summary(hinge)$r.squared
 One hinge already gives an R squared of 0.138. But the corner is
 sharp, and we chose 50 after looking at the hill.
 
-Draughtsmen drew smooth lines with a thin bent strip. Its namesake, the
-**spline**, is made of pieces of curve joined at chosen ages, the **knots**, so
+A **spline**, named after the draughtsman's bent strip, is made of pieces of curve joined at chosen ages, the **knots**, so
 smoothly that no joint shows.
 Beyond the outer knots we make it run straight, which keeps the ends calm (a
 **natural**, or restricted, cubic spline).
 
 Use few knots, decide how many before looking at results, and spread them by the
-data: here at the ages below which a quarter, half and three quarters of the
+data. Ours sit at the ages below which a quarter, half and three quarters of the
 people fall, plus one at each end.
 
 <figure id="fig-spline">
@@ -471,7 +460,7 @@ once the line may bend. The straight one found 0.1%.
 
 {{% /lectures/keynumber %}}
 
-Most differences between people stay unexplained. Here, anything from one inner
+Here, anything from one inner
 knot to seven tells the same story. A review of spline software found that such
 choices matter more than which kind of spline is used.[^3]
 
@@ -551,9 +540,6 @@ ggplot(parts, aes(age, value)) +
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"Who chose the knots?" asks the doctor.
-
 {{% lectures/code %}}
 
 ``` r
@@ -589,7 +575,8 @@ Building the spline by hand
 
 ## The price of a wiggle
 
-We did. There is another way: give the curve plenty of freedom and charge it for
+"Who chose the knots?" asks the doctor. We did. The other way is to leave less of
+the choosing to us, by giving the curve plenty of freedom and charging it for
 wiggling. A **penalty** sets the exchange rate between running near the points
 and staying calm. <a href="#fig-wiggle" class="quarto-xref">Figure 6</a> shows three rates on 300 people drawn by lot from
 ours, few enough for trouble.
@@ -604,8 +591,8 @@ free numbers it has spent. The stiff curve
 spends 1, as a straight line does, and the loose one
 19. The bottom one spends 3.4, with a
 penalty that the computer chose from the data by a rule called REML.[^4] With
-all 5,236 people it affords 6.1: more
-people can pay for more shape.
+all 5,236 people it affords 6.1, because
+more people can pay for more shape.
 
 A model that adds up such curves and other measurements is an **additive
 model**. The price is that the data chose the shape you then describe, and a very
@@ -735,7 +722,8 @@ Penalised least squares, REML and the trace
 ## Read the picture and its band
 
 The doctor wants the coefficients. They are weights of building blocks, and mean
-nothing one at a time. Read a curve like a growth chart: go to an age, look up.
+nothing one at a time. Read a curve as you would a growth chart, by going to an
+age and looking up.
 
 {{% lectures/table id="tbl-read" %}}
 <div class="table-scroll">
@@ -753,9 +741,8 @@ nothing one at a time. Read a curve like a growth chart: go to an age, look up.
 Table 1: The additive model's curve at five ages.
 {{% /lectures/table %}}
 
-Each interval holds plausible values for the average at that age (95%
-confidence), not for one person, who may be far from it. A clinic often asks for
-a difference.
+Each interval is for the average at that age (95% confidence), and one person
+may be far from it.
 
 {{% lectures/walkthrough id="3" %}}
 How much lower is the average at 70 than at 50?
@@ -798,14 +785,9 @@ c(at = two %*% coef(full),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-That compares different people. It is not what will happen to your patient over
-the next twenty years.
+That compares different people and does not foretell your patient's next twenty
+years.
 
-{{% lectures/takeaway %}}
-
-Read a curve by its picture and its band, not by its coefficients.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Testing the bend, wider bands, men and women, past the data
 <!--slot-->
@@ -1042,11 +1024,11 @@ yes-or-no event) and a bendable curve for BMI.
 
 Of 9,109 people, 1,169 died in that time
 (25, followed a little short of nine years, count as alive). The straight
-line finds little: with no straight-line trend at all, one
-this steep would turn up in about 10 studies in 100
-(p = 0.10).
+line finds little. With no straight-line trend at all, chance would still give
+one this steep in about 10 studies in 100 (p =
+0.10).
 
-The curve finds a great deal. For a man of 60 it puts the risk at
+For a man of 60 it puts the risk at
 30% with a BMI of 18, lowest near 28 at about
 12%, and 22% at 45. In the upper panel of
 <a href="#fig-bmi" class="quarto-xref">Figure 7</a> it is a lopsided U, often called a J, and its arms cancel in a straight
@@ -1057,16 +1039,16 @@ line.
 <figcaption>Figure 7: Risk of death within nine years for a man of 60, with 95% bands. Above also the straight-line model (dashed). US adults, 2005 to 2010.</figcaption>
 </figure>
 
-Now the caution. Illness can make people lose weight before it kills them.
-Smokers tend to be thinner:
+Illness can make people lose weight before it kills them.
+Smokers also tend to be thinner, and
 48 in 100 of
 those with a BMI of 20 or less smoked at the time, against
 19
 in 100 of those from 25 to 30.
 
 So we fit again on the 4,173 who had never smoked and had no
-known heart disease at the start. In the lower panel the left arm is gone: the
-curve runs from about
+known heart disease at the start. In the lower panel the left arm is gone, and
+the curve runs from about
 7% at a BMI of 18
 up to 12% at 45.
 Trust its thin end little, since only 92 of them had a BMI of 20 or
@@ -1074,9 +1056,8 @@ less, and 6 died. A much larger pooled study, kept to
 never-smokers without long-term illness who had survived five years, found death
 rates lowest at a BMI of 20 to 25, and higher on both sides.[^6]
 
-The shape depends on who is in the sample. No curve here says what anybody
-should weigh: none can tell a weight that harms from an illness that changes the
-weight.
+No curve here says what anybody should weigh, because none can tell a weight
+that harms from an illness that changes the weight.
 
 {{% lectures/code %}}
 
@@ -1172,19 +1153,23 @@ ggplot(two_panels, aes(bmi, risk)) +
 
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What the two curves can say
 
-> Age has plenty to do with diastolic pressure in these adults: the average goes
-> from about 64 mm Hg at 18 up to
-> 78 around 50 and down to
-> 66 at 80. A straight line cannot
-> say so, and two age groups hardly can. Keep measurements as numbers, let them
-> bend, and show the curve with its band. It compares people; it does not follow
-> one.
+{{% lectures/takeaway %}}
 
-The statistician nods. Pressure is a measurement. What about things that we
-count, such as how many children one sick child infects?
-That is [One Child, Thirty Others](/lectures/statistics/counts/).
+The average diastolic pressure of these adults goes from about
+64 mm Hg at 18 up to
+78 around 50 and down to
+66 at 80. A straight line through the
+same people explains 1 part in 1,000 of the differences
+between them.
+
+{{% /lectures/takeaway %}}
+
+So we keep a measurement as a number, let the line bend and show its band. The
+hill is read across different people, seen once. The curve for weight and death
+had its left arm in everybody and lost it among never-smokers without known heart
+disease, so its shape depends on who is in the sample.
 
 [^1]: Franklin, S. S., Gustin, W., Wong, N. D., Larson, M. G., Weber,
     M. A., Kannel, W. B., & Levy, D. (1997). Hemodynamic patterns of age-related

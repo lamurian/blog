@@ -25,11 +25,17 @@ plain <- function(x, d = 2) {
 }
 ```
 
-The statistician has pinned a new plot to the wall. Each dot is a country that
-the World Bank counts as high income today.[^wb] Across is what it spent on
-health for each person in 2019, in international dollars (Int$), which buy about
-the same everywhere. Up is its life expectancy at birth: the years a newborn
-would live if the death rates of that year stayed as they were.
+When you get up to the statistician's office, the doctor is already there,
+holding a thumb over one dot on a plot pinned to the wall. "Without that one the line is much better," says the doctor. The plot
+has nothing to do with the [folder of 303 patients](/lectures/statistics/variation/)
+that you look after at the heart clinic. The statistician put it up to show what
+one point can do to a line, and every line we have drawn for those patients rests
+on the same promises.
+
+Each dot is a country that the World Bank now counts as high income.[^wb]
+Across is what it spent on health for each person in 2019, in international
+dollars (Int$), which buy about the same everywhere. Up is life expectancy at birth, the years a newborn would live at that year's
+death rates.
 
 ```{r}
 #| chunk: open
@@ -84,34 +90,21 @@ ggplot(rich, aes(k, life)) +
 ```
 
 The line in @fig-rich climbs by `r num(b1, 2)` years for each extra 1,000 Int$.
-One dot sits far to the right of the others, well below the line: the United
-States. The line describes how countries differ. It says nothing about any one
-person, or about what spending more would do.
+The dot under the doctor's thumb sits far to the right of the others and well
+below the line, and it is the United States. Without it the line is steeper,
+climbing by `r num(a1, 2)` years, and the doctor likes that much better. The line only describes how countries differ.
 
-"My trouble is that dot," says the doctor. "Can one country spoil the line for
-all the others?"
-
-## Two quick answers, both poor
-
-The doctor's first answer is to take the dot out. Without the United States the
-line is steeper, `r num(a1, 2)` years, and the doctor likes it much better.
-
-"By what rule did it leave?" asks the statistician.
-
-"It did not fit."
-
-By that rule you can remove dot after dot until what is left agrees with you.
-
-The second answer, keeping the dot and saying nothing, is no better. A reader
-would not know that one country in `r n_rich` has a large say in
-`r num(b1, 2)`. So before we judge the dot, we judge the line.
+The statistician asks by what rule the dot left. "It did not fit," says the
+doctor. By that rule you can remove dot after dot until what is left agrees with
+you. Keeping the dot and saying nothing would hide how much say it has. So before
+we judge the dot, we judge the line.
 
 ## The line made four promises
 
-A dot's **residual** is its height above or below the line: observed minus what
-the line says. A straight line, as in
+A dot's **residual** is its height above or below the line, which is the
+observed value minus what the line says. A straight line, as in
 [One Model Underneath](/lectures/statistics/linear-model/), with its usual
-margin of error, promises four things about them.
+margin of error, promises four things about these residuals.
 
 1. **Straight.** The middle of the dots follows the line all the way.
 2. **Equal scatter.** Dots stray about as far at one end as at the other.
@@ -150,7 +143,7 @@ ggplot(broken, aes(at, miss)) +
 
 Eyes find patterns even in pure noise, so here is a fair test of the line
 through all `r n_all` countries, rich and poor. In @fig-lineup, eight panels are
-simulated to keep every promise: that line plus random, bell-shaped misses. One
+simulated to keep every promise, as that line plus random, bell-shaped misses. One
 panel is real. Find it.
 
 ```{r}
@@ -186,12 +179,10 @@ ggplot(do.call(rbind, panels), aes(k, miss)) +
         panel.grid.major = element_blank())
 ```
 
-Ours is panel `r real`. Its curve arches: countries lie low where spending is
-smallest, high further along, and low again at the far end. The line in dollars
-has the wrong shape. This test is called a **line-up**, after the one at a
-police station.[^buja] Had you failed to pick out the real panel, the plot would
-have given you little reason to doubt the line, which is not proof that the line
-is right. The third promise is doubtful from the start, since neighbouring
+Ours is panel `r real`. Its curve arches, because countries lie low where
+spending is smallest, high further along and low again at the far end. The line in dollars
+has the wrong shape. This test is called a **line-up**, after the one at a police station.[^buja] Had
+you missed the real panel, that would not have proved the line right. The third promise is doubtful from the start, since neighbouring
 countries share history and trade.
 
 ::: {.deeper title="Checking the four promises more sharply"}
@@ -316,9 +307,10 @@ near `r num(round(1000 * mean(rich$k), -2))` Int$. A child sitting over that
 point can be as heavy as you like and the plank will not tilt. At the far end,
 a child tilts it.
 
-**Leverage** is how far out a point is along the bottom: how much say it *can*
-have. The **residual** is how far off the line it is. **Influence** is how much
-the line changes when the point is left out: the say it does have. @fig-three
+**Leverage** is how far out a point is along the bottom, and so how much say it
+*can* have. The **residual** is how far off the line it is. **Influence** is the
+say it does have, measured by how much the line changes when the point is left
+out. @fig-three
 takes the other `r n_rich - 1` countries and adds one dot at a time.
 
 ```{r}
@@ -341,7 +333,7 @@ data.frame(added = c("far out", "far off", "both"),
 
 ```{r}
 #| label: fig-three
-#| fig-cap: "Solid line: with the added dot. Dashed: without it. Only the dot that is both far out and far off tilts the line. The first two dots are invented; the third is the United States."
+#| fig-cap: "The solid line includes the added dot and the dashed line leaves it out. Only the dot that is both far out and far off tilts the line. The first two dots are invented and the third is the United States."
 #| fig-alt: "Three panels with the same cloud of rich countries. In the first, an invented dot far to the right lies on the line, and the line with it covers the line without it. In the second, an invented dot far below the middle of the cloud barely shifts the line down. In the third, the United States, far to the right and far below, pulls the line flatter."
 #| fig-height: 5.6
 titles <- c("Far out, but on the line (invented)",
@@ -373,9 +365,8 @@ ggplot(cloud, aes(k, life)) +
        y = "Life expectancy (years)")
 ```
 
-The dot far out but on the line leaves the slope as it was. The dot far off in
-the middle lowers the whole line a little, without tilting it. The United States
-is both far out and far off.
+The dot far out but on the line leaves the slope as it was, and the dot far off
+in the middle lowers the line without tilting it.
 
 ::: {.walkthrough title="How much does the United States move the line?"}
 1. With all `r n_rich` countries, the line says this many years at United
@@ -419,7 +410,7 @@ second <- sort(d[!us], decreasing = TRUE)[[1]]
 stopifnot(names(which.max(d[!us])) == rownames(nauru))
 ```
 
-One number for influence is **Cook's distance**:[^cook] how far the whole line
+One number for influence is **Cook's distance**,[^cook] which says how far the whole line
 moves when a point is left out, on a fixed scale. The United States scores
 `r num(d[us], 2)`. The next highest is `r num(second, 2)`, for Naoero, the
 island better known as Nauru. The leverage of the United States is `r num(h[us], 2)`,
@@ -430,13 +421,8 @@ years of life expectancy for each extra 1,000 Int$, among rich countries without
 the United States. With it, `r num(b1, 2)`.
 :::
 
-So the answer to the doctor's question is yes. One country can.
-
-::: {.takeaway}
-To tilt a line, a point must be far out and far off at once.
-:::
-
-In a small study of patients, one patient can do the same.
+So one country can bend the line, if it is far out and far off at once. So can
+one patient in a small study.
 
 ::: {.deeper title="Leverage, residual and Cook's distance in formulas"}
 **Leverage.** Every fitted value is a weighted sum of all the observed ones,
@@ -560,7 +546,7 @@ it is treated as chance.
 
 Delete a point only when you can name what is wrong with its value, or when it
 falls outside the question, and settle that rule before you see which way the
-answer moves. "It does not fit" is neither.
+answer moves.
 
 ## Count in doublings
 
@@ -650,14 +636,14 @@ different levels, and is not what a country would gain by spending it.
 :::
 :::
 
-The Central African Republic stands at `r num(car$life, 1)` years. A typing
-error? Not one of ours: the World Bank publishes exactly that, between
-`r num(in_year(2018), 1)` for the year before and `r num(in_year(2020), 1)` for
-the year after. A swing like that is a reason to ask the makers of the estimate
+The Central African Republic stands at `r num(car$life, 1)` years. That looks
+like a typing error, and if it is one it is not ours. The World Bank publishes
+exactly this figure, between `r num(in_year(2018), 1)` for the year before and
+`r num(in_year(2020), 1)` for the year after. A swing like that is a reason to ask the makers of the estimate
 before building on it. We keep it, and note that without it a doubling goes
 with `r num(no_car, 2)` years instead of `r num(per, 2)`.
 
-And does the United States still bend the rich-country line?
+We also redraw the rich-country line on the new ruler.
 
 ```{r}
 #| chunk: rulers
@@ -678,7 +664,7 @@ o_log <- coef(rich_log_no)[[2]]
 
 ```{r}
 #| label: tbl-rulers
-#| tbl-cap: "Rich countries: the United States bends less on the ruler of doublings."
+#| tbl-cap: "Among rich countries the United States bends less on the ruler of doublings."
 #| echo: false
 knitr::kable(
   data.frame(c("Per 1,000 Int$", "Per doubling"),
@@ -688,15 +674,15 @@ knitr::kable(
   align = "lrrr", row.names = FALSE)
 ```
 
-It does, by less (@tbl-rulers), and the largest Cook's distance now belongs to
-Naoero, `r num(max(d_log), 2)`. Influence belongs to a point and a line
-together. We chose the new ruler because of the arch. Choosing one because it
-quietens an awkward dot would be deleting the dot politely.
+It still bends the line, by less (@tbl-rulers), and the largest Cook's distance
+now belongs to Naoero, at `r num(max(d_log), 2)`. Influence belongs to a point
+and a line together. We chose the new ruler because of the arch. Choosing it to quieten an awkward
+dot would have been deletion by another route.
 
 ## A right line with the wrong certainty
 
-Look at @fig-log again. The second promise is broken: in the third of countries
-that spend least, the typical miss is about twice that in the third that spend
+Look at @fig-log again. The second promise is still broken. In the third of
+countries that spend least, the typical miss is about twice that in the third that spend
 most.
 
 ```{r}
@@ -818,8 +804,6 @@ to 250 observations. It does not repair a bent line or strings between
 rows.
 :::
 
-Why not a line that is harder to push around?
-
 ## A line that listens less
 
 The usual line, **least squares**, makes the sum of squared misses as small as
@@ -869,11 +853,10 @@ In @tbl-robust it goes the other way. It does turn the United States down, to a
 weight of `r num(w_us, 2)`. It also turns down Naoero, to `r num(w_nr, 2)`, and
 Naoero, low and far to the left, had been making the line steeper.
 
-Comparing the columns shows a limit: the United States still moves Huber's line.
-The recipe judges a point by how far off it is, not how far out, and a far-out
-point drags the line towards itself until it looks less far off. A later recipe,
-MM, holds better. A robust line is a useful second opinion. It cannot tell you
-whether the odd point belongs.
+The United States still moves Huber's line, because the recipe judges a point only by how far off it is and takes no
+account of how far out it lies, and a far-out point drags the line towards itself
+until it looks less far off. A later recipe,
+MM, holds better. A robust line is a second opinion and cannot say whether the odd point belongs.
 
 ::: {.deeper title="Huber's and Tukey's weights, and their limit"}
 Let \(u\) be a residual divided by a robust measure of scatter, the median
@@ -938,20 +921,20 @@ recipe can know whether a far point is a blunder or the most informative one in
 the file.
 :::
 
-## What we tell the doctor
+## Two slopes under the plot
 
-> Yes, one country can bend the line. Among `r n_rich` high-income countries in
-> 2019, each extra 1,000 Int$ of health spending a person went with
-> `r num(b1, 2)` more years of life expectancy (95% interval `r num(hc_low, 2)`
-> to `r num(hc_high, 2)`, allowing for unequal scatter), and `r num(a1, 2)` without
-> the United States. We report both. A line in doublings fits better and is bent less. This compares
-> countries. It does not say what spending more would do, or anything about one
-> person.
+::: {.takeaway}
+Among `r n_rich` high-income countries in 2019, each extra 1,000 Int$ of health
+spending a person went with `r num(b1, 2)` more years of life expectancy (95%
+interval `r num(hc_low, 2)` to `r num(hc_high, 2)`, allowing for unequal
+scatter), or `r num(a1, 2)` without the United States.
+:::
 
-The statistician nods, and points at the arch in the line-up. Here a ruler of
-doublings straightened the cloud. What if nature itself bends, up and then
-down, and no change of ruler helps? That is
-[The Line That Saw Nothing](/lectures/statistics/curves/).
+The doctor takes the thumb off the dot and finds a pencil. Under the plot go
+both slopes, `r num(b1, 2)` with the United States and `r num(a1, 2)` without
+it, and a note that a line in doublings fits better and is bent less. Beside
+them the doctor writes what neither slope can say. Both compare countries.
+Neither says what spending more would do, or how long any one person will live.
 
 [^wb]: World Bank. *World Development Indicators*. Current health expenditure
     per person in international dollars, life expectancy at birth, and the

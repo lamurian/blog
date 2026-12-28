@@ -19,11 +19,15 @@ num <- function(x, d = 0) {
 }
 ```
 
-[Our formula went to three other hospitals](/lectures/statistics/selection/),
-and one sent back something odd. "Average cholesterol in Switzerland: zero," the
-doctor reads. "A whole country without cholesterol. We should all move there."
+The doctor has added up the cholesterol of the Swiss patients, divided, and got
+zero. "A whole country without cholesterol," says the doctor. "We should all move
+there." Then the doctor looks at the column a little longer. "How do you know
+that anybody measured it?"
 
-"How do you know," asks the statistician, "that anybody measured it?"
+For once the doctor has asked it before **the statistician** upstairs could. The
+Swiss file reached your desk at the heart clinic when [our formula went to three
+other hospitals](/lectures/statistics/selection/), and it is not part of [our
+own folder](/lectures/statistics/variation/).
 
 ## A hospital with no cholesterol
 
@@ -47,11 +51,11 @@ empty <- tapply(is.na(other$chol), other$hospital, sum)
 Our 303 patients are one part of the Heart Disease collection. The rest are
 [real patients from three other places](/lectures/data/hospitals.csv), examined
 in the 1980s: in Budapest, in Zurich and Basel (filed as Switzerland) and in
-Long Beach, California. @fig-zeros shows the cholesterol written down.
+Long Beach, California. @fig-zeros shows the cholesterol that was written down.
 
 ```{r}
 #| label: fig-zeros
-#| fig-cap: "The bars at zero are not measurements."
+#| fig-cap: "Cholesterol as recorded. The bars at zero are not measurements."
 #| fig-alt: !expr sprintf("Four histograms. Cleveland and Budapest form humps between about 150 and 400 mg/dL. Switzerland is a single bar at zero holding all %d patients. Long Beach has a bar of %d at zero beside a hump of ordinary values.", zeros[["switzerland"]], zeros[["longbeach"]])
 #| fig-height: 5
 library(ggplot2)
@@ -97,7 +101,7 @@ total <- sum(lb, na.rm = TRUE)
 ```
 
 1. `r written` patients have a number (`r sum(is.na(lb))` cells are empty). The
-   numbers add up to, in mg/dL:
+   numbers add up to this many mg/dL.
 
    `r num(total)`
 
@@ -111,22 +115,19 @@ total <- sum(lb, na.rm = TRUE)
    `r num(total)` / `r measured` = `r num(total / measured)`
 
 ::: {.result}
-Among those measured, the average is `r num(total / measured)` mg/dL. With the
-zeros it is `r num(total / written)`.
+The patients who were measured average `r num(total / measured)` mg/dL. Counting
+the zeros pulls this down to `r num(total / written)`.
 :::
 :::
 
-The Swiss zeros gave themselves away. Long Beach is more dangerous: an average
-of `r num(total / written)` could pass. Blanks also dress up as 9, 99 or -9. Our
-own 303 have such disguises too, in a
+An average of zero gets noticed. The Long Beach figure of
+`r num(total / written)` could easily pass. Blanks also dress up as 9, 99 or -9,
+and our own 303 carry such disguises in a
 [widely shared copy](/lectures/artificial-intelligence/introduction/) of their
 file.
 
-::: {.takeaway}
-Before any sum, ask which values are impossible. Those are blanks in disguise.
-:::
-
-So we empty those cells. Now the table has holes.
+So before any sum we look for values that no patient could have, and empty those
+cells, which leaves holes.
 
 ```{r}
 #| chunk: blank
@@ -139,12 +140,13 @@ colSums(is.na(other[c("trestbps", "chol")]))
 
 The doctor has three repairs. Drop every patient with a hole (a
 **complete case analysis**). Put the average of the others into each hole. Or
-copy the patient's previous reading forward (**last value carried forward**).
+copy the patient's previous reading forward (**last value carried forward**). Each
+of them damages something.
 
-With real holes we cannot judge them, since the truth is what is missing. So we
-make holes of our own, in values that we know. A real trial in Ghana measured
-systolic blood pressure (the upper number) at the start, after 6 months and after
-12, in adults with high blood pressure.[^trial]
+Real holes cannot show how much, so we make holes of our own, in values that we know. A real trial in
+Kumasi, Ghana, followed 757 patients with high blood pressure at 32 health
+centres and measured the systolic pressure (the upper number) at the start, after
+6 months and after 12.[^trial]
 
 ```{r}
 #| chunk: ghana
@@ -155,8 +157,8 @@ c(enrolled = nrow(ghana), all_three_readings = nrow(all3))
 ```
 
 We take the `r nrow(all3)` patients with all three readings and pretend that
-they are everybody. Then **we hide about 3 in 10 of their 12-month readings
-ourselves**, more often after a high reading at 6 months. We do it 1,000 times.
+they are everybody. Then we hide about 3 in 10 of their 12-month readings
+ourselves, more often after a high reading at 6 months. We do it 1,000 times.
 
 ```{r}
 #| chunk: hide
@@ -209,16 +211,16 @@ In @tbl-repairs spread is the standard deviation, and link the
 
 Dropping the rows gives an average about
 `r num(found["truth", 1] - found["drop", 1])` mm Hg too low, since we hid people who tend to stay high. Filling in that same
-average cannot improve it, and it stacks 3 patients in 10 on one spot: spread and
-link both shrink. Copying month 6 errs the other way. A high reading tends to
+average cannot improve it, and it stacks 3 patients in 10 on one spot, so spread
+and link both shrink. Copying month 6 errs the other way. A high reading tends to
 come part of the way down at the next visit, and a copy does not let it.
 
-The fourth repair predicts the hidden reading from month 6 with a straight line,
+A fourth repair predicts the hidden reading from month 6 with a straight line,
 then adds as much scatter as real patients show around that line.
 
 ```{r}
 #| label: fig-repairs
-#| fig-cap: "One of our hidings. Triangles: what each repair made up."
+#| fig-cap: "One of our hidings, with what each repair made up shown as triangles."
 #| fig-alt: "Three scatter plots of the 12-month against the 6-month pressure. With the average for all, the filled values form a flat row. With month 6 copied, they form a straight diagonal line. With guesses with scatter, they form a cloud much like the real readings."
 #| fig-height: 6.2
 set.seed(2)
@@ -243,22 +245,23 @@ In @fig-repairs the guesses with scatter look like people, and they bring back
 all three numbers. But they had an unearned advantage: we let the hiding depend
 on something they could see.
 
-## Why is it blank?
+## Why a value is blank
 
 A page of the clinic's book falls into a bucket of water. Which readings are
-lost has nothing to do with the patients: they are **missing completely at
-random**.
+lost has nothing to do with the patients. Such readings are **missing completely
+at random**.
 
 Older people skip visits more often, say, and age is written down. Among people
-of the same age, who comes is chance: **missing at random**. In our experiment, a
-high reading at month 6 played the part of age.
+of the same age, who comes is then a matter of chance. This is **missing at
+random**, and in our experiment a high reading at month 6 played the part of
+age.
 
-People whose pressure is high that day feel unwell and stay at home. Even among
-patients who look alike on paper, the holes depend on the number that is missing:
-**missing not at random**.
+People whose pressure is high that day may feel unwell and stay at home. Then,
+even among patients who look alike on paper, the holes depend on the number that
+is missing. That is **missing not at random**.
 
-The middle name misleads. "At random" does not mean haphazard. It means left to
-chance, once you know what is written down.
+The middle name is easy to misread. "At random" there means left to chance once
+you know what is written down.
 
 ```{r}
 #| chunk: stories
@@ -273,7 +276,7 @@ sapply(list(water = water, seen = runs, unseen = unwell),
 
 ```{r}
 #| label: fig-stories
-#| fig-cap: "What each repair finds in 1,000 hidings of our own. Dot: average. Line: 95 results in 100. Upright line: the truth."
+#| fig-cap: "What each repair finds in 1,000 hidings of our own. A dot is the average, its line holds 95 results in 100, and the upright line is the truth."
 #| fig-alt: "Three panels. When a page is lost by chance, dropping, filling in the average and guessing all sit on the truth, and copying is slightly high. When hiding follows month 6, only guessing sits on the truth. When hiding follows the missing value itself, no repair does: dropping, averaging and guessing are too low, copying less low."
 #| fig-height: 5.4
 stories <- c("Lost by chance", "Depends on month 6",
@@ -303,14 +306,10 @@ water, dropping the rows costs only some precision. When the holes follow month 
 and guessing works. When they follow the missing value itself, every repair
 misses.
 
-A real table cannot tell the last two apart. Whether, among patients with the
-same reading at month 6, the absent are higher today is written only in readings
-that you do not have.
-
-::: {.takeaway}
-The data cannot tell you whether values are missing at random. You assume it, and
-you say so.
-:::
+A real table cannot tell the last two apart. To know whether the absent patients
+are higher than others with the same reading at month 6, you would need the very
+readings that you do not have. Whoever treats values as missing at random is
+assuming it and has to say so.
 
 ::: {.deeper title="The three stories in symbols, and when dropping rows is safe"}
 Let \(Y\) be the whole table as it should have been, split into the part we see,
@@ -367,7 +366,7 @@ the average of month 12 was wrong. When they follow month 12, the outcome, the
 slope is `r num(slopes[3, 2], 2)`.
 :::
 
-## Who disappears in Ghana?
+## Who disappears in Ghana
 
 The trial's 32 health centres were split by lot. In one group patients got health
 insurance. In the other they also got nurses trained to treat their pressure.
@@ -424,7 +423,7 @@ ggplot(who, aes(share, group)) +
   labs(x = "Without a 12-month reading, in 100", y = NULL)
 ```
 
-So these blanks are no page in the water (@fig-who). And among those who did
+So these blanks are unlike the page in the water (@fig-who). Among those who did
 come at month 6, the ones who later vanished had averaged
 `r num(six[["TRUE"]], 1)` mm Hg there, the ones who stayed
 `r num(six[["FALSE"]], 1)`.
@@ -474,25 +473,19 @@ confidence interval). The interval respects that lots were drawn for centres;
 treating patients as separate draws would make it
 [too narrow](/lectures/statistics/dependence/).
 
-This is our own reanalysis. The trial's planned analysis
+This is our own reanalysis, while the trial's planned analysis
 uses every visit and reported 3.6 mm Hg in favour of the nurses (0.5 to 6.1).
 [Randomise the Village](/lectures/community-epidemiology/trial/) shows how the two differ.
 
-## Guess many times, not once
+## Guess many times
 
 Our fourth repair guessed once and then treated the guess like a measurement.
 The sums that follow cannot tell the two apart, so they grow too sure.[^sterne]
 
-So guess many times. Make 50 copies of the table. In each, fill every hole with a
-different plausible value: what patients like this one showed, plus their
-scatter, plus our doubt about the rule we guess with. Analyse all 50 and combine
+The remedy is to make 50 copies of the table. In each, fill every hole with a
+different plausible value, built from what patients like this one showed, their
+scatter and our doubt about the rule we guess with. Analyse all 50 and combine
 the answers. This is **multiple imputation**.
-
-Our rule draws on age, sex, literacy, town or country and the three readings, in
-each group separately. The holes at months 6 and 12 are filled in turn, each
-helping the other (**chained equations**). Each guess is borrowed from a real
-patient with a close prediction (**predictive mean matching**), as for
-[the costs of a trial](/lectures/health-economics/trial/).
 
 ```{r}
 #| chunk: fill
@@ -546,7 +539,7 @@ round(head(each, 5), 2)
 
 ```{r}
 #| label: fig-guesses
-#| fig-cap: "Eight real patients with no 12-month reading: 50 guesses each. Triangle: their own reading at month 6."
+#| fig-cap: "Fifty guesses for each of eight real patients with no 12-month reading. The triangle is their own reading at month 6."
 #| fig-alt: "Eight rows of dots. Each row spreads over a wide range of pressures, roughly 100 to 180 mm Hg. Rows of patients with a higher reading at month 6 lie somewhat further right, but much less far than their own reading."
 #| fig-height: 4.6
 absent <- which(ghana$gone)
@@ -591,6 +584,12 @@ rubin <- function(each, dfcom = 30) {
 ```
 
 ::: {.deeper title="What goes into the guessing, and what our version ignores"}
+Our rule draws on age, sex, literacy, town or country and the three readings, in
+each group separately. The holes at months 6 and 12 are filled in turn, each
+helping the other (**chained equations**). Each guess is borrowed from a real
+patient with a close prediction (**predictive mean matching**), as for
+[the costs of a trial](/lectures/health-economics/trial/).
+
 The guessing rule must hold **everything that the analysis uses**, the
 outcome included, and may hold more. Leave out the group, and patients
 of both groups are guessed alike, which tends to pull the gap towards nothing. Extra
@@ -668,7 +667,8 @@ patients only, like every step that
 [learns from data](/lectures/artificial-intelligence/workflow/).
 :::
 
-Now the 50 answers must become one. Five are enough to show how.
+The 50 answers then have to become one, and five of them are enough to show
+how.
 
 ::: {.walkthrough title="How do five tables become one answer?"}
 ```{r}
@@ -680,19 +680,19 @@ total <- W + (1 + 1 / 5) * B
 c(gap = mean(few[, "gap"]), W = W, B = B, se = sqrt(total))
 ```
 
-1. In each table the nurse group ends lower. By how much, in mm Hg:
+1. In each table the nurse group ends lower, by this many mm Hg.
 
    `r paste(num(-few[1:3, "gap"], 2), collapse = ", ")`,
 
-   `r paste(num(-few[4:5, "gap"], 2), collapse = ", ")`:
+   `r paste(num(-few[4:5, "gap"], 2), collapse = ", ")`,
    average `r num(-mean(few[, "gap"]), 2)`
 
 2. Their standard errors are `r paste(num(few[, "se"], 2), collapse = ", ")`.
-   Square and average them: the doubt that a full table would have.
+   Square them and average, which gives the doubt that a full table would have.
 
    `r num(W, 2)`
 
-3. Take the variance of the five gaps: the doubt that the holes add.
+3. The variance of the five gaps is the doubt that the holes add.
 
    `r num(B, 3)`
 
@@ -723,22 +723,25 @@ mi <- rubin(each)
 round(mi, 3)
 ```
 
+::: {.takeaway}
 The nurse group ends `r num(-mi[["gap"]], 1)` mm Hg lower, with plausible values
 from `r num(-mi[["low"]], 1)` lower to `r num(mi[["high"]], 1)` higher. Complete
-cases said `r num(-cc[["gap"]], 1)`. The interval has hardly narrowed: guessing
-cannot create readings that nobody took.
+cases said `r num(-cc[["gap"]], 1)`. The interval has hardly narrowed, because
+guessing cannot create readings that nobody took.
+:::
 
-The small move has a visible reason. Those who later vanished from the nurse
+Those who later vanished from the nurse
 centres had stood at `r num(by6["nurses", "TRUE"], 1)` mm Hg at month 6, against
 `r num(by6["nurses", "FALSE"], 1)` for those who stayed. With insurance only the
 difference was small (`r num(by6["insurance", "TRUE"], 1)` against
-`r num(by6["insurance", "FALSE"], 1)`). The guesses remember this.
+`r num(by6["insurance", "FALSE"], 1)`). The guesses remember this, hence the
+small move.
 
-Complete cases are not always wrong. If only the outcome has holes, and all that
-drives them is already in the analysis, dropping those rows gives no bias.[^lee]
-Here the visit at month 6 was not in our line. Another route invents no values:
-each patient who came counts also for those like them who did not
-([**weighting**](/lectures/statistics/causal/)). It gives much the same answer.
+Complete cases are not always wrong. If only the outcome has holes, and the
+analysis already holds all that drives them, dropping rows gives no bias.[^lee]
+Ours left out month 6. [**Weighting**](/lectures/statistics/causal/) invents no
+values, and lets each patient who came count also for similar ones who did not.
+It gives much the same answer.
 
 ::: {.deeper title="Rubin's rules, degrees of freedom, and why the doubt about the rule matters"}
 Let table \(m\) give an estimate \(\hat{\theta}_m\) with variance \(U_m\). The
@@ -825,13 +828,13 @@ much the average of the 40 seen values really scatters. Imputation can give back
 no more than they hold.
 :::
 
-## What if the missing were worse off?
+## If the missing were worse off
 
 "A nice story," says the doctor. "The ones who stay away from me are doing
 badly."
 
-Nobody can check that in these data. We can ask how true it would have to be to
-matter. Add some mm Hg to every guessed reading at month 12 in the 50 tables, and
+Nobody can check that in these data, but we can work out how much worse they
+would need to be to matter. Add some mm Hg to every guessed reading at month 12 in the 50 tables, and
 analyse again. This is a **sensitivity analysis**.
 
 ::: {.walkthrough title="What do 10 extra points do?"}
@@ -897,7 +900,7 @@ c(nurses_gain_gone = tip, insurance_interval_clear = clear)
 
 ```{r}
 #| label: fig-tipping
-#| fig-cap: "The gap as guesses are made worse. Below zero favours the nurses. Band: 95% confidence interval."
+#| fig-cap: "The gap as guesses are made worse, with its 95% confidence interval as a band. Below zero favours the nurses."
 #| fig-alt: !expr sprintf("Three panels. Shifting only the nurse group raises the line from about %.0f towards zero, which it crosses near %.0f mm Hg. Shifting only the insurance group lowers it, and the whole band drops below zero near %.0f. Shifting both groups moves it only slightly downwards.", mi[["gap"]], tip, clear)
 #| fig-height: 5.2
 moved$who <- factor(moved$who, levels = names(groups))
@@ -920,7 +923,7 @@ is how much worse than their look-alikes the absent patients of the nurse
 centres alone would have to be for the estimated gain to vanish.
 :::
 
-That is about one standard deviation of the readings. The game runs both ways: if only the absent with insurance were
+That is about one standard deviation of the readings. In the other direction, if only the absent with insurance were
 `r num(ceiling(clear))` mm Hg worse, the interval would clear zero in favour of
 the nurses. The shift at which a conclusion changes is its **tipping point**.
 Whether it is believable is for people who know the clinics.
@@ -1025,30 +1028,24 @@ Another route treats every blank as an unknown inside the model:
 [Everything Unknown Is a Parameter](/lectures/bayesian-statistics/unknowns/).
 :::
 
-## What we tell the doctor
+## A paragraph for the report
 
-For any report with blanks, say how many, in whom, why, what was done, what that
-assumes and what happens if it is wrong. Guidance for observational studies asks
-for much the same, and for the
-complete case answer beside the new one. The best repair comes earlier: ring the
-patient who did not come, and if that fails, write down why.
+"So the blanks do know something," says the doctor. "Something about who they
+are," says the statistician. "Very little about what they would have said."
+
+The doctor wants a paragraph for the report. Guidance for
+observational studies asks it to say how many are missing and why, what was done
+and assumed, what follows if the assumption is wrong, and what complete cases
+gave. The best repair comes earlier, by ringing the patient who did not come.
 
 > At 12 months `r sum(ghana$gone)` of `r nrow(ghana)` patients have no reading,
-> more with insurance only. We filled the gaps 50 times, assuming that patients
-> who look alike on paper fared alike whether they came or not. The nurse group
-> ends `r num(-mi[["gap"]], 1)` mm Hg lower (from `r num(-mi[["low"]], 1)` lower
-> to `r num(mi[["high"]], 1)` higher). We cannot show a gain, nor that there is
-> none. The estimate would vanish if the absent patients of the nurse centres
-> alone were about `r num(tip)` mm Hg worse than they look.
-
-"So the blanks do know something," says the doctor.
-
-"Something about who they are," says the statistician. "Very little about what
-they would have said."
-
-Some values are absent, and we have learned to say so. Others are there, in ink,
-and wrong. One patient, two readings, ten points apart:
-[The Ruler That Wobbles](/lectures/statistics/error/).
+> more of them with insurance only, and we do not know why they stayed away. We
+> filled the gaps 50 times, assuming that patients who look alike on paper fared
+> alike whether they came or not. The nurse group ends `r num(-mi[["gap"]], 1)`
+> mm Hg lower (from `r num(-mi[["low"]], 1)` lower to `r num(mi[["high"]], 1)`
+> higher), and complete cases alone give `r num(-cc[["gap"]], 1)`. We cannot show
+> a gain, nor that there is none. The estimate would vanish if the absent patients
+> of the nurse centres alone were about `r num(tip)` mm Hg worse than they look.
 
 [^trial]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
     insurance coverage with or without a nurse-led task shifting strategy for

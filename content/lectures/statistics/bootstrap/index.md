@@ -17,27 +17,31 @@ params:
 ---
 
 
-A manager asks the doctor what a typical person spends on health care in a
-year. The doctor has figures for 200 people, sends the middle one upstairs, and
-gets it back with the statistician's handwriting underneath: "How sure are you?"
+A manager has asked the doctor what a typical person spends on health care in a
+year. Your folder of heart patients says nothing about money, so the doctor
+takes figures for 200 other people and sends the middle one upstairs. It comes
+back with a line underneath in the statistician's handwriting, "How sure are
+you?"
 
-The doctor climbs the stairs. "Of a median? There is no formula on my sheet."
+The figure is your business too, since you look after the numbers at the heart
+clinic ([Two Honest Teams](/lectures/statistics/variation/) tells how the
+statistician came to question them). The doctor climbs the stairs. "Of a median?
+There is no formula on my sheet."
 
-The numbers are real. The Medical Expenditure Panel Survey records what was spent
-on the care of people in US households.[^1] Our file holds
-21,747 of them, for 2022. As in
-[Two Honest Teams](/lectures/statistics/variation/), we **pretend** that they are
-a town in which everybody has been asked, and that our 200 are a team drawn from
-it by lot. The real survey gave each person a weight and picked households in
-clusters. We ignore both, so nothing here is a figure for the United States.
+The Medical Expenditure Panel Survey records what was spent on the care of
+people in US households.[^1] Our file holds 21,747 of them,
+for 2022. As with the town of blood pressures there, we **pretend** that they
+are a town in which everybody has been asked, and that our 200 are a team drawn
+from it by lot. The real survey gave each person a weight and picked households
+in clusters. We ignore both, so nothing here is a figure for the United States.
 
 <figure id="fig-team">
 <img src="figures/fig-team-1.svg" alt="Histogram of what was spent on 200 people in a year. The bars are very tall near zero and fall away quickly to a few lone values as far as 48,525 dollars. The median line stands near 1,536 and the average line near 4,555." loading="lazy">
 <figcaption>Figure 1: Our 200. Most spent little, a few a great deal.</figcaption>
 </figure>
 
-The **median** is the middle one: half of our team cost less than
-US\$ 1,536, half cost more. <a href="#fig-team" class="quarto-xref">Figure 1</a> shows why the average,
+The **median** is the middle value. Half of our team cost less than
+US\$ 1,536 and half cost more. <a href="#fig-team" class="quarto-xref">Figure 1</a> shows why the average,
 US\$ 4,555, is a poor picture of anybody.
 
 {{% lectures/code %}}
@@ -86,8 +90,8 @@ ggplot(data.frame(x), aes(x / 1000)) +
 
 The doctor's sheet does have one recipe for doubt. Take how much the people
 differ, divide by the square root of their number, and you have the **standard
-error** of an *average*: how far it typically moves from one team to the next.
-The doctor borrows it for the median.
+error** of an *average*, which is how far it typically moves from one team to
+the next. The doctor borrows it for the median.
 
 That gives US\$ 551. Two of those either side of our median make a
 range from US\$ 456 to US\$ 2,616. Because the town is a pretence, we can mark the work.
@@ -95,8 +99,8 @@ We send 5,000 teams of 200 and let each report its median. Those medians
 typically stray by US\$ 334. The borrowed recipe is
 1.7 times too wide.
 
-It measured the wrong thing. A few very large bills throw averages about. The
-person in the middle hardly notices them.
+The recipe measured the wrong thing. A few very large bills throw an average
+about, and they hardly move the person in the middle.
 
 {{% lectures/code %}}
 
@@ -125,9 +129,8 @@ sd(real)
 
 ## Let the sample play the town
 
-In real life there is no town to go back to. What do we have that looks like it?
-Our 200 people. They are the best picture of the town that we own, so we let
-them play the town.
+In real life there is no town to go back to. The nearest thing we have is our 200
+people, who are the best picture of the town that we own, so we let them play it.
 
 Write each person's spending on a ticket. Draw one, note it, **put it back**, and
 go on until the new team is as large as the old.
@@ -136,7 +139,7 @@ go on until the new team is as large as the old.
 What does one redraw of ten people look like?
 <!--slot-->
 
-1.  Number ten of our people 1 to 10. Their spending, in US dollars:
+1.  Number ten of our people 1 to 10 and write down their spending in US dollars.
 
     6,454; 1,703; 729; 5,135; 301; 12,033; 10,241; 654; 4,509; 7,814
 
@@ -144,9 +147,10 @@ What does one redraw of ten people look like?
 
     5, 6, 6, 8, 1, 1, 9, 2, 1, 3
 
-3.  Count the seats: person 1 came three times and person 6 came twice. People 4, 7 and 10 stayed out.
+3.  Count the seats and see that person 1 came three times and person 6 came twice. People 4, 7 and 10 stayed out.
 
-4.  The median of this new team, halfway between its fifth and sixth amounts:
+4.  Take the median of this new team, halfway between its fifth and sixth
+    amounts.
 
     US\$ 5,482
 
@@ -257,9 +261,6 @@ data.frame(redraws = B, sd_of_upper_end = wobble)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Is this pile any good? We can check.
-
 {{% lectures/code %}}
 
 ``` r
@@ -275,31 +276,26 @@ The plug-in idea, and how many redraws are enough
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## It copies the scatter, not the truth
+## The redraws copy the scatter
 
 <a href="#fig-piles" class="quarto-xref">Figure 2</a> puts the pile of 5,000 real teams above the pile of 5,000 redraws.
 Below them is a third team, one that we picked because it landed low.
 
 <figure id="fig-piles">
 <img src="figures/fig-piles-1.svg" alt="Three histograms of medians, one above the other. The first, of real teams, spreads widely around the town's median of 1,679 dollars. The second, redraws of our team, has a similar width and sits a little lower, around 1,536. The third, redraws of a low team, sits clearly lower, around 1,112." loading="lazy">
-<figcaption>Figure 2: Medians from teams of 200. Solid: the town’s median. Dashed: the redrawn team’s own.</figcaption>
+<figcaption>Figure 2: Medians from teams of 200. The solid line is the town’s median and each dashed line the redrawn team’s own.</figcaption>
 </figure>
 
 Look at the widths first. The real medians scatter by US\$ 334, our
 redraws by US\$ 297, the low team's by US\$ 374.
-Not exact, but the right size, and no formula was asked.
+They are roughly the right size, and we needed no formula.
 
 Now the centres. The real pile stands on the town's median,
-US\$ 1,679. Each redraw pile stands on its own team's: ours on
+US\$ 1,679. Each redraw pile stands on its own team's, ours on
 US\$ 1,536, the low one on US\$ 1,112. Drawing five
-million times instead of 5,000 would not add one person.
+million times instead of 5,000 would not add one person. Redrawing shows
+scatter and cannot bring an answer closer to the truth.
 
-{{% lectures/takeaway %}}
-
-Redraws show roughly how far an answer like yours scatters. They cannot bring
-it any closer to the truth.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -378,10 +374,10 @@ quantile(again, c(0.025, 0.975))
 {{% /lectures/walkthrough %}}
 
 This is the **percentile interval**. Our US\$ 1,536 does not sit in
-its middle: the pile leans, and the range leans with it. A **95% confidence
-interval** comes from a recipe that promises to catch the truth 95 times in 100.
-The same trick works on almost any number that we can compute again. <a href="#tbl-three" class="quarto-xref">Table 1</a>
-gives three.
+its middle, because the pile leans and the range leans with it. A **95%
+confidence interval** comes from a recipe that promises to catch the truth 95
+times in 100. The same method works on almost any number that we can compute
+again, and <a href="#tbl-three" class="quarto-xref">Table 1</a> gives three.
 
 {{% lectures/table id="tbl-three" %}}
 
@@ -396,13 +392,13 @@ gives three.
 </div>
 
 <!--slot-->
-Table 1: One trick, three questions. Ranges are 95% percentile intervals.
+Table 1: One method on three numbers. Ranges are 95% percentile intervals.
 {{% /lectures/table %}}
 
-The second row is about the doctor's heart patients, with a number from
-[Drawing the Line](/lectures/biostatistics/cor/). The third range
-includes 1, equal spending, so our team cannot tell whether more is spent on
-women or on men. The percentile interval has relatives.
+The second row uses your folder and a number from
+[Drawing the Line](/lectures/biostatistics/cor/). The third range includes 1,
+which would mean equal spending, so our team cannot tell whether more is spent
+on women or on men. <a href="#tbl-kinds" class="quarto-xref">Table 2</a> sets the percentile interval beside its relatives.
 
 {{% lectures/table id="tbl-kinds" %}}
 <div class="table-scroll">
@@ -547,8 +543,8 @@ log_t
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-All of them make the same promise of 95 in 100. Nothing so far shows that any of
-them keeps it.
+All of them make the same promise of 95 in 100, and we have not yet seen any of
+them keep it.
 
 {{% lectures/code %}}
 
@@ -584,7 +580,7 @@ The four intervals in formulas, checked against a package
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Does 95% keep its word?
+## Counting how often a range is right
 
 Try our own team on the average. The town's average is
 US\$ 7,780, the team's US\$ 4,555.
@@ -594,7 +590,7 @@ The **usual recipe** (average plus or minus about two standard errors) says
 3,548 to 5,700. The most generous of all five ways stops at
 US\$ 5,890. Every one misses.
 
-Bad luck, or a bad recipe? One miss cannot say. We give the recipe to 2,000
+One miss cannot tell bad luck from a bad recipe. We give the recipe to 2,000
 teams of 30, the size of a small study, and count how often it catches the truth,
 its **coverage**.
 
@@ -607,12 +603,12 @@ its **coverage**.
 <!--slot-->
 
 95% percentile intervals from teams of 30 contain the town's average spending.
-The usual recipe does no better: 81.
+The usual recipe does no better, with 81.
 
 {{% /lectures/keynumber %}}
 
-<a href="#fig-hundred" class="quarto-xref">Figure 3</a> shows how they fail. The misses are nearly all on one side: a team
-reports a low average and, with it, a short range.
+<a href="#fig-hundred" class="quarto-xref">Figure 3</a> shows how they fail. The misses are nearly all on one side, where a
+team reports a low average and with it a short range.
 
 The cause is the few very expensive people. The dearest 5 in 100 of the town each
 cost more than US\$ 34,376. A team of 30 has none of them
@@ -620,21 +616,21 @@ cost more than US\$ 34,376. A team of 30 has none of them
 only 26 times in 100, against 96 for the
 others.
 
-A redraw can repeat what is in the sample and never invent what is not. So
+A redraw can repeat what is in the sample but cannot invent what is not there, so
 **nothing in the sample tells you what is missing from it**. More people help,
 slowly, and some recipes cope better than others.
 
 <figure id="fig-cover">
 <img src="figures/fig-cover-1.svg" alt="A dot chart of five kinds of range at three team sizes. All dots lie left of the dashed line at 95. With 30 people the basic interval is lowest at about 75 and the bootstrap t highest at about 91. With 400 people all lie between about 89 and 93." loading="lazy">
-<figcaption>Figure 4: How often a “95%” range catches the town’s average. Dashed: the promise.</figcaption>
+<figcaption>Figure 4: How often a “95%” range catches the town’s average. The dashed line is the promise.</figcaption>
 </figure>
 
 With 400 people the percentile interval catches the truth
 91 times in 100 and the usual recipe
-90: better, still short. The bootstrap t comes nearest,
-91 in 100 with 30 people, and pays for it: its ranges
-are typically 1.6 times as long.
-Each count is itself uncertain by about a point.
+90, which is better and still short. The bootstrap t
+comes nearest, with 91 in 100 from 30 people, at the
+price of ranges typically 1.6 times
+as long. Each count is itself uncertain by about a point.
 
 Percentile intervals are known to be too narrow in small samples.[^4]
 For the clinic, a few dozen patients are a shaky base for a range around any
@@ -782,27 +778,27 @@ So far each redraw picked people one at a time, as our team was picked. Not
 every study is built so.
 
 In Kumasi, Ghana, chance gave 32 health centres one of two kinds of care for high
-blood pressure: health insurance, or insurance and nurses trained to treat.
+blood pressure, either health insurance or insurance and nurses trained to treat.
 These are 757 real patients, and we use the
 641 with a systolic (upper) pressure both at the start and after
 12 months.[^5] [Randomise the Village](/lectures/community-epidemiology/trial/) tells the
-story. What should a redraw pick, patients or centres?
+story. A redraw could pick patients or it could pick centres, and we try both.
 
 {{% lectures/walkthrough id="3" %}}
 How much more did pressure fall with nurses, and how sure is that?
 <!--slot-->
 
-1.  The average change in pressure over the year, without and with nurses,
-    in mm Hg:
+1.  Average the change in pressure over the year, without and with nurses, in
+    mm Hg.
 
     -16.6 and -19.6
 
-2.  The difference between the two changes:
+2.  Take the difference between the two changes.
 
     -19.6 minus -16.6 = -3.0
 
-3.  Redraw **patients** within each group. The standard error, the spread of the
-    redrawn differences:
+3.  Redraw **patients** within each group. The spread of the redrawn differences
+    is the standard error.
 
     1.5 mm Hg
 
@@ -871,25 +867,20 @@ ways of redrawing disagree about whether no difference is still plausible.
 
 <figure id="fig-ghana">
 <img src="figures/fig-ghana-1.svg" alt="Two histograms one above the other, both centred near -3.0 mm Hg. The pile from redrawn patients is narrower and ends close to zero. The pile from redrawn centres is wider and reaches past zero." loading="lazy">
-<figcaption>Figure 5: Below zero: a larger fall with nurses. Solid: what the trial saw. Dashed: no difference.</figcaption>
+<figcaption>Figure 5: Values below zero mean a larger fall with nurses. The solid line is what the trial saw and the dashed line is no difference.</figcaption>
 </figure>
 
-Which pile in <a href="#fig-ghana" class="quarto-xref">Figure 5</a> is right? Chance chose centres, and patients of one
-centre tend to resemble each other: same staff, same neighbourhood. Redrawing
-patients pretends that each came alone, and claims more than the trial knows. An
+Of the two piles in <a href="#fig-ghana" class="quarto-xref">Figure 5</a>, the wider one is the one to report. Chance chose
+centres, and patients of one centre tend to resemble each other because they
+share staff and a neighbourhood. Redrawing patients pretends that each came
+alone, and claims more than the trial knows. An
 interval that reaches zero does not show that the nurses added nothing. Our
 simple comparison just cannot rule that out. The authors' own analysis, which
 also allows for the centres, found a somewhat larger gap, with an interval below
 zero.
 
-{{% lectures/takeaway %}}
-
-Redraw what chance drew. If it chose centres, villages or families, redraw those
-whole.
-
-{{% /lectures/takeaway %}}
-
-Regression has redraws of its own.
+So we redraw what chance drew, whole centres, villages or families if that is
+what it chose.
 
 {{% lectures/deeper %}}
 Redraws with a model: from a formula, rows or residuals, and shuffles
@@ -1016,13 +1007,14 @@ Redraws with a model: from a formula, rows or residuals, and shuffles
 
 ## What no redraw can reach
 
-The manager has one more: "What is the largest bill we might see?" Our team's
+The manager has one more question, "What is the largest bill we might see?" Our team's
 largest is US\$ 48,525. The town's is US\$ 1,338,276.
 
 In 63 redraws of 100, the largest value is our
 US\$ 48,525 again, and it is never higher. The redraws say nothing about
 what lies above. The same goes for anything that hangs on a few extreme values.
-Very small samples fail too: they have too few values to stand in for anybody.
+Very small samples fail too, because they have too few values to stand in for
+anybody.
 
 {{% lectures/deeper %}}
 Why the largest value fails, and what we pretended away
@@ -1064,9 +1056,6 @@ c(unweighted = median(spend), weighted = weighted)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-So what goes back upstairs?
-
 {{% lectures/code %}}
 
 ``` r
@@ -1083,21 +1072,23 @@ Why the largest value fails, and what we pretended away
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What goes back upstairs
 
-> The median of our 200 is US\$ 1,536. Redrawing them gives
-> plausible values for the town from US\$ 1,046 to 2,371 (a
-> 95% confidence interval). Do not lean on such a range for the average: a few
-> large bills decide it, and we may not have met them.
+The page goes back upstairs. The 200 have stood in for
+their town, so redrawing them shows roughly how far other samples would scatter,
+though not where the truth lies.
 
-And how can one sample speak for samples we never drew? By standing in for the
-town. Redraw from it the way it was drawn, watch the answer move, and you know
-roughly how far other samples would have scattered. It cannot tell you where the
-truth is, and it is silent about what it never saw.
+{{% lectures/takeaway %}}
 
-The statistician nods. We can now say how sure we are after a study. How sure
-could we be before it starts, when there is no sample to redraw yet? That is
-[Before the First Patient](/lectures/statistics/power/).
+The median of our 200 is US\$ 1,536, and plausible values for the
+town run from US\$ 1,046 to 2,371 (a 95% confidence
+interval).
+
+{{% /lectures/takeaway %}}
+
+Next to it the doctor warns against leaning on such a range for the average,
+which from 30 people caught the truth only 81 times
+in 100.
 
 [^1]: Medical Expenditure Panel Survey, 2022 full year file (HC-243), Agency
     for Healthcare Research and Quality, <https://meps.ahrq.gov>.

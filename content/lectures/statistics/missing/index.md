@@ -16,22 +16,26 @@ params:
 ---
 
 
-[Our formula went to three other hospitals](/lectures/statistics/selection/),
-and one sent back something odd. "Average cholesterol in Switzerland: zero," the
-doctor reads. "A whole country without cholesterol. We should all move there."
+The doctor has added up the cholesterol of the Swiss patients, divided, and got
+zero. "A whole country without cholesterol," says the doctor. "We should all move
+there." Then the doctor looks at the column a little longer. "How do you know
+that anybody measured it?"
 
-"How do you know," asks the statistician, "that anybody measured it?"
+For once the doctor has asked it before **the statistician** upstairs could. The
+Swiss file reached your desk at the heart clinic when [our formula went to three
+other hospitals](/lectures/statistics/selection/), and it is not part of [our
+own folder](/lectures/statistics/variation/).
 
 ## A hospital with no cholesterol
 
 Our 303 patients are one part of the Heart Disease collection. The rest are
 [real patients from three other places](/lectures/data/hospitals.csv), examined
 in the 1980s: in Budapest, in Zurich and Basel (filed as Switzerland) and in
-Long Beach, California. <a href="#fig-zeros" class="quarto-xref">Figure 1</a> shows the cholesterol written down.
+Long Beach, California. <a href="#fig-zeros" class="quarto-xref">Figure 1</a> shows the cholesterol that was written down.
 
 <figure id="fig-zeros">
 <img src="figures/fig-zeros-1.svg" alt="Four histograms. Cleveland and Budapest form humps between about 150 and 400 mg/dL. Switzerland is a single bar at zero holding all 123 patients. Long Beach has a bar of 49 at zero beside a hump of ordinary values." loading="lazy">
-<figcaption>Figure 1: The bars at zero are not measurements.</figcaption>
+<figcaption>Figure 1: Cholesterol as recorded. The bars at zero are not measurements.</figcaption>
 </figure>
 
 All 123 Swiss patients have a zero, and so do
@@ -44,7 +48,7 @@ What is the average cholesterol in Long Beach?
 <!--slot-->
 
 1.  193 patients have a number (7 cells are empty). The
-    numbers add up to, in mg/dL:
+    numbers add up to this many mg/dL.
 
     34,498
 
@@ -59,8 +63,8 @@ What is the average cholesterol in Long Beach?
 
 {{% lectures/result %}}
 
-Among those measured, the average is 240 mg/dL. With the
-zeros it is 179.
+The patients who were measured average 240 mg/dL. Counting
+the zeros pulls this down to 179.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -85,19 +89,14 @@ c(with_zeros = mean(lb, na.rm = TRUE),
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The Swiss zeros gave themselves away. Long Beach is more dangerous: an average
-of 179 could pass. Blanks also dress up as 9, 99 or -9. Our
-own 303 have such disguises too, in a
+An average of zero gets noticed. The Long Beach figure of
+179 could easily pass. Blanks also dress up as 9, 99 or -9,
+and our own 303 carry such disguises in a
 [widely shared copy](/lectures/artificial-intelligence/introduction/) of their
 file.
 
-{{% lectures/takeaway %}}
-
-Before any sum, ask which values are impossible. Those are blanks in disguise.
-
-{{% /lectures/takeaway %}}
-
-So we empty those cells. Now the table has holes.
+So before any sum we look for values that no patient could have, and empty those
+cells, which leaves holes.
 
 {{% lectures/code %}}
 
@@ -161,16 +160,17 @@ colSums(is.na(other[c("trestbps", "chol")]))
 
 The doctor has three repairs. Drop every patient with a hole (a
 **complete case analysis**). Put the average of the others into each hole. Or
-copy the patient's previous reading forward (**last value carried forward**).
+copy the patient's previous reading forward (**last value carried forward**). Each
+of them damages something.
 
-With real holes we cannot judge them, since the truth is what is missing. So we
-make holes of our own, in values that we know. A real trial in Ghana measured
-systolic blood pressure (the upper number) at the start, after 6 months and after
-12, in adults with high blood pressure.[^1]
+Real holes cannot show how much, so we make holes of our own, in values that we know. A real trial in
+Kumasi, Ghana, followed 757 patients with high blood pressure at 32 health
+centres and measured the systolic pressure (the upper number) at the start, after
+6 months and after 12.[^1]
 
 We take the 552 patients with all three readings and pretend that
-they are everybody. Then **we hide about 3 in 10 of their 12-month readings
-ourselves**, more often after a high reading at 6 months. We do it 1,000 times.
+they are everybody. Then we hide about 3 in 10 of their 12-month readings
+ourselves, more often after a high reading at 6 months. We do it 1,000 times.
 
 {{% lectures/table id="tbl-repairs" %}}
 <div class="table-scroll">
@@ -193,16 +193,16 @@ In <a href="#tbl-repairs" class="quarto-xref">Table 1</a> spread is the standar
 
 Dropping the rows gives an average about
 2 mm Hg too low, since we hid people who tend to stay high. Filling in that same
-average cannot improve it, and it stacks 3 patients in 10 on one spot: spread and
-link both shrink. Copying month 6 errs the other way. A high reading tends to
+average cannot improve it, and it stacks 3 patients in 10 on one spot, so spread
+and link both shrink. Copying month 6 errs the other way. A high reading tends to
 come part of the way down at the next visit, and a copy does not let it.
 
-The fourth repair predicts the hidden reading from month 6 with a straight line,
+A fourth repair predicts the hidden reading from month 6 with a straight line,
 then adds as much scatter as real patients show around that line.
 
 <figure id="fig-repairs">
 <img src="figures/fig-repairs-1.svg" alt="Three scatter plots of the 12-month against the 6-month pressure. With the average for all, the filled values form a flat row. With month 6 copied, they form a straight diagonal line. With guesses with scatter, they form a cloud much like the real readings." loading="lazy">
-<figcaption>Figure 2: One of our hidings. Triangles: what each repair made up.</figcaption>
+<figcaption>Figure 2: One of our hidings, with what each repair made up shown as triangles.</figcaption>
 </figure>
 
 In <a href="#fig-repairs" class="quarto-xref">Figure 2</a> the guesses with scatter look like people, and they bring back
@@ -294,26 +294,27 @@ ggplot(shown, aes(m6, m12, shape = cell, colour = cell)) +
 
 {{% /lectures/code %}}
 
-## Why is it blank?
+## Why a value is blank
 
 A page of the clinic's book falls into a bucket of water. Which readings are
-lost has nothing to do with the patients: they are **missing completely at
-random**.
+lost has nothing to do with the patients. Such readings are **missing completely
+at random**.
 
 Older people skip visits more often, say, and age is written down. Among people
-of the same age, who comes is chance: **missing at random**. In our experiment, a
-high reading at month 6 played the part of age.
+of the same age, who comes is then a matter of chance. This is **missing at
+random**, and in our experiment a high reading at month 6 played the part of
+age.
 
-People whose pressure is high that day feel unwell and stay at home. Even among
-patients who look alike on paper, the holes depend on the number that is missing:
-**missing not at random**.
+People whose pressure is high that day may feel unwell and stay at home. Then,
+even among patients who look alike on paper, the holes depend on the number that
+is missing. That is **missing not at random**.
 
-The middle name misleads. "At random" does not mean haphazard. It means left to
-chance, once you know what is written down.
+The middle name is easy to misread. "At random" there means left to chance once
+you know what is written down.
 
 <figure id="fig-stories">
 <img src="figures/fig-stories-1.svg" alt="Three panels. When a page is lost by chance, dropping, filling in the average and guessing all sit on the truth, and copying is slightly high. When hiding follows month 6, only guessing sits on the truth. When hiding follows the missing value itself, no repair does: dropping, averaging and guessing are too low, copying less low." loading="lazy">
-<figcaption>Figure 3: What each repair finds in 1,000 hidings of our own. Dot: average. Line: 95 results in 100. Upright line: the truth.</figcaption>
+<figcaption>Figure 3: What each repair finds in 1,000 hidings of our own. A dot is the average, its line holds 95 results in 100, and the upright line is the truth.</figcaption>
 </figure>
 
 <a href="#fig-stories" class="quarto-xref">Figure 3</a> runs the three stories. After the page in the
@@ -321,16 +322,11 @@ water, dropping the rows costs only some precision. When the holes follow month 
 and guessing works. When they follow the missing value itself, every repair
 misses.
 
-A real table cannot tell the last two apart. Whether, among patients with the
-same reading at month 6, the absent are higher today is written only in readings
-that you do not have.
+A real table cannot tell the last two apart. To know whether the absent patients
+are higher than others with the same reading at month 6, you would need the very
+readings that you do not have. Whoever treats values as missing at random is
+assuming it and has to say so.
 
-{{% lectures/takeaway %}}
-
-The data cannot tell you whether values are missing at random. You assume it, and
-you say so.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The three stories in symbols, and when dropping rows is safe
 <!--slot-->
@@ -446,7 +442,7 @@ The three stories in symbols, and when dropping rows is safe
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Who disappears in Ghana?
+## Who disappears in Ghana
 
 The trial's 32 health centres were split by lot. In one group patients got health
 insurance. In the other they also got nurses trained to treat their pressure.
@@ -460,7 +456,7 @@ At 12 months there is no reading for 70 of the
 <figcaption>Figure 4: A missed visit at month 6 says most about who will be missing.</figcaption>
 </figure>
 
-So these blanks are no page in the water (<a href="#fig-who" class="quarto-xref">Figure 4</a>). And among those who did
+So these blanks are unlike the page in the water (<a href="#fig-who" class="quarto-xref">Figure 4</a>). Among those who did
 come at month 6, the ones who later vanished had averaged
 143.2 mm Hg there, the ones who stayed
 139.1.
@@ -474,7 +470,7 @@ confidence interval). The interval respects that lots were drawn for centres;
 treating patients as separate draws would make it
 [too narrow](/lectures/statistics/dependence/).
 
-This is our own reanalysis. The trial's planned analysis
+This is our own reanalysis, while the trial's planned analysis
 uses every visit and reported 3.6 mm Hg in favour of the nurses (0.5 to 6.1).
 [Randomise the Village](/lectures/community-epidemiology/trial/) shows how the two differ.
 
@@ -565,25 +561,19 @@ confint(naive)["armnurses", ]
 
 {{% /lectures/code %}}
 
-## Guess many times, not once
+## Guess many times
 
 Our fourth repair guessed once and then treated the guess like a measurement.
 The sums that follow cannot tell the two apart, so they grow too sure.[^4]
 
-So guess many times. Make 50 copies of the table. In each, fill every hole with a
-different plausible value: what patients like this one showed, plus their
-scatter, plus our doubt about the rule we guess with. Analyse all 50 and combine
+The remedy is to make 50 copies of the table. In each, fill every hole with a
+different plausible value, built from what patients like this one showed, their
+scatter and our doubt about the rule we guess with. Analyse all 50 and combine
 the answers. This is **multiple imputation**.
-
-Our rule draws on age, sex, literacy, town or country and the three readings, in
-each group separately. The holes at months 6 and 12 are filled in turn, each
-helping the other (**chained equations**). Each guess is borrowed from a real
-patient with a close prediction (**predictive mean matching**), as for
-[the costs of a trial](/lectures/health-economics/trial/).
 
 <figure id="fig-guesses">
 <img src="figures/fig-guesses-1.svg" alt="Eight rows of dots. Each row spreads over a wide range of pressures, roughly 100 to 180 mm Hg. Rows of patients with a higher reading at month 6 lie somewhat further right, but much less far than their own reading." loading="lazy">
-<figcaption>Figure 5: Eight real patients with no 12-month reading: 50 guesses each. Triangle: their own reading at month 6.</figcaption>
+<figcaption>Figure 5: Fifty guesses for each of eight real patients with no 12-month reading. The triangle is their own reading at month 6.</figcaption>
 </figure>
 
 In <a href="#fig-guesses" class="quarto-xref">Figure 5</a> a blank has become a spread.
@@ -591,6 +581,12 @@ In <a href="#fig-guesses" class="quarto-xref">Figure 5</a> a blank has become a
 {{% lectures/deeper %}}
 What goes into the guessing, and what our version ignores
 <!--slot-->
+
+Our rule draws on age, sex, literacy, town or country and the three readings, in
+each group separately. The holes at months 6 and 12 are filled in turn, each
+helping the other (**chained equations**). Each guess is borrowed from a real
+patient with a close prediction (**predictive mean matching**), as for
+[the costs of a trial](/lectures/health-economics/trial/).
 
 The guessing rule must hold **everything that the analysis uses**, the
 outcome included, and may hold more. Leave out the group, and patients
@@ -676,25 +672,26 @@ round(variants, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Now the 50 answers must become one. Five are enough to show how.
+The 50 answers then have to become one, and five of them are enough to show
+how.
 
 {{% lectures/walkthrough id="2" %}}
 How do five tables become one answer?
 <!--slot-->
 
-1.  In each table the nurse group ends lower. By how much, in mm Hg:
+1.  In each table the nurse group ends lower, by this many mm Hg.
 
     1.63, 3.13, 2.24,
 
-    2.44, 1.47:
+    2.44, 1.47,
     average 2.18
 
 2.  Their standard errors are 1.79, 1.75, 1.73, 1.83, 1.94.
-    Square and average them: the doubt that a full table would have.
+    Square them and average, which gives the doubt that a full table would have.
 
     3.28
 
-3.  Take the variance of the five gaps: the doubt that the holes add.
+3.  The variance of the five gaps is the doubt that the holes add.
 
     0.448
 
@@ -736,22 +733,27 @@ c(gap = mean(few[, "gap"]), W = W, B = B, se = sqrt(total))
 
 These are **Rubin's rules**. Now with all 50 tables.
 
+{{% lectures/takeaway %}}
+
 The nurse group ends 2.1 mm Hg lower, with plausible values
 from 5.9 lower to 1.7 higher. Complete
-cases said 2.2. The interval has hardly narrowed: guessing
-cannot create readings that nobody took.
+cases said 2.2. The interval has hardly narrowed, because
+guessing cannot create readings that nobody took.
 
-The small move has a visible reason. Those who later vanished from the nurse
+{{% /lectures/takeaway %}}
+
+Those who later vanished from the nurse
 centres had stood at 143.7 mm Hg at month 6, against
 137.6 for those who stayed. With insurance only the
 difference was small (142.9 against
-140.6). The guesses remember this.
+140.6). The guesses remember this, hence the
+small move.
 
-Complete cases are not always wrong. If only the outcome has holes, and all that
-drives them is already in the analysis, dropping those rows gives no bias.[^6]
-Here the visit at month 6 was not in our line. Another route invents no values:
-each patient who came counts also for those like them who did not
-([**weighting**](/lectures/statistics/causal/)). It gives much the same answer.
+Complete cases are not always wrong. If only the outcome has holes, and the
+analysis already holds all that drives them, dropping rows gives no bias.[^6]
+Ours left out month 6. [**Weighting**](/lectures/statistics/causal/) invents no
+values, and lets each patient who came count also for similar ones who did not.
+It gives much the same answer.
 
 {{% lectures/deeper %}}
 Rubin's rules, degrees of freedom, and why the doubt about the rule matters
@@ -964,13 +966,13 @@ Rubin's rules, degrees of freedom, and why the doubt about the rule matters
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What if the missing were worse off?
+## If the missing were worse off
 
 "A nice story," says the doctor. "The ones who stay away from me are doing
 badly."
 
-Nobody can check that in these data. We can ask how true it would have to be to
-matter. Add some mm Hg to every guessed reading at month 12 in the 50 tables, and
+Nobody can check that in these data, but we can work out how much worse they
+would need to be to matter. Add some mm Hg to every guessed reading at month 12 in the 50 tables, and
 analyse again. This is a **sensitivity analysis**.
 
 {{% lectures/walkthrough id="3" %}}
@@ -1030,7 +1032,7 @@ c(share = share, ten, by_hand = mi[["gap"]] + 10 * share)
 
 <figure id="fig-tipping">
 <img src="figures/fig-tipping-1.svg" alt="Three panels. Shifting only the nurse group raises the line from about -2 towards zero, which it crosses near 17 mm Hg. Shifting only the insurance group lowers it, and the whole band drops below zero near 10. Shifting both groups moves it only slightly downwards." loading="lazy">
-<figcaption>Figure 6: The gap as guesses are made worse. Below zero favours the nurses. Band: 95% confidence interval.</figcaption>
+<figcaption>Figure 6: The gap as guesses are made worse, with its 95% confidence interval as a band. Below zero favours the nurses.</figcaption>
 </figure>
 
 Shifting both groups alike changes little, since the two shifts largely cancel.
@@ -1047,7 +1049,7 @@ centres alone would have to be for the estimated gain to vanish.
 
 {{% /lectures/keynumber %}}
 
-That is about one standard deviation of the readings. The game runs both ways: if only the absent with insurance were
+That is about one standard deviation of the readings. In the other direction, if only the absent with insurance were
 10 mm Hg worse, the interval would clear zero in favour of
 the nurses. The shift at which a conclusion changes is its **tipping point**.
 Whether it is believable is for people who know the clinics.
@@ -1202,30 +1204,24 @@ Other routes: the shift in symbols, weighting, a mixed model
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## A paragraph for the report
 
-For any report with blanks, say how many, in whom, why, what was done, what that
-assumes and what happens if it is wrong. Guidance for observational studies asks
-for much the same, and for the
-complete case answer beside the new one. The best repair comes earlier: ring the
-patient who did not come, and if that fails, write down why.
+"So the blanks do know something," says the doctor. "Something about who they
+are," says the statistician. "Very little about what they would have said."
+
+The doctor wants a paragraph for the report. Guidance for
+observational studies asks it to say how many are missing and why, what was done
+and assumed, what follows if the assumption is wrong, and what complete cases
+gave. The best repair comes earlier, by ringing the patient who did not come.
 
 > At 12 months 115 of 757 patients have no reading,
-> more with insurance only. We filled the gaps 50 times, assuming that patients
-> who look alike on paper fared alike whether they came or not. The nurse group
-> ends 2.1 mm Hg lower (from 5.9 lower
-> to 1.7 higher). We cannot show a gain, nor that there is
-> none. The estimate would vanish if the absent patients of the nurse centres
-> alone were about 17 mm Hg worse than they look.
-
-"So the blanks do know something," says the doctor.
-
-"Something about who they are," says the statistician. "Very little about what
-they would have said."
-
-Some values are absent, and we have learned to say so. Others are there, in ink,
-and wrong. One patient, two readings, ten points apart:
-[The Ruler That Wobbles](/lectures/statistics/error/).
+> more of them with insurance only, and we do not know why they stayed away. We
+> filled the gaps 50 times, assuming that patients who look alike on paper fared
+> alike whether they came or not. The nurse group ends 2.1
+> mm Hg lower (from 5.9 lower to 1.7
+> higher), and complete cases alone give 2.2. We cannot show
+> a gain, nor that there is none. The estimate would vanish if the absent patients
+> of the nurse centres alone were about 17 mm Hg worse than they look.
 
 [^1]: Ogedegbe, G., Plange-Rhule, J., Gyamfi, J., and others (2018). Health
     insurance coverage with or without a nurse-led task shifting strategy for
