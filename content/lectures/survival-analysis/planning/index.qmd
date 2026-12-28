@@ -25,20 +25,23 @@ num <- function(x, d = 0) {
 in100 <- function(x, d = 0) num(100 * x, d)
 ```
 
-"Five hundred patients would be enough, surely," says the doctor, who wants to
-run a trial of our own: a new drug against the usual care.
+"Five hundred patients would be enough, surely," says the doctor.
 
-The statistician asks, "And how many of them will die while we watch?"
+The doctor has owed the new drug an answer since [your first weeks at the heart
+clinic](/lectures/survival-analysis/time-zero/), and the clinic has not yet
+started it. The sheet from then is still on the desk. The plan on it is [ruled
+through](/lectures/survival-analysis/time-dependent/), and the day from which
+the clock runs for somebody who never gets the drug is still blank. Now the
+doctor wants a trial of the drug against the usual care.
 
-A cold question, and much hangs on it. A trial that is too small asks
-people to take an untried drug and learns little from it. One that runs too long
-may keep patients on the worse treatment.
+The statistician asks, "And how many of them will die while we watch?" A trial
+that is too small asks people to take an untried drug and learns little from it.
+One that runs too long may keep patients on the worse treatment.
 
 ## Three deaths among five hundred
 
-Suppose 250 patients get the new drug and 250 the usual care. When we look,
-three have died: one on the drug and two without it. The rest are alive. These
-counts are invented.
+Suppose 250 patients get the new drug and 250 the usual care, and when we look
+one has died on the drug and two without it. These counts are invented.
 
 "Half as many deaths," says the doctor. "Splendid."
 
@@ -52,22 +55,20 @@ round(c(ratio = ratio, three), 2)
 ```
 
 The **hazard ratio** is the danger of dying at any moment on the drug, divided
-by the danger without it. Here it is about `r num(ratio, 1)`, with plausible
-values from `r num(three[["low"]], 2)` to `r num(three[["high"]], 1)`
-(a 95% confidence interval). The drug may remove almost all the danger, or
-multiply it by five.
+by the danger without it. Here it is about `r num(ratio, 1)`, and values from
+`r num(three[["low"]], 2)` to `r num(three[["high"]], 1)` are plausible (a 95%
+confidence interval). The drug may remove almost all the danger, or multiply it
+by five.
 
-With 25 patients a group and the same three deaths, the answer would hardly
-change. A comparison of two curves moves when somebody dies, as
-[Two Curves, One Question](/lectures/survival-analysis/logrank/) counted. So a trial of
-survival has two sizes, patients and deaths, and the second is the one that
-answers. Where we wait for something else, such as a heart attack, we count
-those: **events**.
+With 25 patients a group and the same deaths, the answer would hardly change,
+because [a comparison of two curves](/lectures/survival-analysis/logrank/) moves
+only when somebody dies. What a trial of survival can tell depends mostly on its
+deaths, or on its **events** if we wait for something else.
 
-## How many deaths narrow it enough?
+## More deaths, a narrower interval
 
-@fig-narrow shows what more deaths buy. Say a trial finds a hazard ratio of
-0.75, a quarter less danger on the drug.
+@fig-narrow shows a hazard ratio of 0.75, a quarter less danger on the drug,
+with more and more deaths behind it.
 
 ```{r}
 #| label: fig-narrow
@@ -89,25 +90,24 @@ ggplot(bars, aes(y = deaths)) +
   labs(x = "Hazard ratio", y = "Deaths")
 ```
 
-With 190 deaths the interval just clears 1. Is that enough? No. About half the
-time luck makes a drug that truly gives 0.75 look weaker, and then the interval
+With 190 deaths the top of the interval is only just under 1. If the drug truly
+gives 0.75, luck makes it look weaker about half the time, and then the interval
 covers 1.
 
-The chance that a trial finds an effect that is really there is its
-**power**. [How Sure, How Many?](/lectures/biostatistics/power/) builds that
-idea. We ask, as is usual, for 80 in 100, and that means more
-deaths.
+The chance that a trial finds an effect that is really there is its **power**,
+an idea built in [How Sure, How Many?](/lectures/biostatistics/power/). We ask
+for 80 in 100, as is usual, and that takes more deaths.
 
 ## Count the deaths you need
 
-Before the first patient, we settle three numbers.
+Before the first patient we settle three numbers.
 
-- The effect worth finding: a hazard ratio of 0.75. This is a judgement about
+- The effect worth finding, a hazard ratio of 0.75. This is a judgement about
   medicine.
-- The risk of a false alarm, if the drug does nothing: 5 in 100.
-- The power, if the drug does what we hope: 80 in 100.
+- The risk of a false alarm if the drug does nothing, 5 in 100.
+- The power if the drug does what we hope, 80 in 100.
 
-David Schoenfeld showed how to get from these to a number of deaths.[^schoenfeld]
+David Schoenfeld showed how to turn these into a number of deaths.[^schoenfeld]
 
 ```{r}
 #| chunk: schoenfeld
@@ -163,8 +163,8 @@ deaths are needed to find a hazard ratio of 0.75 with a power of 80 in 100.
 :::
 
 Halving the danger would need only `r ceiling(needed(0.5))` deaths, and a
-hazard ratio of 0.85 needs `r num(ceiling(needed(0.85)))`. A trial built on a big hope may well
-miss a drug that does less.
+hazard ratio of 0.85 needs `r num(ceiling(needed(0.85)))`. A trial built on a
+big hope may well miss a drug that does less.
 
 ::: {.deeper title="Where the formula comes from"}
 With \(d\) events, a share \(p\) of patients on the drug and proportional
@@ -226,10 +226,8 @@ the patients.
 
 ## From deaths to patients and years
 
-We can say how many deaths to expect, given a guess of the danger without the
-drug. We borrow it from real patients, those only watched after surgery in a
-colon cancer trial of the 1980s:[^moertel] each year about 13 of every 100
-still alive died.
+Expected deaths depend on the danger without the drug. The clinic's folder
+follows nobody, so we take it from other patients.
 
 ```{r}
 #| chunk: planning-values
@@ -244,7 +242,11 @@ round(c(patients = nrow(watched), alive_at_5 = five$surv,
         danger = danger, lost_before_5 = lost_early), 3)
 ```
 
-We recruit over three years, then watch for three more.
+In a trial of `r num(length(unique(colon$id)))` patients after surgery for
+colon cancer in the 1980s,[^moertel] about 13 of every 100 of those only watched
+died each year. A real plan would need
+a figure from patients like ours, treated as now. We recruit over three years,
+then watch for three more.
 
 ```{r}
 #| chunk: dying
@@ -262,13 +264,14 @@ deaths / mean(share)
 
    3 + 3 / 2 = 4.5 years
 
-2. With a danger of 0.13 a year, the share who have died by then is
+2. With a danger of 0.13 a year, the share who have died by then under usual
+   care is
 
-   usual care: `r num(share[["usual"]], 2)`
+   `r num(share[["usual"]], 2)`
 
-3. The drug would lower the danger to 0.0975 a year.
+3. The drug would lower the danger to 0.0975 a year, and the share to
 
-   drug: `r num(share[["drug"]], 2)`
+   `r num(share[["drug"]], 2)`
 
 4. Half are in each group, so take the middle of the two shares.
 
@@ -289,8 +292,8 @@ $$\text{share dead by } t = 1 - e^{-\lambda t}$$
 :::
 :::
 
-Say also that 1 in 100 drops out of view each year, and do the sum for each day
-of joining: we get about 980. Call it 1,000, twice the doctor's number.
+With 1 in 100 dropping out of view each year, and the sum done for each day of
+joining, we get about 980. Call it 1,000, twice the doctor's number.
 
 ```{r}
 #| chunk: calendar
@@ -314,8 +317,8 @@ names(years_for) <- sizes
 round(years_for, 1)
 ```
 
-Would 500 not do, if we waited? @fig-deaths shows how the expected deaths pile
-up.
+"Would 500 not do, if we waited?" asks the doctor. @fig-deaths shows how the
+expected deaths pile up.
 
 ```{r}
 #| label: fig-deaths
@@ -345,15 +348,8 @@ ggplot(piles, aes(year, dead, colour = size, linetype = size)) +
 
 With 1,000 patients the deaths arrive after about `r num(years_for[[2]])` years.
 With 500 it takes about `r num(years_for[[1]])`, by which time the usual care
-may well have changed. More patients cost money. More years cost patience, and
-lose people from the room.
-
-::: {.takeaway}
-A trial of survival is sized in events. Patients and years are how you get
-them.
-:::
-
-The sums lean on guesses.
+may well have changed and many patients have been lost to view. All of this
+leans on guesses.
 
 ::: {.deeper title="The share who die, with staggered entry and losses"}
 Let patients join evenly over \(a\) years, be watched \(f\) years after the last
@@ -388,10 +384,10 @@ try several dangers, shapes and loss rates, and say which it used.
 
 ## Rehearse it before you run it
 
-A formula is an approximation. So we rehearse, as in
-[Before the First Patient](/lectures/statistics/power/). The computer runs the
-whole trial thousands of times. **These trials are simulated**: we set the
-truth, and they say nothing about any real drug.
+A formula is an approximation, so we [rehearse](/lectures/statistics/power/).
+The computer runs the whole trial thousands of times with a truth that we set.
+These simulated trials, the rehearsals from here on, say nothing about any
+real drug.
 
 ```{r}
 #| chunk: rehearse
@@ -456,16 +452,14 @@ round(rbind(plan, none, small)[, c(1, 2, 4, 5)], 3)
 ```
 
 If the drug works as hoped, the test finds it in `r in100(plan[["found"]])`
-trials of 100, the 80 we asked for, give or take a point of luck. When the drug
-does nothing, the test still raises an alarm, one way or the other, in
-`r in100(none[["either"]])` of 100, about the 5 we allowed.
+trials of 100, the 80 we asked for give or take luck. If it does nothing, the
+test raises an alarm, one way or the other, in `r in100(none[["either"]])` of
+100.
 
-The result is ready after about `r num(plan[["year"]], 1)` years. In 95 trials
-of 100 it comes between year `r num(plan[["early"]], 1)` and year
-`r num(plan[["last"]], 1)`.
-
-The doctor's 500 patients, analysed in year six, collect about
-`r num(small[["deaths"]])` deaths and find the drug in only
+The result is ready after about `r num(plan[["year"]], 1)` years, and in 95
+trials of 100 between year `r num(plan[["early"]], 1)` and year
+`r num(plan[["last"]], 1)`. The doctor's 500 patients, analysed in year six,
+collect about `r num(small[["deaths"]])` deaths and find the drug in only
 `r in100(small[["found"]])` trials of 100. A coin would do about as well.
 
 ::: {.deeper title="Is the homemade test right, and how sure is a rehearsal?"}
@@ -499,11 +493,10 @@ entry, the danger and its shape, the losses, the effect and the analysis.
 
 ## The drug that needs a year
 
-"And if the drug takes time to work?" asks the statistician. A delay of this
-kind is a known worry with cancer drugs that act through the immune
-system.[^chen]
+"And if the drug takes time to work?" asks the statistician. Such a delay is a
+known worry with cancer drugs that act through the immune system.[^chen]
 
-In a second invented truth the drug does **nothing for the first year** of each
+In a second invented truth the drug does nothing for the first year of each
 patient's treatment, and then gives the hoped ratio of 0.75. @fig-late sets
 both truths against usual care.
 
@@ -551,12 +544,11 @@ stopifnot(expect_z < 1.96)
 ```
 
 The trial still ends with `r deaths` deaths, but its power has fallen to
-`r in100(late[["found"]])` in 100. To see why, sort the deaths by when they came
-in each patient's follow-up.
+`r in100(late[["found"]])` in 100.
 
 ::: {.walkthrough title="What does a year of nothing cost?"}
-1. In the rehearsals, `r in100(q)` of every 100 deaths came within a patient's
-   first year. Then the drug did nothing: a log ratio of 0.
+1. In these rehearsals, `r in100(q)` of every 100 deaths came within a patient's
+   first year. Then the drug did nothing, which is a log ratio of 0.
 
 2. The other `r 100 - round(100 * q)` came later, with the full effect,
    ln 0.75 = −0.2877.
@@ -583,9 +575,9 @@ $$z \approx \tfrac{1}{2}\sqrt{d}\;(1 - q)\,|\ln \mathrm{HR}|$$
 :::
 :::
 
-What helps? We rehearse some repairs. One is a **late-weighted test**, which lets later
-deaths count for more, as in
-[Two Curves, One Question](/lectures/survival-analysis/logrank/).
+"Then let us try some repairs on the computer," says the statistician. One is a
+[**late-weighted test**](/lectures/survival-analysis/logrank/), which lets later
+deaths count for more.
 
 ```{r}
 #| chunk: repairs
@@ -621,26 +613,26 @@ knitr::kable(
                   "with 1,000 patients unless stated."))
 ```
 
-The late-weighted test helps, if named before anyone sees the data. Had the
-drug worked from day one, it would have done worse than the ordinary test. And
-it gives early deaths so little say that it can pass a drug that causes more
-deaths in the first year.
+That test helps if named before anyone sees the data. It does worse when a drug
+works from day one, and it can pass one that causes more deaths in the first
+year.
 
-More deaths help most. Waiting for 600 restores the power, at
+Waiting for 600 deaths restores the power, after about
 `r num(more[["year"]])` years. So does doubling the patients and watching to
 year six.
 
-The last row is a trap. With twice the patients and the same `r deaths` deaths,
-the deaths arrive sooner. More of them, `r in100(crowd[["first_year"]])` in 100,
-fall in a patient's first year, when the drug does nothing, and the power
-collapses.
+The last row is a trap. With twice the patients, the `r deaths` deaths arrive
+sooner, `r in100(crowd[["first_year"]])` in 100 of them in a patient's first
+year, and the power collapses. When an effect comes late, it matters when the
+deaths happen.
 
 ::: {.takeaway}
-When an effect comes late, it matters when the deaths happen, not only how many
-there are.
+To find a hazard ratio of 0.75 takes `r deaths` deaths, about 1,000 patients and
+about six years. If the drug needs a year to work, the same trial finds it in
+only `r in100(late[["found"]])` of 100.
 :::
 
-The rough sum holds up against the rehearsals.
+The walkthrough's rough sum comes close to what the rehearsals find.
 
 ::: {.deeper title="The weights, the rough sum, and other ways a drug can behave"}
 The late weight of a death at time \(t_i\) is \(1 - \hat S(t_i-)\), the share of
@@ -704,11 +696,11 @@ proportional, report the curves and the months alive within a stated time, as in
 [When the Ratio Changes](/lectures/survival-analysis/non-proportional/).
 :::
 
-## Stop on a date, or on a count?
+## A date or a count
 
-Patients in a new trial may live longer than those in old ones. Suppose only 9
-in 100 die each year without the drug, not 13, and the drug works as hoped.
-These trials are **simulated** too.
+Patients in a new trial may live longer than those in old ones. So we rehearse
+a drug that works as hoped in patients of whom only 9 in 100 die each year
+without it, where we planned for 13.
 
 ```{r}
 #| chunk: stop
@@ -718,52 +710,46 @@ by_count <- many(2000, danger = 0.09)
 round(rbind(by_date, by_count)[, c(1, 4, 5, 6, 7)], 2)
 ```
 
-Stop in year six, come what may, and we hold about
-`r num(by_date[["deaths"]])` deaths, with a power of
-`r in100(by_date[["found"]])` in 100. Stop at the `r deaths`th death, and the
-power stays at `r in100(by_count[["found"]])`, but the answer takes about
-`r num(by_count[["year"]], 1)` years. So a plan should say beforehand what
-happens if the deaths come too slowly.
+Stop in year six and we hold about `r num(by_date[["deaths"]])` deaths, with a
+power of `r in100(by_date[["found"]])` in 100. Stop at the `r deaths`th death
+and the power stays at `r in100(by_count[["found"]])`, but the answer takes
+about `r num(by_count[["year"]], 1)` years. A plan should say beforehand what
+happens if deaths come too slowly.
 
-"Can we at least peek halfway?" asks the doctor. Each extra look is another
-chance for a false alarm, so the bars are set in advance, as in [Looking Too
-Often](/lectures/statistics/multiplicity/). Halfway can mean death
-`r deaths / 2`. [May We Stop Now?](/lectures/bayesian-statistics/trials/) asks the same from
-the Bayesian side.
+"Can we at least peek at death `r deaths / 2`?" asks the doctor. Yes, if the
+bar for [each extra look](/lectures/statistics/multiplicity/) is set in
+advance, since every look is another chance of a false alarm. (The
+[Bayesian answer](/lectures/bayesian-statistics/trials/) is another matter.)
 
 ## What the report owes the reader
 
-An honest report answers six questions, each from this course.
+An honest report answers six questions, and each has had a chapter.
 
-1. **From when, until what?** The event, the start of the clock and the end of
-   watching ([When Does the Clock Start?](/lectures/survival-analysis/time-zero/)), and
-   whether anybody entered late or was seen only at visits
-   ([The People We Never Met](/lectures/survival-analysis/truncation/)).
-2. **How many, and how long?** Patients, events and those lost, by group, with
-   curves and the numbers still in the room
-   ([The Last Step of the Curve](/lectures/survival-analysis/curves/)).
-3. **How large?** The test named beforehand, then a size with its interval: a
+1. **From when, until what?** Event, [start of the clock and end of
+   watching](/lectures/survival-analysis/time-zero/), and any
+   [late entry or visits](/lectures/survival-analysis/truncation/).
+2. **How many, and how long?** Patients, events and losses by group, with
+   [curves and the numbers still watched](/lectures/survival-analysis/curves/).
+3. **How large?** The test named beforehand, then a
    [hazard ratio](/lectures/survival-analysis/cox/),
    [months within a horizon](/lectures/survival-analysis/non-proportional/) or a
-   [stretch of time](/lectures/survival-analysis/aft/).
-4. **Does the summary hold?** How the danger ran over time
-   ([The Shape of Danger](/lectures/survival-analysis/hazard/)) and what the checks found
-   ([What the Residuals Say](/lectures/survival-analysis/checks/)).
-5. **What else happened?** Treatment that
-   [changed on the way](/lectures/survival-analysis/time-dependent/), other events that
-   [got there first](/lectures/survival-analysis/multi-state/), events that
-   [came back](/lectures/survival-analysis/recurrent/), counted beside who was still
-   alive. A forecast for one patient needs
-   [its own test](/lectures/survival-analysis/prediction/).
-6. **Was it run as planned?** The effect hoped for, the events needed, the
-   assumptions behind them, any looks, and why the trial stopped. The CONSORT
-   guideline for reporting trials asks for these.[^consort]
+   [stretch of time](/lectures/survival-analysis/aft/), with its interval.
+4. **Does the summary hold?** How
+   [the danger ran over time](/lectures/survival-analysis/hazard/) and
+   [what the checks found](/lectures/survival-analysis/checks/).
+5. **What else happened?**
+   [Changed treatment](/lectures/survival-analysis/time-dependent/),
+   [other events first](/lectures/survival-analysis/multi-state/),
+   [repeated events](/lectures/survival-analysis/recurrent/), and for a forecast
+   about one patient [its own test](/lectures/survival-analysis/prediction/).
+6. **Was it run as planned?** Effect, events, assumptions, looks and why the
+   trial stopped, as the CONSORT guideline for reporting trials asks.[^consort]
 
 Say also which ideas came after seeing the data.
 
 ## The plan on one page
 
-The doctor wants it in writing:
+The doctor writes it all on one clean page.
 
 > Chance assigns half the patients to the new drug and half to usual care. The
 > clock starts at the draw and stops at death from any cause. To find a hazard
@@ -779,10 +765,11 @@ The doctor wants it in writing:
 
 "So," says the doctor, "we can say who lives longer."
 
-In this trial, yes, because chance makes the groups. Much of what a clinic knows
-comes without a lottery. Those who took a medicine lived longer. Would
-they have done so anyway? That is where the course on causal inference begins,
-with [What If We Did?](/lectures/causal-inference/question/)
+"In this trial, in about six years," you say, "because chance makes the groups."
+
+The statistician reads as far as the second sentence, where the clock starts at
+the draw, and has nothing to ask. The doctor takes the old sheet, the one with
+the blank, and drops it in the bin.
 
 [^schoenfeld]: Schoenfeld, D. A. (1983). Sample-size formula for the
     proportional-hazards regression model. *Biometrics*, 39(2), 499-503.

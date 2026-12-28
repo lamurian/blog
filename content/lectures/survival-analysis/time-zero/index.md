@@ -18,30 +18,30 @@ params:
 ---
 
 
-You are new at a heart clinic. A senior doctor keeps asking questions, and in
-this course every one of them has a *when* in it. The clinic's folder cannot
-answer them. It describes each of its 303 heart patients on the day of the
-examination and says nothing about what happened to them afterwards. So this
-course uses other studies, which followed their patients for years, and each
-chapter says where its patients come from.
+You are new at a heart clinic, where you look after the numbers. The clinic has a
+folder of 303 heart patients, each described on the day of one examination, with
+nothing about what came after. A senior doctor is keen on a new drug that the
+clinic has not yet started, and wants to be able to say that our patients live
+longer with it. The doctor's plan is to prescribe it, write down who gets it, and
+in two years compare them with those who do not. A statistician, who asks short
+questions, has doubts. Since the folder follows nobody, we learn from other
+people's studies.
 
-The doctor comes back from a meeting, pleased. "Our patients live two years
-longer than theirs."
+Today the doctor comes back from a meeting, pleased. "Our patients live two years
+longer than theirs." Nobody has shown the records behind that figure.
 
 The statistician does not look up. "From when?"
 
 "From diagnosis, to death. What else?"
 
-The handling of times until something happens is called **survival analysis**.
-[Most Are Still Alive](/lectures/statistics/survival/) is its short version. Here
-we go slowly, and we begin where the stopwatch is pressed.
+The study of times until something happens is called **survival analysis**, and
+[Most Are Still Alive](/lectures/statistics/survival/) is its short version.
 
 ## Same patients, same deaths
 
-The obvious check is to put the two hospitals' figures side by side. That only
-repeats the claim. To find where the two years come from, we must see behind the
-figures, so **both hospitals here are invented**. We simulate their patients and
-know everything that happens to them.
+To see how two years could arise, we need to know everything that happened to every
+patient. So both hospitals here are invented, and a computer makes up their
+patients.
 
 Take 1,000 simulated people with a slow disease of the heart. Each
 one sooner or later feels ill, and dies of it some years after that. "Their"
@@ -109,8 +109,7 @@ c(ours = one$death - one$found,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Now do this for everybody. <a href="#fig-curves" class="quarto-xref">Figure 2</a> shows the share still alive at each time
-after diagnosis, as each hospital would report it.
+<a href="#fig-curves" class="quarto-xref">Figure 2</a> does this for everybody, as each hospital would report it.
 
 <figure id="fig-curves">
 <img src="figures/fig-curves-1.svg" alt="Two falling curves of the share still alive against years since diagnosis. The curve of our hospital lies above theirs throughout. At five years it is at 64 percent, theirs at 39 percent. Half are dead after 6.2 years in ours and 4.2 in theirs." loading="lazy">
@@ -135,10 +134,10 @@ a day longer.
 
 The head start has a name, **lead time**. [Test
 Everybody?](/lectures/community-epidemiology/screening/) shows what it does to claims for
-screening. It does not follow that testing is useless. A real test may lead to
-treatment that delays death. Survival counted from diagnosis cannot tell that
-apart from a clock that merely starts earlier, so no patient should be promised
-extra years on its strength.
+screening. It does not follow that testing is useless, since a real test may lead
+to treatment that delays death. Survival counted from diagnosis cannot tell that
+apart from an earlier start, so no patient should be promised extra years on its
+strength.
 
 {{% lectures/code %}}
 
@@ -243,34 +242,36 @@ ggplot(drawn, aes(years, share, colour = hospital)) +
 
 {{% /lectures/code %}}
 
-## Three things make a time
+## What a survival time is made of
 
 "Then what is a survival time?" asks the doctor. Think of a stopwatch. Somebody
 decides when to press start, what will make them press stop, and what the dial
-counts. A survival time needs the same three choices.
+counts.
 
 The start is the **time origin**. What stops the watch is the **event**. What
-the dial counts is the **time scale**: years since the start, say, or years of
-age.
+the dial counts is the **time scale**, which might be years since the start or
+years of age.
 
-Real people show what the choice does. The statistician brings records of
+To show what the choice does, the statistician brings records of
 9,670 adults in the United States,
 aged 40 to 79, examined in a national health survey from 2005 to 2010. Public
 death records say who had died by the end of 2019, with a few details altered to
 protect people. We keep the 9,218 whose blood pressure and
-treatment are on record, and count them as they are. So our figures speak for
-them, not for all US adults.
+treatment are on record, and count each of them once. The figures therefore
+describe these people in those years. They say nothing about all US adults, or
+about our patients today.
 
 Start at the examination, stop at death from any cause, and count years. Ten years
 on, 85 in 100 were still alive (plausible values
 84 to 86, a 95% confidence interval). The
 records end before half had died, so this clock gives no median.
 
-Now keep the same people and the same deaths, and count from birth. Half of those
+Now count the same people and deaths from birth. Half of those
 alive at 40 would be dead by about age 83
-(82 to 84). This pieces one
-life together from people born in different decades, a large assumption. Still,
-the start decides which questions the data can answer.
+(82 to 84). To get that age
+we piece one life together from people born in different decades, which is a
+large assumption. Still, the choice of start decides which questions the data can
+answer.
 
 ### Who is in the room
 
@@ -333,9 +334,9 @@ six[, c("who", "age", "years", "end_age", "died")]
 {{% /lectures/walkthrough %}}
 
 Those still watched at a given moment, who could have the event just then, are
-called the **risk set**. It is the room the statistician keeps asking about. Most
-methods of this course compare the person who has the event with the others in
-that room. In the whole file, D's room holds
+the room, also called the **risk set**. The statistician keeps asking who is in
+it, because most methods of this course compare the person who has the event with
+the others there. In the whole file, D's room holds
 8,363 people on the first clock and
 2,230 on the second. Joining a clock late, as F did, is
 the subject of [The People We Never Met](/lectures/survival-analysis/truncation/).
@@ -386,9 +387,6 @@ data.frame(age = at$time, at_risk = at$n.risk,
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-A clock can be started at other moments too, and each has its trap.
-
 {{% lectures/code %}}
 
 ``` r
@@ -491,8 +489,10 @@ Two clocks in R, and which to use
 
 ## Choose the start before comparing
 
-"Fine. Which start do I use?" The one that is the same kind of moment for
-everybody you compare. It must also be fixed without knowing what happens later.
+"Fine. Which start do I use?" asks the doctor.
+
+"The one that is the same kind of moment for everybody you compare," says the
+statistician, "and fixed without knowing what happens later."
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -513,10 +513,9 @@ Random allocation, or **randomisation**, is the moment in a trial when chance
 decides a patient's treatment. It gives neither group a head start, and that is
 why trials usually count from it.
 
-The last row catches our own file. 752 of the people said
-at the examination that they had already been told of coronary heart disease or a
-heart attack. For them the examination is a day somewhere in the middle of an
-illness. Some may have had it for a month, others for twenty years. Those who
+The US file has the trouble of the last row. 752 of its
+people said at the examination that they had already been told of coronary heart
+disease or a heart attack. For them the examination is a day somewhere in the middle of an illness. Those who
 died of it before the survey came are not in the file at all.
 
 {{% lectures/code %}}
@@ -534,15 +533,15 @@ table(had_heart_disease = cohort$heart, died = cohort$died)
 
 ## Not everybody reaches the event
 
-Starting the watch is one trouble. Often we never see it stop. Of our
-9,218 people, 7,506 were alive at the
-end of 2019. We had watched them for between
+Often we never see the watch stop. Of the 9,218 people in the US
+file, 7,506 were still alive at the end of 2019. We had
+watched them for between
 8.8 and
 15.0 years.
 
 For each of them we know that the time to death is longer than what we saw, and
-nothing more. Such a time is **right censored**. To censor here means to cut off
-the view. Time can also be hidden on the other side, or in the middle, as
+nothing more. Such a time is **right censored**, the view of it cut off. Time can
+also be hidden on the other side, or in the middle, as
 <a href="#fig-censor" class="quarto-xref">Figure 4</a> shows with three invented people.
 
 <figure id="fig-censor">
@@ -550,10 +549,9 @@ the view. Time can also be hidden on the other side, or in the middle, as
 <figcaption>Figure 4: Three invented people. The thick dashed stretch is where the event may be, and we cannot say where.</figcaption>
 </figure>
 
-Our file holds the second kind too. Ask at what age heart disease began, and for
-those 752 people our copy says only: before the
-examination.
-That is **left censoring**. The third kind, **interval censoring**, comes with
+The US file holds the second kind too. Ask at what age heart disease began, and
+for those 752 people the file says only that it was before
+the examination. That is **left censoring**. The third kind, **interval censoring**, comes with
 check-ups: diabetes found this year and absent last year began somewhere
 between.[^2]
 
@@ -561,7 +559,7 @@ The right censored are not thrown away. The **Kaplan-Meier curve** estimates, at
 each time, the share who have not yet had the event, and counts each person for
 as long as they were watched. [Most Are Still
 Alive](/lectures/statistics/survival/) works it through by hand. The other two
-kinds need other tools, which come in [The People We Never
+kinds need the tools of [The People We Never
 Met](/lectures/survival-analysis/truncation/).
 
 {{% lectures/deeper %}}
@@ -604,10 +602,6 @@ Surv(low, high, type = "interval2")
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Counting people for as long as they are watched sounds fair to everybody. It
-rests on one condition.
-
 {{% lectures/code %}}
 
 ``` r
@@ -658,14 +652,15 @@ What each kind of censoring tells us
 
 ## Those who leave the room
 
+Counting each person for as long as they are watched rests on one condition.
 Somebody who is censored leaves the room. The curve carries on with those who
-stay, and takes for granted that those who left will fare like them. A school
-that judged its teaching by the pupils who turned up to the exam would be taking
-the same thing for granted.
+stay and takes for granted that those who left will fare like them. A school
+that judged its teaching by the pupils who turned up to the exam would be
+assuming the same.
 
-In our US file nobody had to keep coming back, because death records did the
+In the US file nobody had to keep coming back, because death records did the
 watching. A clinic is different, since patients stop coming. To see when that
-matters, we need to know the truth, so **we simulate again**.
+matters, we need to know the truth, so we simulate again.
 
 Take 2,000 invented patients, half with a mild form of a disease and half
 with a severe one. We watch them for five years. First nobody leaves. Then the
@@ -676,12 +671,17 @@ when the disease is severe.
 <img src="figures/fig-leave-1.svg" alt="Three falling survival curves over five years. The curve with everybody watched and the curve where patients left by lot lie almost on top of each other, ending near 48 percent. The curve where the severely ill left more often lies above them and ends near 57 percent." loading="lazy">
 <figcaption>Figure 5: The same 2,000 simulated patients and the same deaths. Only who stopped coming differs.</figcaption>
 </figure>
+{{% lectures/takeaway %}}
 
 With everybody watched, 48 in 100 are alive at five
 years. When 667 patients leave by lot, the curve still says about
 the same, 47. When 551 leave
 and they are mostly the sick, it says 57 (plausible values
-54 to 59). The interval does
+54 to 59).
+
+{{% /lectures/takeaway %}}
+
+The interval does
 not even reach the truth. It measures chance, and knows nothing about who walked
 out.
 
@@ -690,12 +690,7 @@ only 37. Leaving that says something about what would have
 happened next is called **informative censoring**. The times and deaths on file
 cannot show whether it happened.[^3]
 
-{{% lectures/takeaway %}}
-
-A censored patient is counted as if those who stayed could speak for them.
-
-{{% /lectures/takeaway %}}
-
+The doctor's comparison will meet this.
 So a clinic writes down why each patient stopped, and tries to find out what
 became of them. A report says how many were lost before the end.[^4] And a
 curve from a clinic that loses its sickest patients is too hopeful to quote to
@@ -821,23 +816,23 @@ The assumption, a repair, and the worst case
 
 ## One sentence before any curve
 
-"So what do I write down?" One sentence, before looking at any result, with five
-things in it.
+"So what do I write down?" asks the doctor. One sentence, before looking at any
+result, with five things in it.
 
-1.  **The event**: what stops the clock.
-2.  **The origin**: what starts it.
-3.  **The scale**: what it counts.
-4.  **Competing events**: what else can happen first and rule the event out.
-5.  **The end of watching**: when and why we stop looking.
+1.  **The event** is what stops the clock.
+2.  **The origin** is what starts it.
+3.  **The scale** is what it counts.
+4.  **Competing events** are whatever else can happen first and rule the event out.
+5.  **The end of watching** is when and why we stop looking.
 
-For our US file: *death from any cause, timed in years from the examination; no
-other event can rule it out; people still alive are censored at the end of 2019.*
+For the US file it reads as follows. *The event is death from any cause, timed in
+years from the examination. No other event can rule it out, and people still
+alive are censored at the end of 2019.*
 
 Change the event to death from heart disease, and death from anything else can
-now get there first. That is a **competing event**, and censoring it needs care:
-[Most Are Still Alive](/lectures/statistics/survival/) shows why. The two
-hospitals would have been caught at the second item. One would have written "from
-the test" and the other "from the first symptoms".
+now get there first. That is a **competing event**, and
+[Most Are Still Alive](/lectures/statistics/survival/) shows why censoring it
+needs care.
 
 {{% lectures/deeper %}}
 From dates to a time and a status
@@ -889,13 +884,17 @@ Surv(visits$years, visits$event)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-"And your two years?" asks the statistician. The doctor has already crossed them
-out.
+## The sentence for the new drug
 
-We can now say when the clock starts. It runs, and some people leave the room
-before it stops. The longer it runs, the fewer are left to watch. What can the
-curve still tell us at its end? That is [The Last Step of the
-Curve](/lectures/survival-analysis/curves/).
+"And your two years?" asks the statistician. The doctor, who had noted them on a
+sheet of paper, has already crossed them out, since nobody can say from when
+they were counted. Below, the doctor starts on the sentence for the new drug, to
+have it written before the first prescription.
+
+The event is death from any cause, counted in years, and nothing else rules it
+out. Watching ends on the day of the comparison, two years from now. With the
+drug, the clock starts on the day of the first prescription. Without it there is
+no such day, so the doctor leaves a blank and writes beside it, "for later".
 
 [^1]: Korn, E. L., Graubard, B. I., & Midthune, D. (1997). Time-to-event
     analysis of longitudinal follow-up of a survey: choice of the time-scale.

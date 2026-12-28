@@ -18,22 +18,24 @@ params:
 ---
 
 
-"Months within five years stop at five years," says the doctor. "Do not tell me
-about hazards. How much longer?"
+The doctor is laying out a sheet to print. It is headed "How much longer?" and
+has room for two lines underneath. "In years," says the doctor, "and do not tell
+me about hazards."
 
 "Longer than whom?" asks the statistician.
 
-[When the Ratio Changes](/lectures/survival-analysis/non-proportional/) gave a
-difference as months lived up to a chosen day. This time we look for the answer
-in time itself: how many times sooner, or how many years later.
+One day the doctor will want such a sheet for [the new
+drug](/lectures/survival-analysis/time-zero/), which our heart clinic has not
+started. For practice the statistician hands you, who look after the clinic's
+numbers, a file in which everybody's time was followed for years.
 
-We borrow 2,982 patients with breast cancer from the Rotterdam
+It holds 2,982 patients with breast cancer from the Rotterdam
 tumour bank, operated on between 1978 and
-1993.[^1] They are real people, and this was no
-trial. Treatment was not drawn by lot, so a gap between treated and untreated
-patients would not show what a treatment does.
+1993.[^1] This was no trial. Treatment was not
+drawn by lot, so a gap between treated and untreated patients would not show
+what a treatment does.
 
-We compare something known from the operation instead: the number of lymph nodes
+We compare something known from the operation instead, the number of lymph nodes
 in which cancer was found. Doctors call these **positive nodes**.
 1,436 patients had none,
 782 had four or more, and the rest had one to
@@ -82,7 +84,7 @@ sum(late)
 
 ## The average of those who died
 
-The doctor has a quick way: take those who died, and average their times. With no
+The doctor's quick way is to average the times of those who died. With no
 positive node that gives 5.6 years, with four or
 more 4.1. A gap of
 1.5
@@ -118,8 +120,8 @@ round(100 * tapply(tumour$death == 0, tumour$group, mean))
 
 ## A clock that runs faster
 
-How could two sets of times differ? Think of a film played at three times its speed. Every scene still comes, in the
-same order, only three times as soon.
+One way for two sets of times to differ is like a film played at three times its
+speed. Every scene still comes, in the same order, only three times as soon.
 
 Suppose one group's course is like that. What the other group reaches after nine
 years, this one reaches after three. Every waiting time is multiplied by the same
@@ -151,7 +153,7 @@ By how much are ten survival times stretched?
 
     −0.54, −0.38, −0.44, −0.35, −0.26
 
-    average: −0.39
+    their average is −0.39
 
 4.  Turn the average back into a ratio.
 
@@ -213,17 +215,17 @@ c(by_hand = hand, survreg = exp(coef(model_ten))[["four"]])
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The arithmetic is right. The patients are the wrong ones. All ten died, and in
-the group with no positive node the deaths we can see are mostly early ones,
-while most of the group is still waiting. So 0.68 makes the two
+The arithmetic is right, but it was done on the wrong patients. All ten died,
+and in the group with no positive node the deaths we can see are mostly early
+ones, while most of the group is still waiting. So 0.68 makes the two
 groups look more alike than they are.
 
 ## Read the curve sideways
 
-The living must count. The [survival curve](/lectures/survival-analysis/curves/) does
-that: each patient stays in it for as long as we saw them. Usually we read it
-upwards, from a time to the share still alive. Now turn it round. Pick a share,
-and read across to the time at which the curve has fallen to it.
+The living have to be counted too, and the [survival
+curve](/lectures/survival-analysis/curves/) does it, since each patient stays in
+it for as long as we saw them. Usually we read it from a time to a share. Now
+pick a share and read across to the time at which the curve has fallen to it.
 
 <figure id="fig-across">
 <img src="figures/fig-across-1.svg" alt="Two falling survival curves over 15 years, no positive node above and four or more below. Level lines at 90, 80, 70 and 60 percent alive join them. The ratios of the joined times are 0.38, 0.32, 0.27, 0.31." loading="lazy">
@@ -317,14 +319,14 @@ ggplot(two, aes(years, alive)) +
 
 ## One number for the whole curve
 
-Why stop at four heights? An
-**accelerated failure time** model takes the faster clock as given and finds the
-time ratio that fits all patients best.[^2] The "failure" is the event, here a
+We can use every height at once. An **accelerated failure time** model takes the
+faster clock as given and finds the time ratio that fits all patients
+best.[^2] The "failure" is the event, here a
 death.
 
 It is a regression on the logarithm of the survival time, because there "a third
 as long" becomes "the same step down" for everybody. A patient who died gives
-their time. A patient still alive gives what we know: longer than this. It takes
+their time, and one still alive gives a time longer than the one seen. It takes
 for granted that those we stopped watching fare like those we still watch.
 
 {{% lectures/table id="tbl-ratio" %}}
@@ -351,8 +353,8 @@ reached each share of deaths in about 31% of the time
 
 {{% /lectures/keynumber %}}
 
-To see the stretch, slow the faster clock down: multiply every time in the group
-with four or more nodes by 3.2.
+To see the stretch, multiply every time in the group with four or more nodes
+by 3.2.
 
 <figure id="fig-stretch">
 <img src="figures/fig-stretch-1.svg" alt="Three survival curves over 15 years. The dotted curve for four or more nodes falls steeply. Stretched by 3.2 in time, it becomes a dashed curve that runs close to the solid curve for no positive node." loading="lazy">
@@ -378,13 +380,13 @@ with four or more nodes were still alive.
 
 {{% lectures/takeaway %}}
 
-A time ratio compares when two groups reach the same share. It does not say what
-one patient gains or loses.
+A time ratio of 0.31 compares when two groups reach the same
+share of deaths. It does not say what one patient gains or loses.
 
 {{% /lectures/takeaway %}}
 
-Nor may we call it the effect of the nodes. The groups differ in other ways:
-none of the patients without a positive
+Nor may we call it the effect of the nodes, since none of the patients without a
+positive
 node had chemotherapy or hormone treatment, while
 58
 in 100 of the others had one or both.
@@ -393,11 +395,12 @@ The ratio describes these patients as they were treated then. Allowing for age,
 the tumour and the treatments moves it to
 0.34
 (0.30 to 0.38). Nothing can allow for what was not
-written down.
+written down. We used only what was known at the operation. A return in the
+third year can happen only to those still alive, which this model cannot handle.
 
-Does this method find a ratio that we put in ourselves? We **simulated**
-patients, invented ones, with a true time ratio of 0.33, and stopped watching
-many of them early. On average, taking only those who died gave
+To test the method we simulated patients with a true time ratio of
+0.33, and stopped watching many of them early. On average, taking
+only those who died gave
 0.64. Treating the living as if they had died at last
 contact gave 0.60. The model gave
 0.33.
@@ -600,7 +603,7 @@ Table 3: Four shapes. A smaller score is better.
 
 The score, called AIC, measures how badly a model misses the data, with a
 penalty for each number it has to estimate. The log-normal does best, which is
-why we used it. Best of four does not mean right.
+why we used it, though winning among four does not make it right.
 
 The Weibull has a special property. With it, running the clock faster and
 multiplying the danger by a fixed number are the same thing. That fixed number
@@ -734,7 +737,7 @@ ggplot(drawn_resid, aes(z, alive)) +
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Must we choose among four ready-made shapes at all? We can let the data draw it.
+We are not bound to four ready-made shapes, since the data can draw one.
 
 {{% lectures/deeper %}}
 A shape that bends: splines
@@ -864,7 +867,7 @@ With the shape left free, the time ratio for four or more nodes came out near
 0.31. The third does not hang on the log-normal.
 
 The log-normal would also name the time by which half of the node-free patients
-die: 17 years. Only
+die, at 17 years. Only
 26 of them were still watched after 15
 years, so we would not lean on it. [After the Trial
 Ends](/lectures/health-economics/survival/) shows what a shape can do where the data
@@ -959,7 +962,7 @@ A shape that bends: splines
 
 Everybody dies in the end, so a model of death from any cause has no room for
 cure. The return
-of a cancer is different: some patients never see it. A **cure model** says that
+of a cancer is different, because some patients never see it. A **cure model** says that
 a share of patients never has the event, and runs a clock only for the
 rest.[^4]
 
@@ -1054,24 +1057,20 @@ The other event, cure, and a sentence for a paper
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## So how much longer?
+## Two lines for the sheet
 
-"Give me the sentence," says the doctor.
+"Give me the lines," says the doctor.
 
-"Among patients operated on in Rotterdam in those years, one in five of those
-with four or more positive nodes had died within
-2.3 years. Among those with none, that took
-7.0."
+"Among patients operated on in Rotterdam from 1978 to
+1993, one in five of those with four or more positive nodes had
+died within 2.3 years."
 
-That answers in years, about groups treated long ago. What one person in the clinic may
-expect is a harder question, for [What Do We Tell This
-Patient?](/lectures/survival-analysis/prediction/).
+"Among those with none, that took 7.0 years."
 
-We treated every trait as known from the start. A cancer may come
-back in the third year, or a new treatment may begin after months of waiting,
-and only those still alive can have either. How to handle things that happen on
-the way is [He Had to Live to Get the
-Heart](/lectures/survival-analysis/time-dependent/).
+The doctor reads both lines. "Those are about groups," says the doctor. "They
+are," says the statistician, "and about patients treated long ago." The doctor
+looks at the heading for a while, leaves the two lines as they are, and writes
+under them "These are groups".
 
 [^1]: Royston, P., & Altman, D. G. (2013). External validation of a
     Cox prognostic model: principles and methods. *BMC Medical Research

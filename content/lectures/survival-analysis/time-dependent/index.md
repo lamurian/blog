@@ -18,35 +18,20 @@ params:
 ---
 
 
-Every model so far used what was known on day one, as [Time That
-Stretches](/lectures/survival-analysis/aft/) admitted at its end. But things happen on the
-way.
+The doctor puts a sheet on your desk. "The plan for the drug. Done."
 
-"Those who got a new heart lived longer," says the doctor. The statistician nods.
-"They had to, to get it."
+It is the sentence for the new drug, grown into the comparison from our records.
+We prescribe the new drug, write down who gets it, and in two years compare them
+with those who do not. One line is still blank, the day the clock starts for
+somebody who never gets it. Our clinic has followed [nobody at
+all](/lectures/survival-analysis/time-zero/), so the doctor brings proof from
+elsewhere.
 
-We borrow patients from the heart transplant programme at Stanford University,
-from 1967 to 1974.[^1] They were accepted as candidates for a new heart,
-and then waited for a donor. Some died waiting.
+"It has been done. At Stanford, people who got a new heart had a hazard ratio
+of 0.27."
 
-## Those with a new heart lived longer
-
-The file holds 103 people. 69 got a new heart, and
-75 had died by the last record, in April 1974. The obvious thing is
-to draw one [survival curve](/lectures/survival-analysis/curves/) for those who got a
-heart and one for those who did not.
-
-<figure id="fig-naive">
-<img src="figures/fig-naive-1.svg" alt="Two falling step curves of the share still alive against days since acceptance. The curve of those who ever got a new heart lies far above the curve of those who did not. Half of the first group had died by day 285, half of the second by day 21." loading="lazy">
-<figcaption>Figure 1: People sorted by whether they ever got a new heart. The curves lie far apart, and the comparison is unfair.</figcaption>
-</figure>
-
-Half of those without a new heart had died by day
-21, and half of those with one by day
-285. A [Cox
-model](/lectures/survival-analysis/cox/) puts the **hazard ratio** at
-0.27 (0.17 to 0.43, a 95% confidence interval). That reads
-as danger at any moment cut to about a quarter.
+The statistician, who keeps asking from when, reads the sheet. "They had to live
+to get it."
 
 {{% lectures/code %}}
 
@@ -91,6 +76,30 @@ round(ever_hr, 2)
             2.5 % 97.5 % 
       0.27   0.17   0.43 
 
+{{% /lectures/code %}}
+
+## Those with a new heart lived longer
+
+Stanford University's heart transplant programme accepted 103 people for a new heart from 1967 to
+1974.[^1] Then they waited for a donor. 69 got a heart,
+and 75 had died by the last record, in April 1974. The doctor
+draws one [curve](/lectures/survival-analysis/curves/) for those who got a heart
+and one for those who did not.
+
+<figure id="fig-naive">
+<img src="figures/fig-naive-1.svg" alt="Two falling step curves of the share still alive against days since acceptance. The curve of those who ever got a new heart lies far above the curve of those who did not. Half of the first group had died by day 285, half of the second by day 21." loading="lazy">
+<figcaption>Figure 1: People sorted by whether they ever got a new heart. The curves lie far apart, and the comparison is unfair.</figcaption>
+</figure>
+
+Half of those without a new heart had died by day
+21, and half of those with one by day
+285. A [Cox
+model](/lectures/survival-analysis/cox/) puts the **hazard ratio** at
+0.27 (0.17 to 0.43, a 95% confidence interval). The doctor
+reads that as danger at any moment cut to about a quarter.
+
+{{% lectures/code %}}
+
 ``` r
 steps <- summary(ever_km, times = 0:1000, extend = TRUE)
 drawn <- data.frame(day = steps$time, alive = 100 * steps$surv,
@@ -109,9 +118,6 @@ ggplot(drawn, aes(day, alive, colour = group)) +
 
 ## To get it, they had to wait for it
 
-Think of a prize for whoever is still in their seat when a long concert ends.
-All the winners will have stayed a long time. The prize did not make them stay.
-
 For half of those who got one, the operation came
 25 days or more after acceptance. To be
 counted on the new-heart side, a person first had to live until then.
@@ -127,6 +133,10 @@ Sorted by the end of the story, the dashed days of C, D and E count for the new
 heart. Yet a death during them would have put that person in the other group. A
 stretch in which nobody can die and still be counted in their group is called
 **immortal time**.[^2]
+
+The doctor's blank line is the same stretch. A patient seen in spring and
+prescribed the drug in autumn has to be alive in autumn, and the months between
+must not be counted for the drug.
 
 {{% lectures/walkthrough id="1" %}}
 Where do the days of these five belong?
@@ -249,8 +259,8 @@ Where do the days of these five belong?
 
 ## Moving the days is not enough
 
-For all 103 people we cut each patient with a new heart in two: a waiting
-part that ends without a death, and a part that begins with the operation.
+For all 103 people we cut each patient with a new heart in two, a
+waiting part without a death and a part that begins with the operation.
 
 {{% lectures/table id="tbl-moved" %}}
 
@@ -266,7 +276,7 @@ part that ends without a death, and a part that begins with the operation.
 </div>
 
 <!--slot-->
-Table 1: All patients: the same deaths, with the days sorted in two ways.
+Table 1: All patients and the same deaths, with the days sorted in two ways.
 {{% /lectures/table %}}
 
 In <a href="#tbl-moved" class="quarto-xref">Table 1</a> the rate with a new heart goes from
@@ -274,10 +284,9 @@ In <a href="#tbl-moved" class="quarto-xref">Table 1</a> the rate with a new hea
 0.34. That still looks
 like a large benefit.
 
-One thing is still unfair. As [The Shape of
-Danger](/lectures/survival-analysis/hazard/) showed, danger need not stay level. Here it
-is highest soon after acceptance, when nearly everybody is waiting. Days with a
-new heart are mostly later, calmer days. So we compare within the same stretch.
+[Danger need not stay level](/lectures/survival-analysis/hazard/), and here it
+is highest soon after acceptance, when nearly everybody is waiting. So we
+compare within the same stretch.
 
 {{% lectures/table id="tbl-stretch" %}}
 
@@ -297,7 +306,7 @@ Table 2: Deaths for each 1,000 days, stretch by stretch since acceptance.
 {{% /lectures/table %}}
 
 Within each stretch of <a href="#tbl-stretch" class="quarto-xref">Table 2</a> the two are much closer. The counts are
-small: after a year, nobody died on the waiting side.
+small, and after a year nobody died on the waiting side.
 
 {{% lectures/code %}}
 
@@ -358,9 +367,9 @@ s
 
 ## Give every day its own label
 
-A [Cox model](/lectures/survival-analysis/cox/) compares at
-each death, among those still watched that day, the **risk set**. We give each of
-them the label of that day.
+A [Cox model](/lectures/survival-analysis/cox/) compares at each death, among
+those still watched that day, the **risk set**. We give each of them the label
+of that day.
 
 {{% lectures/walkthrough id="2" %}}
 Who was in the room when patient A died?
@@ -377,14 +386,15 @@ Who was in the room when patient A died?
     12 / 94 = 13 in 100
 
 4.  By the end of the story, 68 of the same people are new-heart
-    patients: 72 in 100.
+    patients, which is 72 in 100.
 
 5.  But 56 of those were still waiting. Had one of them died that
     day, the file would have called them never transplanted.
 
 {{% lectures/result %}}
 
-The room holds 12 people with a new heart, not 68.
+The room holds 12 people with a new heart, although
+68 of them would get one in the end.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -415,8 +425,7 @@ c(day = day, in_room = nrow(room), new_heart_by_then = now,
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-For the computer, a patient becomes one row for each label they carried, from one
-day to another.
+For the computer, a patient becomes one row for each label they carried.
 
 {{% lectures/table id="tbl-rows" %}}
 
@@ -444,8 +453,7 @@ called a **time-dependent covariate**.
 <!--slot-->
 
 is the hazard ratio for a new heart, once every day has its own label (95%
-confidence interval 0.63 to 2.05). With labels from the end of the story it
-was 0.27.
+confidence interval 0.63 to 2.05).
 
 {{% /lectures/keynumber %}}
 
@@ -456,12 +464,11 @@ danger doubled.
 
 {{% lectures/takeaway %}}
 
-Give every day the label the patient had that day, never a later one.
+The ratio of 0.27 came from sorting people by the end of
+their story. Labelled day by day it is 1.14, and the file
+cannot say whether a new heart lengthened lives.
 
 {{% /lectures/takeaway %}}
-
-The details are folded below.
-
 {{% lectures/deeper %}}
 The rows, the model, and a ratio that changes
 <!--slot-->
@@ -517,6 +524,11 @@ Against waiting, the ratio is 1.20 in the first 60 days
 0.97 afterwards (0.39 to
 2.42). Another cut gives other numbers, so choose it before
 looking. This file is too small to settle it.
+
+**Copying a trial.** Records can copy a trial only if every label is known on
+the day it is used. A label that changes means cutting the time there, or
+starting the clock again on a day chosen in advance. See [The Trial We Could Not
+Run](/lectures/causal-inference/target-trial/).
 
 **For a paper.** "Transplantation was analysed as a time-dependent covariate in
 a Cox model with time since acceptance (hazard ratio 1.14,
@@ -596,9 +608,6 @@ round(phase_hr, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-How much of the first answer was the wait and nothing else?
-
 {{% lectures/code %}}
 
 ``` r
@@ -624,23 +633,22 @@ The rows, the model, and a ratio that changes
 
 ## A heart that does nothing
 
-We **simulate**: we invent patients by computer and set the truth
-ourselves. Each invented person gets a day of death and, independently, a day on
-which a heart would arrive. Whoever is still alive then gets it, and it changes
-**nothing**.
+How much of the first answer was the wait alone? To find out, we let the
+computer make the patients. Each simulated person gets a day of death
+and, independently, a day on which a heart would arrive. Whoever is still alive
+then gets it, and it changes **nothing**.
 
 We make 1,000 such programmes of 103 people, with waits and lifetimes
-roughly like the real ones, and analyse each in three ways. The third comes in the
-next section.
+like the real ones, and analyse each in three ways (the third comes below).
 
 <figure id="fig-nothing">
 <img src="figures/fig-nothing-1.svg" alt="Three histograms of hazard ratios from simulated studies. With labels from the end of the story they pile up around 0.16, far below the truth of 1. With the label of each day, and with a start on day 30, they pile up around 1." loading="lazy">
 <figcaption>Figure 3: 1,000 simulated programmes in which a new heart does nothing, so that the true ratio is 1 (solid line). The dotted line is the ratio that the real file gave with labels from the end.</figcaption>
 </figure>
 
-The top panel of <a href="#fig-nothing" class="quarto-xref">Figure 3</a> is the lesson. Sorted by the end of the story, the
-middle programme reports a ratio of 0.16 for a heart that
-does nothing. In
+The top panel of <a href="#fig-nothing" class="quarto-xref">Figure 3</a> sorts by the end of the story. The middle
+programme reports a ratio of
+0.16 for a heart that does nothing. In
 every one of the 1,000
 the gap would pass the usual test for a real benefit.
 
@@ -694,8 +702,16 @@ round(level_mid, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-Cutting patients into rows is one way to be fair. There is another, which needs
-no rows at all.
+The doctor's plan has the same design. Everybody who dies before a prescription
+could be written is counted against the other side. The doctor takes the sheet
+back.
+
+"Who did better is the wrong question," says the doctor. "From which day did
+each of them carry the label? And who could never have carried it?"
+
+"There are ways," says the statistician, who until now has mostly asked. "Cut the
+records into rows, as we did. Stand on one day and look only back. Or let lots
+decide who gets the drug, on a day we name."
 
 {{% lectures/code %}}
 
@@ -818,11 +834,10 @@ who got one later, which blurs the contrast.
 
 Read down <a href="#tbl-landmark" class="quarto-xref">Table 4</a>. The later the day, the lower the ratio. By day 90 only
 11 people are on the side without,
-and the other side has already lost many who died soon after an operation. Each day asks
-about different people. Every interval holds 1 with room to spare.
+and the other side has already lost many who died soon after an operation. Each
+day asks about different people. Every interval holds 1 with room to spare.
 
-A landmark analysis is easy to explain: "Of those alive on day 30, this is how
-the two groups fared." Its price is that the day is a choice. Make it before
+The price of a landmark analysis is that the day is a choice. Make it before
 looking. Ours we made with the file open.
 
 {{% lectures/deeper %}}
@@ -931,16 +946,17 @@ More landmark days
 
 ## Values that move while we watch
 
-The liver patients of [The Baseline Nobody Needs](/lectures/survival-analysis/cox/) came
-back for blood tests. At visit after visit, this trial at the Mayo Clinic
-recorded their **bilirubin**, a pigment that builds up when the liver fails.
+A patient on the drug would come back for blood tests, and the doctor asks what
+to do with a value that changes at each visit. The liver patients of [the Mayo
+Clinic trial](/lectures/survival-analysis/cox/) had such tests, among them
+**bilirubin**, a pigment that builds up when the liver fails.
 
 <figure id="fig-bili">
 <img src="figures/fig-bili-1.svg" alt="Four small panels of bilirubin over years on a doubling scale. Patient P rises steeply before death within about two years. Patient Q stays low for years and then rises before death. Patient R stays low and dies all the same. Patient S rises slowly and is alive when last seen." loading="lazy">
 <figcaption>Figure 5: Bilirubin of four patients. Each step holds the last value until the next visit. A cross is a death, a circle means alive when last seen.</figcaption>
 </figure>
 
-The rows work as before, a new one at each visit.
+Now there is a new row at each visit.
 
 Each doubling of the day-one value goes with a hazard
 2.09 times as high. Each doubling of the latest value
@@ -1023,11 +1039,6 @@ person. A curve for five years would need five years of their bilirubin, and
 whoever had that would know they had lived. A landmark analysis can still draw one
 from the landmark day.
 
-A rising bilirubin may also be the route by which a treatment works, and holding
-it equal then hides the effect. A new heart is awkward too: a doctor decides it,
-yet only a living patient can get it. When treatment answers to how the patient is
-doing, see [The Doctor Reacts](/lectures/causal-inference/time-varying/).
-
 {{% lectures/deeper %}}
 Joint models, in brief
 <!--slot-->
@@ -1043,6 +1054,12 @@ model** drops both pretences. It fits two things at once: a path for the value i
 each patient, with that patient's own level and slope, and a hazard that depends
 on where the path is now.[^6]
 
+A rising bilirubin may also be the route by which a treatment works, and holding
+it equal then hides the effect. A new heart is awkward too, because a doctor
+decides it and only a living patient can get it. When treatment answers to how
+the patient is doing, see [The Doctor
+Reacts](/lectures/causal-inference/time-varying/).
+
 The path smooths out the noise of single tests and fills the gaps between visits.
 For a patient still alive it can give a forecast that is redone at each visit.
 The price is a model for the path, which can be wrong, and more computing. In R
@@ -1051,27 +1068,19 @@ this course, so we fit none.
 
 {{% /lectures/deeper %}}
 
-## What we tell the doctor
+## Under the blank line
 
-The sentence is true, and no use. Once each day has its own label, the ratio is
+With every day under its own label, the ratio for a new heart is
 1.14 (0.63 to 2.05). The file cannot say whether the
-operation lengthened lives or shortened them.
+operation lengthened lives or shortened them. Nobody drew lots for the hearts.
+Who got one, and when, depended on donors and on decisions that are not all in
+the file, and anyone who died before being accepted is not in it at all. These
+people were treated between 1967 and 1974, so nothing here says what a heart
+transplant does for anybody today. The model also takes for granted one ratio
+for all days, and that people who left the watch fared like those who stayed.
 
-Nor is that comparison a trial. Nobody drew lots for the hearts. Who got one, and
-when, depended on donors and on decisions that are not all in the file. And these
-people were treated between 1967 and 1974. Nothing here says what a heart
-transplant does for anybody today. The model also takes for granted one ratio for
-all days, and that people who left the watch fared like those who stayed.
-
-So a label must be known on the day it is used. If it changes, cut the time there,
-or start the clock again on a day chosen in advance. The same trap waits when a
-trial is copied from records: [The Trial We Could Not
-Run](/lectures/causal-inference/target-trial/).
-
-"So we counted some of them too early," says the doctor. The statistician is
-looking at something else. "And the people who died before anybody could accept
-them?" They are not in the file at all. That is [The People We Never
-Met](/lectures/survival-analysis/truncation/).
+The doctor rules a line through the plan. Under the blank that was never filled
+in, the doctor writes that a label must be known on the day it is used.
 
 [^1]: Crowley, J., & Hu, M. (1977). Covariance analysis of heart
     transplant survival data. *Journal of the American Statistical Association*,

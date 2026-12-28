@@ -18,11 +18,20 @@ params:
 ---
 
 
-The doctor has made peace with one survival curve, and now puts two on the desk.
-"Two treatments for lung cancer. Do they differ?"
+The statistician has taken a trial of two treatments for lung cancer, thrown away
+who got which, and dealt the two labels out again by lot,
+2,000 times. After such a deal the groups cannot truly differ. Yet
+somebody who looks at every tenth day of the first year and keeps the widest gap
+would call them different 35 times in 100.
 
-We borrow patients again, from a lung cancer trial of the US Veterans'
-Administration that a textbook of 1980 made well known. Chance gave each of them
+"That is what you were about to do," says the statistician.
+
+The doctor, who had just put the trial's two survival curves on the desk, takes
+a finger off the widest gap. The doctor hopes one day to draw two such curves at
+your heart clinic, one for patients on a new drug, not yet started, and one for
+patients without it ([how that began](/lectures/survival-analysis/time-zero/)).
+The curves come from 137 men in a lung cancer trial of the US Veterans'
+Administration, 128 of whom died. Chance gave each of them
 either a standard treatment or a new one on test.
 
 <figure id="fig-veteran">
@@ -30,29 +39,21 @@ either a standard treatment or a new one on test.
 <figcaption>Figure 1: 137 patients with lung cancer. The curves lie apart for months, then change places. The numbers below count those still watched.</figcaption>
 </figure>
 
-Each line in <a href="#fig-veteran" class="quarto-xref">Figure 1</a> is a Kaplan-Meier curve: the estimated share still
-alive at each time. [Most Are Still Alive](/lectures/statistics/survival/) works
-one out by hand.
+Each line in <a href="#fig-veteran" class="quarto-xref">Figure 1</a> is a
+[Kaplan-Meier curve](/lectures/survival-analysis/curves/) of the share still
+alive.
 
-The first attempt is to point at a gap. At day 90, 55 in 100
-on the standard treatment are alive and 38 on the test one.
-"So they differ," says the doctor. Slide your finger to day 180 and it is
-21 against 23. After a year it is
-7 against 11, the other way round.
+At day 90, 55 in 100 on the standard treatment are alive and
+38 on the test one. At day 180 it is 21
+against 23, and after a year 7 against
+11, the other way round.
 
-Which day counts? The one with the widest gap is tempting. So we try that habit
-where nothing can differ. We keep these patients and their deaths, and hand out
-the two treatment labels again by lot, 2,000 times. Any gap is then
-luck.
-
-For a gap read at day 90, named beforehand, luck passes for a real difference
+With one day named beforehand, say day 90, luck passes for a real difference
 about 4 times in 100, near the 5 that the usual
-rule allows. Look at every
-tenth day of the first year, keep the best, and luck passes
-35 times in 100.
-
-We need one question about the whole of both curves, settled before we look. We
-learn it on a pair that does not cross.
+rule allows. Choosing the day after looking raises that to
+35. We need one question about the whole of
+both curves, settled before we look, and we learn it on a pair that does not
+cross.
 
 {{% lectures/code %}}
 
@@ -69,6 +70,27 @@ lung_km
            n events median 0.95LCL 0.95UCL
     trt=1 69     64  103.0      59     132
     trt=2 68     64   52.5      44      95
+
+``` r
+# the gap between the curves, in standard errors, every ten days
+moments <- seq(10, 360, 10)
+gaps <- function(arm) {
+  fit <- survfit(Surv(time, status) ~ arm, data = lung)
+  s <- summary(fit, times = moments, extend = TRUE)
+  alive <- matrix(s$surv, length(moments))
+  se <- matrix(s$std.err, length(moments))
+  (alive[, 1] - alive[, 2]) / sqrt(se[, 1]^2 + se[, 2]^2)
+}
+set.seed(30) # the labels are dealt out again by lot
+widest <- replicate(2000, {
+  z <- gaps(sample(lung$trt))
+  c(day_90 = abs(z[9]) > 1.96, best_day = any(abs(z) > 1.96))
+})
+rowMeans(widest)
+```
+
+      day_90 best_day 
+      0.0410   0.3485 
 
 ``` r
 # a survival curve as points to draw, starting at 100 percent
@@ -119,47 +141,26 @@ round(100 * alive)
       180       21   23
       360        7   11
 
-``` r
-# the gap between the curves, in standard errors, every ten days
-moments <- seq(10, 360, 10)
-gaps <- function(arm) {
-  fit <- survfit(Surv(time, status) ~ arm, data = lung)
-  s <- summary(fit, times = moments, extend = TRUE)
-  alive <- matrix(s$surv, length(moments))
-  se <- matrix(s$std.err, length(moments))
-  (alive[, 1] - alive[, 2]) / sqrt(se[, 1]^2 + se[, 2]^2)
-}
-set.seed(30) # the labels are dealt out again by lot
-widest <- replicate(2000, {
-  z <- gaps(sample(lung$trt))
-  c(day_90 = abs(z[9]) > 1.96, best_day = any(abs(z) > 1.96))
-})
-rowMeans(widest)
-```
-
-      day_90 best_day 
-      0.0410   0.3485 
-
 {{% /lectures/code %}}
 
 ## Count the deaths you would expect
 
-The statistician fetches a trial of colon cancer, reported in 1990 and 1995. The
-patients' cancer had reached nearby lymph nodes, and surgeons had cut it out.
-Chance then decided who was only watched and who got two drugs, levamisole and
-fluorouracil.[^1]
+The statistician fetches a trial of 929 patients, run in
+the 1980s after surgery for colon cancer that had reached nearby lymph nodes,
+and takes two of its three groups. Chance decided who was only watched and who
+got two drugs, levamisole and fluorouracil.[^1]
 
 <figure id="fig-colon">
 <img src="figures/fig-colon-1.svg" alt="Two falling survival curves over eight years. After the first year the curve with both drugs lies above the curve of those only watched. At five years they are at 63 and 53 percent." loading="lazy">
 <figcaption>Figure 2: 619 patients after surgery for colon cancer. The curves part and stay apart.</figcaption>
 </figure>
 
-Now picture everybody still being watched, on a day when somebody dies. That is
-the [room](/lectures/survival-analysis/time-zero/) the statistician keeps asking about,
-the **risk set**. Some in it got the drugs and some did not.
+Now take a day on which somebody dies. Those still watched who could die just
+then are the [room](/lectures/survival-analysis/time-zero/), also called the
+**risk set**. Some in it got the drugs and some did not.
 
-Suppose the drugs do nothing. Then death is as likely to fall on any one person
-in the room as on any other, like a name drawn from a hat. The chance that it is
+Suppose the drugs do nothing. Then death is as likely to fall on any person in
+the room, like a name drawn from a hat. The chance that it is
 a treated patient equals the share of treated patients in the room. With half the
 room treated and one death, we **expect** half a death among the treated.
 
@@ -170,22 +171,22 @@ How many deaths should the treated have had?
 1.  Day 23, the first death. In the room are 619 people,
     304 of them treated. The one who dies is treated.
 
-    expected: 304 / 619 = 0.49
+    expected 304 / 619 = 0.49
 
 2.  Day 259. Two die among 594, with 293 treated.
     Neither is treated.
 
-    expected: 2 × 293 / 594 = 0.99
+    expected 2 × 293 / 594 = 0.99
 
 3.  Day 887. Three die among 458, with 235 treated.
     Two are treated.
 
-    expected: 3 × 235 / 458 = 1.54
+    expected 3 × 235 / 458 = 1.54
 
 {{% lectures/result %}}
 
 Over these three days 3 treated patients died and
-3.02 were expected to. So far, level.
+3.02 were expected to. Three days show no difference.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -215,10 +216,11 @@ There are 276 days with a death. We do this on every one and
 add. Among the treated, 123
 people died where 149.9 were expected. Among those watched,
 168 died where 141.1 were expected. Every
-death lands in one group or the other, so what one group saves the other pays.
+death falls in one group or the other, so a shortfall in one is an excess of the
+same size in the other.
 
-People who drop out of view are handled fairly: they sit in the room until the
-last day they were seen. This takes for granted that, from then on, they fare
+People who drop out of view are handled fairly, since they sit in the room until
+the last day they were seen. This takes for granted that, from then on, they fare
 like those of their group who stayed.
 
 {{% lectures/code %}}
@@ -319,8 +321,8 @@ nrow(colon_rooms)
 
 The treated had about 27 deaths fewer than
 expected. A useless drug would not give exactly none, since names come out of a
-hat unevenly. How unevenly? Each day's draw has a known spread, and the spreads
-of all days add up.
+hat unevenly. Each day's draw has a known spread, and adding the spreads of all
+days tells us how unevenly.
 
 {{% lectures/walkthrough id="2" %}}
 Is that more than luck would do?
@@ -385,11 +387,21 @@ logrank
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is the **log-rank test**. It starts from a null hypothesis: both groups face
-the same danger at every moment. If that were so, a difference at least this
+This is the **log-rank test**. It starts from the null hypothesis that both groups
+face the same danger at every moment. If that were so, a difference at least this
 large, in either direction, would turn up in about
 2 trials in 1,000 (p = 0.002). We
 reject it. Chance decided who got the drugs, so the drugs are the likely reason.
+
+"Then our own records will do as well," says the doctor. "I write down who gets
+the new drug, and we run this test."
+
+"Here chance chose," says the statistician. "In your comparison, who does?"
+
+"I do. I would start with the patients who can bear it."
+
+"Then the groups differ before anybody takes anything, and the test cannot tell
+that difference from the drug's."
 
 {{% lectures/deeper %}}
 The test written out, and what it assumes
@@ -444,11 +456,11 @@ watch <- summary(watch_km)$table[, "median"] / 365.25
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-## A test is not a size
+## How large the difference is
 
 "So how much good do the drugs do?" The test cannot say.[^2] Its result mixes
-the size of a difference with the number of deaths behind it. Many deaths can
-make a trifle convincing, and few can leave a large effect unproven.
+the size of a difference with the number of deaths behind it, so many deaths can
+make a trifle convincing and few can leave a large effect unproven.
 
 {{% lectures/keynumber %}}
 11 in 100
@@ -466,17 +478,8 @@ the danger of dying at this moment, for those still alive. With the drugs it was
 trial's own final report put the fall in the death rate at a third, close to
 ours.
 
-These figures speak for the patients of that trial. They are no promise to a
+These figures speak for the patients of that trial and promise nothing to a
 patient today.
-
-{{% lectures/takeaway %}}
-
-A test asks whether luck could explain a difference. How large the difference is,
-it does not say.
-
-{{% /lectures/takeaway %}}
-
-The counts themselves hold a rough answer.
 
 {{% lectures/deeper %}}
 From observed and expected to a ratio
@@ -544,14 +547,14 @@ From observed and expected to a ratio
 
 ## The test that sees nothing
 
-We count in the same way. On the test treatment 64 people died, and 63.5 were
-expected to. If the treatments made no difference, a gap at least this large
+In the lung trial 64 people on the test treatment died, and
+63.5 were expected to. If the treatments made no difference, a gap at least this large
 would turn up in about 93 trials in 100
 (p = 0.93). The hazard ratio is 1.02
 (0.71 to 1.45).
 
-"So they are the same," says the doctor. <a href="#fig-running" class="quarto-xref">Figure 3</a> keeps the score day by day:
-deaths so far in the group with the newer treatment, minus those expected.
+"So they are the same," says the doctor. <a href="#fig-running" class="quarto-xref">Figure 3</a> keeps the score day by day,
+as deaths so far in the group with the newer treatment, minus those expected.
 
 <figure id="fig-running">
 <img src="figures/fig-running-1.svg" alt="Two panels. For colon cancer the running score falls steadily to about -27 and stays there. For lung cancer it climbs to about 8 around day 112, then comes back to near zero." loading="lazy">
@@ -566,17 +569,17 @@ walks all the way back.
 Where did the difference go?
 <!--slot-->
 
-1.  In the first 120 days, on the test treatment:
+1.  In the first 120 days, on the test treatment.
 
     48 died, 40.8 expected
 
-    difference: +7.2
+    difference +7.2
 
 2.  After day 120:
 
     16 died, 22.7 expected
 
-    difference: −6.7
+    difference −6.7
 
 3.  The test adds the two, signs and all.
 
@@ -605,12 +608,12 @@ halves
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-A test that adds with signs is weak when the dangers cross.[^3] So
+A test that adds excess to shortfall is weak when the dangers cross.[^3] So
 p = 0.93 does not show that the treatments are alike. One
 hazard ratio near 1 is just as poor a summary, since it averages a time of more
 danger with a time of less.
 
-The later stretch needs care too. Those alive after day 120 are survivors. The
+Those alive after day 120 are survivors, too. The
 two groups have lost different people, and are no longer the pair that chance
 made.[^4]
 
@@ -690,9 +693,8 @@ Where did the difference go?
 
 ## Give some days more say
 
-If early and late cancel, perhaps not every day should count alike. A school mark
-can count the final exam double. In the same way we can give each day a weight
-before adding. An **early-weighted** test weighs a day by the share still alive,
+If early and late cancel, we can give each day a weight before adding, as a
+school mark may count the final exam double. An **early-weighted** test weighs a day by the share still alive,
 so the first months speak loudest. A **late-weighted** test weighs it by the
 share already dead.
 
@@ -713,7 +715,7 @@ Three ways of adding up the same days.
 In the colon trial all three agree, as they tend to when one curve stays on top.
 In the lung trial they pull opposite ways. The early test leans to the standard
 treatment and the late test to the new one, and luck alone would often do as much
-as either. The early gap may be real. These 137 patients cannot
+as either. The early gap may be real. These 137 men cannot
 settle it.
 
 {{% lectures/deeper %}}
@@ -774,12 +776,12 @@ signif(p_sup, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The catch is the choosing. Whoever runs all three and reports the smallest p has
-given luck three tries. So name the weighting before seeing the data, from what
-the treatment is expected to do.
+Whoever runs all three and reports the smallest p has given luck three tries, so
+the weighting is named before seeing the data, from what the treatment is
+expected to do.
 
-How much does the right choice matter? Here we need to know the truth, so **we
-simulate**: invented patients, 100 in each group. In one invented world the new
+To see how much the choice matters we need to know the truth, so **we
+simulate** invented patients, 100 in each group. In one invented world the new
 treatment truly helps at first and harms later, so the curves cross.
 
 In 2,000 simulated trials of that world, the ordinary log-rank test
@@ -895,12 +897,12 @@ round(100 * found)
 
 ## Compare like with like
 
-Chance balances groups on average, not in every trial. Lung cancers come in
-types, and here they differ greatly: half the patients with the small-cell type
-had died within two months. The standard group happened to get more of them.
+Chance balances groups on average, and a single trial can still be lopsided.
+Lung cancers come in types that differ greatly here, and half the patients with
+the small-cell type had died within two months. The standard group happened to get more of them.
 
-So we can insist that each comparison is made in a room of one kind: small-cell
-patients with small-cell patients, and so for each type. We add observed,
+So we can insist that each comparison is made in a room of one kind, small-cell
+with small-cell, and so for each type. We add observed,
 expected and spread over the rooms of all types. This is the **stratified**
 log-rank test.
 
@@ -992,8 +994,8 @@ for three groups as for two.
 
 If all three were alike, differences at least this large would turn up in about
 3 trials in 1,000
-(p = 0.003). That says they are not all alike, not which one
-stands out.
+(p = 0.003). It says that they are not all alike, and leaves
+open which one stands out.
 
 Pair by pair, levamisole alone against watching gives p = 0.81, with
 a hazard ratio of 0.97 (0.78 to
@@ -1044,20 +1046,19 @@ round(lev_hr, 2)
 
 {{% /lectures/code %}}
 
-## What we can tell the doctor
+## Two verdicts
 
-Do two curves differ, or only their ends? In the colon trial they differ, and not
-at the ragged end: of the 27 deaths fewer than expected,
-22 were counted in the first
-four years. In the lung
-trial the single verdict hides an early gap that later turns round. We cannot claim
-that gap as proven, and we certainly cannot call the treatments the same.
+{{% lectures/takeaway %}}
 
-"Very well, they differ," says the doctor. "But when are these people most in
-danger?" A survival curve shows who is left. [The Shape of
-Danger](/lectures/survival-analysis/hazard/) asks what the danger itself looks like, day
-by day.
+In the colon trial the treated had 27 deaths fewer than expected,
+22 of them in the first four years, so
+the ragged ends have little to do with it. Because chance made the groups, the
+drugs are the likely reason. In the lung trial a hazard ratio of
+1.02 (0.71 to 1.45) hides an early
+gap that later turns round. These men cannot prove that gap, and the two
+treatments cannot be called the same.
 
+{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r

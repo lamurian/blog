@@ -18,29 +18,24 @@ params:
 ---
 
 
-The doctor's imaginary patient, 95 years old with a bilirubin of
-40, has had an answer. With no swelling and middling values for the rest,
-the model puts 22 in 100 alive a year later (95% confidence
-interval 5 to 99). Nobody in the file
-is older than 78 or has a bilirubin above
-28. The model did not mention it.
+The statistician has struck one patient out of a file of 312 and
+fitted the model again. With everybody in, a blood clotting time 10% longer went
+with 1.33 times the hazard of dying. Without that one patient
+it goes with 1.41.
 
-The statistician strikes one patient from the file and fits the model again. With
-everybody in, a clotting time 10% longer went with 1.33 times
-the hazard. Without that one patient it is 1.41.
+"Nothing told us," says the doctor. "How would we have known?"
 
-"Nothing told us," says the doctor. Nothing will. The model answers whatever we
-ask it. How would we notice that it is wrong?
-
-The model is the **Cox model** of [The Baseline Nobody
-Needs](/lectures/survival-analysis/cox/), fitted to 312 patients with a liver
-disease called primary biliary cholangitis, from a Mayo Clinic trial run from
-1974 to 1984. It gives each patient slips in a hat: when somebody in the
-**room**, those still watched, dies, a patient with twice the slips is twice as
-likely to be the one. The slips come from age, swelling, bilirubin (a pigment
-that the liver should remove), albumin (a protein it makes) and clotting time.
-We count death, 125 in all, and as there we stop watching a
-patient on the day of a new liver (19 got one).
+Answering that falls to you, who do the numbers at the [heart
+clinic](/lectures/survival-analysis/time-zero/). The file is from a Mayo Clinic
+trial of 1974 to 1984, 312 patients with a liver disease called
+primary biliary cholangitis, 125 of whom died. On it we have
+fitted a **Cox model**, explained in [The Baseline Nobody
+Needs](/lectures/survival-analysis/cox/). It gives each patient slips in a hat.
+When somebody in the **room**, the people still watched, dies, a patient with
+twice the slips is twice as likely to be the one. The slips come from age,
+swelling, bilirubin (a pigment that the liver should remove), albumin (a protein
+it makes) and clotting time. We stop watching a patient on the day of a new
+liver (19 got one).
 
 {{% lectures/code %}}
 
@@ -109,13 +104,15 @@ round(c(all = per10(full), one_left_out = per10(less)), 2)
 
 ## A good score can hide a bad shape
 
-The doctor's first idea is a score. A common one takes every pair of patients in which we can tell who died first, and asks
-whether the model had given that one more slips. Ours is right in
-84 of 100 such pairs.
+The doctor's first idea is a score. A common one takes every pair of patients in
+which we can tell who died first, and asks whether the model had given that one
+more slips. Ours is right in 84 of 100
+such pairs.
 
-Now we spoil it on purpose. Our model counts bilirubin in doublings, so that the
-step from 1 to 2 mg/dL weighs as much as the step from 8 to 16. We put it in as
-it stands instead, so that 1 to 2 weighs as much as 21 to 22.
+To see whether that would catch a fault, we spoil the model on purpose. Our
+model counts bilirubin in doublings, which gives 1 to 2 mg/dL the same weight as
+8 to 16. We put it in as it stands instead, so that 1 to 2 weighs as much as 21
+to 22.
 
 The spoiled model is right in 83 of
 100. A score for the whole file does not say where a model goes wrong. For that
@@ -154,7 +151,8 @@ the slips in the room. A patient's own reading is the meter times their slips,
 taken when they leave. That is the number of deaths the model expected of them
 while we watched. What happened is 1 or 0.
 
-We take six patients of the last chapter. One with high bilirubin, above 2 mg/dL,
+Take the six patients of [The Baseline Nobody
+Needs](/lectures/survival-analysis/cox/). One with high bilirubin, above 2 mg/dL,
 holds 2 slips and one with low 1.
 
 {{% lectures/walkthrough id="1" %}}
@@ -169,17 +167,17 @@ Was the model surprised by patients C and D?
 
 2.  C has high bilirubin, so 2 slips, and dies at the third death.
 
-    expected: 2 × 0.42 =
+    deaths expected = 2 × 0.42 =
     0.84
 
-    seen minus expected: 1 − 0.84 =
+    seen minus expected = 1 − 0.84 =
     0.16
 
 3.  D, also high, gets a new liver just after. No death was seen.
 
-    expected: 0.84
+    deaths expected = 0.84
 
-    seen minus expected: 0 − 0.84 =
+    seen minus expected = 0 − 0.84 =
     −0.84
 
 {{% lectures/result %}}
@@ -324,7 +322,7 @@ Martingale residuals for all 312, by hand
 Before judging our leftovers we need to see good ones. They never form an even
 cloud around zero, even when all is well.
 
-So we **simulate**. We keep the 312 patients and their measurements,
+So we simulate. We keep the 312 patients and their measurements,
 and let a computer decide who dies when, by the model's own kind of rule. These
 deaths are invented, and for them the model is right by construction.
 
@@ -395,8 +393,8 @@ leftovers(points_of(fake, fake_left, ""),
 
 ## Counting in doublings holds up
 
-The last chapter left a question: are doublings the right shape for bilirubin?
-<a href="#fig-shape" class="quarto-xref">Figure 2</a> asks the real patients, with each model in turn.
+Counting bilirubin in doublings was a choice, and the real patients can be asked
+whether it fits them. <a href="#fig-shape" class="quarto-xref">Figure 2</a> asks them, with each model in turn.
 
 <figure id="fig-shape">
 <img src="figures/fig-shape-1.svg" alt="Two panels of the real patients' leftovers against bilirubin. In the upper one, bilirubin as it stands, the smooth line is below zero at low values, rises above zero between 2 and 8 and falls below zero again at high values. In the lower one, in doublings, the line stays near zero and dips only at the highest values." loading="lazy">
@@ -606,13 +604,13 @@ a smooth line through the readings shows how the ratio moves.[^3]
 <a href="#fig-time" class="quarto-xref">Figure 4</a> does it for clotting time, where the drift is clearest.
 
 <figure id="fig-time">
-<img src="figures/fig-time-1.svg" alt="Two panels over about 11 years, one dot for each death, widely scattered, with a smooth line and band. In our patients the line starts a little above 2, falls to about 1 by year four and stays near there. In the simulated patients it wanders up and down between about 0.6 and 2, with no steady direction." loading="lazy">
-<figcaption>Figure 4: The hazard ratio for a 10% longer clotting time, death by death, in our patients (top) and in simulated ones whose ratio never changes (bottom). Outside the frame lie 11 and 13 dots.</figcaption>
+<img src="figures/fig-time-1.svg" alt="Two panels over about 11 years, one dot for each death, widely scattered, with a smooth line and band. In the trial's patients the line starts a little above 2, falls to about 1 by year four and stays near there. In the simulated patients it wanders up and down between about 0.6 and 2, with no steady direction." loading="lazy">
+<figcaption>Figure 4: The hazard ratio for a 10% longer clotting time, death by death, in the trial’s patients (top) and in simulated ones whose ratio never changes (bottom). Outside the frame lie 11 and 13 dots.</figcaption>
 </figure>
 
-In our patients the line starts high and sinks towards 1, no difference. A slow
-clot seems to have said much in the first two years and little later. The
-simulated line is not flat either: luck alone moves it.
+In the trial's patients the line starts high and sinks towards 1, which means no
+difference. A slow clot seems to have said much in the first two years and
+little later. Luck alone moves the simulated line, which is not flat either.
 
 A test puts a number on the drift, taking the shapes to be right and supposing
 that leaving the study says nothing about danger. If the ratio for clotting time
@@ -627,11 +625,10 @@ one of the five fell below 0.05 in 23 of
 100. So ours is a warning worth following up, and no proof. Nor would a large
 p-value prove a ratio constant.
 
-Get the shapes right first. With bilirubin as it stands, the same test points
-sharply at bilirubin itself
-(p \< 0.001). In doublings it does not (p =
-0.22). A wrong shape can pose as a changing
-ratio.
+The shapes need to be right first, since a wrong one can pose as a changing
+ratio. With bilirubin as it stands the same test points sharply at bilirubin
+itself (p \< 0.001), and in doublings it
+does not (p = 0.22).
 
 {{% lectures/deeper %}}
 The test, rebuilt from sums
@@ -805,7 +802,7 @@ One is aged 78, the oldest in the file, and alive after
 go with 1.50 times the hazard instead of
 1.39.
 
-The other is the patient of our opening. Their blood took
+The other is the patient the statistician struck out. Their blood took
 17.1 seconds to clot, the longest of all, a sign of
 danger. Yet their bilirubin was low and they were alive after
 9.3 years.
@@ -818,8 +815,8 @@ page says that some first values differ from the original, and names errors in
 clotting time and age found after the first analysis. For this patient it gives 10.7 seconds, and no other first
 clotting time differs. With the new value the ratio is
 1.41 (95% confidence interval 1.14 to
-1.75), as with the patient left out. The 1.33 of
-the last chapter leaned, it seems, on a wrong entry.
+1.75), as with the patient left out. The
+1.33 leaned, it seems, on a wrong entry.
 
 {{% lectures/deeper %}}
 The shortcut called dfbeta, and the rest of the record
@@ -859,8 +856,9 @@ instead of 1.39, a doubled bilirubin with
 1.84, and 10% longer to clot with
 1.45 instead of 1.33. The test for swelling
 now gives p = 0.006. The broad picture
-stands. We keep the original file, as the last chapter did, and say so. In a
-study of our own we would correct the record and report both.
+stands. We keep the original file, as [The Baseline Nobody
+Needs](/lectures/survival-analysis/cox/) did, and say so. In a study of our own
+we would correct the record and report both.
 
 **How many deaths per measurement.** The file holds more than the five.
 
@@ -1013,7 +1011,7 @@ The shortcut called dfbeta, and the rest of the record
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we do with what we find
+## What each finding calls for
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -1021,9 +1019,9 @@ The shortcut called dfbeta, and the rest of the record
 | What we see | What we do |
 |------------------------------------|------------------------------------|
 | Leftovers bend along a measurement | Change its shape, and say how we chose |
-| A ratio drifts with time | Let it change, the next chapter's work |
+| A ratio drifts with time | Let the ratio change over time |
 | One patient moves the answer | Check the record, and show both answers |
-| Some patients far off | Ask what they share: something unmeasured? |
+| Some patients far off | Look for something unmeasured that they share |
 
 </div>
 <!--slot-->
@@ -1040,22 +1038,29 @@ group had chosen these five from a richer file on these very
 patients.[^7] [Does It Work in Budapest?](/lectures/statistics/selection/)
 shows what such choosing does.
 
-So is the model wrong? In places: one entry moved the clotting ratio, and two
-ratios may drift. No check can speak for a 95-year-old, since none is in the file.
+## The model with its faults written beside it
+
+We keep the model, and we write its faults beside it. One clotting time looks
+wrong, and the ratios for clotting time and swelling may drift.
+
+No check can speak for the doctor's 95-year-old with a bilirubin of 40. With no
+swelling and middling values for the rest, the model puts
+22 in 100 such patients alive a year later (95% confidence
+interval 5 to 99). Nobody in the file
+is older than 78 or has a bilirubin above
+28.
 
 {{% lectures/takeaway %}}
 
-A plot can show that a model is wrong. It cannot show that a model is right.
+One wrong entry moved the clotting ratio from 1.33 to
+1.41. A plot can show that a model is wrong, and it
+cannot show that a model is right.
 
 {{% /lectures/takeaway %}}
 
-A calm plot says only that we found nothing where we looked. It cannot show a
-measurement nobody took. And numbers from 1974 to 1984 are no forecast for a
-patient today.
-
-Of all the model's promises, one deserves a chapter of its own: that a ratio
-stays the same over the years. [When the Ratio
-Changes](/lectures/survival-analysis/non-proportional/) asks what to do when it does not.
+The patients here were treated between 1974 and 1984, and what we write beside
+the model describes them. A calm plot says only that we found nothing wrong
+where we looked, and it says nothing about a measurement that nobody took.
 
 [^1]: Therneau, T. M., Grambsch, P. M., & Fleming, T. R. (1990).
     Martingale-based residuals for survival models. *Biometrika*, 77(1), 147-160.

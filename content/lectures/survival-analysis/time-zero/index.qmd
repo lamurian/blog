@@ -24,30 +24,30 @@ num <- function(x, d = 0) {
 in100 <- function(x, d = 0) num(100 * x, d)
 ```
 
-You are new at a heart clinic. A senior doctor keeps asking questions, and in
-this course every one of them has a *when* in it. The clinic's folder cannot
-answer them. It describes each of its 303 heart patients on the day of the
-examination and says nothing about what happened to them afterwards. So this
-course uses other studies, which followed their patients for years, and each
-chapter says where its patients come from.
+You are new at a heart clinic, where you look after the numbers. The clinic has a
+folder of 303 heart patients, each described on the day of one examination, with
+nothing about what came after. A senior doctor is keen on a new drug that the
+clinic has not yet started, and wants to be able to say that our patients live
+longer with it. The doctor's plan is to prescribe it, write down who gets it, and
+in two years compare them with those who do not. A statistician, who asks short
+questions, has doubts. Since the folder follows nobody, we learn from other
+people's studies.
 
-The doctor comes back from a meeting, pleased. "Our patients live two years
-longer than theirs."
+Today the doctor comes back from a meeting, pleased. "Our patients live two years
+longer than theirs." Nobody has shown the records behind that figure.
 
 The statistician does not look up. "From when?"
 
 "From diagnosis, to death. What else?"
 
-The handling of times until something happens is called **survival analysis**.
-[Most Are Still Alive](/lectures/statistics/survival/) is its short version. Here
-we go slowly, and we begin where the stopwatch is pressed.
+The study of times until something happens is called **survival analysis**, and
+[Most Are Still Alive](/lectures/statistics/survival/) is its short version.
 
 ## Same patients, same deaths
 
-The obvious check is to put the two hospitals' figures side by side. That only
-repeats the claim. To find where the two years come from, we must see behind the
-figures, so **both hospitals here are invented**. We simulate their patients and
-know everything that happens to them.
+To see how two years could arise, we need to know everything that happened to every
+patient. So both hospitals here are invented, and a computer makes up their
+patients.
 
 ```{r}
 #| chunk: hospitals
@@ -137,8 +137,7 @@ ahead of the symptoms.
 :::
 :::
 
-Now do this for everybody. @fig-curves shows the share still alive at each time
-after diagnosis, as each hospital would report it.
+@fig-curves does this for everybody, as each hospital would report it.
 
 ```{r}
 #| chunk: curves
@@ -192,20 +191,20 @@ a day longer.
 
 The head start has a name, **lead time**. [Test
 Everybody?](/lectures/community-epidemiology/screening/) shows what it does to claims for
-screening. It does not follow that testing is useless. A real test may lead to
-treatment that delays death. Survival counted from diagnosis cannot tell that
-apart from a clock that merely starts earlier, so no patient should be promised
-extra years on its strength.
+screening. It does not follow that testing is useless, since a real test may lead
+to treatment that delays death. Survival counted from diagnosis cannot tell that
+apart from an earlier start, so no patient should be promised extra years on its
+strength.
 
-## Three things make a time
+## What a survival time is made of
 
 "Then what is a survival time?" asks the doctor. Think of a stopwatch. Somebody
 decides when to press start, what will make them press stop, and what the dial
-counts. A survival time needs the same three choices.
+counts.
 
 The start is the **time origin**. What stops the watch is the **event**. What
-the dial counts is the **time scale**: years since the start, say, or years of
-age.
+the dial counts is the **time scale**, which might be years since the start or
+years of age.
 
 ```{r}
 #| chunk: read
@@ -219,13 +218,14 @@ cohort$years <- cohort$months / 12 # time watched
 c(people = nrow(cohort), died = sum(cohort$died))
 ```
 
-Real people show what the choice does. The statistician brings records of
+To show what the choice does, the statistician brings records of
 `r num(nrow(read.csv("../../data/cohort.csv")))` adults in the United States,
 aged 40 to 79, examined in a national health survey from 2005 to 2010. Public
 death records say who had died by the end of 2019, with a few details altered to
 protect people. We keep the `r num(nrow(cohort))` whose blood pressure and
-treatment are on record, and count them as they are. So our figures speak for
-them, not for all US adults.
+treatment are on record, and count each of them once. The figures therefore
+describe these people in those years. They say nothing about all US adults, or
+about our patients today.
 
 ```{r}
 #| chunk: two-clocks
@@ -243,11 +243,12 @@ on, `r in100(ten$surv)` in 100 were still alive (plausible values
 `r in100(ten$lower)` to `r in100(ten$upper)`, a 95% confidence interval). The
 records end before half had died, so this clock gives no median.
 
-Now keep the same people and the same deaths, and count from birth. Half of those
+Now count the same people and deaths from birth. Half of those
 alive at 40 would be dead by about age `r num(middle[["quantile.50"]])`
-(`r num(middle[["lower.50"]])` to `r num(middle[["upper.50"]])`). This pieces one
-life together from people born in different decades, a large assumption. Still,
-the start decides which questions the data can answer.
+(`r num(middle[["lower.50"]])` to `r num(middle[["upper.50"]])`). To get that age
+we piece one life together from people born in different decades, which is a
+large assumption. Still, the choice of start decides which questions the data can
+answer.
 
 ### Who is in the room
 
@@ -341,9 +342,9 @@ Person \(j\) is watched from \(a_j\) to \(b_j\).
 :::
 
 Those still watched at a given moment, who could have the event just then, are
-called the **risk set**. It is the room the statistician keeps asking about. Most
-methods of this course compare the person who has the event with the others in
-that room. In the whole file, D's room holds
+the room, also called the **risk set**. The statistician keeps asking who is in
+it, because most methods of this course compare the person who has the event with
+the others there. In the whole file, D's room holds
 `r num(everyone[["from_examination"]])` people on the first clock and
 `r num(everyone[["by_age"]])` on the second. Joining a clock late, as F did, is
 the subject of [The People We Never Met](/lectures/survival-analysis/truncation/).
@@ -373,12 +374,12 @@ colleagues recommend age as the scale.[^korn] A third scale, the calendar, matte
 when care or the world changes while we watch.
 :::
 
-A clock can be started at other moments too, and each has its trap.
-
 ## Choose the start before comparing
 
-"Fine. Which start do I use?" The one that is the same kind of moment for
-everybody you compare. It must also be fixed without knowing what happens later.
+"Fine. Which start do I use?" asks the doctor.
+
+"The one that is the same kind of moment for everybody you compare," says the
+statistician, "and fixed without knowing what happens later."
 
 | Start the clock at | Suits | The trap |
 |---|---|---|
@@ -393,10 +394,9 @@ Random allocation, or **randomisation**, is the moment in a trial when chance
 decides a patient's treatment. It gives neither group a head start, and that is
 why trials usually count from it.
 
-The last row catches our own file. `r num(sum(cohort$heart))` of the people said
-at the examination that they had already been told of coronary heart disease or a
-heart attack. For them the examination is a day somewhere in the middle of an
-illness. Some may have had it for a month, others for twenty years. Those who
+The US file has the trouble of the last row. `r num(sum(cohort$heart))` of its
+people said at the examination that they had already been told of coronary heart
+disease or a heart attack. For them the examination is a day somewhere in the middle of an illness. Those who
 died of it before the survey came are not in the file at all.
 
 ```{r}
@@ -406,9 +406,9 @@ table(had_heart_disease = cohort$heart, died = cohort$died)
 
 ## Not everybody reaches the event
 
-Starting the watch is one trouble. Often we never see it stop. Of our
-`r num(nrow(cohort))` people, `r num(sum(cohort$died == 0))` were alive at the
-end of 2019. We had watched them for between
+Often we never see the watch stop. Of the `r num(nrow(cohort))` people in the US
+file, `r num(sum(cohort$died == 0))` were still alive at the end of 2019. We had
+watched them for between
 `r num(min(cohort$years[cohort$died == 0]), 1)` and
 `r num(max(cohort$years[cohort$died == 0]), 1)` years.
 
@@ -419,8 +419,8 @@ c(alive = sum(cohort$died == 0), share = mean(cohort$died == 0))
 ```
 
 For each of them we know that the time to death is longer than what we saw, and
-nothing more. Such a time is **right censored**. To censor here means to cut off
-the view. Time can also be hidden on the other side, or in the middle, as
+nothing more. Such a time is **right censored**, the view of it cut off. Time can
+also be hidden on the other side, or in the middle, as
 @fig-censor shows with three invented people.
 
 ```{r}
@@ -455,10 +455,9 @@ ggplot() +
         panel.grid.major = element_blank())
 ```
 
-Our file holds the second kind too. Ask at what age heart disease began, and for
-those `r num(sum(cohort$heart))` people our copy says only: before the
-examination.
-That is **left censoring**. The third kind, **interval censoring**, comes with
+The US file holds the second kind too. Ask at what age heart disease began, and
+for those `r num(sum(cohort$heart))` people the file says only that it was before
+the examination. That is **left censoring**. The third kind, **interval censoring**, comes with
 check-ups: diabetes found this year and absent last year began somewhere
 between.[^clark1]
 
@@ -466,7 +465,7 @@ The right censored are not thrown away. The **Kaplan-Meier curve** estimates, at
 each time, the share who have not yet had the event, and counts each person for
 as long as they were watched. [Most Are Still
 Alive](/lectures/statistics/survival/) works it through by hand. The other two
-kinds need other tools, which come in [The People We Never
+kinds need the tools of [The People We Never
 Met](/lectures/survival-analysis/truncation/).
 
 ::: {.deeper title="What each kind of censoring tells us"}
@@ -498,19 +497,17 @@ Surv(low, high, type = "interval2")
 date of the event is a shortcut that makes it later than it was.
 :::
 
-Counting people for as long as they are watched sounds fair to everybody. It
-rests on one condition.
-
 ## Those who leave the room
 
+Counting each person for as long as they are watched rests on one condition.
 Somebody who is censored leaves the room. The curve carries on with those who
-stay, and takes for granted that those who left will fare like them. A school
-that judged its teaching by the pupils who turned up to the exam would be taking
-the same thing for granted.
+stay and takes for granted that those who left will fare like them. A school
+that judged its teaching by the pupils who turned up to the exam would be
+assuming the same.
 
-In our US file nobody had to keep coming back, because death records did the
+In the US file nobody had to keep coming back, because death records did the
 watching. A clinic is different, since patients stop coming. To see when that
-matters, we need to know the truth, so **we simulate again**.
+matters, we need to know the truth, so we simulate again.
 
 Take `r num(2000)` invented patients, half with a mild form of a disease and half
 with a severe one. We watch them for five years. First nobody leaves. Then the
@@ -571,11 +568,15 @@ ggplot(lines, aes(years, share, colour = way)) +
   theme(legend.position = "top")
 ```
 
+::: {.takeaway}
 With everybody watched, `r in100(at5["alive", "nobody"])` in 100 are alive at five
 years. When `r num(left[["by_lot"]])` patients leave by lot, the curve still says about
 the same, `r in100(at5["alive", "by_lot"])`. When `r num(left[["sick"]])` leave
 and they are mostly the sick, it says `r in100(at5["alive", "sick"])` (plausible values
-`r in100(at5["low", "sick"])` to `r in100(at5["high", "sick"])`). The interval does
+`r in100(at5["low", "sick"])` to `r in100(at5["high", "sick"])`).
+:::
+
+The interval does
 not even reach the truth. It measures chance, and knows nothing about who walked
 out.
 
@@ -584,10 +585,7 @@ only `r in100(at5["alive", "well"])`. Leaving that says something about what wou
 happened next is called **informative censoring**. The times and deaths on file
 cannot show whether it happened.[^tsiatis]
 
-::: {.takeaway}
-A censored patient is counted as if those who stayed could speak for them.
-:::
-
+The doctor's comparison will meet this.
 So a clinic writes down why each patient stopped, and tries to find out what
 became of them. A report says how many were lost before the end.[^clark4] And a
 curve from a clinic that loses its sickest patients is too hopeful to quote to
@@ -636,23 +634,23 @@ The truth lies between `r in100(bounds[["all_died"]])` and
 
 ## One sentence before any curve
 
-"So what do I write down?" One sentence, before looking at any result, with five
-things in it.
+"So what do I write down?" asks the doctor. One sentence, before looking at any
+result, with five things in it.
 
-1. **The event**: what stops the clock.
-2. **The origin**: what starts it.
-3. **The scale**: what it counts.
-4. **Competing events**: what else can happen first and rule the event out.
-5. **The end of watching**: when and why we stop looking.
+1. **The event** is what stops the clock.
+2. **The origin** is what starts it.
+3. **The scale** is what it counts.
+4. **Competing events** are whatever else can happen first and rule the event out.
+5. **The end of watching** is when and why we stop looking.
 
-For our US file: *death from any cause, timed in years from the examination; no
-other event can rule it out; people still alive are censored at the end of 2019.*
+For the US file it reads as follows. *The event is death from any cause, timed in
+years from the examination. No other event can rule it out, and people still
+alive are censored at the end of 2019.*
 
 Change the event to death from heart disease, and death from anything else can
-now get there first. That is a **competing event**, and censoring it needs care:
-[Most Are Still Alive](/lectures/statistics/survival/) shows why. The two
-hospitals would have been caught at the second item. One would have written "from
-the test" and the other "from the first symptoms".
+now get there first. That is a **competing event**, and
+[Most Are Still Alive](/lectures/statistics/survival/) shows why censoring it
+needs care.
 
 ::: {.deeper title="From dates to a time and a status"}
 A clinic's records hold dates. A survival analysis needs, for each patient, a
@@ -688,13 +686,17 @@ above, the dates of entry and of closing, how long people were watched, and how
 many were lost, by group.
 :::
 
-"And your two years?" asks the statistician. The doctor has already crossed them
-out.
+## The sentence for the new drug
 
-We can now say when the clock starts. It runs, and some people leave the room
-before it stops. The longer it runs, the fewer are left to watch. What can the
-curve still tell us at its end? That is [The Last Step of the
-Curve](/lectures/survival-analysis/curves/).
+"And your two years?" asks the statistician. The doctor, who had noted them on a
+sheet of paper, has already crossed them out, since nobody can say from when
+they were counted. Below, the doctor starts on the sentence for the new drug, to
+have it written before the first prescription.
+
+The event is death from any cause, counted in years, and nothing else rules it
+out. Watching ends on the day of the comparison, two years from now. With the
+drug, the clock starts on the day of the first prescription. Without it there is
+no such day, so the doctor leaves a blank and writes beside it, "for later".
 
 [^korn]: Korn, E. L., Graubard, B. I., & Midthune, D. (1997). Time-to-event
     analysis of longitudinal follow-up of a survey: choice of the time-scale.

@@ -78,7 +78,7 @@ slides:
     body: |
       Three columns: age at joining, age at the end, died or not.
     notes: |
-      The same form as the start and stop rows of the last chapter. In a Cox model
+      The same form as the start and stop rows of the transplant chapter. In a Cox model
       for high blood pressure on this clock the hazard ratio is 1.42; with joining
       ages lost it is 1.11.
 
@@ -180,7 +180,7 @@ slides:
       it.
 
   - layout: content
-    heading: What we tell the doctor
+    heading: The rule to write down
     steps: true
     body: |
       - Say **which kind** of unseen it is
@@ -191,10 +191,11 @@ slides:
       And watch the size of the room at the young end.
 
   - layout: statement
-    heading: One clock, one end
+    heading: What the doctor writes down
     body: |
-      Fluid in the belly is **one station** on the way.
+      Count people from **when they could be seen**.
 
-      There are others.
+      Keep **both visits**.
     notes: |
-      The next chapter: From Well to Ill to Dead.
+      The adults were examined from 2005 to 2010, the liver patients from 1974 to
+      1984. Neither figure is one to quote to a patient today.

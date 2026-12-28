@@ -4,12 +4,12 @@ subtitle: How do you count something that happens again and again?
 slides:
   - layout: statement
     body: |
-      "Fourth infection this year."
+      "Number of patients with infection."
 
-      **"Do I count one patient or four?"**
+      **"Do I write one, or four?"**
     notes: |
-      The last chapter drew boxes that are entered once. An infection comes, goes
-      and comes back. Ask the room what they would count.
+      The doctor's patient has had four serious infections this year. An infection
+      comes, goes and comes back. Ask the room what they would count.
 
   - layout: content
     heading: A trial from 1989
@@ -195,9 +195,9 @@ slides:
       say how the count treats them.
 
   - layout: statement
-    heading: One patient
+    heading: What goes on the form
     body: |
-      **"The one with four. How many next year?"**
+      **4 infections, 1 patient.**
     notes: |
-      These numbers are about groups. Next chapter: What Do We Tell This
-      Patient?
+      And the question the report answers, named beside the number. The trial's
+      patients were drawn by lot. It says nothing about treatment today.

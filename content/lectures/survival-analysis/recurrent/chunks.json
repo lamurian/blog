@@ -37,7 +37,7 @@
     },
     "fig-death": {
       "alt": "Two panels of rising curves over four years. In the upper one, dead treated as unwatched, the two groups lie on top of each other and reach about 2 recurrences per patient. In the lower one, death ends the count, the curve of the harmful drug falls clearly below the other, 1.3 against 1.8 at four years.",
-      "caption": "Simulated: a drug that only kills. With death ending the count, it seems to prevent recurrences.",
+      "caption": "A simulated drug that only kills. With death ending the count, it seems to prevent recurrences.",
       "code": "ways <- c(\"Dead treated as unwatched\", \"Death ends the count\")\nlong <- function(x, g) {\n  x <- x[x$time <= 4, ]\n  data.frame(time = rep(x$time, 2),\n    count = c(x$unwatched, x$ended),\n    way = factor(rep(ways, each = nrow(x)), ways), group = g)\n}\nsim2 <- rbind(long(usual, \"Usual care\"),\n              long(harmful, \"Harmful drug\"))\nsim2$group <- factor(sim2$group, c(\"Usual care\", \"Harmful drug\"))\nggplot(sim2, aes(time, count, colour = group)) +\n  geom_line(aes(linetype = group), linewidth = 0.9) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_linetype_manual(values = c(\"solid\", \"longdash\")) +\n  facet_wrap(~way, ncol = 1) +\n  labs(x = \"Years\", y = \"Recurrences per patient\", colour = NULL,\n       linetype = NULL) +\n  theme(legend.position = \"top\")",
       "figure": "figures/fig-death-1.svg",
       "output": ""
@@ -183,8 +183,8 @@
     "content/lectures/survival-analysis/recurrent/figures/fig-five-1.svg": "1f19b73f3610544033e873912d5d65e389570fe63fcb833512867cf7a4f3c66c",
     "content/lectures/survival-analysis/recurrent/figures/fig-mcf-1.svg": "9589fea02646f066744520770aa89e939326cc4c7684653e911d2978db2d63af",
     "content/lectures/survival-analysis/recurrent/figures/fig-sim-1.svg": "49bb5f5e8e84bb0ddce84add0c2e815767fe800c51dcfd1733614cf5b7ed70db",
-    "content/lectures/survival-analysis/recurrent/index.md": "2617fe62becd0c91ca2e1d1fff50762a1db7625f8c5e7d17ae72c9b7f852d919",
-    "content/lectures/survival-analysis/recurrent/index.qmd": "f54cf797f0d886683359c08a93a7357db43301de08a3efdf82d5486858473583",
+    "content/lectures/survival-analysis/recurrent/index.md": "25d6518ed777aee90e76dfb1c8e02da0baf99e4b17cd31d50da00de5cc9a8482",
+    "content/lectures/survival-analysis/recurrent/index.qmd": "f3b4fd237cbb7c7d748692495e465a93d3f58f331defe6f59150e0adf79b5b7c",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

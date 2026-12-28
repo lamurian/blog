@@ -29,16 +29,21 @@ ratio <- function(fit) {
 in100 <- function(x, d = 0) num(100 * x, d)
 ```
 
-The doctor's other patient still has no box. "Fourth infection this year. When I
-report, do I count one patient or four?"
+The heart clinic's yearly report comes with a form, and one box on it reads
+"Number of patients with infection". The doctor has a patient who has had four
+serious infections this year.
 
-"Count what?" says the statistician. "The boxes of [From Well to Ill to
-Dead](/lectures/survival-analysis/multi-state/) were each entered once. An infection
-comes, goes and comes back."
+"Do I write one," says the doctor, "or four?"
 
-**Chronic granulomatous disease** is an uncommon
-inherited condition in which some white blood cells cannot make chemicals they
-need to kill germs, so that serious infections come again and again.[^trial]
+"Count what?" says the statistician. "Patients, or infections? And from when?"
+
+"From the first of January," says the doctor, who now expects
+[that question](/lectures/survival-analysis/time-zero/).
+
+Our folder says nothing about what came after an examination, so we turn to a
+trial in people whose infections keep coming back. They had **chronic
+granulomatous disease**, an uncommon inherited condition in which some white
+blood cells cannot make chemicals they need to kill germs.[^trial]
 
 ```{r}
 #| chunk: read
@@ -61,8 +66,8 @@ hospital and antibiotics given by injection or drip.
 
 ## Count the first, and stop
 
-The first attempt uses what we know: the time to the first serious infection,
-and a [Cox model](/lectures/survival-analysis/cox/) to compare the groups. The trial itself
+The first thing to try is what we know already, the time to the first serious
+infection and a [Cox model](/lectures/survival-analysis/cox/) to compare the groups. The trial itself
 made this its main question.
 
 ```{r}
@@ -79,7 +84,7 @@ any_one
 With dummy injections `r any_one[["placebo"]]` of
 `r sum(one$treat == "placebo")` patients had a serious infection, and with
 interferon `r any_one[["rIFN-g"]]` of `r sum(one$treat == "rIFN-g")`. The hazard
-ratio, comparing the two rates of first infection at any moment, is
+ratio, comparing rates of first infection at any moment, is
 `r num(first_hr[1], 2)` (`r ci(first_hr)`, a 95% confidence interval).
 
 But after the first infection a patient drops out of this analysis, whatever
@@ -103,22 +108,16 @@ The analysis of the first keeps `r sum(had > 0)` of the
 `r sum(cgd$status)` infections. A person with `r max(had)` of them and a person
 with one look the same to it.
 
-That can change an answer. A 1977 trial of treatments against returning bladder
-tumours found a recurrence in 60, 47 and 47 patients in 100 of its three groups,
-a difference that chance could easily produce. The *rate* of recurrence was lower
-with one drug, thiotepa, than with dummy treatment, by more than chance would
-easily explain.[^byar]
-
 ## How many by today?
 
 The doctor wants to know how many infections a patient has had, on average, by
 day 300. Dividing all infections by all patients will not do, because people
 were watched for different lengths of time.
 
-[The Shape of Danger](/lectures/survival-analysis/hazard/) met this with a running total:
-at each event, divide by the number still watched, and add up the shares. There
+[The Shape of Danger](/lectures/survival-analysis/hazard/) met this with a running total,
+which divides each event by the number still watched and adds up the shares. There
 a person could die once. Here a patient who has had an infection **stays in the
-room**, ready for the next.
+room**, among those watched, ready for the next.
 
 ```{r}
 #| chunk: five
@@ -183,12 +182,12 @@ by_hand
    `r num(by_hand, 2)`
 
 ::: {.result}
-About `r num(by_hand, 1)` infections per patient by day 300, not
-`r num(length(hit) / length(ids), 1)`.
+About `r num(by_hand, 1)` infections per patient by day 300, where simply
+dividing gives `r num(length(hit) / length(ids), 1)`.
 :::
 :::
 
-This is the **mean cumulative count**: the average number of
+This is the **mean cumulative count**, the average number of
 infections a patient has had by a given day. It can pass 1, so it is nobody's
 risk. @fig-mcf draws it for everybody.
 
@@ -307,7 +306,7 @@ gives `r num(errors[3], 3)`, which is too sure.
 ## One number for the year
 
 The simplest is a rate, infections divided by time watched, as in
-[Eleven Years Later](/lectures/community-epidemiology/cohort/)
+[Eleven Years Later](/lectures/community-epidemiology/cohort/).
 
 ```{r}
 #| chunk: rate
@@ -323,7 +322,8 @@ With dummy injections there were `r infections[[1]]` infections in
 there were `r infections[[2]]` in `r num(years[[2]])`, or
 `r num(rate[[2]], 2)` a year.
 
-That takes infections to come at a level pace. A Cox model does not. At each infection it asks which of the patients then watched it was
+That takes infections to come at a level pace. A Cox model makes no such
+assumption. At each infection it asks which of the patients then watched it was
 likely to be, and a patient who has had one stays among them. This is the
 **Andersen-Gill model**.[^andersen]
 
@@ -353,13 +353,8 @@ dummy injections, counting every infection (95% confidence interval
 :::
 
 For first infections alone the ratio was `r num(first_hr[1], 2)`
-(`r ci(first_hr)`): the same, and hardly less certain. Further infections of the
-same people tell us less than new people would. What we gained is the answer to
-"how many".
-
-::: {.takeaway}
-Count every event, and judge the doubt patient by patient.
-:::
+(`r ci(first_hr)`), which is the same and hardly less certain. Further infections of the
+same people tell us less than new people would. What we gained is "how many".
 
 ::: {.deeper title="Andersen-Gill in full, and other ways to count"}
 Each patient \(i\) has a rate of events at time \(t\),
@@ -379,6 +374,12 @@ it, if the treatment multiplies that mean by one factor throughout. Their exampl
 was this trial.[^lin] So read
 `r num(ag_hr[1], 2)` as a ratio of mean counts, or of rates averaged over
 patients.
+
+**Counting all can change an answer.** A 1977 trial of treatments against
+returning bladder tumours found a recurrence in 60, 47 and 47 patients in 100 of
+its three groups, a difference that chance could easily produce. The *rate* of
+recurrence was lower with one drug, thiotepa, than with dummy treatment, by more
+than chance would easily explain.[^byar]
 
 ```{r}
 #| chunk: others
@@ -415,12 +416,10 @@ patient (rate ratio `r num(ag_hr[1], 2)`, 95% confidence interval
 were watched, and why watching stopped.
 :::
 
-But is a patient who has just had an infection in the same position as before?
-
 ## Which clock, and who is compared?
 
-"Fourth infection," says the doctor. "Fourth since when?" **Total time** runs
-from the day of joining, as above. **Gap time** restarts at every infection, like
+"Fourth since when?" says the doctor, before the statistician can. **Total
+time** runs from the day of joining, as above. **Gap time** restarts at every infection, like
 the restarted clock of [From Well to Ill to
 Dead](/lectures/survival-analysis/multi-state/).
 
@@ -451,9 +450,9 @@ ggplot(two, aes(y = y)) +
   theme(strip.text.y = element_text(angle = 0))
 ```
 
-There is a second choice. Andersen-Gill compares a patient having a fourth
+Andersen-Gill compares a patient having a fourth
 infection with everybody watched. Prentice, Williams and Peterson proposed to
-compare **like with like**: only with those who have had three.[^pwp] In boxes,
+compare **like with like**, which means only with those who have had three.[^pwp] In boxes,
 that is a chain of them, no infection, one, two, each arrow with a rate of its
 own.
 
@@ -474,16 +473,16 @@ rooms
 
 1. A's fourth infection came on day `r four`, `r gap` days after the third.
 
-2. Andersen-Gill: everybody watched on day `r four`.
+2. Andersen-Gill takes everybody watched on day `r four`.
 
    `r rooms[1, 1]` patients, `r rooms[2, 1]` on interferon
 
-3. Like with like, total time: those watched that day who have had three.
+3. Like with like on total time takes those watched that day who have had three.
 
    `r rooms[1, 2]` patients, `r rooms[2, 2]` on interferon
 
-4. Like with like, gap time: those watched for at least `r gap` days after their
-   third.
+4. Like with like on gap time takes those watched for at least `r gap` days
+   after their third.
 
    `r rooms[1, 3]` patients, `r rooms[2, 3]` on interferon
 
@@ -513,10 +512,10 @@ By gap time, one ratio for every infection, whatever its number, is
 `r num(pwp_hr[1], 2)` (`r ci(pwp_hr)`). Taken alone it is `r num(nth[[1]]$hr[1], 2)` for the first
 infection and `r num(nth[[2]]$hr[1], 2)` for the second (`r ci(nth[[2]]$hr)`).
 
-Do **not** tell anyone that interferon stops working after the first infection.
-That interval allows a large benefit and a large harm. And the
+Do **not** tell anyone that interferon stops working after the first infection,
+because that interval allows a large benefit and a large harm. And the
 `r sum(nth[[2]]$who)` people in the second round are no longer two groups drawn
-by lot: as [When the Ratio Changes](/lectures/survival-analysis/non-proportional/) showed,
+by lot. As [When the Ratio Changes](/lectures/survival-analysis/non-proportional/) showed,
 later comparisons are among those selected by what happened before.
 
 ## Some patients are simply unluckier
@@ -536,8 +535,8 @@ At the same treatment, a patient who has had an infection is infected again at
 confidence interval `r num(after_ci[1], 1)` to `r num(after_ci[2], 1)`). "So one
 brings on the next," says the doctor.
 
-Perhaps. Or some patients were more prone all along, and the first infection
-showed who they were. To see what that alone does, we **invent** patients by
+Or some patients were more prone all along, and the first infection
+showed who they were. To see what that alone does, we invent patients by
 computer, each with a fixed personal tendency, and let no infection change
 anything. The invented treatment multiplies every rate by 0.4, in 500 trials as large
 as the real one.
@@ -593,7 +592,7 @@ rowMeans(sims[c("held_alone", "held_patient"), ])
 ```
 
 In the middle one of these trials the figure is
-`r num(exp(median(sims["before", ])), 1)`. So our `r num(after, 1)` needs no
+`r num(exp(median(sims["before", ])), 1)`. So the `r num(after, 1)` needs no
 chain of cause, though it does not rule one out.
 
 A model can give every patient a tendency of their own, called **frailty**, and
@@ -640,12 +639,12 @@ ggplot(many, aes(ratio)) +
 
 In @fig-sim, Andersen-Gill and the frailty model centre on the truth. The first
 infection alone and the comparison by order land nearer to 1, at
-`r num(middle[["first"]], 2)` and `r num(middle[["order"]], 2)`: the prone are
+`r num(middle[["first"]], 2)` and `r num(middle[["order"]], 2)`, because the prone are
 infected first, and the groups left to compare are no longer alike. Those two
 answer other questions. With
 errors by patient, the Andersen-Gill interval held the truth in
 `r in100(mean(sims["held_patient", ]))` of 100 trials. Treating every stretch as
-a new person, it did so in only `r in100(mean(sims["held_alone", ]))`, not the
+a new person, it did so in only `r in100(mean(sims["held_alone", ]))`, far from the
 promised 95.
 
 ::: {.deeper title="Frailty, order and the simulation in detail"}
@@ -656,7 +655,7 @@ $$\lambda_i(t \mid Z_i) = Z_i\, \lambda_0(t)\, e^{\beta x_i}$$
 \(Z_i\) has mean 1 and variance \(\theta\), here with a gamma distribution. It is
 a random effect, as in [Patients Belong to
 Therapists](/lectures/psychological-statistics/mixed/) and [Who Comes Back Next
-Week?](/lectures/psychological-statistics/glmer/). For our trial
+Week?](/lectures/psychological-statistics/glmer/). For this trial
 \(\hat\theta\) = `r num(spread, 2)`. If all patients on the same treatment had
 one tendency, data showing at least this much variation between them would turn
 up in about `r in100(spread_p)` studies in 100 (p = `r num(spread_p, 2)`, an
@@ -709,7 +708,8 @@ The test is therefore kind to the model.
 
 ## When death ends the count
 
-Our infection file records no deaths. The bladder trial does. Its patients had
+The infection trial's file records no deaths, and a count means something else
+when some of those counted have died. A bladder tumour trial records them. Its patients had
 their tumours removed and were watched for recurrences, for up to 64
 months.[^amorim]
 
@@ -724,8 +724,8 @@ c(patients = nrow(person), deaths = sum(person$status >= 2),
 
 Of `r nrow(person)` people watched for any time, `r sum(person$status >= 2)`
 died. [From Well to Ill to Dead](/lectures/survival-analysis/multi-state/) showed that
-the dead must not be treated as records that merely stopped. A count is no
-different. The repair follows the pouring there: each step of the running total
+the dead must not be treated as records that merely stopped, and the same holds
+for a count. The repair follows the pouring there, so each step of the running total
 counts only for the share still alive by then.[^ghosh]
 
 ```{r}
@@ -763,7 +763,7 @@ knitr::kable(
   align = "lrrr", row.names = FALSE)
 ```
 
-In @tbl-death the difference is modest. It need not be. In a **simulation** of
+In @tbl-death the difference is modest. It need not be. In a simulation of
 two groups, tumours come back at exactly the same rate, once in two years on average, for as
 long as a person lives. The only difference is that a harmful drug kills,
 `r in100(0.25)` in 100 a year against `r in100(0.05)`.
@@ -798,7 +798,7 @@ c(by4(usual)$unwatched, by4(harmful)$unwatched, 0.5 * 4)
 
 ```{r}
 #| label: fig-death
-#| fig-cap: "Simulated: a drug that only kills. With death ending the count, it seems to prevent recurrences."
+#| fig-cap: "A simulated drug that only kills. With death ending the count, it seems to prevent recurrences."
 #| fig-alt: !expr sprintf("Two panels of rising curves over four years. In the upper one, dead treated as unwatched, the two groups lie on top of each other and reach about %.0f recurrences per patient. In the lower one, death ends the count, the curve of the harmful drug falls clearly below the other, %.1f against %.1f at four years.", by4(usual)$unwatched, by4(harmful)$ended, by4(usual)$ended)
 #| fig-height: 5
 ways <- c("Dead treated as unwatched", "Death ends the count")
@@ -823,14 +823,11 @@ ggplot(sim2, aes(time, count, colour = group)) +
 
 With death as the end, people given the harmful drug have
 `r num(by4(harmful)$ended, 1)` recurrences each by four years, against
-`r num(by4(usual)$ended, 1)`. That is true: they had fewer, because they were
-dead. With the dead as unwatched it is `r num(by4(harmful)$unwatched, 1)` and
-`r num(by4(usual)$unwatched, 1)`, also useful: while alive, neither group is
-better off.
+`r num(by4(usual)$ended, 1)`. That is true, since they were dead and had fewer. With the dead as unwatched it is `r num(by4(harmful)$unwatched, 1)` and
+`r num(by4(usual)$unwatched, 1)`, which is also useful, because while alive
+neither group is better off.
 
-::: {.takeaway}
-A count of what came back means little without a count of who is still alive.
-:::
+So a count of what came back is read beside a count of who is still alive.
 
 ::: {.deeper title="Death as the end: the estimator and its checks"}
 Let \(\hat S(t)\) be the Kaplan-Meier estimate of being alive. The mean number of
@@ -884,7 +881,7 @@ sooner. Then models that analyse both together, such as joint frailty models,
 are needed. They are beyond this course.
 :::
 
-## Ask the question first
+## What goes on the form
 
 Each number answers its own question. Choose the question before seeing the
 data, or it is tempting to pick the answer.
@@ -897,17 +894,24 @@ data, or it is tempting to pick the answer.
 | After so many, how soon the next? | Comparison by order, gap time |
 | The effect for patients of the same tendency? | Frailty model |
 
-: Choose one as the main question, and write it down.
+: The question decides which number answers it.
 
-For a trial like ours we would choose the mean count with the Andersen-Gill ratio,
-though we say so with the file already open.
+We would choose the mean count with the Andersen-Gill ratio, though we say so
+with the file already open.
 
-So count four infections and one patient. The patients of our trial were drawn by
-lot, so the difference can be laid to the injections. It says nothing about later years or about treatment today.
+::: {.takeaway}
+Counting every serious infection, the rate with interferon was
+`r num(ag_hr[1], 2)` times that with dummy injections (95% confidence interval
+`r ci(ag_hr)`), and by day 300 there were `r in100(m[1])` against
+`r in100(m[2])` infections per 100 patients.
+:::
 
-"And the one with four," says the doctor. "How many next year?" We have answered
-for groups. For one person we have not: [What Do We Tell This
-Patient?](/lectures/survival-analysis/prediction/)
+Those patients were drawn by lot, so the difference can be laid to the
+injections. It says nothing about later years or about treatment today.
+
+The doctor crosses out "patients" on the form. In the box goes "4
+infections, 1 patient", and under it the question the report is answering, how
+many serious infections a patient has had by a given day.
 
 [^trial]: The International Chronic Granulomatous Disease Cooperative Study Group
     (1991). A controlled trial of interferon gamma to prevent infection in chronic

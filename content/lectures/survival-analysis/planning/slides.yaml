@@ -8,8 +8,9 @@ slides:
 
       **"And how many of them will die while we watch?"**
     notes: |
-      We are planning a trial of our own: a new drug against usual care. The
-      trials in this chapter are simulated or invented. A trial too small to
+      We are planning a trial of our own, the new drug against usual care. The
+      drug is untried and the clinic has not started it. The trials in this
+      chapter are simulated or invented. A trial too small to
       answer asks people to take an untried drug for little gain in knowledge.
 
   - layout: content
@@ -63,8 +64,9 @@ slides:
       - 380 / 0.40: about **950 patients**
       - With losses to view: **1,000**
     notes: |
-      The 13 in 100 is borrowed from real patients: the watched-only group of a
-      colon cancer trial of the 1980s (Moertel and others). Recruit for 3 years,
+      The 13 in 100 comes from real patients, those only watched in a colon
+      cancer trial of the 1980s (Moertel and others). Our patients would need a
+      figure of their own. Recruit for 3 years,
       follow 3 more.
 
   - layout: figure
@@ -175,12 +177,9 @@ slides:
       line is part of the plan.
 
   - layout: statement
-    heading: Would they have done so anyway?
+    heading: So we can say who lives longer?
     body: |
-      In a trial, chance makes the two groups.
-
-      Much of what a clinic knows comes without a lottery.
+      **In this trial, in about six years, because chance makes the groups.**
     notes: |
-      The end of the course on survival. Those who took a medicine lived longer:
-      would they have done so anyway? That is the course on causal inference,
-      starting with "What If We Did?"
+      The clock starts at the draw, for both groups. That fills the blank that
+      was left in the doctor's first sentence for the drug.

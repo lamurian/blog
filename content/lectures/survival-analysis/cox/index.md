@@ -18,14 +18,20 @@ params:
 ---
 
 
-The doctor pulls up a chair. "Thirteen people are still being watched, and one
-of them dies. Which one was it likely to be?"
+A hat on the desk between you and the doctor holds thirteen slips of paper, one
+for each person still being watched 11.5 years after joining a study. At that
+moment one of them died. "Which one was it likely to
+be?" asks the doctor, and draws a slip to see.
 
-[The Shape of Danger](/lectures/survival-analysis/hazard/) ended on the difficulty. The
-**hazard**, the danger of dying at this moment for those still alive, rises and
-falls in ways we do not know in advance. [Most Are Still
-Alive](/lectures/statistics/survival/) fitted a first **Cox model**, which
-compares people anyway. Here we open it and see what it counts.
+This is the heart clinic where you look after the numbers and the doctor's
+questions [have a *when* in them](/lectures/survival-analysis/time-zero/). Its
+folder of 303 heart patients follows nobody, so the hat holds other people's
+names.
+
+The **hazard**, the danger of dying at this moment for those still alive, rises
+and falls in ways nobody knows in advance. A **Cox model** compares people
+without knowing them ([a first one is fitted
+here](/lectures/statistics/survival/)).
 
 {{% lectures/code %}}
 
@@ -47,24 +53,22 @@ c(patients = nrow(liver), died = sum(liver$dead),
 
 ## Thirteen people, one death
 
-We borrow patients from a trial at the Mayo Clinic, run from 1974 to 1984. They
-had primary biliary cholangitis, then called primary biliary cirrhosis. In this
-disease the body's own defences slowly destroy the small ducts that carry bile
-out of the liver.
+The thirteen come from 312 patients in a Mayo Clinic trial of 1974 to 1984, 125 of
+whom died. They had primary biliary cholangitis, then called primary biliary
+cirrhosis, in which the body's own defences slowly destroy the small ducts that
+carry bile out of the liver. Our clinic treats hearts, but this trial followed
+its patients for years.
 
-Chance gave each of 312 patients either a drug, D-penicillamine, or a
-dummy pill. By July 1986, 125 had died. Another
-19 had received a new liver, and we stop watching each of
-those on the day of the transplant.
+Chance gave each of them either a drug, D-penicillamine, or a dummy pill. By
+July 1986, 19 had also received a new liver, and we stop
+watching each of those on the day of the transplant.
 
-The doctor's thirteen are real. The last death in the file came
-11.5 years after that patient joined, when 13
-people had been watched that long. They are the **risk set**, the
-[room](/lectures/survival-analysis/time-zero/) of those who could die just then.
-
-Our first try is the hat from [Two Curves, One
-Question](/lectures/survival-analysis/logrank/): one slip of paper for each person, and
-draw a name. Everybody gets a chance of 1 in 13.
+The last death in the file came 11.5 years after that
+patient joined, when 13 people had been watched that long. They are
+the [room](/lectures/survival-analysis/time-zero/), also called the **risk
+set**, the people still watched who could die just then. With one slip each, as
+in the hat of [Two Curves, One Question](/lectures/survival-analysis/logrank/),
+everybody has a chance of 1 in 13.
 
 But the thirteen are not alike. They joined aged
 33 to 63, with bilirubin
@@ -72,9 +76,9 @@ from 0.6 to 2.1 milligrams per
 decilitre. **Bilirubin** is a pigment that a healthy liver passes out into the
 bile. When it builds up, the skin turns yellow.[^1]
 
-A survival curve for people like each of them would not help: with several
-measurements, hardly anybody is like anybody else. And assuming a shape for the
-danger, flat for instance, could bend every comparison built on a wrong guess.
+With several measurements hardly anybody is like anybody else, so a curve for
+each kind of person is out. A guessed shape for the danger could bend every
+comparison.
 
 {{% lectures/code %}}
 
@@ -113,7 +117,7 @@ that a death among them is C's is 5 in 8. Now make the day three times as
 dangerous for everybody. The slips become 3, 6 and 15. The chance for C
 is 15 in 24, which is 5 in 8 again.
 
-This is the whole trick. How dangerous the day was does not matter, because it
+So the danger of the day does not matter to who is likely to die, because it
 multiplies everybody's slips and cancels out.
 
 D. R. Cox proposed this in 1972.[^2] A person's hazard is a shared one, of any
@@ -123,12 +127,6 @@ it looks like. One person's number divided by another's is their **hazard
 ratio**. The model takes for granted that this ratio stays the same from the
 first day to the last, a promise called **proportional hazards**.
 
-{{% lectures/takeaway %}}
-
-At a death, the danger that everybody shares cancels out. What is left is each
-person's share of the slips in the room.
-
-{{% /lectures/takeaway %}}
 {{% lectures/code %}}
 
 ``` r
@@ -164,24 +162,24 @@ High bilirubin gets 2 slips, low gets 1. At each death, what chance did the hat
 give the person who died?
 
 1.  After 0.8 years A dies, high. All six are in the room,
-    three high and three low: 9 slips.
+    three high and three low, which makes 9 slips.
 
-    chance that it was A: 2 / 9
+    A had 2 / 9
 
 2.  After 2.8 years B dies, low. Two high and three low are
-    left: 7 slips.
+    left, with 7 slips.
 
-    chance that it was B: 1 / 7
+    B had 1 / 7
 
 3.  After 4.0 years C dies, high. The room holds C, D, E and
-    F: 6 slips.
+    F, with 6 slips.
 
-    chance that it was C: 2 / 6
+    C had 2 / 6
 
 4.  After 6.9 years E dies. D has left with a new liver, so
     only E and F remain, both low.
 
-    chance that it was E: 1 / 2
+    E had 1 / 2
 
 5.  Multiply the four, to get the chance of this whole run of deaths.
 
@@ -235,8 +233,8 @@ The last death told us nothing: with only one kind in the room, the chance is th
 same whatever the ratio.
 
 The product is called the **partial likelihood**.[^3] It uses who was in
-the room and who died, in order, and ignores how long the gaps were. In large
-studies that loses very little precision, under conditions often met.[^4]
+the room and who died, in order, and ignores how long the gaps were, which in
+large studies often loses very little precision.[^4]
 
 Now let the ratio take every value and keep the one that makes the product
 largest. <a href="#fig-try" class="quarto-xref">Figure 2</a> does it for our six and for all 312 patients.
@@ -250,7 +248,7 @@ For the six, the top is at 2.30. Plausible values run from
 0.2 to 26 (a 95% confidence interval),
 which is to say that six people settle nearly nothing. For all
 312, it is at 6.3 (4.3 to
-9.2): high bilirubin went with several times the danger.
+9.2), so high bilirubin went with several times the danger.
 
 {{% lectures/deeper %}}
 The partial likelihood in symbols, checked two ways
@@ -337,7 +335,7 @@ not move.
 Does it find a ratio we put there? A simulation
 <!--slot-->
 
-To test a method we need a truth, so we **simulate**. These patients are
+To test a method we need a truth, so we simulate. These patients are
 invented. Half of 200 have a trait that doubles their hazard. The shared hazard
 is flat, falling or rising. With a cumulative shared hazard <span class="lc-nowrap">\(H_0(t) = t^k\),</span> a
 survival time is <span class="lc-nowrap">\(t = (E / e^{\beta x})^{1/k}\),</span> where \(E\) is drawn from an
@@ -509,8 +507,8 @@ Does it find a ratio we put there? A simulation
 
 Cutting at 2 makes 2.1 and 20 both just "high". The model can instead give slips
 by the number itself. We count bilirubin in doublings, so that the step from 1 to
-2 weighs as much as the step from 8 to 16. The next chapter asks whether that is
-the right shape.
+2 weighs as much as the step from 8 to 16. That shape is our choice, and a
+choice like it can be checked against the deaths.
 
 It can also take several measurements at once. A group at the Mayo Clinic built
 a model from these very patients on five: age, bilirubin, albumin (a protein in
@@ -551,12 +549,15 @@ other four measurements (95% confidence interval
 
 It is a ratio of dangers at any one moment. It does not say that
 1.84 times as many die, nor that death comes
-1.84 times sooner. And nobody here had their
-bilirubin lowered to see what would follow. These ratios say who tends to die
-first, and are silent on what would save them.
+1.84 times sooner.
 
-The steps of several measurements multiply. Take two people from the doctor's
-room, whom we call P and Q.
+"So we bring the bilirubin down and they live longer," says the doctor. "Did
+anybody bring it down?" asks the statistician. Nobody here had their bilirubin
+lowered to see what would follow. A ratio tells who tends to die first and says
+nothing about what would save them.
+
+The steps of several measurements multiply, as two people from the doctor's
+room show. We call them P and Q.
 
 {{% lectures/walkthrough id="2" %}}
 How many slips does P hold for each one of Q's?
@@ -566,17 +567,17 @@ How many slips does P hold for each one of Q's?
     44,
     9.4 years apart.
 
-    age: 1.37 times
+    the age step is 1.37 times
 
 2.  Bilirubin is 1.8 against
     0.7.
 
-    bilirubin: 2.30 times
+    the bilirubin step is 2.30 times
 
 3.  P has less albumin, 3.34 against
     4.08 grams per decilitre.
 
-    albumin: 1.84 times
+    the albumin step is 1.84 times
 
 4.  Clotting time is the same and neither has swelling. Multiply.
 
@@ -622,12 +623,6 @@ c(factors, together = prod(factors))
 
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
-
-Nor must everybody share one baseline. Each stage of the disease, as seen in a
-piece of liver under the microscope, can have its own, with deaths compared only
-inside a room of one stage. These rooms are **strata**. Here the other ratios
-move only a little, and stage itself gets no ratio.
-
 {{% lectures/deeper %}}
 The five measurements by hand, strata, and the transplants
 <!--slot-->
@@ -637,8 +632,10 @@ climb the same hill in five directions. It finds the coefficients of `coxph`
 (with Breslow's ties) to about five decimals; that of log bilirubin is
 0.879.
 
-**Strata.** With a baseline for each stage of the disease, the ratio for
-doubled bilirubin goes from 1.84 to
+**Strata.** Nor must everybody share one baseline. Each stage of the disease, as
+seen in a piece of liver under the microscope, can have its own, with deaths
+compared only inside a room of one stage. These rooms are **strata**, and stage
+itself then gets no ratio. With them the ratio for doubled bilirubin goes from 1.84 to
 1.79, for 10% less albumin
 from 1.38 to
 1.28, and for lasting
@@ -778,7 +775,7 @@ The five measurements by hand, strata, and the transplants
 
 ## And the drug?
 
-The trial asked about D-penicillamine, so we should too.
+The doctor, with our new drug in mind, asks what became of the trial's.
 
 On the drug 65 of
 158 patients died, and on the dummy pill
@@ -788,8 +785,8 @@ the drug was 1.06 times the hazard without
 measurements gives 0.87 (0.61 to
 1.26).
 
-That is no visible difference, which is not proof of none: the first interval
-runs from 25% less danger to
+That is no visible difference, though it does not prove there is none, since
+the first interval runs from 25% less danger to
 50% more. An early report from the trial, on patients
 with advanced disease, found no gain in survival either.[^6]
 
@@ -836,12 +833,11 @@ In <a href="#fig-room" class="quarto-xref">Figure 3</a> the chances are far fro
 7.5 in 100, almost what one slip each would give. The model had
 others in front.
 
-One room proves little. Over all
-125 deaths, the one who died was among the tenth of the room with
-the most slips 60 times. Blind picking would manage about
-one time in ten. This flatters the model, which learnt from these
-very deaths. Testing a forecast fairly is the work of [What Do We Tell
-This Patient?](/lectures/survival-analysis/prediction/)
+One room proves little. Over all 125 deaths, the one who died was
+among the tenth of the room with the most slips 60 times,
+where blind picking would manage about one time in ten. This flatters the model,
+which learnt from these very deaths ([a fair test comes
+later](/lectures/survival-analysis/prediction/)).
 
 {{% lectures/code %}}
 
@@ -913,12 +909,17 @@ c(deaths = length(above), in_top_tenth = sum(above < 0.1))
 
 For that we need the shared hazard after all, and it can be rebuilt afterwards.
 Each death is shared out over all the slips in the room at the time, and the
-shares are added up over time: the running sum of hazard from the last chapter,
-counted in slips instead of heads. That gives a curve for any patient.
+shares are added up over time. This is the running sum of hazard of [The Shape
+of Danger](/lectures/survival-analysis/hazard/), counted in slips instead of
+heads, and it gives a curve for any patient.
 
-Which curve stands for everybody? The obvious choice is the average patient:
-50 years old, with average measurements. <a href="#fig-average" class="quarto-xref">Figure 4</a> shows
-what goes wrong.
+The doctor is already typing one in, 95 years old with a bilirubin of
+40. The model answers at once, with decimals, although nobody in the file is older than
+78 or has a bilirubin above
+28. It answers whatever you ask it.
+
+The obvious curve to stand for everybody is that of the average patient, aged
+50. <a href="#fig-average" class="quarto-xref">Figure 4</a> shows what goes wrong.
 
 <figure id="fig-average">
 <img src="figures/fig-average-1.svg" alt="Three survival curves over ten years. The stepped curve of what was observed and the average of the patients' curves nearly coincide, at about 71 percent after five years. The curve of the average patient lies well above them for most of the first eight years, at 79 percent after five years, and ends below them." loading="lazy">
@@ -1049,26 +1050,24 @@ The baseline rebuilt, and adjusted curves
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we can tell the doctor
+## The slip the doctor drew
 
-Which of the thirteen was it likely to be? The one with the most slips, at only
-15 chances in 100. The model deals in shares, and needs no shape of
-danger to work them out.
+{{% lectures/takeaway %}}
 
-It takes for granted that each ratio stays the same over the years, and that
-those who leave the room would have gone on like others with the same
-measurements. For the 19 who left with a new liver, that
-is doubtful.
+At each death the danger that everybody shares cancels, so no shape of it is
+needed. Among these thirteen, even the likeliest to die had only
+15 chances in 100.
 
-These ratios describe patients seen between 1974 and 1984. Care has changed
-since: today the first treatment advised for this disease is another medicine,
-ursodeoxycholic acid.[^8] None of our numbers is a forecast for anybody who
-has the disease now.
+{{% /lectures/takeaway %}}
 
-The doctor is already typing in an imaginary patient, 95 years old with
-a bilirubin of 40. The model answers at once, with decimals. It answers
-whatever you ask it. [What the Residuals Say](/lectures/survival-analysis/checks/) asks
-whether it is right.
+Ratios and curves both take for granted that each ratio stays the same over the
+years, and that those who leave the room would have gone on like others with the
+same measurements, which is doubtful for the 19 with a
+new liver.
+
+These patients were seen between 1974 and 1984. Today the first treatment
+advised for this disease is ursodeoxycholic acid,[^8] so none of these
+numbers is a forecast for anybody who has it now.
 
 [^1]: Morais, M. B., & Machado, M. V. (2022). Benign inheritable disorders
     of bilirubin metabolism manifested by conjugated hyperbilirubinemia: a

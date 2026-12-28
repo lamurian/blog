@@ -18,14 +18,16 @@ params:
 ---
 
 
-"When a patient has got through the first stretch," says the doctor, "I tell
-them that the worst is behind them." It is kindly meant.
+The doctor is seeing somebody to the door. "You have got
+through the first stretch," says the doctor. "The worst is behind you." It is
+kindly meant. The statistician, who has overheard it in the corridor, waits until
+the door has closed and asks, "Is it?"
 
-"Is it?" asks the statistician.
-
-[Two Curves, One Question](/lectures/survival-analysis/logrank/) asked whether two
-survival curves differ. A curve says how many are left. The doctor's sentence is
-about how dangerous it is *now*, for somebody who is still here.
+The door is at the heart clinic where you look after the numbers. Its doctor
+wants one day to tell patients how much longer a new drug, [not yet
+started](/lectures/survival-analysis/time-zero/), would give them. A survival
+curve says how many are left. The sentence at the door is about how dangerous it
+is *now*, for somebody who is still here.
 
 {{% lectures/code %}}
 
@@ -53,16 +55,15 @@ c(trial = nrow(veteran), died = sum(veteran$status))
 
 {{% /lectures/code %}}
 
-## A flat curve is not a safe one
+## Why a flat curve can mislead
 
-We borrow 137 patients with lung cancer from an old trial of
-the US Veterans' Administration, long used for teaching. By the end of its file
-128 had died. We put its two treatment groups together
-and ask only when people died.
+Here we take 137 men in a lung cancer trial of the US
+Veterans' Administration, 128 of whom died. Its two
+treatments could not be told apart overall, so we put them together and ask only
+when people died.
 
-The obvious way to find the dangerous time is to look where the curve falls
-fastest. We cut the first year into quarters of 90 days and read the fall in
-each.
+To find the dangerous time, one might look where the curve falls fastest. We cut
+the first year into quarters of 90 days and read the fall in each.
 
 {{% lectures/table %}}
 <div class="table-scroll">
@@ -86,9 +87,8 @@ to die. Of those still alive when it began, 38 in 100 were
 dead before it ended, against 54 in 100 in the first. The
 danger did ease, though far less than the curve suggests.
 
-A quiet ward with few patients need not be a safe one. To judge the danger we
-must count deaths against those who are still in the room, the **risk set** of
-[When Does the Clock Start?](/lectures/survival-analysis/time-zero/).
+To judge the danger we count deaths against those still in the room, also called
+the [**risk set**](/lectures/survival-analysis/time-zero/).
 
 {{% lectures/code %}}
 
@@ -117,10 +117,10 @@ we count the time each one spent in it. One person watched for a year gives one
 time into pieces. In each piece, divide the deaths by the person-years lived in
 it.
 
-That chapter's people serve us here: 9,218 US adults of 40 to 79,
-examined from 2005 to 2010 and followed through public death records to the end
-of 2019. A few details were altered to protect them. We count them as they are,
-so they do not stand for all US adults.
+That chapter's 9,218 US adults serve us here too. They were 40 to
+79, examined from 2005 to 2010 and followed through public death records
+to the end of 2019. A few details were altered to protect them. We count each of
+them once, so they do not stand for all US adults.
 
 {{% lectures/walkthrough id="1" %}}
 Is the worst over after the first year?
@@ -166,10 +166,10 @@ round(rate[two], 1)
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-What we have computed, piece by piece, has a name. The **hazard** is how fast
-death comes at a given time, among those still there.[^1] It is a speed, the
-number of deaths for so much time lived. A hazard is not the chance that you will
-die.
+The rate we have computed, piece by piece, is called the **hazard**. It is how
+fast death comes at a given time among those still there,[^1] a speed
+measured as deaths for so much time lived. A hazard is not the chance that you
+will die.
 
 {{% lectures/deeper %}}
 The same numbers from a regression
@@ -226,9 +226,6 @@ max(abs(same - rate))
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Pieces need a width, chosen by us. We can also do without them.
-
 {{% lectures/code %}}
 
 ``` r
@@ -258,8 +255,8 @@ The same numbers from a regression
 ## Adding the danger up
 
 A car has a speedometer and a trip meter. The hazard is the speedometer. The trip
-meter adds up all the danger passed so far, and it can be read without choosing
-any pieces.
+meter adds up all the danger passed so far, and it can be read without cutting
+time into pieces.
 
 At each death, add one divided by the number then in the room. One death among
 ten adds a tenth. The running total is the **cumulative hazard**, and this way of
@@ -286,8 +283,8 @@ How much danger had built up after the third death?
 
 {{% lectures/result %}}
 
-The total is 0.92. It is a tally of danger, not a share of
-people, and it can pass 1.
+The total is 0.92. It is a tally of danger, which unlike a share
+of people can pass 1.
 
 {{% /lectures/result %}}
 {{% lectures/formula %}}
@@ -333,11 +330,10 @@ a line that bends over a falling one. <a href="#fig-cumhaz" class="quarto-xref">
 
 <figure id="fig-cumhaz">
 <img src="figures/fig-cumhaz-1.svg" alt="Two panels. In the cohort, over 15 years, the total curves upwards to 0.29 and lies under the straight dotted line. In the lung cancer trial, over 999 days, the total climbs fast at first and then more slowly, lying mostly above the dotted line." loading="lazy">
-<figcaption>Figure 1: Danger built up. The dotted straight line is what a steady hazard would draw. Our cohort sags below it: the danger rises. The trial bulges above it for most of the way: the danger falls.</figcaption>
+<figcaption>Figure 1: Danger built up. The dotted straight line is what a steady hazard would draw. The US cohort sags below it, so its danger rises. The trial bulges above it for most of the way, so its danger falls.</figcaption>
 </figure>
 
-The eye is poor at judging slopes. To see a shape itself, a much larger group
-helps: a whole country.
+The eye is poor at judging slopes, so we turn to a whole country.
 
 {{% lectures/deeper %}}
 Hazard, built-up hazard and survival
@@ -484,11 +480,11 @@ ggplot(tub, aes(age, h, colour = sex, linetype = sex)) +
 
 {{% /lectures/code %}}
 
-## Our cohort is climbing the far wall
+## The cohort is on the rising side
 
-Now back to the doctor's question, for our cohort. Its hazard rose with the
+Now back to the sentence at the door, for the US cohort. Its hazard rose with the
 years. Perhaps that is only because everybody in it grew a year older each year.
-The life tables of those years can say what to expect: for each person, the
+The life tables of those years can say what to expect, taking for each person the
 hazard for their sex at the age they had reached, added up over the time
 watched.
 
@@ -500,7 +496,7 @@ watched.
 The dots of <a href="#fig-expected" class="quarto-xref">Figure 3</a> follow the dashed line. In all,
 1,712 people died where the table expects about
 1,804. For these people the worst was not behind them
-after one year, or after ten, for the plainest reason. They were getting older.
+after one year or after ten, because they were getting older.
 
 The last dots rest on those examined earliest and have wide bars. The match does
 not show that the cohort stands for the whole country. It shows that growing
@@ -560,14 +556,14 @@ ggplot(by_year, aes(year, cohort)) +
 
 ## A smooth line, tried where we know the answer
 
-Yearly pieces are jagged. Narrower pieces are more jagged, and wider ones hide
-what happens inside them. A gentler way is to slide a window along the time axis.
+Narrow pieces are jagged, and wide ones hide what happens inside them. A gentler
+way is to slide a window along the time axis.
 At each moment, we count the deaths near it, those closest counting most, against
 the people then in the room.[^5] The result is a **smoothed hazard**.
 
-A method should be tried where the answer is known. So **we simulate**: invented
+A method should be tried where the answer is known. So we simulate invented
 patients of two kinds, half each. A frail one faces a steady hazard of 30 deaths
-per 100 patient-months, a sturdy one a steady 5. Nobody's danger ever changes.
+per 100 patient-months, and a sturdy one a steady 5. Nobody's danger ever changes.
 
 <figure id="fig-sim">
 <img src="figures/fig-sim-1.svg" alt="Two flat dotted lines at 30 and 5 per 100 per month. Between them a dashed curve starts at 17.5 and sinks towards 5, and a solid smoothed line follows it closely, wobbling a little." loading="lazy">
@@ -575,19 +571,19 @@ per 100 patient-months, a sturdy one a steady 5. Nobody's danger ever changes.
 </figure>
 
 In <a href="#fig-sim" class="quarto-xref">Figure 4</a> the smoothed line stays close to the truth, with a little wobble.
-Now look at what the truth does. The group's hazard falls from
-17.5 to 5.1 deaths per 100 patient-months,
-although no patient's hazard moved at all. The frail tend to
-die early and leave the room. Those who remain are more and more the sturdy
-ones.[^6]
+The truth itself falls, although no patient's hazard moved at all. The frail
+tend to die early and leave the room, and those who remain are more and more the
+sturdy ones.[^6]
 
 {{% lectures/takeaway %}}
 
-A falling danger in a group does not show that anybody in it is getting safer.
+In the simulation the group's hazard fell from 17.5 to
+5.1 deaths per 100 patient-months while every patient's own
+hazard stayed where it was.
 
 {{% /lectures/takeaway %}}
 
-That was invented. The same thing can hide in real data.
+The same thing can hide in real data.
 
 {{% lectures/deeper %}}
 How the line is smoothed, and how far to trust it
@@ -770,8 +766,8 @@ How the line is smoothed, and how far to trust it
 ## The weakest leave the room first
 
 In the lung cancer trial a doctor had scored each patient at the start, from 0 to
-100, by how well they could manage. Higher is better. We draw a line at 50, our
-own choice, and follow the two sides apart.
+100, by how well they could manage, with higher meaning better. We draw a line at
+50, our own choice, and follow the two sides apart.
 
 <figure id="fig-karno">
 <img src="figures/fig-karno-1.svg" alt="Points with error bars in four time stretches. For the weaker patients the hazard starts at about 93 per 100 per month, then about 40 and 13. For the stronger ones it is about 11, 17, 28 and 14, with no early peak. The later bars for the weaker patients are very long." loading="lazy">
@@ -781,7 +777,7 @@ own choice, and follow the two sides apart.
 The two shapes in <a href="#fig-karno" class="quarto-xref">Figure 6</a> differ. Among the weaker patients the hazard in the
 first month is 93 deaths per 100 patient-months (95%
 confidence interval 63 to 131), and it falls
-steeply after. That does not mean 93 in 100 died:
+steeply after. That does not mean 93 in 100 died, since
 32 of the 52 did. A patient who dies on the third
 day adds only three days to the time, so deaths can pile up fast against little
 of it.
@@ -797,10 +793,6 @@ mix changed. The weaker group's own fall may be real, or it may be more sorting
 among patients who differ in ways nobody scored. Counts of deaths in a group
 cannot tell these two apart. The same sorting can mislead when the hazards of two
 treatments are compared later on.[^7]
-
-At the bedside, "those who got through the first months did better afterwards, as
-a group" may be true. "Your danger is now lower" does not follow. And an old trial's numbers belong to nobody in the
-clinic today.
 
 {{% lectures/code %}}
 
@@ -873,9 +865,9 @@ the **shape**. Below 1 it falls, at 1 it is flat, above 1 it rises.
 
 For the whole trial the shape is 0.85, with plausible
 values from 0.75 to 0.97 (a 95%
-confidence interval): a falling hazard. For our cohort it is
+confidence interval), which means a falling hazard. For the US cohort it is
 1.31 (1.25 to
-1.37): a rising one. A formula cannot draw a bathtub
+1.37), a rising one. A formula cannot draw a bathtub
 with one number, and it will carry its shape past the data without blinking.
 [After the Trial Ends](/lectures/health-economics/survival/) shows what rests on that.
 
@@ -1013,20 +1005,23 @@ The Weibull hazard, and what the score does to it
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## When is the most dangerous day?
+## The sentence at the door
 
-It depends on who is asked, and since when. In a lifetime, the first year is a
-peak that only later middle age matches, and old age climbs far above it. Our
-cohort's danger ran higher late than early. The lung cancer trial, as a group,
-was at its worst in the first weeks. Its stronger patients were not.
+"So when is the most dangerous day?" asks the doctor. It depends on who is asked,
+and since when. In a lifetime, the first year is a peak that only later middle
+age matches, and old age climbs far above it. The US cohort's danger ran higher
+late than early. The lung cancer trial, as a group, was at its worst in the first
+weeks, and its stronger patients were not.
 
-None of this names a day. A table by year of age cannot, and neither can a
-trial of this size. "The worst is behind you" is true of some groups after some
-events. Before saying it, look at the hazard, and ask who has left the room.
+None of this names a day, since neither a table by year of age nor a trial of
+this size can. "The worst is behind you" is true of some groups after some
+events, and before saying it one has to look at the hazard and ask who has left
+the room. And an old trial's numbers belong to nobody in the clinic today.
 
-Danger has a shape, and every patient has their own. How to compare people
-without knowing the shape is
-[The Baseline Nobody Needs](/lectures/survival-analysis/cox/).
+The doctor thinks about the patient who has just gone home, and changes the
+sentence. Where the figures show it, the next patient will hear that those who
+got this far did better afterwards, as a group. The doctor will no longer promise
+that the patient's own danger has fallen.
 
 [^1]: Clark, T. G., Bradburn, M. J., Love, S. B., & Altman, D. G. (2003).
     Survival analysis part I: basic concepts and first analyses. *British Journal

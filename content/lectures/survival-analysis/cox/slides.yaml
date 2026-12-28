@@ -8,8 +8,9 @@ slides:
 
       **Which one was it likely to be?**
     notes: |
-      The last chapter drew the shape of danger. We do not know that shape in
-      advance, and want to compare people anyway. Let the room guess how.
+      A hat with thirteen slips, one for each person watched at 11.5 years. We
+      do not know how danger rises and falls, and want to compare them anyway.
+      Let the room guess how.
 
   - layout: content
     heading: The patients
@@ -57,7 +58,7 @@ slides:
     notes: |
       Cox, 1972. The shared part is the baseline hazard. One person's number over
       another's is the hazard ratio. It is taken to stay the same over time:
-      proportional hazards. The next chapter tests that.
+      proportional hazards. A promise that can be tested.
 
   - layout: figure
     heading: Six real patients
@@ -182,9 +183,10 @@ slides:
       1984; none of this is a forecast for a patient today.
 
   - layout: statement
-    heading: It answers anything
+    heading: The slip the doctor drew
     body: |
-      **Is it right?**
+      The likeliest of the thirteen had **15 chances in 100**.
     notes: |
-      A patient of 95 with a bilirubin of 40 gets an answer with decimals. Next:
-      What the Residuals Say.
+      No shape of danger was needed. The model also answers for a patient of 95
+      with a bilirubin of 40, with decimals, though nobody in the file is like
+      that.

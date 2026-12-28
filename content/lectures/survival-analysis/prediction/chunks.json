@@ -51,7 +51,7 @@
     },
     "fig-hundred": {
       "alt": "A grid of 100 squares. 10 are marked year 1, 15 year 2, 11 year 3, 9 year 4 and 6 year 5. The other 49, blank, are alive with no return of the cancer after five years.",
-      "caption": "One hundred people like her, by the model. A number is the year in which the cancer came back or the person died; 49 are alive with no return after five years.",
+      "caption": "One hundred people like the patient, by the model. A number is the year in which the cancer came back or the person died; 49 are alive with no return after five years.",
       "code": "kinds <- c(paste(\"Year\", 1:5), \"No return\")\ngrid <- data.frame(x = (0:99) %% 10, y = 9 - (0:99) %/% 10,\n  kind = factor(rep(kinds, people), kinds))\ngrid$mark <- c(1:5, \"\")[grid$kind]\ngrid$ink <- ifelse(grid$kind %in% kinds[1:3], \"w\", \"d\")\nggplot(grid, aes(x, y)) +\n  geom_tile(aes(fill = kind), colour = \"white\", linewidth = 1.2) +\n  geom_text(aes(label = mark, colour = ink)) +\n  scale_fill_manual(values = c(\"#5a2f00\", \"#8a4b00\", \"#a9631a\",\n    \"#d9a05b\", \"#eccb9c\", \"#0f7981\")) +\n  scale_colour_manual(values = c(w = \"white\", d = \"black\"),\n                      guide = \"none\") +\n  guides(fill = guide_legend(nrow = 2)) +\n  coord_equal(expand = FALSE) +\n  labs(x = NULL, y = NULL, fill = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
       "figure": "figures/fig-hundred-1.svg",
       "output": ""
@@ -175,8 +175,8 @@
     "content/lectures/survival-analysis/prediction/figures/fig-curves-1.svg": "ab8a879c8f1c75d1da8d96f38705b24b62911887ec25576cd17580858646276e",
     "content/lectures/survival-analysis/prediction/figures/fig-five-1.svg": "e3d8103dc76bb82861dd830e6fecd292a78536a59a6187503b9fea89ecefabee",
     "content/lectures/survival-analysis/prediction/figures/fig-hundred-1.svg": "a340a3a0b069a57bc2abffc8aaa5291d33bd37dd26b3dcbcb18e9b810c733def",
-    "content/lectures/survival-analysis/prediction/index.md": "21d2390e5076bc409edb44da2d5dbf3232e973a73a651ec58a500446f243b94f",
-    "content/lectures/survival-analysis/prediction/index.qmd": "7a317d0d73238d48535684e838fe0ce7518bc386e3f28e6bb6fc9e7141255f75",
+    "content/lectures/survival-analysis/prediction/index.md": "c4408da5f3badfd2b7fa218c9ab32df30ea336b16c88d49c279effe2fc0cceb6",
+    "content/lectures/survival-analysis/prediction/index.qmd": "9a80e7fcd5171782098e5c08326637a98443978ab0d7a7c809dce29799c46907",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

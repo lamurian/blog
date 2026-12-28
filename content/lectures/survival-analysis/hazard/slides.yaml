@@ -15,7 +15,7 @@ slides:
   - layout: content
     heading: A curve that flattens
     body: |
-      137 patients with lung cancer, an old trial
+      137 men in an old lung cancer trial
 
       | Quarter of the year | Curve falls | Of those alive, died |
       |---|---:|---:|
@@ -83,7 +83,7 @@ slides:
       2010 table. For females it was 58.
 
   - layout: figure
-    heading: Why our cohort's danger climbed
+    heading: Why the cohort's danger climbed
     chunk: fig-expected
     notes: |
       The dashed line is what the life table expects for people of the same ages
@@ -139,7 +139,7 @@ slides:
       Weibull shape: below 1 falls, above 1 rises
 
       - Lung cancer trial: **0.85** (0.75 to 0.97)
-      - Our cohort: **1.31** (1.25 to 1.37)
+      - US cohort: **1.31** (1.25 to 1.37)
     notes: |
       The exponential is the flat case. With the score in the model the trial's
       shape is 0.98 (0.86 to 1.11), close to flat. One number cannot draw a
@@ -156,9 +156,9 @@ slides:
       aged. The trial as a group: the first weeks. Its stronger patients: not so.
 
   - layout: statement
+    heading: The sentence at the door
     body: |
-      Every patient has their own shape of danger.
-
-      How do we compare people **without knowing it**?
+      "Those who got this far did better afterwards, **as a group**."
     notes: |
-      The next chapter: The Baseline Nobody Needs.
+      Only where the figures show it. The doctor no longer promises that a person's
+      own danger has fallen.

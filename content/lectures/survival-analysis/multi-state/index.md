@@ -18,18 +18,17 @@ params:
 ---
 
 
-"So the fluid comes, and later they die," the doctor had said over the liver file.
-Only some do. Some die without it, and some get a new liver first. A life has
-stations on the way.
+A blood report lands on your desk at the heart clinic, where you look after
+the numbers and ask [from when](/lectures/survival-analysis/time-zero/) before
+anything else. It shows one unusual protein, made in quantity by a single family
+of plasma cells, the cells that make antibodies. The patient it belongs to
+feels well.
 
-Now a blood report lands on your desk. It shows one unusual protein, made
-in quantity by a single family of plasma cells, the cells that make antibodies.
-The person it belongs to feels well.
+"Will it turn into cancer?" asks the doctor. "I am counting from the day the
+protein was found, before you ask."
 
-"Will it turn into cancer?" asks the doctor.
-
-The statistician looks at the date of birth. "Something else may come
-first."
+The statistician looks at the date of birth. "Something else may come first.
+Count that too."
 
 The finding is called monoclonal gammopathy of undetermined significance, or
 MGUS. Most people with it never get an illness from it, some get a cancer of
@@ -37,10 +36,10 @@ these cells or a related disease, and at the start nobody can say for certain
 who.[^1] It is
 found in about 3 of every 100 people aged 50 or more.[^2]
 
-We borrow the records of 1,384 people from
-southeastern Minnesota in whom the Mayo Clinic found it between 1960 and 1994.
-They are real people, and half of them were 72 or older on that
-day.
+Our own folder cannot answer, so we turn to the records of
+1,384 people from southeastern Minnesota in whom
+the Mayo Clinic found it between 1960 and 1994. Half of them were
+72 or older on that day.
 
 {{% lectures/code %}}
 
@@ -129,8 +128,7 @@ round(100 * cbind(died_without = ever$pstate[, 3],
 ## Draw the boxes first
 
 Somebody can stay well, get the cancer, die after getting it, or die without
-ever having it. First draw the places a person can be and the ways
-between them.
+ever having it. Draw the places first, and the ways between them.
 
 <figure id="fig-boxes">
 <img src="figures/fig-boxes-1.svg" alt="Three boxes. Alive without cancer, where all 1,384 people start, has an arrow to Alive with cancer, taken by 115 people, and an arrow to Dead, taken by 860. Alive with cancer has an arrow to Dead, taken by 103." loading="lazy">
@@ -142,9 +140,9 @@ moment a person is in exactly one box. Such a drawing, with a rate on each arrow
 is a **multi-state model**.[^3]
 
 Two arrows out of one box, with nothing beyond, is called **competing risks**,
-and [Most Are Still Alive](/lectures/statistics/survival/) worked it by hand.
-Here one box has a further way out. So the doctor's question becomes: of people
-like these, what share is in each box ten years later?
+and [Most Are Still Alive](/lectures/statistics/survival/) works it by hand.
+Here one box has a further way out. So we answer the doctor with the share of
+people like these who are in each box ten years later.
 
 {{% lectures/code %}}
 
@@ -176,8 +174,8 @@ ggplot(where, aes(x, y)) +
 
 Many records stop before ten years, so we cannot simply count heads.
 So picture the first box as a jug holding all the water. Each time somebody
-moves, the arrow pours off a fraction of what is left in that box: those who
-moved, divided by those then in its room, the people watched there. <a href="#fig-six" class="quarto-xref">Figure 2</a>
+moves, the arrow pours off a fraction of what is left in that box, namely those who
+moved divided by those then in its room, the people watched there. <a href="#fig-six" class="quarto-xref">Figure 2</a>
 shows six real people, picked by hand.
 
 <figure id="fig-six">
@@ -190,29 +188,29 @@ Where are the six after ten years?
 
 Count the water in twelfths, all 12 in the first box.
 
-1.  Month 29: A gets the cancer, one of 6 watched. Pour a sixth of
+1.  In month 29 A gets the cancer, one of 6 watched. Pour a sixth of
     the 12 into the cancer box.
 
     no cancer 10, cancer 2, dead 0
 
-2.  Month 44: A dies, alone in that box, so all its water goes.
+2.  In month 44 A dies, alone in that box, so all its water goes.
 
     no cancer 10, cancer 0, dead 2
 
-3.  Month 48: B dies, one of 5 in the first box. A fifth of
+3.  In month 48 B dies, one of 5 in the first box. A fifth of
     10 is 2.
 
     no cancer 8, cancer 0, dead 4
 
-4.  Month 60: C dies, one of 4. A quarter of
+4.  In month 60 C dies, one of 4. A quarter of
     8 is 2.
 
     no cancer 6, cancer 0, dead 6
 
-5.  Month 72: D's record stops. No water moves, but only E and F
+5.  In month 72 D's record stops. No water moves, but only E and F
     are watched now.
 
-6.  Month 84: E gets the cancer, one of 2. Half of
+6.  In month 84 E gets the cancer, one of 2. Half of
     6 is 3.
 
     no cancer 3, cancer 3, dead 6
@@ -233,9 +231,9 @@ The water is what the box holds just before the move.
 {{% /lectures/formula %}}
 {{% /lectures/walkthrough %}}
 
-A record that stops moves no water. And whoever gets the cancer joins the second
-room only then, the [late entry](/lectures/survival-analysis/truncation/) of the last
-chapter. This way of pouring is the **Aalen-Johansen
+A record that stops moves no water. Whoever gets the cancer joins the second
+room only then, which is [late
+entry](/lectures/survival-analysis/truncation/). This way of pouring is the **Aalen-Johansen
 estimate**, and with a single arrow it is the
 [Kaplan-Meier curve](/lectures/survival-analysis/curves/).
 
@@ -267,7 +265,7 @@ Entry \((g, h)\) of \(dA(t_i)\) is the number who move from box \(g\) to box
 <span class="lc-nowrap">\(h\),</span> divided by the number in box \(g\) just before. Each diagonal entry is
 minus the rest of its row, and \(I\) is the identity.
 
-**A truth to recover.** These people are **simulated**. Watching stops at a
+**A truth to recover.** These people are simulated. Watching stops at a
 random time, and we choose the yearly rates ourselves: for the cancer, for death
 without it and for death after it.
 
@@ -467,10 +465,10 @@ Of 100 people like these, ten years on,
 (8 to 12) and
 72 had died without it.
 
-"How many get it?" and "how many are living with it?" have different answers. A
-clinic planning its chairs needs the second.
+The number who get it differs from the number living with it, and a clinic
+planning its treatment places needs the second.
 
-Over the whole first 20 years, a person spent on average
+In the first 20 years, a person spent on average
 9.2 years alive without
 the cancer and about
 3 months alive with it. The
@@ -479,7 +477,7 @@ years came after death. These are
 the areas of the bands, as in [months alive within a
 horizon](/lectures/survival-analysis/non-proportional/). The
 3 months are an average over
-everybody, not how long somebody with the cancer lives.
+everybody, most of whom never get the cancer.
 
 {{% lectures/code %}}
 
@@ -505,9 +503,9 @@ ggplot(stack, aes(years, share, fill = box)) +
 
 ## One curve says too many
 
-A shortcut tempts. Draw a Kaplan-Meier curve for the cancer alone,
-and treat everybody who dies without it as a record that stopped. <a href="#fig-km" class="quarto-xref">Figure 4</a> puts one minus that curve
-beside the pouring.
+One shortcut tempts. Draw a Kaplan-Meier curve for the cancer alone,
+and treat everybody who dies without it as a record that stopped. <a href="#fig-km" class="quarto-xref">Figure 4</a> puts
+one minus that curve beside the pouring.
 
 <figure id="fig-km">
 <img src="figures/fig-km-1.svg" alt="Two rising step curves over 20 years. One minus Kaplan-Meier climbs to 10 percent at 10 years and 21 percent at 20. The Aalen-Johansen curve lies below it, at 6 percent at 10 years and 10 percent at 20." loading="lazy">
@@ -517,16 +515,17 @@ beside the pouring.
 How many of the six get the cancer, by the shortcut?
 <!--slot-->
 
-The shortcut tracks one thing: the share still "without the cancer".
+The shortcut tracks only the share of people still without the cancer, and
+treats every death without it as a record that stopped.
 
-1.  Month 29: A gets it, one of 6.
+1.  In month 29 A gets it, one of 6.
 
     share without: 5/6
 
-2.  Months 44 to 72: B and C die, D's record stops.
+2.  From month 44 to 72 B and C die, D's record stops.
     All three are treated alike, as lost from view. Only E and F are left.
 
-3.  Month 84: E gets it, one of 2.
+3.  In month 84 E gets it, one of 2.
 
     5/6 × 1/2 = 5/12
 
@@ -554,23 +553,19 @@ round(c(month_29 = without[1], month_84 = without[2],
 {{% /lectures/walkthrough %}}
 
 The shortcut hands the future of B and C, who had died, to E and F, cancers and
-all. In the whole file it says 9.5 in 100 at ten years, not
-6.4, and 21 at twenty, not
-10. The clinic's later report gives this kind of figure
-too, and labels it plainly: "without accounting for death due to competing
-causes".
+all. In the whole file it says 9.5 in 100 at ten
+years and 21 at twenty, where the pouring says
+6.4 and 10. The Mayo
+Clinic's later report gives this kind of figure too, and labels it as computed
+"without accounting for death due to competing causes". To say where people
+will be, we have to follow all the arrows at once.
 
-{{% lectures/takeaway %}}
+The same applies to the Mayo Clinic's trial of 312 liver patients
+from 1974 to 1984, where an [earlier
+analysis](/lectures/survival-analysis/cox/) stopped watching a patient at a new
+liver.
 
-To say where people will be, follow all the arrows at once. Leaving one out
-moves its people into the others.
-
-{{% /lectures/takeaway %}}
-
-This settles a debt. [The Baseline Nobody Needs](/lectures/survival-analysis/cox/)
-stopped the watch at a new liver, and left the competing ending to this chapter.
-
-Ten years after joining that trial, of 100 patients 53 had died with their
+Ten years after joining, of 100 patients 53 had died with their
 own liver, 8 had received a new one and 39 were
 alive with their own. The shortcut would say 56 died and
 11 got a liver.
@@ -657,8 +652,8 @@ those still in its box take it.
 Table 2: Moves for every 100 people watched for one year in the box where the arrow starts.
 {{% /lectures/table %}}
 
-About 1 in 100 a year get the cancer, as the clinic's doctors
-reported. Twenty years at that pace sounds like
+About 1 in 100 a year get the cancer, as the Mayo Clinic
+doctors reported. Twenty years at that pace sounds like
 21 in 100. The answer was
 10, because people leave that box by the other arrow
 more than 7 times as fast.
@@ -723,15 +718,10 @@ Table 3: Two men, from the models fitted to each arrow.
 {{% /lectures/table %}}
 
 At any moment, among those alive without it, the older man is if anything more
-likely to get the cancer. Over twenty years he is less likely to, because death
-usually reaches him first.
+likely to get the cancer. Over twenty years the older one is less likely to,
+because death usually comes first. A hazard says how fast those still in a box
+take an arrow, and the number who ever take it depends on the other arrows too.
 
-{{% lectures/takeaway %}}
-
-A hazard says how fast an arrow is taken by those still in the box. How many ever
-take it depends on the other arrows too.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Cause-specific hazards against the subdistribution hazard
 <!--slot-->
@@ -886,12 +876,12 @@ Cause-specific hazards against the subdistribution hazard
 Our pouring assumed that everybody in a box is alike for what comes
 next, however they got there and however long they have been in it. Think of a
 board game, where the next throw depends on the square and not on your route to
-it. This is the **Markov** assumption, with one addition here: the danger may also
-change with the years since the finding. The health economics course builds a
-whole model on such a game, in [A Thousand Patients Who Do Not
-Exist](/lectures/health-economics/model/).
+it. This is the **Markov** assumption. Here the danger may also change with the
+years since the finding. [A Thousand
+Patients Who Do Not Exist](/lectures/health-economics/model/) builds a whole
+model on such a game.
 
-For the cancer box that is odd. Take two people alive with the
+For the cancer box that is strange. Take two people alive with the
 cancer ten years after the finding. One learnt of it last month, the other eight
 years ago. The rule gives them the same forecast.
 
@@ -903,7 +893,7 @@ Part of that comes from the 9 whose cancer was recorded only in the
 month they died. Without them it is 1.5
 (0.9 to 2.6).
 
-When the danger depends on the time since the move, **restart the clock**: count
+When the danger depends on the time since the move, **restart the clock** and count
 from the day the cancer was found.
 
 <figure id="fig-after">
@@ -915,10 +905,9 @@ Half had died 20 months after
 that day (95% confidence interval
 14 to
 29), and
-45 in 100 were alive after two years. These people were
-diagnosed long ago. This is no forecast for anybody told the same today.
+45 in 100 were alive after two years.
 
-The shares in the boxes barely move. At ten years the share alive with the
+"Does it matter?" asks the doctor. For the shares, barely. At ten years the share alive with the
 cancer is 1.2 in 100 with the clock running
 on, and 1.4 with it restarted. For one person who has just
 moved, choose the clock that the danger follows.
@@ -1076,16 +1065,26 @@ Testing the Markov assumption, and restarting the clock
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## What to say about a person who feels well
 
-"Will it turn into cancer?" For people like these, the answer is a set of shares.
-Ten years after the finding, 6 in 100 had developed it and
-53 had died without it.
+{{% lectures/takeaway %}}
+
+Ten years after the protein was found, 6 in 100
+people had developed the cancer and 53 had died without
+ever having it.
+
+{{% /lectures/takeaway %}}
 
 These shares describe people found at one clinic between 1960 and 1994, with the
-care of that time. They take for granted that people whose records stop fared like those still watched. A cancer is dated to
-the day it was found, though it [began earlier](/lectures/survival-analysis/truncation/).
-And nothing here tells one person what will happen to them.
+care of that time, so they are not figures for somebody told today. They take
+for granted that people whose records stop fared
+like those still watched. A cancer is dated to the day it was found, though it
+[began earlier](/lectures/survival-analysis/truncation/). Nothing here tells one
+person what will happen to them.
+
+So the answer to "will it turn into cancer" is a share in each box, for people
+like these. Of two people with the same protein, the older one is less likely to get it in
+the twenty years that follow.
 
 {{% lectures/deeper %}}
 Checks, intervals for the years, and a sentence for a paper
@@ -1163,10 +1162,6 @@ round(band, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-"And my other patient," says the doctor. "Fourth infection this year. Which box
-is that?" Our cancer box is entered once, and death only once. Infections come,
-go and come back. That is [It Came Back](/lectures/survival-analysis/recurrent/).
 
 [^1]: Kyle, R. A., Therneau, T. M., Rajkumar, S. V., Offord, J. R.,
     Larson, D. R., Plevak, M. F., & Melton, L. J. (2002). A long-term study of

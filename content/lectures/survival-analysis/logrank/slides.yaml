@@ -4,16 +4,17 @@ subtitle: Do two survival curves differ?
 slides:
   - layout: statement
     body: |
-      "Two treatments for lung cancer. **Do they differ?**"
+      Treatment labels dealt again by lot. Keep the best day, and luck finds a
+      difference **35 times in 100**.
     notes: |
-      The previous chapter read one curve. Now there are two. Let the room say what
+      The statistician's shuffle of a lung cancer trial. Let the room say what
       "differ" should mean before showing anything.
 
   - layout: figure
     heading: Apart, then crossed
     chunk: fig-veteran
     notes: |
-      137 patients in a lung cancer trial of the US Veterans' Administration,
+      137 men in a lung cancer trial of the US Veterans' Administration,
       treatment given by chance. At day 90, 55 against 38 in 100 are alive; at day
       180, 21 against 23; at day 360, 7 against 11.
 
@@ -145,7 +146,7 @@ slides:
     notes: |
       In the lungs the early version leans to the standard treatment and the late
       one to the test treatment. Luck alone would often do as much as either. The
-      early gap may be real; 137 patients cannot settle it.
+      early gap may be real; 137 men cannot settle it.
 
   - layout: content
     heading: Choose before looking
@@ -185,10 +186,12 @@ slides:
       three chances for luck.
 
   - layout: statement
-    heading: They differ. Now what?
+    heading: Two verdicts
     body: |
-      What does **danger itself** look like, day by day?
+      Colon: the curves differ, and **chance made the groups**.
+
+      Lung: the treatments **cannot be called the same**.
     notes: |
-      Colon: a difference built in the first four years. Lung: an early gap we
-      cannot prove, and no licence to call the treatments the same. Next: The Shape
-      of Danger.
+      Colon: a difference built in the first four years, so the drugs are the likely
+      reason. A comparison from records, where somebody chooses who is treated,
+      would not allow that. Lung: an early gap we cannot prove.

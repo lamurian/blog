@@ -3,16 +3,6 @@ subtitle: How would the model tell us that it is wrong?
 
 slides:
   - layout: statement
-    body: |
-      A patient of **95** with a bilirubin of **40**
-
-      The model: **22 in 100** alive a year later
-    notes: |
-      The doctor typed in somebody who is not in the file: nobody is older than 78
-      or has a bilirubin above 28. The 95% interval runs from 5 to 99, and even
-      that takes the model for granted.
-
-  - layout: statement
     heading: One patient of 312
     body: |
       10% longer to clot: **1.33** times the hazard
@@ -84,7 +74,7 @@ slides:
     heading: The real patients
     chunk: fig-shape
     notes: |
-      The last chapter asked whether doublings are the right shape for bilirubin.
+      Are doublings the right shape for bilirubin?
       With bilirubin as it stands the line bends. In doublings it is much flatter.
 
   - layout: content
@@ -115,7 +105,7 @@ slides:
     heading: The ratio for clotting time
     chunk: fig-time
     notes: |
-      Top: our patients. Bottom: simulated deaths with a ratio that never
+      Top: the trial's patients. Bottom: simulated deaths with a ratio that never
       changes. Ours starts high and sinks towards 1. The simulated line moves
       too, by luck alone.
 
@@ -190,9 +180,12 @@ slides:
       not the patients of today.
 
   - layout: statement
+    heading: Faults written beside it
     body: |
-      One promise deserves a chapter of its own:
+      A patient of **95** with a bilirubin of **40**
 
-      the ratio stays **the same** over the years.
+      The model: **22 in 100** alive a year later
     notes: |
-      The next chapter: When the Ratio Changes.
+      We keep the model and write its faults beside it. One clotting time looks
+      wrong, two ratios may drift, and nobody in the file is older than 78 or has
+      a bilirubin above 28. The 95% interval runs from 5 to 99.

@@ -39,15 +39,16 @@ c(people = nrow(cohort), died = sum(cohort$died))
 range(cohort$age) # age at the examination
 ```
 
-The doctor reaches for a bigger file, where surely everybody is accounted for.
+The doctor has found a big file and looks relieved. The folder at our heart
+clinic, where you look after the numbers, still follows nobody, so the two of
+you have to learn on [other people's
+studies](/lectures/survival-analysis/time-zero/).
 
-"Thousands of adults," says the doctor, "and nobody in our study died before 40."
+"Thousands of adults," says the doctor, "and nobody in the whole file died
+before 40."
 
 "Of course not," says the statistician. "To join, you had to be examined between
 40 and 79, and for that you had to be alive."
-
-[Some people we counted too early](/lectures/survival-analysis/time-dependent/). Others
-we never met. What can we do about what we never saw?
 
 ## Nobody at the reunion died young
 
@@ -55,12 +56,11 @@ Think of a school reunion at fifty. Ask around the room who died at thirty.
 Nobody did. That says nothing about the class, since whoever died at thirty sent
 no reply to the invitation.
 
-A health survey invites in the same way. Ours are the US adults of
-[When Does the Clock Start?](/lectures/survival-analysis/time-zero/):
-`r num(nrow(cohort))` people examined by a national health survey from 2005 to
-2010. Public death records say who had died by the end of 2019, with a few
-details altered to protect people. Our figures, unweighted,
-speak for these people, not for all US adults.
+A health survey invites in the same way. Its file holds `r num(nrow(cohort))` US
+adults of 40 to 79, examined from 2005 to 2010 and followed to the end of 2019.
+Public death records say who had died, and a few details have been changed so
+that nobody can be recognised. The figures are unweighted, so they speak for
+these adults alone.
 
 To ask how death depends on age, we start the clock at birth. Each person is
 watched from the age of the examination to the age at which we last know of them.
@@ -68,7 +68,7 @@ Joining the watch after the clock has started is **late entry**. Somebody born i
 the same year who died before the survey came round is nowhere in the file. Data
 that lack people for this reason are **left truncated**.
 
-This is easy to confuse with censoring. @tbl-kinds tells them apart.
+@tbl-kinds sets it beside censoring.
 
 | Kind | In the file? | What we know |
 |---|---|---|
@@ -78,14 +78,16 @@ This is easy to confuse with censoring. @tbl-kinds tells them apart.
 
 : Three ways of not seeing. {#tbl-kinds}
 
-Censoring blurs a person's time. Truncation removes the person.
+A censored person is in the file with part of a time. A truncated one may be
+missing altogether.
 
 ## Count only those in the room
 
-We cannot invite the dead. A death at 63 should be compared only with people whose death at 63 we would also have heard
-about. They are the **risk set**, the people in the room at that moment.
+We cannot invite the dead. A death at 63 should be compared only with people
+whose death at 63 we would also have heard about. They are the **risk set**,
+the people in the room at that moment.
 
-@fig-six shows six of our US adults, picked by hand, whom you have met before.
+@fig-six shows six of the US adults, picked by hand.
 
 ```{r}
 #| chunk: six
@@ -141,8 +143,8 @@ s_met <- prod(1 - 1 / n_met)
 s_forgot <- prod(1 - 1 / n_forgot)
 ```
 
-1. Three of the six died: B at `r num(deaths[1], 1)`, D at
-   `r num(deaths[2], 1)` and F at `r num(deaths[3], 1)`.
+1. Of the six, B died at `r num(deaths[1], 1)`, D at `r num(deaths[2], 1)` and F
+    at `r num(deaths[3], 1)`.
 
 2. At each death, count those who had joined and not yet left. When B died,
    D, E and F had not joined, and A was last seen at `r num(six$exit[1], 1)`.
@@ -227,17 +229,10 @@ room at 45, where they help to make death look rare. Yet had they died at 45, we
 would never have heard of them.
 
 ::: {.keynumber value="`r num(half['naive', 1] - half['late', 1], 1)` years"}
-is added to the age by which half have died when people are counted before we
-met them: from `r num(half["late", 1], 1)` (plausible values
+is added to the age by which half have died when people are counted before we met them. It moves from
+`r num(half["late", 1], 1)` (plausible values
 `r num(half["late", 2], 1)` to `r num(half["late", 3], 1)`) to
 `r num(half["naive", 1], 1)`.
-:::
-
-The rule behind the repair is short.
-
-::: {.takeaway}
-Count a person only from the moment at which you could have seen the event happen
-to them.
 :::
 
 The honest curve speaks only of those alive at 40. It also takes for granted that somebody who joins at 70 fares from then on
@@ -319,13 +314,12 @@ test can speak for the people who never came.
 The ages here are whole years, so an age at death is good to about a year.
 :::
 
-On simulated people, whose truth we set ourselves, counting from the joining age
-lands close to that truth.
+We let the computer make people whose ages at death we know. Counting each from
+the joining age lands close to the truth we set.
 
 ::: {.deeper title="A test on simulated people, where the truth is known"}
-We **simulate** people whose ages at death we draw ourselves. Each is invited at
-a random age from 40 to 79, only the living join, and each is watched for 12
-years. Nobody in this box exists.
+The computer draws each person's age at death. Each is invited at a random age
+from 40 to 79, only the living join, and each is watched for 12 years.
 
 ```{r}
 #| chunk: invented
@@ -387,12 +381,11 @@ them it finds `r num(without[["shape"]], 1)` and
 shows its error.
 :::
 
-Late entry has a second price, paid at the young end of the curve.
-
 ## A room with seven people
 
-Only people examined young can be in the room at young ages. In the whole file
-that is still hundreds. In a smaller group it is not.
+Late entry also costs something at the young end of the curve. Only people
+examined young can be in the room at young ages. In the whole file that is still
+hundreds, but in a smaller group it may be a handful.
 `r num(sum(cohort$heart))` people said at the examination that they had been told
 of coronary heart disease or a heart attack. @fig-heart draws their survival by
 age, and under it the number being watched.
@@ -458,16 +451,16 @@ ggplot(top, aes(age, y)) +
 The first death in this group comes at age `r num(step$age[1], 1)`, when
 `r step$room[1]` people are being watched. One of `r step$room[1]` is
 `r in100(1 / step$room[1])` in 100, and the curve drops by that much in one step.
-Then it lies flat until `r num(step$age[2], 1)`. That is no safe decade: few were
-watched, and none of them happened to die.
+Then it lies flat until `r num(step$age[2], 1)`. Those years were no safer. Few
+people were watched, and none of them happened to die.
 
 Every later point carries that step. Counted from 40,
 `r in100(alive70(from40))` in 100 are alive at 70. Counted from 50,
 `r in100(alive70(from50))` are. The questions differ, and the bridge between
 them rests on one death among `r step$room[1]` people.
 
-So start the curve where the room holds a fair number of people, say so, and
-print the numbers in the room. Choose that age beforehand. We chose
+So start the curve where the room holds a fair number of people, say at which
+age, and print the numbers in the room. Choose that age beforehand. We chose
 50 with the curve in front of us, which is the weaker way. Of those in this group
 alive at 50, half had died by age `r num(middle["from_50", 1], 1)`
 (plausible values `r num(middle["from_50", 2], 1)` to
@@ -479,13 +472,6 @@ people grouped by what they had been told, and measures no effect of the disease
 
 People we do meet have unseen moments. The milk was fine on Monday and sour on
 Thursday, and nobody saw it turn.
-
-The liver patients of [The Baseline Nobody Needs](/lectures/survival-analysis/cox/) were
-in a trial at the Mayo Clinic from 1974 to 1984. Their disease slowly destroys
-the small bile ducts of the liver. They were due back after six months, after a
-year and then yearly, with extra visits in between, often because they were doing
-worse. At the visits it was noted whether fluid had collected in the belly, called
-**ascites**. How long until it does?
 
 ```{r}
 #| chunk: visits
@@ -516,8 +502,16 @@ table(a$status[!ev])
 c(later_record = sum(a$later), found_none_again = sum(a$gone))
 ```
 
-Of `r nrow(start)` patients, `r sum(start$ascites)` had it at the first visit:
-left censored. Of the `r nrow(a)` who started without it, `r sum(ev)` were found
+The doctor turns to another study, `r nrow(start)` patients in a Mayo Clinic
+trial of 1974 to 1984, whose [livers](/lectures/survival-analysis/cox/) were
+failing. Their disease slowly destroys
+the small bile ducts of the liver. They were due back after six months, after a
+year and then yearly, with extra visits in between, often because they were doing
+worse. At the visits it was noted whether fluid had collected in the belly, called
+**ascites**. How long until it does?
+
+Of `r nrow(start)` patients, `r sum(start$ascites)` had it at the first visit,
+so they are left censored. Of the `r nrow(a)` who started without it, `r sum(ev)` were found
 with it later. It came after the last visit without it, and no later than the
 first visit with it. That is **interval censoring**, and
 @fig-stretches shows six patients.
@@ -564,7 +558,7 @@ ggplot(seen, aes(years, name)) +
 ```
 
 Half of the stretches are shorter than `r num(median(gap), 1)` years, and the
-longest is `r num(max(gap), 1)`. We need not guess a day inside it. We can ask how often a
+longest is `r num(max(gap), 1)`. Instead of guessing a day inside, we ask how often a
 given curve would produce "between these two visits".
 
 ::: {.walkthrough title="Which of two guesses fits three records better?"}
@@ -619,7 +613,7 @@ The computer takes every record and searches for the curve that makes them most 
 [Which World Fits?](/lectures/statistics/likelihood/). The curve may be given a
 smooth shape, or left free to step wherever the records allow.[^turnbull]
 
-## The date of the visit is not the date
+## What the visit date gets wrong
 
 One shortcut enters the date of the visit as the date of the event. Another takes
 the day halfway between the two visits. @fig-three tries all three ways.
@@ -688,12 +682,12 @@ With both visits kept, the curve puts the share with fluid by three years at
 about `r in100(by3["kept"])` in 100. A smooth curve through the same records says
 `r in100(smooth3[1])`, with plausible values from `r in100(smooth3[2])` to
 `r in100(smooth3[3])` (a 95% confidence interval). The visit date says
-`r in100(by3["visit"])`: that date is never early and nearly always late, so
+`r in100(by3["visit"])`. That date is never early and nearly always late, so
 patients look better off than they were. The halfway day says
 `r in100(by3["mid"])`, close here.
 
-Is the halfway day always so kind? To know, we need a truth, so **we simulate**.
-We invent two groups of 2,000 patients in whom the fluid comes in exactly the
+"Is the halfway day always so close?" asks the doctor. To know, we need a truth,
+so the computer makes two groups of 2,000 patients in whom the fluid comes in exactly the
 same way, half of them having it within two years. One group is seen every six
 months, the other every two years.
 
@@ -726,7 +720,7 @@ round(sim, 2)
 
 ```{r}
 #| label: tbl-sim
-#| tbl-cap: "Simulated patients: years by which half have the fluid, read from smooth curves. The truth is 2 years in both groups."
+#| tbl-cap: "Years by which half the simulated patients have the fluid, read from smooth curves. The truth is 2 years in both groups."
 #| echo: false
 knitr::kable(
   data.frame(c("Visit date", "Halfway day", "Both visits kept"),
@@ -741,18 +735,19 @@ In the first row of @tbl-sim, the visit date invents a difference of about
 groups that do not differ at all. The halfway day invents a smaller one. Only the
 method that keeps both visits finds the two groups alike, and close to the truth.
 
-So the halfway day does little harm when the gaps are short next to the times you
-are measuring, and alike in the groups you compare. Cancer trials meet this when
-growth of a tumour is seen only on scans: the scan date puts it too late, and
-wider gaps make it later still.[^panageas] A tutorial on such data warns that
+The halfway day does little harm when the gaps are short next to the times you
+measure, and alike in the groups you compare. Cancer trials meet this when
+growth of a tumour is seen only on scans, because the scan date puts it too
+late and wider gaps make it later still.[^panageas] A tutorial on such data warns that
 shortcuts can mislead and tend to make the answer look surer than it is.[^lindsey]
 
-Our liver curve has soft spots. It takes for granted that the timing of visits
+The liver curve has soft spots. It takes for granted that the timing of visits
 has nothing to do with the fluid, yet extra visits were often made because a
 patient was worse. Of those never seen with it, `r sum(a$status[!ev] == 2)` died. We
 stop their clocks at the last visit, so the curve is no forecast of how many will
-ever have it: death is a [competing event](/lectures/statistics/survival/). And
-fluid can go again, so our event is the first time it was found.
+ever have it, because death is a [competing
+event](/lectures/statistics/survival/). And
+fluid can go again, so the event counted here is the first time it was found.
 
 ::: {.deeper title="The likelihood of what was never seen, written out"}
 Let \(S\) be the share without the event, \(f\) the density, and \(a\) the time
@@ -815,7 +810,7 @@ leans it the other way, because no event can be dated before a first return
 visit.
 :::
 
-The free curve has a recipe too.
+The free curve can even be found by hand.
 
 ::: {.deeper title="Intervals in R, the free curve by hand, and what to report"}
 `Surv(lower, upper, type = "interval2")` takes the two ends. A missing lower end
@@ -863,22 +858,24 @@ liver transplant before it were censored at the last visit." Give the planned
 and actual visit times, by group.
 :::
 
-## What we tell the doctor
+## The doctor wants it in writing
 
-"So what do I do?" asks the doctor. Say which kind of unseen it is. For people
-who could not join, record when the others joined, claim nothing about earlier
-times, and watch the size of the room. For moments between visits, keep both
-visits and invent no date.
+::: {.takeaway}
+Counted from the age they joined, half of the US adults alive at 40 had died by
+`r num(half["late", 1], 1)`; counted before we met them, by
+`r num(half["naive", 1], 1)`. Fluid by three years was `r in100(by3["kept"])` in
+100 with both visits kept and `r in100(by3["visit"])` with the visit date.
+:::
 
-The doctor leafs through the liver file. "So the fluid comes, and later they
-die."
+The adults were examined from 2005 to 2010 and the liver patients from 1974 to
+1984, so neither figure is one to quote to a patient today.
 
-"Some do," says the statistician. "Some die without it, and some get a new liver
-first."
+"Write it down," says the doctor, "as you would want it done for our own
+patients."
 
-We followed one clock to one end. But fluid in the belly is one station on the
-way, and there are others. That is [From Well to Ill to
-Dead](/lectures/survival-analysis/multi-state/).
+You write. Count people from when they could be seen, and write down
+when that was. Keep both visits, the last without the sign and the first with
+it.
 
 [^korn]: Korn, E. L., Graubard, B. I., & Midthune, D. (1997). Time-to-event
     analysis of longitudinal follow-up of a survey: choice of the time-scale.

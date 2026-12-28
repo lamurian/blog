@@ -4,12 +4,13 @@ subtitle: Did the new heart help, or did only the survivors get one?
 slides:
   - layout: statement
     body: |
-      "Those who got a new heart lived longer."
+      "At Stanford, a new heart had a hazard ratio of 0.27."
 
-      **"They had to, to get it."**
+      **"They had to live to get it."**
     notes: |
-      Every model so far used what was known on day one. A new heart arrives
-      later. Let the room say why that matters.
+      The doctor offers this as proof that comparing takers with the rest from
+      records works. A new heart arrives later. Let the room say why that
+      matters.
 
   - layout: content
     heading: The people who waited
@@ -190,7 +191,7 @@ slides:
       that would know the patient had lived. A joint model is another route.
 
   - layout: content
-    heading: What we tell the doctor
+    heading: Under the blank line
     body: |
       Ratio **1.14** (0.63 to 2.05).
 
@@ -202,8 +203,9 @@ slides:
       Who got a heart, and when, was not left to chance.
 
   - layout: statement
-    heading: Others we never met
+    heading: What the doctor writes
     body: |
-      **And those who died before anybody could accept them?**
+      **A label must be known on the day it is used.**
     notes: |
-      They are not in the file at all. Next: The People We Never Met.
+      The plan from our records is ruled through. The file cannot say whether a
+      new heart lengthened lives.

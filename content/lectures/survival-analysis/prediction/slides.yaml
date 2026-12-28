@@ -8,9 +8,9 @@ slides:
 
       **What can a model honestly say?**
     notes: |
-      The last chapters counted groups. Now one person asks. Our example is
-      invented: a woman just operated on for breast cancer, three positive
-      nodes, a tumour of 2 to 5 cm. Let the room say what they would tell her.
+      A patient at the heart clinic asks the doctor. The patient is invented:
+      just operated on for breast cancer, three positive nodes, a tumour of 2
+      to 5 cm, grade 3. Let the room say what they would answer.
 
   - layout: content
     heading: The patients
@@ -25,23 +25,23 @@ slides:
       example in nodes, size, grade and treatment.
 
   - layout: figure
-    heading: 100 people like her
+    heading: 100 people like the patient
     chunk: fig-hundred
     notes: |
       Ten in the first year, fifteen in the second, 49 with no return after
       five years. Half are reached at 4.8 years, a number that hides all of this.
-      We cannot tell which square is hers.
+      We cannot tell which square is the patient's.
 
   - layout: statement
     heading: Two kinds of not knowing
     body: |
       The share: **49 in 100** (44 to 55).
 
-      Which square is hers: **no amount of data tells**.
+      Which square is the patient's: **no amount of data tells**.
     notes: |
       The interval is doubt about the share and shrinks with more patients. The
       spread across people stays. So the model gives a share for people like
-      her, not a date for her.
+      the patient and no date.
 
   - layout: figure
     heading: Who is in more danger?
@@ -110,7 +110,7 @@ slides:
       - Expected: **211** events
       - Seen: **285**
       - Factor: 285 / 211 = **1.35**
-      - Her 0.49 to the power 1.35 = **0.38**
+      - The patient's 0.49 to the power 1.35 = **0.38**
     notes: |
       Recalibration: keep the weights, change the baseline. Assumes every hazard
       was too small by one factor.
@@ -120,7 +120,7 @@ slides:
     chunk: fig-curves
     notes: |
       The Rotterdam forecast was right for the first year and drifted later.
-      With the whole baseline rebuilt her figure is 36. It was learnt from these
+      With the whole baseline rebuilt the patient's figure is 36. It was learnt from these
       patients, so it needs a test on the next ones.
 
   - layout: content
@@ -158,17 +158,6 @@ slides:
       is one of the 60 or one of the 40.
 
   - layout: content
-    heading: What to say
-    body: |
-      "Of 100 people like you, we would expect about **49** to be alive with no
-      sign of the cancer returning after five years, and about **51** not.
-
-      We cannot tell which group you will be in."
-    notes: |
-      Ask first how much she wants to hear. Say both sides. It is about return
-      or death, not about how long she will live.
-
-  - layout: content
     heading: What may not be said
     body: |
       - "You have 5 years"
@@ -177,12 +166,15 @@ slides:
     notes: |
       The patients are of 1978 to 1993 and care has changed. The weights for
       treatment come from patients nobody assigned by lot. From another place
-      the level may differ: in Germany her figure was nearer 36.
+      the level may differ. In Germany the figure was nearer 36.
 
-  - layout: statement
-    heading: Our own study
+  - layout: content
+    heading: What to say
     body: |
-      **"Five hundred patients would be enough, surely."**
+      "Of 100 people like you, we would expect about **49** to be alive with no
+      sign of the cancer returning after five years, and about **51** not.
+
+      We cannot tell which group you will be in."
     notes: |
-      We learnt all this from other people's studies. Next: Counting Events,
-      Not Patients.
+      Ask first how much the patient wants to hear. Say both sides. The figure
+      is about return or death within five years. No date is given.

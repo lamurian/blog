@@ -18,16 +18,21 @@ params:
 ---
 
 
-The doctor's other patient still has no box. "Fourth infection this year. When I
-report, do I count one patient or four?"
+The heart clinic's yearly report comes with a form, and one box on it reads
+"Number of patients with infection". The doctor has a patient who has had four
+serious infections this year.
 
-"Count what?" says the statistician. "The boxes of [From Well to Ill to
-Dead](/lectures/survival-analysis/multi-state/) were each entered once. An infection
-comes, goes and comes back."
+"Do I write one," says the doctor, "or four?"
 
-**Chronic granulomatous disease** is an uncommon
-inherited condition in which some white blood cells cannot make chemicals they
-need to kill germs, so that serious infections come again and again.[^1]
+"Count what?" says the statistician. "Patients, or infections? And from when?"
+
+"From the first of January," says the doctor, who now expects
+[that question](/lectures/survival-analysis/time-zero/).
+
+Our folder says nothing about what came after an examination, so we turn to a
+trial in people whose infections keep coming back. They had **chronic
+granulomatous disease**, an uncommon inherited condition in which some white
+blood cells cannot make chemicals they need to kill germs.[^1]
 
 In 1989, 128 people with this disease
 joined a trial, and 83 of them were under 18. They were
@@ -80,14 +85,14 @@ tapply(cgd$status, cgd$treat, sum)
 
 ## Count the first, and stop
 
-The first attempt uses what we know: the time to the first serious infection,
-and a [Cox model](/lectures/survival-analysis/cox/) to compare the groups. The trial itself
+The first thing to try is what we know already, the time to the first serious
+infection and a [Cox model](/lectures/survival-analysis/cox/) to compare the groups. The trial itself
 made this its main question.
 
 With dummy injections 30 of
 65 patients had a serious infection, and with
 interferon 14 of 63. The hazard
-ratio, comparing the two rates of first infection at any moment, is
+ratio, comparing rates of first infection at any moment, is
 0.33 (0.17 to 0.65, a 95% confidence interval).
 
 But after the first infection a patient drops out of this analysis, whatever
@@ -113,12 +118,6 @@ Table 1: How many serious infections each patient had while watched.
 The analysis of the first keeps 44 of the
 76 infections. A person with 7 of them and a person
 with one look the same to it.
-
-That can change an answer. A 1977 trial of treatments against returning bladder
-tumours found a recurrence in 60, 47 and 47 patients in 100 of its three groups,
-a difference that chance could easily produce. The *rate* of recurrence was lower
-with one drug, thiotepa, than with dummy treatment, by more than chance would
-easily explain.[^2]
 
 {{% lectures/code %}}
 
@@ -149,10 +148,10 @@ The doctor wants to know how many infections a patient has had, on average, by
 day 300. Dividing all infections by all patients will not do, because people
 were watched for different lengths of time.
 
-[The Shape of Danger](/lectures/survival-analysis/hazard/) met this with a running total:
-at each event, divide by the number still watched, and add up the shares. There
+[The Shape of Danger](/lectures/survival-analysis/hazard/) met this with a running total,
+which divides each event by the number still watched and adds up the shares. There
 a person could die once. Here a patient who has had an infection **stays in the
-room**, ready for the next.
+room**, among those watched, ready for the next.
 
 <figure id="fig-five">
 <img src="figures/fig-five-1.svg" alt="Five horizontal lines from day 0, patients A to E. Infections are on days 67, 248, 250, 284 for A, 246 and 253 for B and 6 for D. C and E have none. Watching stops on days 347, 383, 91, 301, 198 for A to E." loading="lazy">
@@ -185,8 +184,8 @@ How many infections per patient by day 300, for these five?
 
 {{% lectures/result %}}
 
-About 2.1 infections per patient by day 300, not
-1.4.
+About 2.1 infections per patient by day 300, where simply
+dividing gives 1.4.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -214,7 +213,7 @@ by_hand
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This is the **mean cumulative count**: the average number of
+This is the **mean cumulative count**, the average number of
 infections a patient has had by a given day. It can pass 1, so it is nobody's
 risk. <a href="#fig-mcf" class="quarto-xref">Figure 2</a> draws it for everybody.
 
@@ -408,16 +407,17 @@ The count in symbols, and its error
 ## One number for the year
 
 The simplest is a rate, infections divided by time watched, as in
-[Eleven Years Later](/lectures/community-epidemiology/cohort/)
+[Eleven Years Later](/lectures/community-epidemiology/cohort/).
 
 With dummy injections there were 56 infections in
 51 patient-years, 1.10 a year. With interferon
 there were 20 in 52, or
 0.39 a year.
 
-That takes infections to come at a level pace. A Cox model does not. At each infection it asks which of the patients then watched it was
+That takes infections to come at a level pace. A Cox model makes no such
+assumption. At each infection it asks which of the patients then watched it was
 likely to be, and a patient who has had one stays among them. This is the
-**Andersen-Gill model**.[^3]
+**Andersen-Gill model**.[^2]
 
 Left to itself, the computer treats every stretch between infections as a
 different person, and so takes one patient for many. Instead we add up what each
@@ -437,15 +437,9 @@ dummy injections, counting every infection (95% confidence interval
 {{% /lectures/keynumber %}}
 
 For first infections alone the ratio was 0.33
-(0.17 to 0.65): the same, and hardly less certain. Further infections of the
-same people tell us less than new people would. What we gained is the answer to
-"how many".
+(0.17 to 0.65), which is the same and hardly less certain. Further infections of the
+same people tell us less than new people would. What we gained is "how many".
 
-{{% lectures/takeaway %}}
-
-Count every event, and judge the doubt patient by patient.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Andersen-Gill in full, and other ways to count
 <!--slot-->
@@ -464,9 +458,15 @@ nothing about the next event.
 That is a strong assumption. Lin, Wei, Yang and Ying showed that with the robust
 error the same estimate is still valid for the *mean* number of events without
 it, if the treatment multiplies that mean by one factor throughout. Their example
-was this trial.[^4] So read
+was this trial.[^3] So read
 0.33 as a ratio of mean counts, or of rates averaged over
 patients.
+
+**Counting all can change an answer.** A 1977 trial of treatments against
+returning bladder tumours found a recurrence in 60, 47 and 47 patients in 100 of
+its three groups, a difference that chance could easily produce. The *rate* of
+recurrence was lower with one drug, thiotepa, than with dummy treatment, by more
+than chance would easily explain.[^4]
 
 With one count for each patient and the time watched, a Poisson regression gives
 0.35 (0.21 to 0.58), too sure for the same reason as
@@ -516,9 +516,6 @@ zph
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-But is a patient who has just had an infection in the same position as before?
-
 {{% lectures/code %}}
 
 ``` r
@@ -566,8 +563,8 @@ Andersen-Gill in full, and other ways to count
 
 ## Which clock, and who is compared?
 
-"Fourth infection," says the doctor. "Fourth since when?" **Total time** runs
-from the day of joining, as above. **Gap time** restarts at every infection, like
+"Fourth since when?" says the doctor, before the statistician can. **Total
+time** runs from the day of joining, as above. **Gap time** restarts at every infection, like
 the restarted clock of [From Well to Ill to
 Dead](/lectures/survival-analysis/multi-state/).
 
@@ -576,9 +573,9 @@ Dead](/lectures/survival-analysis/multi-state/).
 <figcaption>Figure 3: Patient A on two clocks. A dot is an infection, a bar the end of watching. In gap time each wait starts at zero.</figcaption>
 </figure>
 
-There is a second choice. Andersen-Gill compares a patient having a fourth
+Andersen-Gill compares a patient having a fourth
 infection with everybody watched. Prentice, Williams and Peterson proposed to
-compare **like with like**: only with those who have had three.[^5] In boxes,
+compare **like with like**, which means only with those who have had three.[^5] In boxes,
 that is a chain of them, no infection, one, two, each arrow with a rate of its
 own.
 
@@ -588,16 +585,16 @@ Who is in the room for patient A's fourth infection?
 
 1.  A's fourth infection came on day 284, 34 days after the third.
 
-2.  Andersen-Gill: everybody watched on day 284.
+2.  Andersen-Gill takes everybody watched on day 284.
 
     71 patients, 37 on interferon
 
-3.  Like with like, total time: those watched that day who have had three.
+3.  Like with like on total time takes those watched that day who have had three.
 
     3 patients, 0 on interferon
 
-4.  Like with like, gap time: those watched for at least 34 days after their
-    third.
+4.  Like with like on gap time takes those watched for at least 34 days
+    after their third.
 
     4 patients, 0 on interferon
 
@@ -633,10 +630,10 @@ By gap time, one ratio for every infection, whatever its number, is
 0.42 (0.24 to 0.72). Taken alone it is 0.33 for the first
 infection and 0.91 for the second (0.32 to 2.62).
 
-Do **not** tell anyone that interferon stops working after the first infection.
-That interval allows a large benefit and a large harm. And the
+Do **not** tell anyone that interferon stops working after the first infection,
+because that interval allows a large benefit and a large harm. And the
 44 people in the second round are no longer two groups drawn
-by lot: as [When the Ratio Changes](/lectures/survival-analysis/non-proportional/) showed,
+by lot. As [When the Ratio Changes](/lectures/survival-analysis/non-proportional/) showed,
 later comparisons are among those selected by what happened before.
 
 {{% lectures/code %}}
@@ -708,14 +705,14 @@ At the same treatment, a patient who has had an infection is infected again at
 confidence interval 1.3 to 4.1). "So one
 brings on the next," says the doctor.
 
-Perhaps. Or some patients were more prone all along, and the first infection
-showed who they were. To see what that alone does, we **invent** patients by
+Or some patients were more prone all along, and the first infection
+showed who they were. To see what that alone does, we invent patients by
 computer, each with a fixed personal tendency, and let no infection change
 anything. The invented treatment multiplies every rate by 0.4, in 500 trials as large
 as the real one.
 
 In the middle one of these trials the figure is
-2.4. So our 2.3 needs no
+2.4. So the 2.3 needs no
 chain of cause, though it does not rule one out.
 
 A model can give every patient a tendency of their own, called **frailty**, and
@@ -734,12 +731,12 @@ interferon, between patients of the same tendency, is 0.35
 
 In <a href="#fig-sim" class="quarto-xref">Figure 4</a>, Andersen-Gill and the frailty model centre on the truth. The first
 infection alone and the comparison by order land nearer to 1, at
-0.46 and 0.47: the prone are
+0.46 and 0.47, because the prone are
 infected first, and the groups left to compare are no longer alike. Those two
 answer other questions. With
 errors by patient, the Andersen-Gill interval held the truth in
 94 of 100 trials. Treating every stretch as
-a new person, it did so in only 88, not the
+a new person, it did so in only 88, far from the
 promised 95.
 
 {{% lectures/deeper %}}
@@ -753,7 +750,7 @@ $$\lambda_i(t \mid Z_i) = Z_i\, \lambda_0(t)\, e^{\beta x_i}$$
 \(Z_i\) has mean 1 and variance <span class="lc-nowrap">\(\theta\),</span> here with a gamma distribution. It is
 a random effect, as in [Patients Belong to
 Therapists](/lectures/psychological-statistics/mixed/) and [Who Comes Back Next
-Week?](/lectures/psychological-statistics/glmer/). For our trial
+Week?](/lectures/psychological-statistics/glmer/). For this trial
 \(\hat\theta\) = 0.83. If all patients on the same treatment had
 one tendency, data showing at least this much variation between them would turn
 up in about 2 studies in 100 (p = 0.02, an
@@ -944,14 +941,15 @@ Frailty, order and the simulation in detail
 
 ## When death ends the count
 
-Our infection file records no deaths. The bladder trial does. Its patients had
+The infection trial's file records no deaths, and a count means something else
+when some of those counted have died. A bladder tumour trial records them. Its patients had
 their tumours removed and were watched for recurrences, for up to 64
 months.[^6]
 
 Of 116 people watched for any time, 28
 died. [From Well to Ill to Dead](/lectures/survival-analysis/multi-state/) showed that
-the dead must not be treated as records that merely stopped. A count is no
-different. The repair follows the pouring there: each step of the running total
+the dead must not be treated as records that merely stopped, and the same holds
+for a count. The repair follows the pouring there, so each step of the running total
 counts only for the share still alive by then.[^7]
 
 {{% lectures/table id="tbl-death" %}}
@@ -969,28 +967,24 @@ counts only for the share still alive by then.[^7]
 Table 2: Bladder trial, recurrences per patient by three years, counted two ways.
 {{% /lectures/table %}}
 
-In <a href="#tbl-death" class="quarto-xref">Table 2</a> the difference is modest. It need not be. In a **simulation** of
+In <a href="#tbl-death" class="quarto-xref">Table 2</a> the difference is modest. It need not be. In a simulation of
 two groups, tumours come back at exactly the same rate, once in two years on average, for as
 long as a person lives. The only difference is that a harmful drug kills,
 25 in 100 a year against 5.
 
 <figure id="fig-death">
 <img src="figures/fig-death-1.svg" alt="Two panels of rising curves over four years. In the upper one, dead treated as unwatched, the two groups lie on top of each other and reach about 2 recurrences per patient. In the lower one, death ends the count, the curve of the harmful drug falls clearly below the other, 1.3 against 1.8 at four years." loading="lazy">
-<figcaption>Figure 5: Simulated: a drug that only kills. With death ending the count, it seems to prevent recurrences.</figcaption>
+<figcaption>Figure 5: A simulated drug that only kills. With death ending the count, it seems to prevent recurrences.</figcaption>
 </figure>
 
 With death as the end, people given the harmful drug have
 1.3 recurrences each by four years, against
-1.8. That is true: they had fewer, because they were
-dead. With the dead as unwatched it is 1.9 and
-2.0, also useful: while alive, neither group is
-better off.
+1.8. That is true, since they were dead and had fewer. With the dead as unwatched it is 1.9 and
+2.0, which is also useful, because while alive
+neither group is better off.
 
-{{% lectures/takeaway %}}
+So a count of what came back is read beside a count of who is still alive.
 
-A count of what came back means little without a count of who is still alive.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 Death as the end: the estimator and its checks
 <!--slot-->
@@ -1157,7 +1151,7 @@ Death as the end: the estimator and its checks
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## Ask the question first
+## What goes on the form
 
 Each number answers its own question. Choose the question before seeing the
 data, or it is tempting to pick the answer.
@@ -1175,18 +1169,27 @@ data, or it is tempting to pick the answer.
 
 </div>
 <!--slot-->
-Choose one as the main question, and write it down.
+The question decides which number answers it.
 {{% /lectures/table %}}
 
-For a trial like ours we would choose the mean count with the Andersen-Gill ratio,
-though we say so with the file already open.
+We would choose the mean count with the Andersen-Gill ratio, though we say so
+with the file already open.
 
-So count four infections and one patient. The patients of our trial were drawn by
-lot, so the difference can be laid to the injections. It says nothing about later years or about treatment today.
+{{% lectures/takeaway %}}
 
-"And the one with four," says the doctor. "How many next year?" We have answered
-for groups. For one person we have not: [What Do We Tell This
-Patient?](/lectures/survival-analysis/prediction/)
+Counting every serious infection, the rate with interferon was
+0.33 times that with dummy injections (95% confidence interval
+0.18 to 0.62), and by day 300 there were 89 against
+28 infections per 100 patients.
+
+{{% /lectures/takeaway %}}
+
+Those patients were drawn by lot, so the difference can be laid to the
+injections. It says nothing about later years or about treatment today.
+
+The doctor crosses out "patients" on the form. In the box goes "4
+infections, 1 patient", and under it the question the report is answering, how
+many serious infections a patient has had by a given day.
 
 [^1]: The International Chronic Granulomatous Disease Cooperative Study Group
     (1991). A controlled trial of interferon gamma to prevent infection in chronic
@@ -1195,18 +1198,18 @@ Patient?](/lectures/survival-analysis/prediction/)
     package `survival` as `cgd`, after Fleming and Harrington's book *Counting
     Processes and Survival Analysis*.
 
-[^2]: Byar, D., & Blackard, C. (1977). Comparisons of placebo, pyridoxine, and
-    topical thiotepa in preventing recurrence of stage I bladder cancer.
-    *Urology*, 10(6), 556-561. <https://doi.org/10.1016/0090-4295(77)90101-7>
-
-[^3]: Andersen, P. K., & Gill, R. D. (1982). Cox's regression model for
+[^2]: Andersen, P. K., & Gill, R. D. (1982). Cox's regression model for
     counting processes: a large sample study. *The Annals of Statistics*, 10(4),
     1100-1120. <https://doi.org/10.1214/aos/1176345976>
 
-[^4]: Lin, D. Y., Wei, L. J., Yang, I., & Ying, Z. (2000). Semiparametric
+[^3]: Lin, D. Y., Wei, L. J., Yang, I., & Ying, Z. (2000). Semiparametric
     regression for the mean and rate functions of recurrent events. *Journal of
     the Royal Statistical Society: Series B*, 62(4), 711-730.
     <https://doi.org/10.1111/1467-9868.00259>
+
+[^4]: Byar, D., & Blackard, C. (1977). Comparisons of placebo, pyridoxine, and
+    topical thiotepa in preventing recurrence of stage I bladder cancer.
+    *Urology*, 10(6), 556-561. <https://doi.org/10.1016/0090-4295(77)90101-7>
 
 [^5]: Prentice, R. L., Williams, B. J., & Peterson, A. V. (1981). On the
     regression analysis of multivariate failure time data. *Biometrika*, 68(2),

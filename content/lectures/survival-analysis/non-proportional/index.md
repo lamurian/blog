@@ -18,8 +18,8 @@ params:
 ---
 
 
-The doctor has a study of breast cancer open, with a finger on one line. Hormone
-treatment: hazard ratio 0.69.
+The doctor has a study of breast cancer open, with a finger on the line that
+gives hormone treatment a hazard ratio of 0.69.
 
 "So it works," says the doctor.
 
@@ -29,25 +29,29 @@ treatment: hazard ratio 0.69.
 
 "It is one number because we asked for one."
 
-[What the Residuals Say](/lectures/survival-analysis/checks/) ended on one promise that
-deserves a chapter. The [Cox model](/lectures/survival-analysis/cox/) reports one
-**hazard ratio**: the danger of an event at any moment in one group, divided by
-that in the other, among those still waiting for it. **Proportional hazards** is
-the promise that this ratio stays the same from the first day to the last.
+Before anybody at [our heart clinic](/lectures/survival-analysis/time-zero/)
+puts one number on the new drug, you, who look after its numbers, want to know
+what such a number leaves out.
 
-We borrow patients from the German Breast Cancer Study Group, treated between
-1984 and 1989. In all of them the cancer had reached the lymph nodes. The file
-holds 686, of whom 246 got hormone treatment,
-the drug tamoxifen. We time the first of two events: the cancer comes back, or
-the patient dies. 299 had one of them.
+A [Cox model](/lectures/survival-analysis/cox/) reports one **hazard ratio**,
+the danger of an event at any moment in one group divided by that in the other,
+among those still waiting for it. **Proportional hazards** is the promise that
+this ratio stays the same from the first day to the last.
 
-One warning comes before any reading of the number. The study recruited
-720 patients,[^1] and only 473 of them had their
-treatment drawn by chance.[^2] Patients who would not leave it to chance
-could choose.[^3] The file does not say who did which, so the two groups
-may have differed from the start. Among those drawn by lot, the published ratio,
-allowing for other traits, was 0.75. Its plausible values ran
-from 0.54 to 1.04, which includes no difference at all.
+The study follows 686 patients of a German breast cancer trial,
+1984 to 1989, in whom the cancer had reached the lymph nodes.
+246 got hormone treatment, the drug tamoxifen. The event is
+whichever comes first of the cancer's return and death, and
+299 had it. Their figures describe treatment as it was then.
+
+The trial recruited 720 patients,[^1] and only
+473 of them had their treatment drawn by chance.[^2] Those who
+would not leave it to chance could choose.[^3] "In our records we would at
+least write down who chose," says the doctor. "Would you write down why?" asks
+the statistician. The file does not even say who, so the two groups may have
+differed from the start. Among those drawn by lot the published ratio, allowing
+for other traits, was 0.75, with plausible values from
+0.54 to 1.04, which includes no difference at all.
 
 {{% lectures/code %}}
 
@@ -97,8 +101,8 @@ when it began.
 Table 1: The hazard ratio for hormone treatment, one year at a time.
 {{% /lectures/table %}}
 
-A story is there for the taking in <a href="#tbl-years" class="quarto-xref">Table 1</a>: a strong start, a weak second
-year, a return. The intervals are too wide to carry it. All four have room for
+<a href="#tbl-years" class="quarto-xref">Table 1</a> seems to tell of a strong start, a weak second year and a return,
+but the intervals are too wide to carry that story, since all four have room for
 0.69.
 
 There is a test made for this question. If the ratio truly stayed the same, data
@@ -143,12 +147,11 @@ zph
 
 ## A score that wears off
 
-What does a ratio that does move look like? We need a plainer case. It comes
-from the lung cancer trial of the US Veterans' Administration, with 137
-patients and 128 deaths. A doctor had scored each patient at
-the start, from 0 to 100, by how well they could manage. This is the
-**Karnofsky score**, which [The Shape of Danger](/lectures/survival-analysis/hazard/)
-used to split the patients in two.
+A ratio that does move is easier to see in the lung cancer trial of the US
+Veterans' Administration, with 137 men, 128 of
+whom died. At the start each had been given a **Karnofsky score**, a doctor's
+mark from 0 to 100 for how well they could manage, the one by which [The Shape
+of Danger](/lectures/survival-analysis/hazard/) split them in two.
 
 As one number, the answer is 0.72
 (0.65 to 0.79, a 95% confidence interval). Each 10 points more went with a hazard
@@ -165,10 +168,10 @@ ratio sits near 1, with intervals wide enough to hide an effect either way. If i
 stayed the same all along, data straying this far would turn up in about
 3 studies in 10,000 (p \< 0.001).
 
-The score is a photograph of day one, and a person on day 120 may look nothing
-like it. Also, the low scorers still there by then are an unusual lot, since so
-many others have died. These data cannot separate the two. Nor do they show that
-the patient's condition stops mattering: nobody scored it again.
+The score describes day one, and a person on day 120 may look nothing like it.
+Also, the low scorers still there by then are an unusual lot, since so many
+others have died. These data cannot separate the two. Nor do they show that the
+patient's condition stops mattering, because nobody scored it again.
 
 {{% lectures/code %}}
 
@@ -224,10 +227,10 @@ ggplot(drawn_score, aes(when, ratio)) +
 
 {{% /lectures/code %}}
 
-## One number, as many answers as stopping days
+## How long the study watched
 
-So what did the single 0.72 mean? It is a kind of average over all
-the deaths. Which deaths there are depends on how long the study watched.
+The single 0.72 is a kind of average over all the deaths, and which
+deaths there are depends on how long the study watched.
 
 {{% lectures/table id="tbl-stop" %}}
 
@@ -250,11 +253,11 @@ Table 2: The same patients, watched for shorter or longer.
 In <a href="#tbl-stop" class="quarto-xref">Table 2</a> the patients are the same in every row. A study with money for
 three months would report 0.61.
 
-To see this where we know the truth, we **simulate**: invented patients, and a
-treatment that halves their hazard for one year and then does nothing. Followed
-for one year they give a ratio of 0.51, for two years
-0.71, and for five 0.82. A hazard
-ratio without the length of follow-up is half a sentence.
+To see this where we know the truth, we simulate patients whose hazard a
+treatment halves for one year and then leaves alone. Followed for one year they
+give a ratio of 0.51, for two years
+0.71, and for five 0.82. So we
+quote a hazard ratio together with the length of follow-up.
 
 {{% lectures/deeper %}}
 Letting the ratio move, and testing whether it does
@@ -339,8 +342,7 @@ signif(p_ways, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The obvious repair is to report a ratio for each stretch, as we did. It has a
-catch of its own.
+Reporting a ratio for each stretch, as we did, has a catch of its own.
 
 {{% lectures/code %}}
 
@@ -414,18 +416,18 @@ Who is still there to compare?
 
 2.  Three years pass. Who is left at the start of year 4?
 
-    untreated: 64 frail, 857 sturdy
+    untreated, 64 frail and 857 sturdy
 
-    treated: 343 frail, 927 sturdy
+    treated, 343 frail and 927 sturdy
 
-3.  In year 4, untreated:
+3.  The untreated, in year 4
 
     38 + 43 = 81 of
     921
 
     that is 8.8 in 100
 
-4.  In year 4, treated:
+4.  The treated, in year 4
 
     103 + 23 = 126 of
     1,270
@@ -490,14 +492,8 @@ different treatment from ours. For heart disease its one ratio was
 0.70 from the sixth on. The late figure need not mean that
 the therapy came to protect anybody.
 
-{{% lectures/takeaway %}}
-
-A ratio for a later stretch compares only those still there, and they are no
+So a ratio for a later stretch compares only those still there, who are no
 longer the two groups that started.
-
-{{% /lectures/takeaway %}}
-
-The drift can be written down.
 
 {{% lectures/deeper %}}
 Why the ratio of two groups drifts
@@ -591,10 +587,10 @@ ggplot(mapping = aes(year, value)) +
 
 ## Months instead of ratios
 
-So leave ratios aside. Give each patient a counter that runs while they are
+The statistician suggests leaving ratios aside. Give each patient a counter that runs while they are
 alive and free of the cancer, and stops at 60 months. The average score of a
-group is its **restricted mean survival time**:
-restricted, because we look no further than a chosen **horizon**.
+group is its **restricted mean survival time**,
+restricted because we look no further than a chosen **horizon**.
 
 It is also the area under the survival curve from the start to the
 horizon.[^6] Try it on five patients who got no hormones, picked by hand,
@@ -609,21 +605,21 @@ and fifth left the watch without an event.
 
 1.  Until month 12 the curve stands at 1.
 
-    area: 12 × 1.0 = 12.0
+    the area is 12 × 1.0 = 12.0
 
 2.  One of five has an event. The curve drops to 4/5 until month 24.
 
-    area: 12 × 0.8 = 9.6
+    the area is 12 × 0.8 = 9.6
 
-3.  One of four has an event: 0.8 × 3/4 =
-    0.6. Leaving at month 30 makes no step, so the curve stays
-    until month 48.
+3.  One of four has an event, which takes the curve to 0.8 ×
+    3/4 = 0.6. Leaving at month 30 makes no step, so the curve
+    stays until month 48.
 
-    area: 24 × 0.6 = 14.4
+    the area is 24 × 0.6 = 14.4
 
 4.  One of the last two has an event. The curve halves and runs to the horizon.
 
-    area: 12 × 0.3 = 3.6
+    the area is 12 × 0.3 = 3.6
 
 5.  Add the four rectangles.
 
@@ -684,9 +680,9 @@ interval 1.8 to 8.1).
 
 {{% /lectures/keynumber %}}
 
-This is a difference between two averages, not a gift of months to any one
-patient. And since some patients chose their treatment, it describes the two
-groups without proving that the drug set them apart. Allowing for age, tumour
+This is a difference between two averages and promises no single patient any
+months. Since some patients chose their treatment, it describes the two groups
+without proving that the drug set them apart. Allowing for age, tumour
 and hormone receptors leaves the hazard ratio about where it was, but nobody can
 allow for what was not written down.
 
@@ -706,7 +702,7 @@ with \(d_i\) events among \(n_i\) then watched.
 Ours and `survfit` agree. The difference of two independent groups has the
 standard error <span class="lc-nowrap">\(\sqrt{se_0^2 + se_1^2}\).</span>
 
-A method should also find a truth that we put in. In the **simulated** treatment
+A method should also find a truth that we put in. In the simulated treatment
 of one year above, the exact areas over five years follow from the hazards. We
 draw 1,000 small invented studies, with patients leaving the watch after two to
 eight years.
@@ -885,9 +881,9 @@ The area and its uncertainty, in base R
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## So, in which year?
+## Year by year, in months and shares
 
-Now the statistician's question has an honest answer. We read both curves at the
+The statistician's "which year" can now be answered. We read both curves at the
 end of each year, and add up the area as we go.
 
 {{% lectures/table id="tbl-gap" %}}
@@ -911,14 +907,20 @@ Table 3: Still free of both events (in 100), and the months gained up to each p
 At five years, 14 more in 100 of those on hormones were free of
 both events (5 to 24, a 95% confidence
 interval). The
-months build up slowly. By the end of year 1 the gap has earned
-0.1 months, and most of the 4.9 come in
-years 3 to 5. The first year had the most striking ratio and the least to show
-in months: both curves start at 100 and had little time to part.
+months build up slowly, and most come in years 3 to 5. The first year had the
+most striking ratio and the least to show in months, because the curves had
+little time to part.
 
-<a href="#tbl-gap" class="quarto-xref">Table 3</a> says when the two groups stood apart, not when the drug did its work: a
-patient spared in year 1 still counts in year 4. But each row compares everybody
-from the start, so in a trial drawn wholly by lot it keeps chance's balance.
+<a href="#tbl-gap" class="quarto-xref">Table 3</a> shows when the groups stood apart. It cannot show when the drug did its
+work, since a patient spared in year 1 still counts in year 4. In a trial drawn
+wholly by lot, each row would keep chance's balance.
+
+The curves of the lung trial [crossed](/lectures/survival-analysis/logrank/),
+with a ratio near 1. Of the first 365 days, men on the standard treatment lived
+119 on average and those on the new one 112. The
+difference is −7 days (95% confidence interval
+−45 to +32), which is no proof that the two are
+alike. An area adds early and late together, so it cannot show a crossing.
 
 {{% lectures/code %}}
 
@@ -940,33 +942,6 @@ round(cbind(month = ends, without = 100 * alive[, 1],
     hormon=1    48    50.8 64.5    3.4
     hormon=1    60    43.7 58.1    4.9
 
-{{% /lectures/code %}}
-
-## Choose before you look
-
-Every cut and every horizon gives another number, and it is easy to keep the one
-we like. Choose them before
-seeing the curves, from what matters to patients, and say so.[^7] We chose our
-five years with the file open, so take them as description.
-
-[Two Curves, One Question](/lectures/survival-analysis/logrank/) left the lung trial with
-curves that cross and a ratio near 1. Of the first 365 days, patients on the
-standard treatment lived 119 on average and those on the new one
-112: a difference of −7 days
-(95% confidence interval −45 to +32). That is no proof that the two are
-alike. An area adds early and late together, so it cannot show a crossing.
-
-So what if a treatment helps later, or only at first? One ratio blurs it. Show
-the curves, say how long you watched, and give the gap at stated times and the
-months within a stated horizon.
-
-A ratio of dangers is hard to feel. Months within five years are easier, yet
-they stop at five years, and the doctor wants more. "Do not tell me about
-hazards. How much longer?" [Time That Stretches](/lectures/survival-analysis/aft/) tries
-to answer in time itself.
-
-{{% lectures/code %}}
-
 ``` r
 lung <- survfit(Surv(time, status) ~ trt, data = veteran)
 year <- summary(lung, rmean = 365)$table
@@ -987,6 +962,23 @@ round(c(difference = worse[1], low = worse[2], high = worse[3]))
             -7        -45         32 
 
 {{% /lectures/code %}}
+
+## Choose before you look
+
+Every cut and every horizon gives another number, and it is easy to keep the one
+we like. Choose them before seeing the curves, from what matters to patients,
+and say so.[^7] We chose our five years with the file open, so ours is a
+description. For our new drug the horizon goes on paper before anybody is
+treated, and we will report the curves and the length of follow-up with it.
+
+{{% lectures/takeaway %}}
+
+At five years 58 in 100 of those on hormones and
+44 in 100 of the others were still free of recurrence, a
+difference of 4.9 months in the first sixty. Some chose their
+treatment, so this does not show that the drug set the groups apart.
+
+{{% /lectures/takeaway %}}
 
 [^1]: Royston, P., & Altman, D. G. (2013). External validation of a
     Cox prognostic model: principles and methods. *BMC Medical Research

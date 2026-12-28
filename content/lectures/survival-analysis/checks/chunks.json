@@ -49,8 +49,8 @@
       "output": ""
     },
     "fig-time": {
-      "alt": "Two panels over about 11 years, one dot for each death, widely scattered, with a smooth line and band. In our patients the line starts a little above 2, falls to about 1 by year four and stays near there. In the simulated patients it wanders up and down between about 0.6 and 2, with no steady direction.",
-      "caption": "The hazard ratio for a 10% longer clotting time, death by death, in our patients (top) and in simulated ones whose ratio never changes (bottom). Outside the frame lie 11 and 13 dots.",
+      "alt": "Two panels over about 11 years, one dot for each death, widely scattered, with a smooth line and band. In the trial's patients the line starts a little above 2, falls to about 1 by year four and stays near there. In the simulated patients it wanders up and down between about 0.6 and 2, with no steady direction.",
+      "caption": "The hazard ratio for a 10% longer clotting time, death by death, in the trial’s patients (top) and in simulated ones whose ratio never changes (bottom). Outside the frame lie 11 and 13 dots.",
       "code": "readings <- function(z, panel) {\n  data.frame(years = z$time / 365.25, panel = panel,\n    ratio = exp(z$y[, \"log(protime)\"] * log(1.1)))\n}\nboth <- c(\"Our patients\", \"Simulated: never changes\")\nrd <- rbind(readings(real_zph, both[1]),\n            readings(fake_zph, both[2]))\nrd$panel <- factor(rd$panel, levels = both)\nggplot(rd, aes(years, ratio)) +\n  geom_hline(yintercept = 1, linetype = \"dashed\",\n             colour = \"grey50\") +\n  geom_point(colour = \"#0f7981\", alpha = 0.6, size = 1.6) +\n  geom_smooth(method = \"lm\", formula = y ~ splines::ns(x, 4),\n              colour = \"#8a4b00\", fill = \"#8a4b00\",\n              alpha = 0.2) +\n  facet_wrap(~panel, ncol = 1) +\n  scale_y_log10(breaks = c(0.5, 1, 2, 4, 8)) +\n  scale_x_continuous(breaks = seq(0, 12, 2)) +\n  coord_cartesian(ylim = c(0.35, 12)) +\n  labs(x = \"Years since joining\", y = \"Hazard ratio\")",
       "figure": "figures/fig-time-1.svg",
       "output": ""
@@ -179,8 +179,8 @@
     "content/lectures/survival-analysis/checks/figures/fig-null-1.svg": "1a8d45c6bfb4d54783250b648cf0327fcdb4a3609b9c5c208286448b5b000b3e",
     "content/lectures/survival-analysis/checks/figures/fig-shape-1.svg": "1449e4ed3624595e811c4face5adc060953c227716a6b2c20b8a1ddfc0046dda",
     "content/lectures/survival-analysis/checks/figures/fig-time-1.svg": "f63b3f25570d0eba010b2e77f482b2d714f6a0fac12e0a72c94fc9d0a90bb2c3",
-    "content/lectures/survival-analysis/checks/index.md": "51d0c87137ed690ac161eb495f1bf5e02e1e0473389af8e7bbbfd8806d653a02",
-    "content/lectures/survival-analysis/checks/index.qmd": "a696d4b9e25b191f13ef21432b399536caf9d8f45ab094f03778fb36e4f31840",
+    "content/lectures/survival-analysis/checks/index.md": "d259775942daef9bfeeb594daadc2936b9b6ef18767610e82da23e88c526d0e5",
+    "content/lectures/survival-analysis/checks/index.qmd": "e12940d3db055463c973cc1500fc9c74015b9491ed8ac759d7277b64410b26d5",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

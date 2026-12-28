@@ -19,26 +19,33 @@ params:
 
 
 The doctor has borrowed a survival curve from the cancer ward and is staring at
-its right-hand end. "Almost eight years go by," says the doctor, "and then the
+its right-hand end. "About eight years go by," says the doctor, "and then the
 floor gives way, the biggest step on the whole curve. What happens to these
 people in their eighth year?"
 
-The curve comes from a real trial of the 1980s. Its 929
-patients had just had a cancer of the colon cut out, one that had reached nearby
-lymph nodes. Chance gave each of them no further treatment, a drug called
-levamisole, or levamisole with a chemotherapy drug, fluorouracil.[^1]
-By the end of our file 452 had died.
+You look after the numbers at a heart clinic, and the doctor means to draw a
+curve like this one for a new drug, two years from now. The clinic has not
+started the drug, and its folder of 303 heart patients follows nobody. The
+statistician, who has come to look too, wants to know who is still watched.
+[When Does the Clock Start?](/lectures/survival-analysis/time-zero/) tells the
+rest.
 
-Comparing the groups can wait. We take the 310 patients on
-levamisole alone, whose curve has the alarming end.
+The curve comes from 929 patients of a trial after surgery for colon cancer, in
+the 1980s. The cancer had reached nearby lymph nodes. Chance gave each patient
+no further treatment, a drug called levamisole, or levamisole with a
+chemotherapy drug, fluorouracil.[^1] By the end of the file
+452 had died.
+
+We take the 310 patients on levamisole alone, whose curve has the
+alarming end.
 
 <figure id="fig-cliff">
 <img src="figures/fig-cliff-1.svg" alt="A step curve of the share alive against years. It falls from 100 percent to about 54 percent at five years, then runs almost flat, and at 8.0 years drops from 44 to 39 percent. Below it, the numbers still watched at 0, 2, 4, 6 and 8 years are 310, 235, 173, 108, 7." loading="lazy">
 <figcaption>Figure 1: The 310 patients on levamisole alone. Small ticks mark patients last seen alive. The heavy step at the right is the doctor’s cliff.</figcaption>
 </figure>
 
-This is a **Kaplan-Meier curve**: at each time, the estimated share still alive,
-with every patient counted for as long as they were watched. [Most Are Still
+This is a **Kaplan-Meier curve**, the estimated share still alive at each time,
+counting each patient for as long as they were watched. [Most Are Still
 Alive](/lectures/statistics/survival/) builds one by hand. A small tick is a
 patient who was alive when last seen.
 
@@ -124,11 +131,12 @@ A step's height depends on who is left. In a class of three hundred, one
 absent pupil hardly moves the attendance. In a class of nine, everybody
 notices.
 
-The class here is the group still watched, which [the last
-chapter](/lectures/survival-analysis/time-zero/) called the **risk set**. Papers call its
-size the **number at risk** and print it under the curve, as in <a href="#fig-cliff" class="quarto-xref">Figure 1</a>. When
-the last death came, just short of eight years after that patient joined, the
-risk set held 9 people. One death among 9 takes
+The class here is the room, also called the
+[**risk set**](/lectures/survival-analysis/time-zero/), which holds those still
+watched who could die just then. Papers call its size the **number at risk** and
+print it under the curve, as in <a href="#fig-cliff" class="quarto-xref">Figure 1</a>. When the last death came,
+8.0 years after that patient joined, the risk set held
+9 people. One death among 9 takes
 a ninth of whatever share was left, so the curve fell from
 44 to 39 in 100.
 
@@ -140,9 +148,6 @@ of 310 patients were still being watched when the curve made its
 last step.
 
 {{% /lectures/keynumber %}}
-
-Compare that with a death earlier on.
-
 {{% lectures/table %}}
 <div class="table-scroll">
 
@@ -168,14 +173,14 @@ curve would end flat at 44. In a curve of all
 are watched there.
 
 The room empties most likely because of the calendar. People joined over years,
-so when counting stopped, late joiners had been watched for less long. The final report says that every patient could have been followed for
-five years or more, and in the whole file only
+so when counting stopped, late joiners had been watched for less long. The final
+report says that every patient could have been followed for five years or more, and in the whole file only
 14 of those alive were last seen
 sooner.
 
 So the cliff is one death among very few. It does not show that the eighth year
 is dangerous. "Then is the end of the curve wrong?" asks the doctor. It is
-unsure, and we can draw how unsure.
+uncertain, and the uncertainty can be drawn.
 
 {{% lectures/code %}}
 
@@ -225,12 +230,12 @@ sum(colon2$status == 0 & colon2$years < 5) # alive, seen < 5 y
 
 ## A band around the curve
 
-"About ten degrees, give or take two" tells you more than "ten". A curve can
-carry its give or take with it.
+A forecast of ten degrees, give or take two, tells you more than a forecast of
+ten. A curve can show its own margin in the same way.
 
 Every point has a **standard error**, the typical size of
 the wobble that chance gives it ([One Sample, a Thousand
-Times](/lectures/statistics/bootstrap/) shows where such a thing comes from).
+Times](/lectures/statistics/bootstrap/) shows how).
 From it we get, at each time, a range of plausible values for the true share
 alive, a **95% confidence interval**. Drawn along the curve, these make the band
 of <a href="#fig-band" class="quarto-xref">Figure 2</a>, which widens as the room empties.
@@ -378,10 +383,6 @@ round(100 * upper, 2)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Each slice of the band makes its own promise, which is easy to read as more than
-it is.
-
 {{% lectures/code %}}
 
 ``` r
@@ -434,8 +435,8 @@ Three ways to make the band
 band was built one moment at a time, like a promise to be punctual on any given
 day. That is weaker than a promise never to be late all year.
 
-To count how often it strays we need to know the true curve, so **we simulate**.
-We choose a curve that looks like ours, invent 2,000 trials of
+To count how often it strays we need to know the true curve, so we simulate.
+We choose a curve that looks like this one, invent 2,000 trials of
 310 patients each, and check every band against it.
 
 At five years the band held the simulated truth in
@@ -446,7 +447,7 @@ all the way, from three months to 7.4 years, in only
 A band for the whole curve has to be wider, here
 1.5 times as wide. It held the whole curve in
 93 trials of 100, close to what was asked of it.
-<a href="#fig-whole" class="quarto-xref">Figure 3</a> draws both for our patients.
+<a href="#fig-whole" class="quarto-xref">Figure 3</a> draws both for the levamisole group.
 
 <figure id="fig-whole">
 <img src="figures/fig-whole-1.svg" alt="The survival curve from 3 months to 7.4 years, with a shaded band around it and two dashed lines outside the shade. The dashed lines are about 1.5 times as far from the curve as the edges of the shade." loading="lazy">
@@ -482,9 +483,6 @@ and 92.7 for the simultaneous one. The last is a
 little short of 95, as a large-sample method can be.
 
 {{% /lectures/deeper %}}
-
-The band also helps with a question people ask early: when will half be gone?
-
 {{% lectures/code %}}
 
 ``` r
@@ -568,7 +566,7 @@ The average survival needs the date of the last death, and many patients are
 still alive. The middle does not. The **median survival** is the time at which
 the curve crosses one half.
 
-We can read it off <a href="#fig-band" class="quarto-xref">Figure 2</a> with a finger. The dotted line meets the curve at
+We read it off <a href="#fig-band" class="quarto-xref">Figure 2</a>. The dotted line meets the curve at
 5.9 years. It meets the lower edge of the band at
 4.1 years, the lower limit of the median. The upper limit
 would be where it meets the upper edge. It never does, though it ends only a
@@ -576,8 +574,8 @@ hair above, at 50.04 in 100. So the report reads:
 median survival 5.9 years, 95% confidence interval from
 4.1 years to **not reached**.
 
-"Not reached" means that the data cannot say how late halfway might be, not that
-half will live for ever.
+"Not reached" means that the data cannot say how late halfway might be. It does
+not mean that half will live for ever.
 
 Nor is the median a forecast for the person in front of you. Half of this group
 died sooner, and many were still alive years later. No patient today should hear
@@ -586,8 +584,8 @@ this number as theirs. It belongs to people in a trial of the 1980s.
 ## How long did we watch?
 
 "How long did you follow these people, anyway?" asks the doctor. A report should
-say. The obvious answer is the middle of all the times on file. We try it on five
-real patients from the group.
+say. A first idea is to take the middle of all the times on file. We try it on
+five real patients from the group.
 
 {{% lectures/walkthrough id="2" %}}
 How long did we watch five patients?
@@ -603,7 +601,7 @@ How long did we watch five patients?
     prepared to watch.
 
 3.  Ask instead how long we would have watched each, had nobody died. For D and E
-    we know: our watching ended by itself. For A, B and C we know only that it
+    we know it, since their watching ended by itself. For A, B and C we know only that it
     would have lasted longer than their lives.
 
 4.  All three died before D's watching ended, so D and E alone show where it
@@ -614,8 +612,8 @@ How long did we watch five patients?
 
 {{% lectures/result %}}
 
-We watched for about 6.7 years, not
-2.6.
+We watched for about 6.7 years. The
+middle of the five times, 2.6, is far too short.
 
 {{% /lectures/result %}}
 {{% lectures/code %}}
@@ -657,7 +655,7 @@ quantile(turned, 0.5)$quantile
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-Step 3 has a familiar shape. A time known only to be longer than something is
+A time known only to be longer than something is
 censored, and we have a curve for that. We swap the roles. The end of watching
 becomes the event we wait for, and death is what hides it. This is the **reverse
 Kaplan-Meier** method.[^4]
@@ -667,12 +665,12 @@ Kaplan-Meier** method.[^4]
 <figcaption>Figure 4: The curve turned round: the share we would still be watching if nobody had died. It crosses half at the median follow-up.</figcaption>
 </figure>
 
-For our group the **median follow-up** is
+For the levamisole group the **median follow-up** is
 6.5 years (95% confidence interval
 6.4 to
 6.8). For all 929 it is
 6.4, close to the 6.5 years of the final
-report. The middle of all the times in our group, deaths included, is
+report. The middle of all the times in the group, deaths included, is
 only 5.2.
 
 {{% lectures/deeper %}}
@@ -703,10 +701,6 @@ does not show whether follow-up was complete, so also report how many were lost
 before the planned end, in each group.
 
 {{% /lectures/deeper %}}
-
-Median follow-up says how long the study looked, not yet where the picture
-should end.
-
 {{% lectures/code %}}
 
 ``` r
@@ -770,31 +764,27 @@ ggplot(back, aes(t, 100 * s)) +
 
 ## Where the curve should stop
 
-"Where do I cut it off, then?" asks the doctor. No law fixes the place. How far a
-plot should run is one of the matters that Pocock and colleagues take up in their
-advice on survival plots, along with showing how many are still followed and how
-uncertain the curve is.[^5]
+"Where do I cut it off, then?" asks the doctor. No law fixes the place, though
+Pocock and colleagues discuss it in their advice on survival plots.[^5]
 
-A rule stated before looking beats a cut chosen by eye. Ours is to
-stop when fewer than one patient in ten of the group is still watched. Here that
-is at 7.4 years. The part cut off holds
+We state a rule before looking, so that nobody can choose the cut by eye. Ours
+is to stop when fewer than one patient in ten of the group is still watched. Here
+that is at 7.4 years. The part cut off holds
 2 deaths, which take the curve from
 46 to
 39. They stay in the counts and in the text. Only the line
 is not drawn that far.
 
-One in five would be stricter. A tail drawn without numbers at risk is the one
-thing hard to defend.
+A stricter rule, or the whole curve with its band, can also be defended. A bare
+tail without numbers at risk cannot.
 
 {{% lectures/takeaway %}}
 
-Believe a curve as far as there are people under it, and only as closely as its
-band.
+The doctor's cliff was one death among 9 patients still being
+watched, and just after it the plausible values run from
+28 to 50 in 100 alive.
 
 {{% /lectures/takeaway %}}
-
-Now draw it so that a reader can do the same.
-
 {{% lectures/code %}}
 
 ``` r
@@ -816,7 +806,7 @@ sum(lev$status == 1 & lev$years > stop_at)
 
 ## Draw it so that others can read it
 
-A reader of a paper has only the picture. <a href="#fig-paper" class="quarto-xref">Figure 5</a> carries what is needed: the
+<a href="#fig-paper" class="quarto-xref">Figure 5</a> gives the reader of a paper what is needed, which is the
 curve with its band and ticks, a time axis that stops where we decided, a
 vertical axis from zero, and the numbers at risk.
 
@@ -855,14 +845,17 @@ Check before it leaves your desk:
 
 {{% /lectures/deeper %}}
 
-The doctor puts the figure down, with the cliff now past its edge. What lies
-beyond the last step is not in the data, and [After the Trial
-Ends](/lectures/health-economics/survival/) shows what it takes to go there.
+The doctor holds the finished figure, with the cliff past its right edge, and
+asks once more about the eighth year.
 
-That makes one curve we can read. There are two more in this trial. Put a second
-on the same page, and the doctor will ask whether the gap between them is the
-drug or the last few patients. That is [Two Curves, One
-Question](/lectures/survival-analysis/logrank/).
+The figure stops at 7.4 years because fewer than one patient in
+ten was still watched there, you say. The 2
+later deaths are reported in the text, and they took the estimate from
+46 to 39 in 100.
+Nothing in these data lies beyond the last step, and [After the Trial
+Ends](/lectures/health-economics/survival/) shows what it takes to go further. As
+for the eighth year, one patient of 9 died near the end of it,
+and we cannot tell from that whether it is a dangerous year.
 
 {{% lectures/code %}}
 

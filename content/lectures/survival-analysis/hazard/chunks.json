@@ -13,7 +13,7 @@
     },
     "fig-cumhaz": {
       "alt": "Two panels. In the cohort, over 15 years, the total curves upwards to 0.29 and lies under the straight dotted line. In the lung cancer trial, over 999 days, the total climbs fast at first and then more slowly, lying mostly above the dotted line.",
-      "caption": "Danger built up. The dotted straight line is what a steady hazard would draw. Our cohort sags below it: the danger rises. The trial bulges above it for most of the way: the danger falls.",
+      "caption": "Danger built up. The dotted straight line is what a steady hazard would draw. The US cohort sags below it, so its danger rises. The trial bulges above it for most of the way, so its danger falls.",
       "code": "total <- function(fit, name) {\n  data.frame(t = c(0, fit$time), H = c(0, fit$cumhaz),\n             who = name)\n}\nall_cohort <- survfit(Surv(years, died) ~ 1, data = cohort)\nnames2 <- c(\"Our cohort (years)\", \"Lung cancer trial (days)\")\nbuilt <- rbind(total(all_cohort, names2[1]),\n               total(whole, names2[2]))\nbuilt$who <- factor(built$who, levels = names2)\nends <- do.call(rbind, lapply(split(built, built$who),\n                              function(x) x[nrow(x), ]))\nggplot(built, aes(t, H)) +\n  geom_segment(data = ends, aes(x = 0, y = 0, xend = t, yend = H),\n               linetype = \"dotted\") +\n  geom_step(colour = \"#0f7981\", linewidth = 0.9) +\n  facet_wrap(~who, ncol = 1, scales = \"free\") +\n  labs(x = \"Time since the start\", y = \"Danger built up\")",
       "figure": "figures/fig-cumhaz-1.svg",
       "output": ""
@@ -175,8 +175,8 @@
     "content/lectures/survival-analysis/hazard/figures/fig-real-1.svg": "f913eee9137161677d7c569709f99c120514b6a520631634ab936604d594e727",
     "content/lectures/survival-analysis/hazard/figures/fig-sim-1.svg": "305cc02855895be20a1ff81eda84c3dfa699981e8c73f7fbbc703b70e0ae350a",
     "content/lectures/survival-analysis/hazard/figures/fig-weibull-1.svg": "ef7aedda04a92c1dd26d61e57c798fe093530a3de535bee03e5ced2a526b2731",
-    "content/lectures/survival-analysis/hazard/index.md": "d34eae3ed25e259b9db9a680aa1a4d148791845d02f4e7ae13497d860850f16d",
-    "content/lectures/survival-analysis/hazard/index.qmd": "a519e58d717b90d7401dd22f631444dc920a9066a986cb5c2dac22160f1e4ad0",
+    "content/lectures/survival-analysis/hazard/index.md": "a5f951699c5baa5cc28c9a7026f3f6bc487512edbd643e38a60090b1b0c7cdf4",
+    "content/lectures/survival-analysis/hazard/index.qmd": "222fa3d4a4f937a1c2b5320faf799d731ada0d21f9f78fa369399cf5f69d88b1",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",

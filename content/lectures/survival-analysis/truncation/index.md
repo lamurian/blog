@@ -18,15 +18,16 @@ params:
 ---
 
 
-The doctor reaches for a bigger file, where surely everybody is accounted for.
+The doctor has found a big file and looks relieved. The folder at our heart
+clinic, where you look after the numbers, still follows nobody, so the two of
+you have to learn on [other people's
+studies](/lectures/survival-analysis/time-zero/).
 
-"Thousands of adults," says the doctor, "and nobody in our study died before 40."
+"Thousands of adults," says the doctor, "and nobody in the whole file died
+before 40."
 
 "Of course not," says the statistician. "To join, you had to be examined between
 40 and 79, and for that you had to be alive."
-
-[Some people we counted too early](/lectures/survival-analysis/time-dependent/). Others
-we never met. What can we do about what we never saw?
 
 {{% lectures/code %}}
 
@@ -60,12 +61,11 @@ Think of a school reunion at fifty. Ask around the room who died at thirty.
 Nobody did. That says nothing about the class, since whoever died at thirty sent
 no reply to the invitation.
 
-A health survey invites in the same way. Ours are the US adults of
-[When Does the Clock Start?](/lectures/survival-analysis/time-zero/):
-9,218 people examined by a national health survey from 2005 to
-2010. Public death records say who had died by the end of 2019, with a few
-details altered to protect people. Our figures, unweighted,
-speak for these people, not for all US adults.
+A health survey invites in the same way. Its file holds 9,218 US
+adults of 40 to 79, examined from 2005 to 2010 and followed to the end of 2019.
+Public death records say who had died, and a few details have been changed so
+that nobody can be recognised. The figures are unweighted, so they speak for
+these adults alone.
 
 To ask how death depends on age, we start the clock at birth. Each person is
 watched from the age of the examination to the age at which we last know of them.
@@ -73,7 +73,7 @@ Joining the watch after the clock has started is **late entry**. Somebody born i
 the same year who died before the survey came round is nowhere in the file. Data
 that lack people for this reason are **left truncated**.
 
-This is easy to confuse with censoring. <a href="#tbl-kinds" class="quarto-xref">Table 1</a> tells them apart.
+<a href="#tbl-kinds" class="quarto-xref">Table 1</a> sets it beside censoring.
 
 {{% lectures/table id="tbl-kinds" %}}
 <div class="table-scroll">
@@ -89,14 +89,16 @@ This is easy to confuse with censoring. <a href="#tbl-kinds" class="quarto-xref"
 Table 1: Three ways of not seeing.
 {{% /lectures/table %}}
 
-Censoring blurs a person's time. Truncation removes the person.
+A censored person is in the file with part of a time. A truncated one may be
+missing altogether.
 
 ## Count only those in the room
 
-We cannot invite the dead. A death at 63 should be compared only with people whose death at 63 we would also have heard
-about. They are the **risk set**, the people in the room at that moment.
+We cannot invite the dead. A death at 63 should be compared only with people
+whose death at 63 we would also have heard about. They are the **risk set**,
+the people in the room at that moment.
 
-<a href="#fig-six" class="quarto-xref">Figure 1</a> shows six of our US adults, picked by hand, whom you have met before.
+<a href="#fig-six" class="quarto-xref">Figure 1</a> shows six of the US adults, picked by hand.
 
 <figure id="fig-six">
 <img src="figures/fig-six-1.svg" alt="Six horizontal lines, people A to F, on an axis of age. They start at ages 45, 52, 58, 66, 71, 77. Dashed vertical lines stand at the three deaths, at ages 63.2, 72.9 and 79.8. Each dashed line crosses only two of the six lines." loading="lazy">
@@ -106,8 +108,8 @@ about. They are the **risk set**, the people in the room at that moment.
 Who was in the room at each death?
 <!--slot-->
 
-1.  Three of the six died: B at 63.2, D at
-    72.9 and F at 79.8.
+1.  Of the six, B died at 63.2, D at 72.9 and F
+    at 79.8.
 
 2.  At each death, count those who had joined and not yet left. When B died,
     D, E and F had not joined, and A was last seen at 59.7.
@@ -257,21 +259,12 @@ would never have heard of them.
 2.4 years
 <!--slot-->
 
-is added to the age by which half have died when people are counted before we
-met them: from 83.1 (plausible values
+is added to the age by which half have died when people are counted before we met them. It moves from
+83.1 (plausible values
 82.4 to 83.7) to
 85.5.
 
 {{% /lectures/keynumber %}}
-
-The rule behind the repair is short.
-
-{{% lectures/takeaway %}}
-
-Count a person only from the moment at which you could have seen the event happen
-to them.
-
-{{% /lectures/takeaway %}}
 
 The honest curve speaks only of those alive at 40. It also takes for granted that somebody who joins at 70 fares from then on
 like those already watched at 70. And it pieces one life together from people
@@ -366,16 +359,15 @@ round(checks, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-On simulated people, whose truth we set ourselves, counting from the joining age
-lands close to that truth.
+We let the computer make people whose ages at death we know. Counting each from
+the joining age lands close to the truth we set.
 
 {{% lectures/deeper %}}
 A test on simulated people, where the truth is known
 <!--slot-->
 
-We **simulate** people whose ages at death we draw ourselves. Each is invited at
-a random age from 40 to 79, only the living join, and each is watched for 12
-years. Nobody in this box exists.
+The computer draws each person's age at death. Each is invited at a random age
+from 40 to 79, only the living join, and each is watched for 12 years.
 
 Of those alive at 40, 81.1 in 100 are in truth alive at
 70. Counting from the joining age gives 81.9, and
@@ -453,9 +445,6 @@ rbind(truth = c(8, 85), with_entry, without,
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Late entry has a second price, paid at the young end of the curve.
-
 {{% lectures/code %}}
 
 ``` r
@@ -514,8 +503,9 @@ A test on simulated people, where the truth is known
 
 ## A room with seven people
 
-Only people examined young can be in the room at young ages. In the whole file
-that is still hundreds. In a smaller group it is not.
+Late entry also costs something at the young end of the curve. Only people
+examined young can be in the room at young ages. In the whole file that is still
+hundreds, but in a smaller group it may be a handful.
 752 people said at the examination that they had been told
 of coronary heart disease or a heart attack. <a href="#fig-heart" class="quarto-xref">Figure 3</a> draws their survival by
 age, and under it the number being watched.
@@ -528,16 +518,16 @@ age, and under it the number being watched.
 The first death in this group comes at age 40.6, when
 7 people are being watched. One of 7 is
 14 in 100, and the curve drops by that much in one step.
-Then it lies flat until 51.1. That is no safe decade: few were
-watched, and none of them happened to die.
+Then it lies flat until 51.1. Those years were no safer. Few
+people were watched, and none of them happened to die.
 
 Every later point carries that step. Counted from 40,
 48 in 100 are alive at 70. Counted from 50,
 56 are. The questions differ, and the bridge between
 them rests on one death among 7 people.
 
-So start the curve where the room holds a fair number of people, say so, and
-print the numbers in the room. Choose that age beforehand. We chose
+So start the curve where the room holds a fair number of people, say at which
+age, and print the numbers in the room. Choose that age beforehand. We chose
 50 with the curve in front of us, which is the weaker way. Of those in this group
 alive at 50, half had died by age 71.8
 (plausible values 69.5 to
@@ -626,15 +616,16 @@ ggplot(top, aes(age, y)) +
 People we do meet have unseen moments. The milk was fine on Monday and sour on
 Thursday, and nobody saw it turn.
 
-The liver patients of [The Baseline Nobody Needs](/lectures/survival-analysis/cox/) were
-in a trial at the Mayo Clinic from 1974 to 1984. Their disease slowly destroys
+The doctor turns to another study, 312 patients in a Mayo Clinic
+trial of 1974 to 1984, whose [livers](/lectures/survival-analysis/cox/) were
+failing. Their disease slowly destroys
 the small bile ducts of the liver. They were due back after six months, after a
 year and then yearly, with extra visits in between, often because they were doing
 worse. At the visits it was noted whether fluid had collected in the belly, called
 **ascites**. How long until it does?
 
-Of 312 patients, 24 had it at the first visit:
-left censored. Of the 288 who started without it, 79 were found
+Of 312 patients, 24 had it at the first visit,
+so they are left censored. Of the 288 who started without it, 79 were found
 with it later. It came after the last visit without it, and no later than the
 first visit with it. That is **interval censoring**, and
 <a href="#fig-stretches" class="quarto-xref">Figure 4</a> shows six patients.
@@ -645,7 +636,7 @@ first visit with it. That is **interval censoring**, and
 </figure>
 
 Half of the stretches are shorter than 1.0 years, and the
-longest is 3.7. We need not guess a day inside it. We can ask how often a
+longest is 3.7. Instead of guessing a day inside, we ask how often a
 given curve would produce "between these two visits".
 
 {{% lectures/walkthrough id="2" %}}
@@ -829,7 +820,7 @@ Which of two guesses fits three records better?
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## The date of the visit is not the date
+## What the visit date gets wrong
 
 One shortcut enters the date of the visit as the date of the event. Another takes
 the day halfway between the two visits. <a href="#fig-three" class="quarto-xref">Figure 5</a> tries all three ways.
@@ -843,12 +834,12 @@ With both visits kept, the curve puts the share with fluid by three years at
 about 20 in 100. A smooth curve through the same records says
 19, with plausible values from 15 to
 24 (a 95% confidence interval). The visit date says
-16: that date is never early and nearly always late, so
+16. That date is never early and nearly always late, so
 patients look better off than they were. The halfway day says
 19, close here.
 
-Is the halfway day always so kind? To know, we need a truth, so **we simulate**.
-We invent two groups of 2,000 patients in whom the fluid comes in exactly the
+"Is the halfway day always so close?" asks the doctor. To know, we need a truth,
+so the computer makes two groups of 2,000 patients in whom the fluid comes in exactly the
 same way, half of them having it within two years. One group is seen every six
 months, the other every two years.
 
@@ -865,7 +856,7 @@ months, the other every two years.
 </div>
 
 <!--slot-->
-Table 2: Simulated patients: years by which half have the fluid, read from smooth curves. The truth is 2 years in both groups.
+Table 2: Years by which half the simulated patients have the fluid, read from smooth curves. The truth is 2 years in both groups.
 {{% /lectures/table %}}
 
 In the first row of <a href="#tbl-sim" class="quarto-xref">Table 2</a>, the visit date invents a difference of about
@@ -873,18 +864,19 @@ a year between two
 groups that do not differ at all. The halfway day invents a smaller one. Only the
 method that keeps both visits finds the two groups alike, and close to the truth.
 
-So the halfway day does little harm when the gaps are short next to the times you
-are measuring, and alike in the groups you compare. Cancer trials meet this when
-growth of a tumour is seen only on scans: the scan date puts it too late, and
-wider gaps make it later still.[^4] A tutorial on such data warns that
+The halfway day does little harm when the gaps are short next to the times you
+measure, and alike in the groups you compare. Cancer trials meet this when
+growth of a tumour is seen only on scans, because the scan date puts it too
+late and wider gaps make it later still.[^4] A tutorial on such data warns that
 shortcuts can mislead and tend to make the answer look surer than it is.[^5]
 
-Our liver curve has soft spots. It takes for granted that the timing of visits
+The liver curve has soft spots. It takes for granted that the timing of visits
 has nothing to do with the fluid, yet extra visits were often made because a
 patient was worse. Of those never seen with it, 65 died. We
 stop their clocks at the last visit, so the curve is no forecast of how many will
-ever have it: death is a [competing event](/lectures/statistics/survival/). And
-fluid can go again, so our event is the first time it was found.
+ever have it, because death is a [competing
+event](/lectures/statistics/survival/). And
+fluid can go again, so the event counted here is the first time it was found.
 
 {{% lectures/deeper %}}
 The likelihood of what was never seen, written out
@@ -964,7 +956,7 @@ round(shapes, 2)
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
 
-The free curve has a recipe too.
+The free curve can even be found by hand.
 
 {{% lectures/deeper %}}
 Intervals in R, the free curve by hand, and what to report
@@ -1111,22 +1103,26 @@ Intervals in R, the free curve by hand, and what to report
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell the doctor
+## The doctor wants it in writing
 
-"So what do I do?" asks the doctor. Say which kind of unseen it is. For people
-who could not join, record when the others joined, claim nothing about earlier
-times, and watch the size of the room. For moments between visits, keep both
-visits and invent no date.
+{{% lectures/takeaway %}}
 
-The doctor leafs through the liver file. "So the fluid comes, and later they
-die."
+Counted from the age they joined, half of the US adults alive at 40 had died by
+83.1; counted before we met them, by
+85.5. Fluid by three years was 20 in
+100 with both visits kept and 16 with the visit date.
 
-"Some do," says the statistician. "Some die without it, and some get a new liver
-first."
+{{% /lectures/takeaway %}}
 
-We followed one clock to one end. But fluid in the belly is one station on the
-way, and there are others. That is [From Well to Ill to
-Dead](/lectures/survival-analysis/multi-state/).
+The adults were examined from 2005 to 2010 and the liver patients from 1974 to
+1984, so neither figure is one to quote to a patient today.
+
+"Write it down," says the doctor, "as you would want it done for our own
+patients."
+
+You write. Count people from when they could be seen, and write down
+when that was. Keep both visits, the last without the sign and the first with
+it.
 
 [^1]: Tsai, W.-Y., Jewell, N. P., & Wang, M.-C. (1987). A note on the
     product-limit estimator under right censoring and left truncation.

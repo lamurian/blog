@@ -1,9 +1,9 @@
 ---
 title: What Do We Tell This Patient?
 description: >-
-  A patient asks how long she has. We say what a model can honestly answer, test
-  its forecasts on patients from another country, find the order right and the
-  numbers wrong, and repair them.
+  A patient asks how long. We say what a model can honestly answer, test its
+  forecasts on patients from another country, find that the order holds and the
+  numbers do not, and repair them.
 date: 2021-11-27T00:00:00.000Z
 weight: 130
 tags:
@@ -18,19 +18,20 @@ params:
 ---
 
 
-"A patient asked me this morning," says the doctor. "And I? How long do I
-have?"
+"A patient asked me, 'And I? How long do I have?'" says the doctor. "The
+patient is back at four. What do I say?"
 
-[It Came Back](/lectures/survival-analysis/recurrent/) counted events in groups. A patient
-asks about one person.
+The question lands on you, who look after the numbers at [the heart
+clinic](/lectures/survival-analysis/time-zero/). This patient has just been
+operated on, elsewhere, for breast cancer. The clinic's folder of 303 heart
+patients cannot help, since it holds nothing about what came after their
+examination.
 
-We invent an example, so that nobody's own story is told. A woman has
-just been operated on for breast cancer. The cancer was also found in three
-lymph nodes, which doctors call **positive nodes**. The tumour measured between
-2 and 5 centimetres and was of grade 3, the most abnormal. She will have
-chemotherapy and no hormone treatment.
-
-"So give her a number," says the doctor.
+The patient is invented, so that nobody's own story is told. The cancer was also
+found in three lymph nodes, which doctors call **positive nodes**. The tumour
+measured between 2 and 5 centimetres and was of grade 3. **Grade** says how
+abnormal the cells look, and 3 is the most abnormal. The plan is chemotherapy
+and no hormone treatment. "A number," says the doctor, "is all I ask."
 
 {{% lectures/code %}}
 
@@ -73,53 +74,48 @@ c(germany = nrow(away), events = sum(away$event))
 
 ## One number is not an answer
 
-We borrow 1,546 patients from the Rotterdam tumour
-bank. They had positive nodes and were operated on between
-1978 and 1993.[^1] For each we time the first
-of two events, the cancer coming back or death, and we follow nobody past five
-years. These are real people.
+Others have been where the patient is now. Of the 2,982
+patients with breast cancer in a Rotterdam tumour bank, we take the
+1,546 with positive nodes, operated on between 1978
+and 1993.[^1] For each we time the first of two events, the
+cancer coming back or death, and we follow nobody past five years. Some deaths
+in the file are dated after the last check for a return, and we count them.
 
-Only 25 of them match her in nodes, size, grade and treatment, too few
-to go on. So we let all of them help, through a [Cox
-model](/lectures/survival-analysis/cox/). It uses the number of positive nodes, the size
-of the tumour, its **grade** (how abnormal the cells look), the tumour's
-receptors for the hormone progesterone (hers are middling), and whether hormones
-and chemotherapy are given.
+Only 25 of them match the patient in nodes, size, grade and
+treatment, too few to go on. So all of them help, through a [Cox
+model](/lectures/survival-analysis/cox/) of nodes, size, grade, the tumour's
+receptors for the hormone progesterone (the patient's are middling), hormones
+and chemotherapy.
 
-Our first try is the number the doctor wants: a time. The model's curve for
-people like her falls to one half at 4.8 years. "So she has
-about 5 years," says the doctor. <a href="#fig-hundred" class="quarto-xref">Figure 1</a> shows what that sentence
+The doctor wants a time, so we try that first. The model's curve for people like
+the patient falls to one half at 4.8 years. "So about
+5 years," says the doctor. <a href="#fig-hundred" class="quarto-xref">Figure 1</a> shows what that sentence
 throws away.
 
 <figure id="fig-hundred">
 <img src="figures/fig-hundred-1.svg" alt="A grid of 100 squares. 10 are marked year 1, 15 year 2, 11 year 3, 9 year 4 and 6 year 5. The other 49, blank, are alive with no return of the cancer after five years." loading="lazy">
-<figcaption>Figure 1: One hundred people like her, by the model. A number is the year in which the cancer came back or the person died; 49 are alive with no return after five years.</figcaption>
+<figcaption>Figure 1: One hundred people like the patient, by the model. A number is the year in which the cancer came back or the person died; 49 are alive with no return after five years.</figcaption>
 </figure>
 
 In the first year 10 of the hundred have the cancer back, or die, and
 in the second another 15. At the other end, 49 pass five
-years with no return. We cannot tell which square is hers.
+years with no return.
 
 {{% lectures/keynumber %}}
 49
 <!--slot-->
 
-of 100 people like her are alive with no return of the cancer five years after
-the operation, by the Rotterdam model (95% confidence interval
-44 to 55).
+of 100 people like the patient are alive with no return of the cancer five years
+after the operation, by the Rotterdam model. Values from
+44 to 55 are plausible (a 95%
+confidence interval).
 
 {{% /lectures/keynumber %}}
 
-There are two kinds of not knowing. The interval is doubt about the share,
-and more patients would narrow it. The spread across the hundred is about one
-person, and a million patients would not remove it. Better measurements might
-narrow it, but those we have cannot give her a date.
+The interval is doubt about the share, and more patients would narrow it. Which
+of the hundred the patient will turn out to be is another doubt, and a million
+patients would not settle it. The share can at least be tested.
 
-{{% lectures/takeaway %}}
-
-A good model gives a share for people like you. It does not give a date for you.
-
-{{% /lectures/takeaway %}}
 {{% lectures/deeper %}}
 The model written out, and the choices behind it
 <!--slot-->
@@ -132,17 +128,18 @@ $$S(t \mid x) = S_0(t)^{\exp(\beta^\top x)}$$
 \(S_0\) is the [baseline](/lectures/survival-analysis/cox/) curve, \(\beta\) the weights,
 \(\beta^\top x\) the score. Anybody who is to use or test the model needs
 **both**. Here \(S_0(5) = 0.592\) for the reference patient (one positive
-node, a tumour up to 2 cm, grade 2, no receptor, no treatment), and her score is
-0.30.
+node, a tumour up to 2 cm, grade 2, no receptor, no treatment), and the
+patient's score is 0.30.
 
 **Same patients, same outcome.** The German file holds only patients with
 positive nodes, so we kept only those in Rotterdam. In Germany each record
 runs to the first of return, death and last contact. Royston and Altman, and
-McLernon and colleagues, used these two files to show how a model is tested. In Rotterdam some deaths are on
-file from after the day the watch for a return had stopped. We count them, as
-McLernon and colleagues do. Tumour size
-comes in three classes in Rotterdam, so we cut the German millimetres the same
-way, and we set grades 1 and 2 against grade 3.
+McLernon and colleagues, used these two files to show how a model is tested. In
+Rotterdam some deaths are on file from after the day the watch for a return had
+stopped, as [Time That Stretches](/lectures/survival-analysis/aft/) warns. We
+count them, as McLernon and colleagues do. Tumour size comes in three classes in
+Rotterdam, so we cut the German millimetres the same way, and we set grades 1
+and 2 against grade 3.
 
 Stopping the watch at the last check for a return instead changes the count of
 events from 859 to 853, and little
@@ -226,9 +223,6 @@ round(c(without_age = concordance(model)$concordance,
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Before anyone repeats that share, it has to be tested.
-
 {{% lectures/code %}}
 
 ``` r
@@ -288,18 +282,17 @@ The model written out, and the choices behind it
 
 ## Who is in more danger?
 
-Start with a modest demand. Take two patients. The one to whom the model gives
-the lower share should be the first to have the cancer come back, or die.
-<a href="#fig-five" class="quarto-xref">Figure 2</a> shows five real patients from Rotterdam, picked by hand, each with
-the model's forecast.
+Take two patients. The one to whom the model gives the lower share should be
+the first to have the cancer come back, or die. <a href="#fig-five" class="quarto-xref">Figure 2</a> shows five real patients from
+Rotterdam, picked by hand, each with the model's forecast.
 
 <figure id="fig-five">
 <img src="figures/fig-five-1.svg" alt="Five horizontal lines over five years. A, forecast 44, ends in a cross at 1.2 years. B, 56, ends in an open circle at 1.8 years. C, 62, a cross at 2.4. D, 34, a cross at 3.7. E, 70, reaches five years." loading="lazy">
 <figcaption>Figure 2: Five patients and what the model said: how many of 100 like each would be alive with no return at five years. A cross is a return or a death.</figcaption>
 </figure>
 
-B was lost to view: still free of both when the record stops. Such a time is
-**censored**.
+B was lost to view, still free of both events when the record stops. Such a time
+is [**censored**](/lectures/survival-analysis/time-zero/).
 
 {{% lectures/walkthrough id="1" %}}
 How often does the model get the order right?
@@ -310,17 +303,17 @@ How often does the model get the order right?
 2.  Three pairs cannot say. B was lost at 1.8 years, before
     C, D or E had reached an end, so B's event may have come before or after.
 
-    B with C, B with D, B with E: set aside
+    so B with C, D and E are set aside
 
-3.  B with A can say: A's event came first, while B was still free.
+3.  B with A can say, because A's event came first, while B was still free.
 
-    usable pairs: 10 − 3 = 7
+    10 − 3 = 7 usable pairs
 
 4.  In a usable pair the model is right if the one who was first had the lower
     share. It is wrong twice. D was given 34, less than A and C
     were given, yet lasted longer than both.
 
-    right: 5 of 7
+    right in 5 of 7
 
 {{% lectures/result %}}
 
@@ -357,16 +350,15 @@ concordance(Surv(years, event) ~ share, data = five)$concordance
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-This share is the **concordance**, or C-index: a coin scores 0.5, a perfect
+This share is the **concordance**, or C-index. A coin scores 0.5 and a perfect
 order 1. It is cousin to the
 [area under the curve](/lectures/artificial-intelligence/evaluation/) for yes or
 no outcomes.
 
-Over all 1,546 patients it is
-0.69 (95% confidence interval
-0.67 to 0.71): far better than
-a coin, and far from sure. It takes for granted that those lost to view would
-have fared like those who stayed.
+Over all 1,546 patients it is 0.69 (95%
+interval 0.67 to 0.71), far
+better than a coin and far from sure. The score is fair only if the patients
+lost to view went on as the others did.
 
 {{% lectures/code %}}
 
@@ -424,14 +416,15 @@ round(ci_of(at_home), 3)
 ## The model has seen these patients
 
 That score flatters, since the same patients set the weights and then graded
-them. This is **optimism**, and as in
-[Does It Work in Budapest?](/lectures/statistics/selection/) we measure it with
-the [bootstrap](/lectures/statistics/bootstrap/).
+them. The flattery is called **optimism**. As in
+[Does It Work in Budapest?](/lectures/statistics/selection/), we measure it with
+the [bootstrap](/lectures/statistics/bootstrap/), which redraws the patients
+many times and fits the model afresh to each draw.
 
-It takes the score from 0.691 to
+Taking optimism off moves the score from 0.691 to
 0.689. Seven weights and
-859 events leave little room for flattery. With few
-patients there is much more.
+859 events leave little room for flattery. The corrected
+score still speaks only for new patients from the same place and years.
 
 {{% lectures/deeper %}}
 Concordance with censoring, and optimism with 100 patients
@@ -483,9 +476,6 @@ round(rowMeans(small), 3)
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-But it speaks only for new patients from the same place and years.
-
 {{% lectures/code %}}
 
 ``` r
@@ -516,14 +506,14 @@ Concordance with censoring, and optimism with 100 patients
 
 ## Sent to another country
 
-The test that counts is **external validation**: take the finished model to
-patients from elsewhere and change no weight. Our test patients come from a
-trial of the
-German Breast Cancer Study Group, run from 1984 to 1989, with
-686 patients, all with positive nodes.
+The harder test is **external validation**. We take the finished model to
+patients from elsewhere and change no weight. These are the
+686 patients of a German breast cancer trial, run from 1984 to
+1989 by the German Breast Cancer Study Group, all with positive nodes.
 
-They are not the Rotterdam patients (<a href="#tbl-who" class="quarto-xref">Table 1</a>). Every arm of the trial had chemotherapy.[^3] Patients who
-would not let chance decide chose one of those treatments.[^4]
+In <a href="#tbl-who" class="quarto-xref">Table 1</a> they differ from the Rotterdam patients. Every arm of the trial had
+chemotherapy.[^3] Patients who refused to have their treatment drawn
+by lot chose one themselves.[^4]
 
 {{% lectures/table id="tbl-who" %}}
 
@@ -542,8 +532,8 @@ would not let chance decide chose one of those treatments.[^4]
 Table 1: Two groups of patients with positive nodes, in every 100.
 {{% /lectures/table %}}
 
-Did the tumours differ in grade that much, or the pathologists who judged them?
-The files cannot say.
+The files cannot say whether the tumours differed so much in grade or the
+pathologists judged them differently.
 
 The order holds. The concordance in Germany is
 0.68 (0.65 to
@@ -575,31 +565,36 @@ round(ci_of(abroad), 3)
 
 ## The right order, the wrong numbers
 
-A patient does not hear a ranking. She hears "49 in 100". Do the numbers come
-true? This is **calibration**: of those told 60 in 100, about 60 in 100 should
-be free of both events at five years.
+The patient will hear "49 in 100" and no ranking, so the number
+has to come true. This is **calibration**. Of those told
+60 in 100, about 60 in 100 should be free of both events at five years.
 
 So we cut each country's patients into fifths by forecast, and set each fifth's
-average forecast beside the share in fact free, from a
-[Kaplan-Meier curve](/lectures/survival-analysis/curves/).
+average forecast beside the share in fact free. We read that share from a
+[Kaplan-Meier curve](/lectures/survival-analysis/curves/), which allows for
+people lost to view.
 
 <figure id="fig-calib">
 <img src="figures/fig-calib-1.svg" alt="Predicted against observed share alive without return at five years. The five Rotterdam points lie on or near the diagonal. All five German points lie below it, by 9 to 13 points in 100." loading="lazy">
 <figcaption>Figure 3: Forecast against what happened, in five groups from the worst forecast to the best, with 95% confidence intervals. On the dashed line the two agree.</figcaption>
 </figure>
 
-At home the points of <a href="#fig-calib" class="quarto-xref">Figure 3</a> sit close to the line, as they should. In Germany every point lies below it. On average the
-model said 59 in 100 would be free at five years. Only
-49 were (95% confidence interval
-45 to 54).
+At home the points of <a href="#fig-calib" class="quarto-xref">Figure 3</a> sit close to the line. In Germany every point
+lies below it. Over all the German patients the model said
+59 in 100 would be free at five years, and
+49 were (95% interval 45 to
+54).
 
-Concordance cannot see this: lower every forecast and nobody changes places.
-We cannot say why the German patients did worse. The treatment weights came from patients whose treatment nobody
-drew by lot, the drugs and doses may have differed, and so may the grading.
+Concordance cannot see this, because lowering every forecast keeps the order.
+We cannot say why the German patients did worse. Treatment was not drawn by lot
+in Rotterdam, and drugs, doses and grading may have differed.
 
 {{% lectures/takeaway %}}
 
-A model can put patients in the right order and still promise them too much.
+In Germany the model kept its order (concordance
+0.68, at home 0.69) and
+promised too much. It said 59 in 100 would be free at
+five years, and 49 were.
 
 {{% /lectures/takeaway %}}
 {{% lectures/code %}}
@@ -656,24 +651,24 @@ ggplot(both, aes(100 * said, 100 * seen, colour = place,
 
 ## Keep the order, move the level
 
-Must we start again? Not yet. The weights order the Germans well. What is off is
-the level, which lives in the [baseline](/lectures/survival-analysis/cox/), the curve
-that everybody shares. Changing it, with the weights left
-alone, is **recalibration**.
+The weights still order the German patients well. What is off is the level,
+which sits in the [baseline](/lectures/survival-analysis/cox/), the curve that
+everybody shares. Changing the baseline and leaving the weights alone is
+**recalibration**.
 
 {{% lectures/walkthrough id="2" %}}
-What becomes of her forecast in Germany?
+What becomes of the patient's forecast in Germany?
 <!--slot-->
 
-1.  Watch each German patient as long as the file does, up to five years, and add up the danger the
-    Rotterdam model gave each over that time. It gives the number of events the
-    model expected.
+1.  Watch each German patient as long as the file does, up to five years, and add
+    up the danger the Rotterdam model gave each over that time. The sum is the
+    number of events the model expected.
 
-    expected: 211 events
+    211 events expected
 
 2.  Count what happened.
 
-    seen: 285 events
+    285 events seen
 
 3.  Every hazard was too small by the same factor, we suppose.
 
@@ -685,7 +680,7 @@ What becomes of her forecast in Germany?
 
 {{% lectures/result %}}
 
-Her 49 in 100 would read about 38 in 100 among
+The 49 in 100 would read about 38 in 100 among
 patients like those in the German trial.
 
 {{% /lectures/result %}}
@@ -718,7 +713,7 @@ c(rotterdam = S[5], germany = S[5]^push)
 {{% /lectures/walkthrough %}}
 
 One factor for all five years is a crude repair. We can also rebuild the whole
-baseline from the German patients, keeping each patient's score. <a href="#fig-curves" class="quarto-xref">Figure 4</a>
+baseline from the German patients and keep each patient's score. <a href="#fig-curves" class="quarto-xref">Figure 4</a>
 shows why one might.
 
 <figure id="fig-curves">
@@ -726,10 +721,10 @@ shows why one might.
 <figcaption>Figure 4: German patients: what happened, the average forecast as brought from Rotterdam, and the same forecasts on a German baseline.</figcaption>
 </figure>
 
-The Rotterdam forecast was right for a year, and the gap opens later. With the
-German baseline her figure is 36 in 100, close to the
-38 of the single factor. Either repair learnt from the German
-patients' own fate, so it still needs a test on the next ones.
+The Rotterdam forecast was right for a year, and the gap opens later. With a
+German baseline the patient's figure is 36 in 100, close to the
+38 of the single factor. Both repairs learnt from what
+happened to the German patients, so they still need a test on later ones.
 
 {{% lectures/deeper %}}
 Calibration in numbers, and two repairs
@@ -754,6 +749,11 @@ happens to match the German level.
 
 It ranks less well at home, which is where we chose. Picking it now, because it
 suits the German numbers, would turn the test into part of the building.
+
+**Acting on a forecast** is a further question, about whether it does more good
+than treating everybody or nobody. A **decision curve** asks it. McLernon and
+colleagues drew one for a simpler model carried between these two files. At the
+thresholds they chose, it found no gain in Germany.[^5]
 
 **For a paper.** "In external validation the concordance was
 0.68. Mean predicted five-year recurrence-free
@@ -865,35 +865,37 @@ Calibration in numbers, and two repairs
 
 ## One score for both
 
-Ranking and calibration are two questions. Can one number carry both? Take each
-forecast as a share, and what happened as 1 for free of both at five years and 0
-for not. The average squared gap between them is the **Brier score**. Smaller is
-better. Saying "50 in 100" to everybody scores 0.25 exactly.
+Ranking and calibration are separate questions, and one number can answer to
+both. Take each forecast as a share, and what happened as 1 for free of both at
+five years and 0 for not. The average squared gap between the two is the **Brier
+score**, and smaller is better. Saying "50 in 100" to everybody scores exactly
+0.25.
 
-For B we do not know whether the answer is 1 or 0. Graf and colleagues set out
-the way round:[^5] B's place is shared among those watched longer.
+For B we do not know whether the answer is 1 or 0. Graf and colleagues showed a
+way round.[^6] B's place is shared among those watched longer.
 
 {{% lectures/walkthrough id="3" %}}
-What is the Brier score of our five patients?
+What is the Brier score of the five patients?
 <!--slot-->
 
-1.  A, C and D had the event, so their answer is 0. E was free at five years: 1.
+1.  A, C and D had the event, so their answer is 0. E was free at five years, so
+    E's answer is 1.
 
 2.  B was lost at 1.8 years. A's event came earlier and is
     counted as it is. B's one place goes in thirds to C, D and E, the three still
     watched, who each count for 1⅓.
 
-    weights: 1 for A, 0 for B, 1⅓ for C, D, E
+    weights of 1 for A, 0 for B and 1⅓ for C, D and E
 
 3.  Square the gap between answer and forecast.
 
-    A: 0.19, C: 0.38
+    A 0.19, C 0.38
 
-    D: 0.12, E: 0.09
+    D 0.12, E 0.09
 
 4.  Add them up with their weights and divide by five patients.
 
-    sum: 0.98
+    0.98 in all
 
     0.98 / 5 = 0.20
 
@@ -941,7 +943,8 @@ brier(model, times = 5, newdata = five)$brier
 {{% /lectures/code %}}
 {{% /lectures/walkthrough %}}
 
-The yardstick is a forecast that gives everybody the share in fact free.
+A score means little on its own, so we set it beside a forecast that gives
+everybody the share in fact free.
 
 {{% lectures/table id="tbl-brier" %}}
 
@@ -959,11 +962,11 @@ The yardstick is a forecast that gives everybody the share in fact free.
 Table 2: Brier scores at five years. Smaller is better.
 {{% /lectures/table %}}
 
-In <a href="#tbl-brier" class="quarto-xref">Table 2</a> the model removes 16% of the yardstick's error at
-home, 11% carried to Germany, and 16% with a German
-baseline. That is
-useful and modest. No model scores 0: a forecast that is exactly right says
-"60 in 100", and each person is one of the 60 or of the 40.
+In <a href="#tbl-brier" class="quarto-xref">Table 2</a> the model removes 16% of that forecast's error at
+home, 11% carried to Germany and 16% with a
+German baseline, which is useful and modest. No model scores 0. A forecast that
+is exactly right says "60 in 100", and each person then turns out to be one of
+the 60 or one of the 40.
 
 {{% lectures/deeper %}}
 The weights, a second computation, and a truth we know
@@ -1050,12 +1053,6 @@ q # years by which 10% and 90% of one kind of patient have died
 
 {{% /lectures/code %}}
 {{% /lectures/deeper %}}
-
-Acting on a forecast is one more question, whether it does more good than
-treating everybody or nobody. A **decision curve** asks that. McLernon and
-colleagues drew one for a simpler model carried between these two files. At the
-thresholds they chose, it found no gain in Germany.[^6]
-
 {{% lectures/code %}}
 
 ``` r
@@ -1088,34 +1085,34 @@ The weights, a second computation, and a truth we know
 {{% /lectures/then %}}
 {{% /lectures/code %}}
 
-## What we tell her
+## Before the patient returns
 
-"So what do I say?" asks the doctor.
+"So what do I say?" asks the doctor. First ask how much the patient wants to
+hear. A chance for one single person easily confuses,[^7] so speak of
+100 people and say both sides. Give no date, since 5 years was
+only the middle of a wide spread, and say nothing about what a treatment would
+do.
 
-First ask how much she wants to hear. A chance for one single person easily
-confuses,[^7] so speak of 100 people, and say both sides:
+"And if the patient asks for the best and the worst?" Then give a range. Among
+people with cancer that cannot be cured, many want the likely, the best and the
+worst case.[^8]
+
+The doctor should also know that for such a patient in the German trial the
+figure was nearer 36 than 49. Care has changed
+since these operations of 1978 to 1993, and a real
+patient today needs figures from people treated lately. With the invented
+patient we go on.
+
+## The patient comes back
+
+At four the patient sits down. "And I?"
+
+The doctor answers in the words that the two of you have agreed.
 
 > "We cannot know what will happen to you. Of 100 people like you, we would
 > expect about 49 to be alive with no sign of the cancer returning
 > five years after the operation, and about 51 to have
 > had it return, or to have died. We cannot tell which group you will be in."
-
-It does not say that she has 5 years, or how long she will live,
-or what a treatment would do for her. For a patient like her in the German
-trial the figure was nearer 36 than 49, and only testing
-there showed it.
-These are patients of 1978 to 1993: care has
-changed, and nobody should read these numbers to a patient today.
-
-"And if she asks for the best and the worst?" Give her a range. Among people with
-cancer that cannot be cured, many want the likely, the best and the worst
-case.[^8]
-
-The doctor writes the sentence down, then looks up. "We learnt all this from
-other people's studies. What if we want to run one of our own? Five hundred
-patients would be enough, surely."
-
-That is [Counting Events, Not Patients](/lectures/survival-analysis/planning/).
 
 [^1]: Royston, P., & Altman, D. G. (2013). External validation of a Cox
     prognostic model: principles and methods. *BMC Medical Research
@@ -1136,15 +1133,15 @@ That is [Counting Events, Not Patients](/lectures/survival-analysis/planning/).
     cohort studies. *Statistics in Medicine*, 15(3), 263-271.
     <https://doi.org/10.1002/(SICI)1097-0258(19960215)15:3%3C263::AID-SIM165%3E3.0.CO;2-K>
 
-[^5]: Graf, E., Schmoor, C., Sauerbrei, W., & Schumacher, M. (1999).
-    Assessment and comparison of prognostic classification schemes for survival
-    data. *Statistics in Medicine*, 18(17-18), 2529-2545.
-    [doi:10.1002/(sici)1097-0258(19990915/30)18:17/18\<2529::aid-sim274\>3.0.co;2-5](https://doi.org/10.1002/%28sici%291097-0258%2819990915/30%2918:17/18%3C2529::aid-sim274%3E3.0.co;2-5)
-
-[^6]: McLernon, D. J., et al. (2023). Assessing performance and clinical
+[^5]: McLernon, D. J., et al. (2023). Assessing performance and clinical
     usefulness in prediction models with survival outcomes: practical guidance
     for Cox proportional hazards models. *Annals of Internal Medicine*, 176(1),
     105-114. <https://doi.org/10.7326/M22-0844>
+
+[^6]: Graf, E., Schmoor, C., Sauerbrei, W., & Schumacher, M. (1999).
+    Assessment and comparison of prognostic classification schemes for survival
+    data. *Statistics in Medicine*, 18(17-18), 2529-2545.
+    [doi:10.1002/(sici)1097-0258(19990915/30)18:17/18\<2529::aid-sim274\>3.0.co;2-5](https://doi.org/10.1002/%28sici%291097-0258%2819990915/30%2918:17/18%3C2529::aid-sim274%3E3.0.co;2-5)
 
 [^7]: Gigerenzer, G., & Edwards, A. (2003). Simple tools for
     understanding risks: from innumeracy to insight. *BMJ*, 327(7417), 741-744.

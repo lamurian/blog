@@ -27,13 +27,6 @@ pv <- function(p) ifelse(p < 0.001, "< 0.001",
   ifelse(p < 0.01, num(p, 3), num(p, 2)))
 ```
 
-The doctor has made peace with one survival curve, and now puts two on the desk.
-"Two treatments for lung cancer. Do they differ?"
-
-We borrow patients again, from a lung cancer trial of the US Veterans'
-Administration that a textbook of 1980 made well known. Chance gave each of them
-either a standard treatment or a new one on test.
-
 ```{r}
 #| chunk: read
 library(survival)
@@ -42,6 +35,41 @@ lung <- veteran # trt 1 is the standard treatment, 2 the test
 lung_km <- survfit(Surv(time, status) ~ trt, data = lung)
 lung_km
 ```
+
+```{r}
+#| chunk: shuffle
+# the gap between the curves, in standard errors, every ten days
+moments <- seq(10, 360, 10)
+gaps <- function(arm) {
+  fit <- survfit(Surv(time, status) ~ arm, data = lung)
+  s <- summary(fit, times = moments, extend = TRUE)
+  alive <- matrix(s$surv, length(moments))
+  se <- matrix(s$std.err, length(moments))
+  (alive[, 1] - alive[, 2]) / sqrt(se[, 1]^2 + se[, 2]^2)
+}
+set.seed(30) # the labels are dealt out again by lot
+widest <- replicate(2000, {
+  z <- gaps(sample(lung$trt))
+  c(day_90 = abs(z[9]) > 1.96, best_day = any(abs(z) > 1.96))
+})
+rowMeans(widest)
+```
+
+The statistician has taken a trial of two treatments for lung cancer, thrown away
+who got which, and dealt the two labels out again by lot,
+`r num(2000)` times. After such a deal the groups cannot truly differ. Yet
+somebody who looks at every tenth day of the first year and keeps the widest gap
+would call them different `r in100(mean(widest["best_day", ]))` times in 100.
+
+"That is what you were about to do," says the statistician.
+
+The doctor, who had just put the trial's two survival curves on the desk, takes
+a finger off the widest gap. The doctor hopes one day to draw two such curves at
+your heart clinic, one for patients on a new drug, not yet started, and one for
+patients without it ([how that began](/lectures/survival-analysis/time-zero/)).
+The curves come from 137 men in a lung cancer trial of the US Veterans'
+Administration, `r sum(lung$status)` of whom died. Chance gave each of them
+either a standard treatment or a new one on test.
 
 ```{r}
 #| chunk: curve-data
@@ -92,55 +120,28 @@ alive <- matrix(peek$surv, 3, dimnames = list(
 round(100 * alive)
 ```
 
-Each line in @fig-veteran is a Kaplan-Meier curve: the estimated share still
-alive at each time. [Most Are Still Alive](/lectures/statistics/survival/) works
-one out by hand.
+Each line in @fig-veteran is a
+[Kaplan-Meier curve](/lectures/survival-analysis/curves/) of the share still
+alive.
 
-The first attempt is to point at a gap. At day 90, `r in100(alive[1, 1])` in 100
-on the standard treatment are alive and `r in100(alive[1, 2])` on the test one.
-"So they differ," says the doctor. Slide your finger to day 180 and it is
-`r in100(alive[2, 1])` against `r in100(alive[2, 2])`. After a year it is
-`r in100(alive[3, 1])` against `r in100(alive[3, 2])`, the other way round.
+At day 90, `r in100(alive[1, 1])` in 100 on the standard treatment are alive and
+`r in100(alive[1, 2])` on the test one. At day 180 it is `r in100(alive[2, 1])`
+against `r in100(alive[2, 2])`, and after a year `r in100(alive[3, 1])` against
+`r in100(alive[3, 2])`, the other way round.
 
-Which day counts? The one with the widest gap is tempting. So we try that habit
-where nothing can differ. We keep these patients and their deaths, and hand out
-the two treatment labels again by lot, `r num(2000)` times. Any gap is then
-luck.
-
-```{r}
-#| chunk: shuffle
-# the gap between the curves, in standard errors, every ten days
-moments <- seq(10, 360, 10)
-gaps <- function(arm) {
-  fit <- survfit(Surv(time, status) ~ arm, data = lung)
-  s <- summary(fit, times = moments, extend = TRUE)
-  alive <- matrix(s$surv, length(moments))
-  se <- matrix(s$std.err, length(moments))
-  (alive[, 1] - alive[, 2]) / sqrt(se[, 1]^2 + se[, 2]^2)
-}
-set.seed(30) # the labels are dealt out again by lot
-widest <- replicate(2000, {
-  z <- gaps(sample(lung$trt))
-  c(day_90 = abs(z[9]) > 1.96, best_day = any(abs(z) > 1.96))
-})
-rowMeans(widest)
-```
-
-For a gap read at day 90, named beforehand, luck passes for a real difference
+With one day named beforehand, say day 90, luck passes for a real difference
 about `r in100(mean(widest["day_90", ]))` times in 100, near the 5 that the usual
-rule allows. Look at every
-tenth day of the first year, keep the best, and luck passes
-`r in100(mean(widest["best_day", ]))` times in 100.
-
-We need one question about the whole of both curves, settled before we look. We
-learn it on a pair that does not cross.
+rule allows. Choosing the day after looking raises that to
+`r in100(mean(widest["best_day", ]))`. We need one question about the whole of
+both curves, settled before we look, and we learn it on a pair that does not
+cross.
 
 ## Count the deaths you would expect
 
-The statistician fetches a trial of colon cancer, reported in 1990 and 1995. The
-patients' cancer had reached nearby lymph nodes, and surgeons had cut it out.
-Chance then decided who was only watched and who got two drugs, levamisole and
-fluorouracil.[^moertel]
+The statistician fetches a trial of `r sum(colon$etype == 2)` patients, run in
+the 1980s after surgery for colon cancer that had reached nearby lymph nodes,
+and takes two of its three groups. Chance decided who was only watched and who
+got two drugs, levamisole and fluorouracil.[^moertel]
 
 ```{r}
 #| chunk: colon
@@ -179,12 +180,12 @@ ggplot(steps(colon_km, arms, 365.25),
   theme(legend.position = "top")
 ```
 
-Now picture everybody still being watched, on a day when somebody dies. That is
-the [room](/lectures/survival-analysis/time-zero/) the statistician keeps asking about,
-the **risk set**. Some in it got the drugs and some did not.
+Now take a day on which somebody dies. Those still watched who could die just
+then are the [room](/lectures/survival-analysis/time-zero/), also called the
+**risk set**. Some in it got the drugs and some did not.
 
-Suppose the drugs do nothing. Then death is as likely to fall on any one person
-in the room as on any other, like a name drawn from a hat. The chance that it is
+Suppose the drugs do nothing. Then death is as likely to fall on any person in
+the room, like a name drawn from a hat. The chance that it is
 a treated patient equals the share of treated patients in the room. With half the
 room treated and one death, we **expect** half a death among the treated.
 
@@ -217,21 +218,21 @@ few[, c("day", "n", "n1", "d", "d1", "e1")]
 1. Day `r few$day[1]`, the first death. In the room are `r few$n[1]` people,
    `r few$n1[1]` of them treated. The one who dies is treated.
 
-   expected: `r few$n1[1]` / `r few$n[1]` = `r num(few$e1[1], 2)`
+   expected `r few$n1[1]` / `r few$n[1]` = `r num(few$e1[1], 2)`
 
 2. Day `r few$day[2]`. Two die among `r few$n[2]`, with `r few$n1[2]` treated.
    Neither is treated.
 
-   expected: 2 &times; `r few$n1[2]` / `r few$n[2]` = `r num(few$e1[2], 2)`
+   expected 2 &times; `r few$n1[2]` / `r few$n[2]` = `r num(few$e1[2], 2)`
 
 3. Day `r few$day[3]`. Three die among `r few$n[3]`, with `r few$n1[3]` treated.
    Two are treated.
 
-   expected: 3 &times; `r few$n1[3]` / `r few$n[3]` = `r num(few$e1[3], 2)`
+   expected 3 &times; `r few$n1[3]` / `r few$n[3]` = `r num(few$e1[3], 2)`
 
 ::: {.result}
 Over these three days `r sum(few$d1)` treated patients died and
-`r num(sum(few$e1), 2)` were expected to. So far, level.
+`r num(sum(few$e1), 2)` were expected to. Three days show no difference.
 :::
 
 ::: {.formula}
@@ -256,18 +257,19 @@ There are `r nrow(colon_rooms)` days with a death. We do this on every one and
 add. Among the treated, `r O[["drugs"]]`
 people died where `r num(E[["drugs"]], 1)` were expected. Among those watched,
 `r O[["watched"]]` died where `r num(E[["watched"]], 1)` were expected. Every
-death lands in one group or the other, so what one group saves the other pays.
+death falls in one group or the other, so a shortfall in one is an excess of the
+same size in the other.
 
-People who drop out of view are handled fairly: they sit in the room until the
-last day they were seen. This takes for granted that, from then on, they fare
+People who drop out of view are handled fairly, since they sit in the room until
+the last day they were seen. This takes for granted that, from then on, they fare
 like those of their group who stayed.
 
 ## Twenty-seven fewer, and what luck can do
 
 The treated had about `r num(E[["drugs"]] - O[["drugs"]])` deaths fewer than
 expected. A useless drug would not give exactly none, since names come out of a
-hat unevenly. How unevenly? Each day's draw has a known spread, and the spreads
-of all days add up.
+hat unevenly. Each day's draw has a known spread, and adding the spreads of all
+days tells us how unevenly.
 
 ::: {.walkthrough title="Is that more than luck would do?"}
 ```{r}
@@ -309,11 +311,21 @@ spread (variance).
 :::
 :::
 
-This is the **log-rank test**. It starts from a null hypothesis: both groups face
-the same danger at every moment. If that were so, a difference at least this
+This is the **log-rank test**. It starts from the null hypothesis that both groups
+face the same danger at every moment. If that were so, a difference at least this
 large, in either direction, would turn up in about
 `r num(1000 * logrank$pvalue)` trials in 1,000 (p = `r pv(logrank$pvalue)`). We
 reject it. Chance decided who got the drugs, so the drugs are the likely reason.
+
+"Then our own records will do as well," says the doctor. "I write down who gets
+the new drug, and we run this test."
+
+"Here chance chose," says the statistician. "In your comparison, who does?"
+
+"I do. I would start with the patients who can bear it."
+
+"Then the groups differ before anybody takes anything, and the test cannot tell
+that difference from the drug's."
 
 ::: {.deeper title="The test written out, and what it assumes"}
 On day \(i\), with the totals of the room fixed, the number of deaths among the
@@ -353,11 +365,11 @@ p = `r pv(logrank$pvalue)`)", followed by the size of the difference and its
 interval.
 :::
 
-## A test is not a size
+## How large the difference is
 
 "So how much good do the drugs do?" The test cannot say.[^bland] Its result mixes
-the size of a difference with the number of deaths behind it. Many deaths can
-make a trifle convincing, and few can leave a large effect unproven.
+the size of a difference with the number of deaths behind it, so many deaths can
+make a trifle convincing and few can leave a large effect unproven.
 
 ```{r}
 #| chunk: size
@@ -381,15 +393,8 @@ the danger of dying at this moment, for those still alive. With the drugs it was
 trial's own final report put the fall in the death rate at a third, close to
 ours.
 
-These figures speak for the patients of that trial. They are no promise to a
+These figures speak for the patients of that trial and promise nothing to a
 patient today.
-
-::: {.takeaway}
-A test asks whether luck could explain a difference. How large the difference is,
-it does not say.
-:::
-
-The counts themselves hold a rough answer.
 
 ::: {.deeper title="From observed and expected to a ratio"}
 Two shortcuts use only what we have summed. One divides observed by expected in
@@ -433,14 +438,14 @@ lung_hr <- c(exp(coef(lung_cox))[[1]],
 round(lung_hr, 2)
 ```
 
-We count in the same way. On the test treatment `r lung_O` people died, and `r num(lung_E, 1)` were
-expected to. If the treatments made no difference, a gap at least this large
+In the lung trial `r lung_O` people on the test treatment died, and
+`r num(lung_E, 1)` were expected to. If the treatments made no difference, a gap at least this large
 would turn up in about `r in100(lung_test$pvalue)` trials in 100
 (p = `r pv(lung_test$pvalue)`). The hazard ratio is `r num(lung_hr[1], 2)`
 (`r num(lung_hr[2], 2)` to `r num(lung_hr[3], 2)`).
 
-"So they are the same," says the doctor. @fig-running keeps the score day by day:
-deaths so far in the group with the newer treatment, minus those expected.
+"So they are the same," says the doctor. @fig-running keeps the score day by day,
+as deaths so far in the group with the newer treatment, minus those expected.
 
 ```{r}
 #| chunk: running-data
@@ -484,17 +489,17 @@ halves <- rowsum(lung_rooms[, c("d1", "e1")], late)
 halves
 ```
 
-1. In the first 120 days, on the test treatment:
+1. In the first 120 days, on the test treatment.
 
    `r halves$d1[1]` died, `r num(halves$e1[1], 1)` expected
 
-   difference: +`r num(halves$d1[1] - halves$e1[1], 1)`
+   difference +`r num(halves$d1[1] - halves$e1[1], 1)`
 
 2. After day 120:
 
    `r halves$d1[2]` died, `r num(halves$e1[2], 1)` expected
 
-   difference: `r num(halves$d1[2] - halves$e1[2], 1)`
+   difference `r num(halves$d1[2] - halves$e1[2], 1)`
 
 3. The test adds the two, signs and all.
 
@@ -507,12 +512,12 @@ Too many deaths early and too few later cancel out almost completely.
 :::
 :::
 
-A test that adds with signs is weak when the dangers cross.[^pepe] So
+A test that adds excess to shortfall is weak when the dangers cross.[^pepe] So
 p = `r pv(lung_test$pvalue)` does not show that the treatments are alike. One
 hazard ratio near 1 is just as poor a summary, since it averages a time of more
 danger with a time of less.
 
-The later stretch needs care too. Those alive after day 120 are survivors. The
+Those alive after day 120 are survivors, too. The
 two groups have lost different people, and are no longer the pair that chance
 made.[^hernan]
 
@@ -524,9 +529,8 @@ come after day 360.
 
 ## Give some days more say
 
-If early and late cancel, perhaps not every day should count alike. A school mark
-can count the final exam double. In the same way we can give each day a weight
-before adding. An **early-weighted** test weighs a day by the share still alive,
+If early and late cancel, we can give each day a weight before adding, as a
+school mark may count the final exam double. An **early-weighted** test weighs a day by the share still alive,
 so the first months speak loudest. A **late-weighted** test weighs it by the
 share already dead.
 
@@ -564,7 +568,7 @@ knitr::kable(
 In the colon trial all three agree, as they tend to when one curve stays on top.
 In the lung trial they pull opposite ways. The early test leans to the standard
 treatment and the late test to the new one, and luck alone would often do as much
-as either. The early gap may be real. These `r nrow(lung)` patients cannot
+as either. The early gap may be real. These `r nrow(lung)` men cannot
 settle it.
 
 ::: {.deeper title="The weights in formulas, and a test of the widest score"}
@@ -614,12 +618,12 @@ for such a walk either. Other methods compare the areas between the curves
 themselves, as Pepe and Fleming proposed, or try the data in two stages.[^li]
 :::
 
-The catch is the choosing. Whoever runs all three and reports the smallest p has
-given luck three tries. So name the weighting before seeing the data, from what
-the treatment is expected to do.
+Whoever runs all three and reports the smallest p has given luck three tries, so
+the weighting is named before seeing the data, from what the treatment is
+expected to do.
 
-How much does the right choice matter? Here we need to know the truth, so **we
-simulate**: invented patients, 100 in each group. In one invented world the new
+To see how much the choice matters we need to know the truth, so **we
+simulate** invented patients, 100 in each group. In one invented world the new
 treatment truly helps at first and harms later, so the curves cross.
 
 ```{r}
@@ -683,9 +687,9 @@ months of life.
 
 ## Compare like with like
 
-Chance balances groups on average, not in every trial. Lung cancers come in
-types, and here they differ greatly: half the patients with the small-cell type
-had died within two months. The standard group happened to get more of them.
+Chance balances groups on average, and a single trial can still be lopsided.
+Lung cancers come in types that differ greatly here, and half the patients with
+the small-cell type had died within two months. The standard group happened to get more of them.
 
 ```{r}
 #| chunk: types
@@ -693,8 +697,8 @@ table(lung$celltype, arm = lung$trt)
 survfit(Surv(time, status) ~ celltype, data = lung)
 ```
 
-So we can insist that each comparison is made in a room of one kind: small-cell
-patients with small-cell patients, and so for each type. We add observed,
+So we can insist that each comparison is made in a room of one kind, small-cell
+with small-cell, and so for each type. We add observed,
 expected and spread over the rooms of all types. This is the **stratified**
 log-rank test.
 
@@ -748,8 +752,8 @@ round(lev_hr, 2)
 
 If all three were alike, differences at least this large would turn up in about
 `r num(1000 * all_three$pvalue)` trials in 1,000
-(p = `r pv(all_three$pvalue)`). That says they are not all alike, not which one
-stands out.
+(p = `r pv(all_three$pvalue)`). It says that they are not all alike, and leaves
+open which one stands out.
 
 Pair by pair, levamisole alone against watching gives p = `r pv(pair_p[1])`, with
 a hazard ratio of `r num(lev_hr[1], 2)` (`r num(lev_hr[2], 2)` to
@@ -758,7 +762,7 @@ a hazard ratio of `r num(lev_hr[1], 2)` (`r num(lev_hr[2], 2)` to
 looks are three chances for luck, which [Looking Too
 Often](/lectures/statistics/multiplicity/) deals with.
 
-## What we can tell the doctor
+## Two verdicts
 
 ```{r}
 #| chunk: by-four
@@ -767,17 +771,15 @@ c(by_four_years = sum((colon_rooms$d1 - colon_rooms$e1)[four]),
   in_all = gap)
 ```
 
-Do two curves differ, or only their ends? In the colon trial they differ, and not
-at the ragged end: of the `r num(-gap)` deaths fewer than expected,
-`r num(-sum((colon_rooms$d1 - colon_rooms$e1)[four]))` were counted in the first
-four years. In the lung
-trial the single verdict hides an early gap that later turns round. We cannot claim
-that gap as proven, and we certainly cannot call the treatments the same.
-
-"Very well, they differ," says the doctor. "But when are these people most in
-danger?" A survival curve shows who is left. [The Shape of
-Danger](/lectures/survival-analysis/hazard/) asks what the danger itself looks like, day
-by day.
+::: {.takeaway}
+In the colon trial the treated had `r num(-gap)` deaths fewer than expected,
+`r num(-sum((colon_rooms$d1 - colon_rooms$e1)[four]))` of them in the first four years, so
+the ragged ends have little to do with it. Because chance made the groups, the
+drugs are the likely reason. In the lung trial a hazard ratio of
+`r num(lung_hr[1], 2)` (`r num(lung_hr[2], 2)` to `r num(lung_hr[3], 2)`) hides an early
+gap that later turns round. These men cannot prove that gap, and the two
+treatments cannot be called the same.
+:::
 
 [^moertel]: Moertel, C. G., et al. (1995). Fluorouracil plus levamisole as
     effective adjuvant therapy after resection of stage III colon carcinoma: a
