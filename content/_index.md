@@ -4,7 +4,7 @@
 # Keep each value inside its quotes. A double quote within the text is written \"
 # The paragraph under the headline is at the bottom, after the last "---".
 # The GitHub and LinkedIn links are in hugo.toml (params.social).
-description: "Digital health infrastructure engineer. I build the infrastructure that standardises health data at the source."
+description: "Digital Health System Architect. I design the infrastructure that standardises health data for research."
 params:
   name:
     label: "NAME"
