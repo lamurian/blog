@@ -1,5 +1,47 @@
 {
-  "chunks": {},
+  "chunks": {
+    "envelope": {
+      "code": "# loads the simulated district and the course's model\nsource(\"../files/policy.R\", chdir = TRUE)\nenvelope <- sapply(c(\"visits\", \"salt\"), function(option) {\n  r <- reach_of(option)\n  c(people = sum(r$helped), mm = mean(r$drop[r$helped]),\n    together = sum(r$drop))\n})\nround(envelope, 2)",
+      "output": "          visits     salt\npeople    4211.0 20399.00\nmm           5.2     0.97\ntogether 21897.2 19719.03"
+    },
+    "fig-draw": {
+      "alt": "A column of five boxes joined by arrows: a nurse visits, pressure is measured, care and tablets follow, pressure comes down, fewer die. Four dashed notes beside them: which nurses next year; at harvest nobody is home; all come on Monday morning; one stops and the neighbour hears.",
+      "caption": "The adviser’s drawing on the left, and what a nurse said about it, dashed. An invented conversation.",
+      "code": "library(ggplot2)\nchain <- data.frame(y = 5:1, label = c(\n  \"A nurse\\nvisits\", \"Pressure is\\nmeasured\",\n  \"Care and\\ntablets follow\", \"Pressure\\ncomes down\",\n  \"Fewer die\"))\nsays <- data.frame(y = 5:2, label = c(\n  \"\\\"Which nurses,\\nnext year?\\\"\",\n  \"\\\"At harvest,\\nnobody is home.\\\"\",\n  \"\\\"They all come\\non Monday.\\\"\",\n  \"\\\"One stops, the\\nneighbour hears.\\\"\"))\nggplot() +\n  geom_segment(data = chain[-5, ], aes(x = 2.2, xend = 2.2,\n    y = y - 0.36, yend = y - 0.64),\n    arrow = arrow(length = unit(2, \"mm\"), type = \"closed\")) +\n  geom_segment(data = says, aes(x = 4.3, xend = 5, y = y,\n    yend = y), linetype = \"22\", colour = \"#8a4b00\") +\n  geom_rect(data = chain, aes(xmin = 0.1, xmax = 4.3,\n    ymin = y - 0.36, ymax = y + 0.36), fill = \"#e3f0f1\",\n    colour = \"#0f7981\") +\n  geom_rect(data = says, aes(xmin = 5, xmax = 10,\n    ymin = y - 0.4, ymax = y + 0.4), fill = NA,\n    linetype = \"22\", colour = \"#8a4b00\") +\n  geom_text(data = chain, aes(2.2, y, label = label),\n    lineheight = 0.9) +\n  geom_text(data = says, aes(7.5, y, label = label),\n    lineheight = 0.9) +\n  coord_cartesian(xlim = c(0, 10), ylim = c(0.6, 5.45),\n    expand = FALSE) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-draw-1.svg",
+      "output": ""
+    },
+    "fig-guide": {
+      "alt": "A chain of four questions, each with a yes to the right and a no going down. Do people wait for something scarce? Yes: discrete-event simulation. Do amounts push back over years? Yes: system dynamics. Do people change each other? Yes: agent-based model. Do they differ in ways that matter? Yes: microsimulation. No: decision tree or cohort model.",
+      "caption": "Start at the top. The first yes names a kind to try first. A rough guide, not a law.",
+      "code": "ask <- data.frame(y = 5:2, q = c(\n  \"Do people wait\\nfor something\\nscarce?\",\n  \"Do amounts push\\nback over\\nyears?\",\n  \"Do people\\nchange each\\nother?\",\n  \"Do they differ\\nin ways that\\nmatter?\"),\n  kind = c(\"Discrete-event\\nsimulation\", \"System\\ndynamics\",\n           \"Agent-based\\nmodel\", \"Micro-\\nsimulation\"))\nggplot(ask) +\n  geom_segment(aes(x = 2.5, xend = 2.5, y = y - 0.4,\n    yend = y - 0.6),\n    arrow = arrow(length = unit(2, \"mm\"), type = \"closed\")) +\n  geom_segment(aes(x = 4.8, xend = 6, y = y, yend = y),\n    arrow = arrow(length = unit(2, \"mm\"), type = \"closed\")) +\n  geom_rect(aes(xmin = 0.2, xmax = 4.8, ymin = y - 0.4,\n    ymax = y + 0.4), fill = NA, colour = \"#161c26\") +\n  geom_rect(aes(xmin = 6, xmax = 10, ymin = y - 0.34,\n    ymax = y + 0.34), fill = \"#e3f0f1\", colour = \"#0f7981\") +\n  annotate(\"rect\", xmin = 0.2, xmax = 4.8, ymin = 0.66,\n    ymax = 1.4, fill = \"#e3f0f1\", colour = \"#0f7981\") +\n  geom_text(aes(2.5, y, label = q), lineheight = 0.9) +\n  geom_text(aes(8, y, label = kind), lineheight = 0.9) +\n  geom_text(aes(5.35, y, label = \"yes\"), vjust = -0.4) +\n  geom_text(aes(2.75, y - 0.5, label = \"no\"), hjust = 0) +\n  annotate(\"text\", x = 2.5, y = 1.03, lineheight = 0.9,\n    label = \"Decision tree or\\ncohort model\") +\n  coord_cartesian(xlim = c(0, 10.1), ylim = c(0.6, 5.45),\n    expand = FALSE) +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-guide-1.svg",
+      "output": ""
+    },
+    "fig-who": {
+      "alt": "Three blocks of 100 squares. In the first, every square is filled to 48 percent. In the second, 44 whole squares are filled, scattered. In the third, where neighbours copy, 28 are filled and the empty ones lie in longer runs.",
+      "caption": "One year, one run of the invented tablet problem: 100 people, read like lines of text, neighbours side by side. A filled square still takes tablets. In the average every square is 48% filled.",
+      "code": "ways <- c(sprintf(\"Average: %d still taking\", round(usual)),\n          sprintf(\"By lot: %d\", sum(one_lot)),\n          sprintf(\"By lot, neighbours copy: %d\", sum(one_copy)))\nsquare <- data.frame(\n  way = factor(rep(ways, each = 100), ways),\n  x = rep((0:99) %% 20, 3),\n  y = rep(-((0:99) %/% 20), 3),\n  taking = c(rep(usual / 100, 100), one_lot, one_copy))\nggplot(square) +\n  geom_rect(aes(xmin = x, xmax = x + 0.8, ymin = y,\n    ymax = y + 0.8 * taking), fill = \"#0f7981\") +\n  geom_rect(aes(xmin = x, xmax = x + 0.8, ymin = y,\n    ymax = y + 0.8), fill = NA, colour = \"#0f7981\",\n    linewidth = 0.3) +\n  facet_wrap(~way, ncol = 1) +\n  coord_equal() +\n  labs(x = NULL, y = NULL) +\n  theme(axis.text = element_blank(),\n        panel.grid.major = element_blank())",
+      "figure": "figures/fig-who-1.svg",
+      "output": ""
+    },
+    "many": {
+      "code": "year <- function(seed) {\n  set.seed(seed)\n  luck <- matrix(runif(400), nrow = 100)\n  left <- function(chance, contact)\n    sum(!quit_by(luck, chance, contact)[, 4])\n  c(lot = left(1 / 6, FALSE), copy = left(1 / 6, TRUE),\n    lot_calls = left(1 / 12, FALSE),\n    copy_calls = left(1 / 12, TRUE))\n}\nruns <- sapply(1:1000, year)\nusual <- 100 * (5 / 6)^4\ncalls <- 100 * (11 / 12)^4\nmid <- round(rowMeans(runs))\nspan <- round(apply(runs, 1, quantile, c(0.025, 0.975)))\nround(c(average = usual, mid[c(\"lot\", \"copy\")]))\nspan",
+      "output": "average     lot    copy \n     48      48      33 \n      lot copy lot_calls copy_calls\n2.5%   39   21        61         53\n97.5%  58   45        80         75"
+    },
+    "mixing": {
+      "code": "still <- 1\nfor (q in 1:4) still <- still * (1 - (1 + 2 * (1 - still)) / 6)\nround(100 * still)",
+      "output": "[1] 30"
+    },
+    "ten": {
+      "code": "set.seed(1102)\nroll <- matrix(sample(1:6, 40, replace = TRUE), nrow = 10)\n# round a circle: person 1 sits between persons 10 and 2\nbeside <- function(x) {\n  n <- length(x)\n  x[c(n, 1:(n - 1))] + x[c(2:n, 1)]\n}\n# who has stopped by the end of each quarter. A person stops\n# when their luck is below the chance, which grows with each\n# neighbour who had stopped before\nquit_by <- function(luck, chance, contact) {\n  stopped <- matrix(FALSE, nrow(luck), ncol(luck))\n  now <- rep(FALSE, nrow(luck))\n  for (q in seq_len(ncol(luck))) {\n    k <- if (contact) beside(now) else 0\n    now <- now | luck[, q] < chance * (1 + k)\n    stopped[, q] <- now\n  }\n  stopped\n}\ndie <- (6.5 - roll) / 6 # a six is the smallest luck\nalone <- quit_by(die, 1 / 6, FALSE)\ncopy <- quit_by(die, 1 / 6, TRUE)\nten_average <- 10 * (5 / 6)^(1:4)\nrbind(average = round(ten_average, 1),\n      lot = colSums(!alone), contact = colSums(!copy))",
+      "output": "        [,1] [,2] [,3] [,4]\naverage  8.3  6.9  5.8  4.8\nlot      7.0  7.0  5.0  4.0\ncontact  7.0  6.0  3.0  2.0"
+    },
+    "who": {
+      "code": "set.seed(1102)\nluck <- matrix(runif(400), nrow = 100)\none_lot <- !quit_by(luck, 1 / 6, FALSE)[, 4]\none_copy <- !quit_by(luck, 1 / 6, TRUE)[, 4]\nc(lot = sum(one_lot), copy = sum(one_copy))",
+      "output": " lot copy \n  44   28 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -62,15 +104,18 @@
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
     "content/lectures/health-system/files/system.R": "139964a8bf9ccf9addd5b1484ce659c1a044d016e07481014b3a114f840916de",
     "content/lectures/health-system/files/systems.csv": "442270cee6b595d8ccad86993d6313ee936c439f4330738e1eace19774a5733f",
     "content/lectures/health-system/files/tasks.csv": "0362c5221993c75670d05bafec37dce5e01d0f9264b19d90f755bcdc56c94cb9",
-    "content/lectures/health-system/simulation/index.md": "ecbabde225920e4e696a0ccfd223595ec863ca6f2df5a9b180a5edeb1a9f6126",
-    "content/lectures/health-system/simulation/index.qmd": "1ede6505bf625f869a9ab969979f0d4ee2b697e43228a89278f2f17d4145a0e3",
+    "content/lectures/health-system/simulation/figures/fig-draw-1.svg": "295ef531aeef3403d732b1a8305c55752467d22e2f9d98ca8927edc0a1eda6a6",
+    "content/lectures/health-system/simulation/figures/fig-guide-1.svg": "d6af9859e3fb90fa1ce6643f55426c77d4b79f0f2f7a6953f6cdc875c3c712ae",
+    "content/lectures/health-system/simulation/figures/fig-who-1.svg": "a0e2543a3853b7c1735f5e7249330608fd58b7c779e98da06c6ff1099308ccb7",
+    "content/lectures/health-system/simulation/index.md": "ad1bd9d6f783e2d9a9e1765785378640128822bbe9a0bb8b8627d90656fb4a30",
+    "content/lectures/health-system/simulation/index.qmd": "0685fedc495755b3fc1c7953d99fabee52165a77149fbe17f8f44d1373d171c7",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
