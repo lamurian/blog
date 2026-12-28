@@ -1,5 +1,44 @@
 {
-  "chunks": {},
+  "chunks": {
+    "count": {
+      "code": "table(same)\nround(100 * mean(same))",
+      "output": "same\nFALSE  TRUE \n    8    22 \n[1] 73"
+    },
+    "fig-parts": {
+      "alt": "Horizontal bars for seven codes. Extracts given the code by both readers, then by only one: promise 5 and 1; money 5 and 3; staff 4 and 0; power 3 and 4; trust 3 and 2; fairness 1 and 4; blame 1 and 2.",
+      "caption": "Where two readers part. For each code, the extracts that both gave it and those that only one of them did. Invented extracts.",
+      "code": "library(ggplot2)\nbars <- data.frame(\n  code = factor(rep(codes, 2), rev(codes)),\n  who = factor(rep(c(\"Both readers\", \"Only one\"), each = 7),\n               c(\"Both readers\", \"Only one\")),\n  n = c(by_code$both, by_code$one))\nggplot(bars, aes(n, code, fill = who)) +\n  geom_col(width = 0.7, position = position_stack(reverse = TRUE)) +\n  scale_fill_manual(values = c(\"#0f7981\", \"#d08a3c\")) +\n  labs(x = \"Extracts\", y = NULL, fill = NULL)",
+      "figure": "figures/fig-parts-1.svg",
+      "output": ""
+    },
+    "fig-sources": {
+      "alt": "Three panels of dots, one row for each code. Announced: promise 5, money 1, staff 0, power 1, trust 0, fairness 0, blame 2. On file: promise 0, money 3, staff 1, power 2, trust 0, fairness 0, blame 0. Spoken: promise 0, money 2, staff 3, power 2, trust 4, fairness 3, blame 1.",
+      "caption": "One dot, one invented extract, with the adviser’s code. Announced: plan, newspaper, report, food makers. On file: law, letter, minutes.",
+      "code": "dots <- data.frame(code = factor(d$reader_a, rev(codes)),\n                   place = d$place)\ndots$nth <- ave(seq_len(nrow(dots)), dots$code, dots$place,\n                FUN = seq_along)\nggplot(dots, aes(nth, code)) +\n  geom_point(size = 3.5) +\n  facet_wrap(~place) +\n  scale_x_continuous(limits = c(0.6, 5.4), breaks = NULL) +\n  labs(x = NULL, y = NULL) +\n  theme(panel.spacing = grid::unit(8, \"pt\"),\n        panel.background = element_rect(fill = NA,\n                                        colour = \"#dadbdb\"))",
+      "figure": "figures/fig-sources-1.svg",
+      "output": ""
+    },
+    "kappa": {
+      "code": "luck <- sum(by_code$first * by_code$second) / nrow(d)^2\nkappa <- (mean(same) - luck) / (1 - luck)\nround(c(agree = mean(same), luck = luck, kappa = kappa), 2)",
+      "output": "agree  luck kappa \n 0.73  0.16  0.68 "
+    },
+    "load": {
+      "code": "d <- read.csv(\"../files/documents.csv\") # invented extracts\nsaid <- function(i) d$text[i]\nsame <- d$reader_a == d$reader_b",
+      "output": ""
+    },
+    "parts": {
+      "code": "by_code <- data.frame(code = codes,\n  first = as.vector(table(factor(d$reader_a, codes))),\n  second = as.vector(table(factor(d$reader_b, codes))),\n  both = as.vector(table(factor(d$reader_a[same], codes))))\nby_code$one <- by_code$first + by_code$second - 2 * by_code$both\nby_code",
+      "output": "      code first second both one\n1  promise     5      6    5   1\n2    money     6      7    5   3\n3    staff     4      4    4   0\n4    power     5      5    3   4\n5    trust     4      4    3   2\n6 fairness     3      3    1   4\n7    blame     3      1    1   2"
+    },
+    "sources": {
+      "code": "public <- c(\"plan\", \"article\", \"report\", \"statement\")\nd$place <- factor(ifelse(d$kind %in% public, \"Announced\",\n  ifelse(d$kind == \"interview\", \"Spoken\", \"On file\")),\n  c(\"Announced\", \"On file\", \"Spoken\"))\nof <- table(factor(d$reader_a, codes), d$place)\nof\nof_b <- table(factor(d$reader_b, codes), d$place)\nof_w <- table(factor(d$reader_a[workers], codes))\ncbind(workers = of_w)",
+      "output": "          \n           Announced On file Spoken\n  promise          5       0      0\n  money            1       3      2\n  staff            0       1      3\n  power            1       2      2\n  trust            0       0      4\n  fairness         0       0      3\n  blame            2       0      1\n         workers\npromise        0\nmoney          1\nstaff          3\npower          1\ntrust          3\nfairness       1\nblame          0"
+    },
+    "who": {
+      "code": "group <- cut(match(d$kind, c(\"plan\", \"law\", \"letter\", \"minutes\",\n  \"report\", \"article\", \"statement\", \"interview\")),\n  c(0, 4, 7, 8), c(\"papers\", \"public\", \"interview\"))\nworkers <- grepl(\"nurse|volunteer|head of\", d$source)\nwho <- c(\n  \"Plan, law, letter, minutes\" = sum(group == \"papers\"),\n  \"Report, newspaper, food makers\" = sum(group == \"public\"),\n  \"Nurses, volunteers, heads of centres\" = sum(workers),\n  \"Officials, patients\" = sum(group == \"interview\" & !workers))\ncbind(extracts = who)",
+      "output": "                                     extracts\nPlan, law, letter, minutes                  9\nReport, newspaper, food makers              6\nNurses, volunteers, heads of centres        9\nOfficials, patients                         6"
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -58,13 +97,15 @@
     "content/lectures/data/vitamin-a.csv": "c8eb68bdf003c6e760d615aff95ebca691dbe1d23a412b3d2e1a2816725ff3ca",
     "content/lectures/data/weekly-deaths.csv": "097f14f57197d833d4274d0fc53246213791deb46543e868d700d84242574b87",
     "content/lectures/data/words.csv": "0ea9b0adcbc7b5dff52db784637ac0faccc1b8f8e167b0139919cc2b6ac1619a",
-    "content/lectures/health-system/documents/index.md": "91eec1a4ba09710a66572637e62b914dfa0968300e25a69447deaf289c28a16a",
-    "content/lectures/health-system/documents/index.qmd": "dbeaebe46897052e653f22b52bb48554c766655afec6113e58a6ea138f72880e",
+    "content/lectures/health-system/documents/figures/fig-parts-1.svg": "f6db1f2795b5cafbeda71825238e6db506d82cc2b706784a475fc03c5388443b",
+    "content/lectures/health-system/documents/figures/fig-sources-1.svg": "82732c1183a16988f8683e459a7ea3c80f402952b8e9278f365758159333b9ce",
+    "content/lectures/health-system/documents/index.md": "ab9b2afc4575eda996b09fed53bcbfb229581e6e04d62478f0273c30980a526b",
+    "content/lectures/health-system/documents/index.qmd": "f08f42f6df79541b6c7e316759ee44e3b2d7b71de9dbf07c181a2710236cee0a",
     "content/lectures/health-system/files/actors.csv": "f1f65b5a3c8ce1a3d277f713a8642ace505f98eafc24078f1ff2a31db674484b",
     "content/lectures/health-system/files/documents.csv": "41fb4617948ba82af4b32c99c9c79c7315a9adf7863c4354df7a6eb51dc376f5",
     "content/lectures/health-system/files/mornings.csv": "3923faee1ef576f8eadebce1251cff4483d52b3c76baf2f9f4e916cd9af3f901",
     "content/lectures/health-system/files/options.csv": "b6272ad37e596f6e403f6d16fb09990cda07d748f356a86cc5996a28bde96282",
-    "content/lectures/health-system/files/policy.R": "2dffff2048aab3b90fd4d37229b6cff3d3079515c0f90f40178965294edd685c",
+    "content/lectures/health-system/files/policy.R": "f342f402a4dfc005464b4eb1a533364067476913aceb684afa4a76f7ddbff1a3",
     "content/lectures/health-system/files/scotland.csv": "743e1a81ddca04bac130052c908759291623acfc8ff924e8efa3365eb451d64d",
     "content/lectures/health-system/files/sources.R": "cac41f169e351dbf220a39d80b9cf730e7ad194dccce43e8e7b26fd8641387bd",
     "content/lectures/health-system/files/staff.csv": "00fdb2b060ab930654cba3caeb44001f58cb725f0b2f1031fdd50673887510b0",
