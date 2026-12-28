@@ -1,4 +1,250 @@
+# The deck of this chapter. How to write one: README.md, "Slides".
+subtitle: Who can stop a good plan?
+
 slides:
   - layout: statement
-    body: This deck is being written.
-    notes: A placeholder.
+    body: |
+      Twenty names on a sheet, and a pencil.
+
+      "Who is standing in front of the window?"
+
+      *The names and every score are invented.*
+    notes: |
+      Say it first: the actors and their scores were made up for this course.
+      Nothing here describes a real person or a real country. The district has
+      US$ 60,000 a year and four options.
+
+  - layout: content
+    heading: Start with a list
+    body: |
+      - Who can help or stop it?
+      - Who is touched by it?
+      - Ask each one: **who else?**
+
+      A **stakeholder**, or actor. The work: **stakeholder analysis**.
+    notes: |
+      Varvasovszky and Brugha, 2000, on how to do one. People, groups,
+      organisations. The list grows as you ask. Carry on as now needs nobody's
+      yes, so it gets no scores.
+
+  - layout: content
+    heading: Four notes beside each name
+    body: |
+      | Note | The question |
+      |---|---|
+      | Interest | What do they want? |
+      | Position | From −2 to +2, on each option |
+      | Power | From 1 to 5 |
+      | Knowledge | Have they heard of it? |
+    notes: |
+      Ask people, and read what they have said and done. A guide by Reich and
+      Campos is frank that who counts, which side and how strong are all
+      judgements. Somebody pencilled these numbers in.
+
+  - layout: content
+    heading: Five of the twenty
+    body: |
+      | Who | Power | Tablets, visits, salt |
+      |---|--:|--:|
+      | Governor | 5 | +2, +1, 0 |
+      | Finance office | 5 | −1, −1, +1 |
+      | Noodle and snack makers | 4 | 0, 0, −2 |
+      | Tablet supplier | 2 | +2, 0, −1 |
+      | People in far villages | 1 | 0, +2, 0 |
+
+      *Invented.*
+    notes: |
+      Invented. Five of the twenty actors have not heard of the plan, among them
+      the village volunteers who would do much of the visiting.
+
+  - layout: content
+    heading: First try, count hands
+    chunk: count
+    show: [code, output]
+    notes: |
+      Invented. For visits, 12 for, 6 neither, 2 against. A landslide, until
+      somebody asks which two: the finance office, with power 5, and the doctors'
+      association.
+
+  - layout: content
+    heading: Weigh each hand
+    body: |
+      Less salt, four actors, position × power:
+
+      | Who | Points |
+      |---|--:|
+      | Ministry of health | 2 × 4 = +8 |
+      | University | 2 × 2 = +4 |
+      | Patients' group | 1 × 2 = +2 |
+      | Noodle and snack makers | −2 × 4 = −8 |
+      | **Sum** | **+6** |
+
+      *Invented.*
+    notes: |
+      Do it by hand with the room. Three friends outweigh one opponent, or so it
+      seems.
+
+  - layout: statement
+    heading: All twenty
+    body: |
+      Free tablets **+33**, visits **+36**, less salt **+23**.
+
+      "Visits, by three points." "Points of what?"
+
+      *Invented.*
+    notes: |
+      A weighted sum. It looks exact. Each number in it is a guess, multiplied by
+      another guess.
+
+  - layout: statement
+    heading: One veto beats ten smiles
+    body: |
+      Less salt: **ten** for, +23.
+
+      But if the food makers say no, the recipes stay.
+
+      *Invented.*
+    notes: |
+      Less salt is an agreement with the food makers, with no law behind it in our
+      story. A veto is a refusal that stops the plan whatever the others say.
+      The power score does not say who holds one: ask, option by option.
+
+  - layout: content
+    heading: Who could stop each option
+    body: |
+      | Option | Who | How |
+      |---|---|---|
+      | Free tablets | Finance office | No money released |
+      | Visits | Finance office | No money released |
+      | Less salt | Noodle and snack makers | Recipes unchanged |
+
+      *Our judgement, on an invented sheet.*
+    notes: |
+      The option with the highest score has the keeper of the money against it.
+      These are judgements, not columns of the data.
+
+  - layout: statement
+    heading: A yes is not the end
+    body: |
+      Scotland, minimum price for alcohol.
+
+      Passed **May 2012**. Challenged in court. In force **May 2018**.
+    notes: |
+      Real. The Scotch Whisky Association challenged the Act. The case ended in
+      the UK Supreme Court on 15 November 2017, with the law upheld. Source:
+      Scottish Parliament Information Centre, April 2024.
+
+  - layout: content
+    heading: One step changes the winner
+    body: |
+      Finance office on visits: −2 instead of −1.
+
+      36 − 5 = **31**, below free tablets at **33**.
+
+      And is power 4 really twice power 2?
+
+      *Invented.*
+    notes: |
+      If the steps of power were worth 1, 2, 4, 8 and 16, free tablets would
+      score 56, visits 52 and salt 41. Nobody changed their mind, only our scale.
+
+  - layout: figure
+    heading: The map, for less salt
+    chunk: fig-map
+    body: |
+      Invented actors.
+    notes: |
+      One map for one option. High left: who can hurt it, the noodle makers. High
+      right: strong friends. High middle: the governor, who signs and has not
+      taken a side. Hollow dots have not heard of the plan.
+
+  - layout: content
+    heading: Three faces of power
+    body: |
+      - **Deciding**: signing, releasing money
+      - **Keeping it off the table**: "not in an election year"
+      - **Shaping wishes**: nobody asks for what they never saw
+    notes: |
+      Steven Lukes, as summarised by Topp and colleagues, 2021. The examples are
+      invented. Our power numbers mostly measure the first face. A quiet table is
+      no proof that all agree.
+
+  - layout: content
+    heading: Those with the smallest numbers
+    body: |
+      | Reached, of 100 with high pressure | Within 2 km | Beyond 10 km |
+      |---|--:|--:|
+      | Visits | 39 | 80 |
+      | Free tablets | 4 | 1 |
+
+      *Simulated district.*
+    notes: |
+      People in far villages have power 1 and give visits 2 of the 36 points.
+      The model: simulated people, invented prices, assumed reach. It visits the
+      poorest villages first, our choice, and charges nothing for finding people
+      never told, which means measuring in every house.
+
+  - layout: figure
+    heading: Shake the guesses
+    chunk: fig-shake
+    body: |
+      Invented actors. Not a forecast.
+    notes: |
+      Each position may slip one step: 1 chance in 6 each way if the actor has
+      heard of the plan, 1 in 3 if not. 10,000 runs, seed 2024. Majority: more
+      than 28 of 56 power points. It shows doubt about our guesses. In every run
+      the noodle makers are still against.
+
+  - layout: content
+    heading: What could move
+    body: |
+      | Change | For example |
+      |---|---|
+      | Position | A one-year trial with a ceiling |
+      | Power | A meeting in the far villages |
+      | Players | Tell those who have not heard |
+      | Perception | Finding the people missed |
+    notes: |
+      The four factors are from the guide by Reich and Campos; the examples are
+      invented. Actors who push together form a coalition.
+
+  - layout: statement
+    heading: A limit
+    body: |
+      Say nothing false. Pay nobody quietly.
+
+      Make no move you could not describe to the person it is aimed at.
+    notes: |
+      The same knowledge can push people around: the guide lists questioning
+      opponents' motives, reducing their visibility and denying them resources
+      among ways to weaken them. It says that political analysis is not ethical
+      analysis. The limit on the slide is ours.
+
+  - layout: content
+    heading: Who holds the pencil
+    body: |
+      - **Conflict of interest**: a second stake may bend judgement
+      - Add yourself as row 21
+      - Keep the table confidential
+    notes: |
+      The tablet supplier wanting a contract is no sin. A committee member whose
+      travel the supplier pays has a conflict. The definition follows the
+      Institute of Medicine, 2009. It is a risk, not proof of wrongdoing.
+
+  - layout: statement
+    heading: Then do it again
+    body: |
+      "Who told us the far villages are for visits?"
+
+      "The village heads. I think."
+    notes: |
+      Draw, ask again, correct. A map shows one moment. The hollow dot has not
+      heard of the plan, so its position is somebody else's word.
+
+  - layout: statement
+    heading: How far may we believe it?
+    body: |
+      The map is made of what people told us.
+    notes: |
+      The next chapter, after the summer, is about reading documents and
+      listening with rigour.
