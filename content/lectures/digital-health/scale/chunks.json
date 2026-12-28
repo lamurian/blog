@@ -1,5 +1,67 @@
 {
-  "chunks": {},
+  "chunks": {
+    "alike": {
+      "code": "later <- subset(on, since %in% 4:6)\nlater$good <- places$good[later$facility]\nalike <- aggregate(cbind(sent, visits) ~ wave + good, later, sum)\nalike$share <- alike$sent / alike$visits\nalike$n <- aggregate(facility ~ wave + good, later,\n  function(x) length(unique(x)))$facility\nalike[c(\"wave\", \"good\", \"n\", \"share\")]\nboth <- of_wave(later)",
+      "output": "   wave  good  n     share\n1     2 FALSE 10 0.5943242\n2     3 FALSE 12 0.5453122\n3     4 FALSE 14 0.6558543\n4     5 FALSE 16 0.6464286\n5     6 FALSE 19 0.5328539\n6     1  TRUE  5 0.8787662\n7     2  TRUE 13 0.7517786\n8     3  TRUE 11 0.7502002\n9     4  TRUE  9 0.7620688\n10    5  TRUE  4 0.7116532\n11    6  TRUE  2 0.8201794"
+    },
+    "calls": {
+      "code": "round(tapply(on$calls, on$since, mean)[1:6], 1)\nfirst <- round(mean(on$calls[on$since == 1]))\njoining <- length(unique(on$facility))\nc(wave = 23 * first, everyone = joining * first,\n  busiest = max(monthly$calls))",
+      "output": "  1   2   3   4   5   6 \n8.9 5.4 3.2 2.0 1.4 1.0 \n    wave everyone  busiest \n     207     1035      312 "
+    },
+    "december": {
+      "code": "dec <- subset(rollout, month == as.Date(\"2023-12-01\"))\nmade <- sum(dec$visits)\nthere <- sum(dec$visits[dec$connected == 1])\nsent <- sum(dec$sent, na.rm = TRUE)\nc(sent = sent, of_connected = sent / there, of_all = sent / made)",
+      "output": "        sent of_connected       of_all \n1.234660e+05 6.228673e-01 6.008166e-01 "
+    },
+    "fig-alike": {
+      "alt": "Points for six waves. Well supplied places: the pilot near 88 per cent with 5 places, waves 2 to 4 near 75 or 76, wave 5 near 71 with 4 places, wave 6 near 82 with 2 places. The other places in waves 2 to 6 lie much lower, between about 53 and 66 per cent.",
+      "caption": "Simulated. Share of visits sent in months 4 to 6 after joining, well supplied places apart from the rest. The number at a point counts its places.",
+      "code": "alike$ground <- factor(ifelse(alike$good, \"well supplied\",\n  \"the rest\"), c(\"well supplied\", \"the rest\"))\nalike$x <- factor(ifelse(alike$wave == 1, \"pilot\", alike$wave),\n                  c(\"pilot\", 2:6))\nggplot(alike, aes(x, 100 * share, colour = ground,\n                  shape = ground)) +\n  geom_point(size = 4) +\n  geom_text(aes(label = n, vjust = ifelse(good, -1, 2)),\n            show.legend = FALSE) +\n  scale_colour_manual(values = c(\"#0f7981\", \"#8a4b00\")) +\n  scale_shape_manual(values = c(16, 17)) +\n  scale_y_continuous(limits = c(45, 95)) +\n  labs(x = \"Wave\", y = \"Visits sent (%)\", colour = NULL,\n       shape = NULL)",
+      "figure": "figures/fig-alike-1.svg",
+      "output": ""
+    },
+    "fig-calendar": {
+      "alt": "Two panels over 24 months. Above, a solid line for the share of visits sent in connected places starts near 95 per cent and falls in steps to about 62. A dashed line for the share of all visits starts near 3 per cent, climbs with each wave, peaks near 66 and ends near 60. Below, bars of calls for help jump at each new wave and fall in the months after, reaching about 300.",
+      "caption": "Simulated. Above, the share of visits that reached the platform, counted two ways. Below, calls for help, with a dotted line where each of waves 2 to 6 starts.",
+      "code": "library(ggplot2)\ntop <- \"Visits sent (%)\"\nlow <- \"Calls for help a month\"\npanel <- function(x) factor(x, c(top, low))\nlines <- rbind(\n  data.frame(month = monthly$month, y = 100 * monthly$connected,\n             of = \"connected\", panel = panel(top)),\n  data.frame(month = monthly$month, y = 100 * monthly$all,\n             of = \"all\", panel = panel(top)))\nbars <- data.frame(month = monthly$month, y = monthly$calls,\n                   panel = panel(low))\nstarts <- as.Date(c(\"2022-07-01\", \"2022-10-01\", \"2023-01-01\",\n                    \"2023-04-01\", \"2023-07-01\"))\nwaves <- data.frame(x = starts - 15, panel = panel(low))\nwords <- data.frame(\n  month = as.Date(c(\"2022-01-01\", \"2023-01-01\")), y = c(116, 14),\n  of = c(\"connected\", \"all\"), panel = panel(top),\n  label = c(\"of visits in connected places\", \"of all visits\"))\nggplot(lines, aes(month, y)) +\n  geom_vline(data = waves, aes(xintercept = x),\n             linetype = \"dotted\", colour = \"#484d54\") +\n  geom_col(data = bars, width = 24) +\n  geom_line(aes(colour = of, linetype = of), linewidth = 1.1) +\n  geom_text(data = words, aes(label = label, colour = of),\n            hjust = 0, lineheight = 0.9) +\n  facet_wrap(~panel, ncol = 1, scales = \"free_y\") +\n  scale_colour_manual(values = c(connected = \"#0f7981\",\n                                 all = \"#8a4b00\")) +\n  scale_linetype_manual(values = c(connected = \"solid\",\n                                   all = \"longdash\")) +\n  scale_x_date(breaks = as.Date(c(\"2022-01-01\", \"2022-07-01\",\n                                  \"2023-01-01\", \"2023-07-01\")),\n               date_labels = \"%b\\n%Y\") +\n  scale_y_continuous(limits = c(0, NA), breaks = function(l)\n    if (l[2] > 200) 0:3 * 100 else 0:4 * 25) +\n  labs(x = NULL, y = NULL) +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-calendar-1.svg",
+      "output": ""
+    },
+    "fig-since": {
+      "alt": "Six lines of the share of visits sent against months since joining. All are flat and high for three months, drop sharply in the fourth, then sink slowly. The pilot runs highest, from about 95 down to 80 per cent over 24 months. Waves 2 to 6 run lower and each stops sooner: wave 6 after six months, near 53 per cent.",
+      "caption": "Simulated. The share of visits sent in connected places, by months since joining. The team leaves after the third month.",
+      "code": "since$group <- ifelse(since$wave == 1, \"pilot\", \"later\")\nends <- since[!duplicated(since$wave, fromLast = TRUE), ]\nends$label <- ifelse(ends$wave == 1, \"pilot\", ends$wave)\nggplot(since, aes(since, 100 * share, group = wave,\n                  colour = group)) +\n  geom_vline(xintercept = 3.5, linetype = \"dotted\",\n             colour = \"#484d54\") +\n  geom_line(linewidth = 0.9) +\n  geom_point(data = ends, size = 2.5) +\n  geom_text(data = ends, aes(label = label),\n            vjust = ifelse(ends$wave == 1, -1.3, -0.7)) +\n  annotate(\"text\", x = 4, y = 100, hjust = 0,\n           label = \"team gone\", colour = \"#484d54\") +\n  scale_colour_manual(values = c(pilot = \"#0f7981\",\n                                 later = \"#8a4b00\")) +\n  scale_x_continuous(breaks = c(1, 4, 6, 12, 18, 24),\n                     expand = expansion(add = c(0.5, 1.5))) +\n  scale_y_continuous(limits = c(50, 101)) +\n  labs(x = \"Months since joining\", y = \"Visits sent (%)\") +\n  theme(legend.position = \"none\")",
+      "figure": "figures/fig-since-1.svg",
+      "output": ""
+    },
+    "ground": {
+      "code": "places$good <- places$network == \"fixed\" & places$power >= 20\nground <- aggregate(cbind(n = 1, fixed = network == \"fixed\",\n  long = power >= 20) ~ wave, places, sum)\nground\ntrained <- with(places,\n  tapply(trained, wave, sum) / tapply(staff, wave, sum))",
+      "output": "  wave  n fixed long\n1    1  5     5    5\n2    2 23    14   21\n3    3 23    12   18\n4    4 23    14   14\n5    5 23    11    7\n6    6 23    12    2"
+    },
+    "load": {
+      "code": "rollout <- read.csv(\"../files/rollout.csv\")    # simulated\nplaces <- read.csv(\"../files/facilities.csv\")  # simulated\nrollout$month <- as.Date(rollout$month)\nrollout$m <- match(rollout$month, sort(unique(rollout$month)))\nplaces$wave <- rollout$wave[!duplicated(rollout$facility)]\n\n# Connected months only. since = 1 is the month of joining.\non <- subset(rollout, connected == 1)\njoined <- tapply(on$m, on$facility, min)\non$since <- on$m - joined[as.character(on$facility)] + 1\n\n# Shares of visits sent in connected places, wave by wave\nof_wave <- function(d) with(d,\n  tapply(sent, wave, sum) / tapply(visits, wave, sum))\nwhole <- of_wave(on)",
+      "output": ""
+    },
+    "middle": {
+      "code": "here <- subset(dec, connected == 1)\nrate <- here$sent / here$visits\nround(quantile(rate, c(0.25, 0.5, 0.75)), 2)\nbig <- places$kind[here$facility] == \"hospital\"\nof <- function(d) sum(d$sent) / sum(d$visits)\nround(c(hospitals = of(here[big, ]), others = of(here[!big, ])), 2)",
+      "output": " 25%  50%  75% \n0.48 0.59 0.71 \nhospitals    others \n     0.73      0.57 "
+    },
+    "monthly": {
+      "code": "monthly <- aggregate(cbind(sent, visits, calls) ~ month, on, sum)\nmonthly$everywhere <- as.vector(tapply(rollout$visits,\n                                       rollout$month, sum))\nmonthly$connected <- monthly$sent / monthly$visits\nmonthly$all <- monthly$sent / monthly$everywhere\nyear_one <- monthly[12, ]",
+      "output": ""
+    },
+    "rule": {
+      "code": "alone <- of_wave(subset(on, since == 4))\nround(alone, 2)",
+      "output": "   1    2    3    4    5    6 \n0.88 0.72 0.66 0.73 0.66 0.55 "
+    },
+    "since": {
+      "code": "since <- aggregate(cbind(sent, visits) ~ since + wave, on, sum)\nsince$share <- since$sent / since$visits\ntogether <- with(on, tapply(sent, since, sum) /\n                     tapply(visits, since, sum))\nearly <- with(subset(on, since <= 3), sum(sent) / sum(visits))\nfourth <- with(subset(on, since == 4), sum(sent) / sum(visits))\n# Waves 2 to 4 all have a full year behind them.\nyear <- with(subset(on, wave %in% 2:4),\n  tapply(sent, since, sum) / tapply(visits, since, sum))\npilot <- since$share[since$wave == 1]",
+      "output": ""
+    },
+    "watch": {
+      "code": "complete <- sum(dec$complete, na.rm = TRUE) / sent\nround(c(connected = mean(dec$connected), sent = sent / there,\n        complete = complete), 2)",
+      "output": "connected      sent  complete \n     0.96      0.62      0.74 "
+    }
+  },
   "hashes": {
     "_quarto.yml": "244ec5d71ea80ce8fdeec4d4fa124f8461e55d713726bc5d1d620c781820b903",
     "content/lectures/data/beatblues.csv": "3337c44adb20c74a0f0b9d43a0b1e0b41df86f56a086481c0a296a08cc2eb2f3",
@@ -72,8 +134,11 @@
     "content/lectures/digital-health/files/releases.csv": "45bfb5ab4ca98d5bbc84653145ac24d0fab255ecc7d4783e633b2e563181cd13",
     "content/lectures/digital-health/files/rollout.csv": "b19156deb8d61fa3bca828985154f68e15d46fd9a6a32a09ab2d0924786dae00",
     "content/lectures/digital-health/files/sources.R": "a4a78a67c3826648bfe2ede82b06669d21474f7240eced8361a849b52b39d7c2",
-    "content/lectures/digital-health/scale/index.md": "c1882b5ef4b30fb49dc617d632809b7c3a715769c8c78d955186c0106fe3bfb7",
-    "content/lectures/digital-health/scale/index.qmd": "de16c1be8a4d1ebb47258bb77dcbaa2c43923429313c1d2ed96287911e5eccff",
+    "content/lectures/digital-health/scale/figures/fig-alike-1.svg": "986c9fa598c234f5fd50aa3f37eb5d5ce2e9cc6c545162b79701cdccf7268219",
+    "content/lectures/digital-health/scale/figures/fig-calendar-1.svg": "9bab434ecdef6d6615a9ba89828e8c34335a1dc0cb20e5e3b0f03d1a582c34d5",
+    "content/lectures/digital-health/scale/figures/fig-since-1.svg": "f4910abceffa6be83af097b740bf4b33faa2c559a2764d7aba8a6d646fbe63cb",
+    "content/lectures/digital-health/scale/index.md": "9d9ad27e540932d32c08ecf20ef81f48899bdfea807a9d565af1860f4b44347c",
+    "content/lectures/digital-health/scale/index.qmd": "bf0346fd582a3ff9a4c003fac519580c9c3220ca551e429b31bedddbdf408065",
     "quarto/chunks.lua": "039429bb66cd2a6612310c24dd5b139af1b5217973efac0a7915d03e33c8c5bf",
     "quarto/fonts.conf": "b03370700702b7deee0a098585d5e835ac9e610b43381bd4e3093146f4ac45b6",
     "quarto/hugo.lua": "77d347da44760c581bbbcd20b1658dbe502d62e732ed5f18795f630719c03f13",
