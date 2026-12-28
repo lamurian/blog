@@ -1781,7 +1781,7 @@ this order. Never conclude anything about a real country or medicine, and give n
 | Observed, alcohol sold over three years, against England and Wales | 3.0% less (1.8 to 4.2) | Public Health Scotland, June 2023 |
 | Observed, deaths caused only by alcohol, against England, May 2018 to December 2020 | 13.4% fewer (8.3 to 18.4), 156 a year (69 to 243); stays in hospital 4.1% fewer, but plausibly none (8.3% fewer to 0.3% more) | Wyper 2023, CC BY |
 
-The bill of 2009 was introduced in November 2009; check the day it passed before you write it. The forecast and the
+The first bill came in November 2009 and passed on 10 November 2010 (legislation.gov.uk; the briefing misprints the year). The forecast and the
 observation do not count the same deaths over the same time: say so. In the raw numbers deaths **rose** in both
 countries (`scotland.csv`): without the comparison the policy looks like a failure. Critics exist; name their point
 fairly. **Dates:** until 29 June 2024 the 65 pence are decided and not yet in force; from 12 October they are.
